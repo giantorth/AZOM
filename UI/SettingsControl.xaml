@@ -3524,11 +3524,14 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_MaxTravelMm}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterGForceMaxTravel" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="15" TickFrequency="0.5" ValueChanged="MBoosterGForceMaxTravel_ValueChanged"/>
+                                        <!-- Pedal-face arc mm, like Start / End of Travel; stored as screw mm
+                                             (MBoosterGForceMaxTravel_ValueChanged). -->
+                                        <Slider Grid.Column="1" x:Name="MBoosterGForceMaxTravel" Style="{StaticResource SettingSlider}" Minimum="0"
+                                                Maximum="{x:Static mbooster:MBoosterUiConstants.GForceMaxTravelMaxArcMm}" TickFrequency="0.1"
+                                                ValueChanged="MBoosterGForceMaxTravel_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterGForceMaxTravelValue" Style="{StaticResource SliderValueEditBox}"
                                                  Tag="{Binding ElementName=MBoosterGForceMaxTravel}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="10"/>
+                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
                                     </Grid>
                                     <Grid Margin="0,4">
                                         <Grid.ColumnDefinitions>

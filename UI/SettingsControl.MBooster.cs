@@ -808,8 +808,7 @@ namespace MozaPlugin.UI
             MBoosterRoadTextureGain.Value = fx?.RoadTexture?.GainPct ?? 100;
             SetValueText(MBoosterRoadTextureGainValue, (fx?.RoadTexture?.GainPct ?? 100).ToString());
             MBoosterGForceEnable.IsChecked = fx?.GForce?.Enabled ?? false;
-            MBoosterGForceMaxTravel.Value = fx?.GForce?.MaxTravelMm ?? 10;
-            SetValueText(MBoosterGForceMaxTravelValue, MBoosterGForceMaxTravel.Value.ToString("0.#"));
+            ShowMBoosterGForceMaxTravel(fx?.GForce?.MaxTravelMm ?? 10);
             MBoosterGForceResponseSpeed.Value = fx?.GForce?.ResponseSpeedPct ?? 50;
             SetValueText(MBoosterGForceResponseSpeedValue, (fx?.GForce?.ResponseSpeedPct ?? 50).ToString());
         }

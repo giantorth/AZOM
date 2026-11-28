@@ -876,14 +876,16 @@ namespace MozaPlugin.UI.Import
                 if (sw == null && mv == null && sp == null) return;
 
                 bool nEn = sw ?? cur.Enabled;
+                // Screw mm, like Pit House stores it; unrounded, as the travel pair.
                 float nMv = mv.HasValue
-                    ? (float)Math.Round(Clamp(mv.Value, MBoosterUiConstants.GForceMaxTravelMinMm, MBoosterUiConstants.GForceMaxTravelMaxMm), 1)
+                    ? (float)Clamp(mv.Value, MBoosterUiConstants.GForceMaxTravelMinMm, MBoosterUiConstants.GForceMaxTravelMaxMm)
                     : cur.MaxTravelMm;
                 int nSp = sp.HasValue
                     ? (int)Math.Round(Clamp(sp.Value, MBoosterUiConstants.GForceResponseSpeedMinPct, MBoosterUiConstants.GForceResponseSpeedMaxPct))
                     : cur.ResponseSpeedPct;
+                // Arc mm, as the G-Force slider and Pit House show it.
                 string Describe(bool en, float m, int s) =>
-                    $"{(en ? "On" : "Off")} · {m.ToString("F1", CultureInfo.InvariantCulture)}mm · speed {s.ToString(CultureInfo.InvariantCulture)}%";
+                    $"{(en ? "On" : "Off")} · {MBoosterTravelArcScale.Instance.Format(m)}mm · speed {s.ToString(CultureInfo.InvariantCulture)}%";
                 Add("G-Force", Describe(cur.Enabled, cur.MaxTravelMm, cur.ResponseSpeedPct), Describe(nEn, nMv, nSp),
                     cur.Enabled != nEn || cur.MaxTravelMm != nMv || cur.ResponseSpeedPct != nSp, c =>
                 {

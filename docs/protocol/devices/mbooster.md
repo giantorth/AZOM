@@ -2787,7 +2787,11 @@ generation 2 constants, because no V20 unit is known in the field.
   gap (`TravelMinGapMm`) stay in screw mm. The slider seeds from the stored
   value without rounding it to 0.1 screw mm.
 - The Pit House import preview shows the travel pair in arc mm.
-- G-Force max pedal movement still shows screw mm.
+- G-Force's Max Pedal Travel slider shows arc mm too: 0–19.4 (the shown
+  arc of the 15 screw mm cap, `GForceMaxTravelMaxArcMm`) in 0.1 steps, committed
+  through `ScrewMmForEdit` with bounds 0–15. `MaxTravelMm`, the Pit House
+  import and the wire's 15 mm full scale stay screw mm; the import preview
+  shows arc.
 
 ### Deadzone / Max Force — REVISED: real hardware calibration, not host-side (bug bundle 5VR5AQ8Y)
 

@@ -222,6 +222,8 @@ namespace MozaPlugin.Devices.MBooster
         // fraction is always relative to 15mm, not to some other range.
         public const float GForceMaxTravelMinMm = 0f;
         public const float GForceMaxTravelMaxMm = 15f;
+        // The slider's top: the screw max as Pit House shows it, in pedal-face arc mm (19.4).
+        public static readonly double GForceMaxTravelMaxArcMm = MBoosterTravelArc.ShownArcMm(GForceMaxTravelMaxMm);
 
         // G-Force's Response Speed slider bounds, matching Pit House's own
         // control exactly (0-100%). Sent to the firmware every frame — it's
@@ -464,12 +466,12 @@ namespace MozaPlugin.Devices.MBooster
         // matches the wheelbase's own GearshiftDebounceMs default.
         public int DebounceMs { get; set; } = 500;
 
-        // G-Force-only (Experimental), millimeters (MBoosterUiConstants
-        // .GForceMaxTravelMinMm/MaxMm) — how far the pedal pushes at 100%
-        // commanded G, matching Pit House's own "Max Pedal Travelment"
-        // slider exactly. Sent every frame as a fraction of the wire's
-        // fixed 15mm full scale — see MBoosterEffectWorker.ProcessGForceEffect
-        // and MozaMBoosterProtocol.BuildGForceFrame.
+        // G-Force-only, screw mm (MBoosterUiConstants.GForceMaxTravelMinMm/MaxMm)
+        // — how far the pedal pushes at 100% commanded G; the slider shows it
+        // in pedal-face arc mm, as Pit House does. Sent every frame as a
+        // fraction of the wire's fixed 15mm full scale — see
+        // MBoosterEffectWorker.ProcessGForceEffect and
+        // MozaMBoosterProtocol.BuildGForceFrame.
         public float MaxTravelMm { get; set; } = 10f;
 
         // G-Force-only (Experimental), 0..100 (MBoosterUiConstants

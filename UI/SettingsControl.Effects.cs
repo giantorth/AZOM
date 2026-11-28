@@ -1208,18 +1208,28 @@ namespace MozaPlugin.UI
             (s.GForce ??= new MBoosterEffectSettings()).Enabled = MBoosterGForceEnable.IsChecked == true;
             _plugin.SaveSettings();
         }
-        // 0-15mm, half-mm steps (matches Pit House's own "Max Pedal
-        // Travelment" slider) — see MBoosterEffectSettings.MaxTravelMm.
+        // Max Pedal Travel: shown and dragged in pedal-face arc mm (0–19.4, 0.1
+        // steps), stored as the screw mm the wire carries (0–15), converted with
+        // Pit House's screwMmForEdit — see MBoosterEffectSettings.MaxTravelMm.
         private void MBoosterGForceMaxTravel_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_suppressEvents) return;
-            double v = Math.Round(e.NewValue * 2) / 2.0;
-            v = Math.Max(MBoosterUiConstants.GForceMaxTravelMinMm, Math.Min(MBoosterUiConstants.GForceMaxTravelMaxMm, v));
-            MBoosterGForceMaxTravelValue.Text = v.ToString("0.#");
             var s = CurrentMBoosterEffectTarget();
+            double current = s?.GForce?.MaxTravelMm ?? -1;
+            double screw = MBoosterTravelArc.ScrewMmForEdit(e.NewValue, current,
+                MBoosterUiConstants.GForceMaxTravelMinMm, MBoosterUiConstants.GForceMaxTravelMaxMm);
+            SetValueText(MBoosterGForceMaxTravelValue, MBoosterTravelArc.ShownArcMm(screw).ToString("F1"));
             if (s == null) return;
-            (s.GForce ??= new MBoosterEffectSettings()).MaxTravelMm = (float)v;
+            (s.GForce ??= new MBoosterEffectSettings()).MaxTravelMm = (float)screw;
             _plugin.SaveSettings();
+        }
+
+        /// <summary>Show G-Force's Max Pedal Travel (screw mm) on its arc mm slider.</summary>
+        private void ShowMBoosterGForceMaxTravel(double screwMm)
+        {
+            double arc = MBoosterTravelArc.ShownArcMm(screwMm);
+            MBoosterGForceMaxTravel.Value = arc;
+            SetValueText(MBoosterGForceMaxTravelValue, arc.ToString("F1"));
         }
         // 0-100% — sent to the firmware unshaped every frame (it does the
         // actual ramping, not the plugin) — see
