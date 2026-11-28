@@ -1837,6 +1837,12 @@ neutral. The trial runs only while live, on track, enabled and past the welcome 
   `UseYawVRForMotionCompensation` the angles become `MotionCompensationExternal{Yaw,Pitch,Roll}`.
 - Apart from the SCN DLL and YawVR, **no actuator-position feedback path exists**; outputs are
   open-loop.
+- Manual control (`SimulatedMotionState`): each slider runs from the geometry's
+  `GetMotionAxisMinValue` to `GetMotionAxisMaxValue` for its axis. On the bypass that is the
+  capacity (*6DOFs / Capacity*; 20° and 200 mm when unset), capped by an active axis limit.
+  *Show corners* (`TestCorners`) feeds the four corner elevations (mm, unscaled) through
+  `geometry.AddHapticsFromCorners` into the `Corner*Mm` axes only; on the bypass they reach the
+  pose only through the `FinalMotionState` fold.
 - Other sources: `SimulatedMotionStateAggregator` (manual/auto motion from the UI),
   `QuickMotionTest`, `RemoteSimulatedMotionStateAggregator.Enable(id)/KeepAlive(id)` (2 s timeout;
   no caller in the DLL — `ApiEnabled`/`ApiToken` suggest the web API), `WindMotionAdapter`.
@@ -2084,11 +2090,19 @@ own kinematics"). What the decompile requires of such an output:
   when the settings are not `IActuatorOrderingSettings`, and then `.All(...)` on it — an
   `ArgumentNullException` on the first update. `YawVROutput` and `ControllersAggregatorOutput`
   override both with no-ops.
-- **Pose source:** `geometryResult.PrimaryGeometryResult.FinalMotionState` (`PitchDegrees`,
-  `RollDegrees`, `HeaveMm`, …). `Geometry6DOFsBypass.Update` sets `MotionState` to the
-  axis-limited pose and `FinalMotionState` to that plus the corner haptics fitted to
-  pitch/roll/heave (`SixDofInput.GetHapticsPose`: pitch −, roll +, heave +); the
-  `<PoseAxis>` token reads `FinalMotionState`. Haptic effects also write `HeaveMm` directly
+- **Pose source:** `geometryResult.PrimaryGeometryResult.MotionState` (`PitchDegrees`,
+  `RollDegrees`, `HeaveMm`, the four `Corner*Mm` axes, …). `Geometry6DOFsBypass.Update` sets
+  `MotionState` to the axis-limited pose and `FinalMotionState` to that plus the corner axes
+  fitted to pitch/roll/heave (`SixDofInput.GetHapticsPose`); the `<PoseAxis>` token reads
+  `FinalMotionState`. The fit (`CornerHeavePitchRollSolver.FromFixedSquareLayout`, a fixed
+  600 mm virtual square with the front at x = −300 and the left at y = +300) returns pitch and
+  roll in the pose's own convention. A raised front corner gives negative pitch, and
+  `Geometry3Dof4LinearHelper` lowers the front for positive `PitchDegrees`. The hexapod, 4DOF and
+  3-rotary geometries add the fitted pitch and roll to the pose's. The bypass adds roll and heave
+  but **subtracts** pitch, so on it every corner effect raises the opposite end, front for rear:
+  ABS, suspension, kerbs, Manual control's *Show corners*. The HMA150 output therefore reads
+  `MotionState` and adds the fit itself (`MozaHma150Output.WithCorners`, behind
+  `IncludeCornerHaptics`; always in manual mode). Haptic effects also write `HeaveMm` directly
   (engine, flight touchdown) and are oscillators of 7–50 Hz (engine default 15–50 Hz, idle
   7 Hz; wing load ~40 Hz). Signs: `MotionPlugin` builds
   `OrientationPitchDegrees = −GameData.OrientationPitch` and `OrientationRollDegrees =
@@ -2153,9 +2167,9 @@ behind the front actuators, `Sway = COR right offset`, `Heave = ActuatorsStroke 
 offset`, and its "Seat height" (`SeatToPivotHeightMm`) is the seat above the floor with the
 actuators retracted.
 
-The HMA150 keeps the bypass (switching to the 4-corner geometry would drop the corner haptics
-folded into `FinalMotionState`, add its 50°/s angular spike limiter and stroke down-scaling to the
-pose, and change the Manual control scale). Instead `MozaHma150Output.UpdateInternal`, after
+The HMA150 keeps the bypass (switching to the 4-corner geometry would add its 50°/s angular spike
+limiter and stroke down-scaling to the pose, and change the Manual control slider ranges). Instead
+`MozaHma150Output.UpdateInternal`, after
 streaming, calls `Hma150MotionCompensation.Apply`:
 
 - **Pivot**, from the controller's front-to-rear actuator spacing (the panel's rig length, read

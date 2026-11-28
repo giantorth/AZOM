@@ -371,7 +371,9 @@ after the controller); toggle off = `set mode 3`; Stop = `0x20/02 01 00`, `set m
 controller ramps to each setpoint at its own slow rate, also for a −1 → +1 jump.
 
 The plugin uses mode 2 as a slow follow target while SimHub's Manual control or Hop-in position
-is the motion source (`MozaMotionController.ManualSetpointTick`): each axis is re-sent when it
+is the motion source (`MozaMotionController.ManualSetpointTick`). Each SimHub slider at its end is
+±1: the pose is divided by the geometry's range for that axis and side (see
+[`../../simhub.md`](../../simhub.md) § Motion Plugin, Manual control). Each axis is re-sent when it
 moves by 0.5 %, at most every 100 ms. The controller (fw 2.35) accepts that stream and keeps
 ramping towards the latest target. Rates above 10 Hz per axis are untested. The ramp is a speed
 limit with a soft start and stop, about 25 mm/s of heave whatever the step (bench 12 Nov 2026:

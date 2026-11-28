@@ -7,6 +7,8 @@ using MozaPlugin.Resources;
 using Newtonsoft.Json;
 using SimHub.Plugins.Motion.Contracts;
 using SimHub.Plugins.Motion.Geometry;
+using SimHub.Plugins.Motion.Geometry.Common;
+using SimHub.Plugins.Motion.Models;
 using SimHub.Plugins.Motion.Outputs;
 using Simhub.Plugins.Motion.Models;
 
@@ -43,8 +45,8 @@ namespace MozaPlugin.Integration.Motion
         }
 
         /// <summary>
-        /// Pose source only: stream <c>FinalMotionState</c> (corner haptics folded in) rather than
-        /// <c>MotionState</c>. Haptics that write heave directly are in both.
+        /// Pose source only: fold the corner haptics into the streamed pitch, roll and heave
+        /// (<see cref="MozaHma150Output"/>.WithCorners). Haptics that write heave directly are in either way.
         /// </summary>
         public bool IncludeCornerHaptics
         {
@@ -213,9 +215,12 @@ namespace MozaPlugin.Integration.Motion
         private const int FrameIntervalMs = 30;
         private const int FeedMaxAgeMs = 500;
 
-        // Manual mode: SimHub's Manual control full scale (its sliders reach ±20° and ±200 mm on the
-        // 6DOF bypass geometry, capture 2026-11-11 19-07-06) maps to Motion Manager's ±100 %.
+        // Manual mode: a Manual control slider at its end maps to Motion Manager's ±100 %. The ends are the
+        // geometry's ranges; these are the 6DOF bypass's default capacities, for a geometry that gives none.
         private const double ManualFullScaleDegrees = 20.0, ManualFullScaleHeaveMm = 200.0;
+
+        // SimHub's corner fit, reused by every update (update thread only).
+        private readonly SixDofInput _cornerFit = new SixDofInput();
 
         private int _counted;
         private readonly System.Diagnostics.Stopwatch _manualPoll = new System.Diagnostics.Stopwatch();
@@ -328,25 +333,26 @@ namespace MozaPlugin.Integration.Motion
             var simHubState = _motionCompensation.SimHubState(primary);
             if (lane!.ManualDriven)
             {
-                // Manual control and Hop-in poses carry no effects, so either state reads the same.
-                var pose = simHubState ?? primary?.FinalMotionState;
-                if (pose != null)
+                // Manual control's Show corners is in the corner axes only.
+                if (simHubState != null)
+                {
+                    var (pitch, roll, heave) = WithCorners(simHubState);
                     lane.PostManualPose(
-                        (float)(pose.PitchDegrees / ManualFullScaleDegrees),
-                        (float)(pose.RollDegrees / ManualFullScaleDegrees),
-                        (float)(pose.HeaveMm / ManualFullScaleHeaveMm));
+                        ManualShare(pitch, MotionAxis.PitchDegrees, ManualFullScaleDegrees),
+                        ManualShare(roll, MotionAxis.RollDegrees, ManualFullScaleDegrees),
+                        ManualShare(heave, MotionAxis.HeaveMm, ManualFullScaleHeaveMm));
+                }
                 return;
             }
             var feed = MozaPlugin.Instance?.MotionFeed;
             var game = feed?.Latest(FeedMaxAgeMs);
             if (currentSettings?.Source == MozaHma150Source.SimHubPose)
             {
-                // Final state: the bypass geometry folds corner haptics into it, as SimHub's <PoseAxis> token reads.
-                var pose = currentSettings!.IncludeCornerHaptics
-                    ? primary?.FinalMotionState ?? simHubState
-                    : simHubState;
-                if (pose != null)
+                if (simHubState != null)
                 {
+                    var (pitch, roll, heave) = currentSettings!.IncludeCornerHaptics
+                        ? WithCorners(simHubState)
+                        : (simHubState.PitchDegrees, simHubState.RollDegrees, simHubState.HeaveMm);
                     // The crest signal belongs to the running game: none without a fresh game frame.
                     double crestPush = game != null ? currentSettings.CrestBoost / 100.0 * feed!.CrestPush : 0.0;
                     // A held drop needs speed: none below 5 m/s, full from 15 m/s. A car being placed
@@ -356,12 +362,34 @@ namespace MozaPlugin.Integration.Motion
                     // Max performance: the pose's true angles. Otherwise the share game mode turns into tilt.
                     double tiltScale = currentSettings.MaxPerformance ? 1.0 : PoseLimiter.DefaultTiltShare;
                     // Until the lane has entered full control mode it drops this frame (IsPosition) and streams neutral.
-                    lane!.PostFrame(MotionGameFeed.PoseFrame(pose.PitchDegrees, pose.RollDegrees,
-                        pose.HeaveMm, game, crestPush, tiltScale));
+                    lane!.PostFrame(MotionGameFeed.PoseFrame(pitch, roll, heave, game, crestPush, tiltScale));
                 }
                 return;
             }
             if (game != null) lane!.PostFrame(game);
+        }
+
+        /// <summary>
+        /// SimHub's pose with its corner axes (corner haptics, Show corners) folded into pitch, roll and
+        /// heave by SimHub's own fit, added as its kinematic geometries add it. The 6DOF bypass's
+        /// <c>FinalMotionState</c> subtracts the fitted pitch, which raises the opposite end (docs/simhub.md).
+        /// </summary>
+        private (double Pitch, double Roll, double Heave) WithCorners(IMotionState state)
+        {
+            _cornerFit.SetCorners(state);
+            var fit = _cornerFit.GetHapticsPose();
+            return (state.PitchDegrees + fit.Pitch, state.RollDegrees + fit.Roll, state.HeaveMm + fit.Heave);
+        }
+
+        /// <summary>
+        /// <paramref name="value"/> as a share of its Manual control slider's end on that side: the
+        /// geometry's range for <paramref name="axis"/> (capacity, capped by an active axis limit).
+        /// </summary>
+        private float ManualShare(double value, MotionAxis axis, double fallback)
+        {
+            var geometry = MotionDevice?.Geometry;
+            double? end = value >= 0 ? geometry?.GetMotionAxisMaxValue(axis) : -geometry?.GetMotionAxisMinValue(axis);
+            return (float)(value / (end is double e && e > 0 ? e : fallback));
         }
 
         protected override void KeepAliveInternal(CompositeGeometryResult geometryResult)
