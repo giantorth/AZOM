@@ -224,6 +224,14 @@ namespace MozaPlugin.Settings
         public Dictionary<string, int[]> MBoosterKnownPedalTypes { get; set; }
             = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
 
+        // Brake Fade overrides each mBooster lane's units hold (Travel End / Max
+        // Threshold are EEPROM registers), keyed like MBoosterKnownPedals:
+        // written with each fade write, removed once restored. Whatever an
+        // unclean exit leaves is checked against the unit's read-back on the
+        // next connect and undone (MBoosterDeviceController.ServiceBrakeFadeLeftovers).
+        public Dictionary<string, MBoosterBrakeFadeOverride[]> MBoosterBrakeFadeOverrides { get; set; }
+            = new Dictionary<string, MBoosterBrakeFadeOverride[]>(StringComparer.OrdinalIgnoreCase);
+
         // Clutch bite point calibration per SimHub game code and clutch source
         // (game key: game, "game:"+game or "formula:"+game), and per vehicle
         // (game key + "|car:" + CarId/CarModel). Absent = uncalibrated; a vehicle

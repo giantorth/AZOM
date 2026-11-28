@@ -573,9 +573,9 @@ Id: {2}</value></data>
   <data name="Label_StalksLastPressed" xml:space="preserve"><value>Ultimo premuto: pulsante {0}</value></data>
   <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>Carica impostazioni predefinite ETS2/ATS</value></data>
   <data name="Button_ResyncStages" xml:space="preserve"><value>Risincronizza tergicristalli e luci</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>Effetti personalizzati (sperimentale)</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// sperimentale — vibrazione definita dall'utente tramite formule SimHub/NCalc</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Sperimentale — ogni effetto personalizzato fa vibrare il motore usando una proprietà SimHub o una formula NCalc fornita da te. Tutti gli effetti personalizzati (e l'effetto Engine integrato) condividono un unico canale, quindi solo uno può pilotare il motore alla volta; vince l'ultimo effetto attivo elaborato. Frequenza/Intensità si comportano come i cursori dell'Engine.</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>Effetti personalizzati</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// vibrazione definita dall'utente tramite formule SimHub/NCalc</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Ogni effetto personalizzato fa vibrare il motore usando una proprietà SimHub o una formula NCalc fornita da te. Tutti gli effetti personalizzati (e l'effetto Engine integrato) condividono un unico canale, quindi solo uno può pilotare il motore alla volta; vince l'ultimo effetto attivo elaborato. Frequenza/Intensità si comportano come i cursori dell'Engine.</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>Una proprietà SimHub (es. SpeedKmh) o una formula NCalc (es. [Rpms] / [CarSettings_MaxRPM]). Con "Usa soglia" disattivato, il valore (limitato a 0..1) scala l'intensità in modo continuo. Attivato, l'effetto pulsa all'intensità configurata quando il valore è pari o superiore alla soglia.</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>Usa soglia</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>Nome</value></data>
@@ -631,11 +631,10 @@ Id: {2}</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>Angolo</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>Cella di Carico</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>SENSAZIONE DEL PEDALE &amp; MAPPATURA INPUT SIM</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>Fading dei Freni (Sperimentale)</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>Temperatura di Innesco (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Sperimentale — mentre è attivo, scrive le calibrazioni hardware reali di Fine Corsa e Soglia massima (serve più corsa e più forza), poi ripristina i valori configurati man mano che i freni si raffreddano. Richiede che questi siano già impostati in Sensazione del Pedale / Mappatura Input Sim — altrimenti non ha effetto.</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>Forza G (Feeling inerziale del pedale) (Sperimentale)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Sperimentale — spinge il pedale stesso sotto il piede in proporzione alla G longitudinale in tempo reale (accelerando spinge in avanti, frenando all'indietro), invece di vibrare. Corsa massima del pedale imposta di quanto si muove alla G massima; Velocità di risposta imposta quanto rapidamente il pedale raggiunge la nuova posizione.</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>Fading dei Freni</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Aumenta la corsa e la forza massima necessarie man mano che i freni si scaldano.</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>Forza G (Feeling inerziale del pedale)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Spinge il pedale stesso sotto il piede in proporzione alla G longitudinale in tempo reale (accelerando spinge in avanti, frenando all'indietro), invece di vibrare. Corsa massima del pedale imposta di quanto si muove alla G massima; Velocità di risposta imposta quanto rapidamente il pedale raggiunge la nuova posizione.</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>Corsa massima del pedale (mm)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>Velocità di risposta (%)</value></data>
   <data name="Section_BugReport" xml:space="preserve"><value>SEGNALA UN PROBLEMA</value></data>
@@ -999,4 +998,11 @@ Id: {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>Intensità (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>Rumore bianco (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>Corsa utile (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>Sorgente</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>In attesa del pedale</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>In attesa del gioco</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>Sotto l'innesco</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Fading al {0}%</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Fading massimo</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Frequenza di Aggiornamento (s)</value></data>
 </root>

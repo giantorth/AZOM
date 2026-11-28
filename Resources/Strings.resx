@@ -156,7 +156,7 @@
   <data name="Section_WheelSpin" xml:space="preserve"><value>Wheel Spin</value></data>
   <data name="Section_MBoosterGearShift" xml:space="preserve"><value>Gear Shift</value></data>
   <data name="Section_RoadTexture" xml:space="preserve"><value>Road Texture</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>Brake Fade (Experimental)</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>Brake Fade</value></data>
   <data name="Label_Enable" xml:space="preserve"><value>Enable</value></data>
   <data name="Label_Test" xml:space="preserve"><value>Test</value></data>
   <data name="Section_Lockup" xml:space="preserve"><value>Lockup</value></data>
@@ -168,15 +168,14 @@
   <data name="SliderLabel_Gain" xml:space="preserve"><value>Gain</value></data>
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Trigger Input Level</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Vibration Decay</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>Onset Temperature (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Experimental — writes the real Travel End and Max Threshold hardware calibrations while active (more travel and more force needed), then restores your configured values as brakes cool. Requires those already set in Pedal Feel / Sim Input Mapping — has no effect otherwise.</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>G-Force (Inertial Pedal Feel) (Experimental)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Experimental — pushes the pedal itself under your foot in proportion to live longitudinal G (accelerating pushes forward, braking pushes back), rather than vibrating. Max Pedal Travel sets how far it moves at full G; Response Speed sets how quickly the pedal ramps to the new position.</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Increases the travel and maximum force required as the brakes heat up.</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>G-Force (Inertial Pedal Feel)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Pushes the pedal itself under your foot in proportion to live longitudinal G (accelerating pushes forward, braking pushes back), rather than vibrating. Max Pedal Travel sets how far it moves at full G; Response Speed sets how quickly the pedal ramps to the new position.</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>Max Pedal Travel (mm)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>Response Speed (%)</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>Custom Effects (Experimental)</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// experimental — user-defined vibration driven by SimHub/NCalc formulas</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Experimental — each custom effect vibrates the motor using a SimHub property or NCalc formula you supply. All custom effects (and the built-in Engine effect) share one wire channel, so only one can drive the motor at a time; the most recently processed active effect wins. Frequency/Intensity behave like Engine's own sliders.</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>Custom Effects</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// user-defined vibration driven by SimHub/NCalc formulas</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Each custom effect vibrates the motor using a SimHub property or NCalc formula you supply. All custom effects (and the built-in Engine effect) share one wire channel, so only one can drive the motor at a time; the most recently processed active effect wins. Frequency/Intensity behave like Engine's own sliders.</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>A SimHub property (e.g. SpeedKmh) or NCalc formula (e.g. [Rpms] / [CarSettings_MaxRPM]). With "Use Threshold" off, the value (clamped 0..1) scales Intensity continuously. With it on, the effect pulses at the configured Intensity whenever the value is at or above Threshold.</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>Use Threshold</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>Name</value></data>
@@ -1003,4 +1002,11 @@ Id: {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>Intensity (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>White noise (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>Usable travel (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>Source</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>Waiting for pedal</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>Waiting for game</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>Below onset</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Fading {0}%</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Full fade</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Update Rate (s)</value></data>
 </root>

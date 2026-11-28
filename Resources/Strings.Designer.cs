@@ -237,7 +237,6 @@ namespace MozaPlugin.Resources
         public static string SliderLabel_Gain => Get("SliderLabel_Gain");
         public static string SliderLabel_TriggerLevel => Get("SliderLabel_TriggerLevel");
         public static string SliderLabel_VibrationDecay => Get("SliderLabel_VibrationDecay");
-        public static string SliderLabel_OnsetTempC => Get("SliderLabel_OnsetTempC");
         public static string Hint_BrakeFadeExperimental => Get("Hint_BrakeFadeExperimental");
         public static string Section_GForce => Get("Section_GForce");
         public static string Hint_GForceExperimental => Get("Hint_GForceExperimental");
@@ -1061,5 +1060,12 @@ namespace MozaPlugin.Resources
         public static string SliderLabel_IntensityRoughness => Get("SliderLabel_IntensityRoughness");
         public static string SliderLabel_WhiteNoise => Get("SliderLabel_WhiteNoise");
         public static string Label_UsableTravelMm => Get("Label_UsableTravelMm");
+        public static string Label_DataSource => Get("Label_DataSource");
+        public static string Status_BrakeFadeWaitingPedal => Get("Status_BrakeFadeWaitingPedal");
+        public static string Status_BrakeFadeWaitingGame => Get("Status_BrakeFadeWaitingGame");
+        public static string Status_BrakeFadeBelowOnset => Get("Status_BrakeFadeBelowOnset");
+        public static string Status_BrakeFadeFadingFmt => Get("Status_BrakeFadeFadingFmt");
+        public static string Status_BrakeFadeFull => Get("Status_BrakeFadeFull");
+        public static string SliderLabel_UpdateRateS => Get("SliderLabel_UpdateRateS");
     }
 }

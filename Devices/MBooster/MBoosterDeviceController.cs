@@ -3322,8 +3322,9 @@ namespace MozaPlugin.Devices.MBooster
             SetTestActive(MBoosterTestEffect.BitePoint, on, pedalIndex);
 
         /// <summary>
-        /// Forces Travel End and Max Threshold to their Brake Fade caps
-        /// (BrakeFadeMaxTravelEndMm / BrakeFadeMaxThresholdKg) while
+        /// Forces Travel End and Max Threshold to their full-fade values
+        /// (the lane's Added Travel / Added Max Threshold — see
+        /// <see cref="MBoosterBrakeFade"/>) while
         /// <paramref name="on"/> is true, bypassing Enabled and the
         /// brake-temperature gate entirely — there's no live "how hot are
         /// the brakes" signal to preview against outside a real drive with
@@ -3338,6 +3339,250 @@ namespace MozaPlugin.Devices.MBooster
         /// </summary>
         public void SetBrakeFadeTestActive(bool on) =>
             SetTestActive(MBoosterTestEffect.BrakeFade, on);
+
+        // ===== Brake Fade overrides (persisted: the registers are EEPROM) =====
+
+        private readonly object _brakeFadeOverridesLock = new object();
+        // What each worker's pedal holds now (null = nothing), by worker index.
+        private readonly MBoosterBrakeFadeOverride?[] _brakeFadeLive =
+            new MBoosterBrakeFadeOverride?[MozaMBoosterProtocol.MotorDeviceIds.Length];
+        // Overrides an earlier session left, until resolved (see
+        // ServiceBrakeFadeLeftovers). Null = not loaded yet.
+        private List<MBoosterBrakeFadeOverride>? _brakeFadeLeftovers;
+        private DateTime _brakeFadeLeftoversLoadedUtc;
+        // How long a leftover waits for its unit's read-back before it's dropped unverified.
+        private static readonly TimeSpan BrakeFadeLeftoverReadBackWait = TimeSpan.FromSeconds(30);
+
+        /// <summary>The lane's persisted overrides (set by the registry).</summary>
+        internal Func<MBoosterBrakeFadeOverride[]?>? BrakeFadeOverridesLookup { get; set; }
+
+        /// <summary>The lane's overrides changed — persist <see cref="BrakeFadeOverridesSnapshot"/>.</summary>
+        public event Action? BrakeFadeOverridesChanged;
+
+        /// <summary>
+        /// Every override the lane's units hold — the workers' live ones and the
+        /// unresolved leftovers. Null until the leftovers are loaded, so nothing
+        /// persisted is overwritten before then.
+        /// </summary>
+        public MBoosterBrakeFadeOverride[]? BrakeFadeOverridesSnapshot()
+        {
+            lock (_brakeFadeOverridesLock)
+            {
+                if (_brakeFadeLeftovers == null) return null;
+                var all = new List<MBoosterBrakeFadeOverride>(_brakeFadeLeftovers);
+                foreach (var o in _brakeFadeLive)
+                    if (o != null) all.Add(o);
+                return all.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// The pedal's own End of Travel (screw mm) on <paramref name="dev"/>, for
+        /// a profile that doesn't set one: what a Brake Fade override there
+        /// replaced (the read-back is then the faded value), else the
+        /// read-back; -1 until the unit has answered.
+        /// </summary>
+        public float UnfadedTravelEndMm(byte dev) =>
+            Unfaded(dev, o => o.TravelEndMm >= 0 ? o.BaseTravelEndMm : -1,
+                "mbooster-brake-travel-end", MozaMBoosterProtocol.DecodeTravelMm);
+
+        /// <summary>The pedal's own Max Threshold (kg) on <paramref name="dev"/>; see <see cref="UnfadedTravelEndMm"/>.</summary>
+        public float UnfadedThresholdKg(byte dev) =>
+            Unfaded(dev, o => o.ThresholdKg >= 0 ? o.BaseThresholdKg : -1,
+                "mbooster-brake-threshold", MozaMBoosterProtocol.DecodeThresholdKg);
+
+        private float Unfaded(byte dev, Func<MBoosterBrakeFadeOverride, float> replaced, string name, Func<int, double> decode)
+        {
+            lock (_brakeFadeOverridesLock)
+            {
+                foreach (var o in _brakeFadeLive)
+                    if (o != null && o.Device == dev && replaced(o) >= 0) return replaced(o);
+                if (_brakeFadeLeftovers != null)
+                    foreach (var o in _brakeFadeLeftovers)
+                        if (o.Device == dev && replaced(o) >= 0) return replaced(o);
+            }
+            int raw = OutputRegisterValue(dev, name);
+            return raw >= 0 ? (float)decode(raw) : -1;
+        }
+
+        /// <summary>A worker's pedal now holds <paramref name="o"/> (null = nothing overridden).</summary>
+        internal void SetBrakeFadeLive(int workerIndex, MBoosterBrakeFadeOverride? o)
+        {
+            lock (_brakeFadeOverridesLock)
+            {
+                if (workerIndex < 0 || workerIndex >= _brakeFadeLive.Length) return;
+                _brakeFadeLive[workerIndex] = o;
+            }
+            RaiseBrakeFadeOverridesChanged();
+        }
+
+        private void RaiseBrakeFadeOverridesChanged()
+        {
+            try { BrakeFadeOverridesChanged?.Invoke(); }
+            catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] BrakeFadeOverridesChanged handler: {ex.Message}"); }
+        }
+
+        /// <summary>
+        /// Whether an override an earlier session left is still unresolved — no
+        /// worker fades until none is. Loads them once the lane's settings are
+        /// final (keyed by serial; no fade can run before then either).
+        /// </summary>
+        internal bool BrakeFadeLeftoversPending()
+        {
+            lock (_brakeFadeOverridesLock)
+                if (_brakeFadeLeftovers != null) return _brakeFadeLeftovers.Count > 0;
+            if (!SettingsReady) return true;
+            // Outside the lock: the lookup takes the plugin's settings lock,
+            // which the persist handler holds while it takes this one.
+            var saved = BrakeFadeOverridesLookup?.Invoke();
+            var leftovers = new List<MBoosterBrakeFadeOverride>();
+            if (saved != null)
+                foreach (var o in saved)
+                    if (o != null && (o.TravelEndMm >= 0 || o.ThresholdKg >= 0)) leftovers.Add(o);
+            bool loaded;
+            lock (_brakeFadeOverridesLock)
+            {
+                loaded = _brakeFadeLeftovers == null;
+                if (loaded)
+                {
+                    _brakeFadeLeftovers = leftovers;
+                    _brakeFadeLeftoversLoadedUtc = DateTime.UtcNow;
+                }
+                else leftovers = _brakeFadeLeftovers!;
+            }
+            if (loaded && leftovers.Count > 0)
+                MozaLog.Info($"[AZOM/mBooster] {ShortIdentity(Identity)} Brake Fade left {leftovers.Count} override(s) from an earlier session; resolving against the unit's read-back");
+            if (loaded && saved != null && saved.Length != leftovers.Count) RaiseBrakeFadeOverridesChanged();
+            return leftovers.Count > 0;
+        }
+
+        /// <summary>
+        /// Resolve overrides an earlier session left (an unclean exit mid-fade),
+        /// on the primary worker's tick. Once the unit reports a register: if it
+        /// still holds the value Brake Fade wrote, write back the value it
+        /// replaced — or the profile's, if it sets one, as the connect apply
+        /// would; anything else means a profile apply or Pit House changed it
+        /// since, and the record is dropped. One that never reports within
+        /// <see cref="BrakeFadeLeftoverReadBackWait"/> is dropped unverified.
+        /// </summary>
+        internal void ServiceBrakeFadeLeftovers()
+        {
+            if (!BrakeFadeLeftoversPending()) return;
+            List<MBoosterBrakeFadeOverride> work;
+            DateTime loadedUtc;
+            lock (_brakeFadeOverridesLock)
+            {
+                if (_brakeFadeLeftovers == null || _brakeFadeLeftovers.Count == 0) return;
+                work = new List<MBoosterBrakeFadeOverride>(_brakeFadeLeftovers);
+                loadedUtc = _brakeFadeLeftoversLoadedUtc;
+            }
+            bool timedOut = DateTime.UtcNow - loadedUtc >= BrakeFadeLeftoverReadBackWait;
+            var remaining = new List<MBoosterBrakeFadeOverride>();
+            bool changed = false;
+            foreach (var o in work)
+            {
+                byte dev = (byte)o.Device;
+                // A unit id this lane doesn't have (yet: a routed chain finds
+                // its units after connect; or USB ↔ routed since) — never written to.
+                if (Array.IndexOf(MotorIds, dev) < 0)
+                {
+                    if (!timedOut) { remaining.Add(o); continue; }
+                    MozaLog.Warn($"[AZOM/mBooster] {ShortIdentity(Identity)} Brake Fade override left on unit 0x{dev:x2}, which this lane doesn't have; dropped");
+                    changed = true;
+                    continue;
+                }
+                var cfg = SingletonOwnerConfig(dev);
+                float restoreMm = (cfg?.TravelEndMm ?? -1) >= 0 ? cfg!.TravelEndMm : o.BaseTravelEndMm;
+                float restoreKg = (cfg?.MaxThresholdKg ?? -1) >= 0 ? cfg!.MaxThresholdKg : o.BaseThresholdKg;
+                bool travelPending = o.TravelEndMm >= 0 && !ResolveBrakeFadeLeftover(dev, "mbooster-brake-travel-end",
+                    MozaMBoosterProtocol.EncodeTravelMm(o.TravelEndMm),
+                    restoreMm >= 0 ? MozaMBoosterProtocol.EncodeTravelMm(restoreMm) : -1, timedOut);
+                bool thresholdPending = o.ThresholdKg >= 0 && !ResolveBrakeFadeLeftover(dev, "mbooster-brake-threshold",
+                    MozaMBoosterProtocol.EncodeThresholdKg(o.ThresholdKg),
+                    restoreKg >= 0 ? MozaMBoosterProtocol.EncodeThresholdKg(restoreKg) : -1, timedOut);
+                if (travelPending == o.TravelEndMm >= 0 && thresholdPending == o.ThresholdKg >= 0)
+                {
+                    remaining.Add(o); // nothing resolved yet
+                    continue;
+                }
+                changed = true;
+                if (!travelPending && !thresholdPending) continue;
+                remaining.Add(new MBoosterBrakeFadeOverride
+                {
+                    Device = o.Device,
+                    BaseTravelEndMm = travelPending ? o.BaseTravelEndMm : -1,
+                    TravelEndMm = travelPending ? o.TravelEndMm : -1,
+                    BaseThresholdKg = thresholdPending ? o.BaseThresholdKg : -1,
+                    ThresholdKg = thresholdPending ? o.ThresholdKg : -1,
+                });
+            }
+            if (!changed) return;
+            lock (_brakeFadeOverridesLock) _brakeFadeLeftovers = remaining;
+            RaiseBrakeFadeOverridesChanged();
+        }
+
+        /// <param name="restore">Raw value to write back; -1 = none known.</param>
+        /// <returns>True once resolved: restored, or dropped.</returns>
+        private bool ResolveBrakeFadeLeftover(byte dev, string name, int faded, int restore, bool timedOut)
+        {
+            int held = OutputRegisterValue(dev, name);
+            if (held < 0)
+            {
+                if (!timedOut) return false;
+                MozaLog.Warn($"[AZOM/mBooster] {ShortIdentity(Identity)} unit 0x{dev:x2} never reported {name}; Brake Fade override left from an earlier session dropped unverified");
+                return true;
+            }
+            if (held != faded)
+            {
+                MozaLog.Info($"[AZOM/mBooster] {ShortIdentity(Identity)} unit 0x{dev:x2} {name} = {held}, not the {faded} Brake Fade left; record dropped");
+                return true;
+            }
+            if (restore < 0)
+            {
+                MozaLog.Warn($"[AZOM/mBooster] {ShortIdentity(Identity)} unit 0x{dev:x2} still holds Brake Fade's {name} = {faded} but no value to restore is known; record dropped");
+                return true;
+            }
+            if (!SendIntWrite(name, restore, dev)) return false; // disconnected — retried
+            MozaLog.Info($"[AZOM/mBooster] {ShortIdentity(Identity)} unit 0x{dev:x2} still held Brake Fade's {name} = {faded} from an earlier session; restored to {restore}");
+            return true;
+        }
+
+        /// <summary>The config of the pedal that owns <paramref name="dev"/>'s
+        /// brake-named singleton registers (Travel, Max Threshold), as the
+        /// connect apply addresses them; null when none does yet.</summary>
+        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev)
+        {
+            var s = CurrentSettings;
+            if (s == null) return null;
+            var connected = _connectedAxes;
+            int sole = SoleConnectedAxis();
+            for (int axis = 0; axis < AxisSlotCount; axis++)
+            {
+                if (connected != null && (axis >= connected.Length || !connected[axis])) continue;
+                if (!OwnsSingletonRegisters(axis) || !TryCalibDeviceForAxis(axis, out byte d) || d != dev) continue;
+                return MozaMBoosterRegistry.PeekPedalConfig(s, axis, sole);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Brake Fade's live state on this lane, from the worker whose pedal
+        /// holds the Brake role; inactive when none does or the lane is
+        /// disconnected (the workers don't tick then).
+        /// </summary>
+        public MBoosterBrakeFadeStatus BrakeFadeStatus
+        {
+            get
+            {
+                if (!_connection.IsConnected) return default;
+                foreach (var w in _workers)
+                {
+                    var st = w.BrakeFadeStatus;
+                    if (st.Active) return st;
+                }
+                return default;
+            }
+        }
 
         /// <summary>
         /// Turn one sustained Test toggle on/off for pedal

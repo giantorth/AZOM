@@ -1327,122 +1327,246 @@ Both restore to the user's configured base value as brake temperature
 cools. No new/unverified wire ID involved for either — both reuse
 commands already confirmed real via Pit House USB captures.
 
-**This trades a hardware-verification risk for a different one: write
-frequency on a calibration channel.** Every other calibration write in
-this app — `TravelStartMm`/`TravelEndMm`, `EndstopFrontStiffness`/
+**These writes wear the pedal's EEPROM.** Every other calibration write
+in this app — `TravelStartMm`/`TravelEndMm`, `EndstopFrontStiffness`/
 `EndstopEndStiffness`, `CurveY`, `MaxThresholdKg` — only fires when a
-user drags a slider thumb, i.e. rarely, by design. There's no capture
-evidence or protocol-note guidance on whether the device is fine being
-written to repeatedly in real time (e.g. EEPROM wear if the firmware
-persists every write to flash rather than holding it in RAM until some
-explicit "commit"). `MBoosterEffectWorker.UpdateBrakeFadeTravelEnd`/
-`UpdateBrakeFadeThreshold` each mitigate this with their own explicit
-throttle rather than writing on every 20ms tick:
+user drags a slider thumb, i.e. rarely, by design. Brake Fade writes on
+its own, for as long as the brakes are hot. The user reports (2026-11-27)
+that the firmware stores both registers in EEPROM, so every write is a
+wear cycle and an override survives a power cycle. `UpdateBrakeFade`
+rations them on one shared schedule rather than writing on every 20ms
+tick:
 
-- `BrakeFadeWriteMinIntervalSec = 0.5` — at most one write every 500ms,
-  per calibration (Travel End and Max Threshold throttle independently).
+- **Update Rate** (`MBoosterEffectSettings.BrakeFadeUpdateSec`, 10–120 s,
+  default 15, the card's slider beside Source) — at most one round per
+  interval for both registers together. It was a fixed 10 s
+  (`BrakeFadeWriteMinIntervalSec`; the user asked for 5–10 s or less often).
+  Cooling back to the base value waits for its round too. It used to
+  bypass the throttle as a "safety" restore, so brakes hovering at the
+  onset temperature could write on every crossing.
 - `BrakeFadeWriteMinDeltaMm = 0.2` / `BrakeFadeWriteMinDeltaKg = 1.0` —
-  ignore target changes smaller than this (brake temp telemetry can be
-  noisy; not every fluctuation should become a wire write).
-- **Exception**: restoring to the exact configured base value (brakes
-  cooled below onset, or the effect gets disabled) always goes through
-  immediately for both, bypassing both the interval and delta checks —
-  this is a safety action, not a cosmetic ramp step, so it's never
-  throttled away.
+  within a round, a register is written only if its target moved this far
+  from what it holds, or is back at the base.
+- **Written at once**: an Enable or Test toggle edge (the user expects to
+  feel it), and `RestoreBrakeFade`'s lifecycle restores below. Both count
+  as the round's write, so the next temperature-driven write waits an
+  interval.
 
-**Each calibration requires its own known-safe value to restore to, or
-it individually stays fully inert.** `TravelEndMm`'s and
-`MaxThresholdKg`'s shared `-1` sentinel means "not yet set from this
-plugin" — the plugin doesn't know what the device's real current
-calibration is in that state (see "Pedal Feel" below on the Max Force
-fix that hit this same wall for `MaxThresholdKg` specifically). If
-`TravelEndMm < 0`, the travel-extension half does nothing; if
-`MaxThresholdKg < 0`, the force half does nothing — independently, so
-a user who's only configured one of the two still gets that one
-working. The user must configure both base values (drag the Pedal Feel
-Travel range slider and the Sim Input Mapping Max Threshold slider,
-each once) to get the full combined effect.
+The cost is lag: the pedal follows brake temperature in Update Rate steps, and the
+card's "now" values with it. Dragging Added Travel / Added Max Threshold
+while Test is on shows on the pedal at the next round, not at once.
 
-**Residual shutdown risk, explicitly accepted, not fully closed.** If
-the app is force-quit or crashes while brake temp is above onset (an
-override is live), the device can be left holding the extended
-Travel End / raised Max Threshold indefinitely — there is no watchdog
-outside this worker's own tick loop. `MBoosterEffectWorker.RestoreBrakeFade`
-writes both calibrations back to their base values on the unit that holds
-the override (the unit they were written to, tracked separately from the
-pedal's current target), and runs whenever the override would otherwise be
-orphaned: on `Stop()` (the common clean-disconnect/plugin-shutdown path), on
-calibration suspension, when the pedal's role moves off Brake or its axis
-gate closes, and before fading a different unit after the pedal's target
-changes. An override is dropped once its restore is queued (or when there is
-no configured base to restore to); one whose write couldn't go out
-(disconnected) stays applied and is retried. None of this can cover an
-abrupt process kill. If
-the pedal ever feels permanently "long and soft" after an unclean exit,
-dragging the respective slider once (which always writes) fixes it
-immediately.
+**Each calibration fades from the value the card shows as the pedal's,
+and restores to it.** That's the profile's `TravelEndMm` /
+`MaxThresholdKg`, else (`-1`, never set in this profile) the pedal's own:
+`MBoosterDeviceController.UnfadedTravelEndMm` / `UnfadedThresholdKg` —
+the value a live (or leftover) override on that unit replaced, else the
+unit's read-back. The override comes first because the read-back cache
+takes write echoes, so after a fade write it holds the faded value; the
+worker keeps an applied override's replaced value itself
+(`_brakeFadeFrom*`). The fallback applies only on the pedal that owns
+the unit's singleton registers (`OwnsSingletonRegisters`, its calib
+device = the one Brake Fade writes); a register with no value yet (no
+read-back) stays inert until one arrives, the other can still ramp.
 
-**Telemetry**: `MBoosterTelemetrySnapshot.BrakeTempC`, sourced from
-`StatusDataBase.BrakesTemperatureMax` (peak across all 4 corners — any
-one wheel overheating should trigger fade) in `MozaPlugin.cs`'s
-`DataUpdate`, normalized to Celsius via a fail-soft substring check on
-`TemperatureUnit` (contains "F" → treat as Fahrenheit and convert;
-otherwise assume Celsius — the same "unit gotcha" style already used
-for `VehicleSpeedMs`'s km/h→m/s conversion, since the real set of
-`TemperatureUnit` string values SimHub's game plugins write isn't
-documented anywhere). Confirmed to genuinely exist as a
-`StatusDataBase` member (verified by reflecting `GameReaderCommon.dll`
-directly) — but per-corner brake temp is less universally populated by
-individual SimHub game plugins than basics like `Brake`/`SpeedKmh`, so
-0 (unpopulated) is a real possibility for some titles, in which case
-`ramp01` never exceeds 0 and the effect never fires.
+The card shows the same values: the Pedal Feel End of Travel and Sim
+Input Mapping Max Threshold sliders seed an unset field from the
+override-excluded read-back (`SettingsControl.MBoosterUnfadedReadback`,
+re-checked on the per-tick refresh), so a fade never shows as the
+pedal's value, nor gets saved as it by the next edit. Max Threshold
+used to seed an unset field with a fixed 100 kg whatever the pedal held.
 
-**Design**, in `MBoosterEffectWorker.UpdateBrakeFade` — called every
-tick, computes one shared `ramp01` fraction from brake temp (or 1.0
-while the sustained Test toggle is on, or 0.0 while disabled) and
-passes it to `UpdateBrakeFadeTravelEnd`/`UpdateBrakeFadeThreshold` so
-both calibrations progress in lockstep. Neither touches the
-motor-stream slot or vibration priority ladder at all (this is a
-completely separate mechanism from the other five effects). One
-slider:
+**Restores.** `MBoosterEffectWorker.RestoreBrakeFade` writes both
+calibrations back on the unit that holds the override (the unit they were
+written to, tracked separately from the pedal's current target), and runs
+whenever the override would otherwise be orphaned: on `Stop()` (the common
+clean-disconnect/plugin-shutdown path), on calibration suspension, when the
+pedal's role moves off Brake or its axis gate closes, and before fading a
+different unit after the pedal's target changes. It writes the configured
+base, or — when the profile no longer sets one (a profile switch mid-fade) —
+the value the override replaced, which the worker keeps beside each applied
+value. An override is dropped once its restore is queued; one whose write
+couldn't go out (disconnected) stays applied and is retried.
 
-- **Onset Temperature (°C)** (300–900,
-  `MBoosterEffectSettings.BrakeFadeOnsetC`, bounds in
-  `MBoosterUiConstants.BrakeFadeOnsetMinC`/`MaxC`, default 550) — the
-  brake temperature above which both calibrations start ramping. Unlike
-  Lockup's hardcoded wheel-slip heuristic, this is user-configurable
-  because real fade onset varies hugely by pad compound and game (road
-  pads ~300°C, race pads 600°C+).
+**Surviving a restart (unclean exit).** An override lives in EEPROM, so a
+crash or force-quit mid-fade leaves the pedal faded across restarts and
+power cycles, and a later session would read the faded End of Travel / Max
+Threshold back as if it were the pedal's own setting. So every override is
+persisted the moment it is written, in the global (not per-profile)
+settings: `MozaPluginSettings.MBoosterBrakeFadeOverrides`, keyed like
+`MBoosterKnownPedals` (serial key and transport identity), one
+`MBoosterBrakeFadeOverride` per unit — the config device id, and for each
+register the value written and the value it replaced (-1 pair = not
+overridden). The record follows every write and restore
+(`MBoosterDeviceController.SetBrakeFadeLive` → the plugin's
+`OnMBoosterBrakeFadeOverridesChanged`, `PersistSettings`) and is removed once
+nothing is overridden.
 
-Each calibration ramps linearly from its own base value at
-`BrakeFadeOnsetC` to its own cap
-(`MBoosterUiConstants.BrakeFadeMaxTravelEndMm` = 47.9mm, explicitly
-below `TravelMaxMm`'s 49.7mm slider ceiling per direct instruction, not
-derived from any spec; `BrakeFadeMaxThresholdKg` = 200kg, the
-theoretical full-scale `MaxThresholdKg`'s own wire encoding uses) at
-`BrakeFadeOnsetC + BrakeFadeSpanC` (`BrakeFadeSpanC = 200`, fixed, not
-user-configurable — same "one configurable knob, one fixed span"
-pattern Threshold's trigger/release hysteresis uses). If a base value
-is already at or above its own cap, there's no room to extend and that
-calibration is a no-op (never shrinks below the user's own configured
-base).
+On the next connect, once the lane's settings are final (serial resolved —
+no fade can run before then), the controller loads what was left and
+resolves it on the primary worker's tick (`ServiceBrakeFadeLeftovers`),
+comparing each register with the unit's own read-back (the connect read
+burst fills the `OutputRegisterValue` cache):
 
-The sustained Test toggle forces both caps for as long as it's on
-(same always-allow-off semantics as the other effects' tests — see
-`MBoosterDeviceController.SetEngineTestActive`), bypassing Enabled and
-the temperature gate — there's no live brake-temperature signal to
-preview against outside a real drive with genuinely hot brakes, and
-unlike those tests, this one produces a real, physically verifiable
-change: the pedal should visibly/physically require more travel and
-more force while the test is on, and snap back the moment it's
-switched off.
+- The unit still reports the exact value Brake Fade wrote: it is a leftover.
+  AZOM writes back the profile's value if the pedal that owns the unit's
+  Travel / Max Threshold registers sets one (what the connect apply writes;
+  writing it also wins any race with that apply), else the value the
+  override replaced.
+- It reports anything else: a profile apply, Pit House or a clean restore
+  already changed it. The record is dropped with no write.
+- It never reports within 30s, or the record names a unit id the lane doesn't
+  have (USB ↔ routed since; a routed chain finds its units after connect, so
+  this waits too): dropped, logged at Warn, nothing written.
 
-### Custom Effects — user-defined NCalc/SimHub-driven vibration (Experimental)
+No worker fades on the lane while a leftover is pending, so a fresh fade
+can't interleave with a restore. A restart while the brakes are hot
+therefore costs a restore then a new fade write. A clean shutdown restores
+but may not get to persist the cleared record (the handler skips once the
+plugin is shutting down); the next connect then finds the unit at its base
+and drops the record unwritten.
+
+**Telemetry**: `MBoosterTelemetrySnapshot.BrakeTempC`, from SimHub's
+`DataCorePlugin.GameData.BrakesTemperatureMax`
+(`StatusDataBase.BrakesTemperatureMax`, `MBoosterBrakeFade.SourceProperty`)
+in `MozaPlugin.DataUpdate`, unless the card's **Source** sets another
+(`MBoosterEffectSettings.BrakeFadeSourceFormula`, lane-wide; empty or the
+default property = the default). That's a SimHub property or formula
+(bare path, NCalc or `js:`, edited with Custom Effects' pencil/ƒₓ field —
+see "Custom Effects" below), evaluated by the worker each tick with the
+custom effects' haptics evaluator (`MBoosterBrakeFade.SourceTempC`) and by
+the card with `MozaPlugin.EvalHapticsFormula`. Its value is read in
+SimHub's temperature unit, like the default property, and the label says
+which; the snapshot's `BrakeTempUnit` falls back to the setting itself
+(`MozaPlugin.SimHubTemperatureUnit`) without game data. A raw game
+property in a fixed unit needs converting in the formula. Reflecting
+`GameReaderCommon.dll`:
+
+- `BrakesTemperatureMax` is a plain `double`, not nullable. SimHub sets it
+  to the max of `BrakeTemperatureFrontLeft/FrontRight/RearLeft/RearRight`
+  each frame, so it's the hottest corner — any one overheating wheel fades
+  the pedal. A game that doesn't fill in the corners leaves it 0, and the
+  fade never starts.
+- `TemperatureUnit` is the user's SimHub unit setting
+  (`GameUnitSettings.LocalTemperatureUnitString`, the name of enum
+  `LocalTemperatureUnit`: `Celcius` (sic), `Fahrenheit`, `Kelvin`), not a
+  per-game hint. `MBoosterBrakeFade.ToCelsius` converts from it ("F" →
+  Fahrenheit, "K" → Kelvin, anything else Celsius) and passes the raw unit
+  on as `BrakeTempUnit`. Kelvin used to be taken as Celsius, fading 273°
+  early.
+- The unit is per game: `GameManagerBase` converts every temperature with
+  `ConvertDegreesCToUserUnit` → its `GameUnitSettings` (the game's display
+  override, else SimHub's global units), and `StatusData` takes
+  `TemperatureUnit` from the same object. The card reads it without a
+  game running as `PluginManager.GameManager.GameUnitSettings`
+  (`MozaPlugin.SimHubTemperatureUnit`), the path SimHub's own dash
+  "Temperature Unit" text uses.
+
+**Design**, in `MBoosterEffectWorker.UpdateBrakeFade` with the math in
+`MBoosterBrakeFade` — called every tick on the worker whose pedal holds
+the Brake role, it computes one fade fraction from brake temp (1.0 while
+the sustained Test toggle is on, 0.0 while disabled) and passes each
+calibration's target to `UpdateBrakeFadeTravelEnd`/
+`UpdateBrakeFadeThreshold`, so both progress in lockstep. Neither touches
+the motor-stream slot or vibration priority ladder at all (this is a
+completely separate mechanism from the vibration effects). The settings
+are lane-wide (`MBoosterDeviceSettings.BrakeFade`, one brake temperature
+per unit); the bases are the Brake pedal's own. Four settings, all set
+on the card's graph (below):
+
+- **Onset Temperature** (230–1190°C,
+  `MBoosterEffectSettings.BrakeFadeOnsetC`, default 550) — fade starts.
+  The floor is ~450°F (230°C = 446°F, 503 K); it was 300°C (road pads
+  fade from ~300°C) until 2026-11-28.
+- **Maximum Fade Temperature** (240–1200°C, `BrakeFadeFullC`) — fade is
+  full. The two stay `BrakeFadeTempMinGapC` (10°C) apart; dragging one
+  past the other pushes it. Null (a profile from before this setting)
+  means Onset + `BrakeFadeLegacySpanC` (200), the old fixed span; the
+  first edit of either temperature stores it.
+- **Added Travel** (0–51.6 mm, `BrakeFadeAddedTravelMm`, default 10) —
+  pedal-face arc mm (see "Travel display: pedal-face arc mm"), the unit
+  the End of Travel slider shows, added to the base End of Travel at full
+  fade. The target is `ScrewMm(ArcMm(base) + fade × added)`. The range
+  ends at the most the cap leaves room for: arc(47.9) − arc(7.6, the
+  shortest End of Travel), floored to 0.1.
+- **Added Max Threshold** (`BrakeFadeAddedThresholdPct`, default 50) —
+  share of the base Max Threshold added at full fade:
+  `base × (1 + fade × pct / 100)`, capped at 200 kg. Its range runs to
+  the whole % that reaches 200 kg from the base
+  (`MBoosterBrakeFade.AddedThresholdMaxPct`: +300 % from 50 kg, 0 at
+  200), or 0–100 % while the base is unknown; it used to stop at +100 %.
+
+Temperatures are stored in °C but shown and dragged in SimHub's unit, in
+tens of it, so a °F pick stores a fractional °C; the °C bounds clamp after
+conversion.
+
+Fade is linear in temperature between Onset and Maximum Fade. Both
+targets are capped (`MBoosterUiConstants.BrakeFadeMaxTravelEndMm` =
+47.9 screw mm = 61.5 arc mm as the card shows it, explicitly below
+`TravelMaxMm`'s 49.7 screw mm (63.9 arc) slider ceiling per direct
+instruction, not derived from any spec; `BrakeFadeMaxThresholdKg` =
+200kg, the full scale of `MaxThresholdKg`'s wire encoding) and never go
+below the base. If a base value is already at or above its cap, that
+calibration is a no-op. Everything the card shows for travel is arc mm
+(`MBoosterTravelArc.ShownArcMm`); screw mm stays in the wire values, the
+cap constant and the worker's 0.2mm write delta.
+
+Before these settings, both calibrations ramped from the base straight to
+the caps over a fixed 200°C span — at full fade every pedal went to
+47.9 screw mm (61.5 arc) and 200kg, whatever its own setting.
+
+**Card readout** (`SettingsControl.RefreshMBoosterBrakeFadeReadout`, on
+the 500ms refresh and every Brake Fade edit), in SimHub's unit:
+
+- `BrakeFadeGraph`, against a fixed 130–1200°C axis (from 100° below the
+  Onset floor; ticks at round values of the shown unit; Onset / Maximum
+  Fade labelled above): what
+  the fade adds to End of Travel (cyan, arc mm, 0 to Added Travel's max
+  at the top) and Max Threshold (amber, % up to its 200 kg top), each flat to Onset,
+  ramping to Maximum Fade, flat after. The ramps are sampled through
+  `MBoosterBrakeFade.TravelEndMm/ThresholdKg`, so a cap flattens its line
+  early; the asked-for ramp then stays dashed up to its knee, which is
+  labelled with its Added amount (+mm / +%).
+  The left gutter has both values at no fade (the base), the right at full
+  fade; "—" and a faint line = base not set, nothing to fade. The base is
+  the Brake worker's (`MBoosterDeviceController.BrakeFadeStatus`) while it
+  runs, else the pedal's config. A dashed line marks the live brake
+  temperature (`MozaMBoosterRegistry.LatestTelemetry`) while a game runs;
+  while the fade runs (Enabled with a game, or Test), dots on the lines
+  carry what the pedal holds now — the last value written, so up to one
+  write round (Update Rate) behind. Test pins them to the full-fade knee.
+- The knees are the only editor (`BrakeFadeGraph.Dragged` →
+  `SettingsControl.MBoosterBrakeFadeGraph_Dragged`, which clamps and
+  stores; temperatures arrive in °C): Onset sideways; each full-fade knee
+  sideways (Maximum Fade) and up/down (its Added amount). Temperatures
+  snap to tens of the shown unit, Added Travel to 0.1 mm, Added Max
+  Threshold to 1 %; an axis moves only after 3 px, so a vertical drag
+  leaves the temperature alone.
+- With no device selected (the no-hardware preview) the card edits a
+  local copy (`_mboosterBrakeFadePreview`), never saved, so it still
+  responds.
+- A `StatusPill` beside Enable / Test: Off, Waiting for
+  pedal (no Brake worker running it: disconnected, leftovers pending,
+  calibration), Test, Waiting for game, Below onset, Fading n%, Full fade.
+- The **Source** field (`FormulaFieldTemplate`), labelled with the unit
+  its value is read in, under the graph.
+
+The sustained Test toggle holds both calibrations at their full-fade
+values for as long as it's on (same always-allow-off semantics as the
+other effects' tests — see `MBoosterDeviceController.SetEngineTestActive`),
+bypassing Enabled and the temperature gate — there's no live
+brake-temperature signal to preview against outside a real drive with
+genuinely hot brakes, and unlike those tests, this one produces a real,
+physically verifiable change: the pedal should visibly/physically
+require more travel and more force while the test is on, and snap back
+the moment it's switched off.
+
+### Custom Effects — user-defined NCalc/SimHub-driven vibration
 
 Seventh addition to the Effects card, and the first that isn't a fixed,
 pre-built effect: a user-addable list of custom effects
 (`MBoosterDeviceSettings.CustomEffects`, `List<MBoosterCustomEffect>`),
-each rendered as its own Expander in the "Custom Effects (Experimental)"
+each rendered as its own Expander in the "Custom Effects"
 card below the five built-in effects. Each entry has Name, Enable, a
 Formula field, an optional Threshold gate, and Frequency/Intensity
 sliders. A "+ Add Custom Effect" button creates a new blank entry; each
@@ -1452,27 +1576,22 @@ entry's own "Delete Effect" button removes it.
 the same dual-mode pencil/ƒₓ editor `docs/ncalc-channel-mapping.md`
 already built for the telemetry channel-mapper, applied to
 `MBoosterCustomEffect.Formula` instead of a channel's `SimHubProperty`.
-`MBoosterCustomEffectRow` (`UI/MBoosterCustomEffectRow.cs`) carries its
-own copy of the sync/serialize logic
-(`Expression`/`ApplyEditedFormula`/`MakeExpression`/
-`ApplyStoredToExpression`/`SerializeExpression`) mirroring
-`Devices/Ui/ChannelMappingRow.cs` line-for-line minus the FSR1/CM1
-boundary-stepper baggage that doesn't apply here:
+`MBoosterCustomEffectRow` derives from `FormulaFieldBase`
+(`UI/FormulaField.cs`), drawn by `SettingsControl.xaml`'s
+`FormulaFieldTemplate`; Brake Fade's source is the same field (a
+delegate-backed `FormulaField`), so both get identical buttons:
 
 - **Pencil** → the simple inline editor: a filterable, virtualized list
   of every live SimHub property name (`MozaPlugin.GetAllSimHubPropertyNames()`,
-  snapshotted once per tab repopulate so every row shares one backing
-  list). Picking one commits a bare property path.
-- **ƒₓ** → SimHub's own `BindingEditor` dialog (`SimHub.Plugins
-  .OutputPlugins.EditorControls`), opened against the shared
-  `NCalcEngineBase` (`MozaPlugin.ChannelFormulaEngine`) and a throwaway
-  copy of the row's `ExpressionValue` so the dialog never mutates the
-  live formula mid-edit — full NCalc `[prop]` expressions or a `js:`
-  JavaScript escape, exactly as in the dashboard/channel-mapper formula
-  dialog. `SettingsControl.MBoosterAdvancedEditFormula_Click` is a
-  byte-for-byte port of `DashboardManagementControl
-  .AdvancedEditMapping_Click`, retargeted at the custom-effects row
-  collection.
+  re-read on each open, as the game's properties change with the game).
+  Picking one commits a bare property path. One inline editor is open at
+  a time across all fields (`SettingsControl.FormulaFields`).
+- **ƒₓ** → SimHub's own `BindingEditor` dialog through
+  `FormulaEditing.EditAsync`, opened against the shared `NCalcEngineBase`
+  (`MozaPlugin.ChannelFormulaEngine`) on the shown formula — full NCalc
+  `[prop]` expressions or a `js:` JavaScript escape, exactly as in the
+  dashboard/channel-mapper formula dialog. OK stores the result (a sole
+  `[property]` unwrapped to a bare path), cancel leaves it.
 
 Formula stays a single persisted string (`MBoosterCustomEffect.Formula`)
 exactly like `ChannelDefinition.SimHubProperty` — no schema/persistence
@@ -1502,7 +1621,7 @@ last one processed reaches the motor (same latest-wins masking rule as
 every other pair in the priority ladder — see "Stream lane" above).
 Custom effects are emitted right after Engine/Road Texture and before
 Abs/Lockup/Threshold in `Tick()`, so a real safety-relevant braking cue
-always overrides an experimental custom effect, but a custom effect can
+always overrides a custom effect, but a custom effect can
 override ambient Engine vibration.
 
 Capped at `CustomEffectScaleMax = 0.10` (same ceiling as Engine) since a

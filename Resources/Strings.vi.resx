@@ -570,9 +570,9 @@ Id: {2}</value></data>
   <data name="Label_StalksLastPressed" xml:space="preserve"><value>Lần nhấn cuối: nút {0}</value></data>
   <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>Tải mặc định ETS2/ATS</value></data>
   <data name="Button_ResyncStages" xml:space="preserve"><value>Đồng bộ lại gạt mưa và đèn</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>Hiệu ứng tùy chỉnh (Thử nghiệm)</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// thử nghiệm — rung do người dùng định nghĩa bằng công thức SimHub/NCalc</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Thử nghiệm — mỗi hiệu ứng tùy chỉnh làm rung động cơ bằng thuộc tính SimHub hoặc công thức NCalc mà bạn cung cấp. Tất cả hiệu ứng tùy chỉnh (và hiệu ứng Engine tích hợp) dùng chung một kênh, nên tại một thời điểm chỉ một hiệu ứng có thể điều khiển động cơ; hiệu ứng đang hoạt động được xử lý gần nhất sẽ thắng. Tần số/Cường độ hoạt động như thanh trượt của Engine.</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>Hiệu ứng tùy chỉnh</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// rung do người dùng định nghĩa bằng công thức SimHub/NCalc</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Mỗi hiệu ứng tùy chỉnh làm rung động cơ bằng thuộc tính SimHub hoặc công thức NCalc mà bạn cung cấp. Tất cả hiệu ứng tùy chỉnh (và hiệu ứng Engine tích hợp) dùng chung một kênh, nên tại một thời điểm chỉ một hiệu ứng có thể điều khiển động cơ; hiệu ứng đang hoạt động được xử lý gần nhất sẽ thắng. Tần số/Cường độ hoạt động như thanh trượt của Engine.</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>Một thuộc tính SimHub (ví dụ SpeedKmh) hoặc công thức NCalc (ví dụ [Rpms] / [CarSettings_MaxRPM]). Khi tắt "Dùng ngưỡng", giá trị (giới hạn 0..1) điều chỉnh Cường độ liên tục. Khi bật, hiệu ứng rung theo Cường độ đã đặt mỗi khi giá trị đạt hoặc vượt ngưỡng.</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>Dùng ngưỡng</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>Tên</value></data>
@@ -628,11 +628,10 @@ Id: {2}</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>Góc</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>Loadcell</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>CẢM GIÁC BÀN ĐẠP &amp; ÁNH XẠ ĐẦU VÀO SIM</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>Mất Phanh Do Nhiệt (Thử nghiệm)</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>Nhiệt Độ Bắt Đầu (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Thử nghiệm — trong khi đang hoạt động, ghi các giá trị hiệu chỉnh phần cứng thực tế cho Kết thúc Hành trình và Ngưỡng tối đa (cần nhiều hành trình và lực hơn), sau đó khôi phục các giá trị bạn đã cấu hình khi phanh nguội dần. Yêu cầu các giá trị này đã được thiết lập trong Cảm giác Bàn đạp / Ánh xạ Đầu vào Sim — nếu không sẽ không có tác dụng.</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>Lực G (Cảm giác bàn đạp quán tính) (Thử nghiệm)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Thử nghiệm — đẩy chính bàn đạp dưới chân bạn tỷ lệ với lực G dọc theo thời gian thực (tăng tốc đẩy về phía trước, phanh đẩy về phía sau), thay vì rung. Hành trình bàn đạp tối đa đặt mức di chuyển ở lực G tối đa; Tốc độ phản hồi đặt tốc độ bàn đạp đạt tới vị trí mới.</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>Mất Phanh Do Nhiệt</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Tăng hành trình và lực tối đa cần thiết khi phanh nóng lên.</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>Lực G (Cảm giác bàn đạp quán tính)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Đẩy chính bàn đạp dưới chân bạn tỷ lệ với lực G dọc theo thời gian thực (tăng tốc đẩy về phía trước, phanh đẩy về phía sau), thay vì rung. Hành trình bàn đạp tối đa đặt mức di chuyển ở lực G tối đa; Tốc độ phản hồi đặt tốc độ bàn đạp đạt tới vị trí mới.</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>Hành trình bàn đạp tối đa (mm)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>Tốc độ phản hồi (%)</value></data>
   <data name="Section_BugReport" xml:space="preserve"><value>BÁO CÁO SỰ CỐ</value></data>
@@ -996,4 +995,11 @@ Id: {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>Cường độ (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>Nhiễu trắng (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>Hành trình khả dụng (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>Đang chờ bàn đạp</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>Đang chờ trò chơi</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>Dưới ngưỡng bắt đầu</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Mất phanh {0}%</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Mất phanh tối đa</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Tần suất Cập nhật (giây)</value></data>
 </root>

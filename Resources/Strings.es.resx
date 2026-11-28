@@ -575,9 +575,9 @@ Id: {2}</value></data>
   <data name="Label_StalksLastPressed" xml:space="preserve"><value>Último pulsado: botón {0}</value></data>
   <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>Cargar valores por defecto ETS2/ATS</value></data>
   <data name="Button_ResyncStages" xml:space="preserve"><value>Resincronizar limpiaparabrisas y luces</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>Efectos personalizados (experimental)</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// experimental: vibración definida por el usuario mediante fórmulas de SimHub/NCalc</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Experimental: cada efecto personalizado hace vibrar el motor usando una propiedad de SimHub o una fórmula de NCalc que proporciones. Todos los efectos personalizados (y el efecto Engine integrado) comparten un mismo canal, por lo que solo uno puede accionar el motor a la vez; gana el último efecto activo procesado. Frecuencia/Intensidad se comportan como los controles del Engine.</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>Efectos personalizados</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// vibración definida por el usuario mediante fórmulas de SimHub/NCalc</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Cada efecto personalizado hace vibrar el motor usando una propiedad de SimHub o una fórmula de NCalc que proporciones. Todos los efectos personalizados (y el efecto Engine integrado) comparten un mismo canal, por lo que solo uno puede accionar el motor a la vez; gana el último efecto activo procesado. Frecuencia/Intensidad se comportan como los controles del Engine.</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>Una propiedad de SimHub (p. ej. SpeedKmh) o una fórmula de NCalc (p. ej. [Rpms] / [CarSettings_MaxRPM]). Con «Usar umbral» desactivado, el valor (limitado a 0..1) escala la intensidad de forma continua. Activado, el efecto pulsa a la intensidad configurada cuando el valor alcanza o supera el umbral.</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>Usar umbral</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>Nombre</value></data>
@@ -633,11 +633,10 @@ Id: {2}</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>Ángulo</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>Célula de Carga</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>SENSACIÓN DEL PEDAL &amp; MAPEO DE ENTRADA DE SIMULACIÓN</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>Desvanecimiento de Frenos (Experimental)</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>Temperatura de Inicio (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Experimental — mientras está activo, escribe las calibraciones de hardware reales de Fin de Recorrido y Umbral máximo (se necesita más recorrido y más fuerza), y luego restaura tus valores configurados a medida que los frenos se enfrían. Requiere que esos valores ya estén establecidos en Sensación del Pedal / Mapeo de Entrada de Simulación; de lo contrario, no tiene efecto.</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>Fuerza G (Sensación inercial del pedal) (Experimental)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Experimental — empuja el propio pedal bajo tu pie en proporción a la G longitudinal en tiempo real (acelerar empuja hacia delante, frenar hacia atrás), en lugar de vibrar. Recorrido máximo del pedal define cuánto se mueve a plena G; Velocidad de respuesta define con qué rapidez el pedal alcanza la nueva posición.</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>Desvanecimiento de Frenos</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Aumenta el recorrido y la fuerza máxima necesarios a medida que se calientan los frenos.</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>Fuerza G (Sensación inercial del pedal)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Empuja el propio pedal bajo tu pie en proporción a la G longitudinal en tiempo real (acelerar empuja hacia delante, frenar hacia atrás), en lugar de vibrar. Recorrido máximo del pedal define cuánto se mueve a plena G; Velocidad de respuesta define con qué rapidez el pedal alcanza la nueva posición.</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>Recorrido máximo del pedal (mm)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>Velocidad de respuesta (%)</value></data>
   <data name="Section_BugReport" xml:space="preserve"><value>INFORMAR DE UN PROBLEMA</value></data>
@@ -1001,4 +1000,11 @@ Id: {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>Intensidad (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>Ruido blanco (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>Recorrido útil (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>Fuente</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>Esperando el pedal</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>Esperando el juego</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>Por debajo del inicio</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Desvanecimiento {0} %</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Desvanecimiento máximo</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Frecuencia de Actualización (s)</value></data>
 </root>

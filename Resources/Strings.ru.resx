@@ -570,9 +570,9 @@ Id: {2}</value></data>
   <data name="Label_StalksLastPressed" xml:space="preserve"><value>Последнее нажатие: кнопка {0}</value></data>
   <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>Загрузить настройки ETS2/ATS по умолчанию</value></data>
   <data name="Button_ResyncStages" xml:space="preserve"><value>Пересинхронизировать стеклоочистители и свет</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>Пользовательские эффекты (экспериментально)</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// экспериментально — пользовательская вибрация на основе формул SimHub/NCalc</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Экспериментально — каждый пользовательский эффект заставляет мотор вибрировать, используя указанное вами свойство SimHub или формулу NCalc. Все пользовательские эффекты (и встроенный эффект Engine) используют один канал, поэтому одновременно мотором может управлять только один; побеждает последний обработанный активный эффект. Частота/интенсивность работают как ползунки Engine.</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>Пользовательские эффекты</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// пользовательская вибрация на основе формул SimHub/NCalc</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Каждый пользовательский эффект заставляет мотор вибрировать, используя указанное вами свойство SimHub или формулу NCalc. Все пользовательские эффекты (и встроенный эффект Engine) используют один канал, поэтому одновременно мотором может управлять только один; побеждает последний обработанный активный эффект. Частота/интенсивность работают как ползунки Engine.</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>Свойство SimHub (например, SpeedKmh) или формула NCalc (например, [Rpms] / [CarSettings_MaxRPM]). Если «Использовать порог» выключен, значение (ограниченное 0..1) непрерывно масштабирует интенсивность. Если включён, эффект пульсирует с заданной интенсивностью, когда значение достигает порога или выше.</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>Использовать порог</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>Имя</value></data>
@@ -628,11 +628,10 @@ Id: {2}</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>Угол</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>Тензодатчик</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>ОЩУЩЕНИЕ ПЕДАЛИ &amp; СОПОСТАВЛЕНИЕ ВВОДА СИМУЛЯТОРА</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>Затухание тормозов (Экспериментально)</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>Температура начала (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Экспериментально — пока активно, записывает реальные калибровки оборудования для конца хода и макс. порога (требуется больше хода и больше усилия), а затем восстанавливает заданные вами значения по мере остывания тормозов. Требует, чтобы эти значения уже были заданы в разделе «Ощущение педали / Сопоставление ввода симулятора» — иначе не действует.</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>Перегрузка (Инерционное ощущение педали) (Экспериментально)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Экспериментально — вместо вибрации сама педаль перемещается под вашей ногой пропорционально текущему продольному ускорению (разгон толкает вперёд, торможение — назад). Максимальный ход педали задаёт, насколько она смещается при максимальной перегрузке; Скорость отклика — как быстро педаль приходит в новое положение.</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>Затухание тормозов</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Увеличивает ход и максимальное усилие по мере нагрева тормозов.</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>Перегрузка (Инерционное ощущение педали)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Вместо вибрации сама педаль перемещается под вашей ногой пропорционально текущему продольному ускорению (разгон толкает вперёд, торможение — назад). Максимальный ход педали задаёт, насколько она смещается при максимальной перегрузке; Скорость отклика — как быстро педаль приходит в новое положение.</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>Максимальный ход педали (мм)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>Скорость отклика (%)</value></data>
   <data name="Section_BugReport" xml:space="preserve"><value>СООБЩИТЬ О ПРОБЛЕМЕ</value></data>
@@ -996,4 +995,11 @@ Id: {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>Интенсивность (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>Белый шум (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>Полезный ход (мм)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>Источник</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>Ожидание педали</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>Ожидание игры</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>Ниже начала</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Затухание {0}%</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Полное затухание</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Частота обновления (с)</value></data>
 </root>

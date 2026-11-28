@@ -228,20 +228,14 @@ namespace MozaPlugin
                 // Nullable — 0 for games that don't report it.
                 double longitudinalG = -(nd?.AccelerationSurge ?? 0.0) / StandardGravityMs2;
                 // Brake Fade's temperature signal — peak across all 4
-                // corners (any one wheel overheating should trigger the
-                // warning, not just the average). BrakesTemperatureMax is
-                // nullable — 0 for games that don't report it. Normalized
-                // to Celsius: TemperatureUnit is a per-game display hint
-                // (Celsius/Fahrenheit), same "unit gotcha" the protocol
-                // note warns about for speed fields elsewhere in this
-                // method — fail-soft substring match rather than an exact
-                // string comparison, since the real set of values SimHub's
-                // game plugins actually write isn't documented anywhere.
+                // corners (any one wheel overheating should trigger fade,
+                // not just the average). In SimHub's TemperatureUnit (the
+                // user's Celsius/Fahrenheit/Kelvin setting); 0 when no
+                // game data.
                 double brakeTempRaw = nd?.BrakesTemperatureMax ?? 0.0;
-                string tempUnit = nd?.TemperatureUnit ?? "";
-                double brakeTempC = tempUnit.IndexOf("F", StringComparison.OrdinalIgnoreCase) >= 0
-                    ? (brakeTempRaw - 32.0) * 5.0 / 9.0
-                    : brakeTempRaw;
+                // The setting itself without game data, for a Brake Fade source formula.
+                string? tempUnit = nd?.TemperatureUnit ?? SimHubTemperatureUnit;
+                double brakeTempC = MBoosterBrakeFade.ToCelsius(brakeTempRaw, tempUnit);
                 // Gear-change edge for the mBooster's Gear Shift effect —
                 // same string-latch + warm-up-guard pattern as
                 // CheckGearshiftEvent (wheelbase) / CheckAb9GearshiftEvent,
@@ -282,6 +276,7 @@ namespace MozaPlugin
                     suspensionHeaveG: suspensionHeaveG,
                     longitudinalG: longitudinalG,
                     brakeTempC: brakeTempC,
+                    brakeTempUnit: tempUnit,
                     gearShiftSeq: _mboosterShiftSeq,
                     gearIsNeutral: gearIsNeutral,
                     clutchBitePointPct: _currentClutchBitePointPct,

@@ -115,6 +115,20 @@ namespace MozaPlugin.UI
             return name => haveDev ? c!.OutputRegisterValue(dev, name) : -1;
         }
 
+        /// <summary>The selected pedal's own End of Travel (screw mm) and Max
+        /// Threshold (kg) as its unit reports them, Brake Fade's override
+        /// excluded (<see cref="MBoosterDeviceController.UnfadedTravelEndMm"/>);
+        /// -1 unknown, or when this pedal doesn't own the unit's singleton
+        /// registers.</summary>
+        private (float TravelEndMm, float ThresholdKg) MBoosterUnfadedReadback()
+        {
+            var c = CurrentMBoosterController();
+            if (c == null || !c.OwnsSingletonRegisters(_mboosterEffectPedalIndex)
+                || !TryMBoosterCalibDevice(c, _mboosterEffectPedalIndex, out byte dev))
+                return (-1, -1);
+            return (c.UnfadedTravelEndMm(dev), c.UnfadedThresholdKg(dev));
+        }
+
         private void MBoosterRangeStartSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => SetMBoosterRangeEnd(true, e.NewValue);
         private void MBoosterRangeEndSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => SetMBoosterRangeEnd(false, e.NewValue);
 

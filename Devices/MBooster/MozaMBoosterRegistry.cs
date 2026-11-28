@@ -126,6 +126,8 @@ namespace MozaPlugin.Devices.MBooster
         private readonly Action<string, byte[]>? _onAxisTypesResolved;
         private readonly Func<MBoosterDeviceController, bool>? _settingsReady;
         private readonly Action<string, string>? _onChainUnitSerialResolved;
+        private readonly Func<string, MBoosterBrakeFadeOverride[]?>? _brakeFadeOverridesLookup;
+        private readonly Action<MBoosterDeviceController>? _onBrakeFadeOverridesChanged;
         private readonly MBoosterShakeItSink? _shakeItSink;
         private readonly Func<bool>? _pedalSlotDetected;
 
@@ -276,9 +278,13 @@ namespace MozaPlugin.Devices.MBooster
             Action<string, byte[]>? onAxisTypesResolved = null,
             Func<MBoosterDeviceController, bool>? settingsReady = null,
             Action<string, string>? onChainUnitSerialResolved = null,
-            MBoosterShakeItSink? shakeItSink = null)
+            MBoosterShakeItSink? shakeItSink = null,
+            Func<string, MBoosterBrakeFadeOverride[]?>? brakeFadeOverridesLookup = null,
+            Action<MBoosterDeviceController>? onBrakeFadeOverridesChanged = null)
         {
             _shakeItSink = shakeItSink;
+            _brakeFadeOverridesLookup = brakeFadeOverridesLookup;
+            _onBrakeFadeOverridesChanged = onBrakeFadeOverridesChanged;
             _data = data ?? throw new ArgumentNullException(nameof(data));
             _settingsLookup = settingsLookup ?? throw new ArgumentNullException(nameof(settingsLookup));
             _isShuttingDown = isShuttingDown ?? (() => false);
@@ -387,6 +393,7 @@ namespace MozaPlugin.Devices.MBooster
                     catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Chain-roles seed: {ex.Message}"); }
                     try { c.SeedAxisTypes(_axisTypesSeedLookup?.Invoke(kvp.Key)); }
                     catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Pedal-types seed: {ex.Message}"); }
+                    WireBrakeFadeOverrides(c);
                     _byIdentity[kvp.Key] = c;
                     _order.Add(c);
                     (added ??= new List<MBoosterDeviceController>()).Add(c);
@@ -532,6 +539,7 @@ namespace MozaPlugin.Devices.MBooster
                 catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Chain-roles seed: {ex.Message}"); }
                 try { c.SeedAxisTypes(_axisTypesSeedLookup?.Invoke(c.Identity)); }
                 catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Pedal-types seed: {ex.Message}"); }
+                WireBrakeFadeOverrides(c);
                 _byIdentity[c.Identity] = c;
                 _order.Add(c);
                 _orderSnapshot = _order.ToArray();
@@ -548,6 +556,18 @@ namespace MozaPlugin.Devices.MBooster
                 try { _onSerialResolved?.Invoke(c.Identity, c.Serial!); }
                 catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnSerialResolved replay: {ex.Message}"); }
             }
+        }
+
+        /// <summary>Persisted Brake Fade overrides in and out — see
+        /// MBoosterDeviceController.ServiceBrakeFadeLeftovers.</summary>
+        private void WireBrakeFadeOverrides(MBoosterDeviceController c)
+        {
+            c.BrakeFadeOverridesLookup = () => _brakeFadeOverridesLookup?.Invoke(c.Identity);
+            c.BrakeFadeOverridesChanged += () =>
+            {
+                try { _onBrakeFadeOverridesChanged?.Invoke(c); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnBrakeFadeOverridesChanged: {ex.Message}"); }
+            };
         }
 
         private void OnControllerDetected(MBoosterDeviceController c)
@@ -585,12 +605,22 @@ namespace MozaPlugin.Devices.MBooster
             catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnRoutingResolved: {ex.Message}"); }
         }
 
+        private MBoosterTelemetrySnapshot _latestTelemetry = MBoosterTelemetrySnapshot.Empty;
+        private readonly object _latestTelemetryLock = new object();
+
+        /// <summary>The telemetry last fanned out, for UI readouts (Brake Fade's source temperature).</summary>
+        public MBoosterTelemetrySnapshot LatestTelemetry
+        {
+            get { lock (_latestTelemetryLock) return _latestTelemetry; }
+        }
+
         /// <summary>
         /// Fan-out the latest game telemetry to every controller's worker.
         /// Called from <c>MozaPlugin.DataUpdate</c> once per SimHub tick.
         /// </summary>
         public void OnDataUpdate(in MBoosterTelemetrySnapshot snap)
         {
+            lock (_latestTelemetryLock) _latestTelemetry = snap;
             // Snapshot iteration — no registry lock across the settings lookup
             // (its own lock) and PostTelemetry (each worker's lock).
             var order = _orderSnapshot;

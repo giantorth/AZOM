@@ -28,7 +28,7 @@ namespace MozaPlugin.UI
     public partial class SettingsControl : UserControl
     {
 
-        // ===== Custom Effects (Experimental) =====
+        // ===== Custom Effects =====
         // Dynamic per-device list — unlike the eight built-in effects (static
         // named XAML controls wired one-by-one), the count here is
         // user-defined, so the ItemsControl is bound to an ObservableCollection
@@ -110,82 +110,45 @@ namespace MozaPlugin.UI
             _mboosterCustomEffectRows.Remove(row);
         }
 
-        // ── Formula editing — same dual-mode (pencil + ƒₓ) handlers as
-        // DashboardManagementControl's channel-mapping list, scoped to the
-        // custom-effects row collection instead. See
-        // MBoosterCustomEffectRow's "Formula editing" region.
+        // ── FormulaFieldTemplate's buttons (Custom Effects' rows, Brake Fade's
+        // source). See FormulaFieldBase.
 
-        private void MBoosterEditFormula_Click(object sender, RoutedEventArgs e)
+        private void FormulaFieldEdit_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not MBoosterCustomEffectRow row) return;
+            if ((sender as FrameworkElement)?.Tag is not FormulaFieldBase field) return;
             // Only one inline editor expanded at a time, same as the channel mapper.
-            foreach (var r in _mboosterCustomEffectRows)
-                if (!ReferenceEquals(r, row) && r.IsEditing) r.CancelEdit();
-            row.BeginEdit();
+            foreach (var other in FormulaFields())
+                if (!ReferenceEquals(other, field) && other.IsEditing) other.CancelEdit();
+            // Current list: the game's properties change with the game.
+            field.AllProperties = _plugin?.GetAllSimHubPropertyNames() ?? field.AllProperties;
+            field.BeginEdit();
         }
 
-        private void MBoosterCommitFormula_Click(object sender, RoutedEventArgs e)
+        private void FormulaFieldCommit_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not MBoosterCustomEffectRow row) return;
-            row.CommitEdit();
+            if ((sender as FrameworkElement)?.Tag is FormulaFieldBase field) field.CommitEdit();
         }
 
-        private void MBoosterCancelFormula_Click(object sender, RoutedEventArgs e)
+        private void FormulaFieldCancel_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not MBoosterCustomEffectRow row) return;
-            row.CancelEdit();
+            if ((sender as FrameworkElement)?.Tag is FormulaFieldBase field) field.CancelEdit();
         }
 
-        /// <summary>
-        /// Advanced edit: open SimHub's own formula editor (BindingEditor)
-        /// against the shared engine and a working copy of the row's
-        /// formula. On OK, write the result back through the row (which
-        /// serializes it into Formula and persists). Mirrors
-        /// DashboardManagementControl.AdvancedEditMapping_Click.
-        /// </summary>
-        private async void MBoosterAdvancedEditFormula_Click(object sender, RoutedEventArgs e)
+        /// <summary>ƒₓ: SimHub's own formula dialog on the shown formula; OK stores it.</summary>
+        private async void FormulaFieldAdvancedEdit_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not MBoosterCustomEffectRow row) return;
-            var engine = row.Engine;
-            if (engine == null)
-            {
-                MozaLog.Warn("[AZOM] mBooster custom-effect formula editor unavailable (SimHub engine not loaded)");
-                return;
-            }
-
-            // Work on a throwaway ExpressionValue so the dialog never mutates
-            // the row's live Expression mid-edit; copy back only on OK.
-            var src = row.Expression;
-            var working = new ExpressionValue
-            {
-                UseJavascript = src.UseJavascript,
-                Expression = src.Expression,
-                PreExpression = src.PreExpression,
-            };
-
-            var data = new DashboardBindingData
-            {
-                Formula = working,
-                Mode = string.IsNullOrWhiteSpace(working.Expression) ? BindingMode.None : BindingMode.Formula,
-                TargetPropertyName = row.Name,
-                TargetType = typeof(double),
-            };
-
-            try
-            {
-                var editor = new BindingEditor(engine) { DataContext = data };
-                var result = await editor.ShowDialogWindowAsync(this);
-                if ((int)result != 1) return; // not OK
-                if (data.Mode == BindingMode.Formula)
-                    row.ApplyEditedFormula(data.Formula?.Expression, data.Formula?.UseJavascript ?? false);
-                else
-                    row.ApplyEditedFormula("", false); // cleared
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn("[AZOM] mBooster custom-effect formula editor failed: " + ex.Message);
-            }
+            if ((sender as FrameworkElement)?.Tag is not FormulaFieldBase field) return;
+            var engine = field.Engine ??= _plugin?.ChannelFormulaEngine;
+            var result = await FormulaEditing.EditAsync(this, engine, field.DisplayFormula, field.FormulaTitle);
+            if (result != null) field.Formula = result;
         }
+
+        private IEnumerable<FormulaFieldBase> FormulaFields()
+        {
+            foreach (var row in _mboosterCustomEffectRows) yield return row;
+            if (_mboosterBrakeFadeSource != null) yield return _mboosterBrakeFadeSource;
+        }
+
 
         // PopulateMBoosterAxisRoles / OnMBoosterAxisRoleChanged / PopulateMBoosterEffectPedalCombo /
         // MBoosterEffectPedalCombo_SelectionChanged used to live here — all three retired in favor
@@ -425,11 +388,13 @@ namespace MozaPlugin.UI
             // per-control defaults; the seed writes go through _suppressor so the
             // slider ValueChanged handlers (which would no-op on the null target
             // anyway) stay quiet while the bindings still update the editors.
+            RefreshMBoosterBrakeFadeReadout();
             if (_mboosterDemoSeeded) return;
             using (_suppressor.Begin())
             {
                 SeedMBoosterConfigControls(null);
                 SeedMBoosterEffectControls(null);
+                SeedMBoosterBrakeFadeControls(null);
             }
             _mboosterDemoSeeded = true;
             // Leaves both calibration buttons disabled (no connected pedal) —
@@ -1014,33 +979,216 @@ namespace MozaPlugin.UI
 
         // Brake Fade — NOT a vibration effect. Dynamically rewrites the real
         // Travel End AND Max Threshold hardware calibrations in lockstep
-        // while brake temp is above BrakeFadeOnsetC (more travel AND more
-        // force needed to reach 100%), restoring the user's own configured
-        // values as it cools. See MBoosterEffectWorker.UpdateBrakeFade.
+        // while brake temp climbs from Onset to Maximum Fade Temperature
+        // (more travel AND more force needed to reach 100%), restoring the
+        // user's own configured values as it cools. Lane-wide settings (one
+        // brake temperature per unit). See MBoosterEffectWorker.UpdateBrakeFade
+        // and MBoosterBrakeFade.
         private void MBoosterBrakeFadeEnable_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents) return;
-            var s = CurrentMBoosterSettings();
-            if (s == null) return;
-            (s.BrakeFade ??= new MBoosterEffectSettings()).Enabled = MBoosterBrakeFadeEnable.IsChecked == true;
-            _plugin.SaveSettings();
+            EditedMBoosterBrakeFade(out var lane).Enabled = MBoosterBrakeFadeEnable.IsChecked == true;
+            SaveMBoosterBrakeFade(lane);
         }
-        // Brake temperature (°C) above which Travel End and Max Threshold
-        // start ramping — see MBoosterEffectSettings.BrakeFadeOnsetC.
-        private void MBoosterBrakeFadeOnsetSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+
+        // What the card edits with no device selected (the no-hardware preview),
+        // so it still responds; never saved.
+        private MBoosterEffectSettings _mboosterBrakeFadePreview = new MBoosterEffectSettings();
+
+        /// <summary>The Brake Fade settings the card edits: the lane's, else the preview's.</summary>
+        private MBoosterEffectSettings EditedMBoosterBrakeFade(out MBoosterDeviceSettings? lane)
+        {
+            lane = CurrentMBoosterSettings();
+            return lane == null ? _mboosterBrakeFadePreview : lane.BrakeFade ??= new MBoosterEffectSettings();
+        }
+
+        private void SaveMBoosterBrakeFade(MBoosterDeviceSettings? lane)
+        {
+            if (lane != null) _plugin.SaveSettings();
+            RefreshMBoosterBrakeFadeReadout();
+        }
+
+        /// <summary>Seed the Brake Fade card from the lane's settings (null =
+        /// defaults, which the preview then edits). Assumes the event
+        /// suppressor is active.</summary>
+        private void SeedMBoosterBrakeFadeControls(MBoosterEffectSettings? bf)
+        {
+            bf ??= _mboosterBrakeFadePreview = new MBoosterEffectSettings();
+            MBoosterBrakeFadeEnable.IsChecked = bf.Enabled;
+            MBoosterBrakeFadeSource.Reload();
+            int updateSec = MBoosterBrakeFade.UpdateIntervalSec(bf);
+            MBoosterBrakeFadeUpdateSlider.Value = updateSec;
+            SetValueText(MBoosterBrakeFadeUpdateValue, updateSec.ToString());
+            RefreshMBoosterBrakeFadeReadout();
+        }
+
+        // Seconds between Brake Fade's pedal write rounds — see
+        // MBoosterEffectSettings.BrakeFadeUpdateSec.
+        private void MBoosterBrakeFadeUpdateSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_suppressEvents) return;
-            int v = Math.Max((int)MBoosterUiConstants.BrakeFadeOnsetMinC, Math.Min((int)MBoosterUiConstants.BrakeFadeOnsetMaxC, (int)Math.Round(e.NewValue)));
-            MBoosterBrakeFadeOnsetValue.Text = v.ToString();
-            var s = CurrentMBoosterSettings();
-            if (s == null) return;
-            (s.BrakeFade ??= new MBoosterEffectSettings()).BrakeFadeOnsetC = v;
-            _plugin.SaveSettings();
+            int v = Math.Max(MBoosterUiConstants.BrakeFadeUpdateMinSec,
+                Math.Min(MBoosterUiConstants.BrakeFadeUpdateMaxSec, (int)Math.Round(e.NewValue)));
+            SetValueText(MBoosterBrakeFadeUpdateValue, v.ToString());
+            EditedMBoosterBrakeFade(out var lane).BrakeFadeUpdateSec = v;
+            SaveMBoosterBrakeFade(lane);
         }
+
+        // The brake temperature's source (MBoosterEffectSettings.BrakeFadeSourceFormula),
+        // edited like a custom effect's formula; empty = MBoosterBrakeFade.SourceProperty.
+        private FormulaField? _mboosterBrakeFadeSource;
+        private FormulaField MBoosterBrakeFadeSource
+        {
+            get
+            {
+                if (_mboosterBrakeFadeSource != null) return _mboosterBrakeFadeSource;
+                _mboosterBrakeFadeSource = new FormulaField(
+                    () =>
+                    {
+                        var lane = CurrentMBoosterSettings();
+                        return (lane == null ? _mboosterBrakeFadePreview : lane.BrakeFade)?.BrakeFadeSourceFormula ?? "";
+                    },
+                    v =>
+                    {
+                        var bf = EditedMBoosterBrakeFade(out var lane);
+                        // Picking the default property is the default.
+                        bf.BrakeFadeSourceFormula = v.Length == 0
+                            || string.Equals(v, MBoosterBrakeFade.SourceProperty, StringComparison.OrdinalIgnoreCase) ? null : v;
+                        SaveMBoosterBrakeFade(lane);
+                    },
+                    MBoosterBrakeFade.SourceProperty)
+                {
+                    Label = Strings.Label_DataSource,
+                    Engine = _plugin?.ChannelFormulaEngine,
+                };
+                MBoosterBrakeFadeSourceField.Content = _mboosterBrakeFadeSource;
+                return _mboosterBrakeFadeSource;
+            }
+        }
+
+        /// <summary>
+        /// The Brake Fade card's live state: the graph (settings, the brake
+        /// temperature, and what the Brake pedal holds while the fade runs), the
+        /// temperature source, and a status pill. Temperatures in SimHub's unit.
+        /// </summary>
+        private void RefreshMBoosterBrakeFadeReadout()
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var snap = _plugin?.MBoosterRegistry?.LatestTelemetry ?? MBoosterTelemetrySnapshot.Empty;
+            string? unit = _plugin?.SimHubTemperatureUnit ?? snap.BrakeTempUnit;
+            // The source's value is read in SimHub's unit.
+            MBoosterBrakeFadeSource.Label = $"{Strings.Label_DataSource} ({MBoosterBrakeFade.UnitSymbol(unit)})";
+
+            var lane = CurrentMBoosterSettings();
+            var bf = lane == null ? _mboosterBrakeFadePreview : lane.BrakeFade ?? new MBoosterEffectSettings();
+            var plugin = _plugin;
+            double liveC = !snap.GameRunning ? double.NaN : plugin == null ? snap.BrakeTempC
+                : MBoosterBrakeFade.SourceTempC(bf, snap.BrakeTempC, unit, f => plugin.EvalHapticsFormula(f));
+            var st = CurrentMBoosterController()?.BrakeFadeStatus ?? default;
+            var bases = MBoosterBrakeFadeBases(st);
+            bool test = MBoosterBrakeFadeTestToggle.IsChecked == true;
+            bool running = st.Active && (test || (bf.Enabled && snap.GameRunning));
+            MBoosterBrakeFadeGraph.Show(new MozaControls.BrakeFadeGraphState
+            {
+                Unit = unit,
+                OnsetC = MBoosterBrakeFade.OnsetC(bf),
+                FullC = MBoosterBrakeFade.FullC(bf),
+                BaseTravelEndMm = bases.TravelEndMm,
+                AddedTravelMm = bf.BrakeFadeAddedTravelMm,
+                BaseThresholdKg = bases.ThresholdKg,
+                AddedThresholdPct = bf.BrakeFadeAddedThresholdPct,
+                LiveC = liveC,
+                Fade01 = running ? st.Fade01 : double.NaN,
+                AtFull = test,
+                HeldTravelEndMm = st.TravelEndMm,
+                HeldThresholdKg = st.ThresholdKg,
+            });
+
+            if (!bf.Enabled && !test)
+                MBoosterBrakeFadeStatusPill.Show(Strings.Option_Off, MozaControls.StatusTone.Muted);
+            else if (!st.Active)
+                MBoosterBrakeFadeStatusPill.Show(Strings.Status_BrakeFadeWaitingPedal, MozaControls.StatusTone.Muted);
+            else if (test)
+                MBoosterBrakeFadeStatusPill.Show(Strings.Label_Test, MozaControls.StatusTone.Cyan);
+            else if (!snap.GameRunning)
+                MBoosterBrakeFadeStatusPill.Show(Strings.Status_BrakeFadeWaitingGame, MozaControls.StatusTone.Muted);
+            else if (!(st.Fade01 > 0))
+                MBoosterBrakeFadeStatusPill.Show(Strings.Status_BrakeFadeBelowOnset, MozaControls.StatusTone.Green);
+            else if (st.Fade01 >= 1)
+                MBoosterBrakeFadeStatusPill.Show(Strings.Status_BrakeFadeFull, MozaControls.StatusTone.Red);
+            else
+                MBoosterBrakeFadeStatusPill.Show(string.Format(Strings.Status_BrakeFadeFadingFmt,
+                    (st.Fade01 * 100).ToString("F0", inv)), MozaControls.StatusTone.Amber);
+        }
+
+        /// <summary>
+        /// The End of Travel (screw mm) and Max Threshold (kg) Brake Fade starts
+        /// from, as the card shows them: the worker's while it runs the fade,
+        /// else the profile's, else the pedal's own (the Pedal Feel / Sim Input
+        /// Mapping sliders' values); -1 unknown.
+        /// </summary>
+        private (float TravelEndMm, float ThresholdKg) MBoosterBrakeFadeBases(in MBoosterBrakeFadeStatus st)
+        {
+            if (st.Active) return (st.BaseTravelEndMm, st.BaseThresholdKg);
+            var cfg = PeekMBoosterEffectTarget();
+            float mm = cfg?.TravelEndMm ?? -1, kg = cfg?.MaxThresholdKg ?? -1;
+            if (mm >= 0 && kg >= 0) return (mm, kg);
+            var own = MBoosterUnfadedReadback();
+            return (mm >= 0 ? mm : own.TravelEndMm, kg >= 0 ? kg : own.ThresholdKg);
+        }
+
+        /// <summary>
+        /// A knee dragged on the graph, the card's only editor: Onset, Maximum
+        /// Fade (°C; they stay MinGap apart, the dragged one pushing the other),
+        /// Added Travel (arc mm) or Added Max Threshold (%), clamped and stored.
+        /// </summary>
+        private void MBoosterBrakeFadeGraph_Dragged(object sender, MozaControls.BrakeFadeGraphDragEventArgs e)
+        {
+            if (_suppressEvents) return;
+            const double gap = MBoosterUiConstants.BrakeFadeTempMinGapC;
+            const double minC = MBoosterUiConstants.BrakeFadeTempMinC, maxC = MBoosterUiConstants.BrakeFadeTempMaxC;
+            var bf = EditedMBoosterBrakeFade(out var lane);
+            switch (e.Handle)
+            {
+                case MozaControls.BrakeFadeGraphHandle.Onset:
+                {
+                    double c = Math.Max(minC, Math.Min(maxC - gap, e.Value));
+                    // Pin full fade where it shows before moving Onset, which an
+                    // unset one would follow (MBoosterBrakeFade.FullC).
+                    double full = MBoosterBrakeFade.FullC(bf);
+                    bf.BrakeFadeOnsetC = (float)c;
+                    bf.BrakeFadeFullC = (float)Math.Max(full, c + gap);
+                    break;
+                }
+                case MozaControls.BrakeFadeGraphHandle.Full:
+                {
+                    double c = Math.Max(minC + gap, Math.Min(maxC, e.Value));
+                    bf.BrakeFadeFullC = (float)c;
+                    bf.BrakeFadeOnsetC = (float)Math.Min(MBoosterBrakeFade.OnsetC(bf), c - gap);
+                    break;
+                }
+                case MozaControls.BrakeFadeGraphHandle.AddedTravel:
+                    bf.BrakeFadeAddedTravelMm = (float)Math.Max(MBoosterUiConstants.BrakeFadeAddedTravelMinMm,
+                        Math.Min(MBoosterUiConstants.BrakeFadeAddedTravelMaxMm, Math.Round(e.Value, 1)));
+                    break;
+                case MozaControls.BrakeFadeGraphHandle.AddedThreshold:
+                {
+                    var st = CurrentMBoosterController()?.BrakeFadeStatus ?? default;
+                    int maxPct = MBoosterBrakeFade.AddedThresholdMaxPct(MBoosterBrakeFadeBases(st).ThresholdKg);
+                    bf.BrakeFadeAddedThresholdPct = Math.Max(MBoosterUiConstants.BrakeFadeAddedThresholdMinPct,
+                        Math.Min(maxPct, (int)Math.Round(e.Value)));
+                    break;
+                }
+                default:
+                    return;
+            }
+            SaveMBoosterBrakeFade(lane);
+        }
+
         // Sustained test toggle — bypasses Enabled and the brake-temperature
         // gate entirely (there's no live "how hot are the brakes" signal to
-        // preview against outside a real drive), forcing Travel End and Max
-        // Threshold to their Brake Fade caps for as long as it's on. Each
+        // preview against outside a real drive), holding Travel End and Max
+        // Threshold at their full-fade values for as long as it's on. Each
         // independently requires its own configured base value — otherwise
         // that one is a no-op (the other can still preview on its own). See
         // MBoosterDeviceController.SetBrakeFadeTestActive and
@@ -1049,6 +1197,7 @@ namespace MozaPlugin.UI
         {
             if (_suppressEvents) return;
             CurrentMBoosterController()?.SetBrakeFadeTestActive(MBoosterBrakeFadeTestToggle.IsChecked == true);
+            RefreshMBoosterBrakeFadeReadout();
         }
 
         private void MBoosterGForceEnable_Changed(object sender, RoutedEventArgs e)
