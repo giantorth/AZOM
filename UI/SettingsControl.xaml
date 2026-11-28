@@ -169,8 +169,7 @@
                 <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
                 <Setter Property="Height" Value="1"/>
             </Style>
-            <Style TargetType="Expander">
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Style TargetType="Expander" BasedOn="{StaticResource MozaExpander}">
                 <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
             </Style>
             <Style TargetType="ProgressBar">
@@ -2885,54 +2884,71 @@
                                          0/1. Latest-wins against the 0xB7 segments on the unit, so
                                          it is shown (and applied) only with Segmented Damping off.
                                          Same card, so it inherits the passive-pedal gating. -->
-                                    <StackPanel x:Name="MBoosterPlainDampingPanel">
-                                    <Grid Margin="0,0,0,6">
+                                    <!-- Press left, release right — same split as Pedal Feel / Sim Input Mapping. -->
+                                    <Grid x:Name="MBoosterPlainDampingPanel" Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingPress}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterDampingPressSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterDampingPressValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterDampingPressSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="0"/>
+                                        <Grid Grid.Column="0" Margin="0,0,16,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingPress}" Style="{StaticResource SliderLabel}"/>
+                                            <Slider Grid.Column="1" x:Name="MBoosterDampingPressSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
+                                            <TextBox Grid.Column="2" x:Name="MBoosterDampingPressValue" Style="{StaticResource SliderValueEditBox}"
+                                                     Tag="{Binding ElementName=MBoosterDampingPressSlider}"
+                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     Text="0"/>
+                                        </Grid>
+                                        <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource BorderBrush}"/>
+                                        <Grid Grid.Column="2" Margin="16,0,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingRelease}" Style="{StaticResource SliderLabel}"/>
+                                            <Slider Grid.Column="1" x:Name="MBoosterDampingReleaseSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
+                                            <TextBox Grid.Column="2" x:Name="MBoosterDampingReleaseValue" Style="{StaticResource SliderValueEditBox}"
+                                                     Tag="{Binding ElementName=MBoosterDampingReleaseSlider}"
+                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     Text="0"/>
+                                        </Grid>
                                     </Grid>
-                                    <Grid Margin="0,0,0,12">
+                                    <Grid x:Name="MBoosterSegDampPlotsPanel">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingRelease}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterDampingReleaseSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterDampingReleaseValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterDampingReleaseSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="0"/>
+                                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                            <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingPressed}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,12"/>
+                                            <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampPressedPlot" Height="220" Margin="0,0,0,4"
+                                                                          ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
+                                                                          Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
+                                                                          Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
+                                                                          Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
+                                                                          Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
+                                                                          MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
+                                                                          ValuesChanged="MBoosterSegDampPressedPlot_ValuesChanged"/>
+                                        </StackPanel>
+                                        <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource BorderBrush}"/>
+                                        <StackPanel Grid.Column="2" Margin="16,0,0,0">
+                                            <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingReleased}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,12"/>
+                                            <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampReleasedPlot" Height="220" Margin="0,0,0,4"
+                                                                          ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
+                                                                          Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
+                                                                          Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
+                                                                          Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
+                                                                          Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
+                                                                          MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
+                                                                          ValuesChanged="MBoosterSegDampReleasedPlot_ValuesChanged"/>
+                                        </StackPanel>
                                     </Grid>
-                                    </StackPanel>
-                                    <StackPanel x:Name="MBoosterSegDampPlotsPanel">
-                                    <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingPressed}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,12"/>
-                                    <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampPressedPlot" Height="220" Margin="0,0,0,4"
-                                                                  ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
-                                                                  Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
-                                                                  Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
-                                                                  Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
-                                                                  Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
-                                                                  MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
-                                                                  ValuesChanged="MBoosterSegDampPressedPlot_ValuesChanged"/>
-                                    <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingReleased}" Style="{StaticResource SectionTitleText}" Margin="0,16,0,12"/>
-                                    <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampReleasedPlot" Height="220" Margin="0,0,0,4"
-                                                                  ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
-                                                                  Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
-                                                                  Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
-                                                                  Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
-                                                                  Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
-                                                                  MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
-                                                                  ValuesChanged="MBoosterSegDampReleasedPlot_ValuesChanged"/>
-                                    </StackPanel>
                                 </StackPanel>
                             </ctrl:SectionCard>
                             <ctrl:SectionCard Title="{x:Static res:Strings.Section_Effects}"
@@ -2952,7 +2968,7 @@
 
                             <!-- Hidden while ShakeIt drives the vibrations; Brake Fade and G-Force below stay. -->
                             <StackPanel x:Name="MBoosterVibrationEffectsPanel">
-                            <Expander x:Name="MBoosterAbsExpander" Header="{x:Static res:Strings.Section_Abs}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander x:Name="MBoosterAbsExpander" Header="{x:Static res:Strings.Section_Abs}" ctrl:ExpanderIcon.Icon="{StaticResource IconAbs}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterAbsEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterAbsEnable_Changed" Unchecked="MBoosterAbsEnable_Changed"/>
@@ -3003,7 +3019,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_TractionControl}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander Header="{x:Static res:Strings.Section_TractionControl}" ctrl:ExpanderIcon.Icon="{StaticResource IconTractionControl}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterTcEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterTcEnable_Changed" Unchecked="MBoosterTcEnable_Changed"/>
@@ -3041,7 +3057,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_WheelSpin}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander Header="{x:Static res:Strings.Section_WheelSpin}" ctrl:ExpanderIcon.Icon="{StaticResource IconWheelSpin}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterWheelSpinEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterWheelSpinEnable_Changed" Unchecked="MBoosterWheelSpinEnable_Changed"/>
@@ -3079,7 +3095,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_MBoosterGearShift}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander Header="{x:Static res:Strings.Section_MBoosterGearShift}" ctrl:ExpanderIcon.Icon="{StaticResource IconGearShift}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterGearShiftEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterGearShiftEnable_Changed" Unchecked="MBoosterGearShiftEnable_Changed"/>
@@ -3135,7 +3151,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander x:Name="MBoosterLockupExpander" Header="{x:Static res:Strings.Section_Lockup}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander x:Name="MBoosterLockupExpander" Header="{x:Static res:Strings.Section_Lockup}" ctrl:ExpanderIcon.Icon="{StaticResource IconLockup}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterLockupEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterLockupEnable_Changed" Unchecked="MBoosterLockupEnable_Changed"/>
@@ -3173,7 +3189,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander x:Name="MBoosterThresholdExpander" Header="{x:Static res:Strings.Section_Threshold}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander x:Name="MBoosterThresholdExpander" Header="{x:Static res:Strings.Section_Threshold}" ctrl:ExpanderIcon.Icon="{StaticResource IconThreshold}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterThresholdEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterThresholdEnable_Changed" Unchecked="MBoosterThresholdEnable_Changed"/>
@@ -3237,7 +3253,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander x:Name="MBoosterBitePointExpander" Header="{x:Static res:Strings.Section_ClutchBitePoint}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander x:Name="MBoosterBitePointExpander" Header="{x:Static res:Strings.Section_ClutchBitePoint}" ctrl:ExpanderIcon.Icon="{StaticResource IconBitePoint}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterBitePointEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterBitePointEnable_Changed" Unchecked="MBoosterBitePointEnable_Changed"/>
@@ -3391,7 +3407,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_EngineContinuous}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander Header="{x:Static res:Strings.Section_EngineContinuous}" ctrl:ExpanderIcon.Icon="{StaticResource IconEngine}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterEngineEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterEngineEnable_Changed" Unchecked="MBoosterEngineEnable_Changed"/>
@@ -3412,7 +3428,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_RoadTexture}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander Header="{x:Static res:Strings.Section_RoadTexture}" ctrl:ExpanderIcon.Icon="{StaticResource IconRoadTexture}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <ctrl:OffOnToggle x:Name="MBoosterRoadTextureEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterRoadTextureEnable_Changed" Unchecked="MBoosterRoadTextureEnable_Changed"/>
@@ -3460,7 +3476,7 @@
                                 </StackPanel>
                             </Expander>
                             </StackPanel><!-- MBoosterVibrationEffectsPanel -->
-                            <Expander x:Name="MBoosterBrakeFadeExpander" Header="{x:Static res:Strings.Section_BrakeFade}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander x:Name="MBoosterBrakeFadeExpander" Header="{x:Static res:Strings.Section_BrakeFade}" ctrl:ExpanderIcon.Icon="{StaticResource IconBrakeFade}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <TextBlock TextWrapping="Wrap" Foreground="#FFE082" FontSize="11" Margin="0,0,0,8" Text="{x:Static res:Strings.Hint_BrakeFadeExperimental}"/>
                                     <!-- Live (RefreshMBoosterBrakeFadeReadout): the fade's state beside its
@@ -3510,7 +3526,7 @@
                                     </Grid>
                                 </StackPanel>
                             </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_GForce}" IsExpanded="True" Margin="0,0,0,10">
+                            <Expander Header="{x:Static res:Strings.Section_GForce}" ctrl:ExpanderIcon.Icon="{StaticResource IconGForce}" IsExpanded="True" Margin="0,0,0,10">
                                 <StackPanel Margin="8,4">
                                     <TextBlock TextWrapping="Wrap" Foreground="#FFE082" FontSize="11" Margin="0,0,0,8" Text="{x:Static res:Strings.Hint_GForceExperimental}"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -3565,7 +3581,7 @@
                                     <ItemsControl x:Name="MBoosterCustomEffectsList">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Expander Margin="0,0,0,10" IsExpanded="True">
+                                                <Expander Margin="0,0,0,10" IsExpanded="True" ctrl:ExpanderIcon.Icon="{StaticResource IconBolt}">
                                                     <Expander.Header>
                                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                                                     </Expander.Header>

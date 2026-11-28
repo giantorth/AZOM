@@ -2,6 +2,28 @@
 
 All notable changes to the AZOM plugin are documented here.
 
+## [1.7.7]
+
+## Changed
+
+- **mBooster Brake Fade is set on a graph;** drag its knees for Onset, Maximum Fade Temperature, Added Travel and Added Max Threshold, with the live point, what the pedal holds and a status.
+- **mBooster Brake Fade temperatures follow SimHub's unit;** Onset and Maximum Fade show in °F or K when SimHub does.
+- **mBooster Brake Fade's temperature source is editable;** pick a SimHub property or write a formula, with the same buttons as Custom Effects.
+- **mBooster Brake Fade Onset goes down to 230 °C (446 °F);** it stopped at 300 °C.
+- **mBooster Brake Fade Added Max Threshold goes up to 200 kg;** it stopped at +100 %.
+- **mBooster Brake Fade has an Update Rate;** it writes the pedal every 10 s to 2 min (15 s by default), since Travel End and Max Threshold are stored in its EEPROM.
+- **mBooster Brake Fade, G-Force and Custom Effects are no longer experimental;** the Brake Fade description matches its new settings.
+- **mBooster G-Force Max Pedal Travel shows pedal-face mm;** the same numbers as Pit House, like Start / End of Travel.
+- **mBooster Pedal Damping shows press and release side by side;** both the plain sliders and the segmented graphs.
+
+## Fixed
+
+- **mBooster Brake Fade reads Kelvin brake temperatures;** SimHub set to Kelvin no longer fades 273° early.
+- **mBooster Brake Fade no longer leaves the pedal faded after a crash;** the next connect recognizes the faded End of Travel / Max Threshold and puts back the pedal's own value.
+- **mBooster Brake Fade and its Test work without a saved End of Travel / Max Threshold;** they fade from the pedal's own values, the ones the card shows.
+- **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
+- **mBooster effect headers have icons;** each showed a white square, now an effect icon and an expand/collapse chevron.
+
 ## [1.7.6]
 
 ## Highlights
@@ -26,14 +48,7 @@ All notable changes to the AZOM plugin are documented here.
 
 ## Changed
 
-- **mBooster Start / End of Travel and G-Force Max Pedal Travel show pedal-face mm;** the same numbers as Pit House, with the usable travel beside End of Travel.
-- **mBooster Brake Fade is set on a graph;** drag its knees for Onset, Maximum Fade Temperature, Added Travel and Added Max Threshold, with the live point, what the pedal holds and a status.
-- **mBooster Brake Fade temperatures follow SimHub's unit;** Onset and Maximum Fade show in °F or K when SimHub does.
-- **mBooster Brake Fade's temperature source is editable;** pick a SimHub property or write a formula, with the same buttons as Custom Effects.
-- **mBooster Brake Fade Onset goes down to 230 °C (446 °F);** it stopped at 300 °C.
-- **mBooster Brake Fade Added Max Threshold goes up to 200 kg;** it stopped at +100 %.
-- **mBooster Brake Fade has an Update Rate;** it writes the pedal every 10 s to 2 min (15 s by default), since Travel End and Max Threshold are stored in its EEPROM.
-- **mBooster Brake Fade, G-Force and Custom Effects are no longer experimental;** the Brake Fade description matches its new settings.
+- **mBooster Start / End of Travel shows pedal-face mm;** the same numbers as Pit House, with the usable travel beside it.
 - **mBooster Clutch Bite Point card reads the mBooster clutch;** it no longer offers a clutch source.
 - **Help tab guides grouped by category;** Setup, Wheelbase, Pedals, Shifters & Stalks, LEDs, Dashboard, Controls and Plugin, matching the website.
 
@@ -41,10 +56,6 @@ All notable changes to the AZOM plugin are documented here.
 
 ### mBooster pedals
 
-- **mBooster Brake Fade reads Kelvin brake temperatures;** SimHub set to Kelvin no longer fades 273° early.
-- **mBooster Brake Fade no longer leaves the pedal faded after a crash;** the next connect recognizes the faded End of Travel / Max Threshold and puts back the pedal's own value.
-- **mBooster Brake Fade and its Test work without a saved End of Travel / Max Threshold;** they fade from the pedal's own values, the ones the card shows.
-- **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
 - **mBooster role changes work with a passive pedal connected;** a swap no longer leaves two pedals on one role or mislabels them, and the passive pedal's column on the Pedals tab has its own Role picker.
 - **mBooster Max Threshold no longer applied twice;** AZOM's own pedal readings and effects now match what the pedal reports.
 - **mBooster Pedal Feel curve allows "A"-shaped curves;** any point, the last included, can sit below the one before it, and dragging the last point no longer changes Max Force or rescales the graph.
