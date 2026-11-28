@@ -78,6 +78,9 @@ namespace MozaPlugin.Devices.MBooster
         // ABS's, wider range.
         public const float TractionControlFreqMinHz = 10f;
         public const float TractionControlFreqMaxHz = 100f;
+        public const int TractionControlFreqDefaultHz = 22;
+        // Ripple depth Traction Control plays at; it has no Smoothness slider.
+        public const double TractionControlSmoothness01 = 1.0;
 
         // Wheel Spin's fixed frequency slider bounds — confirmed range,
         // narrower than Traction Control's/Gear Shift's.
@@ -764,7 +767,7 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterEffectSettings Threshold { get; set; } = new MBoosterEffectSettings { FrequencyHz = 70, TriggerLevelPct = 60, DecayPct = 20 };
         public MBoosterEffectSettings Engine { get; set; } = new MBoosterEffectSettings { IntensityPct = 50 };
         public MBoosterEffectSettings RoadTexture { get; set; } = new MBoosterEffectSettings { IntensityPct = 50, SmoothnessPct = 50 };
-        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = 22 };
+        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = MBoosterUiConstants.TractionControlFreqDefaultHz };
         public MBoosterEffectSettings WheelSpin { get; set; } = new MBoosterEffectSettings { FrequencyHz = 30 };
         public MBoosterEffectSettings GearShift { get; set; } = new MBoosterEffectSettings { FrequencyHz = 22 };
         public MBoosterEffectSettings GForce { get; set; } = new MBoosterEffectSettings { MaxTravelMm = 10, ResponseSpeedPct = 50 };
@@ -850,7 +853,7 @@ namespace MozaPlugin.Devices.MBooster
         // its slider's own range is wider than ABS's (10-100Hz, see
         // MBoosterUiConstants.TractionControlFreqMinHz/MaxHz), and unlike
         // ABS it has no Smoothness slider (SmoothnessPct goes unused).
-        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = 22 };
+        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = MBoosterUiConstants.TractionControlFreqDefaultHz };
         // Wheel Spin — the acceleration-side counterpart to Lockup: a raw
         // wheel-slip physics heuristic (driven wheel speed vs vehicle speed
         // while accelerating, see MBoosterEffectWorker

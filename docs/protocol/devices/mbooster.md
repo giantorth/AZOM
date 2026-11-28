@@ -2986,6 +2986,16 @@ The sustained Test toggle substitutes the pedal's own press for
 for whichever role the pedal holds, raised by its own HID position, so
 the test works on any motorized pedal, not only the throttle.
 
+**ShakeIt port.** `MozaTractionControlContainer` ("Traction Control" in
+ShakeIt's AZOM group) plays the same formula: gated on `TCActive != 0`
+alone, `SynthesizeTractionControl(1, phase, TractionControlSmoothness01)`
+with the phase stepped at the tone frequency in the worker's 20 ms
+ticks (`MBoosterTickPhase`), the effect gain as Intensity (default 50)
+and the tone as Frequency (default `TractionControlFreqDefaultHz`, 22).
+The mBooster worker's ShakeIt path scales gain by the same 0.10 ceiling,
+so gain × ceiling × wave matches the tab's amplitude. On the mBooster
+device it is seeded onto the Throttle channel only.
+
 ### Wheel Spin — Traction Control's physics-heuristic sibling
 
 Seventh vibration effect, added with the exact same slider config as

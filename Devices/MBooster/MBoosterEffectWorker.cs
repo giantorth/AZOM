@@ -947,7 +947,7 @@ namespace MozaPlugin.Devices.MBooster
             double freqHz = ClampTractionControlFreq(effects?.TractionControl?.FrequencyHz ?? MBoosterUiConstants.TractionControlFreqMinHz);
             // No Smoothness slider for Traction Control (unlike ABS) — fixed
             // at the "verified" ABS default ripple depth (smoothness01 = 1).
-            st.SmoothnessRequest01 = 1.0;
+            st.SmoothnessRequest01 = MBoosterUiConstants.TractionControlSmoothness01;
 
             // Sustained test toggle substitutes THIS pedal's own press for the
             // TC-active signal (see EffectiveOwnPress) — there's no live TC
