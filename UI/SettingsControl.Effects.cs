@@ -200,7 +200,8 @@ namespace MozaPlugin.UI
         private void ApplyMBoosterEffectSourceVisibility()
         {
             var v = _plugin.MBoosterRoutedToShakeIt ? Visibility.Collapsed : Visibility.Visible;
-            if (MBoosterVibrationEffectsPanel.Visibility != v) MBoosterVibrationEffectsPanel.Visibility = v;
+            if (MBoosterVibrationEffectsLeftPanel.Visibility != v) MBoosterVibrationEffectsLeftPanel.Visibility = v;
+            if (MBoosterVibrationEffectsRightPanel.Visibility != v) MBoosterVibrationEffectsRightPanel.Visibility = v;
             if (MBoosterCustomEffectsCard.Visibility != v) MBoosterCustomEffectsCard.Visibility = v;
         }
 
@@ -325,17 +326,17 @@ namespace MozaPlugin.UI
             // role-agnostic and fully functional on Throttle/Clutch pedals,
             // so they stay visible for both. Brake keeps showing every card.
             var brakeOnlyEffectVisibility = (isThrottle || isClutch) ? Visibility.Collapsed : Visibility.Visible;
-            MBoosterAbsExpander.Visibility = brakeOnlyEffectVisibility;
-            MBoosterLockupExpander.Visibility = brakeOnlyEffectVisibility;
-            MBoosterThresholdExpander.Visibility = brakeOnlyEffectVisibility;
-            MBoosterBrakeFadeExpander.Visibility = brakeOnlyEffectVisibility;
+            MBoosterAbsCard.Visibility = brakeOnlyEffectVisibility;
+            MBoosterLockupCard.Visibility = brakeOnlyEffectVisibility;
+            MBoosterThresholdCard.Visibility = brakeOnlyEffectVisibility;
+            MBoosterBrakeFadeCard.Visibility = brakeOnlyEffectVisibility;
 
             // Bite Point is the opposite — Clutch-only (tactile feedback at
             // the clutch's engagement point has no meaning for Brake or
             // Throttle), hidden for both of those and shown only for
             // Clutch. See MBoosterEffectWorker.UpdateBitePointRequest for
             // the matching worker-level role gate.
-            MBoosterBitePointExpander.Visibility = isClutch ? Visibility.Visible : Visibility.Collapsed;
+            MBoosterBitePointCard.Visibility = isClutch ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // Force every device-gated mBooster panel visible for the no-hardware
@@ -358,11 +359,11 @@ namespace MozaPlugin.UI
             MBoosterDeadzoneMaxForcePanel.Visibility = Visibility.Visible;
             MBoosterNaturalFrictionPanel.Visibility = Visibility.Visible;
             MBoosterSegDampCard.Visibility = Visibility.Visible;
-            MBoosterAbsExpander.Visibility = Visibility.Visible;
-            MBoosterLockupExpander.Visibility = Visibility.Visible;
-            MBoosterThresholdExpander.Visibility = Visibility.Visible;
-            MBoosterBrakeFadeExpander.Visibility = Visibility.Visible;
-            MBoosterBitePointExpander.Visibility = Visibility.Visible;
+            MBoosterAbsCard.Visibility = Visibility.Visible;
+            MBoosterLockupCard.Visibility = Visibility.Visible;
+            MBoosterThresholdCard.Visibility = Visibility.Visible;
+            MBoosterBrakeFadeCard.Visibility = Visibility.Visible;
+            MBoosterBitePointCard.Visibility = Visibility.Visible;
             // No real role to resolve without hardware — Brake-shaped bounds
             // are as good a demo default as any (matches this panel's other
             // "show everything" choices above).

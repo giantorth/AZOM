@@ -4,6 +4,10 @@ All notable changes to the AZOM plugin are documented here.
 
 ## [1.7.7]
 
+## Added
+
+- **Traction Control ShakeIt effect** in the AZOM group; the mBooster tab's Traction Control for the mBooster, PHF and bass shakers.
+
 ## Changed
 
 - **mBooster Brake Fade is set on a graph;** drag its knees for Onset, Maximum Fade Temperature, Added Travel and Added Max Threshold, with the live point, what the pedal holds and a status.
@@ -15,6 +19,8 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Brake Fade, G-Force and Custom Effects are no longer experimental;** the Brake Fade description matches its new settings.
 - **mBooster G-Force Max Pedal Travel shows pedal-face mm;** the same numbers as Pit House, like Start / End of Travel.
 - **mBooster Pedal Damping shows press and release side by side;** both the plain sliders and the segmented graphs.
+- **mBooster effects and Custom Effects sit in two columns;** as fixed cards that no longer collapse from their header.
+- **mBooster pedal list sits beside the pedal trace;** under a Throttle/Brake/Clutch legend instead of a card title, for a shorter pinned header.
 
 ## Fixed
 
@@ -22,7 +28,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Brake Fade no longer leaves the pedal faded after a crash;** the next connect recognizes the faded End of Travel / Max Threshold and puts back the pedal's own value.
 - **mBooster Brake Fade and its Test work without a saved End of Travel / Max Threshold;** they fade from the pedal's own values, the ones the card shows.
 - **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
-- **mBooster effect headers have icons;** each showed a white square, now an effect icon and an expand/collapse chevron.
+- **mBooster effect headers have icons;** each showed a white square.
 
 ## [1.7.6]
 

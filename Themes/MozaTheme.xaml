@@ -629,116 +629,74 @@
     </Style>
 
     <!-- ============================================================ -->
-    <!-- Expander — compact SectionCard-style header: icon chip        -->
-    <!-- (controls:ExpanderIcon.Icon, hidden when unset), title, rule, -->
-    <!-- chevron. The whole header row toggles.                        -->
+    <!-- CompactSectionCard — a SectionCard nested in a card body       -->
+    <!-- (mBooster effects): InnerCardBorder look, smaller icon chip    -->
+    <!-- (hidden without an Icon), title and rule; never collapses.     -->
     <!-- ============================================================ -->
 
-    <Style x:Key="MozaExpander" TargetType="Expander">
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="FontFamily" Value="{StaticResource FontUi}"/>
+    <Style x:Key="CompactSectionCard" TargetType="{x:Type controls:SectionCard}">
+        <Setter Property="Background" Value="{StaticResource BgCard2Brush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+        <Setter Property="AccentBrush" Value="{StaticResource CyanBrush}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Expander">
+                <ControlTemplate TargetType="{x:Type controls:SectionCard}">
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="5"
+                            Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
-                        <DockPanel>
-                            <ToggleButton x:Name="HeaderSite" DockPanel.Dock="Top"
-                                          IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                          Focusable="False" Cursor="Hand">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <Border Background="Transparent" Padding="0,2,0,6">
-                                            <ContentPresenter/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border x:Name="IconChip" Grid.Column="0"
-                                            Width="24" Height="24" Margin="0,0,10,0"
-                                            Background="{StaticResource BgCard2Brush}"
-                                            BorderBrush="{StaticResource BorderBrightBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="4">
-                                        <Path Width="14" Height="14"
-                                              Stretch="Uniform"
-                                              Stroke="{StaticResource CyanBrush}"
-                                              StrokeThickness="1.5"
-                                              Fill="{x:Null}"
-                                              StrokeLineJoin="Round"
-                                              StrokeStartLineCap="Round"
-                                              StrokeEndLineCap="Round"
-                                              Data="{TemplateBinding controls:ExpanderIcon.Icon}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center"
-                                                      Content="{TemplateBinding Header}"
-                                                      ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                                      TextBlock.FontSize="13"
-                                                      TextBlock.FontWeight="SemiBold"
-                                                      TextBlock.Foreground="{TemplateBinding Foreground}"/>
-                                    <Rectangle Grid.Column="2" Height="1"
-                                               VerticalAlignment="Center"
-                                               Margin="12,0,0,0">
-                                        <Rectangle.Fill>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="{StaticResource BorderBrightColor}" Offset="0"/>
-                                                <GradientStop Color="#00000000" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Rectangle.Fill>
-                                    </Rectangle>
-                                    <Path x:Name="Chevron" Grid.Column="3" Margin="12,0,2,0"
-                                          Width="10" Height="6" Stretch="Uniform"
-                                          Data="M0,0 L5,6 L10,0"
-                                          Stroke="{StaticResource TextDimBrush}" StrokeThickness="1.6"
-                                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                        <DockPanel LastChildFill="True">
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IconChip" Grid.Column="0"
+                                        Width="24" Height="24" Margin="0,0,10,0"
+                                        Background="{StaticResource BgCard2Brush}"
+                                        BorderBrush="{StaticResource BorderBrightBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                    <Path Width="14" Height="14"
+                                          Stretch="Uniform"
+                                          Stroke="{TemplateBinding AccentBrush}"
+                                          StrokeThickness="1.5"
                                           Fill="{x:Null}"
-                                          VerticalAlignment="Center"
-                                          RenderTransformOrigin="0.5,0.5">
-                                        <Path.RenderTransform>
-                                            <RotateTransform Angle="0"/>
-                                        </Path.RenderTransform>
-                                    </Path>
-                                </Grid>
-                            </ToggleButton>
-                            <ContentPresenter x:Name="ExpandSite"
-                                              Visibility="Collapsed"
-                                              Margin="{TemplateBinding Padding}"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                          StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Data="{TemplateBinding Icon}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                           Text="{TemplateBinding Title}"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextBrush}"/>
+                                <Rectangle Grid.Column="2" Height="1"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,0,0">
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="{StaticResource BorderBrightColor}" Offset="0"/>
+                                            <GradientStop Color="#00000000" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
+                            </Grid>
+                            <ContentPresenter/>
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsExpanded" Value="True">
-                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
-                        </Trigger>
-                        <Trigger Property="IsExpanded" Value="False">
-                            <Setter TargetName="Chevron" Property="RenderTransform">
-                                <Setter.Value>
-                                    <RotateTransform Angle="-90"/>
-                                </Setter.Value>
-                            </Setter>
-                        </Trigger>
-                        <Trigger Property="controls:ExpanderIcon.Icon" Value="{x:Null}">
+                        <Trigger Property="Icon" Value="{x:Null}">
                             <Setter TargetName="IconChip" Property="Visibility" Value="Collapsed"/>
-                        </Trigger>
-                        <Trigger SourceName="HeaderSite" Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource CyanBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
