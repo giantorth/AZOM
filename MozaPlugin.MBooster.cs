@@ -40,6 +40,18 @@ namespace MozaPlugin
             new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly object _mboosterSettingsLock = new object();
 
+        /// <summary>Rescale Effects: every effect worker reads it each tick.</summary>
+        internal bool MBoosterRescaleEffects
+        {
+            get => _settings?.MBoosterRescaleEffects == true;
+            set
+            {
+                if (_settings == null || _settings.MBoosterRescaleEffects == value) return;
+                _settings.MBoosterRescaleEffects = value;
+                SaveSettings();
+            }
+        }
+
         /// <summary>
         /// Look up (or lazily create) the per-device mBooster settings entry
         /// in the current profile. Called by the registry and the effect
@@ -725,7 +737,8 @@ namespace MozaPlugin
                     settingsLookup: () => GetOrCreateMBoosterSettings(identity),
                     isShuttingDown: () => IsShuttingDown,
                     customEffectFormulaEvaluator: CreateHapticsFormulaResolver(),
-                    shakeItSink: _mboosterShakeItSink);
+                    shakeItSink: _mboosterShakeItSink,
+                    rescaleEffects: () => MBoosterRescaleEffects);
                 c.ModelNameResolved += name => OnRoutedMBoosterModelResolved(c, name);
                 _routedMBoosterProbes[owner] = c;
                 _routedMBoosterProbeAttempts[owner] = 1;

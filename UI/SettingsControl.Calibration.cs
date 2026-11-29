@@ -471,6 +471,28 @@ namespace MozaPlugin.UI
             double end = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.HighValue));
             MBoosterTravelSpanValue.Text = MBoosterTravelArc.ShownSpanMm(start, end)
                 .ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+            UpdateMBoosterRescaleGain();
+        }
+
+        /// <summary>Rescale Effects' multiplier for the span the slider shows,
+        /// dimmed while the toggle is off.</summary>
+        private void UpdateMBoosterRescaleGain()
+        {
+            var slider = MBoosterTravelRangeSlider;
+            if (slider == null || MBoosterRescaleGainValue == null) return;
+            double start = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.LowValue));
+            double end = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.HighValue));
+            double gain = global::MozaPlugin.Devices.MBooster.MBoosterEffectWorker.TravelSpanGain(start, end);
+            MBoosterRescaleGainValue.Text = "×" + gain.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+            MBoosterRescaleGainValue.Opacity = MBoosterRescaleEffectsEnable?.IsChecked == true ? 1.0 : 0.4;
+        }
+
+        private void MBoosterRescaleEffectsEnable_Changed(object sender, RoutedEventArgs e)
+        {
+            // View-only, so it also follows suppressed seeds.
+            UpdateMBoosterRescaleGain();
+            if (_suppressEvents) return;
+            _plugin.MBoosterRescaleEffects = MBoosterRescaleEffectsEnable.IsChecked == true;
         }
 
         // Deadzone at the start of pedal travel (0..37kg Brake) — CONFIRMED real

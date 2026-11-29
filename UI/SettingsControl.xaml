@@ -2741,6 +2741,15 @@
                                                               Unit="mm" Decimals="1"
                                                               LowValue="3.8" HighValue="35.9"
                                                               RangeChanged="MBoosterTravelRangeSlider_RangeChanged"/>
+                                        <!-- Global, not per pedal: MozaPluginSettings.MBoosterRescaleEffects.
+                                             The gain is the slider's span's (UpdateMBoosterRescaleGain). -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                            <ctrl:OffOnToggle x:Name="MBoosterRescaleEffectsEnable" Content="{x:Static res:Strings.Label_RescaleEffects}"
+                                                              VerticalAlignment="Center" Margin="0,0,12,0"
+                                                              Checked="MBoosterRescaleEffectsEnable_Changed" Unchecked="MBoosterRescaleEffectsEnable_Changed"/>
+                                            <TextBlock x:Name="MBoosterRescaleGainValue" Style="{StaticResource KvValueText}"
+                                                       Foreground="{StaticResource CyanBrush}" Margin="0"/>
+                                        </StackPanel>
 
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>

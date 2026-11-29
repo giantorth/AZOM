@@ -74,6 +74,16 @@ namespace MozaPlugin.Devices.MBooster
         private const double ShakeItScaleMax = 0.10;
         private const double ShakeItMinAmp = 1e-4;
 
+        // The firmware plays a vibration amplitude in proportion to the unit's
+        // travel span (End − Start), so with Rescale Effects on every amplitude
+        // is scaled by this ÷ that span: the ceilings above hold at the pedal's
+        // full travel.
+        private const double EffectReferenceTravelMm =
+            MBoosterUiConstants.TravelMaxMm - MBoosterUiConstants.TravelMinMm;
+        // This tick's EffectReferenceTravelMm ÷ span, 1 with Rescale Effects off; see TravelGain.
+        private double _travelGain = 1.0;
+        private readonly Func<bool> _rescaleEffects;
+
         private readonly MBoosterDeviceController _device;
         private readonly Func<MBoosterDeviceSettings?> _settingsLookup;
         private readonly Func<bool> _isShuttingDown;
@@ -325,7 +335,8 @@ namespace MozaPlugin.Devices.MBooster
             Func<string, double>? customEffectFormulaEvaluator = null,
             int pedalAxisIndex = 0,
             bool isPrimary = true,
-            MBoosterShakeItSink? shakeItSink = null)
+            MBoosterShakeItSink? shakeItSink = null,
+            Func<bool>? rescaleEffects = null)
         {
             _device = device;
             _settingsLookup = settingsLookup;
@@ -334,6 +345,7 @@ namespace MozaPlugin.Devices.MBooster
             _pedalAxisIndex = pedalAxisIndex;
             _isPrimary = isPrimary;
             _shakeItSink = shakeItSink;
+            _rescaleEffects = rescaleEffects ?? (() => false);
             _tickErrorLogKey = "mbooster-tick:" + device.Identity + ":" + pedalAxisIndex;
         }
 
@@ -645,6 +657,7 @@ namespace MozaPlugin.Devices.MBooster
 
                 var effects = PedalEffects(lane);
                 var role = PedalRole(lane);
+                _travelGain = _rescaleEffects() ? TravelGain(dev, effects) : 1.0;
 
                 if (shakeItRouted)
                 {
@@ -1730,7 +1743,7 @@ namespace MozaPlugin.Devices.MBooster
             st.PhaseRad = EngineVibrationMath.AdvancePhase(st.PhaseRad, st.FreqHz, TickPeriodSec);
             st.PulsePhaseRad = EngineVibrationMath.AdvancePhase(st.PulsePhaseRad, st.PulseRateHz, TickPeriodSec);
 
-            double amp01 = synthesize(st);
+            double amp01 = synthesize(st) * _travelGain;
 
             byte param1 = MozaMBoosterProtocol.ComputeParam1(
                 MozaMBoosterProtocol.ParamKFor(id), st.FreqHz);
@@ -1760,9 +1773,9 @@ namespace MozaPlugin.Devices.MBooster
         /// frames for the duration of a bump's decaying pulse, instead of
         /// running continuously the whole time you're driving. The
         /// transmitted Intensity is the user's configured percentage scaled
-        /// by that same envelope (<see cref="EffectState.RoadTextureRoughness01"/>)
-        /// and by the user's GainPct (a plain host-side multiplier, no
-        /// envelope of its own) every tick.
+        /// by that same envelope (<see cref="EffectState.RoadTextureRoughness01"/>),
+        /// by the user's GainPct (a plain host-side multiplier, no
+        /// envelope of its own) and by <see cref="TravelGain"/> every tick.
         /// </summary>
         private void ProcessRoadTextureEffect(IMBoosterEffects? effects, ref EffectState st)
         {
@@ -1790,7 +1803,7 @@ namespace MozaPlugin.Devices.MBooster
             short noiseSample = (short)Math.Round(noise * short.MaxValue);
             ushort noiseRaw = unchecked((ushort)noiseSample);
             double gain01 = (effects?.RoadTexture?.GainPct ?? 100) / 100.0;
-            double effectiveIntensityPct = (effects?.RoadTexture?.IntensityPct ?? 0) * st.RoadTextureRoughness01 * gain01;
+            double effectiveIntensityPct = (effects?.RoadTexture?.IntensityPct ?? 0) * st.RoadTextureRoughness01 * gain01 * _travelGain;
             ushort intensityRaw = MozaMBoosterProtocol.EncodeRoadTextureLevel(effectiveIntensityPct);
             ushort smoothnessRaw = MozaMBoosterProtocol.EncodeRoadTextureLevel(effects?.RoadTexture?.SmoothnessPct ?? 0);
 
@@ -2078,6 +2091,33 @@ namespace MozaPlugin.Devices.MBooster
                 s => MBoosterEffectSynthesizer.SynthesizeBitePoint(s.IntensityRequest, s.PulsePhaseRad, s.SmoothnessRequest01));
 
         // ===== Helpers ====================================================
+
+        /// <summary>
+        /// <see cref="EffectReferenceTravelMm"/> ÷ the travel span unit
+        /// <paramref name="dev"/> holds — its read-back / write echo (Brake
+        /// Fade's included), else this pedal's profile value; 1 while either
+        /// end is unknown. G-Force is absolute mm and doesn't use it.
+        /// </summary>
+        private double TravelGain(byte dev, IMBoosterPedalConfig? cfg)
+        {
+            double start = TravelMm(dev, "mbooster-brake-travel-start", cfg?.TravelStartMm ?? -1);
+            double end = TravelMm(dev, "mbooster-brake-travel-end", cfg?.TravelEndMm ?? -1);
+            return TravelSpanGain(start, end);
+        }
+
+        /// <summary>Rescale Effects' gain for a Start–End span in screw mm; 1
+        /// while either end is unknown (&lt; 0).</summary>
+        internal static double TravelSpanGain(double startMm, double endMm)
+        {
+            if (startMm < 0 || endMm < 0 || !(endMm > startMm)) return 1.0;
+            return EffectReferenceTravelMm / Math.Max(MBoosterUiConstants.TravelMinGapMm, endMm - startMm);
+        }
+
+        private double TravelMm(byte dev, string register, float configured)
+        {
+            int raw = _device.OutputRegisterValue(dev, register);
+            return raw >= 0 ? MozaMBoosterProtocol.DecodeTravelMm(raw) : configured;
+        }
 
         /// <summary>
         /// Live brake reading for test pulses. Prefers <c>snap.Brake</c> (the

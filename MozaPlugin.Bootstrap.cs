@@ -601,7 +601,8 @@ namespace MozaPlugin
                     onChainUnitSerialResolved: OnMBoosterChainUnitSerialResolved,
                     shakeItSink: _mboosterShakeItSink,
                     brakeFadeOverridesLookup: LookupMBoosterBrakeFadeOverrides,
-                    onBrakeFadeOverridesChanged: OnMBoosterBrakeFadeOverridesChanged);
+                    onBrakeFadeOverridesChanged: OnMBoosterBrakeFadeOverridesChanged,
+                    rescaleEffects: () => MBoosterRescaleEffects);
                 // Initial walk so any mBooster plugged in BEFORE SimHub launched
                 // appears immediately — without this, the user waits up to 5 s
                 // for the reconnect timer to fire.

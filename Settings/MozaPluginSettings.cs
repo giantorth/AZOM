@@ -78,6 +78,7 @@ namespace MozaPlugin.Settings
             KnobColorAllBlackRepaired = true,
             PedalHapticsCombinedDevice = true,
             MBoosterHapticsSource = MBoosterHapticsSource.ShakeIt,
+            MBoosterRescaleEffects = true,
             DeviceProfilesSplit = true,
             Cm2DashboardKeysReset = true,
             StalksMode = StalkMode.TruckSim,
@@ -446,6 +447,11 @@ namespace MozaPlugin.Settings
         // PluginTab so upgraders keep their configured effects; new installs get
         // ShakeIt via CreateForNewInstall.
         public MBoosterHapticsSource MBoosterHapticsSource { get; set; } = MBoosterHapticsSource.PluginTab;
+
+        // Scale mBooster vibration amplitudes against each unit's travel span
+        // (MBoosterEffectWorker.TravelGain). Initializer stays false so upgraders
+        // keep the strength they tuned; new installs get true via CreateForNewInstall.
+        public bool MBoosterRescaleEffects { get; set; }
 
         // One-shot marker for the migration off the pre-1.6 "Wheelbase LFE haptics"
         // device (DeviceTypeID F208F60B-…), which was code-registered and vanished

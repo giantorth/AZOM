@@ -546,7 +546,8 @@ namespace MozaPlugin.Devices.MBooster
             Func<bool>? disableProbeFallback = null,
             Func<string, double>? customEffectFormulaEvaluator = null,
             string containerId = "",
-            MBoosterShakeItSink? shakeItSink = null)
+            MBoosterShakeItSink? shakeItSink = null,
+            Func<bool>? rescaleEffects = null)
         {
             Identity = identity ?? throw new ArgumentNullException(nameof(identity));
             PortName = portName ?? throw new ArgumentNullException(nameof(portName));
@@ -589,7 +590,8 @@ namespace MozaPlugin.Devices.MBooster
             for (int i = 0; i < motorIds.Length; i++)
                 _workers[i] = new MBoosterEffectWorker(
                     this, () => CurrentSettings, _isShuttingDown, customEffectFormulaEvaluator,
-                    pedalAxisIndex: i, isPrimary: i == 0, shakeItSink: shakeItSink);
+                    pedalAxisIndex: i, isPrimary: i == 0, shakeItSink: shakeItSink,
+                    rescaleEffects: rescaleEffects);
         }
 
         /// <summary>
@@ -613,7 +615,8 @@ namespace MozaPlugin.Devices.MBooster
             Func<MBoosterDeviceSettings?> settingsLookup,
             Func<bool> isShuttingDown,
             Func<string, double>? customEffectFormulaEvaluator = null,
-            MBoosterShakeItSink? shakeItSink = null)
+            MBoosterShakeItSink? shakeItSink = null,
+            Func<bool>? rescaleEffects = null)
         {
             Identity = identity ?? throw new ArgumentNullException(nameof(identity));
             _connection = sharedConnection ?? throw new ArgumentNullException(nameof(sharedConnection));
@@ -636,7 +639,8 @@ namespace MozaPlugin.Devices.MBooster
             for (int i = 0; i < _workers.Length; i++)
                 _workers[i] = new MBoosterEffectWorker(
                     this, () => CurrentSettings, _isShuttingDown, customEffectFormulaEvaluator,
-                    pedalAxisIndex: i, isPrimary: i == 0, shakeItSink: shakeItSink);
+                    pedalAxisIndex: i, isPrimary: i == 0, shakeItSink: shakeItSink,
+                    rescaleEffects: rescaleEffects);
         }
 
         /// <summary>Start the per-axis effect workers — the registry calls this

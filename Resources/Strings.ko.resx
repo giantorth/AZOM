@@ -1001,4 +1001,5 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>페이드 {0}%</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>최대 페이드</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>업데이트 주기 (초)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>효과 재조정</value></data>
 </root>

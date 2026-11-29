@@ -129,6 +129,7 @@ namespace MozaPlugin.Devices.MBooster
         private readonly Func<string, MBoosterBrakeFadeOverride[]?>? _brakeFadeOverridesLookup;
         private readonly Action<MBoosterDeviceController>? _onBrakeFadeOverridesChanged;
         private readonly MBoosterShakeItSink? _shakeItSink;
+        private readonly Func<bool>? _rescaleEffects;
         private readonly Func<bool>? _pedalSlotDetected;
 
         // Highest merged position (0..100) each role has reached this session —
@@ -280,9 +281,11 @@ namespace MozaPlugin.Devices.MBooster
             Action<string, string>? onChainUnitSerialResolved = null,
             MBoosterShakeItSink? shakeItSink = null,
             Func<string, MBoosterBrakeFadeOverride[]?>? brakeFadeOverridesLookup = null,
-            Action<MBoosterDeviceController>? onBrakeFadeOverridesChanged = null)
+            Action<MBoosterDeviceController>? onBrakeFadeOverridesChanged = null,
+            Func<bool>? rescaleEffects = null)
         {
             _shakeItSink = shakeItSink;
+            _rescaleEffects = rescaleEffects;
             _brakeFadeOverridesLookup = brakeFadeOverridesLookup;
             _onBrakeFadeOverridesChanged = onBrakeFadeOverridesChanged;
             _data = data ?? throw new ArgumentNullException(nameof(data));
@@ -344,7 +347,8 @@ namespace MozaPlugin.Devices.MBooster
                         isShuttingDown: _isShuttingDown,
                         customEffectFormulaEvaluator: _customEffectFormulaEvaluator,
                         containerId: kvp.Value.ContainerId,
-                        shakeItSink: _shakeItSink);
+                        shakeItSink: _shakeItSink,
+                        rescaleEffects: _rescaleEffects);
                     if (_settingsReady != null) c.SettingsGate = () => _settingsReady(c);
                     c.ChainUnitSerialResolved += ser =>
                     {

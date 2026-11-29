@@ -1067,5 +1067,6 @@ namespace MozaPlugin.Resources
         public static string Status_BrakeFadeFadingFmt => Get("Status_BrakeFadeFadingFmt");
         public static string Status_BrakeFadeFull => Get("Status_BrakeFadeFull");
         public static string SliderLabel_UpdateRateS => Get("SliderLabel_UpdateRateS");
+        public static string Label_RescaleEffects => Get("Label_RescaleEffects");
     }
 }

@@ -1007,4 +1007,5 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Desvanecimiento {0} %</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Desvanecimiento máximo</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Frecuencia de Actualización (s)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efectos</value></data>
 </root>

@@ -1001,4 +1001,5 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Fadiga {0}%</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Fadiga máxima</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Taxa de atualização (s)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efeitos</value></data>
 </root>

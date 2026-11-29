@@ -858,7 +858,7 @@ concurrent effect ids is unverified.
 waveform: each tick sends a constant `24/b1` frame on effect id 4 (Engine's
 slot, like every effect without a verified id of its own) with
 `amp = clamp(gain, 0, 1) × 0.10` — gain 1.0 lands on the plugin's own
-100 % ceiling — `freq` clamped to 5–200 Hz and
+100 % ceiling — times the [travel span gain](#travel-span-scaling), `freq` clamped to 5–200 Hz and
 `param1 = ComputeParam1(ParamKEngine, freq)`. A disable frame goes out on the
 deactivation edge (gain below `1e-4`, or no sample for 500 ms).
 
@@ -887,6 +887,43 @@ reproduces protocol note § 4 verbatim:
 Engine intensity is clamped to 10 % at apply time (doc § 4 default
 `engineScale = 0.01`, clamped to `[0, 0.1]`) — engine runs
 continuously and would dominate the other effects without this cap.
+
+### Travel span scaling
+
+The firmware plays a vibration amplitude in proportion to the pedal's usable
+travel (End − Start). Bug report JG4RRS37: the reporter ran the ABS test
+(14 Hz, amplitude swinging 0–0.0999) while moving End of Travel through ten
+values from 21.8 to 49.7 screw mm, with Start fixed at 14 mm. The `24/b1`
+amplitude on the wire was identical for every value, but the felt strength
+followed the span: a wide range was strong and a narrow one almost nothing.
+The firmware stores each End write as a fraction of the 53.5 mm stroke
+(`param_manage.c:340 Table 2, Param 49 Written`: 21.78 mm → 0.40711, 49.70 mm
+→ 0.92898), so it works in travel-normalized units.
+
+Not measured: whether the law is exactly linear, and whether Start counts
+the same as End (only End moved in JG4RRS37). Road Texture is assumed to share
+the vibration output stage; G-Force is not scaled, because Pit House edits its
+Max Pedal Travel as absolute mm.
+
+With **Rescale Effects** on, `MBoosterEffectWorker` multiplies every `24/b1`
+amplitude (every effect on the Engine slot and the ShakeIt tone included) and
+Road Texture's Intensity by `EffectReferenceTravelMm ÷ span`, once per tick
+(`TravelGain`):
+
+- **Setting:** one global switch below Start / End of Travel
+  (`MozaPluginSettings.MBoosterRescaleEffects`), with the gain for the
+  slider's span beside it (`TravelSpanGain`). New installs get it on;
+  existing settings files keep it off, so effects tuned before it existed keep
+  their strength. Off means a gain of 1.
+- **Reference:** 45.9 screw mm, the pedal's full 3.8–49.7 mm travel. The
+  effect ceilings hold there, so a shorter span only ever gains.
+- **Span:** the travel registers (`0x84`/`0x85`) of the unit the frames go to,
+  from its read-back or write echo, so a Brake Fade write counts at once. While
+  the unit hasn't reported, the pedal's profile value is used. With either end
+  unknown the gain is 1.
+- **Floor:** a span below the 3.8 mm minimum gap counts as 3.8 mm (gain 12.1).
+- `EncodeAmp` and `EncodeRoadTextureLevel` saturate at full scale, so on a very
+  short span a high Intensity flattens at the top instead of growing further.
 
 ### Effects card UI
 

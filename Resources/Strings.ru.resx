@@ -1002,4 +1002,5 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Затухание {0}%</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Полное затухание</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Частота обновления (с)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>Масштабировать эффекты</value></data>
 </root>

@@ -7,6 +7,7 @@ All notable changes to the AZOM plugin are documented here.
 ## Added
 
 - **Traction Control ShakeIt effect** in the AZOM group; the mBooster tab's Traction Control for the mBooster, PHF and bass shakers.
+- **mBooster Rescale Effects** below Start / End of Travel; effects feel the same at any travel range instead of fading on a short one. On for new installs.
 
 ## Changed
 

@@ -831,6 +831,7 @@ namespace MozaPlugin.UI
             float mf = fx?.MaxForceKg ?? -1;
             MBoosterMaxForceSlider.Value = mf >= 0 ? mf : 200;
             SetValueText(MBoosterMaxForceValue, MBoosterMaxForceSlider.Value.ToString("F0"));
+            MBoosterRescaleEffectsEnable.IsChecked = _plugin.MBoosterRescaleEffects;
             bool frictionEnabled = fx?.NaturalFrictionEnabled ?? true;
             MBoosterNaturalFrictionEnable.IsChecked = frictionEnabled;
             MBoosterNaturalFrictionSlider.IsEnabled = frictionEnabled;

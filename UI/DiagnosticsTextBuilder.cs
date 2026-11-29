@@ -364,7 +364,8 @@ namespace MozaPlugin.UI
                 $"(routed={(plugin.MBoosterRoutedToShakeIt ? "ShakeIt" : "plugin tab")}, " +
                 $"ready={(plugin.IsMBoosterShakeItReady ? "yes" : "no")}, " +
                 $"SimHub device added={(plugin.MBoosterDeviceExtensionActive ? "yes" : "no")}, " +
-                $"gain T={shakeItGains[0]:0.###} B={shakeItGains[1]:0.###} C={shakeItGains[2]:0.###})");
+                $"gain T={shakeItGains[0]:0.###} B={shakeItGains[1]:0.###} C={shakeItGains[2]:0.###}, " +
+                $"rescale={(plugin.MBoosterRescaleEffects ? "on" : "off")})");
             // Merged (post role-merge) positions — what the trace graph and the
             // game-facing properties actually receive. "max seen" proves whether
             // pedal input ever flowed through the merge this session, settling

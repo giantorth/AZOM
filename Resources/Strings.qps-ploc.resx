@@ -999,4 +999,5 @@
   <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Grrr {0}%!</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Awoo!</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Yip Grrowl!</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>Re-woof!</value></data>
 </root>
