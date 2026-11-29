@@ -2572,10 +2572,12 @@ namespace MozaPlugin.Devices.MBooster
         /// Road Texture far stronger than the throttle's (see the
         /// MBoosterEffectAxis1/2 comment in StreamKind).
         /// </summary>
-        public void SendMotorStream(byte[] frame, int axisIndex)
+        /// <param name="gforce">G-Force frame: its own per-axis lane, so a
+        /// vibration frame of the same tick can't overwrite it.</param>
+        public void SendMotorStream(byte[] frame, int axisIndex, bool gforce = false)
         {
             if (frame == null || !_connection.IsConnected) return;
-            _connection.SendStream(StreamSlotForAxis(axisIndex), frame);
+            _connection.SendStream(StreamSlotForAxis(axisIndex, gforce), frame);
         }
 
         /// <summary>Per-axis motor stream lane. Axes beyond the mapped ones
@@ -2583,11 +2585,14 @@ namespace MozaPlugin.Devices.MBooster
         /// (MozaMBoosterProtocol.MotorDeviceIds), so that branch is unreachable
         /// today and only guards a future axis-count bump from an out-of-range
         /// slot (which SendStream would drop with a loud warning).</summary>
-        private static StreamKind StreamSlotForAxis(int axisIndex) => axisIndex switch
+        private static StreamKind StreamSlotForAxis(int axisIndex, bool gforce) => (axisIndex, gforce) switch
         {
-            1 => StreamKind.MBoosterEffectAxis1,
-            2 => StreamKind.MBoosterEffectAxis2,
-            _ => StreamKind.MBoosterEffect,
+            (1, false) => StreamKind.MBoosterEffectAxis1,
+            (2, false) => StreamKind.MBoosterEffectAxis2,
+            (_, false) => StreamKind.MBoosterEffect,
+            (1, true) => StreamKind.MBoosterGForceAxis1,
+            (2, true) => StreamKind.MBoosterGForceAxis2,
+            _ => StreamKind.MBoosterGForce,
         };
 
         /// <summary>

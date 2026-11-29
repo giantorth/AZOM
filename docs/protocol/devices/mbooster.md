@@ -793,21 +793,35 @@ completing poll is the firmware's only exit from debug mode / MotorMode 8.
 
 ## Stream lane
 
-Motor frames go through one coalescing lane per pedal axis, each owned by
-that axis's effect worker:
+Motor frames go through two coalescing lanes per pedal axis, both owned by
+that axis's effect worker: one for vibrations, one for G-Force.
 
 ```text
-StreamKind.MBoosterEffect      = 17   axis 0
-StreamKind.MBoosterEffectAxis1 = 44   axis 1
-StreamKind.MBoosterEffectAxis2 = 45   axis 2
+StreamKind.MBoosterEffect      = 17   axis 0 vibrations
+StreamKind.MBoosterEffectAxis1 = 44   axis 1 vibrations
+StreamKind.MBoosterEffectAxis2 = 45   axis 2 vibrations
+StreamKind.MBoosterGForce      = 46   axis 0 G-Force
+StreamKind.MBoosterGForceAxis1 = 47   axis 1 G-Force
+StreamKind.MBoosterGForceAxis2 = 48   axis 2 G-Force
 ```
 
-Per protocol note § 4 the worker emits at most one motor frame per tick
+Per protocol note § 4 the worker emits at most one vibration frame per tick
 (~50 Hz), so one latest-wins lane per axis is sufficient — the same
 property the doc relies on when it says "the motor plays the instantaneous
-amplitude you send". It also means that when several effects are active in
-one tick, only the last frame emitted reaches the wire; the worker's
-emission order is the priority ladder.
+amplitude you send". It also means that when several vibration effects are
+active in one tick, only the last frame emitted reaches the wire; the
+worker's emission order is the priority ladder.
+
+**G-Force has its own lane.** G-Force (id 6) is a travel offset, refreshed
+every tick while it is enabled and a game runs, or while its Test toggle is on.
+It used to share the vibration lane ahead of the cues, so any vibration frame
+in the same tick overwrote it. Bug report 3ZBP67T1 (ABS and G-Force Test
+toggles both on): 213 ABS frames went out from 19:53:28.848 to 19:53:33.087
+and no G-Force frame, although the G-Force test flipped direction during that
+gap. Now both frames go out every tick. The unit echoes two `24/b1` frames
+for different ids in one tick (same capture, 19:53:25.709: ABS disable +
+G-Force enable). Not verified: whether the motor plays a vibration on top of
+a held G-Force offset.
 
 Keepalives go via the one-shot FIFO (`MozaSerialConnection.Send`) so
 they aren't coalesced.
@@ -850,8 +864,8 @@ keeps `MozaMBoosterChannelsProvider` installed.
 by pedal **role**: each worker plays the channel of its own role
 (`MBoosterDeviceController.AxisRole`), routed to its unit through
 `MotorDeviceForRole` like every other effect. The tone mixer sums an effect
-set into one tone per channel; one oscillator per pedal because the axis
-lane carries one motor frame per tick and whether the firmware sums
+set into one tone per channel; one oscillator per pedal because the axis's
+vibration lane carries one frame per tick and whether the firmware sums
 concurrent effect ids is unverified.
 
 **Wire.** ShakeIt has already mixed the effects, so there is no host-side
@@ -862,10 +876,9 @@ slot, like every effect without a verified id of its own) with
 `param1 = ComputeParam1(ParamKEngine, freq)`. A disable frame goes out on the
 deactivation edge (gain below `1e-4`, or no sample for 500 ms).
 
-**G-Force sharing.** G-Force (id 6) and ShakeIt (id 4) share the axis lane.
-When both are active in the same tick they take alternate ticks (25 Hz each)
-so neither masks the other; both are level-set frames. Not yet checked on
-hardware.
+**G-Force.** G-Force (id 6) streams on the axis's G-Force lane (see
+[Stream lane](#stream-lane)), so it and the ShakeIt tone both go out every
+tick.
 
 **Source switch.** Each worker sees the edge on its next tick and disables
 whatever the old source left playing on its unit (`SilenceEffects(keepGForce:

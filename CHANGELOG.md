@@ -32,6 +32,7 @@ All notable changes to the AZOM plugin are documented here.
 - **R3 and R5 Pro torque ratings;** the R3 is 3.9 Nm and the R5 Pro 6 Nm in the torque graph and `AZOM.TorqueLimit`.
 - **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
 - **mBooster effect headers have icons;** each showed a white square.
+- **mBooster G-Force and vibration effects play together;** each blocked the other, so G-Force's travel froze while ABS or Lockup ran.
 - **HMA150 corner effects lift the right corner;** ABS, suspension, kerbs and Show corners raised the opposite end, front for rear.
 - **HMA150 Show corners works in Manual control;** the corners didn't move the platform.
 - **HMA150 Manual control sliders reach full travel at any 6DOFs capacity;** only a 20° / 200 mm capacity did.

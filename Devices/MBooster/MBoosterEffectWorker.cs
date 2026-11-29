@@ -15,10 +15,11 @@ namespace MozaPlugin.Devices.MBooster
     /// One worker per pedal axis on a <see cref="MBoosterDeviceController"/>,
     /// each with its OWN <c>StreamKind.MBoosterEffect</c>/
     /// <c>MBoosterEffectAxis1</c>/<c>MBoosterEffectAxis2</c> lane on the
-    /// device's connection. A lane coalesces frames if the writer lags — at
-    /// 50 Hz with one frame per tick this is harmless (older tick gets
-    /// dropped, newer tick lands) and, being per axis, identical for every
-    /// pedal in a chain.
+    /// device's connection, plus a G-Force lane per axis
+    /// (<c>StreamKind.MBoosterGForce*</c>). A lane coalesces frames if the
+    /// writer lags — at 50 Hz with one frame per lane per tick this is
+    /// harmless (older tick gets dropped, newer tick lands) and, being per
+    /// axis, identical for every pedal in a chain.
     /// </summary>
     internal sealed class MBoosterEffectWorker : IDisposable
     {
@@ -306,9 +307,11 @@ namespace MozaPlugin.Devices.MBooster
         /// FIFO, starving everything else sharing it. Each axis now has its
         /// own lane (StreamKind.MBoosterEffect / MBoosterEffectAxis1/2).
         /// </summary>
-        private void SendMotor(byte[] frame)
+        /// <param name="gforce">A G-Force frame, which goes on the axis's G-Force
+        /// lane instead, outside the vibration priority ladder.</param>
+        private void SendMotor(byte[] frame, bool gforce = false)
         {
-            _device.SendMotorStream(frame, _pedalAxisIndex);
+            _device.SendMotorStream(frame, _pedalAxisIndex, gforce);
         }
 
         private struct EffectState
@@ -691,6 +694,9 @@ namespace MozaPlugin.Devices.MBooster
                     UpdateGForceRequest(effects, snap, ref _gforce);
                     UpdateBitePointRequest(effects, snap, role, ref _bitePoint);
 
+                    // G-Force is a travel offset on its own lane, not part of the ladder below.
+                    ProcessGForceEffect(effects, ref _gforce);
+
                     // --- Apply per-effect activation edges + emit motor frame ------
                     //
                     // All of THIS axis's vibration effects share its one latest-wins
@@ -716,13 +722,6 @@ namespace MozaPlugin.Devices.MBooster
                     // threshold pulse that lands in the same tick as a bump always
                     // wins instead of being masked by it.
                     ProcessRoadTextureEffect(effects, ref _roadTexture);
-                    // G-Force — same ambient tier as Engine/Road Texture (before
-                    // the wheel-slip cues) so a lockup/ABS/TC/wheel-spin/
-                    // threshold/gear-shift pulse always wins if it lands in the
-                    // same tick, matching every other continuous effect's
-                    // priority. Its own frame shape is unrelated to any of the
-                    // others' (see ProcessGForceEffect).
-                    ProcessGForceEffect(effects, ref _gforce);
                     // Custom (NCalc) effects — Experimental. Placed in the ambient
                     // tier (after Engine/Road Texture, before the wheel-slip cues) so
                     // a user-authored effect can override built-in ambient vibration
@@ -1823,7 +1822,8 @@ namespace MozaPlugin.Devices.MBooster
         /// pushes the forward slot, negative (braking) the backward slot —
         /// scaled by the user's MaxTravelMm against the wire's fixed 15mm
         /// full-scale range. ResponseSpeedPct is sent unshaped every frame;
-        /// the firmware does the actual ramping, not this worker.
+        /// the firmware does the actual ramping, not this worker. Streams on
+        /// the axis's G-Force lane, so vibration frames never mask it.
         /// </summary>
         private void ProcessGForceEffect(IMBoosterEffects? effects, ref EffectState st)
         {
@@ -1854,32 +1854,22 @@ namespace MozaPlugin.Devices.MBooster
             ushort backwardRaw = st.GForceSigned01 < 0 ? magnitudeRaw : (ushort)0;
 
             var frame = MozaMBoosterProtocol.BuildGForceFrame(true, responseRaw, forwardRaw, backwardRaw, TargetDevice);
-            SendMotor(frame);
+            SendMotor(frame, gforce: true);
         }
 
         /// <summary>
         /// One tick with ShakeIt driving the vibrations: G-Force (not a
-        /// vibration) still runs from the plugin, and the pedal's role channel
-        /// plays as a constant amplitude + frequency on Engine's wire slot —
-        /// ShakeIt has already mixed the effects, so no host-side waveform.
-        ///
-        /// Both share this axis's single latest-wins lane, so when both are
-        /// active they take alternate ticks (25 Hz each) instead of the later
-        /// one masking the other every tick. Each id holds its last frame on
-        /// the unit between refreshes.
+        /// vibration) still runs from the plugin on its own lane, and the
+        /// pedal's role channel plays as a constant amplitude + frequency on
+        /// Engine's wire slot — ShakeIt has already mixed the effects, so no
+        /// host-side waveform.
         /// </summary>
         private void TickShakeItMode(IMBoosterEffects? effects, in MBoosterTelemetrySnapshot snap, MBoosterRole role)
         {
             UpdateGForceRequest(effects, snap, ref _gforce);
             UpdateShakeItRequest(role, ref _shakeIt);
-
-            bool shareLane = _gforce.IntensityRequest > 0
-                             && _shakeIt.IntensityRequest > 0 && _shakeIt.FreqHz > 0;
-            bool gforceTurn = !shareLane || (_tickSeq & 1) == 0;
-            if (gforceTurn)
-                ProcessGForceEffect(effects, ref _gforce);
-            if (!shareLane || !gforceTurn)
-                ProcessEffect(MBoosterEffectId.Engine, ref _shakeIt, ShakeItSynthesizer);
+            ProcessGForceEffect(effects, ref _gforce);
+            ProcessEffect(MBoosterEffectId.Engine, ref _shakeIt, ShakeItSynthesizer);
         }
 
         private static readonly Func<EffectState, double> ShakeItSynthesizer = s => s.IntensityRequest;
