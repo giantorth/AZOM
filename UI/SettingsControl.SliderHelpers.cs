@@ -141,15 +141,17 @@ namespace MozaPlugin.UI
                                           out double parsedValue);
 
             // Target slider value:
-            //   • Valid input → clamped parse result snapped to the slider's step:
-            //     a TickFrequency below 1 marks a fractional slider (Deadzone 0.1 kg,
-            //     G-force travel 0.5 mm); everything else snaps to whole numbers.
+            //   • Valid input → parse result snapped to the slider's step, then
+            //     clamped, so an off-step bound (Base Torque Output's 2.75 Nm on an
+            //     R5) stays reachable. A TickFrequency below 1 marks a fractional
+            //     slider (Deadzone 0.1 kg, G-force travel 0.5 mm); everything else
+            //     snaps to whole numbers.
             //   • Empty / invalid input → keep the current slider value; the
             //     bump dance below still fires ValueChanged so the canonical
             //     text gets repainted.
             double step = slider.TickFrequency > 0 && slider.TickFrequency < 1 ? slider.TickFrequency : 1.0;
             double target = parsed
-                ? Math.Round(Math.Round(Math.Max(slider.Minimum, Math.Min(slider.Maximum, parsedValue)) / step) * step, 6)
+                ? Math.Max(slider.Minimum, Math.Min(slider.Maximum, Math.Round(Math.Round(parsedValue / step) * step, 6)))
                 : slider.Value;
 
             // ValueChanged is only raised when Value actually changes. If our

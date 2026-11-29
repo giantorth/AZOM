@@ -649,7 +649,8 @@ namespace MozaPlugin
         {
             get
             {
-                double rated = Devices.BaseModelInfo.RatedNm(BaseModelName);
+                double rated = Devices.BaseModelInfo.RatedNm(BaseModelName,
+                    Devices.BaseModelInfo.ExtractHardwareCode(BaseSwVersion, BaseHwVersion));
                 return rated > 0 && BaseTorqueBoosted ? rated + Devices.BaseModelInfo.TorqueBoostNm : rated;
             }
         }

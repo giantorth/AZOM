@@ -629,7 +629,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BaseTorqueOutput}" Style="{StaticResource SliderLabel}"/>
+                                        <TextBlock Grid.Column="0" Style="{StaticResource SliderLabel}"><Run Text="{x:Static res:Strings.SliderLabel_BaseTorqueOutput}"/><Run x:Name="TorquePercentRun" Foreground="{StaticResource TextDimBrush}"/></TextBlock>
                                         <Slider Grid.Column="1" x:Name="TorqueSlider" Style="{StaticResource SettingSlider}" Minimum="50" Maximum="100" TickFrequency="5" ValueChanged="TorqueSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="TorqueValue" Style="{StaticResource SliderValueEditBox}"
                                                  Tag="{Binding ElementName=TorqueSlider}"

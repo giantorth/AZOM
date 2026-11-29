@@ -8,6 +8,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **Traction Control ShakeIt effect** in the AZOM group; the mBooster tab's Traction Control for the mBooster, PHF and bass shakers.
 - **mBooster Rescale Effects** below Start / End of Travel; effects feel the same at any travel range instead of fading on a short one. On for new installs.
+- **Base Torque Output is set in Nm;** in 0.5 Nm steps, with the percentage beside its label.
 
 ## Changed
 
@@ -28,6 +29,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Brake Fade reads Kelvin brake temperatures;** SimHub set to Kelvin no longer fades 273° early.
 - **mBooster Brake Fade no longer leaves the pedal faded after a crash;** the next connect recognizes the faded End of Travel / Max Threshold and puts back the pedal's own value.
 - **mBooster Brake Fade and its Test work without a saved End of Travel / Max Threshold;** they fade from the pedal's own values, the ones the card shows.
+- **R3 and R5 Pro torque ratings;** the R3 is 3.9 Nm and the R5 Pro 6 Nm in the torque graph and `AZOM.TorqueLimit`.
 - **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
 - **mBooster effect headers have icons;** each showed a white square.
 - **HMA150 corner effects lift the right corner;** ABS, suspension, kerbs and Show corners raised the opposite end, front for rear.

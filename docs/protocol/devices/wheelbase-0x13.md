@@ -89,6 +89,15 @@ never adds its boost on top of a custom curve. Don't confuse this slider with th
 slider (`0x12` cmd `4C`, value = 10 × position), which is also 0–10 but leaves
 the curve alone.
 
+#### Rated torque
+
+The plugin keys a base's peak torque off its model name (`BaseModelInfo`): R3
+3.9 Nm, R5 5.5, R9 9, R12 12, R16 16, R21 21, R25 25, R27 27. The R5 Pro (6 Nm)
+reports the R5's model name, `R5 Black # MOT-1`, and USB PID `0x0004`. Only its
+hardware code tells it apart: `D13` (`RS21-D13-MC WB` / `RS21-D13-HW BM-C`)
+against the R5's `D05`. USB product string `MOZA R5 Pro Base` (bundle
+`BWY8W5WF`, 2026-11-14).
+
 #### Torque boost (`39`)
 
 Ultra bases on firmware 1.2.12.4 or later have this flag. PitHouse 1.4.2.3
@@ -121,7 +130,8 @@ The unlock survives a power cycle of the base (confirmed by hand on the R16,
 The plugin only reads the flag (`base-torque-boost`), every 5 s, and only on an
 R16 Ultra (hardware code `D12`), R21 or R25 that reports firmware ≥ 1.2.12.4.
 When it reads 1, `MozaData.BaseRatedNm` adds 2 Nm to the model's rating, which
-raises the Base-tab torque graph's scale and `AZOM.TorqueLimit`.
+raises the Base-tab torque graph's scale, the top of the Base Torque Output
+slider (set in Nm; the wire value stays the %) and `AZOM.TorqueLimit`.
 
 #### FFB effect equalizer — 10 bands (fw ≥ 1.2.10.10)
 
