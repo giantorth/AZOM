@@ -879,7 +879,7 @@ namespace MozaPlugin
 
                 // FSR V1 display driver — own timer/lane on the wheelbase connection,
                 // started lazily once an FSR1 wheel is detected (StartFsr1DriverIfNeeded).
-                _fsr1Driver = new Telemetry.Display.Fsr1DisplayDriver(_connection, _propertyResolver.ResolveAsDouble);
+                _fsr1Driver = new Telemetry.Display.Fsr1DisplayDriver(_connection, _propertyResolver.TryResolveAsDouble);
                 // CM1 base-bridged dash driver — own timer/lane on the wheelbase connection,
                 // started lazily once a bridged dash is confirmed CM1 (TickCm1Discriminator).
                 _cm1Driver = new Telemetry.Display.Cm1DisplayDriver(_connection, _propertyResolver.ResolveAsDouble);

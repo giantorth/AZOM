@@ -28,11 +28,30 @@ namespace MozaPlugin.Telemetry.Frames
         /// </summary>
         public static double Coerce(object? value, string propertyPath)
         {
+            TryCoerce(value, propertyPath, out var result);
+            return result;
+        }
+
+        /// <summary>
+        /// <see cref="Coerce"/>, but returns false when the property has no value
+        /// (null — the game doesn't supply it). <paramref name="result"/> is 0 then.
+        /// </summary>
+        public static bool TryCoerce(object? value, string propertyPath, out double result)
+        {
+            if (value == null)
+            {
+                WarnOnce(propertyPath, WarnKind.Null, null);
+                result = 0.0;
+                return false;
+            }
+            result = CoerceNonNull(value, propertyPath);
+            return true;
+        }
+
+        private static double CoerceNonNull(object value, string propertyPath)
+        {
             switch (value)
             {
-                case null:
-                    WarnOnce(propertyPath, WarnKind.Null, null);
-                    return 0.0;
                 case double d:   return d;
                 case float f:    return f;
                 case int i:      return i;

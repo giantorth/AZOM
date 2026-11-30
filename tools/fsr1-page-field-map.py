@@ -3,9 +3,8 @@
 
 For every active-page window (from the wheel's "Param 6 Written: N" firmware-debug
 text and/or the host's g32/0x81 select) report, per streamed record type:
-  * the b1/b2 sub-header histogram (which per-dashboard descriptor PitHouse uses
-    on THAT page — the wheel gates records on it, so it is page-specific, not
-    per-type),
+  * the b1/b2 sub-header histogram (the per-field invalid mask — which inputs the
+    game left without a value; see tools/fsr1-header-mask-check.py),
   * the frame count,
   * per data-byte min/max/distinct/#changes so a field that is live on that page
     can be told apart from one the dashboard leaves at a constant,

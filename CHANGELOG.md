@@ -40,6 +40,7 @@ All notable changes to the AZOM plugin are documented here.
 - **HMA150 Manual control sliders reach full travel at any 6DOFs capacity;** only a 20° / 200 mm capacity did.
 - **HMA150 Manual control pitch tilts the right way;** the pitch slider and Show corners raised the rear for the front.
 - **HMA150 actuator ports are numbered as in Motion Manager;** each bank of four was numbered backwards.
+- **FSR V1 shows TC, ABS and ECU map on dashboards 12 and 13;** they showed "-" in every game, and a field the game doesn't supply now shows "-" instead of 0.
 
 ## [1.7.6]
 

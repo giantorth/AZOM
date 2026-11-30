@@ -13,6 +13,8 @@ namespace MozaPlugin.Telemetry.Display
     /// <code>7E &lt;len&gt; 42 17 [type][b1][b2]&lt;fixed-layout data&gt; &lt;csum&gt;</code>
     /// Record types are enumerated once at startup with all-zero payloads
     /// ("declaration"); at runtime the live dashboards carry values at ~28 Hz.
+    /// <c>b1:b2</c> is a big-endian invalid mask — bit N set makes the wheel draw "-"
+    /// for the record's encoder input N (<see cref="Fsr1FieldDef.MaskBit"/>).
     /// See docs/protocol/devices/wheel-0x17.md § Group 0x42.
     ///
     /// Frame STRUCTURE (types, lengths, the type-02 byte layout, checksum) is proven
@@ -92,7 +94,7 @@ namespace MozaPlugin.Telemetry.Display
         /// <summary>Build an all-zero declaration frame (b1=b2=0) for a record type.</summary>
         private static byte[] BuildZeroRecord(byte type, int payloadLen)
         {
-            var frame = NewFrame(type, payloadLen, b1: 0x00, b2: 0x00);
+            var frame = NewFrame(type, payloadLen, invalidMask: 0);
             Finish(frame);
             return frame;
         }
@@ -109,13 +111,13 @@ namespace MozaPlugin.Telemetry.Display
         /// this while ramping <paramref name="value"/> and stepping the offset isolates
         /// one byte at a time: exactly one on-screen box animates, so the offset where
         /// the active box CHANGES is a field boundary and the run of consecutive offsets
-        /// driving the SAME box is the field width. b1/b2 anchors are preserved so the
-        /// wheel renders the dashboard's normal layout; offsets 3–4 stay 0 (padding).
+        /// driving the SAME box is the field width. The invalid mask is clear so every
+        /// box renders its byte; offsets 3–4 stay 0 (padding).
         /// </summary>
         internal static byte[] BuildProbeRecord(Fsr1Dashboard dash, int probeOffset, int value)
         {
             if (dash == null) throw new ArgumentNullException(nameof(dash));
-            var frame = NewFrame(dash.RecordType, dash.PayloadLen, dash.LiveB1, dash.LiveB2);
+            var frame = NewFrame(dash.RecordType, dash.PayloadLen, invalidMask: 0);
             if (probeOffset >= 5 && probeOffset < dash.PayloadLen)
                 frame[4 + probeOffset] = (byte)(value & 0xFF);
             Finish(frame);
@@ -126,21 +128,31 @@ namespace MozaPlugin.Telemetry.Display
         /// Pack a record from a resolved gapless partition (see
         /// <see cref="Fsr1DashboardCatalog.ResolvePartition"/>): each slot's value comes from
         /// <paramref name="valueFor"/> and is written at the slot's offsets/encoding. The
-        /// partition guarantees every data byte is covered exactly once.
+        /// partition guarantees every data byte is covered exactly once. A null value (no
+        /// source) is written as 0 and sets the field's invalid-mask bit, so the wheel draws
+        /// "-"; a bit shared by several fields is set only when none of them has a value.
         /// </summary>
         internal static byte[] BuildRecord(
             Fsr1Dashboard dash,
             System.Collections.Generic.IReadOnlyList<Fsr1Slot> partition,
-            Func<Fsr1Slot, long> valueFor)
+            Func<Fsr1Slot, long?> valueFor)
         {
             if (dash == null) throw new ArgumentNullException(nameof(dash));
-            var frame = NewFrame(dash.RecordType, dash.PayloadLen, dash.LiveB1, dash.LiveB2);
+            var frame = NewFrame(dash.RecordType, dash.PayloadLen, invalidMask: 0);
+            int missing = 0, present = 0;
             foreach (var slot in partition)
             {
-                long v = valueFor(slot);
-                if (slot.IsByteAligned) WriteField(frame, slot.Offsets, slot.Enc, v);
-                else WriteBits(frame, slot.BitOffset, slot.BitWidth, v, slot.MsbFirst);
+                long? v = valueFor(slot);
+                int bit = slot.Field.MaskBit;
+                if (bit >= 0 && bit < 16)
+                {
+                    if (v.HasValue) present |= 1 << bit;
+                    else missing |= 1 << bit;
+                }
+                if (slot.IsByteAligned) WriteField(frame, slot.Offsets, slot.Enc, v ?? 0);
+                else WriteBits(frame, slot.BitOffset, slot.BitWidth, v ?? 0, slot.MsbFirst);
             }
+            WriteInvalidMask(frame, missing & ~present);
             Finish(frame);
             return frame;
         }
@@ -150,12 +162,12 @@ namespace MozaPlugin.Telemetry.Display
         /// span <paramref name="startOff"/>..<paramref name="endOff"/> (inclusive), each set
         /// to <paramref name="value"/>. Lights exactly the on-screen box(es) the edited
         /// field's CURRENT span feeds, so the user watches the box move/grow as the boundary
-        /// steppers change the span. b1/b2 anchors are preserved; offsets 3–4 stay 0 (padding).
+        /// steppers change the span. The invalid mask is clear; offsets 3–4 stay 0 (padding).
         /// </summary>
         internal static byte[] BuildProbeSpanRecord(Fsr1Dashboard dash, int startOff, int endOff, int value)
         {
             if (dash == null) throw new ArgumentNullException(nameof(dash));
-            var frame = NewFrame(dash.RecordType, dash.PayloadLen, dash.LiveB1, dash.LiveB2);
+            var frame = NewFrame(dash.RecordType, dash.PayloadLen, invalidMask: 0);
             int max = dash.PayloadLen - 1;
             for (int o = startOff; o <= endOff; o++)
                 if (o >= 5 && o <= max) frame[4 + o] = (byte)(value & 0xFF);
@@ -169,18 +181,19 @@ namespace MozaPlugin.Telemetry.Display
         /// neighbour, zeroing the byte (as <see cref="BuildProbeSpanRecord"/> does) would blank the
         /// neighbour's box too — the overlay leaves every other field showing steady telemetry so
         /// exactly the probed box animates, which is what lets the user tell the two apart.
+        /// The invalid mask is clear so the probed box renders even when its source has no value.
         /// </summary>
         internal static byte[] BuildBitProbeRecord(
             Fsr1Dashboard dash,
             System.Collections.Generic.IReadOnlyList<Fsr1Slot> partition,
-            Func<Fsr1Slot, long> valueFor,
+            Func<Fsr1Slot, long?> valueFor,
             int bitOffset, int bitWidth, int probeValue, bool msbFirst)
         {
             if (dash == null) throw new ArgumentNullException(nameof(dash));
-            var frame = NewFrame(dash.RecordType, dash.PayloadLen, dash.LiveB1, dash.LiveB2);
+            var frame = NewFrame(dash.RecordType, dash.PayloadLen, invalidMask: 0);
             foreach (var slot in partition)
             {
-                long v = valueFor(slot);
+                long v = valueFor(slot) ?? 0;
                 if (slot.IsByteAligned) WriteField(frame, slot.Offsets, slot.Enc, v);
                 else WriteBits(frame, slot.BitOffset, slot.BitWidth, v, slot.MsbFirst);
             }
@@ -190,7 +203,7 @@ namespace MozaPlugin.Telemetry.Display
         }
 
         // 7E | len | grp | dev | payload(payloadLen) | csum ; payload[0..2]=type,b1,b2
-        private static byte[] NewFrame(byte type, int payloadLen, byte b1, byte b2)
+        private static byte[] NewFrame(byte type, int payloadLen, int invalidMask)
         {
             var frame = new byte[4 + payloadLen + 1];
             frame[0] = 0x7E;
@@ -198,9 +211,15 @@ namespace MozaPlugin.Telemetry.Display
             frame[2] = Group;
             frame[3] = Dev;
             frame[4] = type;
-            frame[5] = b1;
-            frame[6] = b2;
+            WriteInvalidMask(frame, invalidMask);
             return frame;
+        }
+
+        // b1:b2 = invalid mask, big-endian.
+        private static void WriteInvalidMask(byte[] frame, int mask)
+        {
+            frame[5] = (byte)((mask >> 8) & 0xFF);
+            frame[6] = (byte)(mask & 0xFF);
         }
 
         private static void Finish(byte[] frame) =>

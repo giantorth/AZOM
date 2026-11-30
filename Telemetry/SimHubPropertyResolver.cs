@@ -8,6 +8,10 @@ using SimHub.Plugins;
 
 namespace MozaPlugin.Telemetry
 {
+    /// <summary><see cref="SimHubPropertyResolver.TryResolveAsDouble(string, out double)"/> shape:
+    /// false when the property has no value.</summary>
+    internal delegate bool TryResolveDouble(string path, out double value);
+
     /// <summary>
     /// Resolves SimHub property paths to numeric/string values for the telemetry
     /// sender. Paths starting with <c>@internal/</c> are plugin-computed (e.g.
@@ -50,21 +54,45 @@ namespace MozaPlugin.Telemetry
         /// </summary>
         public double ResolveAsDouble(string path, NCalcExpressionEvaluator formula)
         {
+            TryResolveAsDouble(path, formula, out var value);
+            return value;
+        }
+
+        public bool TryResolveAsDouble(string path, out double value) =>
+            TryResolveAsDouble(path, _formula, out value);
+
+        /// <summary>
+        /// <see cref="ResolveAsDouble(string, NCalcExpressionEvaluator)"/>, but returns false
+        /// when a plain property has no value (null or throwing) — the game doesn't supply it.
+        /// <c>@internal/</c> channels and formulas always count as resolved.
+        /// </summary>
+        public bool TryResolveAsDouble(string path, NCalcExpressionEvaluator formula, out double value)
+        {
             if (!string.IsNullOrEmpty(path) && path.StartsWith("@internal/", StringComparison.Ordinal))
-                return ResolveInternalChannel(path);
+            {
+                value = ResolveInternalChannel(path);
+                return true;
+            }
 
             // A mapping may be a SimHub formula ([property] NCalc / js:) rather than
             // a plain property path; evaluate it via the reused SimHub engine.
             if (NCalcExpressionEvaluator.LooksLikeExpression(path))
-                return formula.EvalDouble(path);
+            {
+                value = formula.EvalDouble(path);
+                return true;
+            }
 
             // A throwing property must not abort the whole frame tick (mirrors
             // the guard in ResolveAsString); an unresolvable channel reads 0.
             try
             {
-                return PropertyCoercion.Coerce(_pluginManager?.GetPropertyValue(path), path);
+                return PropertyCoercion.TryCoerce(_pluginManager?.GetPropertyValue(path), path, out value);
             }
-            catch { return 0.0; }
+            catch
+            {
+                value = 0.0;
+                return false;
+            }
         }
 
         public string? ResolveAsString(string path)

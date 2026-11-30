@@ -51,6 +51,9 @@ namespace MozaPlugin.Telemetry.Display
         /// lap times use Scale 1000 (seconds → ms). A user Scale/Bias override wins over these.</summary>
         public double DefaultScale = 1.0;
         public double DefaultBias = 0.0;
+        /// <summary>Bit in the record's b1/b2 invalid mask (the field's PitHouse encoder index);
+        /// fields that share one encoder input (a tyre pack's corners, the light bundle) share it.</summary>
+        public int MaskBit = -1;
 
         /// <summary>Anchor fields are filled by the protocol, not user-mappable.</summary>
         public bool IsUserMappable => Kind != Fsr1FieldKind.EngineFlag;
@@ -93,8 +96,6 @@ namespace MozaPlugin.Telemetry.Display
         public string Key = "";        // settings key, e.g. "type-02"
         public string Label = "";      // UI group header
         public byte PayloadLen;        // wire len byte (type+b1+b2+data)
-        public byte LiveB1;            // b1 anchor (per-dashboard config; option-A default)
-        public byte LiveB2;            // b2 anchor (per-dashboard config; option-A default)
         public bool IsLive;            // false = declared-only (never streams live)
         // Background tyre/status cache record — not a selectable page. PitHouse interleaves it
         // sparsely (~0.5 Hz) alongside the active page so the firmware can show tyre temps,
@@ -126,13 +127,16 @@ namespace MozaPlugin.Telemetry.Display
         // U8/U16/U24 advance whole bytes (big-endian on the wire);
         // Bits() advances a sub-byte LSB-first field; Pack10x4() lays a 4×10-bit LSB group
         // (TyreTemperature / TyrePressure strategies = 5 bytes). See docs § Group 0x42.
+        // A second cursor numbers the encoder inputs — each one's bit in the b1/b2 invalid mask.
         private sealed class Fields
         {
             private readonly System.Collections.Generic.List<Fsr1FieldDef> _list =
                 new System.Collections.Generic.List<Fsr1FieldDef>();
             private int _bit = 5 * 8;  // cursor: absolute payload bit, data begins at byte 5
+            private int _mask;         // cursor: next encoder input's invalid-mask bit
 
-            private Fields Add(Fsr1FieldDef f, int bits) { _list.Add(f); _bit += bits; return this; }
+            private Fields Add(Fsr1FieldDef f, int bits) { f.MaskBit = _mask++; _list.Add(f); _bit += bits; return this; }
+            private void AddShared(Fsr1FieldDef f, int maskBit) { f.MaskBit = maskBit; _list.Add(f); }
 
             public Fields U8(string id, string label, string prop = "", double bias = 0.0, double scale = 1.0) =>
                 Add(MakeByte(id, label, _bit >> 3, Fsr1Encoding.U8, prop, scale: scale, bias: bias), 8);
@@ -143,52 +147,62 @@ namespace MozaPlugin.Telemetry.Display
             public Fields Bits(string id, string label, int width, string prop = "", long fullScale = 0, double scale = 1.0, double bias = 0.0) =>
                 Add(MakeBits(id, label, _bit, width, prop, fullScale, scale, bias), width);
             /// <summary>Four 10-bit values LSB-packed into 5 bytes (tyre temp / pressure group).
-            /// bias = +300 for tyre temps (firmware decodes value−300 for sub-zero headroom).</summary>
+            /// bias = +300 for tyre temps (firmware decodes value−300 for sub-zero headroom).
+            /// One encoder input, so the four corners share one mask bit (four would overflow
+            /// type-0d's 16-bit mask).</summary>
             public Fields Pack10x4(string idPrefix, string labelPrefix, string[] suffix, string[] props, double bias = 0.0, double scale = 1.0)
             {
+                int m = _mask++;
                 for (int i = 0; i < 4; i++)
-                    Bits(idPrefix + suffix[i], labelPrefix + " " + suffix[i], 10, i < props.Length ? props[i] : "", scale: scale, bias: bias);
+                {
+                    AddShared(MakeBits(idPrefix + suffix[i], labelPrefix + " " + suffix[i], _bit, 10,
+                        i < props.Length ? props[i] : "", scale: scale, bias: bias), m);
+                    _bit += 10;
+                }
                 return this;
             }
             /// <summary>GearDrsErs strategy: gear[0:4] · ERS deploy mode[4:6] (2-bit) · DRS[6] (1-bit),
-            /// bit 7 spare. Verified from capture: the 2-bit field is ERS mode (0–3), the 1-bit is DRS.</summary>
+            /// bit 7 spare. Verified from capture: the 2-bit field is ERS mode (0–3), the 1-bit is DRS.
+            /// Three encoder inputs (capture-verified count); DRS-before-ERS follows the strategy name
+            /// — PitHouse always flags the two together, so their order is unverified.</summary>
             public Fields GearDrsErs(string idp)
             {
-                int b = _bit;
+                int b = _bit, m = _mask;
                 // Gear wire value = SimHub gear + 1 (firmware: 0=R, 1=N, 2=1st…); verified from capture.
-                _list.Add(MakeBits(idp + "Gear", "Gear", b, 4, "DataCorePlugin.GameData.Gear", bias: 1.0));
-                _list.Add(MakeBits(idp + "Ers", "ERS mode", b + 4, 2, ErsDeployMode));
-                _list.Add(MakeBits(idp + "Drs", "DRS", b + 6, 1, "DataCorePlugin.GameData.DRSEnabled"));
+                AddShared(MakeBits(idp + "Gear", "Gear", b, 4, "DataCorePlugin.GameData.Gear", bias: 1.0), m);
+                AddShared(MakeBits(idp + "Ers", "ERS mode", b + 4, 2, ErsDeployMode), m + 2);
+                AddShared(MakeBits(idp + "Drs", "DRS", b + 6, 1, "DataCorePlugin.GameData.DRSEnabled"), m + 1);
+                _mask += 3;
                 _bit += 8;
                 return this;
             }
-            /// <summary>Compact&lt;4,4&gt;: two 4-bit LSB values in one byte.</summary>
+            /// <summary>Compact&lt;4,4&gt;: two 4-bit LSB values in one byte; two encoder inputs.</summary>
             public Fields Nibbles(string id0, string l0, string p0, string id1, string l1, string p1, double bias0 = 0.0, double bias1 = 0.0)
             {
                 int b = _bit;
-                _list.Add(MakeBits(id0, l0, b, 4, p0, bias: bias0));
-                _list.Add(MakeBits(id1, l1, b + 4, 4, p1, bias: bias1));
+                AddShared(MakeBits(id0, l0, b, 4, p0, bias: bias0), _mask++);
+                AddShared(MakeBits(id1, l1, b + 4, 4, p1, bias: bias1), _mask++);
                 _bit += 8;
                 return this;
             }
-            /// <summary>Compact&lt;1,…&gt;: up to seven 1-bit flags LSB in one byte.</summary>
+            /// <summary>Compact&lt;1,…&gt;: up to seven 1-bit flags LSB in one byte; one encoder input.</summary>
             public Fields Flags(params (string id, string label, string prop)[] flags)
             {
-                int b = _bit;
+                int b = _bit, m = _mask++;
                 for (int i = 0; i < flags.Length; i++)
-                    _list.Add(MakeBits(flags[i].id, flags[i].label, b + i, 1, flags[i].prop));
+                    AddShared(MakeBits(flags[i].id, flags[i].label, b + i, 1, flags[i].prop), m);
                 _bit += 8;
                 return this;
             }
             /// <summary>GT light/flag bundle: 2-bit light stage at [0:2] (0=off, 1=low beam,
             /// 2=high beam — one field, not two beam bits; tester box-verified), then 1-bit
-            /// flags from bit 2.</summary>
+            /// flags from bit 2. One encoder input (seven would overflow types 10/12's 16-bit mask).</summary>
             public Fields LightStageFlags(params (string id, string label, string prop)[] flags)
             {
-                int b = _bit;
-                _list.Add(MakeBits("lightStage", "Light stage", b, 2, "", fullScale: 2));
+                int b = _bit, m = _mask++;
+                AddShared(MakeBits("lightStage", "Light stage", b, 2, "", fullScale: 2), m);
                 for (int i = 0; i < flags.Length; i++)
-                    _list.Add(MakeBits(flags[i].id, flags[i].label, b + 2 + i, 1, flags[i].prop));
+                    AddShared(MakeBits(flags[i].id, flags[i].label, b + 2 + i, 1, flags[i].prop), m);
                 _bit += 8;
                 return this;
             }
@@ -289,7 +303,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x01, Key = "type-01", Label = "Dashboard 01 — tyre / timing", IsLive = true,
-                PayloadLen = 25, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 25,
                 Fields = new Fields()
                     .Pack10x4("tti", "Tyre inner", Corners, InnerTempProps, TyreTempBias)
                     .U24("clt", "Current lap time", G + "CurrentLapTime", MsScale)
@@ -307,7 +321,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x02, Key = "type-02", Label = "Dashboard 02 — brake temps", IsLive = true,
-                PayloadLen = 18, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 18,
                 Fields = new Fields()
                     .U16("btFL", "Brake temp FL", G + "BrakeTemperatureFrontLeft")
                     .U16("btFR", "Brake temp FR", G + "BrakeTemperatureFrontRight")
@@ -322,7 +336,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x03, Key = "type-03", Label = "Dashboard 03 — wear", IsLive = true,
-                PayloadLen = 19, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 19,
                 Fields = new Fields()
                     .U16("spd", "Speed", G + "SpeedKmh")
                     // Wear gauges show REMAINING %; SimHub TyreWear* is % worn → wire = 100 − x.
@@ -353,7 +367,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x04, Key = "type-04", Label = "Dashboard 04 — timing / RPM", IsLive = true,
-                PayloadLen = 23, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 23,
                 Fields = new Fields()
                     .U24("clt", "Current lap time", G + "CurrentLapTime", MsScale)
                     .U24("llt", "Last lap time", G + "LastLapTime", MsScale)
@@ -369,7 +383,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x05, Key = "type-05", Label = "Dashboard 05 — timing / wear", IsLive = true,
-                PayloadLen = 25, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 25,
                 Fields = new Fields()
                     .U24("clt", "Current lap time", G + "CurrentLapTime", MsScale)
                     .U24("llt", "Last lap time", G + "LastLapTime", MsScale)
@@ -390,12 +404,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x06, Key = "type-06", Label = "Dashboard 06 — timing / gap", IsLive = true,
-                // b2 = 0x00, not 0x08. The "Daashboard 4 and 8" capture is the only one with a
-                // LIVE gap on this record: PitHouse holds 00/00 across all 12 297 frames on
-                // index 7 while the gap climbs +0.045→+2.910 s. 0x08 came from sessions where
-                // PitHouse never had a delta at all, and pages 2/3/7 were the only ones still
-                // sending it — the same pages reported as gap-dead on-wheel.
-                PayloadLen = 25, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 25,
                 Fields = new Fields()
                     .U24("clt", "Current lap time", G + "CurrentLapTime", MsScale)
                     .U24("llt", "Last lap time", G + "LastLapTime", MsScale)
@@ -412,7 +421,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x08, Key = "type-08", Label = "Dashboard 08 — tyres / brakes", IsLive = true,
-                PayloadLen = 23, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 23,
                 Fields = new Fields()
                     .Pack10x4("tti", "Tyre inner", Corners, InnerTempProps, TyreTempBias)
                     .Pack10x4("tto", "Tyre outer", Corners, SurfaceTempProps, TyreTempBias)
@@ -425,7 +434,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x09, Key = "type-09", Label = "Dashboard 09 — timing", IsLive = true,
-                PayloadLen = 24, LiveB1 = 0x00, LiveB2 = 0x08,
+                PayloadLen = 24,
                 Fields = new Fields()
                     .U24("clt", "Current lap time", G + "CurrentLapTime", MsScale)
                     .U24("llt", "Last lap time", G + "LastLapTime", MsScale)
@@ -443,10 +452,10 @@ namespace MozaPlugin.Telemetry.Display
             {
                 // Background timing/bias cache: no page selects it as a primary — PitHouse
                 // interleaves it sparsely (~1%) alongside type-0e on the race-info page
-                // ("Dash 12 and 13 assetto corsa" capture: 55×0b per 5204×0e, b1/b2=00/04).
+                // ("Dash 12 and 13 assetto corsa" capture: 55×0b per 5204×0e).
                 // Bias is ×10 on the wire (capture: 0x021B = 53.9%), like type-10's.
                 RecordType = 0x0b, Key = "type-0b", Label = "Dashboard 0B — timing / bias", IsLive = true, IsBackground = true,
-                PayloadLen = 15, LiveB1 = 0x00, LiveB2 = 0x04,
+                PayloadLen = 15,
                 Fields = new Fields()
                     .U24("llt", "Last lap time", G + "LastLapTime", MsScale)
                     .U24("blt", "Best lap time", G + "BestLapTime", MsScale)
@@ -457,7 +466,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x0c, Key = "type-0c", Label = "Dashboard 0C — timing / RPM", IsLive = true,
-                PayloadLen = 18, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 18,
                 Fields = new Fields()
                     .U24("clt", "Current lap time", G + "CurrentLapTime", MsScale)
                     .U24("gap", "Gap", LiveDelta, MsScale, Fsr1FieldKind.SignedMagnitude)
@@ -470,7 +479,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x0d, Key = "type-0d", Label = "Tyre / status cache", IsLive = true, IsBackground = true,
-                PayloadLen = 25, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 25,
                 Fields = new Fields()
                     // Outer pack FIRST (data[5-9]), inner second — the wheel renders them in
                     // this order (tester-verified on the brake dash; type-08 is the reverse).
@@ -487,7 +496,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x0e, Key = "type-0e", Label = "Dashboard 0E — race info", IsLive = true,
-                PayloadLen = 24, LiveB1 = 0x08, LiveB2 = 0x00,
+                PayloadLen = 24,
                 Fields = new Fields()
                     .U24("gap", "Gap", LiveDelta, MsScale, Fsr1FieldKind.SignedMagnitude)
                     .U16("frl", "Fuel remain laps", FuelRemainLaps, scale: 100.0)
@@ -513,7 +522,7 @@ namespace MozaPlugin.Telemetry.Display
                 // 4×10-bit tyre pressure (FL,FR,RL,RR — tester box-verified; the capture-decode
                 // RR,RL,FR,FL guess rendered diagonally crossed), U8 lap = 19 bytes.
                 RecordType = 0x0f, Key = "type-0f", Label = "Dashboard 0F — tyre / brake status", IsLive = true, IsBackground = true,
-                PayloadLen = 24, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 24,
                 Fields = new Fields()
                     .Pack10x4("tto", "Tyre outer", GtTyreCorners, OuterTempProps, TyreTempBias)
                     .U16("btFL", "Brake temp FL", G + "BrakeTemperatureFrontLeft")
@@ -530,7 +539,7 @@ namespace MozaPlugin.Telemetry.Display
                 // 3×U16 brake-bias/fuel-remaining/fuel-avg-per-lap, 4×U8 car-count/TC/TC-cut/ECU-map,
                 // 7×1-bit light bundle, 2×U8 wiper-class/redline = 19 bytes.
                 RecordType = 0x10, Key = "type-10", Label = "Dashboard 10 — fuel / lights / status", IsLive = true, IsBackground = true,
-                PayloadLen = 24, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 24,
                 Fields = new Fields()
                     .U24("blt", "Best lap time", G + "BestLapTime", MsScale)
                     .U24("llt", "Last lap time", G + "LastLapTime", MsScale)
@@ -550,7 +559,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x11, Key = "type-11", Label = "Dashboard 11 — GT (A)", IsLive = true,
-                PayloadLen = 25, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 25,
                 Fields = new Fields()
                     .U24("stl", "Session time left", SessionTimeLeft, MsScale)
                     .U24("elt", "Estimated lap time", EstLapTime, MsScale)
@@ -568,7 +577,7 @@ namespace MozaPlugin.Telemetry.Display
             new()
             {
                 RecordType = 0x12, Key = "type-12", Label = "Dashboard 12 — GT (B)", IsLive = true,
-                PayloadLen = 25, LiveB1 = 0x00, LiveB2 = 0x00,
+                PayloadLen = 25,
                 Fields = new Fields()
                     .Pack10x4("tp", "Tyre pressure", Corners, TyrePressProps, scale: 10.0)
                     .U16("fuelUsed", "Fuel used", "")
@@ -621,19 +630,6 @@ namespace MozaPlugin.Telemetry.Display
             { 18, new byte[] { 0x0c } },
         };
 
-        // Per-index sub-header (b1/b2) override — CAPTURE-PROVEN entries only. The 2026-08
-        // cleanup emptied this dict (earlier values like 0x27fe/0x0b88 were session leftovers),
-        // but the "Dash 12 and 13 assetto corsa" PitHouse capture shows sustained page-specific
-        // headers on the GT timing pages (5204×0e all b1=0d/b2=80 on page 12; 09 at 01/80 on
-        // page 11) — the wheel gates records on b1/b2, and streaming the per-type default
-        // header on these pages is the prime suspect in the 2026-08-05 display-wedge capture.
-        // Non-background records only; anything absent falls back to the type's LiveB1/LiveB2.
-        private static readonly Dictionary<int, (byte b1, byte b2)> IndexDescriptorOverride = new()
-        {
-            { 11, (0x01, 0x80) },   // type-09 on user dash 12 ("Dash 12 and 13 AC" capture)
-            { 12, (0x0d, 0x80) },   // type-0e on user dash 13 (same capture, 5204 frames)
-        };
-
         /// <summary>Live dashboards (stream at runtime). Type 02 first (primary).</summary>
         public static readonly Fsr1Dashboard[] LiveDashboards =
             Dashboards.Where(d => d.IsLive).OrderBy(d => d.RecordType == 0x02 ? 0 : 1)
@@ -658,7 +654,7 @@ namespace MozaPlugin.Telemetry.Display
 
         // Firmware-fixed, so resolved once. ByIndex runs on every 20 ms driver tick
         // and used to allocate a list, an array and LINQ enumerators per call.
-        // Declared after the two tables above — static initializers run in order.
+        // Declared after the tables above — static initializers run in order.
         private static readonly Dictionary<int, Fsr1Dashboard[]> s_byIndex = BuildByIndex();
 
         private static Dictionary<int, Fsr1Dashboard[]> BuildByIndex()
@@ -666,20 +662,11 @@ namespace MozaPlugin.Telemetry.Display
             var map = new Dictionary<int, Fsr1Dashboard[]>(IndexToRecordTypes.Count);
             foreach (var kv in IndexToRecordTypes)
             {
-                bool hasDesc = IndexDescriptorOverride.TryGetValue(kv.Key, out var desc);
                 var list = new List<Fsr1Dashboard>(kv.Value.Length);
                 foreach (var t in kv.Value)
                 {
                     var d = ByType(t);
-                    if (d == null) continue;
-                    if (hasDesc && !d.IsBackground)
-                        d = new Fsr1Dashboard
-                        {
-                            RecordType = d.RecordType, Key = d.Key, Label = d.Label,
-                            PayloadLen = d.PayloadLen, LiveB1 = desc.b1, LiveB2 = desc.b2,
-                            IsLive = d.IsLive, IsBackground = d.IsBackground, Fields = d.Fields,
-                        };
-                    list.Add(d);
+                    if (d != null) list.Add(d);
                 }
                 map[kv.Key] = list.ToArray();
             }
@@ -760,7 +747,8 @@ namespace MozaPlugin.Telemetry.Display
 
         /// <summary>Debug self-check: every live record's DEFAULT partition must tile
         /// <c>[5, PayloadLen-1]</c> with no BIT overlap and every data byte covered. Bit-aware
-        /// (handles the 10-bit tyre/pressure packs + compact bundles). Logs each violation; returns
+        /// (handles the 10-bit tyre/pressure packs + compact bundles), and every field needs a bit in
+        /// the 16-bit invalid mask. Logs each violation; returns
         /// false if any. Run once at startup so a catalog edit that breaks a layout is caught.</summary>
         internal static bool ValidateDefaultPartitions()
         {
@@ -797,6 +785,15 @@ namespace MozaPlugin.Telemetry.Display
                 {
                     MozaLog.Warn($"[AZOM] FSR1 catalog {dash.Key}: fields end at bit {prevEnd}, past record end {dash.PayloadLen * 8}.");
                     ok = false;
+                }
+                // 4. Every field has a bit in the 16-bit b1/b2 invalid mask.
+                foreach (var f in dash.Fields)
+                {
+                    if (f.MaskBit < 0 || f.MaskBit > 15)
+                    {
+                        MozaLog.Warn($"[AZOM] FSR1 catalog {dash.Key}: field {f.FieldId} mask bit {f.MaskBit} outside 0..15.");
+                        ok = false;
+                    }
                 }
             }
             return ok;
