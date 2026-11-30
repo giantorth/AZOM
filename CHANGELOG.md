@@ -30,6 +30,8 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Brake Fade no longer leaves the pedal faded after a crash;** the next connect recognizes the faded End of Travel / Max Threshold and puts back the pedal's own value.
 - **mBooster Brake Fade and its Test work without a saved End of Travel / Max Threshold;** they fade from the pedal's own values, the ones the card shows.
 - **R3 and R5 Pro torque ratings;** the R3 is 3.9 Nm and the R5 Pro 6 Nm in the torque graph and `AZOM.TorqueLimit`.
+- **R21 V1/V2 no longer shown as an R21 Ultra;** it gets its own device picture.
+- **R16 and R21 V1/V2 have no ambient LED section;** only the Ultras have a light bar.
 - **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
 - **mBooster effect headers have icons;** each showed a white square.
 - **mBooster G-Force and vibration effects play together;** each blocked the other, so G-Force's travel froze while ABS or Lockup ran.

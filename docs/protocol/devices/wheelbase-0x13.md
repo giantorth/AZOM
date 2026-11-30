@@ -98,6 +98,12 @@ hardware code tells it apart: `D13` (`RS21-D13-MC WB` / `RS21-D13-HW BM-C`)
 against the R5's `D05`. USB product string `MOZA R5 Pro Base` (bundle
 `BWY8W5WF`, 2026-11-14).
 
+The same goes for the R21 V2 versus the R21 Ultra. A reporter-identified R21 V2
+reports `R21 Black # MOT-3-V01` and hardware code `D00` (`RS21-D00-MC WB` /
+`RS21-D00-HW BM21`, hw-sub `-CU-V13`, PID `0x0000`, fw 1.2.11.8) against the
+Ultra's `D11` (bundle `ZPBB2MAR`, 2026-11-28). `BaseModelInfo.IsUltra` keys
+off the code.
+
 #### Torque boost (`39`)
 
 Ultra bases on firmware 1.2.12.4 or later have this flag. PitHouse 1.4.2.3
@@ -128,7 +134,7 @@ The unlock survives a power cycle of the base (confirmed by hand on the R16,
 2026-10-31).
 
 The plugin only reads the flag (`base-torque-boost`), every 5 s, and only on an
-R16 Ultra (hardware code `D12`), R21 or R25 that reports firmware ≥ 1.2.12.4.
+R16 Ultra (hardware code `D12`), R21 Ultra (`D11`) or R25 that reports firmware ≥ 1.2.12.4.
 When it reads 1, `MozaData.BaseRatedNm` adds 2 Nm to the model's rating, which
 raises the Base-tab torque graph's scale, the top of the Base Torque Output
 slider (set in Nm; the wire value stays the %) and `AZOM.TorqueLimit`.

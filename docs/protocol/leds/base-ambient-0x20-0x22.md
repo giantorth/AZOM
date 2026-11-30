@@ -21,7 +21,9 @@ width; the frame shapes are identical.
 |---|---|---|---|---|---|---|
 | R16 Ultra | `R16 Black # MOT-3-V01` | **6** | **12** | `0x3F` | 1 entry (LED 5), wire `N=6` | Measured 2026-08-22 + physical LED count confirmed |
 | R25 | `R25 Black # MOT-1 -V01` | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Measured 2026-05-05 |
-| R21, R27 | *(not captured)* | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Project owner confirms 9/side; no wire capture yet |
+| R21 Ultra, R27 | *(not captured)* | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Project owner confirms 9/side; no wire capture yet |
+| R21 V2 (`D00`) | `R21 Black # MOT-3-V01` | **none** | — | — | — | No light bar (project owner confirms). Answers the `base-ambient-brightness` read with a bare `a2 21`, no payload, on every retry (bundle `ZPBB2MAR`) |
+| R16 V1/V2, R21 V1 | *(not captured)* | **none** | — | — | — | No light bar — only Ultras have one (project owner confirms); no wire capture |
 | R3, R5, R9, R12 | e.g. `R5 Black # MOT-1` | **none** | — | — | — | No ambient strip; these bases silently drop the `0xA2` read |
 
 `Devices/BaseModelInfo.cs` is the code-side copy of this table (model token →
@@ -615,11 +617,15 @@ a real base loss (`ResetBaseDetection`, `OnBaseDisconnected`) — the apply runs
 before a swapped-in base's UID is known — so a reload or profile switch with
 unchanged values writes nothing, and a new base gets the full set. Capability is gated on an `0xA2`
 answer to `base-ambient-brightness` (`DeviceProber`), which R9/R12 silently
-drop.
+drop and the R21 V2 answers empty.
 
 **Geometry** is resolved from the base model name by
 [`BaseModelInfo`](../../../Devices/BaseModelInfo.cs) — 6 LEDs/strip for `R16`,
-9 for `R21`/`R25`/`R27`, 9 for anything unrecognised. It drives three things:
+9 for `R21`/`R25`/`R27`, 9 for anything unrecognised. Only Ultras have a
+strip, so the R16 and R21 entries are the Ultras'. Those tokens cover the V1/V2
+too, so whether the deployed definition gets a LED section waits on the hardware
+code (`D12` / `D11` = Ultra; see `BaseModelInfo.HasAmbientLeds`) unless the
+probe has already answered. It drives three things:
 the LED manager's strip split, bitmask width and chunk-2 entry count; the
 `LedCount`/`RepeatCount` patched into the deployed `device.json`; and the
 per-LED read/write index range.
