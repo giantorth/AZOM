@@ -261,8 +261,10 @@ namespace MozaPlugin.Integration.Motion
         {
             MotionConfigIssueKind.NotConnected => Strings.Motion_Error_NotConnected,
             MotionConfigIssueKind.Enrolling => Strings.Motion_Error_Enrolling,
-            MotionConfigIssueKind.PortUnassigned => string.Format(Strings.Motion_Error_PortUnassignedFmt, issue.Value),
-            MotionConfigIssueKind.PortDuplicate => string.Format(Strings.Motion_Error_PortDuplicateFmt, issue.Value, CornerLabel(issue.Corner)),
+            MotionConfigIssueKind.PortUnassigned => string.Format(Strings.Motion_Error_PortUnassignedFmt,
+                Protocol.MozaMotionProtocol.SocketNumber(issue.Value)),
+            MotionConfigIssueKind.PortDuplicate => string.Format(Strings.Motion_Error_PortDuplicateFmt,
+                Protocol.MozaMotionProtocol.SocketNumber(issue.Value), CornerLabel(issue.Corner)),
             MotionConfigIssueKind.ActuatorsMissing => string.Format(Strings.Motion_Error_ActuatorsMissingFmt, issue.Value, issue.Expected),
             MotionConfigIssueKind.PortConfigPending => Strings.Motion_Error_PortConfigPending,
             _ => issue.ToString(),
@@ -337,8 +339,9 @@ namespace MozaPlugin.Integration.Motion
                 if (simHubState != null)
                 {
                     var (pitch, roll, heave) = WithCorners(simHubState);
+                    // SimHub's +pitch lowers the front; manual mode's raises it.
                     lane.PostManualPose(
-                        ManualShare(pitch, MotionAxis.PitchDegrees, ManualFullScaleDegrees),
+                        -ManualShare(pitch, MotionAxis.PitchDegrees, ManualFullScaleDegrees),
                         ManualShare(roll, MotionAxis.RollDegrees, ManualFullScaleDegrees),
                         ManualShare(heave, MotionAxis.HeaveMm, ManualFullScaleHeaveMm));
                 }

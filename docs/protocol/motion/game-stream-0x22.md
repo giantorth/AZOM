@@ -349,9 +349,9 @@ b2h  7E 06 9E 21 07 00 3F800000 [chk]      echo
 
 | axis | DOF | Captures |
 |------|-----|----------|
-| `00` | pitch (+ = pitch up slider) | `Pitch±5`, `±100` |
-| `01` | roll | `roll±5`, `±100` |
-| `03` | heave | `Heave±5`, `±100` |
+| `00` | pitch; slider "Pitch Down −100 … 100 Pitch Up" | `Pitch±5`, `±100` |
+| `01` | roll; slider "Roll Left −100 … 100 Roll Right" | `roll±5`, `±100` |
+| `03` | heave; slider "Down −100 … 100 Up" | `Heave±5`, `±100` |
 | `02` | not observed (gap — presumably another DOF of other platform types) | — |
 
 | Slider | Float | Hex |
@@ -373,7 +373,10 @@ controller ramps to each setpoint at its own slow rate, also for a −1 → +1 j
 The plugin uses mode 2 as a slow follow target while SimHub's Manual control or Hop-in position
 is the motion source (`MozaMotionController.ManualSetpointTick`). Each SimHub slider at its end is
 ±1: the pose is divided by the geometry's range for that axis and side (see
-[`../../simhub.md`](../../simhub.md) § Motion Plugin, Manual control). Each axis is re-sent when it
+[`../../simhub.md`](../../simhub.md) § Motion Plugin, Manual control). Pitch is negated: SimHub's
++pitch lowers the front, the setpoint's raises it. Roll and heave keep SimHub's sign, which
+matches. Earlier builds sent pitch unnegated, and a tester found Manual control's *Show corners*
+raised the rear for a front corner, with left and right correct (29 Nov 2026). Each axis is re-sent when it
 moves by 0.5 %, at most every 100 ms. The controller (fw 2.35) accepts that stream and keeps
 ramping towards the latest target. Rates above 10 Hz per axis are untested. The ramp is a speed
 limit with a soft start and stop, about 25 mm/s of heave whatever the step (bench 12 Nov 2026:

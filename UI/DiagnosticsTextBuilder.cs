@@ -1460,7 +1460,7 @@ namespace MozaPlugin.UI
             foreach (var p in s.Ports)
             {
                 if (p.Present != true && p.Role is null or MotionCorner.None) continue;
-                sb.AppendLine($"  port {p.Port}: present={p.Present?.ToString() ?? "?"} slave={p.Slave} "
+                sb.AppendLine($"  port {p.Port} (Dev{MozaMotionProtocol.SocketNumber(p.Port)}): present={p.Present?.ToString() ?? "?"} slave={p.Slave} "
                     + $"role={p.Role?.ToString() ?? "?"} word=0x{p.StatusWord:X8}");
             }
             var errors = lane.GetConfigurationErrors();

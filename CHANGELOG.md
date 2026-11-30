@@ -36,6 +36,8 @@ All notable changes to the AZOM plugin are documented here.
 - **HMA150 corner effects lift the right corner;** ABS, suspension, kerbs and Show corners raised the opposite end, front for rear.
 - **HMA150 Show corners works in Manual control;** the corners didn't move the platform.
 - **HMA150 Manual control sliders reach full travel at any 6DOFs capacity;** only a 20° / 200 mm capacity did.
+- **HMA150 Manual control pitch tilts the right way;** the pitch slider and Show corners raised the rear for the front.
+- **HMA150 actuator ports are numbered as in Motion Manager;** each bank of four was numbered backwards.
 
 ## [1.7.6]
 
