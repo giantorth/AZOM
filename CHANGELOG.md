@@ -9,9 +9,11 @@ All notable changes to the AZOM plugin are documented here.
 - **Traction Control ShakeIt effect** in the AZOM group; the mBooster tab's Traction Control for the mBooster, PHF and bass shakers.
 - **mBooster Rescale Effects** below Start / End of Travel; effects feel the same at any travel range instead of fading on a short one. On for new installs.
 - **Base Torque Output is set in Nm;** in 0.5 Nm steps, with the percentage beside its label.
+- **Stalks settings are saved per profile;** each game keeps its own Stalk Mode and key map.
 
 ## Changed
 
+- **Stalks Keyboard mode (was Truck sim) works in any game;** keys go to the running game's window, not only ETS2/ATS.
 - **mBooster Brake Fade is set on a graph;** drag its knees for Onset, Maximum Fade Temperature, Added Travel and Added Max Threshold, with the live point, what the pedal holds and a status.
 - **mBooster Brake Fade temperatures follow SimHub's unit;** Onset and Maximum Fade show in °F or K when SimHub does.
 - **mBooster Brake Fade's temperature source is editable;** pick a SimHub property or write a formula, with the same buttons as Custom Effects.

@@ -556,8 +556,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Διακόπτες</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Λειτουργία διακόπτη</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Κουτί κουμπιών</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Προσομοιωτής φορτηγού (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>Στη λειτουργία truck sim το πρόσθετο μετατρέπει τα πατήματα των διακοπτών σε πλήκτρα πληκτρολογίου για το Euro/American Truck Simulator. Στη λειτουργία κουτιού κουμπιών οι διακόπτες λειτουργούν ως απλά κουμπιά.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Πληκτρολόγιο</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>Στη λειτουργία πληκτρολογίου το πρόσθετο μετατρέπει τα πατήματα των διακοπτών σε πλήκτρα πληκτρολογίου για το παιχνίδι που εκτελείται. Στη λειτουργία κουτιού κουμπιών οι διακόπτες λειτουργούν ως απλά κουμπιά.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Αντιστοίχιση κουμπιών</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Πάτησε έναν διακόπτη για να επισημανθεί το κουμπί του και μετά αντιστοίχισε ένα πλήκτρο ή στάδιο υαλοκαθαριστήρων/φώτων.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Υαλοκαθαριστήρες &amp; Φώτα</value></data>

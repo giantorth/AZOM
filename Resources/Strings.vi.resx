@@ -557,8 +557,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Cần gạt</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Chế độ cần gạt</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Hộp nút</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Mô phỏng xe tải (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>Ở chế độ mô phỏng xe tải, plugin chuyển thao tác cần gạt thành phím bàn phím cho Euro/American Truck Simulator. Ở chế độ hộp nút, cần gạt hoạt động như các nút thường.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Bàn phím</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>Ở chế độ bàn phím, plugin chuyển thao tác cần gạt thành phím bàn phím cho trò chơi đang chạy. Ở chế độ hộp nút, cần gạt hoạt động như các nút thường.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Gán nút</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Nhấn một điều khiển cần gạt để làm nổi bật nút của nó, rồi gán một phím hoặc cấp gạt mưa/đèn.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Gạt mưa &amp; đèn</value></data>

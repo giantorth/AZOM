@@ -128,7 +128,6 @@ namespace MozaPlugin.Settings
             // telemetry off for new wheels, wheelbase LFE off ShakeIt).
             _plugin._settings = MozaPluginSettings.CreateForNewInstall();
             _plugin.SaveCommonSettings("MozaPluginSettings", _plugin.Settings);
-            _plugin.ApplyStalksSettings();
             _plugin.LoadBitePointTravel();
             // InitProfileSystem re-pushes the master-mapper defaults from the
             // freshly-seeded profile, replacing the cleared set's snapshot.
@@ -172,6 +171,9 @@ namespace MozaPlugin.Settings
             // Subscribe to profile changes (game switch, manual selection)
             store.ActiveProfileChanged += OnProfileChanged;
             _subscribedProfileStore = store;
+
+            // Host-side only, so not gated on AutoApplyProfileOnLaunch.
+            _plugin.ApplyStalksSettings();
 
             // The master mapper's channel defaults ride a store of their own. Bring it
             // up here — before the apply below, so the defaults are published ahead of
@@ -311,6 +313,7 @@ namespace MozaPlugin.Settings
 
         private void OnProfileChanged(object sender, EventArgs e)
         {
+            _plugin.ApplyStalksSettings();
             var profile = _plugin.Settings.ProfileStore.CurrentProfile;
             if (profile != null)
             {

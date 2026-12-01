@@ -557,8 +557,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>拨杆</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>拨杆模式</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>按键盒</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>卡车模拟 (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>在卡车模拟模式下，插件会将拨杆操作转换为 Euro/American Truck Simulator 的键盘按键。在按键盒模式下，拨杆作为普通按键使用。</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>键盘</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>在键盘模式下，插件会将拨杆操作转换为正在运行的游戏的键盘按键。在按键盒模式下，拨杆作为普通按键使用。</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>按键映射</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>按下某个拨杆控制以高亮其按键，然后分配按键或雨刮/灯光挡位。</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>雨刮与灯光</value></data>

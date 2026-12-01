@@ -576,8 +576,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Alavancas</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Modo das alavancas</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Caixa de botões</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Sim de caminhão (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>No modo simulador de caminhão, o plugin converte os acionamentos das alavancas em teclas para o Euro/American Truck Simulator. No modo caixa de botões, as alavancas funcionam como botões comuns.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Teclado</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>No modo teclado, o plugin converte os acionamentos das alavancas em teclas para o jogo em execução. No modo caixa de botões, as alavancas funcionam como botões comuns.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Mapeamento de botões</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Acione um controle da alavanca para destacar seu botão, depois atribua uma tecla ou estágio de limpador/farol.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Limpadores e faróis</value></data>

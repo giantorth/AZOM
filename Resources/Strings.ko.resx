@@ -556,8 +556,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>스토크</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>스토크 모드</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>버튼 박스</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>트럭 시뮬 (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>트럭 시뮬 모드에서는 플러그인이 스토크 입력을 Euro/American Truck Simulator용 키보드 키로 변환합니다. 버튼 박스 모드에서는 스토크가 일반 버튼으로 동작합니다.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>키보드</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>키보드 모드에서는 플러그인이 스토크 입력을 실행 중인 게임용 키보드 키로 변환합니다. 버튼 박스 모드에서는 스토크가 일반 버튼으로 동작합니다.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>버튼 매핑</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>스토크 컨트롤을 누르면 해당 버튼이 강조되며, 키 또는 와이퍼/라이트 단계를 지정하세요.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>와이퍼 및 라이트</value></data>

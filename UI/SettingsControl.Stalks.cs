@@ -21,6 +21,8 @@ namespace MozaPlugin.UI
         private List<StalkOptionItem>? _stalkOptions;
         private bool _stalksWired;
         private MozaHidReader? _stalksReader;
+        // The truck-sim config the rows and controls were seeded from.
+        private StalkTruckSimSettings? _stalkCfgShown;
 
         private void RefreshStalksTab()
         {
@@ -28,22 +30,31 @@ namespace MozaPlugin.UI
 
             // Demo mode: no stalks attached, but the tab is force-shown via
             // Show-all-tabs. The whole tab is settings-driven — the button map,
-            // mode, and stage counts all come from StalksTruckSim settings, not
+            // mode, and stage counts all come from the profile / plugin settings, not
             // hardware — so wire it up so the mapping list binds and the truck-sim
             // panel seeds. Without this the early return below leaves the list
             // unbound and the panel collapsed. The tab's own visibility is owned
             // by ApplyShowAllTabs; the status dot stays on its "searching" default
             // and the live-press highlight stays dark, both correct with no device.
-            if (!connected && _plugin?.Settings?.ShowAllTabs == true)
+            bool demo = !connected && _plugin?.Settings?.ShowAllTabs == true;
+            if (!demo)
             {
-                if (!_stalksWired) WireStalksTab();
-                return;
+                StalksTab.Visibility = connected ? Visibility.Visible : Visibility.Collapsed;
+                if (!connected) return;
             }
 
-            StalksTab.Visibility = connected ? Visibility.Visible : Visibility.Collapsed;
-            if (!connected) return;
-
             if (!_stalksWired) WireStalksTab();
+            // Per profile: follow a game switch while the tab is open.
+            else if (StalksTab.IsSelected)
+            {
+                if (ReferenceEquals(_stalkCfgShown, _plugin.ActiveStalksTruckSim))
+                    SyncStalksModeControls();
+                else
+                {
+                    BuildStalkRows();
+                    SeedStalksControls();
+                }
+            }
         }
 
         private void WireStalksTab()
@@ -64,7 +75,8 @@ namespace MozaPlugin.UI
 
         private void BuildStalkRows()
         {
-            var cfg = _plugin.Settings.StalksTruckSim ?? new StalkTruckSimSettings();
+            var cfg = _plugin.ActiveStalksTruckSim;
+            _stalkCfgShown = cfg;
             _stalkOptions = StalkRow.BuildOptions(cfg.WiperStageCount, cfg.LightStageCount);
             _stalkRows.Clear();
             int max = Math.Min(MozaData.MaxStalksButtons, 28);
@@ -79,12 +91,9 @@ namespace MozaPlugin.UI
         {
             using (_suppressor.Begin())
             {
-                var s = _plugin.Settings;
-                StalksModeCombo.SelectedIndex = s.StalksMode == StalkMode.TruckSim ? 1 : 0;
-                StalksTruckSimPanel.Visibility =
-                    s.StalksMode == StalkMode.TruckSim ? Visibility.Visible : Visibility.Collapsed;
+                SyncStalksModeControls();
 
-                var cfg = s.StalksTruckSim;
+                var cfg = _plugin.ActiveStalksTruckSim;
                 StalksWiperStageSlider.Value = cfg.WiperStageCount;
                 StalksWiperStageValue.Text = cfg.WiperStageCount.ToString();
                 StalksLightStageSlider.Value = cfg.LightStageCount;
@@ -103,11 +112,36 @@ namespace MozaPlugin.UI
             }
         }
 
+        private void SyncStalksModeControls()
+        {
+            using (_suppressor.Begin())
+            {
+                bool truck = _plugin.ActiveStalksMode == StalkMode.TruckSim;
+                StalksModeCombo.SelectedIndex = truck ? 1 : 0;
+                StalksTruckSimPanel.Visibility = truck ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        // The active profile's config, copied from the plugin-wide one on its first edit.
+        private StalkTruckSimSettings EditableStalkConfig()
+        {
+            var s = _plugin.Settings;
+            var profile = s.ProfileStore?.CurrentProfile;
+            StalkTruckSimSettings cfg;
+            if (profile == null)
+                cfg = s.StalksTruckSim ??= new StalkTruckSimSettings();
+            else
+                cfg = profile.StalksTruckSim ??= (s.StalksTruckSim?.Clone() ?? new StalkTruckSimSettings());
+            // Same content as what's shown, so the refresh tick must not rebuild the rows.
+            _stalkCfgShown = cfg;
+            return cfg;
+        }
+
         private void StalksGameKey_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents) return;
             if (!(sender is MozaControls.KeyCaptureBox box)) return;
-            var cfg = _plugin.Settings.StalksTruckSim;
+            var cfg = EditableStalkConfig();
             string key = KeyCodes.Encode((ushort)box.KeyCode);
             if (ReferenceEquals(box, StalksWiperFwdKeyBox)) cfg.WiperForwardKey = key;
             else if (ReferenceEquals(box, StalksWiperBackKeyBox)) cfg.WiperBackKey = key;
@@ -121,7 +155,7 @@ namespace MozaPlugin.UI
         private void OnStalkRowChanged(StalkRow row)
         {
             if (_suppressEvents) return;
-            var cfg = _plugin.Settings.StalksTruckSim;
+            var cfg = EditableStalkConfig();
             var action = row.ToAction();
             if (action.Kind == StalkActionKind.None)
                 cfg.ButtonActions.Remove(row.ButtonIndex);
@@ -135,7 +169,10 @@ namespace MozaPlugin.UI
         {
             if (_suppressEvents) return;
             var mode = StalksModeCombo.SelectedIndex == 1 ? StalkMode.TruckSim : StalkMode.ButtonBox;
-            _plugin.Settings.StalksMode = mode;
+            // Saved on the active profile; the plugin-wide mode is only the fallback.
+            var profile = _plugin.Settings.ProfileStore?.CurrentProfile;
+            if (profile != null) profile.StalksMode = mode;
+            else _plugin.Settings.StalksMode = mode;
             StalksTruckSimPanel.Visibility =
                 mode == StalkMode.TruckSim ? Visibility.Visible : Visibility.Collapsed;
             _plugin.SaveSettings();
@@ -147,7 +184,7 @@ namespace MozaPlugin.UI
             if (_suppressEvents) return;
             int n = (int)Math.Round(e.NewValue);
             StalksWiperStageValue.Text = n.ToString();
-            _plugin.Settings.StalksTruckSim.WiperStageCount = n;
+            EditableStalkConfig().WiperStageCount = n;
             RebuildStalkOptionsPreservingSelection();
             _plugin.SaveSettings();
             _plugin.ApplyStalksSettings();
@@ -158,7 +195,7 @@ namespace MozaPlugin.UI
             if (_suppressEvents) return;
             int n = (int)Math.Round(e.NewValue);
             StalksLightStageValue.Text = n.ToString();
-            _plugin.Settings.StalksTruckSim.LightStageCount = n;
+            EditableStalkConfig().LightStageCount = n;
             RebuildStalkOptionsPreservingSelection();
             _plugin.SaveSettings();
             _plugin.ApplyStalksSettings();
@@ -169,7 +206,7 @@ namespace MozaPlugin.UI
             if (_suppressEvents) return;
             int n = (int)Math.Round(e.NewValue);
             StalksIndMinBlinkValue.Text = n.ToString();
-            _plugin.Settings.StalksTruckSim.IndicatorMinBlinkSeconds = n;
+            EditableStalkConfig().IndicatorMinBlinkSeconds = n;
             _plugin.SaveSettings();
             _plugin.ApplyStalksSettings();
         }
@@ -179,7 +216,7 @@ namespace MozaPlugin.UI
             if (_suppressEvents) return;
             int n = (int)Math.Round(e.NewValue);
             StalksDebounceValue.Text = n.ToString();
-            _plugin.Settings.StalksTruckSim.DebounceMs = n;
+            EditableStalkConfig().DebounceMs = n;
             _plugin.SaveSettings();
             _plugin.ApplyStalksSettings();
         }
@@ -187,7 +224,7 @@ namespace MozaPlugin.UI
         private void StalksWiperWrapToggle_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents) return;
-            _plugin.Settings.StalksTruckSim.WiperForwardWraps = StalksWiperWrapToggle.IsChecked == true;
+            EditableStalkConfig().WiperForwardWraps = StalksWiperWrapToggle.IsChecked == true;
             _plugin.SaveSettings();
             _plugin.ApplyStalksSettings();
         }
@@ -199,7 +236,7 @@ namespace MozaPlugin.UI
 
         private void StalksLoadDefaultsButton_Click(object sender, RoutedEventArgs e)
         {
-            _plugin.Settings.StalksTruckSim.ApplyEts2Defaults();
+            EditableStalkConfig().ApplyEts2Defaults();
             BuildStalkRows();       // reflect the new map + stage counts
             SeedStalksControls();   // reseed sliders / wrap toggle
             _plugin.SaveSettings();

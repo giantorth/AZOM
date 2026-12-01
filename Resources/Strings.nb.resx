@@ -562,8 +562,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Spaker</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Spakmodus</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Knappeboks</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Trucksimulator (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>I truck sim-modus gjør programtillegget spakbevegelser om til tastaturtaster for Euro/American Truck Simulator. I knappeboks-modus fungerer spakene som vanlige knapper.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Tastatur</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>I tastaturmodus gjør programtillegget spakbevegelser om til tastaturtaster for spillet som kjører. I knappeboks-modus fungerer spakene som vanlige knapper.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Knappetilordning</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Trykk på en spakkontroll for å utheve knappen, og tildel deretter en tast eller vindusvisker-/lystrinn.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Vindusviskere og lys</value></data>

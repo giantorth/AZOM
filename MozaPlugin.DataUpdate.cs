@@ -48,9 +48,9 @@ namespace MozaPlugin
             _lastGameRunningForTorquePeak = data.GameRunning;
             _idleDashboards?.NoteGameData(data.GameRunning, data.RunningGameProcessDetected,
                 !data.GamePaused && !data.GameInMenu && !data.GameReplay && data.NewData?.Spectating != true);
-            // Feed the truck-sim stalk controller the current game context so it can
-            // gate keyboard output to a running ETS2/ATS session.
-            try { _stalksController?.SetGameContext(pluginManager.GameName, data.GameRunning); } catch { }
+            // Feed the stalk controller the game context so keyboard output only
+            // reaches a running game's own window.
+            try { _stalksController?.SetGameContext(data.GameRunning, pluginManager.GameManager?.GetProcesseNames()); } catch { }
             // Keep the process responsive in the background (EcoQoS opt-out + 1 ms timer)
             // the moment a game is active. Idempotent; the PollStatus backstop handles
             // release if DataUpdate goes quiet on game exit.

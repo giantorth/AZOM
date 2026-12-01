@@ -10,7 +10,7 @@ namespace MozaPlugin.Devices.StalksTruckSim
 {
     /// <summary>
     /// Sends keystrokes to the foreground game via <c>SendInput</c> (scan-code based —
-    /// what ETS2/ATS read). All taps are played on a dedicated worker thread so the
+    /// what games read). All taps are played on a dedicated worker thread so the
     /// callers (HID read thread, SimHub <c>DataUpdate</c> thread) never block on
     /// key hold / inter-tap timing, and every send is gated on the game being the
     /// foreground window so keys can never leak into another app (under Wine, any
@@ -23,8 +23,8 @@ namespace MozaPlugin.Devices.StalksTruckSim
         /// <summary>Gap after a tap before the next queued tap (ms).</summary>
         public int GapMs { get; set; } = 40;
 
-        // Process names (no .exe) that count as "the game is foreground". Empty = allow
-        // all (the controller still gates on game-running, but set this in practice).
+        // Process names (no .exe) that count as "the game is foreground". Empty = no
+        // window qualifies, so an unknown game never sends keys to whatever has focus.
         private volatile string[] _foregroundProcs = Array.Empty<string>();
 
         private enum Op : byte { Tap, Down, Up }
@@ -71,7 +71,7 @@ namespace MozaPlugin.Devices.StalksTruckSim
         }
 
         /// <summary>Restrict key output to when one of these process names is the
-        /// foreground window (e.g. "eurotrucks2", "amtrucks").</summary>
+        /// foreground window (the running game's, e.g. "eurotrucks2").</summary>
         public void SetForegroundProcesses(params string[] names)
             => _foregroundProcs = names ?? Array.Empty<string>();
 
@@ -165,7 +165,7 @@ namespace MozaPlugin.Devices.StalksTruckSim
             catch (InvalidOperationException) { }
         }
 
-        /// <summary>True when a configured truck-game process owns the foreground
+        /// <summary>True when a configured game process owns the foreground
         /// window. Used by the controller to avoid advancing tracked wiper/light
         /// stages while alt-tabbed (when key output would be dropped).</summary>
         internal bool IsGameForeground() => CheckForeground(out _);
@@ -181,7 +181,6 @@ namespace MozaPlugin.Devices.StalksTruckSim
         {
             owner = "none";
             var procs = _foregroundProcs;
-            if (procs.Length == 0) { owner = "any"; return true; }
             try
             {
                 IntPtr hwnd = GetForegroundWindow();

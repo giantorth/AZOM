@@ -116,11 +116,25 @@ namespace MozaPlugin
             catch (Exception ex) { MozaLog.Warn("[AZOM] DashboardSelectionChanged subscriber threw: " + ex.Message); }
         }
 
-        /// <summary>Re-apply the current Stalks mode + truck-sim config to the live
-        /// controller. Call from the settings UI after editing + SaveSettings().</summary>
+        /// <summary>Stalks mode in force: the active profile's, else the plugin-wide one.</summary>
+        internal StalkMode ActiveStalksMode =>
+            _settings?.ProfileStore?.CurrentProfile?.StalksMode ?? _settings?.StalksMode ?? StalkMode.ButtonBox;
+
+        /// <summary>Truck-sim config in force: the active profile's, else the plugin-wide one.</summary>
+        internal StalkTruckSimSettings ActiveStalksTruckSim =>
+            _settings?.ProfileStore?.CurrentProfile?.StalksTruckSim ?? _settings?.StalksTruckSim ?? new StalkTruckSimSettings();
+
+        /// <summary>Re-apply the active Stalks mode + truck-sim config to the live
+        /// controller. Call after a stalks edit or a profile switch.</summary>
         internal void ApplyStalksSettings()
         {
-            try { _stalksController?.ApplySettings(_settings.StalksMode, _settings.StalksTruckSim); } catch { }
+            try
+            {
+                var mode = ActiveStalksMode;
+                _stalksController?.ApplySettings(mode, ActiveStalksTruckSim);
+                MozaLog.DebugIfChanged("stalks-mode", $"[AZOM] Stalks mode: {mode}");
+            }
+            catch { }
         }
 
         // ===== ProfileCoordinator shims (external API surface) =====

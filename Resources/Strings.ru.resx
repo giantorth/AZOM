@@ -557,8 +557,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Подрулевые</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Режим подрулевых</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Кнопочная панель</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Симулятор грузовика (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>В режиме симулятора грузовика плагин преобразует нажатия подрулевых в клавиши клавиатуры для Euro/American Truck Simulator. В режиме кнопочной панели подрулевые работают как обычные кнопки.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Клавиатура</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>В режиме клавиатуры плагин преобразует нажатия подрулевых в клавиши клавиатуры для запущенной игры. В режиме кнопочной панели подрулевые работают как обычные кнопки.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Назначение кнопок</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Нажмите орган управления, чтобы подсветить его кнопку, затем назначьте клавишу или ступень стеклоочистителей/света.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Стеклоочистители и свет</value></data>

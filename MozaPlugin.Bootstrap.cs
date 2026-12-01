@@ -758,9 +758,9 @@ namespace MozaPlugin
                 }
                 // Truck-sim stalk keyboard emulation: subscribe before Start() so no
                 // button edges are missed. Only acts when the Stalks mode is TruckSim
-                // and an ETS2/ATS game is foreground (gated inside the controller).
+                // and the running game is foreground (gated inside the controller).
                 _stalksController = new StalksTruckSimController();
-                _stalksController.ApplySettings(_settings.StalksMode, _settings.StalksTruckSim);
+                ApplyStalksSettings();
                 _hidReader.StalksButtonChanged += _stalksController.OnStalkButton;
                 // Pedal axes come only from the HID device whose pipe owns the pedals.
                 _hidReader.PedalAxesSource = pid =>

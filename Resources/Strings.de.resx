@@ -557,8 +557,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Hebel</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Hebelmodus</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Button-Box</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Truck-Sim (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>Im Truck-Sim-Modus wandelt das Plugin Hebelbetätigungen in Tastatureingaben für Euro/American Truck Simulator um. Im Button-Box-Modus wirken die Hebel als einfache Tasten.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Tastatur</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>Im Tastaturmodus wandelt das Plugin Hebelbetätigungen in Tastatureingaben für das laufende Spiel um. Im Button-Box-Modus wirken die Hebel als einfache Tasten.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Tastenzuordnung</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Betätige einen Hebel, um seine Taste hervorzuheben, und weise dann eine Taste oder Wischer-/Lichtstufe zu.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Scheibenwischer &amp; Licht</value></data>

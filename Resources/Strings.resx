@@ -585,8 +585,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Stalks</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Stalk Mode</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Button box</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Truck sim (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>In truck-sim mode the plugin turns stalk presses into keyboard keys for Euro/American Truck Simulator. In button-box mode the stalks act as plain buttons.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Keyboard</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>In keyboard mode the plugin turns stalk presses into keyboard keys for the running game. In button-box mode the stalks act as plain buttons.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Button Mapping</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Press a stalk control to highlight its button, then assign a key or wiper/light stage.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Wipers &amp; Lights</value></data>

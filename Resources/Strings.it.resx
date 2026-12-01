@@ -560,8 +560,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Leve</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Modalità leva</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Pulsantiera</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Simulatore di camion (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>In modalità truck sim il plugin trasforma le pressioni delle leve in tasti della tastiera per Euro/American Truck Simulator. In modalità button box le leve funzionano come semplici pulsanti.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Tastiera</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>In modalità tastiera il plugin trasforma le pressioni delle leve in tasti della tastiera per il gioco in esecuzione. In modalità button box le leve funzionano come semplici pulsanti.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Assegnazione pulsanti</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Premi un comando della leva per evidenziarne il pulsante, poi assegna un tasto o uno stadio tergicristalli/luci.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Tergicristalli e luci</value></data>

@@ -562,8 +562,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Palancas</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Modo de palanca</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Caja de botones</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Simulador de camión (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>En modo truck sim, el complemento convierte las pulsaciones de las palancas en teclas para Euro/American Truck Simulator. En modo caja de botones, las palancas funcionan como botones normales.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Teclado</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>En modo teclado, el complemento convierte las pulsaciones de las palancas en teclas para el juego en ejecución. En modo caja de botones, las palancas funcionan como botones normales.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Asignación de botones</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Pulsa un control de la palanca para resaltar su botón y luego asigna una tecla o una posición de limpiaparabrisas/luces.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Limpiaparabrisas y luces</value></data>

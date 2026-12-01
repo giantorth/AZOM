@@ -575,11 +575,19 @@ namespace MozaPlugin.UI
             sb.AppendLine($"Pressed now:    {(pressed.Count == 0 ? "(none)" : string.Join(", ", pressed))}  (btn numbers)");
 
             var s = plugin?.Settings;
-            var cfg = s?.StalksTruckSim;
-            sb.AppendLine($"Mode:           {(s == null ? "—" : s.StalksMode.ToString())}");
-            if (s?.StalksMode == Devices.StalksTruckSim.StalkMode.TruckSim && plugin?.StalksController != null)
+            if (plugin == null || s == null)
+            {
+                sb.AppendLine("Mode:           —");
+                return sb.ToString().TrimEnd();
+            }
+            var profile = s.ProfileStore?.CurrentProfile;
+            static string Source(bool own) => own ? "profile" : "plugin default";
+            var mode = plugin.ActiveStalksMode;
+            var cfg = plugin.ActiveStalksTruckSim;
+            sb.AppendLine($"Mode:           {mode} ({Source(profile?.StalksMode != null)})");
+            if (mode == Devices.StalksTruckSim.StalkMode.TruckSim && plugin.StalksController != null)
                 sb.AppendLine($"Key gate:       {plugin.StalksController.DescribeGate()}");
-            if (cfg == null) return sb.ToString().TrimEnd();
+            sb.AppendLine($"Config:         {Source(profile?.StalksTruckSim != null)}");
 
             sb.AppendLine(
                 $"Keys:           wiperFwd='{cfg.WiperForwardKey}' wiperBack='{cfg.WiperBackKey}' " +
