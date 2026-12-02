@@ -372,7 +372,6 @@ namespace MozaPlugin.Protocol
             // Nobody will adopt it (Disconnect); the worker closes a late port itself.
             public bool Discard;
             public IMozaPort? Port;
-            public string? Com;
             public Exception? Error;
 
             public OpenAttempt(string portName) { PortName = portName; }
@@ -549,22 +548,8 @@ namespace MozaPlugin.Protocol
         public string? LastPortName
         {
             get => _lastPortName;
-            set
-            {
-                if (!string.Equals(_lastPortName, value, StringComparison.OrdinalIgnoreCase))
-                    _lastComName = null;
-                _lastPortName = value;
-            }
+            set => _lastPortName = value;
         }
-
-        private volatile string? _lastComName;
-
-        /// <summary>
-        /// Wine COM name of <see cref="LastPortName"/>, resolved when the port was
-        /// opened; null on Windows, when unresolved, or while closed. No I/O — safe
-        /// to read from the UI thread.
-        /// </summary>
-        public string? LastComName => _lastComName;
 
         private string? _lastDeviceId;
 
@@ -1008,9 +993,8 @@ namespace MozaPlugin.Protocol
         private static void RunOpenAttempt(OpenAttempt a, string? devicePath)
         {
             IMozaPort? port = null;
-            string? com = null;
             Exception? error = null;
-            try { port = OpenPortChain(a.PortName, devicePath, out com); }
+            try { port = OpenPortChain(a.PortName, devicePath); }
             catch (Exception ex) { error = ex; }
 
             bool abandoned, discard;
@@ -1018,7 +1002,6 @@ namespace MozaPlugin.Protocol
             {
                 discard = a.Discard && port != null;
                 a.Port = discard ? null : port;
-                a.Com = com;
                 a.Error = error;
                 a.Done = true;
                 abandoned = a.Abandoned;
@@ -1045,12 +1028,10 @@ namespace MozaPlugin.Protocol
         private bool CompleteOpen(OpenAttempt a)
         {
             IMozaPort? port;
-            string? com;
             Exception? error;
             lock (a)
             {
                 port = a.Port;
-                com = a.Com;
                 error = a.Error;
                 a.Port = null;
             }
@@ -1063,9 +1044,7 @@ namespace MozaPlugin.Protocol
             }
             try
             {
-                bool opened = FinishOpen(port, a.PortName);
-                _lastComName = com;
-                return opened;
+                return FinishOpen(port, a.PortName);
             }
             catch (Exception ex)
             {
@@ -1181,9 +1160,8 @@ namespace MozaPlugin.Protocol
         }
 
         // The open chain itself; runs on the TryOpen worker.
-        private static IMozaPort OpenPortChain(string portName, string? devicePath, out string? com)
+        private static IMozaPort OpenPortChain(string portName, string? devicePath)
         {
-            com = null;
             if (string.IsNullOrEmpty(devicePath))
                 return new SerialPortMozaPort(portName, MozaProtocol.BaudRate);
 
@@ -1193,7 +1171,7 @@ namespace MozaPlugin.Protocol
             // resolves — SerialPortMozaPort gets a 64 KB ReadBufferSize and
             // does not gate reads on ClearCommError, which is the difference
             // between resync=0 and resync 53-465 on the same hardware.
-            com = WineComNameResolver.ResolveComName(portName);
+            string? com = WineComNameResolver.ResolveComName(portName);
             // The native stty warm-up runs once per attempt, before either
             // transport: it is what makes the freshly-enumerated CDC-ACM
             // endpoint safe to open at all. A timeout throws and ends this
@@ -1302,7 +1280,6 @@ namespace MozaPlugin.Protocol
         {
             Interlocked.Increment(ref _ioGeneration);
             _running = false;
-            _lastComName = null;
 
             // Close before joining so a syscall-wedged R/W returns to its loop.
             IMozaPort? p;
@@ -1567,7 +1544,6 @@ namespace MozaPlugin.Protocol
             }
             if (p != null)
                 ClosePortBounded(p, _lastPortName);
-            _lastComName = null;
             // Release the port-held claim now (Disconnect does the same): until the
             // reconnect tick reopens, sibling lanes and the migration check would
             // otherwise still see this closed port as ours.

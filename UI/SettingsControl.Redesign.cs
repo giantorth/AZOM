@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -437,62 +436,12 @@ namespace MozaPlugin.UI
             SteeringArcViz.Angle = valid ? degrees : 0;
         }
 
-        // Under Wine the port key is the tty name; append the COM name Wine gave
-        // it so the pill still matches what other tools show. Windows returns the
-        // port name unchanged. Never resolves on this thread: the resolver walks
-        // sysfs and spawns a host shell.
-        private string DescribePort(global::MozaPlugin.Protocol.MozaSerialConnection? conn)
-        {
-            string? portName = conn?.LastPortName;
-            if (string.IsNullOrEmpty(portName)) return "—";
-            string? com = conn!.LastComName ?? CachedComLabel(portName!);
-            return com == null ? portName! : $"{portName} ({com})";
-        }
-
-        // COM label for a port the connection has not opened, resolved on the
-        // thread pool once per port name; a failed resolve is retried after
-        // ComLabelRetryInterval.
-        private static readonly TimeSpan ComLabelRetryInterval = TimeSpan.FromSeconds(10);
-        private string? _comLabelPort;
-        private string? _comLabel;
-        private bool _comLabelResolving;
-        private DateTime _comLabelRetryUtc;
-
-        private string? CachedComLabel(string portName)
-        {
-            bool samePort = string.Equals(_comLabelPort, portName, StringComparison.OrdinalIgnoreCase);
-            if (samePort && (_comLabel != null || _comLabelResolving || DateTime.UtcNow < _comLabelRetryUtc))
-                return _comLabel;
-            _comLabelPort = portName;
-            _comLabel = null;
-            _comLabelResolving = true;
-            Task.Run(() => global::MozaPlugin.Protocol.WineComNameResolver.ResolveComName(portName))
-                .ContinueWith(t => Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    if (!string.Equals(_comLabelPort, portName, StringComparison.OrdinalIgnoreCase)) return;
-                    _comLabelResolving = false;
-                    _comLabel = t.Status == TaskStatus.RanToCompletion ? t.Result : null;
-                    if (_comLabel == null)
-                    {
-                        _comLabelRetryUtc = DateTime.UtcNow + ComLabelRetryInterval;
-                        return;
-                    }
-                    try { UpdateConnectionPill(); }
-                    catch (Exception ex)
-                    {
-                        MozaLog.DebugIfChanged("redesign-live-update",
-                            $"[Redesign] live update failed: {ex.Message}");
-                    }
-                })), TaskScheduler.Default);
-            return null;
-        }
-
         private void UpdateConnectionPill()
         {
             if (ConnectionPill == null) return;
-            ConnectionPill.IsConnected = _data.IsConnected;
-            ConnectionPill.PortName = DescribePort(_plugin.Connection);
-            if (!_data.IsConnected)
+            bool active = _plugin.IsAnyHardwareDetected;
+            ConnectionPill.IsConnected = active;
+            if (!active)
             {
                 ConnectionPill.StatusText = global::MozaPlugin.Resources.Strings.Status_Disconnected;
             }

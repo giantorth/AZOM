@@ -669,6 +669,28 @@ namespace MozaPlugin
         internal bool IsPedalsOnHub => _connectionCoordinator?.PedalsOnHub == true;
         internal bool IsAb9Detected => DetectionState.Ab9Detected;
         internal bool IsFcsDetected => DetectionState.FcsDetected;
+
+        /// <summary>Any MOZA device detected on any lane. Drives the top-bar status pill.</summary>
+        internal bool IsAnyHardwareDetected
+        {
+            get
+            {
+                var d = DetectionState;
+                if (_data?.IsConnected == true
+                    || d.BaseDetected || d.HubDetected || d.NewWheelDetected || d.OldWheelDetected
+                    || d.HandbrakeDetected || d.PedalsDetected || d.HgpDetected || d.SgpDetected
+                    || d.FcsDetected || d.Ab9Detected || IsDashDetected
+                    || _data?.IsStalksConnected == true
+                    || _ab9Manager?.IsConnected == true
+                    || _mboosterRegistry?.AnyReady == true
+                    || _pedalHapticsRegistry?.AnyReady == true)
+                    return true;
+                // The motion lane only holds its port while in use; idle presence is USB enumeration.
+                var motion = _motionController;
+                return motion != null && (motion.IsConnected || motion.IsPresent);
+            }
+        }
+
         internal MozaAb9DeviceManager Ab9Manager => _ab9Manager;
         internal MozaMBoosterRegistry? MBoosterRegistry => _mboosterRegistry;
         internal MozaStandalonePeripheralRegistry? PeripheralRegistry => _peripheralRegistry;

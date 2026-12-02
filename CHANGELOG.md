@@ -14,6 +14,7 @@ All notable changes to the AZOM plugin are documented here.
 ## Changed
 
 - **Stalks Keyboard mode (was Truck sim) works in any game;** keys go to the running game's window, not only ETS2/ATS.
+- **Top-bar status light is green for any detected MOZA device;** an mBooster or pedals alone now show Connected, and the COM port is no longer shown.
 - **mBooster Brake Fade is set on a graph;** drag its knees for Onset, Maximum Fade Temperature, Added Travel and Added Max Threshold, with the live point, what the pedal holds and a status.
 - **mBooster Brake Fade temperatures follow SimHub's unit;** Onset and Maximum Fade show in °F or K when SimHub does.
 - **mBooster Brake Fade's temperature source is editable;** pick a SimHub property or write a formula, with the same buttons as Custom Effects.

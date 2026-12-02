@@ -509,13 +509,6 @@
                                      Fill="#FF555555"
                                      VerticalAlignment="Center"
                                      Margin="0,0,9,0"/>
-                            <TextBlock x:Name="PortText"
-                                       Text="{TemplateBinding PortName}"
-                                       FontFamily="{StaticResource FontMono}"
-                                       FontSize="12"
-                                       Foreground="{StaticResource TextFaintBrush}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,6,0"/>
                             <TextBlock x:Name="StatusLabel"
                                        Text="{TemplateBinding StatusText}"
                                        FontFamily="{StaticResource FontMono}"
