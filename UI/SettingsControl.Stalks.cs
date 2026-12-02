@@ -36,7 +36,7 @@ namespace MozaPlugin.UI
             // unbound and the panel collapsed. The tab's own visibility is owned
             // by ApplyShowAllTabs; the status dot stays on its "searching" default
             // and the live-press highlight stays dark, both correct with no device.
-            bool demo = !connected && _plugin?.Settings?.ShowAllTabs == true;
+            bool demo = !connected && _plugin.Settings.ShowAllTabs;
             if (!demo)
             {
                 StalksTab.Visibility = connected ? Visibility.Visible : Visibility.Collapsed;
@@ -66,7 +66,7 @@ namespace MozaPlugin.UI
             // Detach from a reader replaced by a reconnect before re-wiring.
             if (_stalksReader != null)
                 _stalksReader.StalksButtonChanged -= OnStalksButtonChangedUi;
-            _stalksReader = _plugin?.HidReader;
+            _stalksReader = _plugin.HidReader;
             if (_stalksReader != null)
                 _stalksReader.StalksButtonChanged += OnStalksButtonChangedUi;
 
