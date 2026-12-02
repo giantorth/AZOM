@@ -25,6 +25,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Pedal Damping shows press and release side by side;** both the plain sliders and the segmented graphs.
 - **mBooster effects and Custom Effects sit in two columns;** as fixed cards that no longer collapse from their header.
 - **mBooster pedal list sits beside the pedal trace;** under a Throttle/Brake/Clutch legend instead of a card title, for a shorter pinned header.
+- **mBooster Lockup and Wheel Spin work on plugin tab** and work for all sims correctly.
 
 ## Fixed
 
@@ -37,6 +38,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
 - **mBooster effect headers have icons;** each showed a white square.
 - **mBooster G-Force and vibration effects play together;** each blocked the other, so G-Force's travel froze while ABS or Lockup ran.
+- **mBooster Lockup and Wheel Spin work in iRacing, AC, ACC, AMS2 and other games without per-wheel speeds;** they read wheel RPS or RPM against speed as ShakeIt does, and so do `AZOM.WheelLockup` / `AZOM.WheelSlip`.
 - **HMA150 corner effects lift the right corner;** ABS, suspension, kerbs and Show corners raised the opposite end, front for rear.
 - **HMA150 Show corners works in Manual control;** the corners didn't move the platform.
 - **HMA150 Manual control sliders reach full travel at any 6DOFs capacity;** only a 20° / 200 mm capacity did.

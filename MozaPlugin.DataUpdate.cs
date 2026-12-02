@@ -159,19 +159,11 @@ namespace MozaPlugin
                 }
             }
 
-            // Pedal/wheel-speed inputs, sampled once and shared by the mBooster
+            // Wheel lock / spin and road position, shared by the mBooster
             // snapshot below and the exported AZOM.WheelLockup / WheelSlip /
             // RoadPosition properties, which any haptics formula may reference.
             var nd = data.NewData;
-            double brake01 = (nd?.Brake ?? 0.0) / 100.0;
-            if (brake01 < 0) brake01 = 0; if (brake01 > 1) brake01 = 1;
-            double throttle01 = (nd?.Throttle ?? 0.0) / 100.0;
-            if (throttle01 < 0) throttle01 = 0; if (throttle01 > 1) throttle01 = 1;
-            double vehicleMs = (nd?.SpeedKmh ?? 0.0) / 3.6;
-            SampleWheelSpeeds(pluginManager, data, vehicleMs,
-                out bool hasWheelSpeeds, out double maxWheelMs, out double minWheelMs, out double groundMs);
-            UpdateHapticsSignals(engineOn, hasWheelSpeeds, brake01, throttle01, groundMs, minWheelMs, maxWheelMs,
-                                 nd?.AccelerationHeave ?? 0.0);
+            UpdateHapticsSignals(pluginManager, data, engineOn, nd?.AccelerationHeave ?? 0.0);
 
             // Before the snapshot, so a fresh capture reaches this tick's workers.
             UpdateClutchBitePoint(pluginManager, ref data);
@@ -184,6 +176,11 @@ namespace MozaPlugin
             // volatile int updated only on Refresh().
             if (_mboosterRegistry != null && _mboosterRegistry.HasControllers)
             {
+                double brake01 = (nd?.Brake ?? 0.0) / 100.0;
+                if (brake01 < 0) brake01 = 0; if (brake01 > 1) brake01 = 1;
+                double throttle01 = (nd?.Throttle ?? 0.0) / 100.0;
+                if (throttle01 < 0) throttle01 = 0; if (throttle01 > 1) throttle01 = 1;
+                double vehicleMs = (nd?.SpeedKmh ?? 0.0) / 3.6;
                 // ABSActive/TCActive are SimHub's loosely-typed properties —
                 // games supply bool / int / sbyte / byte / short / long
                 // depending on backend. Pattern-match the common shapes to
@@ -269,10 +266,8 @@ namespace MozaPlugin
                     absActive: absActive,
                     tcActive: tcActive,
                     vehicleSpeedMs: vehicleMs,
-                    hasWheelSpeeds: hasWheelSpeeds,
-                    maxWheelSpeedMs: maxWheelMs,
-                    minWheelSpeedMs: minWheelMs,
-                    groundSpeedMs: groundMs,
+                    wheelLock01: _wheelSlip.Lock01,
+                    wheelSpin01: _wheelSlip.Spin01,
                     suspensionHeaveG: suspensionHeaveG,
                     longitudinalG: longitudinalG,
                     brakeTempC: brakeTempC,

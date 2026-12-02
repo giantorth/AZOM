@@ -1006,16 +1006,11 @@ namespace MozaPlugin.Devices.MBooster
             return hz;
         }
 
-        // Wheel Spin — the acceleration-side counterpart to Lockup's own
-        // wheel-slip heuristic (see UpdateLockupRequest above): driven wheel
-        // speed meaningfully exceeding vehicle speed while the throttle is
-        // heavily applied, rather than a game-provided activation flag like
-        // ABS/Traction Control. Deliberately gated to vehicleSpeed < 40 m/s
-        // (~144 km/h) since wheelspin is a low/mid-speed launch or
-        // corner-exit phenomenon — flooring the throttle at high speed in a
-        // tall gear is normal driving, not spin. Same Frequency (10-100Hz)/
-        // Intensity slider config as Traction Control, no Smoothness slider,
-        // fixed at smoothness01 = 1 like Traction Control.
+        // Wheel Spin — the acceleration-side counterpart to Lockup: a driven
+        // wheel overspeeding under throttle (Haptics.WheelSlipDetector), rather
+        // than a game-provided activation flag like ABS/Traction Control. Same
+        // Frequency (10-100Hz)/Intensity slider config as Traction Control, no
+        // Smoothness slider, fixed at smoothness01 = 1 like Traction Control.
         private void UpdateWheelSpinRequest(IMBoosterEffects? effects, double testPress, in MBoosterTelemetrySnapshot snap, ref EffectState st)
         {
             double freqHz = ClampWheelSpinFreq(effects?.WheelSpin?.FrequencyHz ?? MBoosterUiConstants.WheelSpinFreqMinHz);
@@ -1046,16 +1041,9 @@ namespace MozaPlugin.Devices.MBooster
                 return;
             }
 
-            double throttle = Clamp01(snap.Throttle);
-            double groundSpeed = Math.Abs(snap.GroundSpeedMs);
-
-            // Fastest wheel (the driven one) well above ground speed; the
-            // absolute margin keeps normal launch slip near standstill out.
-            // No wheel-speed data → no effect.
-            bool isSpinning = Haptics.WheelSlipDetector.IsSpinning(
-                snap.HasWheelSpeeds, throttle, groundSpeed, snap.MaxWheelSpeedMs);
-
-            if (!isSpinning)
+            // Scaled by how far the wheel overspeeds; 0 with no spin or no source.
+            double spin01 = Clamp01(snap.WheelSpin01);
+            if (spin01 <= 0)
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
@@ -1063,7 +1051,7 @@ namespace MozaPlugin.Devices.MBooster
             }
             st.FreqHz = freqHz;
             double wheelSpinScale = (effects.WheelSpin.IntensityPct / 100.0) * WheelSpinScaleMax;
-            st.IntensityRequest = Clamp01(wheelSpinScale);
+            st.IntensityRequest = Clamp01(spin01 * wheelSpinScale);
         }
 
         private static double ClampWheelSpinFreq(double hz)
@@ -1167,19 +1155,12 @@ namespace MozaPlugin.Devices.MBooster
 
         private void UpdateLockupRequest(IMBoosterEffects? effects, double brakeSignal, in MBoosterTelemetrySnapshot snap, ref EffectState st)
         {
-            // Lockup's frequency used to be derived from brake position
-            // (doc § 4: 40 + brake*30, 40-70Hz); it's now a fixed,
-            // user-configured value (MBoosterEffectSettings.FrequencyHz,
-            // 10-100Hz), same treatment as Engine/ABS. The wheel-slip
-            // detection gate below (brake + speed + wheel-speed heuristic)
-            // is unchanged — only frequency became fixed.
+            // Fixed, user-configured frequency (MBoosterEffectSettings.FrequencyHz,
+            // 10-100Hz); whether it fires comes from Haptics.WheelSlipDetector.
             double freqHz = ClampLockupFreq(effects?.Lockup?.FrequencyHz ?? MBoosterUiConstants.LockupFreqMinHz);
 
-            // Sustained test toggle bypasses the lockup-detection heuristic
-            // (which needs vehicle speed) entirely, substituting live brake
-            // position for it — same substitution the old 1s test pulse
-            // used — just indefinite, and live-tracking Frequency/Intensity
-            // every tick instead of snapshotting them.
+            // Sustained test toggle bypasses lock detection, substituting live
+            // brake position for it, and live-tracks Frequency/Intensity.
             if (TestOn(MBoosterTestEffect.Lockup))
             {
                 double brakeT = brakeSignal;
@@ -1202,15 +1183,9 @@ namespace MozaPlugin.Devices.MBooster
                 return;
             }
 
-            double brake = Clamp01(snap.Brake);
-            double groundSpeed = Math.Abs(snap.GroundSpeedMs);
-
-            // Any one wheel well below ground speed. No wheel-speed data → no
-            // effect; guessing from pedal position alone fires on every hard stop.
-            bool isLocking = Haptics.WheelSlipDetector.IsLocking(
-                snap.HasWheelSpeeds, brake, groundSpeed, snap.MinWheelSpeedMs);
-
-            if (!isLocking)
+            // Scaled by how far the wheel locks; 0 with no lock or no source.
+            double lock01 = Clamp01(snap.WheelLock01);
+            if (lock01 <= 0)
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
@@ -1218,7 +1193,7 @@ namespace MozaPlugin.Devices.MBooster
             }
             st.FreqHz = freqHz;
             double lockupScale = (effects.Lockup.IntensityPct / 100.0) * LockupScaleMax;
-            st.IntensityRequest = Clamp01(brake * lockupScale);
+            st.IntensityRequest = Clamp01(lock01 * lockupScale);
         }
 
         private static double ClampLockupFreq(double hz)

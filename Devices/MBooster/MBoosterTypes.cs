@@ -1214,14 +1214,10 @@ namespace MozaPlugin.Devices.MBooster
         public readonly bool   AbsActive;
         public readonly bool   TcActive;
         public readonly double VehicleSpeedMs;
-        // Per-wheel speeds (FeedbackData.WheelSpeed) for Wheel Spin / Lockup.
-        // HasWheelSpeeds is false when the game reader doesn't declare the
-        // WheelsSpeed capability (e.g. iRacing) — both effects then stay off.
-        public readonly bool   HasWheelSpeeds;
-        public readonly double MaxWheelSpeedMs;
-        public readonly double MinWheelSpeedMs;
-        // Slip reference: FeedbackData.GroundSpeed when reported, else VehicleSpeedMs.
-        public readonly double GroundSpeedMs;
+        // Lockup / Wheel Spin amounts 0..1 (Haptics.WheelSlipDetector), 0 while
+        // not locking / spinning or when the game gives no source.
+        public readonly double WheelLock01;
+        public readonly double WheelSpin01;
         // Vertical chassis acceleration, in G — SimHub's StatusDataBase.
         // AccelerationHeave (nullable; 0 when a game doesn't report it).
         // There's no generic suspension-travel telemetry in SimHub at all
@@ -1274,8 +1270,8 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterTelemetrySnapshot(
             bool gameRunning, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
             bool absActive, bool tcActive,
-            double vehicleSpeedMs, bool hasWheelSpeeds, double maxWheelSpeedMs, double minWheelSpeedMs,
-            double groundSpeedMs, double suspensionHeaveG, double longitudinalG,
+            double vehicleSpeedMs, double wheelLock01, double wheelSpin01,
+            double suspensionHeaveG, double longitudinalG,
             double brakeTempC, string? brakeTempUnit, int gearShiftSeq, bool gearIsNeutral, int clutchBitePointPct,
             bool bitePointUsesOwnPedal, double bitePointClutch01, Func<double>? bitePointLiveClutch01)
         {
@@ -1292,10 +1288,8 @@ namespace MozaPlugin.Devices.MBooster
             AbsActive = absActive;
             TcActive = tcActive;
             VehicleSpeedMs = vehicleSpeedMs;
-            HasWheelSpeeds = hasWheelSpeeds;
-            MaxWheelSpeedMs = maxWheelSpeedMs;
-            MinWheelSpeedMs = minWheelSpeedMs;
-            GroundSpeedMs = groundSpeedMs;
+            WheelLock01 = wheelLock01;
+            WheelSpin01 = wheelSpin01;
             SuspensionHeaveG = suspensionHeaveG;
             LongitudinalG = longitudinalG;
             BrakeTempC = brakeTempC;
@@ -1305,6 +1299,6 @@ namespace MozaPlugin.Devices.MBooster
         }
 
         public static readonly MBoosterTelemetrySnapshot Empty =
-            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, true, double.NaN, null);
+            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, true, double.NaN, null);
     }
 }

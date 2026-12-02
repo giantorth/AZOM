@@ -585,7 +585,7 @@ Built inline by [`MozaMBoosterProtocol.BuildMotorFrame`](../../../Protocol/MozaM
 | ID  | Name      | ParamK | Trigger condition (host-side, doc § 4)                                                                   |
 | --- | --------- | ------ | -------------------------------------------------------------------------------------------------------- |
 | `1` | ABS       | 2000   | `absActive > 0.1` from SimHub                                                                            |
-| `2` | Lockup    | 2640   | Heavy brake (>0.8) + slowest wheel < 30 % of ground speed; off when the game has no per-wheel speed      |
+| `2` | Lockup    | 2640   | Brake > 20 % + a wheel locking per the game's lock source (see "Wheel lock / spin source")               |
 | `3` | Threshold | 3080   | Rising edge on brake > 0.6; release at < 0.3 (hysteresis)                                                |
 | `4` | Engine    | 1000   | `rpm > 0.8 × idleRpm` — runs continuously                                                                |
 
@@ -1277,12 +1277,10 @@ fixed user-set value — same transformation as Engine/ABS, no new wire
 evidence needed since Lockup's wire command (effect type 2) was already
 verified.
 
-Unlike ABS/Engine/Road Texture, Lockup's *activation* gate is
-untouched — it's the most sophisticated of the four (wheel-slip
-detection: `brake > 0.8 && groundSpeed > 5 && minWheelSpeed <
-groundSpeed * 0.3`; see "Wheel-speed source" under Wheel Spin). Only the frequency computation changed; the
-detection heuristic that decides *whether* to fire is exactly what it
-was before. The sustained Test toggle bypasses that heuristic entirely
+Unlike ABS/Engine/Road Texture, Lockup's *activation* comes from
+wheel-lock detection, not a game flag (see "Wheel lock / spin source"
+under Wheel Spin); its intensity is the lock amount (0–1) × the
+Intensity ceiling. The sustained Test toggle bypasses detection entirely
 (same substitution the old 1s pulse used — live brake position stands
 in for "is the wheel locking", since there's no live wheel-slip signal
 to preview against outside a real drive), live-tracking Frequency/
@@ -3054,37 +3052,51 @@ same Engine-wire-slot reuse (`ProcessWheelSpinEffect`,
 `MBoosterEffectSynthesizer.SynthesizeWheelSpin` — another exact copy of
 `SynthesizeAbs`'s formula), but a deliberately different trigger:
 rather than reading SimHub's `TCActive` flag (which reflects whether
-the *game's own* TC system chose to intervene), Wheel Spin runs its own
-raw wheel-slip physics heuristic in `UpdateWheelSpinRequest` — the
-acceleration-side counterpart to Lockup's braking-side heuristic (see
-"Lockup rebuild" above):
+the *game's own* TC system chose to intervene), Wheel Spin fires on a
+driven wheel overspeeding under throttle — the acceleration-side
+counterpart to Lockup. Its intensity is the spin amount (0–1) × the
+Intensity ceiling.
 
-```text
-isSpinning = throttle > 0.8 && groundSpeed < 40
-          && maxWheelSpeed > groundSpeed * 1.3 && maxWheelSpeed - groundSpeed > 2
-```
+**Wheel lock / spin source.** `Devices/Haptics/HapticsTelemetrySignals.cs`
+`WheelSlipDetector`, run once per `DataUpdate` frame, feeds Lockup, Wheel
+Spin and the exported `AZOM.WheelLockup` / `AZOM.WheelSlip` (0/1). It picks
+a source from the game manager's `FeedbackCapabilities` (cached per manager,
+refreshed once a second), after SimHub's ShakeIt Wheels lock / slip effects
+(`WheelSlipEffect`) at default sensitivity:
 
-gated to `groundSpeed < 40` m/s (~144 km/h) since wheelspin is a
-low/mid-speed launch or corner-exit phenomenon, not something that
-should fire from flooring the throttle at speed in a tall gear. The
-2 m/s absolute margin keeps ordinary launch slip near standstill out.
+| Source        | Declared by (SimHub 9.13)                              | Lock (brake > 20 %)                                           | Spin (throttle > 10 %, ground < 144 km/h)          |
+| ------------- | ------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------- |
+| `DirectLock` / `DirectSlip` | External-sim manifests (`WheelsLockDirectMode`, 9.13+ / `WheelsSlipDirectMode`) | `FeedbackData.WheelLock`, max wheel | `FeedbackData.WheelSlip`, max wheel |
+| `DummyRadius` | AC Rally (`DetectLockFromWheelsRPSAndDummyRadius`)      | `RPS × 2.05 m ÷ body speed`: 0 at 0.6, full at 0.05, smoothed | (spin uses `WheelRps`)                             |
+| `WheelSpeed`  | F1, EA WRC, rF2 / LMU, RaceRoom, GT7, BeamNG, RBR, PMR, Rennsport, Wreckfest 2 | 40 % slower than ground → stopped wheel; PMR / Rennsport (`DetectLockFromWheelsSpeed`): `1 − 1.2 × wheel ÷ ground`, faded in to 30 km/h | overspeed 30 % → 60 %, and > 2 m/s |
+| `WheelRps`    | AC, ACC, AC EVO, AMS1/2, PC2, Forza, rF1, NR2003, ETS2 / ATS | 50 % → 80 % below the learned ratio, faded in to 20 km/h      | as `WheelSpeed`, wheel speed = RPS ÷ learned ratio |
+| `RpmVsSpeed`  | iRacing and any non-flight game with only Speed + RPM  | `Δ(ground ÷ RPM) per frame × 4000 × (brake 55 → 90 %)`        | same × (throttle 70 → 100 %), throttle > 40 %, brake ≤ 20 % |
 
-**Wheel-speed source.** `MozaPlugin.DataUpdate` reads SimHub's
-`NewData.FeedbackData.WheelSpeed[4]` (km/h, written by the game reader)
-and passes the fastest/slowest wheel plus `FeedbackData.GroundSpeed`
-(falling back to `SpeedKmh`, which some readers derive from wheel
-speed). The arrays are only trusted when
-`GameManager.GetFeedbackCapabilities().WheelsSpeed` is true (cached per
-manager, refreshed once a second). SimHub 9.13 declares it for
-the Codemasters reader (F1 2017–25, EA WRC), rFactor 2 / LMU, RaceRoom, GT7, BeamNG, RBR,
-Project Motor Racing and Wreckfest 2, but not iRacing or AC/ACC. Without
-it, Wheel Spin and Lockup stay off: an earlier fallback fired from pedal
-position alone (throttle > 0.9 / brake > 0.9) and buzzed on every
-launch and hard stop (ticket BRE60X3R). `FeedbackData.WheelSlip` is not
-used; its scale differs per reader (AC slip magnitude, rF2
-`1 - gripFract`, F1 signed slip ratio). The sustained Test toggle substitutes the
-pedal's own press (via the same `EffectiveOwnPress` helper Traction
-Control uses), gated at 60%.
+- The learned ratio is each axle's mean `|RPS| ÷ ground km/h`, taken off the
+  brake (< 5 %) above 50 km/h, per game and car (`CarId` / `CarModel`); usable
+  after 60 samples, then a 3000-sample window. Lock and spin from it stay off
+  until then (the diagnostics line shows `rps ratio F=…/60`).
+- `RpmVsSpeed` only sees the driven wheels with the clutch engaged: it is
+  muted for 500 ms after a gear change, in neutral, and with the clutch
+  > 5 % (ShakeIt has no clutch check on the brake side).
+- Wheel speed outranks the learned ratio when a reader has both (ShakeIt
+  takes RPS first); it needs no learning.
+- ShakeIt's brake pedal × speed path (`WheelSlipUseSimpleBraking`: ETS2 /
+  ATS, Bus Bound) is never used: firing from pedal position alone buzzed on
+  every launch and hard stop (ticket BRE60X3R). ETS2 / ATS take `WheelRps`
+  (the reader's `WheelRPS` is the SCS wheel velocity, first four truck
+  wheels; its `WheelSpeed` is that × 10, not km/h, so `WheelsSpeed` is
+  undeclared); Bus Bound takes `RpmVsSpeed`.
+- ShakeIt's percentile-calibrated `FeedbackData.WheelSlip` path is not ported;
+  its scale differs per reader. Games with only that fall to `RpmVsSpeed`.
+- The brake gate applies to every lock source (ShakeIt skips it for
+  `DummyRadius`), and nothing fires while `FeedbackData.IsFlying`.
+- On/off has hysteresis on the 0–1 amount: on at 0.10, off below 0.05.
+  `GroundSpeed` is the reference speed where the reader reports it, else
+  `SpeedKmh`.
+
+The sustained Test toggle substitutes the pedal's own press (via the same
+`EffectiveOwnPress` helper Traction Control uses), gated at 60%.
 
 This makes ABS/Traction Control (simple game-flag effects) and
 Lockup/Wheel Spin (raw physics-heuristic effects) a deliberate

@@ -65,8 +65,8 @@ namespace MozaPlugin.Integration
             _plugin.AttachDelegate("AZOM.MaxAngle", () => (_plugin.Data?.MaxAngle ?? 0) * 2);
 
             // Haptics trigger signals for effect formulas (S12 tab defaults use
-            // them). Lockup / slip: 0/1 from per-wheel speeds, 0 when the game
-            // reports none. RoadPosition: 0..100 stand-in for suspension travel.
+            // them). Lockup / slip: 0/1 from Haptics.WheelSlipDetector, 0 when the
+            // game gives it no source. RoadPosition: 0..100 stand-in for suspension travel.
             _plugin.AttachDelegate("AZOM.WheelLockup", () => _plugin.HapticsWheelLockup);
             _plugin.AttachDelegate("AZOM.WheelSlip", () => _plugin.HapticsWheelSlip);
             _plugin.AttachDelegate("AZOM.RoadPosition", () => _plugin.HapticsRoadPosition);
