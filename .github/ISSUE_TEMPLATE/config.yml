@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a problem from inside the plugin (recommended)
+    url: https://giant.orth.cc/guides/diagnostics-and-bug-reports/
+    about: "SimHub › AZOM › Help › Report a problem: sends your description and a redacted diagnostic bundle privately, in one click."

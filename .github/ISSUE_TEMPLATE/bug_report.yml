@@ -5,23 +5,59 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug. Please fill out the sections below so we can reproduce and fix the issue.
+        ### Report from inside the plugin first
+
+        In SimHub, open **AZOM › Help › Report a problem**, describe the issue and click **Submit bug report**. It sends your description with a redacted diagnostic bundle (logs, serial capture, settings) straight to the developer, privately. That is usually all that's needed. See the [bug-report guide](https://giant.orth.cc/guides/diagnostics-and-bug-reports/).
+
+        Opening an issue as well? Click **Copy Reference** after submitting and paste it below.
+
+        If the upload fails, click **Export Bundle** and attach the ZIP below instead. **GitHub issues are public:** the bundle can contain file paths (including your Windows user name), COM port names and profile names.
+
+  - type: dropdown
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: How are you sharing diagnostics?
+      options:
+        - Submitted from the plugin (reference below)
+        - Attached an exported bundle
+        - None (the plugin won't load, or I can't share a bundle)
+    validations:
+      required: true
+
+  - type: input
+    id: reference
+    attributes:
+      label: Report Reference
+      description: From **Copy Reference** after **Submit bug report**.
+    validations:
+      required: false
+
+  - type: textarea
+    id: bundle
+    attributes:
+      label: Diagnostic Bundle
+      description: Drag in the ZIP from **Export Bundle**. Not needed if you submitted from the plugin.
+    validations:
+      required: false
 
   - type: input
     id: simhub-version
     attributes:
       label: SimHub Version
-      placeholder: "e.g. 9.11.2"
+      description: Skip if you submitted from the plugin or attached a bundle.
+      placeholder: "e.g. 9.13.9"
     validations:
-      required: true
+      required: false
 
   - type: input
     id: plugin-version
     attributes:
       label: Plugin Version
-      placeholder: "e.g. v0.5.0"
+      description: Skip if you submitted from the plugin or attached a bundle.
+      placeholder: "e.g. 1.7.7"
     validations:
-      required: true
+      required: false
 
   - type: dropdown
     id: os
@@ -75,7 +111,7 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Paste any relevant SimHub log output (check SimHub logs for `[Moza]` entries)
+      description: Only if you have no reference or bundle (those already include the full plugin log). Paste SimHub log lines containing `[AZOM]`.
       render: text
     validations:
       required: false
