@@ -111,7 +111,12 @@ Device3 = port 2, Device7 = port 6 and Device8 = port 5; the role writes (`2←5
 then give the codes above. `Selftest` was recorded on the same rig before `dev2-3` moved one
 actuator from port 3 to port 2, and its row for port 3 reads Device2. Its rows (Device1 RL, Device2 RR,
 Device7 FR, Device8 FL) and writes (`3←5, 4←7, 5←1, 6←3`) give the same codes. The labels fit
-Device = 5 − port for ports 1–4 and 13 − port for ports 5–8 (ports 1, 7 and 8 not seen).
+Device = 5 − port for ports 1–4 and 13 − port for ports 5–8 (ports 1, 7 and 8 not seen). Motion
+Manager's controller picture shows the two banks of sockets as "Dev 1 – Dev 4" and "Dev 5 – Dev 8",
+left to right. It highlights Dev 1, 3, 7 and 8, the populated ports 4, 2, 6 and 5, so each bank
+counts against the wire order. Earlier plugin builds labelled their rows with the wire port, which
+a tester reported as numbered "the exact opposite way around" from Motion Manager (29 Nov 2026).
+The plugin now shows Motion Manager's number (`MozaMotionProtocol.SocketNumber`).
 
 Plugin 1.7.4 to 1.7.6-pr.183.ddbc8d6 used the codes mirrored left↔right (1 = FR, 3 = FL, 5 = RL,
 7 = RR), from reading the rows as ascending ports. A correct assignment then failed both axis

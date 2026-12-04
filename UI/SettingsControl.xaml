@@ -169,10 +169,6 @@
                 <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
                 <Setter Property="Height" Value="1"/>
             </Style>
-            <Style TargetType="Expander">
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-                <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
-            </Style>
             <Style TargetType="ProgressBar">
                 <Setter Property="Background" Value="{StaticResource BgTrackBrush}"/>
                 <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
@@ -225,6 +221,97 @@
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
+
+            <!-- A formula field (UI/FormulaField.cs FormulaFieldBase): label, the formula, and the
+                 same dual-mode editor as the telemetry channel-mapper — pencil = inline SimHub
+                 property picker, ƒₓ = SimHub's own NCalc/js: formula dialog (BindingEditor).
+                 Custom Effects' rows and Brake Fade's source use it. -->
+            <DataTemplate x:Key="FormulaFieldTemplate">
+                <StackPanel>
+                    <Grid Margin="0,4" ToolTip="{Binding ToolTip}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource SliderLabel}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayFormula}"
+                                   VerticalAlignment="Center"
+                                   FontFamily="{DynamicResource FontMono}"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <Button Grid.Column="2"
+                                Click="FormulaFieldEdit_Click"
+                                Tag="{Binding}"
+                                ToolTip="{x:Static res:Strings.Tooltip_EditMapping}"
+                                Width="26" Height="22" Padding="2" Margin="6,0,0,0"
+                                Background="Transparent" BorderThickness="0" Cursor="Hand">
+                            <Path Data="{StaticResource IconEdit}"
+                                  Stretch="Uniform" Width="14" Height="14"
+                                  Stroke="{DynamicResource TextDimBrush}"
+                                  StrokeThickness="1.5" Fill="{x:Null}"
+                                  StrokeLineJoin="Round"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"/>
+                        </Button>
+                        <Button Grid.Column="3"
+                                Click="FormulaFieldAdvancedEdit_Click"
+                                Tag="{Binding}"
+                                ToolTip="{x:Static res:Strings.Tooltip_EditFormula}"
+                                Width="34" Height="22" Padding="2" Margin="4,0,0,0"
+                                Background="Transparent" BorderThickness="0" Cursor="Hand">
+                            <TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextDimBrush}"/>
+                        </Button>
+                    </Grid>
+                    <!-- Inline simple editor — visible while IsEditing. -->
+                    <Border Margin="0,0,0,8"
+                            Background="{DynamicResource BgCard2Brush}"
+                            BorderBrush="{DynamicResource BorderBrightBrush}"
+                            BorderThickness="1" CornerRadius="4" Padding="10"
+                            Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding EditFilter, UpdateSourceTrigger=PropertyChanged}"
+                                         FontFamily="{DynamicResource FontMono}" Padding="8,4"
+                                         Foreground="{DynamicResource TextBrush}"
+                                         Background="{DynamicResource BgDeepBrush}"
+                                         BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
+                                <Button Grid.Column="1" Content="{x:Static res:Strings.Button_Cancel}"
+                                        Margin="6,0,0,0" Click="FormulaFieldCancel_Click" Tag="{Binding}"/>
+                                <Button Grid.Column="2" Content="{x:Static res:Strings.Button_Ok}"
+                                        MinWidth="60" Margin="6,0,0,0"
+                                        Click="FormulaFieldCommit_Click" Tag="{Binding}"/>
+                            </Grid>
+                            <ListBox ItemsSource="{Binding FilteredProperties}"
+                                     SelectedItem="{Binding PendingProperty, Mode=TwoWay}"
+                                     MaxHeight="240"
+                                     Background="{DynamicResource BgDeepBrush}"
+                                     Foreground="{DynamicResource TextBrush}"
+                                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                     VirtualizingStackPanel.IsVirtualizing="True"
+                                     VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontFamily="{DynamicResource FontMono}"
+                                                   FontSize="12" Foreground="{DynamicResource TextBrush}" Padding="6,3"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -542,7 +629,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BaseTorqueOutput}" Style="{StaticResource SliderLabel}"/>
+                                        <TextBlock Grid.Column="0" Style="{StaticResource SliderLabel}"><Run Text="{x:Static res:Strings.SliderLabel_BaseTorqueOutput}"/><Run x:Name="TorquePercentRun" Foreground="{StaticResource TextDimBrush}"/></TextBlock>
                                         <Slider Grid.Column="1" x:Name="TorqueSlider" Style="{StaticResource SettingSlider}" Minimum="50" Maximum="100" TickFrequency="5" ValueChanged="TorqueSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="TorqueValue" Style="{StaticResource SliderValueEditBox}"
                                                  Tag="{Binding ElementName=TorqueSlider}"
@@ -2364,21 +2451,38 @@
                          position (Brake/Throttle/Clutch), independent of device
                          selection, so it stays visible while the rest of the
                          tab scrolls underneath it. -->
-                    <ctrl:SectionCard Grid.Row="0" Title="{x:Static res:Strings.Section_MBoosterPedals}"
-                                      Subtitle="{x:Static res:Strings.Subtitle_MBoosterPedals}"
-                                      Icon="{StaticResource IconPedals}" Margin="22,18,22,0">
+                    <!-- Same card and dot legend as the Pedals tab's Live Input trace. -->
+                    <Border Grid.Row="0" Background="{StaticResource BgCardBrush}"
+                            BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="8"
+                            Padding="18,14" Margin="22,18,22,0">
                         <StackPanel>
-                            <ctrl:BandwidthSparkline x:Name="MBoosterPedalTraceViz" Height="70"
-                                                      InBrush="{StaticResource RedBrush}"
-                                                      InFillBrush="{StaticResource McuFillBrush}"
-                                                      OutBrush="{StaticResource GreenBrush}"
-                                                      OutFillBrush="{StaticResource MotorFillBrush}"
-                                                      ThirdBrush="{StaticResource BlueBrush}"
-                                                      ThirdFillBrush="{StaticResource BwThirdFillBrush}"
-                                                      MaxValue="100"
-                                                      ShowGridlines="True"/>
-
-                            <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedHintText}" Margin="0,12,0,12" Text="{x:Static res:Strings.Hint_MBoosterIntro}"/>
+                        <!-- Trace left, pedal list right at its natural width so the Role combo and
+                             calibration buttons never clip; the trace takes what's left. -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="200"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Ellipse Width="9" Height="9" Fill="{StaticResource GreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{x:Static res:Strings.Label_Throttle}" Style="{StaticResource MutedHintText}" Margin="0,0,16,0"/>
+                                    <Ellipse Width="9" Height="9" Fill="{StaticResource RedBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{x:Static res:Strings.Label_Brake}" Style="{StaticResource MutedHintText}" Margin="0,0,16,0"/>
+                                    <Ellipse Width="9" Height="9" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{x:Static res:Strings.Label_Clutch}" Style="{StaticResource MutedHintText}"/>
+                                </StackPanel>
+                                <ctrl:BandwidthSparkline x:Name="MBoosterPedalTraceViz" Height="70"
+                                                          InBrush="{StaticResource RedBrush}"
+                                                          InFillBrush="{StaticResource McuFillBrush}"
+                                                          OutBrush="{StaticResource GreenBrush}"
+                                                          OutFillBrush="{StaticResource MotorFillBrush}"
+                                                          ThirdBrush="{StaticResource BlueBrush}"
+                                                          ThirdFillBrush="{StaticResource BwThirdFillBrush}"
+                                                          MaxValue="100"
+                                                          ShowGridlines="True"/>
+                            </StackPanel>
 
                             <!-- One row per connected PEDAL (HID axis) — a chained mBooster
                                  hosting several pedals on one connection gets one row per axis,
@@ -2390,7 +2494,7 @@
                                  panel + Configure-pedal combo. Each row's own Role combo edits
                                  THAT pedal's Role regardless of which row is selected; two
                                  pedals may share a role, as Pit House allows. -->
-                            <ItemsControl x:Name="MBoosterDeviceRowsList">
+                            <ItemsControl Grid.Column="1" x:Name="MBoosterDeviceRowsList" Margin="16,0,0,0" VerticalAlignment="Top">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid Margin="0,3">
@@ -2429,16 +2533,21 @@
                                                 <Button Content="{Binding MotorCalLabel}" IsEnabled="{Binding MotorCalEnabled}"
                                                         Click="MBoosterRowMotorCal_Click"/>
                                             </StackPanel>
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4"
-                                                       Text="{Binding CalStatus}" Style="{StaticResource MutedHintText}"
-                                                       TextWrapping="Wrap" Margin="0,4,0,2"
-                                                       Visibility="{Binding CalStatus, Converter={StaticResource EmptyStringToVisibility}}"/>
+                                            <ctrl:ArrangedWidthDecorator Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4"
+                                                                         Visibility="{Binding CalStatus, Converter={StaticResource EmptyStringToVisibility}}">
+                                                <TextBlock Text="{Binding CalStatus}" Style="{StaticResource MutedHintText}"
+                                                           TextWrapping="Wrap" Margin="0,4,0,2"/>
+                                            </ctrl:ArrangedWidthDecorator>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                        </Grid>
+
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedHintText}" Margin="0,10,0,0" Text="{x:Static res:Strings.Hint_MBoosterIntro}"
+                                   Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource EmptyStringToVisibility}}"/>
                         </StackPanel>
-                    </ctrl:SectionCard>
+                    </Border>
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
                     <StackPanel>
@@ -2632,6 +2741,15 @@
                                                               Unit="mm" Decimals="1"
                                                               LowValue="3.8" HighValue="35.9"
                                                               RangeChanged="MBoosterTravelRangeSlider_RangeChanged"/>
+                                        <!-- Global, not per pedal: MozaPluginSettings.MBoosterRescaleEffects.
+                                             The gain is the slider's span's (UpdateMBoosterRescaleGain). -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                            <ctrl:OffOnToggle x:Name="MBoosterRescaleEffectsEnable" Content="{x:Static res:Strings.Label_RescaleEffects}"
+                                                              VerticalAlignment="Center" Margin="0,0,12,0"
+                                                              Checked="MBoosterRescaleEffectsEnable_Changed" Unchecked="MBoosterRescaleEffectsEnable_Changed"/>
+                                            <TextBlock x:Name="MBoosterRescaleGainValue" Style="{StaticResource KvValueText}"
+                                                       Foreground="{StaticResource CyanBrush}" Margin="0"/>
+                                        </StackPanel>
 
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>
@@ -2794,54 +2912,71 @@
                                          0/1. Latest-wins against the 0xB7 segments on the unit, so
                                          it is shown (and applied) only with Segmented Damping off.
                                          Same card, so it inherits the passive-pedal gating. -->
-                                    <StackPanel x:Name="MBoosterPlainDampingPanel">
-                                    <Grid Margin="0,0,0,6">
+                                    <!-- Press left, release right — same split as Pedal Feel / Sim Input Mapping. -->
+                                    <Grid x:Name="MBoosterPlainDampingPanel" Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingPress}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterDampingPressSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterDampingPressValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterDampingPressSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="0"/>
+                                        <Grid Grid.Column="0" Margin="0,0,16,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingPress}" Style="{StaticResource SliderLabel}"/>
+                                            <Slider Grid.Column="1" x:Name="MBoosterDampingPressSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
+                                            <TextBox Grid.Column="2" x:Name="MBoosterDampingPressValue" Style="{StaticResource SliderValueEditBox}"
+                                                     Tag="{Binding ElementName=MBoosterDampingPressSlider}"
+                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     Text="0"/>
+                                        </Grid>
+                                        <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource BorderBrush}"/>
+                                        <Grid Grid.Column="2" Margin="16,0,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingRelease}" Style="{StaticResource SliderLabel}"/>
+                                            <Slider Grid.Column="1" x:Name="MBoosterDampingReleaseSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
+                                            <TextBox Grid.Column="2" x:Name="MBoosterDampingReleaseValue" Style="{StaticResource SliderValueEditBox}"
+                                                     Tag="{Binding ElementName=MBoosterDampingReleaseSlider}"
+                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     Text="0"/>
+                                        </Grid>
                                     </Grid>
-                                    <Grid Margin="0,0,0,12">
+                                    <Grid x:Name="MBoosterSegDampPlotsPanel">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingRelease}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterDampingReleaseSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterDampingReleaseValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterDampingReleaseSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="0"/>
+                                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                            <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingPressed}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,12"/>
+                                            <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampPressedPlot" Height="220" Margin="0,0,0,4"
+                                                                          ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
+                                                                          Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
+                                                                          Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
+                                                                          Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
+                                                                          Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
+                                                                          MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
+                                                                          ValuesChanged="MBoosterSegDampPressedPlot_ValuesChanged"/>
+                                        </StackPanel>
+                                        <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource BorderBrush}"/>
+                                        <StackPanel Grid.Column="2" Margin="16,0,0,0">
+                                            <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingReleased}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,12"/>
+                                            <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampReleasedPlot" Height="220" Margin="0,0,0,4"
+                                                                          ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
+                                                                          Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
+                                                                          Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
+                                                                          Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
+                                                                          Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
+                                                                          MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
+                                                                          ValuesChanged="MBoosterSegDampReleasedPlot_ValuesChanged"/>
+                                        </StackPanel>
                                     </Grid>
-                                    </StackPanel>
-                                    <StackPanel x:Name="MBoosterSegDampPlotsPanel">
-                                    <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingPressed}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,12"/>
-                                    <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampPressedPlot" Height="220" Margin="0,0,0,4"
-                                                                  ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
-                                                                  Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
-                                                                  Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
-                                                                  Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
-                                                                  Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
-                                                                  MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
-                                                                  ValuesChanged="MBoosterSegDampPressedPlot_ValuesChanged"/>
-                                    <TextBlock Text="{x:Static res:Strings.Section_SegmentedDampingReleased}" Style="{StaticResource SectionTitleText}" Margin="0,16,0,12"/>
-                                    <ctrl:MozaSegmentedBarEditor x:Name="MBoosterSegDampReleasedPlot" Height="220" Margin="0,0,0,4"
-                                                                  ToolTip="{x:Static res:Strings.Hint_SegmentedDampingExperimental}"
-                                                                  Divider1Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MinPct}"
-                                                                  Divider1Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider1MaxPct}"
-                                                                  Divider2Min="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MinPct}"
-                                                                  Divider2Max="{x:Static mbooster:MBoosterUiConstants.SegDampDivider2MaxPct}"
-                                                                  MinGap="{x:Static mbooster:MBoosterUiConstants.SegDampDividerMinGapPct}"
-                                                                  ValuesChanged="MBoosterSegDampReleasedPlot_ValuesChanged"/>
-                                    </StackPanel>
                                 </StackPanel>
                             </ctrl:SectionCard>
                             <ctrl:SectionCard Title="{x:Static res:Strings.Section_Effects}"
@@ -2859,573 +2994,613 @@
 
                             <StackPanel x:Name="MBoosterEffectsCardsPanel">
 
-                            <!-- Hidden while ShakeIt drives the vibrations; Brake Fade and G-Force below stay. -->
-                            <StackPanel x:Name="MBoosterVibrationEffectsPanel">
-                            <Expander x:Name="MBoosterAbsExpander" Header="{x:Static res:Strings.Section_Abs}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterAbsEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterAbsEnable_Changed" Unchecked="MBoosterAbsEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterAbsTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterAbsTestToggle_Changed" Unchecked="MBoosterAbsTestToggle_Changed"/>
+                            <!-- Columns balanced for a Brake pedal (the most cards). The vibration panels
+                                 hide under ShakeIt; G-Force sits left so it isn't alone on the right. -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel x:Name="MBoosterVibrationEffectsLeftPanel">
+                                        <ctrl:SectionCard x:Name="MBoosterThresholdCard" Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_Threshold}" Icon="{StaticResource IconThreshold}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterThresholdEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterThresholdEnable_Changed" Unchecked="MBoosterThresholdEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterThresholdTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterThresholdTestToggle_Changed" Unchecked="MBoosterThresholdTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_TriggerLevel}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterThresholdTriggerLevel" Style="{StaticResource SettingSlider}" Minimum="50" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdTriggerLevel_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterThresholdTriggerLevelValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterThresholdTriggerLevel}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="60"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <TextBlock Grid.Column="1" Text="5" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
+                                                    <Slider Grid.Column="2" x:Name="MBoosterThresholdFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="5" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdFrequencySlider_ValueChanged"/>
+                                                    <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
+                                                    <TextBox Grid.Column="4" x:Name="MBoosterThresholdFrequencyValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterThresholdFrequencySlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="70"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterThresholdIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterThresholdIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterThresholdIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_VibrationDecay}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterThresholdDecay" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdDecay_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterThresholdDecayValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterThresholdDecay}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="20"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
+                                        <ctrl:SectionCard x:Name="MBoosterLockupCard" Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_Lockup}" Icon="{StaticResource IconLockup}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterLockupEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterLockupEnable_Changed" Unchecked="MBoosterLockupEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterLockupTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterLockupTestToggle_Changed" Unchecked="MBoosterLockupTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <TextBlock Grid.Column="1" Text="10" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
+                                                    <Slider Grid.Column="2" x:Name="MBoosterLockupFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" TickFrequency="1" ValueChanged="MBoosterLockupFrequencySlider_ValueChanged"/>
+                                                    <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
+                                                    <TextBox Grid.Column="4" x:Name="MBoosterLockupFrequencyValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterLockupFrequencySlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="55"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterLockupIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterLockupIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterLockupIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterLockupIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
+                                        <ctrl:SectionCard Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_TractionControl}" Icon="{StaticResource IconTractionControl}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterTcEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterTcEnable_Changed" Unchecked="MBoosterTcEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterTcTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterTcTestToggle_Changed" Unchecked="MBoosterTcTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <TextBlock Grid.Column="1" Text="10" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
+                                                    <Slider Grid.Column="2" x:Name="MBoosterTcFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" TickFrequency="1" ValueChanged="MBoosterTcFrequencySlider_ValueChanged"/>
+                                                    <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
+                                                    <TextBox Grid.Column="4" x:Name="MBoosterTcFrequencyValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterTcFrequencySlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="22"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterTcIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterTcIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterTcIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterTcIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
+                                        <ctrl:SectionCard Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_WheelSpin}" Icon="{StaticResource IconWheelSpin}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterWheelSpinEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterWheelSpinEnable_Changed" Unchecked="MBoosterWheelSpinEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterWheelSpinTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterWheelSpinTestToggle_Changed" Unchecked="MBoosterWheelSpinTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <TextBlock Grid.Column="1" Text="30" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
+                                                    <Slider Grid.Column="2" x:Name="MBoosterWheelSpinFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="30" Maximum="80" TickFrequency="1" ValueChanged="MBoosterWheelSpinFrequencySlider_ValueChanged"/>
+                                                    <TextBlock Grid.Column="3" Text="80" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
+                                                    <TextBox Grid.Column="4" x:Name="MBoosterWheelSpinFrequencyValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterWheelSpinFrequencySlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="22"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterWheelSpinIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterWheelSpinIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterWheelSpinIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterWheelSpinIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
+                                        <ctrl:SectionCard Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_EngineContinuous}" Icon="{StaticResource IconEngine}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterEngineEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterEngineEnable_Changed" Unchecked="MBoosterEngineEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterEngineTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterEngineTestToggle_Changed" Unchecked="MBoosterEngineTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterEngineIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterEngineIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterEngineIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterEngineIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
                                     </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="5" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
-                                        <Slider Grid.Column="2" x:Name="MBoosterAbsFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="5" Maximum="30" TickFrequency="1" ValueChanged="MBoosterAbsFrequencySlider_ValueChanged"/>
-                                        <TextBlock Grid.Column="3" Text="30" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
-                                        <TextBox Grid.Column="4" x:Name="MBoosterAbsFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAbsFrequencySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="22"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterAbsIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAbsIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterAbsIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAbsIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterAbsSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAbsSmoothness_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterAbsSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAbsSmoothness}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="100"/>
-                                    </Grid>
+                                    <ctrl:SectionCard Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_GForce}" Icon="{StaticResource IconGForce}">
+                                        <StackPanel>
+                                            <TextBlock TextWrapping="Wrap" Foreground="#FFE082" FontSize="11" Margin="0,0,0,8" Text="{x:Static res:Strings.Hint_GForceExperimental}"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <ctrl:OffOnToggle x:Name="MBoosterGForceEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterGForceEnable_Changed" Unchecked="MBoosterGForceEnable_Changed"/>
+                                                <ctrl:OffOnToggle x:Name="MBoosterGForceTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterGForceTestToggle_Changed" Unchecked="MBoosterGForceTestToggle_Changed"/>
+                                            </StackPanel>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_MaxTravelMm}" Style="{StaticResource SliderLabel}"/>
+                                                <!-- Pedal-face arc mm, like Start / End of Travel; stored as screw mm
+                                                     (MBoosterGForceMaxTravel_ValueChanged). -->
+                                                <Slider Grid.Column="1" x:Name="MBoosterGForceMaxTravel" Style="{StaticResource SettingSlider}" Minimum="0"
+                                                        Maximum="{x:Static mbooster:MBoosterUiConstants.GForceMaxTravelMaxArcMm}" TickFrequency="0.1"
+                                                        ValueChanged="MBoosterGForceMaxTravel_ValueChanged"/>
+                                                <TextBox Grid.Column="2" x:Name="MBoosterGForceMaxTravelValue" Style="{StaticResource SliderValueEditBox}"
+                                                         Tag="{Binding ElementName=MBoosterGForceMaxTravel}"
+                                                         KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            </Grid>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ResponseSpeedPct}" Style="{StaticResource SliderLabel}"/>
+                                                <Slider Grid.Column="1" x:Name="MBoosterGForceResponseSpeed" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGForceResponseSpeed_ValueChanged"/>
+                                                <TextBox Grid.Column="2" x:Name="MBoosterGForceResponseSpeedValue" Style="{StaticResource SliderValueEditBox}"
+                                                         Tag="{Binding ElementName=MBoosterGForceResponseSpeed}"
+                                                         KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                         Text="50"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </ctrl:SectionCard>
                                 </StackPanel>
-                            </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_TractionControl}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterTcEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterTcEnable_Changed" Unchecked="MBoosterTcEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterTcTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterTcTestToggle_Changed" Unchecked="MBoosterTcTestToggle_Changed"/>
+                                <StackPanel Grid.Column="2">
+                                    <StackPanel x:Name="MBoosterVibrationEffectsRightPanel">
+                                        <ctrl:SectionCard x:Name="MBoosterAbsCard" Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_Abs}" Icon="{StaticResource IconAbs}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterAbsEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterAbsEnable_Changed" Unchecked="MBoosterAbsEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterAbsTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterAbsTestToggle_Changed" Unchecked="MBoosterAbsTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <TextBlock Grid.Column="1" Text="5" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
+                                                    <Slider Grid.Column="2" x:Name="MBoosterAbsFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="5" Maximum="30" TickFrequency="1" ValueChanged="MBoosterAbsFrequencySlider_ValueChanged"/>
+                                                    <TextBlock Grid.Column="3" Text="30" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
+                                                    <TextBox Grid.Column="4" x:Name="MBoosterAbsFrequencyValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterAbsFrequencySlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="22"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterAbsIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAbsIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterAbsIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterAbsIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterAbsSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAbsSmoothness_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterAbsSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterAbsSmoothness}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="100"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
+                                        <ctrl:SectionCard Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_MBoosterGearShift}" Icon="{StaticResource IconGearShift}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterGearShiftEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterGearShiftEnable_Changed" Unchecked="MBoosterGearShiftEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterGearShiftTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterGearShiftTestToggle_Changed" Unchecked="MBoosterGearShiftTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <TextBlock Grid.Column="1" Text="20" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
+                                                    <Slider Grid.Column="2" x:Name="MBoosterGearShiftFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGearShiftFrequencySlider_ValueChanged"/>
+                                                    <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
+                                                    <TextBox Grid.Column="4" x:Name="MBoosterGearShiftFrequencyValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterGearShiftFrequencySlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="22"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterGearShiftIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGearShiftIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterGearShiftIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterGearShiftIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_VibrateOnNeutral}" Style="{StaticResource SliderLabel}"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterGearShiftVibrateOnNeutralCheck" VerticalAlignment="Center"
+                                                              Checked="MBoosterGearShiftVibrateOnNeutralCheck_Changed" Unchecked="MBoosterGearShiftVibrateOnNeutralCheck_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterGearShiftDebounceSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" ValueChanged="MBoosterGearShiftDebounceSlider_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterGearShiftDebounceValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterGearShiftDebounceSlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="500 ms"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
+                                        <ctrl:SectionCard Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_RoadTexture}" Icon="{StaticResource IconRoadTexture}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterRoadTextureEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterRoadTextureEnable_Changed" Unchecked="MBoosterRoadTextureEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterRoadTextureTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterRoadTextureTestToggle_Changed" Unchecked="MBoosterRoadTextureTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterRoadTextureIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterRoadTextureIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterRoadTextureSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureSmoothness_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterRoadTextureSmoothness}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Gain}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterRoadTextureGain" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureGain_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureGainValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterRoadTextureGain}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="100"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
+                                        <ctrl:SectionCard x:Name="MBoosterBitePointCard" Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_ClutchBitePoint}" Icon="{StaticResource IconBitePoint}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterBitePointEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterBitePointEnable_Changed" Unchecked="MBoosterBitePointEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterBitePointTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterBitePointTestToggle_Changed" Unchecked="MBoosterBitePointTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <Grid Margin="0,0,0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <!-- MinWidth 0: wraps instead of crowding the pill and button in a half-width card. -->
+                                                    <TextBlock Grid.Column="0" x:Name="MBoosterBiteCalState" Style="{StaticResource SliderLabel}" MinWidth="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                                    <ctrl:BitePointCalIndicator Grid.Column="1" x:Name="MBoosterBiteCalIndicator"
+                                                                                Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                                    <Button Grid.Column="2" x:Name="MBoosterBiteCalResetButton" Content="{x:Static res:Strings.Button_ResetCalibration}" Padding="10,2" Margin="8,0,0,0" Click="MBoosterBiteCalReset_Click"/>
+                                                </Grid>
+                                                <!-- Shown when the current game has a calibrated bite point. -->
+                                                <StackPanel x:Name="MBoosterBiteCalValuePanel" Visibility="Collapsed">
+                                                    <Grid Margin="0,4">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Trigger}" Style="{StaticResource SliderLabel}"/>
+                                                        <ctrl:SegmentedControl Grid.Column="1" x:Name="MBoosterBitePointSource" HorizontalAlignment="Left" SelectionChanged="MBoosterBitePointSource_Changed">
+                                                            <ListBoxItem Content="{x:Static res:Strings.Option_BitePointCalibrated}"/>
+                                                            <ListBoxItem Content="{x:Static res:Strings.Option_BitePointManual}"/>
+                                                        </ctrl:SegmentedControl>
+                                                    </Grid>
+                                                </StackPanel>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_TriggerLevel}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterBitePointTriggerLevel" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointTriggerLevel_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterBitePointTriggerLevelValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointTriggerLevel}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Label_BiteTriggerOn}" Style="{StaticResource SliderLabel}"/>
+                                                    <ctrl:SegmentedControl Grid.Column="1" x:Name="MBoosterBitePointDirection" HorizontalAlignment="Left" SelectionChanged="MBoosterBitePointDirection_Changed">
+                                                        <ListBoxItem Content="{x:Static res:Strings.Option_BiteTriggerBoth}"/>
+                                                        <ListBoxItem Content="{x:Static res:Strings.Option_BiteTriggerPress}"/>
+                                                        <ListBoxItem Content="{x:Static res:Strings.Option_BiteTriggerRelease}"/>
+                                                    </ctrl:SegmentedControl>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteWidth}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterBitePointWidth" Style="{StaticResource SettingSlider}" Minimum="1" Maximum="25" TickFrequency="1" ValueChanged="MBoosterBitePointWidth_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterBitePointWidthValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointWidth}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="5"/>
+                                                </Grid>
+                                                <ctrl:OffOnToggle x:Name="MBoosterBitePointPredict" Content="{x:Static res:Strings.Label_BitePrediction}" HorizontalAlignment="Left" Margin="0,4" Checked="MBoosterBitePointPredict_Changed" Unchecked="MBoosterBitePointPredict_Changed"/>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteMinLength}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterBitePointMinLength" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="10" ValueChanged="MBoosterBitePointMinLength_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterBitePointMinLengthValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointMinLength}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="100"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteMaxLength}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterBitePointMaxLength" Style="{StaticResource SettingSlider}" Minimum="100" Maximum="10000" TickFrequency="50" ValueChanged="MBoosterBitePointMaxLength_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterBitePointMaxLengthValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointMaxLength}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="1500"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <TextBlock Grid.Column="1" Text="2" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
+                                                    <Slider Grid.Column="2" x:Name="MBoosterBitePointFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointFrequencySlider_ValueChanged"/>
+                                                    <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
+                                                    <TextBox Grid.Column="4" x:Name="MBoosterBitePointFrequencyValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointFrequencySlider}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="40"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseRateHz}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterBitePointPulseRate" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="25" TickFrequency="1" ValueChanged="MBoosterBitePointPulseRate_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterBitePointPulseRateValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointPulseRate}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="10"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterBitePointSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointSmoothness_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterBitePointSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointSmoothness}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="100"/>
+                                                </Grid>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
+                                                    <Slider Grid.Column="1" x:Name="MBoosterBitePointIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointIntensity_ValueChanged"/>
+                                                    <TextBox Grid.Column="2" x:Name="MBoosterBitePointIntensityValue" Style="{StaticResource SliderValueEditBox}"
+                                                             Tag="{Binding ElementName=MBoosterBitePointIntensity}"
+                                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                             Text="50"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </ctrl:SectionCard>
                                     </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="10" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
-                                        <Slider Grid.Column="2" x:Name="MBoosterTcFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" TickFrequency="1" ValueChanged="MBoosterTcFrequencySlider_ValueChanged"/>
-                                        <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
-                                        <TextBox Grid.Column="4" x:Name="MBoosterTcFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterTcFrequencySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="22"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterTcIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterTcIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterTcIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterTcIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
+                                    <ctrl:SectionCard x:Name="MBoosterBrakeFadeCard" Style="{StaticResource CompactSectionCard}" Title="{x:Static res:Strings.Section_BrakeFade}" Icon="{StaticResource IconBrakeFade}">
+                                        <StackPanel>
+                                            <TextBlock TextWrapping="Wrap" Foreground="#FFE082" FontSize="11" Margin="0,0,0,8" Text="{x:Static res:Strings.Hint_BrakeFadeExperimental}"/>
+                                            <!-- Live (RefreshMBoosterBrakeFadeReadout): the fade's state beside its
+                                                 toggles, what it adds against brake temperature, and the temperature's
+                                                 source. The graph's knees set Onset, Maximum Fade and both Added amounts
+                                                 (MBoosterBrakeFadeGraph_Dragged). -->
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                                    <ctrl:OffOnToggle x:Name="MBoosterBrakeFadeEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterBrakeFadeEnable_Changed" Unchecked="MBoosterBrakeFadeEnable_Changed"/>
+                                                    <ctrl:OffOnToggle x:Name="MBoosterBrakeFadeTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterBrakeFadeTestToggle_Changed" Unchecked="MBoosterBrakeFadeTestToggle_Changed"/>
+                                                </StackPanel>
+                                                <ctrl:StatusPill Grid.Column="2" x:Name="MBoosterBrakeFadeStatusPill"
+                                                                 Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                            </Grid>
+                                            <ctrl:BrakeFadeGraph x:Name="MBoosterBrakeFadeGraph" Height="170" Margin="0,0,0,6"
+                                                                 Dragged="MBoosterBrakeFadeGraph_Dragged"/>
+                                            <ContentControl x:Name="MBoosterBrakeFadeSourceField" ContentTemplate="{StaticResource FormulaFieldTemplate}"
+                                                            Focusable="False"/>
+                                            <!-- Update Rate: s between pedal write rounds (BrakeFadeUpdateSec); bounds are
+                                                 MBoosterUiConstants.BrakeFadeUpdateMin/MaxSec, literal: an int x:Static can't set a double. -->
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_UpdateRateS}" Style="{StaticResource SliderLabel}"/>
+                                                <Slider Grid.Column="1" x:Name="MBoosterBrakeFadeUpdateSlider" Style="{StaticResource SettingSlider}"
+                                                        Minimum="10"
+                                                        Maximum="120"
+                                                        TickFrequency="5" ValueChanged="MBoosterBrakeFadeUpdateSlider_ValueChanged"/>
+                                                <TextBox Grid.Column="2" x:Name="MBoosterBrakeFadeUpdateValue" Style="{StaticResource SliderValueEditBox}"
+                                                         Tag="{Binding ElementName=MBoosterBrakeFadeUpdateSlider}"
+                                                         KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                         Text="15"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </ctrl:SectionCard>
                                 </StackPanel>
-                            </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_WheelSpin}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterWheelSpinEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterWheelSpinEnable_Changed" Unchecked="MBoosterWheelSpinEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterWheelSpinTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterWheelSpinTestToggle_Changed" Unchecked="MBoosterWheelSpinTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="30" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
-                                        <Slider Grid.Column="2" x:Name="MBoosterWheelSpinFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="30" Maximum="80" TickFrequency="1" ValueChanged="MBoosterWheelSpinFrequencySlider_ValueChanged"/>
-                                        <TextBlock Grid.Column="3" Text="80" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
-                                        <TextBox Grid.Column="4" x:Name="MBoosterWheelSpinFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterWheelSpinFrequencySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="22"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterWheelSpinIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterWheelSpinIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterWheelSpinIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterWheelSpinIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_MBoosterGearShift}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterGearShiftEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterGearShiftEnable_Changed" Unchecked="MBoosterGearShiftEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterGearShiftTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterGearShiftTestToggle_Changed" Unchecked="MBoosterGearShiftTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="20" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
-                                        <Slider Grid.Column="2" x:Name="MBoosterGearShiftFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGearShiftFrequencySlider_ValueChanged"/>
-                                        <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
-                                        <TextBox Grid.Column="4" x:Name="MBoosterGearShiftFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGearShiftFrequencySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="22"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterGearShiftIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGearShiftIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterGearShiftIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGearShiftIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                    <StackPanel Orientation="Horizontal" Margin="0,4">
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_VibrateOnNeutral}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterGearShiftVibrateOnNeutralCheck" VerticalAlignment="Center"
-                                                  Checked="MBoosterGearShiftVibrateOnNeutralCheck_Changed" Unchecked="MBoosterGearShiftVibrateOnNeutralCheck_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterGearShiftDebounceSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" ValueChanged="MBoosterGearShiftDebounceSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterGearShiftDebounceValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGearShiftDebounceSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="500 ms"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            <Expander x:Name="MBoosterLockupExpander" Header="{x:Static res:Strings.Section_Lockup}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterLockupEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterLockupEnable_Changed" Unchecked="MBoosterLockupEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterLockupTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterLockupTestToggle_Changed" Unchecked="MBoosterLockupTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="10" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
-                                        <Slider Grid.Column="2" x:Name="MBoosterLockupFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" TickFrequency="1" ValueChanged="MBoosterLockupFrequencySlider_ValueChanged"/>
-                                        <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
-                                        <TextBox Grid.Column="4" x:Name="MBoosterLockupFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterLockupFrequencySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="55"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterLockupIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterLockupIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterLockupIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterLockupIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            <Expander x:Name="MBoosterThresholdExpander" Header="{x:Static res:Strings.Section_Threshold}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterThresholdEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterThresholdEnable_Changed" Unchecked="MBoosterThresholdEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterThresholdTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterThresholdTestToggle_Changed" Unchecked="MBoosterThresholdTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_TriggerLevel}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterThresholdTriggerLevel" Style="{StaticResource SettingSlider}" Minimum="50" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdTriggerLevel_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterThresholdTriggerLevelValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdTriggerLevel}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="60"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="5" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
-                                        <Slider Grid.Column="2" x:Name="MBoosterThresholdFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="5" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdFrequencySlider_ValueChanged"/>
-                                        <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
-                                        <TextBox Grid.Column="4" x:Name="MBoosterThresholdFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdFrequencySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="70"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterThresholdIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterThresholdIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_VibrationDecay}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterThresholdDecay" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdDecay_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterThresholdDecayValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdDecay}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="20"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            <Expander x:Name="MBoosterBitePointExpander" Header="{x:Static res:Strings.Section_ClutchBitePoint}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterBitePointEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterBitePointEnable_Changed" Unchecked="MBoosterBitePointEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterBitePointTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterBitePointTestToggle_Changed" Unchecked="MBoosterBitePointTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,0,0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" x:Name="MBoosterBiteCalState" Style="{StaticResource SliderLabel}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                        <ctrl:BitePointCalIndicator Grid.Column="1" x:Name="MBoosterBiteCalIndicator"
-                                                                    Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                                        <Button Grid.Column="2" x:Name="MBoosterBiteCalResetButton" Content="{x:Static res:Strings.Button_ResetCalibration}" Padding="10,2" Margin="8,0,0,0" Click="MBoosterBiteCalReset_Click"/>
-                                    </Grid>
-                                    <!-- Shown when the current game has a calibrated bite point. -->
-                                    <StackPanel x:Name="MBoosterBiteCalValuePanel" Visibility="Collapsed">
-                                        <Grid Margin="0,4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Trigger}" Style="{StaticResource SliderLabel}"/>
-                                            <ctrl:SegmentedControl Grid.Column="1" x:Name="MBoosterBitePointSource" HorizontalAlignment="Left" SelectionChanged="MBoosterBitePointSource_Changed">
-                                                <ListBoxItem Content="{x:Static res:Strings.Option_BitePointCalibrated}"/>
-                                                <ListBoxItem Content="{x:Static res:Strings.Option_BitePointManual}"/>
-                                            </ctrl:SegmentedControl>
-                                        </Grid>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_TriggerLevel}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBitePointTriggerLevel" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointTriggerLevel_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBitePointTriggerLevelValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointTriggerLevel}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Label_BiteTriggerOn}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:SegmentedControl Grid.Column="1" x:Name="MBoosterBitePointDirection" HorizontalAlignment="Left" SelectionChanged="MBoosterBitePointDirection_Changed">
-                                            <ListBoxItem Content="{x:Static res:Strings.Option_BiteTriggerBoth}"/>
-                                            <ListBoxItem Content="{x:Static res:Strings.Option_BiteTriggerPress}"/>
-                                            <ListBoxItem Content="{x:Static res:Strings.Option_BiteTriggerRelease}"/>
-                                        </ctrl:SegmentedControl>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteWidth}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBitePointWidth" Style="{StaticResource SettingSlider}" Minimum="1" Maximum="25" TickFrequency="1" ValueChanged="MBoosterBitePointWidth_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBitePointWidthValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointWidth}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="5"/>
-                                    </Grid>
-                                    <ctrl:OffOnToggle x:Name="MBoosterBitePointPredict" Content="{x:Static res:Strings.Label_BitePrediction}" HorizontalAlignment="Left" Margin="0,4" Checked="MBoosterBitePointPredict_Changed" Unchecked="MBoosterBitePointPredict_Changed"/>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteMinLength}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBitePointMinLength" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="10" ValueChanged="MBoosterBitePointMinLength_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBitePointMinLengthValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointMinLength}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="100"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteMaxLength}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBitePointMaxLength" Style="{StaticResource SettingSlider}" Minimum="100" Maximum="10000" TickFrequency="50" ValueChanged="MBoosterBitePointMaxLength_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBitePointMaxLengthValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointMaxLength}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="1500"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource SliderLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="2" Style="{StaticResource SliderRangeEndLabel}" Margin="0,0,6,0"/>
-                                        <Slider Grid.Column="2" x:Name="MBoosterBitePointFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointFrequencySlider_ValueChanged"/>
-                                        <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
-                                        <TextBox Grid.Column="4" x:Name="MBoosterBitePointFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointFrequencySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="40"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseRateHz}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBitePointPulseRate" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="25" TickFrequency="1" ValueChanged="MBoosterBitePointPulseRate_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBitePointPulseRateValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointPulseRate}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="10"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBitePointSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointSmoothness_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBitePointSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointSmoothness}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="100"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBitePointIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBitePointIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_EngineContinuous}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterEngineEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterEngineEnable_Changed" Unchecked="MBoosterEngineEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterEngineTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterEngineTestToggle_Changed" Unchecked="MBoosterEngineTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterEngineIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterEngineIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterEngineIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterEngineIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_RoadTexture}" IsExpanded="True" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterRoadTextureEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterRoadTextureEnable_Changed" Unchecked="MBoosterRoadTextureEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterRoadTextureTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterRoadTextureTestToggle_Changed" Unchecked="MBoosterRoadTextureTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterRoadTextureIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureIntensity_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterRoadTextureIntensity}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterRoadTextureSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureSmoothness_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterRoadTextureSmoothness}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Gain}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterRoadTextureGain" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureGain_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureGainValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterRoadTextureGain}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="100"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            </StackPanel><!-- MBoosterVibrationEffectsPanel -->
-                            <Expander x:Name="MBoosterBrakeFadeExpander" Header="{x:Static res:Strings.Section_BrakeFade}" IsExpanded="False" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <TextBlock TextWrapping="Wrap" Foreground="#FFE082" FontSize="11" Margin="0,0,0,8" Text="{x:Static res:Strings.Hint_BrakeFadeExperimental}"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterBrakeFadeEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterBrakeFadeEnable_Changed" Unchecked="MBoosterBrakeFadeEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterBrakeFadeTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterBrakeFadeTestToggle_Changed" Unchecked="MBoosterBrakeFadeTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_OnsetTempC}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterBrakeFadeOnsetSlider" Style="{StaticResource SettingSlider}" Minimum="300" Maximum="900" TickFrequency="10" ValueChanged="MBoosterBrakeFadeOnsetSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterBrakeFadeOnsetValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBrakeFadeOnsetSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="550"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                            <Expander Header="{x:Static res:Strings.Section_GForce}" IsExpanded="False" Margin="0,0,0,10">
-                                <StackPanel Margin="8,4">
-                                    <TextBlock TextWrapping="Wrap" Foreground="#FFE082" FontSize="11" Margin="0,0,0,8" Text="{x:Static res:Strings.Hint_GForceExperimental}"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ctrl:OffOnToggle x:Name="MBoosterGForceEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterGForceEnable_Changed" Unchecked="MBoosterGForceEnable_Changed"/>
-                                        <ctrl:OffOnToggle x:Name="MBoosterGForceTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterGForceTestToggle_Changed" Unchecked="MBoosterGForceTestToggle_Changed"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_MaxTravelMm}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterGForceMaxTravel" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="15" TickFrequency="0.5" ValueChanged="MBoosterGForceMaxTravel_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterGForceMaxTravelValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGForceMaxTravel}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="10"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ResponseSpeedPct}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="MBoosterGForceResponseSpeed" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGForceResponseSpeed_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="MBoosterGForceResponseSpeedValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGForceResponseSpeed}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
-                                                 Text="50"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
+                            </Grid>
 
                             </StackPanel><!-- MBoosterEffectsCardsPanel -->
 
@@ -3441,13 +3616,15 @@
                                     <TextBlock TextWrapping="Wrap" Foreground="#FFE082" FontSize="11" Margin="0,0,0,8"
                                                Text="{x:Static res:Strings.Hint_CustomEffectsExperimental}"/>
                                     <ItemsControl x:Name="MBoosterCustomEffectsList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ctrl:TwoColumnStackPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Expander Margin="0,0,0,10" IsExpanded="True">
-                                                    <Expander.Header>
-                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                                    </Expander.Header>
-                                                    <StackPanel Margin="8,4">
+                                                <ctrl:SectionCard Style="{StaticResource CompactSectionCard}" Title="{Binding Name}" Icon="{StaticResource IconBolt}">
+                                                    <StackPanel>
                                                         <Grid Margin="0,4">
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="Auto"/>
@@ -3460,91 +3637,7 @@
                                                             <ctrl:OffOnToggle Content="{x:Static res:Strings.Label_Enable}" IsChecked="{Binding Enabled}" VerticalAlignment="Center"/>
                                                             <ctrl:OffOnToggle Content="{x:Static res:Strings.Label_Test}" IsChecked="{Binding TestActive}" VerticalAlignment="Center" Margin="24,0,0,0"/>
                                                         </StackPanel>
-                                                        <Grid Margin="0,4" ToolTip="{x:Static res:Strings.Hint_CustomEffectFormula}">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="*"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Formula}" Style="{StaticResource SliderLabel}"/>
-                                                            <TextBlock Grid.Column="1" Text="{Binding Formula}"
-                                                                       VerticalAlignment="Center"
-                                                                       FontFamily="{DynamicResource FontMono}"
-                                                                       Foreground="{DynamicResource TextBrush}"
-                                                                       TextTrimming="CharacterEllipsis"/>
-                                                            <!-- Same dual-mode editor as the telemetry channel-mapper:
-                                                                 pencil = simple SimHub property picker, ƒₓ = SimHub's
-                                                                 own NCalc/js: formula dialog (BindingEditor). -->
-                                                            <Button Grid.Column="2"
-                                                                    Click="MBoosterEditFormula_Click"
-                                                                    Tag="{Binding}"
-                                                                    ToolTip="{x:Static res:Strings.Tooltip_EditMapping}"
-                                                                    Width="26" Height="22" Padding="2" Margin="6,0,0,0"
-                                                                    Background="Transparent" BorderThickness="0" Cursor="Hand">
-                                                                <Path Data="{StaticResource IconEdit}"
-                                                                      Stretch="Uniform" Width="14" Height="14"
-                                                                      Stroke="{DynamicResource TextDimBrush}"
-                                                                      StrokeThickness="1.5" Fill="{x:Null}"
-                                                                      StrokeLineJoin="Round"
-                                                                      StrokeStartLineCap="Round"
-                                                                      StrokeEndLineCap="Round"/>
-                                                            </Button>
-                                                            <Button Grid.Column="3"
-                                                                    Click="MBoosterAdvancedEditFormula_Click"
-                                                                    Tag="{Binding}"
-                                                                    ToolTip="{x:Static res:Strings.Tooltip_EditFormula}"
-                                                                    Width="34" Height="22" Padding="2" Margin="4,0,0,0"
-                                                                    Background="Transparent" BorderThickness="0" Cursor="Hand">
-                                                                <TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14"
-                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                           Foreground="{DynamicResource TextDimBrush}"/>
-                                                            </Button>
-                                                        </Grid>
-                                                        <!-- Inline simple editor — visible when row.IsEditing. -->
-                                                        <Border Margin="0,0,0,8"
-                                                                Background="{DynamicResource BgCard2Brush}"
-                                                                BorderBrush="{DynamicResource BorderBrightBrush}"
-                                                                BorderThickness="1" CornerRadius="4" Padding="10"
-                                                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}">
-                                                            <StackPanel>
-                                                                <Grid Margin="0,0,0,8">
-                                                                    <Grid.ColumnDefinitions>
-                                                                        <ColumnDefinition Width="*"/>
-                                                                        <ColumnDefinition Width="Auto"/>
-                                                                        <ColumnDefinition Width="Auto"/>
-                                                                    </Grid.ColumnDefinitions>
-                                                                    <TextBox Grid.Column="0"
-                                                                             Text="{Binding EditFilter, UpdateSourceTrigger=PropertyChanged}"
-                                                                             FontFamily="{DynamicResource FontMono}" Padding="8,4"
-                                                                             Foreground="{DynamicResource TextBrush}"
-                                                                             Background="{DynamicResource BgDeepBrush}"
-                                                                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
-                                                                    <Button Grid.Column="1" Content="{x:Static res:Strings.Button_Cancel}"
-                                                                            Margin="6,0,0,0" Click="MBoosterCancelFormula_Click" Tag="{Binding}"/>
-                                                                    <Button Grid.Column="2" Content="{x:Static res:Strings.Button_Ok}"
-                                                                            MinWidth="60" Margin="6,0,0,0"
-                                                                            Click="MBoosterCommitFormula_Click" Tag="{Binding}"/>
-                                                                </Grid>
-                                                                <ListBox ItemsSource="{Binding FilteredProperties}"
-                                                                         SelectedItem="{Binding PendingProperty, Mode=TwoWay}"
-                                                                         MaxHeight="240"
-                                                                         Background="{DynamicResource BgDeepBrush}"
-                                                                         Foreground="{DynamicResource TextBrush}"
-                                                                         BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                                                                         VirtualizingStackPanel.IsVirtualizing="True"
-                                                                         VirtualizingStackPanel.VirtualizationMode="Recycling"
-                                                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
-                                                                    <ListBox.ItemTemplate>
-                                                                        <DataTemplate>
-                                                                            <TextBlock Text="{Binding}" FontFamily="{DynamicResource FontMono}"
-                                                                                       FontSize="12" Foreground="{DynamicResource TextBrush}" Padding="6,3"/>
-                                                                        </DataTemplate>
-                                                                    </ListBox.ItemTemplate>
-                                                                </ListBox>
-                                                            </StackPanel>
-                                                        </Border>
+                                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FormulaFieldTemplate}" Focusable="False"/>
                                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                                             <ctrl:OffOnToggle Content="{x:Static res:Strings.Label_UseThreshold}" IsChecked="{Binding ThresholdEnabled}" VerticalAlignment="Center"/>
                                                         </StackPanel>
@@ -3585,7 +3678,7 @@
                                                                 HorizontalAlignment="Left" Style="{StaticResource MozaButtonDanger}"
                                                                 Click="MBoosterDeleteCustomEffect_Click" Tag="{Binding}"/>
                                                     </StackPanel>
-                                                </Expander>
+                                                </ctrl:SectionCard>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>

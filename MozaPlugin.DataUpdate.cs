@@ -48,9 +48,9 @@ namespace MozaPlugin
             _lastGameRunningForTorquePeak = data.GameRunning;
             _idleDashboards?.NoteGameData(data.GameRunning, data.RunningGameProcessDetected,
                 !data.GamePaused && !data.GameInMenu && !data.GameReplay && data.NewData?.Spectating != true);
-            // Feed the truck-sim stalk controller the current game context so it can
-            // gate keyboard output to a running ETS2/ATS session.
-            try { _stalksController?.SetGameContext(pluginManager.GameName, data.GameRunning); } catch { }
+            // Feed the stalk controller the game context so keyboard output only
+            // reaches a running game's own window.
+            try { _stalksController?.SetGameContext(data.GameRunning, pluginManager.GameManager?.GetProcesseNames()); } catch { }
             // Keep the process responsive in the background (EcoQoS opt-out + 1 ms timer)
             // the moment a game is active. Idempotent; the PollStatus backstop handles
             // release if DataUpdate goes quiet on game exit.
@@ -159,19 +159,11 @@ namespace MozaPlugin
                 }
             }
 
-            // Pedal/wheel-speed inputs, sampled once and shared by the mBooster
+            // Wheel lock / spin and road position, shared by the mBooster
             // snapshot below and the exported AZOM.WheelLockup / WheelSlip /
             // RoadPosition properties, which any haptics formula may reference.
             var nd = data.NewData;
-            double brake01 = (nd?.Brake ?? 0.0) / 100.0;
-            if (brake01 < 0) brake01 = 0; if (brake01 > 1) brake01 = 1;
-            double throttle01 = (nd?.Throttle ?? 0.0) / 100.0;
-            if (throttle01 < 0) throttle01 = 0; if (throttle01 > 1) throttle01 = 1;
-            double vehicleMs = (nd?.SpeedKmh ?? 0.0) / 3.6;
-            SampleWheelSpeeds(pluginManager, data, vehicleMs,
-                out bool hasWheelSpeeds, out double maxWheelMs, out double minWheelMs, out double groundMs);
-            UpdateHapticsSignals(engineOn, hasWheelSpeeds, brake01, throttle01, groundMs, minWheelMs, maxWheelMs,
-                                 nd?.AccelerationHeave ?? 0.0);
+            UpdateHapticsSignals(pluginManager, data, engineOn, nd?.AccelerationHeave ?? 0.0);
 
             // Before the snapshot, so a fresh capture reaches this tick's workers.
             UpdateClutchBitePoint(pluginManager, ref data);
@@ -184,6 +176,11 @@ namespace MozaPlugin
             // volatile int updated only on Refresh().
             if (_mboosterRegistry != null && _mboosterRegistry.HasControllers)
             {
+                double brake01 = (nd?.Brake ?? 0.0) / 100.0;
+                if (brake01 < 0) brake01 = 0; if (brake01 > 1) brake01 = 1;
+                double throttle01 = (nd?.Throttle ?? 0.0) / 100.0;
+                if (throttle01 < 0) throttle01 = 0; if (throttle01 > 1) throttle01 = 1;
+                double vehicleMs = (nd?.SpeedKmh ?? 0.0) / 3.6;
                 // ABSActive/TCActive are SimHub's loosely-typed properties —
                 // games supply bool / int / sbyte / byte / short / long
                 // depending on backend. Pattern-match the common shapes to
@@ -228,20 +225,14 @@ namespace MozaPlugin
                 // Nullable — 0 for games that don't report it.
                 double longitudinalG = -(nd?.AccelerationSurge ?? 0.0) / StandardGravityMs2;
                 // Brake Fade's temperature signal — peak across all 4
-                // corners (any one wheel overheating should trigger the
-                // warning, not just the average). BrakesTemperatureMax is
-                // nullable — 0 for games that don't report it. Normalized
-                // to Celsius: TemperatureUnit is a per-game display hint
-                // (Celsius/Fahrenheit), same "unit gotcha" the protocol
-                // note warns about for speed fields elsewhere in this
-                // method — fail-soft substring match rather than an exact
-                // string comparison, since the real set of values SimHub's
-                // game plugins actually write isn't documented anywhere.
+                // corners (any one wheel overheating should trigger fade,
+                // not just the average). In SimHub's TemperatureUnit (the
+                // user's Celsius/Fahrenheit/Kelvin setting); 0 when no
+                // game data.
                 double brakeTempRaw = nd?.BrakesTemperatureMax ?? 0.0;
-                string tempUnit = nd?.TemperatureUnit ?? "";
-                double brakeTempC = tempUnit.IndexOf("F", StringComparison.OrdinalIgnoreCase) >= 0
-                    ? (brakeTempRaw - 32.0) * 5.0 / 9.0
-                    : brakeTempRaw;
+                // The setting itself without game data, for a Brake Fade source formula.
+                string? tempUnit = nd?.TemperatureUnit ?? SimHubTemperatureUnit;
+                double brakeTempC = MBoosterBrakeFade.ToCelsius(brakeTempRaw, tempUnit);
                 // Gear-change edge for the mBooster's Gear Shift effect —
                 // same string-latch + warm-up-guard pattern as
                 // CheckGearshiftEvent (wheelbase) / CheckAb9GearshiftEvent,
@@ -275,13 +266,12 @@ namespace MozaPlugin
                     absActive: absActive,
                     tcActive: tcActive,
                     vehicleSpeedMs: vehicleMs,
-                    hasWheelSpeeds: hasWheelSpeeds,
-                    maxWheelSpeedMs: maxWheelMs,
-                    minWheelSpeedMs: minWheelMs,
-                    groundSpeedMs: groundMs,
+                    wheelLock01: _wheelSlip.Lock01,
+                    wheelSpin01: _wheelSlip.Spin01,
                     suspensionHeaveG: suspensionHeaveG,
                     longitudinalG: longitudinalG,
                     brakeTempC: brakeTempC,
+                    brakeTempUnit: tempUnit,
                     gearShiftSeq: _mboosterShiftSeq,
                     gearIsNeutral: gearIsNeutral,
                     clutchBitePointPct: _currentClutchBitePointPct,

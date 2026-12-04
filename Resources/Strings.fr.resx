@@ -557,8 +557,8 @@ Id : {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>Commodos</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>Mode commodo</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>Boîte à boutons</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Simu camion (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>En mode simu camion, le plugin convertit les actions des commodos en touches clavier pour Euro/American Truck Simulator. En mode boîte à boutons, les commodos agissent comme de simples boutons.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>Clavier</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>En mode clavier, le plugin convertit les actions des commodos en touches clavier pour le jeu en cours. En mode boîte à boutons, les commodos agissent comme de simples boutons.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>Affectation des boutons</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>Actionnez un commodo pour surligner son bouton, puis affectez une touche ou une position d'essuie-glaces/feux.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>Essuie-glaces et feux</value></data>
@@ -570,9 +570,9 @@ Id : {2}</value></data>
   <data name="Label_StalksLastPressed" xml:space="preserve"><value>Dernier appui : bouton {0}</value></data>
   <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>Charger les valeurs par défaut ETS2/ATS</value></data>
   <data name="Button_ResyncStages" xml:space="preserve"><value>Resynchroniser essuie-glaces et feux</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>Effets personnalisés (expérimental)</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// expérimental — vibration définie par l'utilisateur via des formules SimHub/NCalc</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Expérimental — chaque effet personnalisé fait vibrer le moteur à l'aide d'une propriété SimHub ou d'une formule NCalc que vous fournissez. Tous les effets personnalisés (et l'effet Engine intégré) partagent un même canal, donc un seul peut piloter le moteur à la fois ; le dernier effet actif traité l'emporte. Fréquence/Intensité se comportent comme les curseurs de l'Engine.</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>Effets personnalisés</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// vibration définie par l'utilisateur via des formules SimHub/NCalc</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>Chaque effet personnalisé fait vibrer le moteur à l'aide d'une propriété SimHub ou d'une formule NCalc que vous fournissez. Tous les effets personnalisés (et l'effet Engine intégré) partagent un même canal, donc un seul peut piloter le moteur à la fois ; le dernier effet actif traité l'emporte. Fréquence/Intensité se comportent comme les curseurs de l'Engine.</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>Une propriété SimHub (p. ex. SpeedKmh) ou une formule NCalc (p. ex. [Rpms] / [CarSettings_MaxRPM]). Avec « Utiliser le seuil » désactivé, la valeur (bornée 0..1) module l'intensité en continu. Activé, l'effet pulse à l'intensité configurée dès que la valeur atteint ou dépasse le seuil.</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>Utiliser le seuil</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>Nom</value></data>
@@ -628,11 +628,10 @@ Id : {2}</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>Angle</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>Cellule de Charge</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>RESSENTI DE LA PÉDALE &amp; MAPPAGE D'ENTRÉE SIM</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>Fading des Freins (Expérimental)</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>Température de Déclenchement (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Expérimental — écrit, tant que c'est actif, les calibrations matérielles réelles de Fin de Course et de Seuil maximal (plus de course et plus de force nécessaires), puis restaure vos valeurs configurées à mesure que les freins refroidissent. Nécessite que ces valeurs soient déjà définies dans Ressenti de la Pédale / Mappage d'Entrée Sim — sans effet sinon.</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>Force G (Ressenti inertiel de la pédale) (Expérimental)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Expérimental — pousse la pédale elle-même sous votre pied proportionnellement à la G longitudinale en temps réel (accélérer pousse vers l'avant, freiner vers l'arrière), au lieu de vibrer. Course maximale de la pédale définit son déplacement à pleine G ; Vitesse de réponse définit la rapidité avec laquelle la pédale atteint la nouvelle position.</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>Fading des Freins</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Augmente la course et la force maximale nécessaires à mesure que les freins chauffent.</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>Force G (Ressenti inertiel de la pédale)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>Pousse la pédale elle-même sous votre pied proportionnellement à la G longitudinale en temps réel (accélérer pousse vers l'avant, freiner vers l'arrière), au lieu de vibrer. Course maximale de la pédale définit son déplacement à pleine G ; Vitesse de réponse définit la rapidité avec laquelle la pédale atteint la nouvelle position.</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>Course maximale de la pédale (mm)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>Vitesse de réponse (%)</value></data>
   <data name="Section_BugReport" xml:space="preserve"><value>SIGNALER UN PROBLÈME</value></data>
@@ -996,4 +995,12 @@ Id : {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>Intensité (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>Bruit blanc (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>Course utile (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>Source des données</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>En attente de la pédale</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>En attente du jeu</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>Sous le déclenchement</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>Fading {0} %</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Fading maximal</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Fréquence de Mise à Jour (s)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>Remise à l'échelle des effets</value></data>
 </root>

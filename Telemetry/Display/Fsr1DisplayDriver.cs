@@ -39,7 +39,7 @@ namespace MozaPlugin.Telemetry.Display
         private const int FloodSentinel = -2;
 
         private readonly MozaSerialConnection _connection;
-        private readonly Func<string, double> _resolve;
+        private readonly TryResolveDouble _resolve;
 
         private System.Timers.Timer? _timer;
         private int _tickInProgress;
@@ -66,7 +66,7 @@ namespace MozaPlugin.Telemetry.Display
         // One-time-per-process guard for the catalog gapless self-check (runs on first Start).
         private static bool s_partitionsValidated;
 
-        public Fsr1DisplayDriver(MozaSerialConnection connection, Func<string, double> resolve)
+        public Fsr1DisplayDriver(MozaSerialConnection connection, TryResolveDouble resolve)
         {
             _connection = connection;
             _resolve = resolve;
@@ -209,7 +209,9 @@ namespace MozaPlugin.Telemetry.Display
 
             // Resolve a field's value, applying the user override's Scale/Bias gain and
             // the resolved encoding's output ceiling (so an overridden byte width re-clamps).
-            long ValueFor(Fsr1Dashboard dash, Fsr1FieldDef f, Fsr1FieldMapping? m, long outMax)
+            // Null = no source (unbound, or the game doesn't supply the property): the record
+            // sets the field's invalid-mask bit and the wheel draws "-", as PitHouse does.
+            long? ValueFor(Fsr1Dashboard dash, Fsr1FieldDef f, Fsr1FieldMapping? m, long outMax)
             {
                 if (f.Kind == Fsr1FieldKind.EngineFlag)
                     return engineRunning ? Fsr1DisplayEmitter.EngineFlagValue : 0;
@@ -221,9 +223,9 @@ namespace MozaPlugin.Telemetry.Display
                         0, outMax);
 
                 string prop = m?.Property ?? f.DefaultProperty;
-                if (string.IsNullOrEmpty(prop)) return 0;
+                if (string.IsNullOrEmpty(prop)) return null;
 
-                double raw = resolve != null ? resolve(prop) : 0.0;
+                if (resolve == null || !resolve(prop, out double raw)) return null;
                 // User override wins; otherwise the catalog default (tyre +300, lap time ×1000).
                 raw = raw * (m?.Scale ?? f.DefaultScale) + (m?.Bias ?? f.DefaultBias);
                 if (f.Kind == Fsr1FieldKind.SignedMagnitude)
@@ -268,7 +270,7 @@ namespace MozaPlugin.Telemetry.Display
             // A field's value given the geometry the partition resolved for it — the partition
             // owns offsets/encoding/bits; this applies the field's mapping + output ceiling.
             // Byte-aligned slots clamp to the byte-width cap; packed slots to their bit-width cap.
-            long ValueForSlot(Fsr1Dashboard dash, Fsr1Slot slot)
+            long? ValueForSlot(Fsr1Dashboard dash, Fsr1Slot slot)
             {
                 var f = slot.Field;
                 Fsr1FieldMapping? m = null;
@@ -354,10 +356,11 @@ namespace MozaPlugin.Telemetry.Display
                         int idx = 4 + o;
                         bytes[o - start] = (idx >= 0 && idx < frame.Length) ? frame[idx] : (byte)0;
                     }
-                    long value = ValueForSlot(dash, slot);
+                    long? value = ValueForSlot(dash, slot);
                     string encStr = slot.IsByteAligned ? slot.Enc.ToString() : $"{slot.BitWidth}b.{slot.BitOffset & 7}";
-                    vfields.Add(new Fsr1VizField(f.Label, start, end, encStr, value, bytes,
-                        slot.IsByteAligned ? -1 : slot.BitOffset, slot.IsByteAligned ? 0 : slot.BitWidth));
+                    vfields.Add(new Fsr1VizField(f.Label, start, end, encStr, value ?? 0, bytes,
+                        slot.IsByteAligned ? -1 : slot.BitOffset, slot.IsByteAligned ? 0 : slot.BitWidth,
+                        invalid: value == null));
                 }
                 vfields.Sort((a, b) => a.Start.CompareTo(b.Start));
                 return new Fsr1VizRecord(dash.RecordType, dash.Label, dash.PayloadLen, vfields.ToArray());

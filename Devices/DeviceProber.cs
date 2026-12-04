@@ -935,8 +935,9 @@ namespace MozaPlugin.Devices
                     _plugin.ApplyProfileOnConnect(profile);
                 _deviceManager.ReadSettings(BaseSettingsReadCommands);
 
-                // Capability probe for the wheelbase ambient strip — R21/R25/R27
-                // family replies on group 0xA2; R9/R12 silently drop the read.
+                // Capability probe for the wheelbase ambient strip (Ultras only) —
+                // they reply on group 0xA2; R9/R12 silently drop the read and the
+                // R21 V2 replies with no payload (unmatched, so it reads as no strip).
                 // Reply is handled in the "base-ambient-brightness" case and
                 // gates the wheelbase device definition's LED section.
                 if (!_detectionState.BaseAmbientProbed)
@@ -1027,6 +1028,17 @@ namespace MozaPlugin.Devices
                         _plugin.HardwareApplier.ApplyBaseToHardware(_plugin.Settings?.ProfileStore?.CurrentProfile);
                         _deviceManager.ReadSettings(BaseEq10ReadCommands);
                     }
+                    break;
+
+                case "base-sw-version":
+                case "base-hw-version":
+                    // The hardware code in these strings tells an Ultra from a V1/V2,
+                    // which picks the definition's art and, for an R16/R21, its strip.
+                    // It can land after both capability replies have deployed, so
+                    // re-resolve once one of them has.
+                    if ((_detectionState.BaseAmbientLedSupported || _data.BaseFwVersion != 0)
+                        && BaseModelInfo.ExtractHardwareCode(_data.BaseSwVersion, _data.BaseHwVersion).Length != 0)
+                        DeployBaseDefinition(ambientDetected: _detectionState.BaseAmbientLedSupported);
                     break;
 
                 case "wheel-telemetry-mode":

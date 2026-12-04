@@ -55,6 +55,9 @@ namespace MozaPlugin.Integration
             // The clutch effects play on the clutch pedal, as Bite Point does on the plugin tab.
             if (effectsContainerBase is MozaClutchBitePointContainer || effectsContainerBase is MozaClutchEngineContainer)
                 SeedSingleChannel(effectsContainerBase, MBoosterDeviceController.RoleIndexOf(MBoosterRole.Clutch));
+            // Traction control is felt through the throttle.
+            else if (effectsContainerBase is MozaTractionControlContainer)
+                SeedSingleChannel(effectsContainerBase, MBoosterDeviceController.RoleIndexOf(MBoosterRole.Throttle));
         }
 
         private static void SeedSingleChannel(EffectsContainerBase container, int channel)

@@ -64,7 +64,7 @@ Screen-by-screen walkthrough: **[Install the Plugin](https://giant.orth.cc/guide
 | | [Pedal Haptics](https://giant.orth.cc/guides/pedal-haptics/) | S12 vibration units as SimHub ShakeIt devices |
 | **Shifters & Stalks** | [AB9 Active Shifter](https://giant.orth.cc/guides/ab9-shifter/) | Shift pattern, mechanical feel, vibration |
 | | [HGP & SGP Shifters](https://giant.orth.cc/guides/hgp-sgp-shifters/) | Passive H-pattern and sequential shifters |
-| | [Multi-Function Stalks](https://giant.orth.cc/guides/stalks/) | Button box, or wipers and lights in ETS2/ATS |
+| | [Multi-Function Stalks](https://giant.orth.cc/guides/stalks/) | Button box, or keyboard keys for any game, per profile |
 | **LEDs** | [Wheel LEDs & Knobs](https://giant.orth.cc/guides/wheel-leds-and-knobs/) | RPM lights, knob rings, onboard idle effects |
 | | [Advanced LEDs with ATSR](https://giant.orth.cc/guides/atsr-led-profiles/) | Telemetry-driven effects from ATSR-EVO |
 | **Dashboard** | [Dashboard & Channels](https://giant.orth.cc/guides/dashboard-and-channels/) | Stream telemetry to the wheel LCD, bind every channel |

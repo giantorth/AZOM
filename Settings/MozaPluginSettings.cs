@@ -78,6 +78,7 @@ namespace MozaPlugin.Settings
             KnobColorAllBlackRepaired = true,
             PedalHapticsCombinedDevice = true,
             MBoosterHapticsSource = MBoosterHapticsSource.ShakeIt,
+            MBoosterRescaleEffects = true,
             DeviceProfilesSplit = true,
             Cm2DashboardKeysReset = true,
             StalksMode = StalkMode.TruckSim,
@@ -223,6 +224,14 @@ namespace MozaPlugin.Settings
         // diagnostic takes ~30s after connect.
         public Dictionary<string, int[]> MBoosterKnownPedalTypes { get; set; }
             = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+
+        // Brake Fade overrides each mBooster lane's units hold (Travel End / Max
+        // Threshold are EEPROM registers), keyed like MBoosterKnownPedals:
+        // written with each fade write, removed once restored. Whatever an
+        // unclean exit leaves is checked against the unit's read-back on the
+        // next connect and undone (MBoosterDeviceController.ServiceBrakeFadeLeftovers).
+        public Dictionary<string, MBoosterBrakeFadeOverride[]> MBoosterBrakeFadeOverrides { get; set; }
+            = new Dictionary<string, MBoosterBrakeFadeOverride[]>(StringComparer.OrdinalIgnoreCase);
 
         // Clutch bite point calibration per SimHub game code and clutch source
         // (game key: game, "game:"+game or "formula:"+game), and per vehicle
@@ -438,6 +447,11 @@ namespace MozaPlugin.Settings
         // PluginTab so upgraders keep their configured effects; new installs get
         // ShakeIt via CreateForNewInstall.
         public MBoosterHapticsSource MBoosterHapticsSource { get; set; } = MBoosterHapticsSource.PluginTab;
+
+        // Scale mBooster vibration amplitudes against each unit's travel span
+        // (MBoosterEffectWorker.TravelGain). Initializer stays false so upgraders
+        // keep the strength they tuned; new installs get true via CreateForNewInstall.
+        public bool MBoosterRescaleEffects { get; set; }
 
         // One-shot marker for the migration off the pre-1.6 "Wheelbase LFE haptics"
         // device (DeviceTypeID F208F60B-…), which was code-registered and vanished
@@ -825,14 +839,16 @@ namespace MozaPlugin.Settings
 
         // --- MOZA Multi-Function Stalks: truck-sim keyboard emulation ---
 
-        /// <summary>Stalks operating mode. <see cref="StalkMode.ButtonBox"/> = the plugin
-        /// does nothing (raw HID buttons). <see cref="StalkMode.TruckSim"/> enables
+        /// <summary>Stalks operating mode for profiles without their own
+        /// (<see cref="MozaProfile.StalksMode"/>). <see cref="StalkMode.ButtonBox"/> = the
+        /// plugin does nothing (raw HID buttons). <see cref="StalkMode.TruckSim"/> enables
         /// ETS2/ATS keyboard emulation from the button map below; new installs start
         /// in TruckSim (<see cref="CreateForNewInstall"/>).</summary>
         public StalkMode StalksMode { get; set; } = StalkMode.ButtonBox;
 
-        /// <summary>Per-button map + wiper/light stage config used when
-        /// <see cref="StalksMode"/> is <see cref="StalkMode.TruckSim"/>.</summary>
+        /// <summary>Per-button map + wiper/light stage config used in
+        /// <see cref="StalkMode.TruckSim"/>, for profiles without their own
+        /// (<see cref="MozaProfile.StalksTruckSim"/>).</summary>
         public StalkTruckSimSettings StalksTruckSim { get; set; } = new StalkTruckSimSettings();
 
     }
@@ -958,7 +974,8 @@ namespace MozaPlugin.Settings
 
     /// <summary>
     /// Truck-sim keyboard-mapping config for the MOZA Multi-Function Stalks. Stored
-    /// on <see cref="MozaPluginSettings.StalksTruckSim"/>. New installs start from
+    /// on <see cref="MozaProfile.StalksTruckSim"/>, with
+    /// <see cref="MozaPluginSettings.StalksTruckSim"/> as the fallback. New installs start from
     /// <see cref="CreateEts2Defaults"/>; the field initializers keep the button map
     /// empty so an existing settings file's map is never merged with defaults.
     /// </summary>

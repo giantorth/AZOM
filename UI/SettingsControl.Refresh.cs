@@ -352,9 +352,11 @@ namespace MozaPlugin.UI
             InterpolationSlider.Value = interp;
             SetValueText(InterpolationValue, $"{interp:F0}");
 
-            double torque = Clamp(_data.Torque, 50, 100);
-            TorqueSlider.Value = torque;
-            SetValueText(TorqueValue, $"{torque:F0}%");
+            int torque = (int)Clamp(_data.Torque, TorqueMinPct, TorqueMaxPct);
+            LayoutTorqueSlider(_data.BaseRatedNm);
+            TorqueSlider.Value = TorqueSliderValue(torque);
+            SetValueText(TorqueValue, TorqueBoxText(torque));
+            TorquePercentRun.Text = TorquePercentText(torque);
 
             // Performance output (cmd 0x1E base = TempStrategy): 0 = Reserved, 1 = Full
             int perf = _data.TempStrategy;

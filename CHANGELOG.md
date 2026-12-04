@@ -2,6 +2,66 @@
 
 All notable changes to the AZOM plugin are documented here.
 
+## [1.7.7]
+
+## Highlights
+
+- **mBooster Brake Fade is set on a graph;** drag its knees for Onset, Maximum Fade Temperature, Added Travel and Added Max Threshold, with the live point, what the pedal holds and a status.
+- **Traction Control ShakeIt effect** in the AZOM group; the mBooster tab's Traction Control for the mBooster, PHF and bass shakers.
+- **mBooster Lockup and Wheel Spin work in iRacing, AC, ACC, AMS2 and other games without per-wheel speeds;** they read wheel RPS or RPM against speed as ShakeIt does, and so do `AZOM.WheelLockup` / `AZOM.WheelSlip`.
+- **Stalks Keyboard mode (was Truck sim) works in any game;** keys go to the running game's window, not only ETS2/ATS.
+
+## Added
+
+- **mBooster Rescale Effects** below Start / End of Travel; effects feel the same at any travel range instead of fading on a short one. On for new installs.
+- **Base Torque Output is set in Nm;** in 0.5 Nm steps, with the percentage beside its label.
+- **Stalks settings are saved per profile;** each game keeps its own Stalk Mode and key map.
+
+## Changed
+
+### mBooster pedals
+
+- **mBooster Brake Fade, G-Force and Custom Effects are no longer experimental;** the Brake Fade description matches its new settings.
+- **mBooster Brake Fade temperatures follow SimHub's unit;** Onset and Maximum Fade show in °F or K when SimHub does.
+- **mBooster Brake Fade's temperature source is editable;** pick a SimHub property or write a formula, with the same buttons as Custom Effects.
+- **mBooster Brake Fade Onset goes down to 230 °C (446 °F);** it stopped at 300 °C.
+- **mBooster Brake Fade Added Max Threshold goes up to 200 kg;** it stopped at +100 %.
+- **mBooster Brake Fade has an Update Rate;** it writes the pedal every 10 s to 2 min (15 s by default), since Travel End and Max Threshold are stored in its EEPROM.
+- **mBooster G-Force Max Pedal Travel shows pedal-face mm;** the same numbers as Pit House, like Start / End of Travel.
+- **mBooster Pedal Damping shows press and release side by side;** both the plain sliders and the segmented graphs.
+- **mBooster effects and Custom Effects sit in two columns;** as fixed cards that no longer collapse from their header.
+- **mBooster pedal list sits beside the pedal trace;** under a Throttle/Brake/Clutch legend instead of a card title, for a shorter pinned header.
+
+### Plugin
+
+- **Top-bar status light is green for any detected MOZA device;** an mBooster or pedals alone now show Connected, and the COM port is no longer shown.
+
+## Fixed
+
+### mBooster pedals
+
+- **mBooster Brake Fade reads Kelvin brake temperatures;** SimHub set to Kelvin no longer fades 273° early.
+- **mBooster Brake Fade no longer leaves the pedal faded after a crash;** the next connect recognizes the faded End of Travel / Max Threshold and puts back the pedal's own value.
+- **mBooster Brake Fade and its Test work without a saved End of Travel / Max Threshold;** they fade from the pedal's own values, the ones the card shows.
+- **mBooster G-Force and vibration effects play together;** each blocked the other, so G-Force's travel froze while ABS or Lockup ran.
+- **mBooster Max Threshold shows the pedal's value when the profile doesn't set one;** it showed 100 kg.
+- **mBooster effect headers have icons;** each showed a white square.
+
+### Wheelbase and wheel
+
+- **R3 and R5 Pro torque ratings;** the R3 is 3.9 Nm and the R5 Pro 6 Nm in the torque graph and `AZOM.TorqueLimit`.
+- **R21 V1/V2 no longer shown as an R21 Ultra;** it gets its own device picture.
+- **R16 and R21 V1/V2 have no ambient LED section;** only the Ultras have a light bar.
+- **FSR V1 shows TC, ABS and ECU map on dashboards 12 and 13;** they showed "-" in every game, and a field the game doesn't supply now shows "-" instead of 0.
+
+### HMA150 motion platform
+
+- **HMA150 actuator ports are numbered as in Motion Manager;** each bank of four was numbered backwards.
+- **HMA150 corner effects lift the right corner;** ABS, suspension, kerbs and Show corners raised the opposite end, front for rear.
+- **HMA150 Manual control pitch tilts the right way;** the pitch slider and Show corners raised the rear for the front.
+- **HMA150 Show corners works in Manual control;** the corners didn't move the platform.
+- **HMA150 Manual control sliders reach full travel at any 6DOFs capacity;** only a 20° / 200 mm capacity did.
+
 ## [1.7.6]
 
 ## Highlights

@@ -599,7 +599,10 @@ namespace MozaPlugin
                     onAxisTypesResolved: OnMBoosterAxisTypesResolved,
                     settingsReady: c => IsMBoosterSettingsResolved(c, requireDetected: false),
                     onChainUnitSerialResolved: OnMBoosterChainUnitSerialResolved,
-                    shakeItSink: _mboosterShakeItSink);
+                    shakeItSink: _mboosterShakeItSink,
+                    brakeFadeOverridesLookup: LookupMBoosterBrakeFadeOverrides,
+                    onBrakeFadeOverridesChanged: OnMBoosterBrakeFadeOverridesChanged,
+                    rescaleEffects: () => MBoosterRescaleEffects);
                 // Initial walk so any mBooster plugged in BEFORE SimHub launched
                 // appears immediately — without this, the user waits up to 5 s
                 // for the reconnect timer to fire.
@@ -755,9 +758,9 @@ namespace MozaPlugin
                 }
                 // Truck-sim stalk keyboard emulation: subscribe before Start() so no
                 // button edges are missed. Only acts when the Stalks mode is TruckSim
-                // and an ETS2/ATS game is foreground (gated inside the controller).
+                // and the running game is foreground (gated inside the controller).
                 _stalksController = new StalksTruckSimController();
-                _stalksController.ApplySettings(_settings.StalksMode, _settings.StalksTruckSim);
+                ApplyStalksSettings();
                 _hidReader.StalksButtonChanged += _stalksController.OnStalkButton;
                 // Pedal axes come only from the HID device whose pipe owns the pedals.
                 _hidReader.PedalAxesSource = pid =>
@@ -876,7 +879,7 @@ namespace MozaPlugin
 
                 // FSR V1 display driver — own timer/lane on the wheelbase connection,
                 // started lazily once an FSR1 wheel is detected (StartFsr1DriverIfNeeded).
-                _fsr1Driver = new Telemetry.Display.Fsr1DisplayDriver(_connection, _propertyResolver.ResolveAsDouble);
+                _fsr1Driver = new Telemetry.Display.Fsr1DisplayDriver(_connection, _propertyResolver.TryResolveAsDouble);
                 // CM1 base-bridged dash driver — own timer/lane on the wheelbase connection,
                 // started lazily once a bridged dash is confirmed CM1 (TickCm1Discriminator).
                 _cm1Driver = new Telemetry.Display.Cm1DisplayDriver(_connection, _propertyResolver.ResolveAsDouble);

@@ -113,12 +113,70 @@ namespace MozaPlugin.UI
         private void TorqueSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_suppressEvents) return;
-            int val = (int)Math.Round(e.NewValue);
-            TorqueValue.Text = $"{val}%";
+            int val = TorqueSliderPercent(e.NewValue);
+            TorqueValue.Text = TorqueBoxText(val);
+            TorquePercentRun.Text = TorquePercentText(val);
             _data.Torque = val;
             _plugin.HardwareApplier.WriteIfBaseConnected("base-torque", val);
             _plugin.SaveSettings();
         }
+
+        // Base Torque Output is set in Nm once the base's rating (boost included) is
+        // known, and in % until then. The wire value is always the % (50–100).
+        private const int TorqueMinPct = 50, TorqueMaxPct = 100;
+
+        // Rating the slider is laid out for; 0 = the XAML's % layout.
+        private double _torqueSliderRatedNm;
+
+        private const double TorqueStepNm = 0.5;
+
+        // Ticks sit on whole 0.5 Nm steps, plus the 50 % and 100 % ends wherever
+        // those fall.
+        private void LayoutTorqueSlider(double rated)
+        {
+            if (rated == _torqueSliderRatedNm) return;
+            _torqueSliderRatedNm = rated;
+            if (rated <= 0)
+            {
+                TorqueSlider.ClearValue(Slider.TicksProperty);
+                TorqueSlider.Minimum = TorqueMinPct;
+                TorqueSlider.Maximum = TorqueMaxPct;
+                TorqueSlider.TickFrequency = 5;
+                return;
+            }
+
+            double min = rated * TorqueMinPct / 100.0;
+            var ticks = new DoubleCollection { min };
+            for (int k = (int)Math.Floor(min / TorqueStepNm + 1e-9) + 1; k * TorqueStepNm < rated - 1e-9; k++)
+                ticks.Add(k * TorqueStepNm);
+            ticks.Add(rated);
+            TorqueSlider.Ticks = ticks;
+            TorqueSlider.Minimum = min;
+            TorqueSlider.Maximum = rated;
+            TorqueSlider.TickFrequency = TorqueStepNm;
+        }
+
+        private int TorqueSliderPercent(double value)
+        {
+            double pct = _torqueSliderRatedNm > 0 ? value / _torqueSliderRatedNm * 100.0 : value;
+            return (int)Clamp(Math.Round(pct), TorqueMinPct, TorqueMaxPct);
+        }
+
+        // A whole % rarely lands on a 0.5 Nm stop (81 % of 18 Nm is 14.58), so a %
+        // that a stop rounds to shows as that stop; any other % shows its true Nm.
+        private double TorqueSliderValue(int pct)
+        {
+            if (_torqueSliderRatedNm <= 0) return pct;
+            foreach (double tick in TorqueSlider.Ticks)
+                if (TorqueSliderPercent(tick) == pct) return tick;
+            return _torqueSliderRatedNm * pct / 100.0;
+        }
+
+        private string TorqueBoxText(int pct)
+            => _torqueSliderRatedNm > 0 ? $"{TorqueSliderValue(pct):0.0#} Nm" : $"{pct}%";
+
+        private string TorquePercentText(int pct)
+            => _torqueSliderRatedNm > 0 ? $" ({pct}%)" : "";
 
         private void PerformanceOutputCombo_Changed(object sender, SelectionChangedEventArgs e)
         {

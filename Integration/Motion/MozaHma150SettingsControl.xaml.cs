@@ -353,7 +353,8 @@ namespace MozaPlugin.Integration.Motion
 
         private void RefreshPorts(MotionControllerSnapshot? s, bool idle)
         {
-            var populated = s?.Ports.Where(p => p.Present == true).ToList() ?? new List<MotionPortSnapshot>();
+            var populated = s?.Ports.Where(p => p.Present == true).OrderBy(p => MozaMotionProtocol.SocketNumber(p.Port)).ToList()
+                ?? new List<MotionPortSnapshot>();
             string layout = string.Join(",", populated.Select(p => p.Port));
             if (layout != _portLayout)
             {
@@ -366,7 +367,7 @@ namespace MozaPlugin.Integration.Motion
                     var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
                     row.Children.Add(new TextBlock
                     {
-                        Text = string.Format(Strings.Motion_Panel_PortFmt, p.Port),
+                        Text = string.Format(Strings.Motion_Panel_PortFmt, MozaMotionProtocol.SocketNumber(p.Port)),
                         Width = 260,
                         VerticalAlignment = VerticalAlignment.Center,
                     });

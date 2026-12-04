@@ -41,7 +41,7 @@ namespace MozaPlugin.Protocol
         Ab9TriggerRpm = 16,      // 0x0D start of the engine-vib sine (RPM-tracked)
         // mBooster motor-write lane for pedal axis 0. Each axis runs its own
         // worker and needs its OWN latest-wins lane — see MBoosterEffectAxis1/2
-        // at 44+ for the chained axes.
+        // at 44+ for the chained axes, and MBoosterGForce* at 46+ for G-Force.
         MBoosterEffect = 17,
 
         // ── LED lanes (absolute slots 29+) ───────────────────────────────────
@@ -104,10 +104,18 @@ namespace MozaPlugin.Protocol
         MBoosterEffectAxis1 = 44,
         MBoosterEffectAxis2 = 45,
 
+        // ── mBooster G-Force lanes (absolute slots 46+), axes 0/1/2 ──────────
+        // G-Force (wire id 6) is a travel offset the worker refreshes every tick,
+        // not a vibration. On the vibration lane above, any vibration frame of
+        // the same tick overwrote it (bug report 3ZBP67T1).
+        MBoosterGForce = 46,
+        MBoosterGForceAxis1 = 47,
+        MBoosterGForceAxis2 = 48,
+
         // MOZA Motion Controller 0x22/00 telemetry frame (~33 Hz, latest-wins).
-        MotionTelemetry = 46,
+        MotionTelemetry = 49,
         // Its 0x22/09 engine vibration frame, sent alongside (latest-wins).
-        MotionEngineVibration = 47,
+        MotionEngineVibration = 50,
     }
 
     /// <summary>Device family targeted by the serial probe fallback (registry-empty case).</summary>
@@ -166,12 +174,13 @@ namespace MozaPlugin.Protocol
         //   41..43 — wheelbase LFE lanes (the three summed host-rendered oscillator
         //            streams: engine id1, ABS id2, Osc0 id0).
         //   44..45 — mBooster chained-axis motor lanes (axes 1/2; axis 0 is slot 17).
-        //   46..47 — motion-controller telemetry + engine vibration frames (its own USB pipe).
+        //   46..48 — mBooster G-Force lanes (axes 0/1/2).
+        //   49..50 — motion-controller telemetry + engine vibration frames (its own USB pipe).
         // A CM2 on its own USB connection runs at base 0 on THAT connection, so the
         // second block is only used when two pipelines share one connection.
         // NOTE: keep this >= (highest StreamKind + 1). The static ctor below
         // asserts the regions are disjoint and fit.
-        private const int StreamSlotCount = 48;
+        private const int StreamSlotCount = 51;
 
         // Startup slot-layout invariant: the LED lanes (29+) must not alias the
         // wheel value pipeline (0..10), AB9/mBooster (11..17), or the CM2 second
@@ -197,7 +206,12 @@ namespace MozaPlugin.Protocol
                 "mBooster chained-axis stream slots must start after the LFE lanes");
             System.Diagnostics.Debug.Assert(mbLast < StreamSlotCount,
                 "StreamSlotCount too small for the mBooster chained-axis stream slots");
-            System.Diagnostics.Debug.Assert((int)StreamKind.MotionTelemetry > mbLast
+            const int gforceLast = (int)StreamKind.MBoosterGForceAxis2; // 48
+            System.Diagnostics.Debug.Assert((int)StreamKind.MBoosterGForce > mbLast,
+                "mBooster G-Force stream slots must start after the motor lanes");
+            System.Diagnostics.Debug.Assert(gforceLast < StreamSlotCount,
+                "StreamSlotCount too small for the mBooster G-Force stream slots");
+            System.Diagnostics.Debug.Assert((int)StreamKind.MotionTelemetry > gforceLast
                 && (int)StreamKind.MotionTelemetry < StreamSlotCount,
                 "motion telemetry stream slot must follow the mBooster lanes and fit StreamSlotCount");
             System.Diagnostics.Debug.Assert((int)StreamKind.MotionEngineVibration > (int)StreamKind.MotionTelemetry
@@ -358,7 +372,6 @@ namespace MozaPlugin.Protocol
             // Nobody will adopt it (Disconnect); the worker closes a late port itself.
             public bool Discard;
             public IMozaPort? Port;
-            public string? Com;
             public Exception? Error;
 
             public OpenAttempt(string portName) { PortName = portName; }
@@ -535,22 +548,8 @@ namespace MozaPlugin.Protocol
         public string? LastPortName
         {
             get => _lastPortName;
-            set
-            {
-                if (!string.Equals(_lastPortName, value, StringComparison.OrdinalIgnoreCase))
-                    _lastComName = null;
-                _lastPortName = value;
-            }
+            set => _lastPortName = value;
         }
-
-        private volatile string? _lastComName;
-
-        /// <summary>
-        /// Wine COM name of <see cref="LastPortName"/>, resolved when the port was
-        /// opened; null on Windows, when unresolved, or while closed. No I/O — safe
-        /// to read from the UI thread.
-        /// </summary>
-        public string? LastComName => _lastComName;
 
         private string? _lastDeviceId;
 
@@ -994,9 +993,8 @@ namespace MozaPlugin.Protocol
         private static void RunOpenAttempt(OpenAttempt a, string? devicePath)
         {
             IMozaPort? port = null;
-            string? com = null;
             Exception? error = null;
-            try { port = OpenPortChain(a.PortName, devicePath, out com); }
+            try { port = OpenPortChain(a.PortName, devicePath); }
             catch (Exception ex) { error = ex; }
 
             bool abandoned, discard;
@@ -1004,7 +1002,6 @@ namespace MozaPlugin.Protocol
             {
                 discard = a.Discard && port != null;
                 a.Port = discard ? null : port;
-                a.Com = com;
                 a.Error = error;
                 a.Done = true;
                 abandoned = a.Abandoned;
@@ -1031,12 +1028,10 @@ namespace MozaPlugin.Protocol
         private bool CompleteOpen(OpenAttempt a)
         {
             IMozaPort? port;
-            string? com;
             Exception? error;
             lock (a)
             {
                 port = a.Port;
-                com = a.Com;
                 error = a.Error;
                 a.Port = null;
             }
@@ -1049,9 +1044,7 @@ namespace MozaPlugin.Protocol
             }
             try
             {
-                bool opened = FinishOpen(port, a.PortName);
-                _lastComName = com;
-                return opened;
+                return FinishOpen(port, a.PortName);
             }
             catch (Exception ex)
             {
@@ -1167,9 +1160,8 @@ namespace MozaPlugin.Protocol
         }
 
         // The open chain itself; runs on the TryOpen worker.
-        private static IMozaPort OpenPortChain(string portName, string? devicePath, out string? com)
+        private static IMozaPort OpenPortChain(string portName, string? devicePath)
         {
-            com = null;
             if (string.IsNullOrEmpty(devicePath))
                 return new SerialPortMozaPort(portName, MozaProtocol.BaudRate);
 
@@ -1179,7 +1171,7 @@ namespace MozaPlugin.Protocol
             // resolves — SerialPortMozaPort gets a 64 KB ReadBufferSize and
             // does not gate reads on ClearCommError, which is the difference
             // between resync=0 and resync 53-465 on the same hardware.
-            com = WineComNameResolver.ResolveComName(portName);
+            string? com = WineComNameResolver.ResolveComName(portName);
             // The native stty warm-up runs once per attempt, before either
             // transport: it is what makes the freshly-enumerated CDC-ACM
             // endpoint safe to open at all. A timeout throws and ends this
@@ -1288,7 +1280,6 @@ namespace MozaPlugin.Protocol
         {
             Interlocked.Increment(ref _ioGeneration);
             _running = false;
-            _lastComName = null;
 
             // Close before joining so a syscall-wedged R/W returns to its loop.
             IMozaPort? p;
@@ -1553,7 +1544,6 @@ namespace MozaPlugin.Protocol
             }
             if (p != null)
                 ClosePortBounded(p, _lastPortName);
-            _lastComName = null;
             // Release the port-held claim now (Disconnect does the same): until the
             // reconnect tick reopens, sibling lanes and the migration check would
             // otherwise still see this closed port as ours.

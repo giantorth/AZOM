@@ -1,17 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using MozaPlugin.Settings;
 
 namespace MozaPlugin.Devices.StalksTruckSim
 {
     /// <summary>
-    /// Translates MOZA Stalks button presses into keyboard output for ETS2/ATS
-    /// ("truck-sim mode"). Momentary buttons tap a key; wiper/light-knob positions
-    /// step the game's cycling controls to the mapped stage. All key output goes
-    /// through <see cref="KeyboardSender"/> (its own worker thread + foreground gate),
-    /// so the HID and SimHub threads never block.
+    /// Translates MOZA Stalks button presses into keyboard output for the running
+    /// game ("truck-sim mode", ETS2/ATS defaults). Momentary buttons tap a key;
+    /// wiper/light-knob positions step the game's cycling controls to the mapped
+    /// stage. All key output goes through <see cref="KeyboardSender"/> (its own worker
+    /// thread + foreground gate), so the HID and SimHub threads never block.
     ///
     /// Wiring: the plugin subscribes <see cref="OnStalkButton"/> to
     /// <c>MozaHidReader.StalksButtonChanged</c>, calls <see cref="ApplySettings"/>
@@ -28,7 +29,12 @@ namespace MozaPlugin.Devices.StalksTruckSim
 
         // Fast gates (read on the HID thread).
         private volatile bool _truckSimEnabled;   // _mode == TruckSim
-        private volatile bool _truckGameRunning;  // running && ETS2/ATS
+        private volatile bool _gameRunning;
+
+        // The running game's process names (DataUpdate thread only): the reference SimHub
+        // last returned, and its contents as handed to the sender.
+        private IEnumerable<string>? _gameProcessesRef;
+        private string[] _gameProcesses = Array.Empty<string>();
 
         // Open-loop tracked game stages (guarded by _lock).
         private int _wiperStage;
@@ -50,66 +56,81 @@ namespace MozaPlugin.Devices.StalksTruckSim
         private volatile int _debounceMs;
         private readonly Timer _lockoutTimer;
         // Serialises edge delivery between the HID thread and the lockout timer,
-        // and against the game-exit release. Taken before _lock, never inside it.
+        // and against the game-exit / mode-change release. Taken before _lock, never inside it.
         private readonly object _edgeLock = new object();
 
         public StalksTruckSimController()
         {
-            // Only inject keys when a truck game is the foreground window.
-            _kb.SetForegroundProcesses("eurotrucks2", "amtrucks");
             _cancelTimer = new Timer(OnCancelTimer, null, Timeout.Infinite, Timeout.Infinite);
             _lockoutTimer = new Timer(OnLockoutTimer, null, Timeout.Infinite, Timeout.Infinite);
         }
 
-        private bool Active => _truckSimEnabled && _truckGameRunning;
+        private bool Active => _truckSimEnabled && _gameRunning;
 
         /// <summary>Key-output gate state, for the diagnostics dump.</summary>
         public string DescribeGate()
-            => $"truck game running={_truckGameRunning}  foreground={_kb.DescribeForeground()}";
+            => $"game running={_gameRunning}  foreground={_kb.DescribeForeground()}";
 
-        /// <summary>Apply the current mode + config (call on load and on every UI edit).</summary>
+        /// <summary>Apply the current mode + config (call on load, on every UI edit and on a profile switch).</summary>
         public void ApplySettings(StalkMode mode, StalkTruckSimSettings cfg)
         {
-            lock (_lock)
-            {
-                _mode = mode;
-                _cfg = cfg ?? new StalkTruckSimSettings();
-                _kb.HoldMs = Math.Max(1, _cfg.KeyHoldMs);
-                _kb.GapMs = Math.Max(0, _cfg.KeyGapMs);
-                _debounceMs = Math.Max(0, _cfg.DebounceMs);
-            }
-            _truckSimEnabled = mode == StalkMode.TruckSim;
-            // Flush first: ReleaseAll enqueues the key-ups, and a Flush after it would
-            // drain them before the worker wakes.
-            if (mode != StalkMode.TruckSim) { ResetIndicator(); _kb.Flush(); _kb.ReleaseAll(); }
-        }
-
-        /// <summary>Push the current game context each DataUpdate tick.</summary>
-        public void SetGameContext(string gameName, bool gameRunning)
-        {
-            bool truck = gameRunning && IsTruckSimGame(gameName);
-            // Edges only: this runs at DataUpdate rate. Sole writer, so the unlocked read is safe.
-            if (truck == _truckGameRunning) return;
-            if (truck) { _truckGameRunning = true; return; }
-
-            // Under the edge lock so a press already past the Active gate finishes
-            // its key-down before the release below, instead of landing after it.
+            // Edge lock, as in SetGameContext: a profile switch can land mid-press, and
+            // that press's key-down must not slip in after the release below.
             lock (_edgeLock)
             {
-                _truckGameRunning = false;
-                // The blinker tracker models the game's own state, which is gone with
-                // the game — unlike the wiper/light stages below, it is reset here.
-                ResetIndicator();
-                // Flush first: ReleaseAll enqueues the key-ups, and a Flush after it would
-                // drain them before the worker wakes.
-                _kb.Flush();
-                _kb.ReleaseAll();
+                lock (_lock)
+                {
+                    _mode = mode;
+                    _cfg = cfg ?? new StalkTruckSimSettings();
+                    _kb.HoldMs = Math.Max(1, _cfg.KeyHoldMs);
+                    _kb.GapMs = Math.Max(0, _cfg.KeyGapMs);
+                    _debounceMs = Math.Max(0, _cfg.DebounceMs);
+                }
+                _truckSimEnabled = mode == StalkMode.TruckSim;
+                if (mode != StalkMode.TruckSim) ReleaseAllKeys();
+            }
+        }
+
+        /// <summary>Push the current game context each DataUpdate tick: whether a game is
+        /// running, and SimHub's process names for it (keys only reach those windows).</summary>
+        public void SetGameContext(bool gameRunning, IEnumerable<string>? gameProcesses)
+        {
+            // SimHub normally hands back the same array, so only a new reference is compared.
+            if (!ReferenceEquals(gameProcesses, _gameProcessesRef))
+            {
+                _gameProcessesRef = gameProcesses;
+                var names = gameProcesses?.ToArray() ?? Array.Empty<string>();
+                if (!names.SequenceEqual(_gameProcesses, StringComparer.OrdinalIgnoreCase))
+                {
+                    bool switched = _gameProcesses.Length > 0;
+                    _gameProcesses = names;
+                    _kb.SetForegroundProcesses(names);
+                    // Another game: nothing held or tracked belongs to it.
+                    if (switched)
+                        lock (_edgeLock)
+                        {
+                            ReleaseAllKeys();
+                            lock (_lock) { _wiperStage = 0; _lightStage = 0; }
+                        }
+                }
+            }
+
+            // Edges only: this runs at DataUpdate rate. Sole writer, so the unlocked read is safe.
+            if (gameRunning == _gameRunning) return;
+            if (gameRunning) { _gameRunning = true; return; }
+
+            // The blinker tracker models the game's own state, which is gone with
+            // the game — unlike the wiper/light stages below, it is reset here.
+            lock (_edgeLock)
+            {
+                _gameRunning = false;
+                ReleaseAllKeys();
             }
             // Do NOT re-home the tracked stages when the game re-enters focus. Alt-
-            // tabbing flips GameRunning while the truck keeps its lights/wipers, so
+            // tabbing flips GameRunning while the vehicle keeps its lights/wipers, so
             // resetting to 0 here desynced them. Tracking persists across focus
-            // changes; a fresh spawn starts at 0 (field defaults) and the Re-sync
-            // button realigns if anything ever drifts.
+            // changes; a game switch (above) starts it at 0 and the Re-sync button
+            // realigns if anything ever drifts.
         }
 
         /// <summary>Handle a stalk button edge (from the HID read thread).</summary>
@@ -372,6 +393,18 @@ namespace MozaPlugin.Devices.StalksTruckSim
             catch (ObjectDisposedException) { }
         }
 
+        /// <summary>Forget the blinker and drop every queued and held key. Caller holds
+        /// <see cref="_edgeLock"/>, so a press already past the Active gate finishes its
+        /// key-down before this release instead of landing after it.</summary>
+        private void ReleaseAllKeys()
+        {
+            ResetIndicator();
+            // Flush first: ReleaseAll enqueues the key-ups, and a Flush after it would
+            // drain them before the worker wakes.
+            _kb.Flush();
+            _kb.ReleaseAll();
+        }
+
         /// <summary>Forget the tracked blinker and any armed cancel.</summary>
         private void ResetIndicator()
         {
@@ -426,15 +459,6 @@ namespace MozaPlugin.Devices.StalksTruckSim
             if (count <= 0) return 0;
             int r = stage % count;
             return r < 0 ? r + count : r;
-        }
-
-        /// <summary>SimHub game code / name that indicates ETS2 or ATS.</summary>
-        public static bool IsTruckSimGame(string gameName)
-        {
-            if (string.IsNullOrEmpty(gameName)) return false;
-            return gameName.Equals("Ets2", StringComparison.OrdinalIgnoreCase)
-                || gameName.Equals("Ats", StringComparison.OrdinalIgnoreCase)
-                || gameName.IndexOf("truck", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         public void Dispose()

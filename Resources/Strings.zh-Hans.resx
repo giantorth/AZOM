@@ -557,8 +557,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>拨杆</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>拨杆模式</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>按键盒</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>卡车模拟 (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>在卡车模拟模式下，插件会将拨杆操作转换为 Euro/American Truck Simulator 的键盘按键。在按键盒模式下，拨杆作为普通按键使用。</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>键盘</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>在键盘模式下，插件会将拨杆操作转换为正在运行的游戏的键盘按键。在按键盒模式下，拨杆作为普通按键使用。</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>按键映射</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>按下某个拨杆控制以高亮其按键，然后分配按键或雨刮/灯光挡位。</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>雨刮与灯光</value></data>
@@ -570,9 +570,9 @@ Id: {2}</value></data>
   <data name="Label_StalksLastPressed" xml:space="preserve"><value>上次按下：按键 {0}</value></data>
   <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>加载 ETS2/ATS 默认值</value></data>
   <data name="Button_ResyncStages" xml:space="preserve"><value>重新同步雨刮与灯光</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>自定义效果（实验性）</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// 实验性 — 由 SimHub/NCalc 公式驱动的自定义振动</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>实验性 — 每个自定义效果使用你提供的 SimHub 属性或 NCalc 公式来驱动马达振动。所有自定义效果（以及内置的 Engine 效果）共用一个通道，因此同一时刻只有一个能驱动马达；最近处理的活动效果优先。频率/强度的行为与 Engine 的滑块相同。</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>自定义效果</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// 由 SimHub/NCalc 公式驱动的自定义振动</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>每个自定义效果使用你提供的 SimHub 属性或 NCalc 公式来驱动马达振动。所有自定义效果（以及内置的 Engine 效果）共用一个通道，因此同一时刻只有一个能驱动马达；最近处理的活动效果优先。频率/强度的行为与 Engine 的滑块相同。</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>一个 SimHub 属性（如 SpeedKmh）或 NCalc 公式（如 [Rpms] / [CarSettings_MaxRPM]）。关闭“使用阈值”时，该值（限制在 0..1）会连续调节强度。开启时，当值达到或超过阈值时，效果以设定的强度脉冲。</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>使用阈值</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>名称</value></data>
@@ -628,11 +628,10 @@ Id: {2}</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>角度</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>称重传感器</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>踏板手感与模拟输入映射</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>刹车热衰减 (实验性)</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>起始温度 (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>实验性 — 激活期间会写入真实的行程终点和最大阈值硬件校准值(需要更长行程和更大力度),并在刹车冷却后恢复你配置的数值。需要事先在踏板手感/模拟输入映射中设置好这些值 — 否则不起作用。</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>G 力(惯性踏板脚感)(实验性)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>实验性 — 不再依靠振动,而是按实时纵向 G 力成比例推动踏板本身(加速时向前推,制动时向后推)。最大踏板行程决定满 G 时的移动距离;响应速度决定踏板到达新位置的快慢。</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>刹车热衰减</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>刹车升温时增加所需的行程和最大力度。</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>G 力(惯性踏板脚感)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>不再依靠振动,而是按实时纵向 G 力成比例推动踏板本身(加速时向前推,制动时向后推)。最大踏板行程决定满 G 时的移动距离;响应速度决定踏板到达新位置的快慢。</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>最大踏板行程 (mm)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>响应速度 (%)</value></data>
   <data name="Section_BugReport" xml:space="preserve"><value>报告问题</value></data>
@@ -996,4 +995,12 @@ Id: {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>强度 (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>白噪声 (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>可用行程 (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>来源</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>等待踏板</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>等待游戏</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>低于起始温度</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>衰减 {0}%</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>完全衰减</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>更新间隔 (秒)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>重新缩放效果</value></data>
 </root>

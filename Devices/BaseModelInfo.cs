@@ -36,11 +36,12 @@ namespace MozaPlugin.Devices
         /// <see cref="MozaData.BaseRatedNm"/>, which adds the torque boost. <c>0</c> means "not
         /// established" — an unrecognised model — and the graph falls back to
         /// auto-scaling. It is a double because the rating is not always the model
-        /// number: the R5 is 5.5 Nm.
+        /// number: the R3 is 3.9 Nm, the R5 5.5 Nm. Variants that share a model
+        /// name are rated in <see cref="HardwareRatedNm"/>.
         /// </summary>
         public static readonly (string Prefix, string FriendlyName, int LedsPerStrip, double RatedNm)[] KnownModels =
         {
-            ("R3",  "R3",  0, 3),
+            ("R3",  "R3",  0, 3.9),
             ("R5",  "R5",  0, 5.5),
             ("R9",  "R9",  0, 9),
             ("R12", "R12", 0, 12),
@@ -64,8 +65,8 @@ namespace MozaPlugin.Devices
 
         /// <summary>
         /// True for the R16, R21 and R25 Ultras. Firmware reports no "Ultra"
-        /// marker, so the R16 Ultra is told from the V1/V2 R16s by its hardware
-        /// code (D12).
+        /// marker, so the R16 and R21 Ultras are told from their V1/V2 by
+        /// hardware code: D12 and D11 (an R21 V2 reports D00).
         /// </summary>
         public static bool IsUltra(string? baseModelName, string? hardwareCode)
         {
@@ -74,6 +75,7 @@ namespace MozaPlugin.Devices
                 case "R16":
                     return string.Equals(hardwareCode, "D12", StringComparison.OrdinalIgnoreCase);
                 case "R21":
+                    return string.Equals(hardwareCode, "D11", StringComparison.OrdinalIgnoreCase);
                 case "R25":
                     return true;
                 default:
@@ -81,12 +83,33 @@ namespace MozaPlugin.Devices
             }
         }
 
-        /// <summary>Model peak torque in Nm, or 0 when not established.</summary>
-        public static double RatedNm(string? baseModelName)
+        /// <summary>
+        /// Ratings for variants that report another model's name and differ only in
+        /// hardware code. Consulted before <see cref="KnownModels"/>.
+        /// </summary>
+        private static readonly (string Prefix, string Code, double RatedNm)[] HardwareRatedNm =
+        {
+            ("R5", "D13", 6),   // R5 Pro: "R5 Black # MOT-1", RS21-D13-MC WB (the R5 is D05)
+        };
+
+        /// <summary>Model peak torque in Nm, or 0 when not established.
+        /// <paramref name="hardwareCode"/> is <see cref="ExtractHardwareCode"/>'s
+        /// result; it tells same-named variants apart.</summary>
+        public static double RatedNm(string? baseModelName, string? hardwareCode)
         {
             var prefix = ExtractPrefix(baseModelName);
             if (prefix.Length == 0)
                 return 0;
+
+            if (!string.IsNullOrEmpty(hardwareCode))
+            {
+                foreach (var (p, code, nm) in HardwareRatedNm)
+                {
+                    if (string.Equals(p, prefix, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(code, hardwareCode, StringComparison.OrdinalIgnoreCase))
+                        return nm;
+                }
+            }
 
             foreach (var (p, _, _, nm) in KnownModels)
             {
@@ -188,20 +211,33 @@ namespace MozaPlugin.Devices
         /// </summary>
         public static bool IsKnown(string? baseModelName) => ExtractPrefix(baseModelName).Length != 0;
 
+        /// <summary>Models whose <see cref="KnownModels"/> strip is the Ultra's
+        /// alone; only Ultras have a light bar.</summary>
+        private static readonly string[] StriplessPreUltra = { "R16", "R21" };
+
         /// <summary>
         /// True when this model has an ambient LED strip. Distinct from
         /// <see cref="IsKnown"/>: R5/R9/R12 are known bases with no strip.
         /// Unknown models report false — a definition is never written for them.
+        /// Null for a <see cref="StriplessPreUltra"/> model while its
+        /// <paramref name="hardwareCode"/> is unread.
         /// </summary>
-        public static bool HasAmbientLeds(string? prefix)
+        public static bool? HasAmbientLeds(string? prefix, string? hardwareCode)
         {
             if (string.IsNullOrEmpty(prefix))
                 return false;
 
             foreach (var (p, _, leds, _) in KnownModels)
             {
-                if (string.Equals(p, prefix, StringComparison.OrdinalIgnoreCase))
-                    return leds > 0;
+                if (!string.Equals(p, prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (leds <= 0)
+                    return false;
+                if (Array.IndexOf(StriplessPreUltra, p) < 0)
+                    return true;
+                if (string.IsNullOrEmpty(hardwareCode))
+                    return null;
+                return IsUltra(p, hardwareCode);
             }
             return false;
         }

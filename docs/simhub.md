@@ -962,7 +962,7 @@ Per-frame flow (`ShakeITV3PluginBase.DataUpdate`, SimHub data thread, once per g
 
 The 10 Hz `DispatcherTimer` in the base is **UI preview only** (runs while the settings control is visible); all real output happens on the data-update tick. Effect *containers* are discovered by assembly scanning (`PluginFinder.GetResolver(…, typeof(EffectsContainerBase))`, filtered by `[ShakeItContainerMetadata]` + `OutputMode`/`DeviceTarget`), so custom effect types are third-party-extensible — that is the effect side, distinct from the output-device side below.
 
-**Plugin-supplied effect types** (verified 9.13.3; the MOZA plugin ships `MozaClutchBitePointContainer` and `MozaClutchEngineContainer`):
+**Plugin-supplied effect types** (verified 9.13.3; the MOZA plugin ships `MozaClutchBitePointContainer`, `MozaClutchEngineContainer` and `MozaTractionControlContainer`):
 
 - The scan covers every root-folder DLL (`AssemblyHelper.GetDlls`), so a plugin assembly is included. Subclass `EffectsContainerBase<SingleToneOutput>` with a public parameterless ctor and `[ShakeItContainerMetadata]`; the add-effect list keeps it when `EffectPlatform` is `Any` or matches the output manager's `OutputMode`.
 - Saved profiles store `ContainerType = GetType().Name`, and `EffectsContainerJsonConverter` resolves it by **short** type name — renaming the class orphans saved effects, and the name must not collide with any other loaded container.
@@ -971,6 +971,7 @@ The 10 Hz `DispatcherTimer` in the base is **UI preview only** (runs while the s
 - `ShakeItProfile.AddEffect` runs `SetDefaults` → `LoadDefaultSettings` → `LoadDefaultPlatformSettings`, the last one ending in the channels provider's hook (also on Reset effect), which can seed per-channel activations through the public `SettingsStore.GetSettings<DeviceChannelActivationSettings>().Channels` dictionaries.
 - A `MotorsWithFrequency` channel's gain is `globalGain/100 × LastOutput/100 × effectiveGain/100`, maxed across effects; its frequency is the gain²-weighted mean of the effects' tone frequencies (`IToneRenderer.GetCurrentFrequency()`, which is also what the bass-shaker FMOD channel plays).
 - A per-frame frequency: with a `ToneOutput` (or subclass) the container gets a `ToneRenderer`, whose `GetCurrentFrequency()` returns `CustomEffect.TargetFrequency` when the effect (or any effect in its `EffectAggregator`) is a `CustomEffect` with one set; otherwise the `Frequency`→`HighFrequency` map. `CustomEffect` is public and unsealed with a public ctor, so a plugin effect can derive from it, override `GetEffectValue` and set `TargetFrequency` each frame (`MozaClutchEngineContainer`). Overriding the output's `GetEditControl`/`GetTitleControl` to return null hides the stock frequency controls, as SimHub's `NoToneOutput` does.
+- The container reads its own tone through the public `Output` (9.13.8): `EffectsContainerBase<T>.SetDefaults` gives `Shakers` and `MotorsWithFrequency` a `T` (a `SingleToneOutput`'s `SingleToneRenderer.GetCurrentFrequency()` is its `Frequency`), and plain `Motors` a `VibrationOutput` with no tone (`MozaTractionControlContainer` falls back to its default there). SimHub's own `TCActiveEffectContainer` reads `Output` the same way.
 
 Two output-layer concepts that are easy to confuse:
 
@@ -1836,6 +1837,12 @@ neutral. The trial runs only while live, on track, enabled and past the welcome 
   `UseYawVRForMotionCompensation` the angles become `MotionCompensationExternal{Yaw,Pitch,Roll}`.
 - Apart from the SCN DLL and YawVR, **no actuator-position feedback path exists**; outputs are
   open-loop.
+- Manual control (`SimulatedMotionState`): each slider runs from the geometry's
+  `GetMotionAxisMinValue` to `GetMotionAxisMaxValue` for its axis. On the bypass that is the
+  capacity (*6DOFs / Capacity*; 20° and 200 mm when unset), capped by an active axis limit.
+  *Show corners* (`TestCorners`) feeds the four corner elevations (mm, unscaled) through
+  `geometry.AddHapticsFromCorners` into the `Corner*Mm` axes only; on the bypass they reach the
+  pose only through the `FinalMotionState` fold.
 - Other sources: `SimulatedMotionStateAggregator` (manual/auto motion from the UI),
   `QuickMotionTest`, `RemoteSimulatedMotionStateAggregator.Enable(id)/KeepAlive(id)` (2 s timeout;
   no caller in the DLL — `ApiEnabled`/`ApiToken` suggest the web API), `WindMotionAdapter`.
@@ -2083,11 +2090,19 @@ own kinematics"). What the decompile requires of such an output:
   when the settings are not `IActuatorOrderingSettings`, and then `.All(...)` on it — an
   `ArgumentNullException` on the first update. `YawVROutput` and `ControllersAggregatorOutput`
   override both with no-ops.
-- **Pose source:** `geometryResult.PrimaryGeometryResult.FinalMotionState` (`PitchDegrees`,
-  `RollDegrees`, `HeaveMm`, …). `Geometry6DOFsBypass.Update` sets `MotionState` to the
-  axis-limited pose and `FinalMotionState` to that plus the corner haptics fitted to
-  pitch/roll/heave (`SixDofInput.GetHapticsPose`: pitch −, roll +, heave +); the
-  `<PoseAxis>` token reads `FinalMotionState`. Haptic effects also write `HeaveMm` directly
+- **Pose source:** `geometryResult.PrimaryGeometryResult.MotionState` (`PitchDegrees`,
+  `RollDegrees`, `HeaveMm`, the four `Corner*Mm` axes, …). `Geometry6DOFsBypass.Update` sets
+  `MotionState` to the axis-limited pose and `FinalMotionState` to that plus the corner axes
+  fitted to pitch/roll/heave (`SixDofInput.GetHapticsPose`); the `<PoseAxis>` token reads
+  `FinalMotionState`. The fit (`CornerHeavePitchRollSolver.FromFixedSquareLayout`, a fixed
+  600 mm virtual square with the front at x = −300 and the left at y = +300) returns pitch and
+  roll in the pose's own convention. A raised front corner gives negative pitch, and
+  `Geometry3Dof4LinearHelper` lowers the front for positive `PitchDegrees`. The hexapod, 4DOF and
+  3-rotary geometries add the fitted pitch and roll to the pose's. The bypass adds roll and heave
+  but **subtracts** pitch, so on it every corner effect raises the opposite end, front for rear:
+  ABS, suspension, kerbs, Manual control's *Show corners*. The HMA150 output therefore reads
+  `MotionState` and adds the fit itself (`MozaHma150Output.WithCorners`, behind
+  `IncludeCornerHaptics`; always in manual mode). Haptic effects also write `HeaveMm` directly
   (engine, flight touchdown) and are oscillators of 7–50 Hz (engine default 15–50 Hz, idle
   7 Hz; wing load ~40 Hz). Signs: `MotionPlugin` builds
   `OrientationPitchDegrees = −GameData.OrientationPitch` and `OrientationRollDegrees =
@@ -2152,9 +2167,9 @@ behind the front actuators, `Sway = COR right offset`, `Heave = ActuatorsStroke 
 offset`, and its "Seat height" (`SeatToPivotHeightMm`) is the seat above the floor with the
 actuators retracted.
 
-The HMA150 keeps the bypass (switching to the 4-corner geometry would drop the corner haptics
-folded into `FinalMotionState`, add its 50°/s angular spike limiter and stroke down-scaling to the
-pose, and change the Manual control scale). Instead `MozaHma150Output.UpdateInternal`, after
+The HMA150 keeps the bypass (switching to the 4-corner geometry would add its 50°/s angular spike
+limiter and stroke down-scaling to the pose, and change the Manual control slider ranges). Instead
+`MozaHma150Output.UpdateInternal`, after
 streaming, calls `Hma150MotionCompensation.Apply`:
 
 - **Pivot**, from the controller's front-to-rear actuator spacing (the panel's rig length, read

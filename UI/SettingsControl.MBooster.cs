@@ -86,7 +86,7 @@ namespace MozaPlugin.UI
         // reference catches that swap and forces a proper reseed.
         private MBoosterDeviceSettings? _mboosterSeededSettings;
 
-        // Custom Effects (Experimental) — dynamic per-device list, rebuilt
+        // Custom Effects — dynamic per-device list, rebuilt
         // (not incrementally synced) on every seed/device-switch. See
         // PopulateMBoosterCustomEffectsList.
         private readonly System.Collections.ObjectModel.ObservableCollection<MBoosterCustomEffectRow> _mboosterCustomEffectRows =
@@ -304,6 +304,7 @@ namespace MozaPlugin.UI
             // same reasoning as the per-row Role/IsSelected resync above.
             UpdateMBoosterEffectPassiveState();
             UpdateMBoosterConfigVisibilityForRole();
+            RefreshMBoosterBrakeFadeReadout();
 
             // Read-only until the lane's settings entry is final — before the
             // serial resolves, GetOrCreateMBoosterSettings hands out a
@@ -367,9 +368,7 @@ namespace MozaPlugin.UI
                 // rows block above too — here we just seed whichever pedal it
                 // settled on.
                 SeedMBoosterEffectControls(PeekMBoosterEffectTarget());
-                MBoosterBrakeFadeEnable.IsChecked = s.BrakeFade?.Enabled ?? false;
-                MBoosterBrakeFadeOnsetSlider.Value = s.BrakeFade?.BrakeFadeOnsetC ?? 550;
-                SetValueText(MBoosterBrakeFadeOnsetValue, MBoosterBrakeFadeOnsetSlider.Value.ToString("F0"));
+                SeedMBoosterBrakeFadeControls(s.BrakeFade);
                 SeedMBoosterConfigControls(PeekMBoosterEffectTarget());
             }
             SeedMBoosterSleep(s, selected);
@@ -731,8 +730,8 @@ namespace MozaPlugin.UI
 
         /// <summary>Seed the eight vibration-effect cards' controls from one
         /// pedal's effect settings. Assumes the event suppressor is active. Brake
-        /// Fade is seeded separately by <see cref="RefreshMBoosterTab"/> since it's
-        /// per-lane (master pedal only).</summary>
+        /// Fade is seeded separately (<see cref="SeedMBoosterBrakeFadeControls"/>)
+        /// since it's per-lane.</summary>
         private void SeedMBoosterEffectControls(IMBoosterEffects? fx)
         {
             ClearMBoosterTestToggles();
@@ -809,8 +808,7 @@ namespace MozaPlugin.UI
             MBoosterRoadTextureGain.Value = fx?.RoadTexture?.GainPct ?? 100;
             SetValueText(MBoosterRoadTextureGainValue, (fx?.RoadTexture?.GainPct ?? 100).ToString());
             MBoosterGForceEnable.IsChecked = fx?.GForce?.Enabled ?? false;
-            MBoosterGForceMaxTravel.Value = fx?.GForce?.MaxTravelMm ?? 10;
-            SetValueText(MBoosterGForceMaxTravelValue, MBoosterGForceMaxTravel.Value.ToString("0.#"));
+            ShowMBoosterGForceMaxTravel(fx?.GForce?.MaxTravelMm ?? 10);
             MBoosterGForceResponseSpeed.Value = fx?.GForce?.ResponseSpeedPct ?? 50;
             SetValueText(MBoosterGForceResponseSpeedValue, (fx?.GForce?.ResponseSpeedPct ?? 50).ToString());
         }
@@ -825,9 +823,7 @@ namespace MozaPlugin.UI
             float ratio = fx?.SensorOutputRatioPct ?? -1;
             MBoosterRatioSlider.Value = ratio >= 0 ? ratio : 0;
             SetValueText(MBoosterRatioValue, $"{MBoosterRatioSlider.Value:F0}%");
-            float thr = fx?.MaxThresholdKg ?? -1;
-            MBoosterMaxThresholdSlider.Value = thr >= 0 ? thr : 100;
-            SetValueText(MBoosterMaxThresholdValue, MBoosterMaxThresholdSlider.Value.ToString("F0"));
+            // Max Threshold: with the unit read-backs below.
             SeedMBoosterAutoDeadzone(fx);
             // Pedal Feel — the curve the pedal gets, the automatic bite point
             // one included.
@@ -835,6 +831,7 @@ namespace MozaPlugin.UI
             float mf = fx?.MaxForceKg ?? -1;
             MBoosterMaxForceSlider.Value = mf >= 0 ? mf : 200;
             SetValueText(MBoosterMaxForceValue, MBoosterMaxForceSlider.Value.ToString("F0"));
+            MBoosterRescaleEffectsEnable.IsChecked = _plugin.MBoosterRescaleEffects;
             bool frictionEnabled = fx?.NaturalFrictionEnabled ?? true;
             MBoosterNaturalFrictionEnable.IsChecked = frictionEnabled;
             MBoosterNaturalFrictionSlider.IsEnabled = frictionEnabled;
@@ -857,14 +854,18 @@ namespace MozaPlugin.UI
             MBoosterSegDampReleasedPlot.Seg3Value = (sd?.Seg3Released ?? -1) >= 0 ? sd!.Seg3Released : MBoosterUiConstants.SegDampSegDefaultPct;
         }
 
-        /// <summary>Seed the Pedal Feel controls the unit reports back: the
-        /// profile's value, else the read-back, else the default.
+        /// <summary>Seed the Pedal Feel / Max Threshold controls the unit
+        /// reports back: the profile's value, else the read-back, else the
+        /// default. End of Travel and Max Threshold read back without Brake
+        /// Fade's override (<see cref="MBoosterUnfadedReadback"/>), so a fade
+        /// never shows, or gets saved, as the pedal's own value.
         /// <paramref name="unsetOnly"/> skips profile-set fields, so the
         /// per-tick refresh can pick up late read-backs without touching a
         /// control the user is editing.</summary>
         private void SeedMBoosterPedalFeelRegisters(IMBoosterPedalConfig? fx, bool unsetOnly)
         {
             var reported = MBoosterReportedPedalFeel();
+            var own = MBoosterUnfadedReadback();
             double Pick(float stored, string name, Func<int, double> decode, double fallback)
             {
                 if (stored >= 0) return stored;
@@ -880,9 +881,17 @@ namespace MozaPlugin.UI
                 // the other end's next edit.
                 MBoosterTravelRangeSlider.LowValue = Pick(ts, "mbooster-brake-travel-start",
                     global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeTravelMm, MBoosterUiConstants.TravelMinMm);
-                MBoosterTravelRangeSlider.HighValue = Pick(te, "mbooster-brake-travel-end",
-                    global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeTravelMm, MBoosterUiConstants.TravelDefaultEndMm);
+                MBoosterTravelRangeSlider.HighValue = te >= 0 ? te
+                    : own.TravelEndMm >= 0 ? own.TravelEndMm : MBoosterUiConstants.TravelDefaultEndMm;
                 UpdateMBoosterTravelSpan();
+            }
+
+            float thr = fx?.MaxThresholdKg ?? -1;
+            if (!unsetOnly || thr < 0)
+            {
+                MBoosterMaxThresholdSlider.Value = thr >= 0 ? thr
+                    : own.ThresholdKg >= 0 ? Math.Round(own.ThresholdKg) : 100;
+                SetValueText(MBoosterMaxThresholdValue, MBoosterMaxThresholdSlider.Value.ToString("F0"));
             }
 
             void Int(Slider slider, TextBox box, float stored, string name, Func<int, double> decode, double fallback)

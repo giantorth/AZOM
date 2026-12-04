@@ -364,7 +364,9 @@ namespace MozaPlugin.UI
                 $"(routed={(plugin.MBoosterRoutedToShakeIt ? "ShakeIt" : "plugin tab")}, " +
                 $"ready={(plugin.IsMBoosterShakeItReady ? "yes" : "no")}, " +
                 $"SimHub device added={(plugin.MBoosterDeviceExtensionActive ? "yes" : "no")}, " +
-                $"gain T={shakeItGains[0]:0.###} B={shakeItGains[1]:0.###} C={shakeItGains[2]:0.###})");
+                $"gain T={shakeItGains[0]:0.###} B={shakeItGains[1]:0.###} C={shakeItGains[2]:0.###}, " +
+                $"rescale={(plugin.MBoosterRescaleEffects ? "on" : "off")})");
+            sb.AppendLine($"Wheel slip:     {plugin.WheelSlipDiagnostics}");
             // Merged (post role-merge) positions — what the trace graph and the
             // game-facing properties actually receive. "max seen" proves whether
             // pedal input ever flowed through the merge this session, settling
@@ -574,11 +576,19 @@ namespace MozaPlugin.UI
             sb.AppendLine($"Pressed now:    {(pressed.Count == 0 ? "(none)" : string.Join(", ", pressed))}  (btn numbers)");
 
             var s = plugin?.Settings;
-            var cfg = s?.StalksTruckSim;
-            sb.AppendLine($"Mode:           {(s == null ? "—" : s.StalksMode.ToString())}");
-            if (s?.StalksMode == Devices.StalksTruckSim.StalkMode.TruckSim && plugin?.StalksController != null)
+            if (plugin == null || s == null)
+            {
+                sb.AppendLine("Mode:           —");
+                return sb.ToString().TrimEnd();
+            }
+            var profile = s.ProfileStore?.CurrentProfile;
+            static string Source(bool own) => own ? "profile" : "plugin default";
+            var mode = plugin.ActiveStalksMode;
+            var cfg = plugin.ActiveStalksTruckSim;
+            sb.AppendLine($"Mode:           {mode} ({Source(profile?.StalksMode != null)})");
+            if (mode == Devices.StalksTruckSim.StalkMode.TruckSim && plugin.StalksController != null)
                 sb.AppendLine($"Key gate:       {plugin.StalksController.DescribeGate()}");
-            if (cfg == null) return sb.ToString().TrimEnd();
+            sb.AppendLine($"Config:         {Source(profile?.StalksTruckSim != null)}");
 
             sb.AppendLine(
                 $"Keys:           wiperFwd='{cfg.WiperForwardKey}' wiperBack='{cfg.WiperBackKey}' " +
@@ -1407,6 +1417,7 @@ namespace MozaPlugin.UI
             sb.AppendLine(
                 $"  source={plugin.Settings?.PedalHapticsSource}  combined={plugin.PedalHapticsCombined}  " +
                 $"routed={(plugin.PedalHapticsRoutedToShakeIt ? "ShakeIt" : "plugin tab")}");
+            sb.AppendLine($"  wheel slip: {plugin.WheelSlipDiagnostics}");
             for (int i = 0; i < devices.Count; i++)
             {
                 var c = devices[i];
@@ -1459,7 +1470,7 @@ namespace MozaPlugin.UI
             foreach (var p in s.Ports)
             {
                 if (p.Present != true && p.Role is null or MotionCorner.None) continue;
-                sb.AppendLine($"  port {p.Port}: present={p.Present?.ToString() ?? "?"} slave={p.Slave} "
+                sb.AppendLine($"  port {p.Port} (Dev{MozaMotionProtocol.SocketNumber(p.Port)}): present={p.Present?.ToString() ?? "?"} slave={p.Slave} "
                     + $"role={p.Role?.ToString() ?? "?"} word=0x{p.StatusWord:X8}");
             }
             var errors = lane.GetConfigurationErrors();

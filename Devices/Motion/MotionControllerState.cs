@@ -93,8 +93,8 @@ namespace MozaPlugin.Devices.Motion
 
         public override string ToString() => Kind switch
         {
-            MotionConfigIssueKind.PortUnassigned => $"port {Value} has no corner",
-            MotionConfigIssueKind.PortDuplicate => $"port {Value} duplicates {Corner}",
+            MotionConfigIssueKind.PortUnassigned => $"port {MozaMotionProtocol.SocketNumber(Value)} has no corner",
+            MotionConfigIssueKind.PortDuplicate => $"port {MozaMotionProtocol.SocketNumber(Value)} duplicates {Corner}",
             MotionConfigIssueKind.ActuatorsMissing => $"{Value} of {Expected} actuators",
             _ => Kind.ToString(),
         };

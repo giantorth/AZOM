@@ -68,11 +68,13 @@ namespace MozaPlugin.Devices.Extensions
         // product they depict, which is not always the bare firmware token. Checked
         // BEFORE the hardware-code map, so a token that names exactly one product
         // wins over a revision code shared by several (D11 is R21/R25/R27 alike).
-        // Models absent from both maps simply get no picture (same as most wheels).
-        private static readonly (string Prefix, string ThumbnailKey)[] BaseThumbnails =
+        // PreUltraKey is set when the token also covers a pre-Ultra model; the
+        // attached unit's code then picks (BaseModelInfo.IsUltra). Models absent
+        // from both maps simply get no picture (same as most wheels).
+        private static readonly (string Prefix, string UltraKey, string? PreUltraKey)[] BaseThumbnails =
         {
-            ("R21", "R21U"),
-            ("R25", "R25U"),
+            ("R21", "R21U", "R21"),
+            ("R25", "R25U", null),
         };
 
         // Wheelbase LFE haptics, as advertised to SimHub's ShakeIt motors editor.
@@ -185,17 +187,22 @@ namespace MozaPlugin.Devices.Extensions
             // strip. LFE support is firmware-gated and unknowable with no base
             // attached, so the bulk path never invents a haptics-only definition
             // for a model the user may not own — the live base-fw-version trigger
-            // writes those. The connected base still gets its real haptics state.
+            // writes those. The connected base still gets its real haptics and
+            // strip state.
             var connectedBasePrefix = BaseModelInfo.ExtractPrefix(MozaPlugin.Instance?.Data?.BaseModelName);
-            foreach (var (prefix, _, ledsPerStrip, _) in BaseModelInfo.KnownModels)
+            foreach (var (prefix, friendlyName, ledsPerStrip, _) in BaseModelInfo.KnownModels)
             {
                 bool isConnected = string.Equals(prefix, connectedBasePrefix, StringComparison.OrdinalIgnoreCase);
                 bool wantHaptics = isConnected && wheelbaseWantsHaptics;
-                if (ledsPerStrip <= 0 && !wantHaptics)
+                bool hasLeds = isConnected
+                    ? ResolveBaseLeds(prefix, "MOZA " + friendlyName,
+                        MozaPlugin.Instance?.IsBaseAmbientLedSupported ?? false)
+                    : ledsPerStrip > 0;
+                if (!hasLeds && !wantHaptics)
                     continue;
 
                 total++;
-                if (DeployBaseDefinition(prefix, wheelbasePid, ledsPerStrip > 0, wantHaptics, force: true))
+                if (DeployBaseDefinition(prefix, wheelbasePid, hasLeds, wantHaptics, force: true))
                     written++;
             }
 
@@ -432,7 +439,7 @@ namespace MozaPlugin.Devices.Extensions
         /// </summary>
         /// <param name="ambientDetected">The base answered the base-ambient-brightness
         /// probe. ORed with the catalog so a strip the catalog doesn't know about
-        /// still produces a LED section.</param>
+        /// still produces a LED section (see <see cref="ResolveBaseLeds"/>).</param>
         /// <param name="wantHaptics">Firmware supports LFE AND the user routed LFE
         /// to SimHub's ShakeIt haptics rather than the plugin's own LFE tab.
         /// <c>null</c> means the firmware version has not answered yet, so the
@@ -462,26 +469,40 @@ namespace MozaPlugin.Devices.Extensions
                     $"[AZOM] Wheelbase '{token}' is not in the model catalog — deploying a generic "
                     + $"definition (LEDs only if the ambient probe answers, no product art)");
 
-            bool hasLeds = BaseModelInfo.HasAmbientLeds(known) || ambientDetected;
-            bool haptics = wantHaptics ?? ExistingHapticsState(
-                "MOZA " + BaseModelInfo.GetFriendlyName(token));
+            var deviceName = "MOZA " + BaseModelInfo.GetFriendlyName(token);
+            bool hasLeds = ResolveBaseLeds(known, deviceName, ambientDetected);
+            bool haptics = wantHaptics ?? ExistingFeatureState(deviceName, "HapticsFeature");
 
             return DeployBaseDefinition(token, discoveredPid, hasLeds, haptics);
         }
 
         /// <summary>
-        /// Whether the already-deployed definition for this device carries a
-        /// HapticsFeature block. False when there is no file yet — a first deploy
-        /// with the firmware version still unknown writes no haptics, and the
-        /// version reply re-deploys with the real answer moments later.
+        /// Whether the attached base's definition gets a LED section: the ambient
+        /// probe answering, else the catalog refined by the base's hardware code.
+        /// While that code is unread for a model it decides (R16/R21 Ultra vs V1/V2),
+        /// the deployed file's own answer is kept, as with haptics.
         /// </summary>
-        private static bool ExistingHapticsState(string deviceName)
+        private static bool ResolveBaseLeds(string catalogPrefix, string deviceName, bool ambientDetected)
+        {
+            if (ambientDetected)
+                return true;
+            return BaseModelInfo.HasAmbientLeds(catalogPrefix, AttachedBaseHardwareCode(catalogPrefix))
+                ?? ExistingFeatureState(deviceName, "LedsFeature");
+        }
+
+        /// <summary>
+        /// Whether the already-deployed definition for this device enables
+        /// <paramref name="featureName"/>. False when there is no file yet — a
+        /// first deploy with the answer still unknown leaves the feature out, and
+        /// the reply that settles it re-deploys moments later.
+        /// </summary>
+        private static bool ExistingFeatureState(string deviceName, string featureName)
         {
             try
             {
                 var path = DeviceJsonPath(deviceName);
                 if (!File.Exists(path)) return false;
-                return FeatureEnabled(JObject.Parse(File.ReadAllText(path)), "HapticsFeature");
+                return FeatureEnabled(JObject.Parse(File.ReadAllText(path)), featureName);
             }
             catch
             {
@@ -628,8 +649,10 @@ namespace MozaPlugin.Devices.Extensions
         /// The token map goes first because a hardware code can be COARSER than the
         /// token, not just finer: D11 is the R21, R25 and R27 alike, so keying off it
         /// stamped the R21 render onto an R25 that has its own art. The code still
-        /// resolves everything the token cannot — "R16" covers V1, V2 and the Ultra,
-        /// which look nothing alike, and only the code says which is plugged in.
+        /// resolves everything the token cannot — "R16" and "R21" cover V1, V2 and
+        /// the Ultra, which look nothing alike, and only the code says which is
+        /// plugged in. Empty (the current picture is kept) for such a token until
+        /// that code has been read.
         ///
         /// That is also why the code is consulted only for <paramref name="prefix"/>
         /// equal to the ATTACHED base's model: it identifies the unit on the wire, so
@@ -638,11 +661,29 @@ namespace MozaPlugin.Devices.Extensions
         /// </summary>
         private static string BaseThumbnailKey(string prefix)
         {
-            foreach (var (p, key) in BaseThumbnails)
+            foreach (var (p, ultraKey, preUltraKey) in BaseThumbnails)
             {
-                if (string.Equals(p, prefix, StringComparison.OrdinalIgnoreCase))
-                    return key;
+                if (!string.Equals(p, prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (preUltraKey == null)
+                    return ultraKey;
+
+                var code = AttachedBaseHardwareCode(prefix);
+                if (code.Length == 0)
+                    return "";
+                return BaseModelInfo.IsUltra(p, code) ? ultraKey : preUltraKey;
             }
+
+            var byHardware = BaseModelInfo.ThumbnailKeyForHardware(AttachedBaseHardwareCode(prefix));
+            return byHardware.Length != 0 ? byHardware : prefix;
+        }
+
+        /// <summary>Hardware code of the attached base when <paramref name="prefix"/>
+        /// names its model; empty otherwise or while the code is unread.</summary>
+        private static string AttachedBaseHardwareCode(string prefix)
+        {
+            if (prefix.Length == 0)
+                return "";
 
             // Either spelling of the attached base counts: callers name a definition
             // by the catalog prefix (DeployAllKnown) or by the raw firmware token
@@ -651,15 +692,9 @@ namespace MozaPlugin.Devices.Extensions
             bool isAttached =
                 string.Equals(BaseModelInfo.ExtractPrefix(data?.BaseModelName), prefix, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(BaseModelInfo.ExtractToken(data?.BaseModelName), prefix, StringComparison.OrdinalIgnoreCase);
-            if (isAttached && prefix.Length != 0)
-            {
-                var byHardware = BaseModelInfo.ThumbnailKeyForHardware(
-                    BaseModelInfo.ExtractHardwareCode(data?.BaseSwVersion, data?.BaseHwVersion));
-                if (byHardware.Length != 0)
-                    return byHardware;
-            }
-
-            return prefix;
+            return isAttached
+                ? BaseModelInfo.ExtractHardwareCode(data?.BaseSwVersion, data?.BaseHwVersion)
+                : "";
         }
 
         /// <summary>Delete a base definition folder, e.g. when the base turns out to

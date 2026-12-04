@@ -89,7 +89,7 @@ namespace MozaPlugin.Devices.Ui
         public void Update(Fsr1VizField f)
         {
             HexText = ToHex(f.Bytes);
-            ValueText = f.Value.ToString();
+            ValueText = f.Invalid ? "-" : f.Value.ToString();
         }
 
         private static string ToHex(byte[] bytes)

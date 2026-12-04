@@ -48,10 +48,12 @@ namespace MozaPlugin.Telemetry.Display
         /// <summary>Bit width for a bit-packed field; 0 = byte-aligned.</summary>
         public int BitWidth { get; }
         public bool IsPacked => BitOffset >= 0 && BitWidth > 0;
+        /// <summary>No source value — sent with its invalid-mask bit set, so the wheel shows "-".</summary>
+        public bool Invalid { get; }
 
         public Fsr1VizField(string label, int start, int end, string encoding,
                             long value, byte[] bytes,
-                            int bitOffset = -1, int bitWidth = 0)
+                            int bitOffset = -1, int bitWidth = 0, bool invalid = false)
         {
             Label = label ?? "";
             Start = start;
@@ -61,6 +63,7 @@ namespace MozaPlugin.Telemetry.Display
             Bytes = bytes ?? Array.Empty<byte>();
             BitOffset = bitOffset;
             BitWidth = bitWidth;
+            Invalid = invalid;
         }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Controls;
 using MozaPlugin.Devices;
+using MozaPlugin.Devices.StalksTruckSim;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
 using MozaPlugin.Devices.MBooster;
@@ -792,6 +793,12 @@ namespace MozaPlugin.Settings
         // controller then keeps its own values. Not captured from device reads.
         public MotionEffectsSettings? MotionEffects { get; set; }
 
+        // ===== Multi-Function Stalks =====
+        // Null = the MozaPluginSettings field of the same name. The truck-sim config is
+        // copied from the plugin-wide one on its first edit in this profile.
+        public StalkMode? StalksMode { get; set; }
+        public StalkTruckSimSettings? StalksTruckSim { get; set; }
+
         // ===== mBooster Pedals (per-device) =====
         // Per-device settings keyed by USB device instance ID (stable across
         // reconnects). One entry per physical mBooster the user has touched
@@ -990,6 +997,8 @@ namespace MozaPlugin.Settings
             BaseLfePresetName = p.BaseLfePresetName;
             PedalHaptics = p.PedalHaptics?.Clone();
             MotionEffects = p.MotionEffects?.Clone();
+            StalksMode = p.StalksMode;
+            StalksTruckSim = p.StalksTruckSim?.Clone();
 
             // mBooster — deep-copy each per-device settings entry.
             MBoosterSettings = new Dictionary<string, MBoosterDeviceSettings>(StringComparer.OrdinalIgnoreCase);

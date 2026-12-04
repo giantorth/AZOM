@@ -15,10 +15,11 @@ namespace MozaPlugin.Devices.MBooster
     /// One worker per pedal axis on a <see cref="MBoosterDeviceController"/>,
     /// each with its OWN <c>StreamKind.MBoosterEffect</c>/
     /// <c>MBoosterEffectAxis1</c>/<c>MBoosterEffectAxis2</c> lane on the
-    /// device's connection. A lane coalesces frames if the writer lags — at
-    /// 50 Hz with one frame per tick this is harmless (older tick gets
-    /// dropped, newer tick lands) and, being per axis, identical for every
-    /// pedal in a chain.
+    /// device's connection, plus a G-Force lane per axis
+    /// (<c>StreamKind.MBoosterGForce*</c>). A lane coalesces frames if the
+    /// writer lags — at 50 Hz with one frame per lane per tick this is
+    /// harmless (older tick gets dropped, newer tick lands) and, being per
+    /// axis, identical for every pedal in a chain.
     /// </summary>
     internal sealed class MBoosterEffectWorker : IDisposable
     {
@@ -74,12 +75,22 @@ namespace MozaPlugin.Devices.MBooster
         private const double ShakeItScaleMax = 0.10;
         private const double ShakeItMinAmp = 1e-4;
 
+        // The firmware plays a vibration amplitude in proportion to the unit's
+        // travel span (End − Start), so with Rescale Effects on every amplitude
+        // is scaled by this ÷ that span: the ceilings above hold at the pedal's
+        // full travel.
+        private const double EffectReferenceTravelMm =
+            MBoosterUiConstants.TravelMaxMm - MBoosterUiConstants.TravelMinMm;
+        // This tick's EffectReferenceTravelMm ÷ span, 1 with Rescale Effects off; see TravelGain.
+        private double _travelGain = 1.0;
+        private readonly Func<bool> _rescaleEffects;
+
         private readonly MBoosterDeviceController _device;
         private readonly Func<MBoosterDeviceSettings?> _settingsLookup;
         private readonly Func<bool> _isShuttingDown;
-        // Evaluates a custom effect's Formula (bare SimHub property or NCalc
-        // expression) to a double each tick. Defaults to "always 0" (never
-        // active) if the caller didn't wire one up.
+        // Evaluates a custom effect's Formula, or Brake Fade's source formula
+        // (bare SimHub property, NCalc or js:), to a double each tick. Defaults
+        // to "always 0" if the caller didn't wire one up.
         private readonly Func<string, double> _customEffectFormulaEvaluator;
 
         private Thread? _thread;
@@ -139,11 +150,28 @@ namespace MozaPlugin.Devices.MBooster
         // haven't overridden that value (device presumably still holds the
         // user's configured base).
         private float _brakeFadeAppliedTravelEndMm = -1;
-        private long _brakeFadeTravelEndLastWriteTicks;
         private float _brakeFadeAppliedThresholdKg = -1;
-        private long _brakeFadeThresholdLastWriteTicks;
+        // The configured value each applied override replaced — restored when
+        // the profile no longer sets one. Meaningful while that one is applied.
+        private float _brakeFadeFromTravelEndMm = -1;
+        private float _brakeFadeFromThresholdKg = -1;
+        // Last Brake Fade write of either register (0 = none yet), and the
+        // Test/Enabled state last tick — see UpdateBrakeFade.
+        private long _brakeFadeLastWriteTicks;
+        private bool _brakeFadeLastTest;
+        private bool _brakeFadeLastEnabled;
         // Unit the Brake Fade overrides were written to; meaningful while one is applied.
         private byte _brakeFadeDevice;
+        // Last tick's Brake Fade state for the UI; inactive unless this
+        // worker's pedal ran it.
+        private MBoosterBrakeFadeStatus _brakeFadeStatus;
+        private readonly object _brakeFadeStatusLock = new object();
+
+        /// <summary>Brake Fade as this worker last ran it (inactive unless its pedal holds the Brake role).</summary>
+        public MBoosterBrakeFadeStatus BrakeFadeStatus
+        {
+            get { lock (_brakeFadeStatusLock) return _brakeFadeStatus; }
+        }
         // Unit the Active effect states' frames went to.
         private byte _effectsDevice;
         // Set while a calibration routine owns the pedal — see SetSuspended.
@@ -279,9 +307,11 @@ namespace MozaPlugin.Devices.MBooster
         /// FIFO, starving everything else sharing it. Each axis now has its
         /// own lane (StreamKind.MBoosterEffect / MBoosterEffectAxis1/2).
         /// </summary>
-        private void SendMotor(byte[] frame)
+        /// <param name="gforce">A G-Force frame, which goes on the axis's G-Force
+        /// lane instead, outside the vibration priority ladder.</param>
+        private void SendMotor(byte[] frame, bool gforce = false)
         {
-            _device.SendMotorStream(frame, _pedalAxisIndex);
+            _device.SendMotorStream(frame, _pedalAxisIndex, gforce);
         }
 
         private struct EffectState
@@ -308,7 +338,8 @@ namespace MozaPlugin.Devices.MBooster
             Func<string, double>? customEffectFormulaEvaluator = null,
             int pedalAxisIndex = 0,
             bool isPrimary = true,
-            MBoosterShakeItSink? shakeItSink = null)
+            MBoosterShakeItSink? shakeItSink = null,
+            Func<bool>? rescaleEffects = null)
         {
             _device = device;
             _settingsLookup = settingsLookup;
@@ -317,6 +348,7 @@ namespace MozaPlugin.Devices.MBooster
             _pedalAxisIndex = pedalAxisIndex;
             _isPrimary = isPrimary;
             _shakeItSink = shakeItSink;
+            _rescaleEffects = rescaleEffects ?? (() => false);
             _tickErrorLogKey = "mbooster-tick:" + device.Identity + ":" + pedalAxisIndex;
         }
 
@@ -342,42 +374,70 @@ namespace MozaPlugin.Devices.MBooster
             _stop = true;
             try { _thread?.Join(1000); } catch { }
             _thread = null;
-            // Best-effort only — covers a clean disconnect/shutdown while
-            // connected. An abrupt crash/force-quit while an override is
-            // active can still leave the device holding the extended
-            // Travel End/Max Threshold until brake temp is next read as
-            // cooled (or the user re-applies their Pedal Feel Travel slider
-            // / Sim Input Mapping Max Threshold slider), since there is no
-            // watchdog outside this worker's own tick loop.
+            // Covers a clean disconnect/shutdown while connected. What an
+            // abrupt exit (or a restore that can't go out) leaves stays in the
+            // persisted override record and is undone on the next connect —
+            // see MBoosterDeviceController.ServiceBrakeFadeLeftovers.
             lock (_outputLock) RestoreBrakeFade();
+            PublishBrakeFadeStatus(default);
         }
 
         private bool BrakeFadeApplied => _brakeFadeAppliedTravelEndMm >= 0 || _brakeFadeAppliedThresholdKg >= 0;
 
         /// <summary>
         /// Write Brake Fade's overridden calibrations back to their base values
-        /// on the unit they were written to. An override is dropped once its
-        /// restore is queued, or when there is no base to restore; one whose
-        /// write didn't go out (disconnected) stays applied for a retry.
+        /// on the unit they were written to — right away, not on the fade's
+        /// write schedule: these are lifecycle restores. An override is dropped
+        /// once its restore is queued, or when there is no base to restore; one
+        /// whose write didn't go out (disconnected) stays applied for a retry.
         /// </summary>
         private void RestoreBrakeFade()
         {
             if (!BrakeFadeApplied) return;
             var pedalConfig = PedalEffects(_settingsLookup());
+            bool wrote = false;
+            float wasMm = _brakeFadeAppliedTravelEndMm, wasKg = _brakeFadeAppliedThresholdKg;
             if (_brakeFadeAppliedTravelEndMm >= 0)
             {
-                float baseMm = pedalConfig?.TravelEndMm ?? -1;
-                if (baseMm < 0 || Math.Abs(_brakeFadeAppliedTravelEndMm - baseMm) < 0.01f
-                    || _device.SendIntWrite("mbooster-brake-travel-end", MozaMBoosterProtocol.EncodeTravelMm(baseMm), _brakeFadeDevice))
+                float baseMm = RestoreBase(pedalConfig?.TravelEndMm ?? -1, _brakeFadeFromTravelEndMm);
+                if (baseMm < 0 || Math.Abs(_brakeFadeAppliedTravelEndMm - baseMm) < 0.01f)
                     _brakeFadeAppliedTravelEndMm = -1;
+                else if (_device.SendIntWrite("mbooster-brake-travel-end", MozaMBoosterProtocol.EncodeTravelMm(baseMm), _brakeFadeDevice))
+                {
+                    _brakeFadeAppliedTravelEndMm = -1;
+                    wrote = true;
+                }
             }
             if (_brakeFadeAppliedThresholdKg >= 0)
             {
-                float baseKg = pedalConfig?.MaxThresholdKg ?? -1;
-                if (baseKg < 0 || Math.Abs(_brakeFadeAppliedThresholdKg - baseKg) < 0.5f
-                    || _device.SendIntWrite("mbooster-brake-threshold", MozaMBoosterProtocol.EncodeThresholdKg(baseKg), _brakeFadeDevice))
+                float baseKg = RestoreBase(pedalConfig?.MaxThresholdKg ?? -1, _brakeFadeFromThresholdKg);
+                if (baseKg < 0 || Math.Abs(_brakeFadeAppliedThresholdKg - baseKg) < 0.5f)
                     _brakeFadeAppliedThresholdKg = -1;
+                else if (_device.SendIntWrite("mbooster-brake-threshold", MozaMBoosterProtocol.EncodeThresholdKg(baseKg), _brakeFadeDevice))
+                {
+                    _brakeFadeAppliedThresholdKg = -1;
+                    wrote = true;
+                }
             }
+            if (wrote) _brakeFadeLastWriteTicks = Stopwatch.GetTimestamp();
+            if (wasMm != _brakeFadeAppliedTravelEndMm || wasKg != _brakeFadeAppliedThresholdKg) PublishBrakeFadeOverride();
+        }
+
+        /// <summary>What a restore writes: the configured value, else the one the override replaced.</summary>
+        private static float RestoreBase(float configured, float replaced) => configured >= 0 ? configured : replaced;
+
+        /// <summary>Hand what this pedal holds now to the controller, which persists it.</summary>
+        private void PublishBrakeFadeOverride()
+        {
+            var o = !BrakeFadeApplied ? null : new MBoosterBrakeFadeOverride
+            {
+                Device = _brakeFadeDevice,
+                BaseTravelEndMm = _brakeFadeAppliedTravelEndMm >= 0 ? _brakeFadeFromTravelEndMm : -1,
+                TravelEndMm = _brakeFadeAppliedTravelEndMm,
+                BaseThresholdKg = _brakeFadeAppliedThresholdKg >= 0 ? _brakeFadeFromThresholdKg : -1,
+                ThresholdKg = _brakeFadeAppliedThresholdKg,
+            };
+            _device.SetBrakeFadeLive(_pedalAxisIndex, o);
         }
 
         public void Dispose() => Stop();
@@ -416,8 +476,8 @@ namespace MozaPlugin.Devices.MBooster
         ///
         /// Load-bearing for the travel calibration: the firmware drives the
         /// pedal through its own motor sweep, and Brake Fade rewrites
-        /// mbooster-brake-travel-end at up to 2Hz
-        /// (<see cref="UpdateBrakeFadeTravelEnd"/>), so an unsuspended worker
+        /// mbooster-brake-travel-end every Update Rate while fading, or at once on an
+        /// Enable/Test toggle (<see cref="UpdateBrakeFade"/>), so an unsuspended worker
         /// would rewrite a travel register mid-sweep. Suspending also silences
         /// any latched waveform, since the motor is about to be commanded by
         /// the firmware itself.
@@ -600,6 +660,7 @@ namespace MozaPlugin.Devices.MBooster
 
                 var effects = PedalEffects(lane);
                 var role = PedalRole(lane);
+                _travelGain = _rescaleEffects() ? TravelGain(dev, effects) : 1.0;
 
                 if (shakeItRouted)
                 {
@@ -633,6 +694,9 @@ namespace MozaPlugin.Devices.MBooster
                     UpdateGForceRequest(effects, snap, ref _gforce);
                     UpdateBitePointRequest(effects, snap, role, ref _bitePoint);
 
+                    // G-Force is a travel offset on its own lane, not part of the ladder below.
+                    ProcessGForceEffect(effects, ref _gforce);
+
                     // --- Apply per-effect activation edges + emit motor frame ------
                     //
                     // All of THIS axis's vibration effects share its one latest-wins
@@ -658,13 +722,6 @@ namespace MozaPlugin.Devices.MBooster
                     // threshold pulse that lands in the same tick as a bump always
                     // wins instead of being masked by it.
                     ProcessRoadTextureEffect(effects, ref _roadTexture);
-                    // G-Force — same ambient tier as Engine/Road Texture (before
-                    // the wheel-slip cues) so a lockup/ABS/TC/wheel-spin/
-                    // threshold/gear-shift pulse always wins if it lands in the
-                    // same tick, matching every other continuous effect's
-                    // priority. Its own frame shape is unrelated to any of the
-                    // others' (see ProcessGForceEffect).
-                    ProcessGForceEffect(effects, ref _gforce);
                     // Custom (NCalc) effects — Experimental. Placed in the ambient
                     // tier (after Engine/Road Texture, before the wheel-slip cues) so
                     // a user-authored effect can override built-in ambient vibration
@@ -714,7 +771,15 @@ namespace MozaPlugin.Devices.MBooster
             // base values it ramps, and the device id its calibration writes
             // are addressed to (TargetDevice), are THIS axis's own. See
             // UpdateBrakeFade.
-            if (gate && PedalRole(lane) == MBoosterRole.Brake)
+            // Overrides an unclean exit left on the lane's units are resolved
+            // first (MBoosterDeviceController.ServiceBrakeFadeLeftovers), on
+            // the primary's tick; no worker fades until they are.
+            if (_isPrimary && !_suspended) _device.ServiceBrakeFadeLeftovers();
+            if (gate && PedalRole(lane) == MBoosterRole.Brake && _device.BrakeFadeLeftoversPending())
+            {
+                PublishBrakeFadeStatus(default);
+            }
+            else if (gate && PedalRole(lane) == MBoosterRole.Brake)
             {
                 // An override lives on the unit it was written to: restore it
                 // there before fading another (retried while the write can't go out).
@@ -723,12 +788,15 @@ namespace MozaPlugin.Devices.MBooster
                 if (!BrakeFadeApplied) _brakeFadeDevice = dev;
                 if (_brakeFadeDevice == dev)
                     UpdateBrakeFade(lane, PedalEffects(lane), snap);
+                else
+                    PublishBrakeFadeStatus(default);
             }
-            else if (!_suspended)
+            else
             {
                 // Role moved off Brake or the axis dropped out: nothing would
                 // ever restore the override otherwise. Suspension restored it already.
-                RestoreBrakeFade();
+                if (!_suspended) RestoreBrakeFade();
+                PublishBrakeFadeStatus(default);
             }
 
             // --- 500 ms keepalive (separate from motor frames) -------------
@@ -891,7 +959,7 @@ namespace MozaPlugin.Devices.MBooster
             double freqHz = ClampTractionControlFreq(effects?.TractionControl?.FrequencyHz ?? MBoosterUiConstants.TractionControlFreqMinHz);
             // No Smoothness slider for Traction Control (unlike ABS) — fixed
             // at the "verified" ABS default ripple depth (smoothness01 = 1).
-            st.SmoothnessRequest01 = 1.0;
+            st.SmoothnessRequest01 = MBoosterUiConstants.TractionControlSmoothness01;
 
             // Sustained test toggle substitutes THIS pedal's own press for the
             // TC-active signal (see EffectiveOwnPress) — there's no live TC
@@ -938,16 +1006,11 @@ namespace MozaPlugin.Devices.MBooster
             return hz;
         }
 
-        // Wheel Spin — the acceleration-side counterpart to Lockup's own
-        // wheel-slip heuristic (see UpdateLockupRequest above): driven wheel
-        // speed meaningfully exceeding vehicle speed while the throttle is
-        // heavily applied, rather than a game-provided activation flag like
-        // ABS/Traction Control. Deliberately gated to vehicleSpeed < 40 m/s
-        // (~144 km/h) since wheelspin is a low/mid-speed launch or
-        // corner-exit phenomenon — flooring the throttle at high speed in a
-        // tall gear is normal driving, not spin. Same Frequency (10-100Hz)/
-        // Intensity slider config as Traction Control, no Smoothness slider,
-        // fixed at smoothness01 = 1 like Traction Control.
+        // Wheel Spin — the acceleration-side counterpart to Lockup: a driven
+        // wheel overspeeding under throttle (Haptics.WheelSlipDetector), rather
+        // than a game-provided activation flag like ABS/Traction Control. Same
+        // Frequency (10-100Hz)/Intensity slider config as Traction Control, no
+        // Smoothness slider, fixed at smoothness01 = 1 like Traction Control.
         private void UpdateWheelSpinRequest(IMBoosterEffects? effects, double testPress, in MBoosterTelemetrySnapshot snap, ref EffectState st)
         {
             double freqHz = ClampWheelSpinFreq(effects?.WheelSpin?.FrequencyHz ?? MBoosterUiConstants.WheelSpinFreqMinHz);
@@ -978,16 +1041,9 @@ namespace MozaPlugin.Devices.MBooster
                 return;
             }
 
-            double throttle = Clamp01(snap.Throttle);
-            double groundSpeed = Math.Abs(snap.GroundSpeedMs);
-
-            // Fastest wheel (the driven one) well above ground speed; the
-            // absolute margin keeps normal launch slip near standstill out.
-            // No wheel-speed data → no effect.
-            bool isSpinning = Haptics.WheelSlipDetector.IsSpinning(
-                snap.HasWheelSpeeds, throttle, groundSpeed, snap.MaxWheelSpeedMs);
-
-            if (!isSpinning)
+            // Scaled by how far the wheel overspeeds; 0 with no spin or no source.
+            double spin01 = Clamp01(snap.WheelSpin01);
+            if (spin01 <= 0)
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
@@ -995,7 +1051,7 @@ namespace MozaPlugin.Devices.MBooster
             }
             st.FreqHz = freqHz;
             double wheelSpinScale = (effects.WheelSpin.IntensityPct / 100.0) * WheelSpinScaleMax;
-            st.IntensityRequest = Clamp01(wheelSpinScale);
+            st.IntensityRequest = Clamp01(spin01 * wheelSpinScale);
         }
 
         private static double ClampWheelSpinFreq(double hz)
@@ -1099,19 +1155,12 @@ namespace MozaPlugin.Devices.MBooster
 
         private void UpdateLockupRequest(IMBoosterEffects? effects, double brakeSignal, in MBoosterTelemetrySnapshot snap, ref EffectState st)
         {
-            // Lockup's frequency used to be derived from brake position
-            // (doc § 4: 40 + brake*30, 40-70Hz); it's now a fixed,
-            // user-configured value (MBoosterEffectSettings.FrequencyHz,
-            // 10-100Hz), same treatment as Engine/ABS. The wheel-slip
-            // detection gate below (brake + speed + wheel-speed heuristic)
-            // is unchanged — only frequency became fixed.
+            // Fixed, user-configured frequency (MBoosterEffectSettings.FrequencyHz,
+            // 10-100Hz); whether it fires comes from Haptics.WheelSlipDetector.
             double freqHz = ClampLockupFreq(effects?.Lockup?.FrequencyHz ?? MBoosterUiConstants.LockupFreqMinHz);
 
-            // Sustained test toggle bypasses the lockup-detection heuristic
-            // (which needs vehicle speed) entirely, substituting live brake
-            // position for it — same substitution the old 1s test pulse
-            // used — just indefinite, and live-tracking Frequency/Intensity
-            // every tick instead of snapshotting them.
+            // Sustained test toggle bypasses lock detection, substituting live
+            // brake position for it, and live-tracks Frequency/Intensity.
             if (TestOn(MBoosterTestEffect.Lockup))
             {
                 double brakeT = brakeSignal;
@@ -1134,15 +1183,9 @@ namespace MozaPlugin.Devices.MBooster
                 return;
             }
 
-            double brake = Clamp01(snap.Brake);
-            double groundSpeed = Math.Abs(snap.GroundSpeedMs);
-
-            // Any one wheel well below ground speed. No wheel-speed data → no
-            // effect; guessing from pedal position alone fires on every hard stop.
-            bool isLocking = Haptics.WheelSlipDetector.IsLocking(
-                snap.HasWheelSpeeds, brake, groundSpeed, snap.MinWheelSpeedMs);
-
-            if (!isLocking)
+            // Scaled by how far the wheel locks; 0 with no lock or no source.
+            double lock01 = Clamp01(snap.WheelLock01);
+            if (lock01 <= 0)
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
@@ -1150,7 +1193,7 @@ namespace MozaPlugin.Devices.MBooster
             }
             st.FreqHz = freqHz;
             double lockupScale = (effects.Lockup.IntensityPct / 100.0) * LockupScaleMax;
-            st.IntensityRequest = Clamp01(brake * lockupScale);
+            st.IntensityRequest = Clamp01(lock01 * lockupScale);
         }
 
         private static double ClampLockupFreq(double hz)
@@ -1467,116 +1510,141 @@ namespace MozaPlugin.Devices.MBooster
         }
 
         // Brake Fade — NOT a vibration effect. Dynamically rewrites TWO real
-        // hardware calibrations in lockstep as brake temp climbs past
-        // BrakeFadeOnsetC, using the SAME ramp01 fraction for both so they
-        // progress together:
+        // hardware calibrations in lockstep as brake temp climbs from
+        // Onset to Maximum Fade Temperature, using the SAME fade fraction
+        // for both so they progress together (MBoosterBrakeFade):
         // - Travel End (mbooster-brake-travel-end, TravelEndMm's own wire
-        //   command) — more physical travel needed to reach 100%.
+        //   command) — more physical travel needed to reach 100%, up to
+        //   BrakeFadeAddedTravelMm of pedal-face travel.
         // - Max Threshold (mbooster-brake-threshold, MaxThresholdKg's own
-        //   wire command) — more load-cell force needed to reach 100%, the
-        //   real (non-host-side) equivalent of "softer to press": unlike
-        //   MaxForceKg (Pedal Feel), MaxThreshold actually changes what the
-        //   game receives, since it's the device's own calibration.
-        // Both restore to their configured base values as temp cools. Each
-        // is independently gated on already having a known base (>= 0) to
-        // restore to — without one, that ONE calibration stays fully inert
-        // rather than guessing (the other can still ramp on its own).
+        //   wire command) — more load-cell force needed to reach 100%, up
+        //   to BrakeFadeAddedThresholdPct more: the real (non-host-side)
+        //   equivalent of "softer to press", since it's the device's own
+        //   calibration of what the game receives.
+        // Both restore to their base as temp cools. The base is the profile's
+        // value, else the pedal's own (what the card shows): the value an
+        // applied override replaced, else the unit's read-back — only on the
+        // pedal that owns these registers. Without one (no read-back yet),
+        // that ONE calibration stays inert (the other can still ramp).
         //
-        // Unlike the vibration effects, calibration writes are a real
-        // hardware command with no evidence they're safe to stream at 50Hz
-        // (see docs/protocol/devices/mbooster.md "Pedal Feel" — every other
-        // calibration write in this app only fires when a user drags a
-        // slider thumb, not continuously). Both Apply* helpers throttle
-        // writes to at most once per BrakeFadeWriteMinIntervalSec AND only
-        // when the target has moved by at least their own min-delta —
-        // except restoring to the exact base value on cooldown/disable,
-        // which is a safety action and always goes through immediately.
-        private const double BrakeFadeSpanC = 200.0;
-        private const double BrakeFadeWriteMinIntervalSec = 0.5;
+        // Both registers are stored in the pedal's EEPROM, so writes are
+        // rationed: one shared schedule, at most one round (each register
+        // whose target moved by its min-delta, or back to base) per Update
+        // Rate (MBoosterBrakeFade.UpdateIntervalSec, 10 s–2 min) — cooling
+        // back to base included. Only explicit actions write at once: an
+        // Enable/Test toggle edge here, and RestoreBrakeFade's lifecycle
+        // restores (role change, unit change, calibration, stop).
         private const float BrakeFadeWriteMinDeltaMm = 0.2f;
         private const float BrakeFadeWriteMinDeltaKg = 1.0f;
 
         private void UpdateBrakeFade(MBoosterDeviceSettings? lane, IMBoosterPedalConfig? pedalConfig, in MBoosterTelemetrySnapshot snap)
         {
-            // Enabled/Onset stay device-level (lane, not pedalConfig) — one
-            // shared setting per physical unit, since there's only one real
-            // brake-temperature reading, not one per axis.
+            // Brake Fade's own settings stay device-level (lane, not
+            // pedalConfig) — one shared setting per physical unit, since
+            // there's only one real brake-temperature reading, not one per axis.
             var bf = lane?.BrakeFade;
-            double ramp01;
-            if (TestOn(MBoosterTestEffect.BrakeFade)) ramp01 = 1.0;
-            else if (bf == null || !bf.Enabled) ramp01 = 0.0;
-            else ramp01 = Clamp01((snap.BrakeTempC - bf.BrakeFadeOnsetC) / BrakeFadeSpanC);
+            bool test = TestOn(MBoosterTestEffect.BrakeFade);
+            bool enabled = bf != null && bf.Enabled;
+            double fade01;
+            if (test) fade01 = 1.0;
+            else if (!enabled) fade01 = 0.0;
+            else fade01 = MBoosterBrakeFade.Fade01(bf!,
+                MBoosterBrakeFade.SourceTempC(bf, snap.BrakeTempC, snap.BrakeTempUnit, _customEffectFormulaEvaluator));
 
-            UpdateBrakeFadeTravelEnd(pedalConfig, ramp01);
-            UpdateBrakeFadeThreshold(pedalConfig, ramp01);
+            bool toggled = test != _brakeFadeLastTest || enabled != _brakeFadeLastEnabled;
+            _brakeFadeLastTest = test;
+            _brakeFadeLastEnabled = enabled;
+            bool due = toggled || BrakeFadeWriteIntervalElapsed(MBoosterBrakeFade.UpdateIntervalSec(bf));
+
+            // Base: the profile's, else the pedal's own (see above). An applied
+            // override's replaced value comes first: the read-back is then the
+            // faded one.
+            byte dev = _brakeFadeDevice;
+            bool ownsRegisters = _device.OwnsSingletonRegisters(_pedalAxisIndex)
+                && _device.TryCalibDeviceForAxis(_pedalAxisIndex, out byte ownDev) && ownDev == dev;
+            float cfgMm = pedalConfig?.TravelEndMm ?? -1;
+            float cfgKg = pedalConfig?.MaxThresholdKg ?? -1;
+            float baseMm = cfgMm >= 0 ? cfgMm
+                : _brakeFadeAppliedTravelEndMm >= 0 ? _brakeFadeFromTravelEndMm
+                : ownsRegisters ? _device.UnfadedTravelEndMm(dev) : -1;
+            float baseKg = cfgKg >= 0 ? cfgKg
+                : _brakeFadeAppliedThresholdKg >= 0 ? _brakeFadeFromThresholdKg
+                : ownsRegisters ? _device.UnfadedThresholdKg(dev) : -1;
+            float targetMm = MBoosterBrakeFade.TravelEndMm(baseMm, fade01,
+                bf?.BrakeFadeAddedTravelMm ?? MBoosterUiConstants.BrakeFadeAddedTravelDefaultMm);
+            float targetKg = MBoosterBrakeFade.ThresholdKg(baseKg, fade01,
+                bf?.BrakeFadeAddedThresholdPct ?? MBoosterUiConstants.BrakeFadeAddedThresholdDefaultPct);
+            bool wrote = UpdateBrakeFadeTravelEnd(baseMm, targetMm, due);
+            wrote |= UpdateBrakeFadeThreshold(baseKg, targetKg, due);
+            if (wrote)
+            {
+                _brakeFadeLastWriteTicks = Stopwatch.GetTimestamp();
+                PublishBrakeFadeOverride();
+            }
+
+            PublishBrakeFadeStatus(new MBoosterBrakeFadeStatus(fade01,
+                baseMm, _brakeFadeAppliedTravelEndMm >= 0 ? _brakeFadeAppliedTravelEndMm : baseMm,
+                baseKg, _brakeFadeAppliedThresholdKg >= 0 ? _brakeFadeAppliedThresholdKg : baseKg));
         }
 
-        private void UpdateBrakeFadeTravelEnd(IMBoosterPedalConfig? pedalConfig, double ramp01)
-        {
-            float baseMm = pedalConfig?.TravelEndMm ?? -1;
-            if (baseMm < 0) return; // no known safe base — stay fully inert
+        private bool BrakeFadeWriteIntervalElapsed(int intervalSec) =>
+            _brakeFadeLastWriteTicks == 0
+            || (Stopwatch.GetTimestamp() - _brakeFadeLastWriteTicks) / (double)Stopwatch.Frequency >= intervalSec;
 
-            float cap = MBoosterUiConstants.BrakeFadeMaxTravelEndMm;
-            float extendedMm = (float)(baseMm + ramp01 * (cap - baseMm));
-            // Never shrink below the user's own base — if baseMm is already
-            // >= cap there's no room to extend at all.
-            float targetMm = extendedMm > baseMm ? Math.Min(extendedMm, cap) : baseMm;
+        private void PublishBrakeFadeStatus(in MBoosterBrakeFadeStatus status)
+        {
+            lock (_brakeFadeStatusLock) _brakeFadeStatus = status;
+        }
+
+        /// <param name="targetMm">From <see cref="MBoosterBrakeFade.TravelEndMm"/>, or the base to restore: never below it.</param>
+        /// <param name="due">This tick may write (the Update Rate, see UpdateBrakeFade).</param>
+        /// <returns>Whether a write went out.</returns>
+        private bool UpdateBrakeFadeTravelEnd(float baseMm, float targetMm, bool due)
+        {
+            if (baseMm < 0) return false; // no known safe base — stay fully inert
 
             bool isRestoreToBase = Math.Abs(targetMm - baseMm) < 0.01f;
-            if (_brakeFadeAppliedTravelEndMm < 0)
-            {
-                // Never overridden anything yet this session — assume the
-                // device currently holds the base value, so don't fire a
-                // spurious write just to "confirm" that on every tick.
-                if (isRestoreToBase) return;
-                _brakeFadeAppliedTravelEndMm = baseMm;
-            }
+            // Never overridden anything yet this session — assume the device
+            // currently holds the base value, so don't write just to "confirm" it.
+            if (_brakeFadeAppliedTravelEndMm < 0 && isRestoreToBase) return false;
+            if (!due) return false;
+            float applied = _brakeFadeAppliedTravelEndMm >= 0 ? _brakeFadeAppliedTravelEndMm : baseMm;
 
-            float delta = Math.Abs(targetMm - _brakeFadeAppliedTravelEndMm);
-            double sinceLastWriteSec = (Stopwatch.GetTimestamp() - _brakeFadeTravelEndLastWriteTicks) / (double)Stopwatch.Frequency;
-
-            // Restoring to baseline is a safety action, never throttled away.
-            bool shouldWrite = isRestoreToBase
-                ? delta > 0.01f
-                : delta >= BrakeFadeWriteMinDeltaMm && sinceLastWriteSec >= BrakeFadeWriteMinIntervalSec;
-            if (!shouldWrite) return;
+            float delta = Math.Abs(targetMm - applied);
+            bool shouldWrite = isRestoreToBase ? delta > 0.01f : delta >= BrakeFadeWriteMinDeltaMm;
+            if (!shouldWrite) return false;
 
             if (!_device.SendIntWrite("mbooster-brake-travel-end", MozaMBoosterProtocol.EncodeTravelMm(targetMm), _brakeFadeDevice))
-                return; // not connected — nothing written, don't update tracking state
+                return false; // not connected — nothing written, don't update tracking state
 
-            _brakeFadeAppliedTravelEndMm = targetMm;
-            _brakeFadeTravelEndLastWriteTicks = Stopwatch.GetTimestamp();
+            // Back at base: nothing overridden any more.
+            _brakeFadeAppliedTravelEndMm = isRestoreToBase ? -1 : targetMm;
+            _brakeFadeFromTravelEndMm = isRestoreToBase ? -1 : baseMm;
+            return true;
         }
 
-        private void UpdateBrakeFadeThreshold(IMBoosterPedalConfig? pedalConfig, double ramp01)
+        /// <param name="targetKg">From <see cref="MBoosterBrakeFade.ThresholdKg"/>, or the base to restore: never below it.</param>
+        /// <param name="due">This tick may write (the Update Rate, see UpdateBrakeFade).</param>
+        /// <returns>Whether a write went out.</returns>
+        private bool UpdateBrakeFadeThreshold(float baseKg, float targetKg, bool due)
         {
-            float baseKg = pedalConfig?.MaxThresholdKg ?? -1;
-            if (baseKg < 0) return; // no known safe base — stay fully inert
-
-            float cap = MBoosterUiConstants.BrakeFadeMaxThresholdKg;
-            float extendedKg = (float)(baseKg + ramp01 * (cap - baseKg));
-            float targetKg = extendedKg > baseKg ? Math.Min(extendedKg, cap) : baseKg;
+            if (baseKg < 0) return false; // no known safe base — stay fully inert
 
             bool isRestoreToBase = Math.Abs(targetKg - baseKg) < 0.5f;
-            if (_brakeFadeAppliedThresholdKg < 0)
-            {
-                if (isRestoreToBase) return;
-                _brakeFadeAppliedThresholdKg = baseKg;
-            }
+            if (_brakeFadeAppliedThresholdKg < 0 && isRestoreToBase) return false;
+            if (!due) return false;
+            float applied = _brakeFadeAppliedThresholdKg >= 0 ? _brakeFadeAppliedThresholdKg : baseKg;
 
-            float delta = Math.Abs(targetKg - _brakeFadeAppliedThresholdKg);
-            double sinceLastWriteSec = (Stopwatch.GetTimestamp() - _brakeFadeThresholdLastWriteTicks) / (double)Stopwatch.Frequency;
-
-            bool shouldWrite = isRestoreToBase
-                ? delta > 0.5f
-                : delta >= BrakeFadeWriteMinDeltaKg && sinceLastWriteSec >= BrakeFadeWriteMinIntervalSec;
-            if (!shouldWrite) return;
+            float delta = Math.Abs(targetKg - applied);
+            bool shouldWrite = isRestoreToBase ? delta > 0.5f : delta >= BrakeFadeWriteMinDeltaKg;
+            if (!shouldWrite) return false;
 
             if (!_device.SendIntWrite("mbooster-brake-threshold", MozaMBoosterProtocol.EncodeThresholdKg(targetKg), _brakeFadeDevice))
-                return;
+                return false;
 
-            _brakeFadeAppliedThresholdKg = targetKg;
-            _brakeFadeThresholdLastWriteTicks = Stopwatch.GetTimestamp();
+            _brakeFadeAppliedThresholdKg = isRestoreToBase ? -1 : targetKg;
+            _brakeFadeFromThresholdKg = isRestoreToBase ? -1 : baseKg;
+            return true;
         }
 
         // ===== Edge handling + frame emission =============================
@@ -1649,7 +1717,7 @@ namespace MozaPlugin.Devices.MBooster
             st.PhaseRad = EngineVibrationMath.AdvancePhase(st.PhaseRad, st.FreqHz, TickPeriodSec);
             st.PulsePhaseRad = EngineVibrationMath.AdvancePhase(st.PulsePhaseRad, st.PulseRateHz, TickPeriodSec);
 
-            double amp01 = synthesize(st);
+            double amp01 = synthesize(st) * _travelGain;
 
             byte param1 = MozaMBoosterProtocol.ComputeParam1(
                 MozaMBoosterProtocol.ParamKFor(id), st.FreqHz);
@@ -1679,9 +1747,9 @@ namespace MozaPlugin.Devices.MBooster
         /// frames for the duration of a bump's decaying pulse, instead of
         /// running continuously the whole time you're driving. The
         /// transmitted Intensity is the user's configured percentage scaled
-        /// by that same envelope (<see cref="EffectState.RoadTextureRoughness01"/>)
-        /// and by the user's GainPct (a plain host-side multiplier, no
-        /// envelope of its own) every tick.
+        /// by that same envelope (<see cref="EffectState.RoadTextureRoughness01"/>),
+        /// by the user's GainPct (a plain host-side multiplier, no
+        /// envelope of its own) and by <see cref="TravelGain"/> every tick.
         /// </summary>
         private void ProcessRoadTextureEffect(IMBoosterEffects? effects, ref EffectState st)
         {
@@ -1709,7 +1777,7 @@ namespace MozaPlugin.Devices.MBooster
             short noiseSample = (short)Math.Round(noise * short.MaxValue);
             ushort noiseRaw = unchecked((ushort)noiseSample);
             double gain01 = (effects?.RoadTexture?.GainPct ?? 100) / 100.0;
-            double effectiveIntensityPct = (effects?.RoadTexture?.IntensityPct ?? 0) * st.RoadTextureRoughness01 * gain01;
+            double effectiveIntensityPct = (effects?.RoadTexture?.IntensityPct ?? 0) * st.RoadTextureRoughness01 * gain01 * _travelGain;
             ushort intensityRaw = MozaMBoosterProtocol.EncodeRoadTextureLevel(effectiveIntensityPct);
             ushort smoothnessRaw = MozaMBoosterProtocol.EncodeRoadTextureLevel(effects?.RoadTexture?.SmoothnessPct ?? 0);
 
@@ -1729,7 +1797,8 @@ namespace MozaPlugin.Devices.MBooster
         /// pushes the forward slot, negative (braking) the backward slot —
         /// scaled by the user's MaxTravelMm against the wire's fixed 15mm
         /// full-scale range. ResponseSpeedPct is sent unshaped every frame;
-        /// the firmware does the actual ramping, not this worker.
+        /// the firmware does the actual ramping, not this worker. Streams on
+        /// the axis's G-Force lane, so vibration frames never mask it.
         /// </summary>
         private void ProcessGForceEffect(IMBoosterEffects? effects, ref EffectState st)
         {
@@ -1760,32 +1829,22 @@ namespace MozaPlugin.Devices.MBooster
             ushort backwardRaw = st.GForceSigned01 < 0 ? magnitudeRaw : (ushort)0;
 
             var frame = MozaMBoosterProtocol.BuildGForceFrame(true, responseRaw, forwardRaw, backwardRaw, TargetDevice);
-            SendMotor(frame);
+            SendMotor(frame, gforce: true);
         }
 
         /// <summary>
         /// One tick with ShakeIt driving the vibrations: G-Force (not a
-        /// vibration) still runs from the plugin, and the pedal's role channel
-        /// plays as a constant amplitude + frequency on Engine's wire slot —
-        /// ShakeIt has already mixed the effects, so no host-side waveform.
-        ///
-        /// Both share this axis's single latest-wins lane, so when both are
-        /// active they take alternate ticks (25 Hz each) instead of the later
-        /// one masking the other every tick. Each id holds its last frame on
-        /// the unit between refreshes.
+        /// vibration) still runs from the plugin on its own lane, and the
+        /// pedal's role channel plays as a constant amplitude + frequency on
+        /// Engine's wire slot — ShakeIt has already mixed the effects, so no
+        /// host-side waveform.
         /// </summary>
         private void TickShakeItMode(IMBoosterEffects? effects, in MBoosterTelemetrySnapshot snap, MBoosterRole role)
         {
             UpdateGForceRequest(effects, snap, ref _gforce);
             UpdateShakeItRequest(role, ref _shakeIt);
-
-            bool shareLane = _gforce.IntensityRequest > 0
-                             && _shakeIt.IntensityRequest > 0 && _shakeIt.FreqHz > 0;
-            bool gforceTurn = !shareLane || (_tickSeq & 1) == 0;
-            if (gforceTurn)
-                ProcessGForceEffect(effects, ref _gforce);
-            if (!shareLane || !gforceTurn)
-                ProcessEffect(MBoosterEffectId.Engine, ref _shakeIt, ShakeItSynthesizer);
+            ProcessGForceEffect(effects, ref _gforce);
+            ProcessEffect(MBoosterEffectId.Engine, ref _shakeIt, ShakeItSynthesizer);
         }
 
         private static readonly Func<EffectState, double> ShakeItSynthesizer = s => s.IntensityRequest;
@@ -1997,6 +2056,33 @@ namespace MozaPlugin.Devices.MBooster
                 s => MBoosterEffectSynthesizer.SynthesizeBitePoint(s.IntensityRequest, s.PulsePhaseRad, s.SmoothnessRequest01));
 
         // ===== Helpers ====================================================
+
+        /// <summary>
+        /// <see cref="EffectReferenceTravelMm"/> ÷ the travel span unit
+        /// <paramref name="dev"/> holds — its read-back / write echo (Brake
+        /// Fade's included), else this pedal's profile value; 1 while either
+        /// end is unknown. G-Force is absolute mm and doesn't use it.
+        /// </summary>
+        private double TravelGain(byte dev, IMBoosterPedalConfig? cfg)
+        {
+            double start = TravelMm(dev, "mbooster-brake-travel-start", cfg?.TravelStartMm ?? -1);
+            double end = TravelMm(dev, "mbooster-brake-travel-end", cfg?.TravelEndMm ?? -1);
+            return TravelSpanGain(start, end);
+        }
+
+        /// <summary>Rescale Effects' gain for a Start–End span in screw mm; 1
+        /// while either end is unknown (&lt; 0).</summary>
+        internal static double TravelSpanGain(double startMm, double endMm)
+        {
+            if (startMm < 0 || endMm < 0 || !(endMm > startMm)) return 1.0;
+            return EffectReferenceTravelMm / Math.Max(MBoosterUiConstants.TravelMinGapMm, endMm - startMm);
+        }
+
+        private double TravelMm(byte dev, string register, float configured)
+        {
+            int raw = _device.OutputRegisterValue(dev, register);
+            return raw >= 0 ? MozaMBoosterProtocol.DecodeTravelMm(raw) : configured;
+        }
 
         /// <summary>
         /// Live brake reading for test pulses. Prefers <c>snap.Brake</c> (the

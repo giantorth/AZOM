@@ -8,7 +8,6 @@ using System.Windows.Data;
 using GameReaderCommon;
 using GameReaderCommon.Enums;
 using GameReaderCommon.Feedback;
-using MozaPlugin.Devices.Haptics;
 using MozaPlugin.Devices.MBooster;
 using MozaPlugin.Resources;
 using Newtonsoft.Json;
@@ -42,17 +41,12 @@ namespace MozaPlugin.Integration
         private const int DefaultSmoothnessPct = 100;
         private const int DefaultIntensityPct = 50;
 
-        private static readonly long StepTicks =
-            (long)(MBoosterEffectWorker.TickPeriodSec * Stopwatch.Frequency);
         // A gap this long means ShakeIt stopped evaluating us (profile switch).
         private static readonly long StaleTicks = Stopwatch.Frequency / 2;
 
         // SimHub data thread only.
         private MBoosterBitePointTrigger _trigger;
-        private bool _waveActive;
-        private double _phaseRad;
-        private long _waveStart;
-        private long _stepsDone;
+        private MBoosterTickPhase _pulse;
         private long _lastEvaluated;
 
         public MozaClutchBitePointContainer()
@@ -145,28 +139,14 @@ namespace MozaPlugin.Integration
             if (!_trigger.Update(Clamp01(pos), Clamp01(triggerPct / 100.0), widthPct / 100.0,
                     minMs / 1000.0, maxMs / 1000.0, Direction, Predict, now))
             {
-                _waveActive = false;
+                _pulse.Reset();
                 return 0;
             }
 
-            if (!_waveActive)
-            {
-                _waveActive = true;
-                _phaseRad = 0;
-                _waveStart = now;
-                _stepsDone = 0;
-            }
-            // The worker advances one step before each sample, so step 1 is the first.
-            long due = (now - _waveStart) / StepTicks + 1;
-            if (due > _stepsDone)
-            {
-                int rateHz = Math.Max(MBoosterUiConstants.BitePointPulseRateMinHz,
-                    Math.Min(MBoosterUiConstants.BitePointPulseRateMaxHz, PulseRateHz));
-                _phaseRad = EngineVibrationMath.AdvancePhase(_phaseRad, rateHz,
-                    MBoosterEffectWorker.TickPeriodSec * (due - _stepsDone));
-                _stepsDone = due;
-            }
-            return MBoosterEffectSynthesizer.SynthesizeBitePoint(1.0, _phaseRad, Clamp01(SmoothnessPct / 100.0));
+            int rateHz = Math.Max(MBoosterUiConstants.BitePointPulseRateMinHz,
+                Math.Min(MBoosterUiConstants.BitePointPulseRateMaxHz, PulseRateHz));
+            return MBoosterEffectSynthesizer.SynthesizeBitePoint(1.0, _pulse.Advance(rateHz, now),
+                Clamp01(SmoothnessPct / 100.0));
         }
 
         // ShakeIt stopped evaluating the effect (out of game on shakers).
@@ -175,7 +155,7 @@ namespace MozaPlugin.Integration
         private void ResetState()
         {
             _trigger.Reset();
-            _waveActive = false;
+            _pulse.Reset();
         }
 
         protected override UserControl GetEditControl()

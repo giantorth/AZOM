@@ -556,8 +556,8 @@ Id: {2}</value></data>
   <data name="TabHeader_Stalks" xml:space="preserve"><value>스토크</value></data>
   <data name="Section_StalkMode" xml:space="preserve"><value>스토크 모드</value></data>
   <data name="Option_StalkButtonBox" xml:space="preserve"><value>버튼 박스</value></data>
-  <data name="Option_StalkTruckSim" xml:space="preserve"><value>트럭 시뮬 (ETS2/ATS)</value></data>
-  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>트럭 시뮬 모드에서는 플러그인이 스토크 입력을 Euro/American Truck Simulator용 키보드 키로 변환합니다. 버튼 박스 모드에서는 스토크가 일반 버튼으로 동작합니다.</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>키보드</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>키보드 모드에서는 플러그인이 스토크 입력을 실행 중인 게임용 키보드 키로 변환합니다. 버튼 박스 모드에서는 스토크가 일반 버튼으로 동작합니다.</value></data>
   <data name="Section_StalksKeyMapping" xml:space="preserve"><value>버튼 매핑</value></data>
   <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>스토크 컨트롤을 누르면 해당 버튼이 강조되며, 키 또는 와이퍼/라이트 단계를 지정하세요.</value></data>
   <data name="Section_StalksWiperSync" xml:space="preserve"><value>와이퍼 및 라이트</value></data>
@@ -569,9 +569,9 @@ Id: {2}</value></data>
   <data name="Label_StalksLastPressed" xml:space="preserve"><value>마지막 입력: 버튼 {0}</value></data>
   <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>ETS2/ATS 기본값 불러오기</value></data>
   <data name="Button_ResyncStages" xml:space="preserve"><value>와이퍼 및 라이트 재동기화</value></data>
-  <data name="Section_CustomEffects" xml:space="preserve"><value>사용자 지정 효과 (실험적)</value></data>
-  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// 실험적 — SimHub/NCalc 수식으로 구동되는 사용자 정의 진동</value></data>
-  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>실험적 — 각 사용자 지정 효과는 사용자가 제공한 SimHub 속성 또는 NCalc 수식으로 모터를 진동시킵니다. 모든 사용자 지정 효과(및 기본 Engine 효과)는 하나의 채널을 공유하므로 한 번에 하나만 모터를 구동할 수 있으며, 가장 최근에 처리된 활성 효과가 우선합니다. 주파수/강도는 Engine의 슬라이더와 동일하게 작동합니다.</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>사용자 지정 효과</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// SimHub/NCalc 수식으로 구동되는 사용자 정의 진동</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>각 사용자 지정 효과는 사용자가 제공한 SimHub 속성 또는 NCalc 수식으로 모터를 진동시킵니다. 모든 사용자 지정 효과(및 기본 Engine 효과)는 하나의 채널을 공유하므로 한 번에 하나만 모터를 구동할 수 있으며, 가장 최근에 처리된 활성 효과가 우선합니다. 주파수/강도는 Engine의 슬라이더와 동일하게 작동합니다.</value></data>
   <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>SimHub 속성(예: SpeedKmh) 또는 NCalc 수식(예: [Rpms] / [CarSettings_MaxRPM]). "임계값 사용"이 꺼져 있으면 값(0..1로 제한)이 강도를 연속적으로 조절합니다. 켜져 있으면 값이 임계값 이상일 때 설정된 강도로 효과가 맥동합니다.</value></data>
   <data name="Label_UseThreshold" xml:space="preserve"><value>임계값 사용</value></data>
   <data name="SliderLabel_Name" xml:space="preserve"><value>이름</value></data>
@@ -627,11 +627,10 @@ Id: {2}</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>각도</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>로드셀</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>페달 느낌 및 시뮬레이션 입력 매핑</value></data>
-  <data name="Section_BrakeFade" xml:space="preserve"><value>브레이크 페이드 (실험적)</value></data>
-  <data name="SliderLabel_OnsetTempC" xml:space="preserve"><value>시작 온도 (°C)</value></data>
-  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>실험적 — 활성화되어 있는 동안 실제 하드웨어 캘리브레이션 값인 이동 종료 지점과 최대 임계값을 기록하여(더 많은 이동 거리와 힘이 필요해짐) 브레이크가 식으면서 설정한 값으로 복원합니다. 페달 느낌 / 시뮬레이션 입력 매핑에서 해당 값이 이미 설정되어 있어야 하며, 그렇지 않으면 효과가 없습니다.</value></data>
-  <data name="Section_GForce" xml:space="preserve"><value>G-포스 (관성 페달 필) (실험적)</value></data>
-  <data name="Hint_GForceExperimental" xml:space="preserve"><value>실험적 — 진동 대신 실시간 종방향 G에 비례해 페달 자체를 발 아래에서 밀어냅니다(가속 시 앞으로, 제동 시 뒤로). 최대 페달 이동은 최대 G에서 얼마나 움직일지, 응답 속도는 페달이 새 위치까지 얼마나 빨리 이동할지 정합니다.</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>브레이크 페이드</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>브레이크가 뜨거워질수록 필요한 이동 거리와 최대 힘을 늘립니다.</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>G-포스 (관성 페달 필)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>진동 대신 실시간 종방향 G에 비례해 페달 자체를 발 아래에서 밀어냅니다(가속 시 앞으로, 제동 시 뒤로). 최대 페달 이동은 최대 G에서 얼마나 움직일지, 응답 속도는 페달이 새 위치까지 얼마나 빨리 이동할지 정합니다.</value></data>
   <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>최대 페달 이동 (mm)</value></data>
   <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>응답 속도 (%)</value></data>
   <data name="Section_BugReport" xml:space="preserve"><value>문제 신고</value></data>
@@ -995,4 +994,12 @@ Id: {2}</value></data>
   <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>강도 (%)</value></data>
   <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>백색 잡음 (%)</value></data>
   <data name="Label_UsableTravelMm" xml:space="preserve"><value>사용 가능 이동 거리 (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>소스</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>페달 대기 중</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>게임 대기 중</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>시작 온도 미만</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>페이드 {0}%</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>최대 페이드</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>업데이트 주기 (초)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>효과 재조정</value></data>
 </root>

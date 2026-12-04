@@ -239,8 +239,9 @@ card's band. Settings are per profile (`MozaProfile.PedalHaptics`).
   against a live replay.
 - Default triggers use SimHub's `ABSActive` / `TCActive` / `Gear` / pedal
   positions and the plugin's `AZOM.WheelLockup` / `AZOM.WheelSlip` (0/1, the
-  same per-wheel-speed heuristics as the mBooster effects; 0 when the game
-  reports no wheel speeds). Every card starts disabled.
+  same detection as the mBooster Lockup / Wheel Spin — see "Wheel lock / spin
+  source" in [mbooster.md](mbooster.md); 0 when the game gives no source).
+  Every card starts disabled.
 
 No SimHub device definition is deployed for the plugin tab; existing S12
 devices are left in place.

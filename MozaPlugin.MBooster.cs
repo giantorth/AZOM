@@ -40,6 +40,18 @@ namespace MozaPlugin
             new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly object _mboosterSettingsLock = new object();
 
+        /// <summary>Rescale Effects: every effect worker reads it each tick.</summary>
+        internal bool MBoosterRescaleEffects
+        {
+            get => _settings?.MBoosterRescaleEffects == true;
+            set
+            {
+                if (_settings == null || _settings.MBoosterRescaleEffects == value) return;
+                _settings.MBoosterRescaleEffects = value;
+                SaveSettings();
+            }
+        }
+
         /// <summary>
         /// Look up (or lazily create) the per-device mBooster settings entry
         /// in the current profile. Called by the registry and the effect
@@ -551,6 +563,62 @@ namespace MozaPlugin
             catch (Exception ex) { MozaLog.Warn($"[AZOM/mBooster] pedal-types persist for {MBoosterDeviceController.ShortIdentity(identity)}: {ex.Message}"); }
         }
 
+        /// <summary>SimHub's temperature unit for the selected game (its
+        /// LocalTemperatureUnit name, the one GameData temperatures are in);
+        /// null before Init.</summary>
+        internal string? SimHubTemperatureUnit =>
+            _pluginManager?.GameManager?.GameUnitSettings?.LocalTemperatureUnitString;
+
+        /// <summary>Persisted Brake Fade overrides a lane's units hold — same
+        /// two-key lookup as <see cref="LookupMBoosterKnownPedals"/>. Null when
+        /// none.</summary>
+        private MBoosterBrakeFadeOverride[]? LookupMBoosterBrakeFadeOverrides(string identity)
+        {
+            var cache = _settings?.MBoosterBrakeFadeOverrides;
+            if (cache == null || string.IsNullOrEmpty(identity)) return null;
+            string key = _mboosterSerialByIdentity.TryGetValue(identity, out var serialKey) ? serialKey : identity;
+            lock (_mboosterSettingsLock)
+            {
+                if (cache.TryGetValue(key, out var v) && v != null) return (MBoosterBrakeFadeOverride[])v.Clone();
+                return cache.TryGetValue(identity, out v) && v != null ? (MBoosterBrakeFadeOverride[])v.Clone() : null;
+            }
+        }
+
+        /// <summary>
+        /// A lane's Brake Fade overrides changed (a fade write, a restore, a
+        /// leftover resolved) — persist them under both keys, like the Known*
+        /// caches, so an unclean exit leaves a record the next connect can act
+        /// on. Snapshot taken under the settings lock, so concurrent callers
+        /// can't store an older one last. Runs on an effect worker's thread.
+        /// </summary>
+        private void OnMBoosterBrakeFadeOverridesChanged(MBoosterDeviceController c)
+        {
+            if (IsShuttingDown || c == null) return;
+            try
+            {
+                string? serialKey = _mboosterSerialByIdentity.TryGetValue(c.Identity, out var sk) ? sk : null;
+                bool changed = false;
+                lock (_mboosterSettingsLock)
+                {
+                    var cache = _settings?.MBoosterBrakeFadeOverrides;
+                    var overrides = c.BrakeFadeOverridesSnapshot();
+                    if (cache == null || overrides == null) return;
+                    changed |= StoreBrakeFadeOverrides(cache, c.Identity, overrides);
+                    if (serialKey != null) changed |= StoreBrakeFadeOverrides(cache, serialKey, overrides);
+                }
+                // The global cache only — nothing of the profile to capture.
+                if (changed) PersistSettings();
+            }
+            catch (Exception ex) { MozaLog.Warn($"[AZOM/mBooster] Brake Fade override persist for {MBoosterDeviceController.ShortIdentity(c.Identity)}: {ex.Message}"); }
+        }
+
+        private static bool StoreBrakeFadeOverrides(Dictionary<string, MBoosterBrakeFadeOverride[]> cache, string key, MBoosterBrakeFadeOverride[] overrides)
+        {
+            if (overrides.Length == 0) return cache.Remove(key);
+            cache[key] = overrides;
+            return true;
+        }
+
         /// <summary>
         /// Whether a lane's settings entry is final: its serial has resolved
         /// (so the transport-keyed placeholder has been re-keyed/merged), or it
@@ -669,7 +737,8 @@ namespace MozaPlugin
                     settingsLookup: () => GetOrCreateMBoosterSettings(identity),
                     isShuttingDown: () => IsShuttingDown,
                     customEffectFormulaEvaluator: CreateHapticsFormulaResolver(),
-                    shakeItSink: _mboosterShakeItSink);
+                    shakeItSink: _mboosterShakeItSink,
+                    rescaleEffects: () => MBoosterRescaleEffects);
                 c.ModelNameResolved += name => OnRoutedMBoosterModelResolved(c, name);
                 _routedMBoosterProbes[owner] = c;
                 _routedMBoosterProbeAttempts[owner] = 1;

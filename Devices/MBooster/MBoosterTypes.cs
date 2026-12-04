@@ -78,6 +78,9 @@ namespace MozaPlugin.Devices.MBooster
         // ABS's, wider range.
         public const float TractionControlFreqMinHz = 10f;
         public const float TractionControlFreqMaxHz = 100f;
+        public const int TractionControlFreqDefaultHz = 22;
+        // Ripple depth Traction Control plays at; it has no Smoothness slider.
+        public const double TractionControlSmoothness01 = 1.0;
 
         // Wheel Spin's fixed frequency slider bounds — confirmed range,
         // narrower than Traction Control's/Gear Shift's.
@@ -160,27 +163,50 @@ namespace MozaPlugin.Devices.MBooster
         public static double BitePointLegacyPulseRateHz(double toneHz) =>
             toneHz - 50.0 * Math.Round(toneHz / 50.0);
 
-        // Brake Fade's Onset Temperature slider bounds, in the same unit
-        // BrakeTempC normalizes to (Celsius) — see
-        // MBoosterEffectSettings.BrakeFadeOnsetC. Real fade onset varies
-        // hugely by pad compound (road pads ~300C, race pads 600C+), so
-        // this is user-configurable rather than a hardcoded heuristic like
-        // Lockup's brake/speed/wheel-slip gate.
-        public const float BrakeFadeOnsetMinC = 300f;
-        public const float BrakeFadeOnsetMaxC = 900f;
+        // Brake Fade's Onset / Maximum Fade Temperature bounds, °C
+        // (MBoosterTelemetrySnapshot.BrakeTempC's unit) — see
+        // MBoosterEffectSettings.BrakeFadeOnsetC/BrakeFadeFullC. Fade
+        // temperatures vary hugely by pad compound (road ~300C, race 600C+,
+        // carbon past 1000C). The floor is ~450°F (446°F). The two keep at
+        // least MinGap apart.
+        public const float BrakeFadeTempMinC = 230f;
+        public const float BrakeFadeTempMaxC = 1200f;
+        public const float BrakeFadeTempMinGapC = 10f;
+        // Onset → full fade span before Maximum Fade Temperature existed; a
+        // profile that never set it keeps this span.
+        public const float BrakeFadeLegacySpanC = 200f;
 
-        // Brake Fade's hard cap on the Travel End (mm) it's allowed to push
-        // the pedal to — deliberately BELOW TravelMaxMm (49.7), per explicit
-        // user instruction, not derived from any capture/spec. See
-        // MBoosterEffectWorker.UpdateBrakeFadeTravelEnd.
+        // Brake Fade's Added Travel slider, arc mm added to End of Travel at
+        // full fade. Max is the most the cap below leaves room for: the
+        // shortest End of Travel (TravelMinMm + TravelMinGapMm) up to
+        // BrakeFadeMaxTravelEndMm, floored to 0.1.
+        public const float BrakeFadeAddedTravelMinMm = 0f;
+        public static readonly double BrakeFadeAddedTravelMaxMm =
+            Math.Floor((MBoosterTravelArc.ArcMm(BrakeFadeMaxTravelEndMm) - MBoosterTravelArc.ArcMm(TravelMinMm + TravelMinGapMm)) * 10) / 10;
+        public const float BrakeFadeAddedTravelDefaultMm = 10f;
+
+        // Brake Fade's Added Max Threshold, % of the pedal's Max Threshold
+        // added at full fade. Its top is whatever reaches BrakeFadeMaxThresholdKg
+        // (MBoosterBrakeFade.AddedThresholdMaxPct); this one while the base is unknown.
+        public const int BrakeFadeAddedThresholdMinPct = 0;
+        public const int BrakeFadeAddedThresholdUnknownMaxPct = 100;
+        public const int BrakeFadeAddedThresholdDefaultPct = 50;
+
+        // Brake Fade's Update Rate: seconds between its pedal write rounds
+        // (both registers are EEPROM).
+        public const int BrakeFadeUpdateMinSec = 10;
+        public const int BrakeFadeUpdateMaxSec = 120;
+        public const int BrakeFadeUpdateDefaultSec = 15;
+
+        // Brake Fade's hard cap on the Travel End (screw mm) it's allowed to
+        // push the pedal to — deliberately BELOW TravelMaxMm (49.7), per
+        // explicit user instruction, not derived from any capture/spec. See
+        // MBoosterBrakeFade.TravelEndMm.
         public const float BrakeFadeMaxTravelEndMm = 47.9f;
 
-        // Brake Fade's hard cap on Max Threshold (kg) it's allowed to push
-        // the pedal to alongside Travel End — the theoretical full-scale
-        // MaxThresholdKg's own wire encoding uses (EncodeThresholdKg's
-        // "raw = kg * 65536 / 200" pattern), so this ramps to as much extra
-        // force as the device can represent. See MBoosterEffectWorker
-        // .UpdateBrakeFadeThreshold.
+        // Brake Fade's hard cap on Max Threshold (kg) — the full scale of
+        // MaxThresholdKg's wire encoding (EncodeThresholdKg's
+        // "raw = kg * 65536 / 200"). See MBoosterBrakeFade.ThresholdKg.
         public const float BrakeFadeMaxThresholdKg = 200f;
 
         // Custom (NCalc) effects — user-defined vibration effects driven by
@@ -199,6 +225,8 @@ namespace MozaPlugin.Devices.MBooster
         // fraction is always relative to 15mm, not to some other range.
         public const float GForceMaxTravelMinMm = 0f;
         public const float GForceMaxTravelMaxMm = 15f;
+        // The slider's top: the screw max as Pit House shows it, in pedal-face arc mm (19.4).
+        public static readonly double GForceMaxTravelMaxArcMm = MBoosterTravelArc.ShownArcMm(GForceMaxTravelMaxMm);
 
         // G-Force's Response Speed slider bounds, matching Pit House's own
         // control exactly (0-100%). Sent to the firmware every frame — it's
@@ -403,17 +431,27 @@ namespace MozaPlugin.Devices.MBooster
         // silence immediately after the burst (a short, sharp tick).
         public int DecayPct { get; set; } = 20;
 
-        // Brake Fade-only, degrees Celsius (MBoosterUiConstants
-        // .BrakeFadeOnsetMinC/MaxC) — the brake temperature above which the
-        // pedal's Travel End starts extending (a real hardware calibration
-        // write, not a vibration — see MBoosterDeviceSettings.TravelEndMm
-        // and MBoosterEffectWorker.UpdateBrakeFadeTravelEnd). Compared
-        // against MBoosterTelemetrySnapshot.BrakeTempC (normalized to
-        // Celsius regardless of the game's reported TemperatureUnit).
-        // Unlike Lockup's hardcoded wheel-slip heuristic, this is
-        // user-configurable because real fade onset varies hugely by pad
-        // compound and game.
+        // Brake Fade-only, °C (MBoosterUiConstants.BrakeFadeTempMinC/MaxC):
+        // fade starts at BrakeFadeOnsetC and is full at BrakeFadeFullC, against
+        // MBoosterTelemetrySnapshot.BrakeTempC. Null BrakeFadeFullC = never set:
+        // Onset + BrakeFadeLegacySpanC (MBoosterBrakeFade.FullC).
         public float BrakeFadeOnsetC { get; set; } = 550f;
+        public float? BrakeFadeFullC { get; set; }
+
+        // Brake Fade-only, at full fade: arc mm added to the pedal's End of
+        // Travel, and % of its Max Threshold added (MBoosterUiConstants
+        // .BrakeFadeAddedTravel*/BrakeFadeAddedThreshold*; MBoosterBrakeFade).
+        public float BrakeFadeAddedTravelMm { get; set; } = MBoosterUiConstants.BrakeFadeAddedTravelDefaultMm;
+        public int BrakeFadeAddedThresholdPct { get; set; } = MBoosterUiConstants.BrakeFadeAddedThresholdDefaultPct;
+
+        // Brake Fade-only: the brake temperature's source, a SimHub property or
+        // formula (bare path, NCalc or js:) read in SimHub's temperature unit;
+        // null/empty = MBoosterBrakeFade.SourceProperty.
+        public string? BrakeFadeSourceFormula { get; set; }
+
+        // Brake Fade-only: seconds between its pedal write rounds
+        // (MBoosterUiConstants.BrakeFadeUpdate*; MBoosterBrakeFade.UpdateIntervalSec).
+        public int BrakeFadeUpdateSec { get; set; } = MBoosterUiConstants.BrakeFadeUpdateDefaultSec;
 
         // Gear Shift-only — whether a shift landing in Neutral still fires
         // the pulse. Off by default: an H-pattern shift produces two
@@ -431,12 +469,12 @@ namespace MozaPlugin.Devices.MBooster
         // matches the wheelbase's own GearshiftDebounceMs default.
         public int DebounceMs { get; set; } = 500;
 
-        // G-Force-only (Experimental), millimeters (MBoosterUiConstants
-        // .GForceMaxTravelMinMm/MaxMm) — how far the pedal pushes at 100%
-        // commanded G, matching Pit House's own "Max Pedal Travelment"
-        // slider exactly. Sent every frame as a fraction of the wire's
-        // fixed 15mm full scale — see MBoosterEffectWorker.ProcessGForceEffect
-        // and MozaMBoosterProtocol.BuildGForceFrame.
+        // G-Force-only, screw mm (MBoosterUiConstants.GForceMaxTravelMinMm/MaxMm)
+        // — how far the pedal pushes at 100% commanded G; the slider shows it
+        // in pedal-face arc mm, as Pit House does. Sent every frame as a
+        // fraction of the wire's fixed 15mm full scale — see
+        // MBoosterEffectWorker.ProcessGForceEffect and
+        // MozaMBoosterProtocol.BuildGForceFrame.
         public float MaxTravelMm { get; set; } = 10f;
 
         // G-Force-only (Experimental), 0..100 (MBoosterUiConstants
@@ -465,6 +503,11 @@ namespace MozaPlugin.Devices.MBooster
                 BitePointDirection = BitePointDirection,
                 DecayPct = DecayPct,
                 BrakeFadeOnsetC = BrakeFadeOnsetC,
+                BrakeFadeFullC = BrakeFadeFullC,
+                BrakeFadeAddedTravelMm = BrakeFadeAddedTravelMm,
+                BrakeFadeAddedThresholdPct = BrakeFadeAddedThresholdPct,
+                BrakeFadeSourceFormula = BrakeFadeSourceFormula,
+                BrakeFadeUpdateSec = BrakeFadeUpdateSec,
                 VibrateOnNeutral = VibrateOnNeutral,
                 DebounceMs = DebounceMs,
                 MaxTravelMm = MaxTravelMm,
@@ -724,7 +767,7 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterEffectSettings Threshold { get; set; } = new MBoosterEffectSettings { FrequencyHz = 70, TriggerLevelPct = 60, DecayPct = 20 };
         public MBoosterEffectSettings Engine { get; set; } = new MBoosterEffectSettings { IntensityPct = 50 };
         public MBoosterEffectSettings RoadTexture { get; set; } = new MBoosterEffectSettings { IntensityPct = 50, SmoothnessPct = 50 };
-        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = 22 };
+        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = MBoosterUiConstants.TractionControlFreqDefaultHz };
         public MBoosterEffectSettings WheelSpin { get; set; } = new MBoosterEffectSettings { FrequencyHz = 30 };
         public MBoosterEffectSettings GearShift { get; set; } = new MBoosterEffectSettings { FrequencyHz = 22 };
         public MBoosterEffectSettings GForce { get; set; } = new MBoosterEffectSettings { MaxTravelMm = 10, ResponseSpeedPct = 50 };
@@ -810,7 +853,7 @@ namespace MozaPlugin.Devices.MBooster
         // its slider's own range is wider than ABS's (10-100Hz, see
         // MBoosterUiConstants.TractionControlFreqMinHz/MaxHz), and unlike
         // ABS it has no Smoothness slider (SmoothnessPct goes unused).
-        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = 22 };
+        public MBoosterEffectSettings TractionControl { get; set; } = new MBoosterEffectSettings { FrequencyHz = MBoosterUiConstants.TractionControlFreqDefaultHz };
         // Wheel Spin — the acceleration-side counterpart to Lockup: a raw
         // wheel-slip physics heuristic (driven wheel speed vs vehicle speed
         // while accelerating, see MBoosterEffectWorker
@@ -869,20 +912,20 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterEffectSettings RoadTexture { get; set; } = new MBoosterEffectSettings { IntensityPct = 50, SmoothnessPct = 50 };
 
         // Brake Fade — NOT a vibration effect (no motor-frame wire type
-        // involved at all). While enabled and BrakeFadeOnsetC is exceeded,
+        // involved at all). Between BrakeFadeOnsetC and BrakeFadeFullC,
         // MBoosterEffectWorker ramps TWO real hardware calibrations in
-        // lockstep, each independently gated on already having a known base
-        // value (>= 0) to restore to:
+        // lockstep (MBoosterBrakeFade), each independently gated on already
+        // having a known base value (>= 0) to restore to:
         // - UpdateBrakeFadeTravelEnd rewrites mbooster-brake-travel-end
         //   (TravelEndMm's own wire command) so the pedal needs more
-        //   physical travel to reach 100%, capped at
-        //   MBoosterUiConstants.BrakeFadeMaxTravelEndMm.
+        //   physical travel to reach 100% — up to BrakeFadeAddedTravelMm,
+        //   capped at MBoosterUiConstants.BrakeFadeMaxTravelEndMm.
         // - UpdateBrakeFadeThreshold rewrites mbooster-brake-threshold
         //   (MaxThresholdKg's own wire command) so the pedal needs more
-        //   load-cell force to reach 100%, capped at
-        //   MBoosterUiConstants.BrakeFadeMaxThresholdKg — this is what
-        //   actually makes the pedal feel "softer" (more effort needed for
-        //   the same signal). MaxForceKg is now also a real wire calibration
+        //   load-cell force to reach 100% — up to BrakeFadeAddedThresholdPct,
+        //   capped at MBoosterUiConstants.BrakeFadeMaxThresholdKg — this is
+        //   what actually makes the pedal feel "softer" (more effort needed
+        //   for the same signal). MaxForceKg is now also a real wire calibration
         //   (see docs/protocol/devices/mbooster.md "Pedal Feel"), but Brake
         //   Fade deliberately still ramps MaxThresholdKg, not MaxForceKg:
         //   Threshold rescales the sensor's own 0-100% span, while Max Force
@@ -1171,14 +1214,10 @@ namespace MozaPlugin.Devices.MBooster
         public readonly bool   AbsActive;
         public readonly bool   TcActive;
         public readonly double VehicleSpeedMs;
-        // Per-wheel speeds (FeedbackData.WheelSpeed) for Wheel Spin / Lockup.
-        // HasWheelSpeeds is false when the game reader doesn't declare the
-        // WheelsSpeed capability (e.g. iRacing) — both effects then stay off.
-        public readonly bool   HasWheelSpeeds;
-        public readonly double MaxWheelSpeedMs;
-        public readonly double MinWheelSpeedMs;
-        // Slip reference: FeedbackData.GroundSpeed when reported, else VehicleSpeedMs.
-        public readonly double GroundSpeedMs;
+        // Lockup / Wheel Spin amounts 0..1 (Haptics.WheelSlipDetector), 0 while
+        // not locking / spinning or when the game gives no source.
+        public readonly double WheelLock01;
+        public readonly double WheelSpin01;
         // Vertical chassis acceleration, in G — SimHub's StatusDataBase.
         // AccelerationHeave (nullable; 0 when a game doesn't report it).
         // There's no generic suspension-travel telemetry in SimHub at all
@@ -1194,17 +1233,14 @@ namespace MozaPlugin.Devices.MBooster
         // MBoosterEffectWorker.UpdateGForceRequest and
         // docs/protocol/devices/mbooster.md "G-Force".
         public readonly double LongitudinalG;
-        // Peak brake temperature across all 4 corners, normalized to
-        // Celsius regardless of the game's reported TemperatureUnit —
-        // sourced from StatusDataBase.BrakesTemperatureMax (nullable; 0
-        // when a game doesn't report it). Used by Brake Fade. Unlike
-        // SuspensionHeaveG this is a real, direct measurement (not a
-        // proxy) when the game populates it — but per-corner brake temp is
-        // less universally supported across SimHub's game plugins than
-        // basics like Brake/SpeedKmh, so 0 (unpopulated) is a real
-        // possibility for some titles. See docs/protocol/devices/
-        // mbooster.md "Brake Fade".
+        // Peak brake temperature across all 4 corners, in Celsius —
+        // StatusDataBase.BrakesTemperatureMax (MBoosterBrakeFade.SourceProperty),
+        // converted from BrakeTempUnit (SimHub's TemperatureUnit). A plain
+        // double: 0 in the reported unit when a game doesn't fill in the
+        // corners, which some titles don't. Used by Brake Fade. See
+        // docs/protocol/devices/mbooster.md "Brake Fade".
         public readonly double BrakeTempC;
+        public readonly string? BrakeTempUnit;
         // Monotonic gear-shift counter — incremented once in
         // MozaPlugin.DataUpdate each tick SimHub's Gear string differs from
         // the previous one (its own string latch, independent of the
@@ -1234,9 +1270,9 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterTelemetrySnapshot(
             bool gameRunning, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
             bool absActive, bool tcActive,
-            double vehicleSpeedMs, bool hasWheelSpeeds, double maxWheelSpeedMs, double minWheelSpeedMs,
-            double groundSpeedMs, double suspensionHeaveG, double longitudinalG,
-            double brakeTempC, int gearShiftSeq, bool gearIsNeutral, int clutchBitePointPct,
+            double vehicleSpeedMs, double wheelLock01, double wheelSpin01,
+            double suspensionHeaveG, double longitudinalG,
+            double brakeTempC, string? brakeTempUnit, int gearShiftSeq, bool gearIsNeutral, int clutchBitePointPct,
             bool bitePointUsesOwnPedal, double bitePointClutch01, Func<double>? bitePointLiveClutch01)
         {
             BitePointLiveClutch01 = bitePointLiveClutch01;
@@ -1252,18 +1288,17 @@ namespace MozaPlugin.Devices.MBooster
             AbsActive = absActive;
             TcActive = tcActive;
             VehicleSpeedMs = vehicleSpeedMs;
-            HasWheelSpeeds = hasWheelSpeeds;
-            MaxWheelSpeedMs = maxWheelSpeedMs;
-            MinWheelSpeedMs = minWheelSpeedMs;
-            GroundSpeedMs = groundSpeedMs;
+            WheelLock01 = wheelLock01;
+            WheelSpin01 = wheelSpin01;
             SuspensionHeaveG = suspensionHeaveG;
             LongitudinalG = longitudinalG;
             BrakeTempC = brakeTempC;
+            BrakeTempUnit = brakeTempUnit;
             GearShiftSeq = gearShiftSeq;
             GearIsNeutral = gearIsNeutral;
         }
 
         public static readonly MBoosterTelemetrySnapshot Empty =
-            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, false, 0, 0, 0, 0, 0, 0, 0, false, -1, true, double.NaN, null);
+            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, true, double.NaN, null);
     }
 }

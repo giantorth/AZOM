@@ -585,7 +585,7 @@ Built inline by [`MozaMBoosterProtocol.BuildMotorFrame`](../../../Protocol/MozaM
 | ID  | Name      | ParamK | Trigger condition (host-side, doc § 4)                                                                   |
 | --- | --------- | ------ | -------------------------------------------------------------------------------------------------------- |
 | `1` | ABS       | 2000   | `absActive > 0.1` from SimHub                                                                            |
-| `2` | Lockup    | 2640   | Heavy brake (>0.8) + slowest wheel < 30 % of ground speed; off when the game has no per-wheel speed      |
+| `2` | Lockup    | 2640   | Brake > 20 % + a wheel locking per the game's lock source (see "Wheel lock / spin source")               |
 | `3` | Threshold | 3080   | Rising edge on brake > 0.6; release at < 0.3 (hysteresis)                                                |
 | `4` | Engine    | 1000   | `rpm > 0.8 × idleRpm` — runs continuously                                                                |
 
@@ -793,21 +793,35 @@ completing poll is the firmware's only exit from debug mode / MotorMode 8.
 
 ## Stream lane
 
-Motor frames go through one coalescing lane per pedal axis, each owned by
-that axis's effect worker:
+Motor frames go through two coalescing lanes per pedal axis, both owned by
+that axis's effect worker: one for vibrations, one for G-Force.
 
 ```text
-StreamKind.MBoosterEffect      = 17   axis 0
-StreamKind.MBoosterEffectAxis1 = 44   axis 1
-StreamKind.MBoosterEffectAxis2 = 45   axis 2
+StreamKind.MBoosterEffect      = 17   axis 0 vibrations
+StreamKind.MBoosterEffectAxis1 = 44   axis 1 vibrations
+StreamKind.MBoosterEffectAxis2 = 45   axis 2 vibrations
+StreamKind.MBoosterGForce      = 46   axis 0 G-Force
+StreamKind.MBoosterGForceAxis1 = 47   axis 1 G-Force
+StreamKind.MBoosterGForceAxis2 = 48   axis 2 G-Force
 ```
 
-Per protocol note § 4 the worker emits at most one motor frame per tick
+Per protocol note § 4 the worker emits at most one vibration frame per tick
 (~50 Hz), so one latest-wins lane per axis is sufficient — the same
 property the doc relies on when it says "the motor plays the instantaneous
-amplitude you send". It also means that when several effects are active in
-one tick, only the last frame emitted reaches the wire; the worker's
-emission order is the priority ladder.
+amplitude you send". It also means that when several vibration effects are
+active in one tick, only the last frame emitted reaches the wire; the
+worker's emission order is the priority ladder.
+
+**G-Force has its own lane.** G-Force (id 6) is a travel offset, refreshed
+every tick while it is enabled and a game runs, or while its Test toggle is on.
+It used to share the vibration lane ahead of the cues, so any vibration frame
+in the same tick overwrote it. Bug report 3ZBP67T1 (ABS and G-Force Test
+toggles both on): 213 ABS frames went out from 19:53:28.848 to 19:53:33.087
+and no G-Force frame, although the G-Force test flipped direction during that
+gap. Now both frames go out every tick. The unit echoes two `24/b1` frames
+for different ids in one tick (same capture, 19:53:25.709: ABS disable +
+G-Force enable). Not verified: whether the motor plays a vibration on top of
+a held G-Force offset.
 
 Keepalives go via the one-shot FIFO (`MozaSerialConnection.Send`) so
 they aren't coalesced.
@@ -850,22 +864,21 @@ keeps `MozaMBoosterChannelsProvider` installed.
 by pedal **role**: each worker plays the channel of its own role
 (`MBoosterDeviceController.AxisRole`), routed to its unit through
 `MotorDeviceForRole` like every other effect. The tone mixer sums an effect
-set into one tone per channel; one oscillator per pedal because the axis
-lane carries one motor frame per tick and whether the firmware sums
+set into one tone per channel; one oscillator per pedal because the axis's
+vibration lane carries one frame per tick and whether the firmware sums
 concurrent effect ids is unverified.
 
 **Wire.** ShakeIt has already mixed the effects, so there is no host-side
 waveform: each tick sends a constant `24/b1` frame on effect id 4 (Engine's
 slot, like every effect without a verified id of its own) with
 `amp = clamp(gain, 0, 1) × 0.10` — gain 1.0 lands on the plugin's own
-100 % ceiling — `freq` clamped to 5–200 Hz and
+100 % ceiling — times the [travel span gain](#travel-span-scaling), `freq` clamped to 5–200 Hz and
 `param1 = ComputeParam1(ParamKEngine, freq)`. A disable frame goes out on the
 deactivation edge (gain below `1e-4`, or no sample for 500 ms).
 
-**G-Force sharing.** G-Force (id 6) and ShakeIt (id 4) share the axis lane.
-When both are active in the same tick they take alternate ticks (25 Hz each)
-so neither masks the other; both are level-set frames. Not yet checked on
-hardware.
+**G-Force.** G-Force (id 6) streams on the axis's G-Force lane (see
+[Stream lane](#stream-lane)), so it and the ShakeIt tone both go out every
+tick.
 
 **Source switch.** Each worker sees the edge on its next tick and disables
 whatever the old source left playing on its unit (`SilenceEffects(keepGForce:
@@ -887,6 +900,43 @@ reproduces protocol note § 4 verbatim:
 Engine intensity is clamped to 10 % at apply time (doc § 4 default
 `engineScale = 0.01`, clamped to `[0, 0.1]`) — engine runs
 continuously and would dominate the other effects without this cap.
+
+### Travel span scaling
+
+The firmware plays a vibration amplitude in proportion to the pedal's usable
+travel (End − Start). Bug report JG4RRS37: the reporter ran the ABS test
+(14 Hz, amplitude swinging 0–0.0999) while moving End of Travel through ten
+values from 21.8 to 49.7 screw mm, with Start fixed at 14 mm. The `24/b1`
+amplitude on the wire was identical for every value, but the felt strength
+followed the span: a wide range was strong and a narrow one almost nothing.
+The firmware stores each End write as a fraction of the 53.5 mm stroke
+(`param_manage.c:340 Table 2, Param 49 Written`: 21.78 mm → 0.40711, 49.70 mm
+→ 0.92898), so it works in travel-normalized units.
+
+Not measured: whether the law is exactly linear, and whether Start counts
+the same as End (only End moved in JG4RRS37). Road Texture is assumed to share
+the vibration output stage; G-Force is not scaled, because Pit House edits its
+Max Pedal Travel as absolute mm.
+
+With **Rescale Effects** on, `MBoosterEffectWorker` multiplies every `24/b1`
+amplitude (every effect on the Engine slot and the ShakeIt tone included) and
+Road Texture's Intensity by `EffectReferenceTravelMm ÷ span`, once per tick
+(`TravelGain`):
+
+- **Setting:** one global switch below Start / End of Travel
+  (`MozaPluginSettings.MBoosterRescaleEffects`), with the gain for the
+  slider's span beside it (`TravelSpanGain`). New installs get it on;
+  existing settings files keep it off, so effects tuned before it existed keep
+  their strength. Off means a gain of 1.
+- **Reference:** 45.9 screw mm, the pedal's full 3.8–49.7 mm travel. The
+  effect ceilings hold there, so a shorter span only ever gains.
+- **Span:** the travel registers (`0x84`/`0x85`) of the unit the frames go to,
+  from its read-back or write echo, so a Brake Fade write counts at once. While
+  the unit hasn't reported, the pedal's profile value is used. With either end
+  unknown the gain is 1.
+- **Floor:** a span below the 3.8 mm minimum gap counts as 3.8 mm (gain 12.1).
+- `EncodeAmp` and `EncodeRoadTextureLevel` saturate at full scale, so on a very
+  short span a high Intensity flattens at the top instead of growing further.
 
 ### Effects card UI
 
@@ -1227,12 +1277,10 @@ fixed user-set value — same transformation as Engine/ABS, no new wire
 evidence needed since Lockup's wire command (effect type 2) was already
 verified.
 
-Unlike ABS/Engine/Road Texture, Lockup's *activation* gate is
-untouched — it's the most sophisticated of the four (wheel-slip
-detection: `brake > 0.8 && groundSpeed > 5 && minWheelSpeed <
-groundSpeed * 0.3`; see "Wheel-speed source" under Wheel Spin). Only the frequency computation changed; the
-detection heuristic that decides *whether* to fire is exactly what it
-was before. The sustained Test toggle bypasses that heuristic entirely
+Unlike ABS/Engine/Road Texture, Lockup's *activation* comes from
+wheel-lock detection, not a game flag (see "Wheel lock / spin source"
+under Wheel Spin); its intensity is the lock amount (0–1) × the
+Intensity ceiling. The sustained Test toggle bypasses detection entirely
 (same substitution the old 1s pulse used — live brake position stands
 in for "is the wheel locking", since there's no live wheel-slip signal
 to preview against outside a real drive), live-tracking Frequency/
@@ -1327,122 +1375,246 @@ Both restore to the user's configured base value as brake temperature
 cools. No new/unverified wire ID involved for either — both reuse
 commands already confirmed real via Pit House USB captures.
 
-**This trades a hardware-verification risk for a different one: write
-frequency on a calibration channel.** Every other calibration write in
-this app — `TravelStartMm`/`TravelEndMm`, `EndstopFrontStiffness`/
+**These writes wear the pedal's EEPROM.** Every other calibration write
+in this app — `TravelStartMm`/`TravelEndMm`, `EndstopFrontStiffness`/
 `EndstopEndStiffness`, `CurveY`, `MaxThresholdKg` — only fires when a
-user drags a slider thumb, i.e. rarely, by design. There's no capture
-evidence or protocol-note guidance on whether the device is fine being
-written to repeatedly in real time (e.g. EEPROM wear if the firmware
-persists every write to flash rather than holding it in RAM until some
-explicit "commit"). `MBoosterEffectWorker.UpdateBrakeFadeTravelEnd`/
-`UpdateBrakeFadeThreshold` each mitigate this with their own explicit
-throttle rather than writing on every 20ms tick:
+user drags a slider thumb, i.e. rarely, by design. Brake Fade writes on
+its own, for as long as the brakes are hot. The user reports (2026-11-27)
+that the firmware stores both registers in EEPROM, so every write is a
+wear cycle and an override survives a power cycle. `UpdateBrakeFade`
+rations them on one shared schedule rather than writing on every 20ms
+tick:
 
-- `BrakeFadeWriteMinIntervalSec = 0.5` — at most one write every 500ms,
-  per calibration (Travel End and Max Threshold throttle independently).
+- **Update Rate** (`MBoosterEffectSettings.BrakeFadeUpdateSec`, 10–120 s,
+  default 15, the card's slider beside Source) — at most one round per
+  interval for both registers together. It was a fixed 10 s
+  (`BrakeFadeWriteMinIntervalSec`; the user asked for 5–10 s or less often).
+  Cooling back to the base value waits for its round too. It used to
+  bypass the throttle as a "safety" restore, so brakes hovering at the
+  onset temperature could write on every crossing.
 - `BrakeFadeWriteMinDeltaMm = 0.2` / `BrakeFadeWriteMinDeltaKg = 1.0` —
-  ignore target changes smaller than this (brake temp telemetry can be
-  noisy; not every fluctuation should become a wire write).
-- **Exception**: restoring to the exact configured base value (brakes
-  cooled below onset, or the effect gets disabled) always goes through
-  immediately for both, bypassing both the interval and delta checks —
-  this is a safety action, not a cosmetic ramp step, so it's never
-  throttled away.
+  within a round, a register is written only if its target moved this far
+  from what it holds, or is back at the base.
+- **Written at once**: an Enable or Test toggle edge (the user expects to
+  feel it), and `RestoreBrakeFade`'s lifecycle restores below. Both count
+  as the round's write, so the next temperature-driven write waits an
+  interval.
 
-**Each calibration requires its own known-safe value to restore to, or
-it individually stays fully inert.** `TravelEndMm`'s and
-`MaxThresholdKg`'s shared `-1` sentinel means "not yet set from this
-plugin" — the plugin doesn't know what the device's real current
-calibration is in that state (see "Pedal Feel" below on the Max Force
-fix that hit this same wall for `MaxThresholdKg` specifically). If
-`TravelEndMm < 0`, the travel-extension half does nothing; if
-`MaxThresholdKg < 0`, the force half does nothing — independently, so
-a user who's only configured one of the two still gets that one
-working. The user must configure both base values (drag the Pedal Feel
-Travel range slider and the Sim Input Mapping Max Threshold slider,
-each once) to get the full combined effect.
+The cost is lag: the pedal follows brake temperature in Update Rate steps, and the
+card's "now" values with it. Dragging Added Travel / Added Max Threshold
+while Test is on shows on the pedal at the next round, not at once.
 
-**Residual shutdown risk, explicitly accepted, not fully closed.** If
-the app is force-quit or crashes while brake temp is above onset (an
-override is live), the device can be left holding the extended
-Travel End / raised Max Threshold indefinitely — there is no watchdog
-outside this worker's own tick loop. `MBoosterEffectWorker.RestoreBrakeFade`
-writes both calibrations back to their base values on the unit that holds
-the override (the unit they were written to, tracked separately from the
-pedal's current target), and runs whenever the override would otherwise be
-orphaned: on `Stop()` (the common clean-disconnect/plugin-shutdown path), on
-calibration suspension, when the pedal's role moves off Brake or its axis
-gate closes, and before fading a different unit after the pedal's target
-changes. An override is dropped once its restore is queued (or when there is
-no configured base to restore to); one whose write couldn't go out
-(disconnected) stays applied and is retried. None of this can cover an
-abrupt process kill. If
-the pedal ever feels permanently "long and soft" after an unclean exit,
-dragging the respective slider once (which always writes) fixes it
-immediately.
+**Each calibration fades from the value the card shows as the pedal's,
+and restores to it.** That's the profile's `TravelEndMm` /
+`MaxThresholdKg`, else (`-1`, never set in this profile) the pedal's own:
+`MBoosterDeviceController.UnfadedTravelEndMm` / `UnfadedThresholdKg` —
+the value a live (or leftover) override on that unit replaced, else the
+unit's read-back. The override comes first because the read-back cache
+takes write echoes, so after a fade write it holds the faded value; the
+worker keeps an applied override's replaced value itself
+(`_brakeFadeFrom*`). The fallback applies only on the pedal that owns
+the unit's singleton registers (`OwnsSingletonRegisters`, its calib
+device = the one Brake Fade writes); a register with no value yet (no
+read-back) stays inert until one arrives, the other can still ramp.
 
-**Telemetry**: `MBoosterTelemetrySnapshot.BrakeTempC`, sourced from
-`StatusDataBase.BrakesTemperatureMax` (peak across all 4 corners — any
-one wheel overheating should trigger fade) in `MozaPlugin.cs`'s
-`DataUpdate`, normalized to Celsius via a fail-soft substring check on
-`TemperatureUnit` (contains "F" → treat as Fahrenheit and convert;
-otherwise assume Celsius — the same "unit gotcha" style already used
-for `VehicleSpeedMs`'s km/h→m/s conversion, since the real set of
-`TemperatureUnit` string values SimHub's game plugins write isn't
-documented anywhere). Confirmed to genuinely exist as a
-`StatusDataBase` member (verified by reflecting `GameReaderCommon.dll`
-directly) — but per-corner brake temp is less universally populated by
-individual SimHub game plugins than basics like `Brake`/`SpeedKmh`, so
-0 (unpopulated) is a real possibility for some titles, in which case
-`ramp01` never exceeds 0 and the effect never fires.
+The card shows the same values: the Pedal Feel End of Travel and Sim
+Input Mapping Max Threshold sliders seed an unset field from the
+override-excluded read-back (`SettingsControl.MBoosterUnfadedReadback`,
+re-checked on the per-tick refresh), so a fade never shows as the
+pedal's value, nor gets saved as it by the next edit. Max Threshold
+used to seed an unset field with a fixed 100 kg whatever the pedal held.
 
-**Design**, in `MBoosterEffectWorker.UpdateBrakeFade` — called every
-tick, computes one shared `ramp01` fraction from brake temp (or 1.0
-while the sustained Test toggle is on, or 0.0 while disabled) and
-passes it to `UpdateBrakeFadeTravelEnd`/`UpdateBrakeFadeThreshold` so
-both calibrations progress in lockstep. Neither touches the
-motor-stream slot or vibration priority ladder at all (this is a
-completely separate mechanism from the other five effects). One
-slider:
+**Restores.** `MBoosterEffectWorker.RestoreBrakeFade` writes both
+calibrations back on the unit that holds the override (the unit they were
+written to, tracked separately from the pedal's current target), and runs
+whenever the override would otherwise be orphaned: on `Stop()` (the common
+clean-disconnect/plugin-shutdown path), on calibration suspension, when the
+pedal's role moves off Brake or its axis gate closes, and before fading a
+different unit after the pedal's target changes. It writes the configured
+base, or — when the profile no longer sets one (a profile switch mid-fade) —
+the value the override replaced, which the worker keeps beside each applied
+value. An override is dropped once its restore is queued; one whose write
+couldn't go out (disconnected) stays applied and is retried.
 
-- **Onset Temperature (°C)** (300–900,
-  `MBoosterEffectSettings.BrakeFadeOnsetC`, bounds in
-  `MBoosterUiConstants.BrakeFadeOnsetMinC`/`MaxC`, default 550) — the
-  brake temperature above which both calibrations start ramping. Unlike
-  Lockup's hardcoded wheel-slip heuristic, this is user-configurable
-  because real fade onset varies hugely by pad compound and game (road
-  pads ~300°C, race pads 600°C+).
+**Surviving a restart (unclean exit).** An override lives in EEPROM, so a
+crash or force-quit mid-fade leaves the pedal faded across restarts and
+power cycles, and a later session would read the faded End of Travel / Max
+Threshold back as if it were the pedal's own setting. So every override is
+persisted the moment it is written, in the global (not per-profile)
+settings: `MozaPluginSettings.MBoosterBrakeFadeOverrides`, keyed like
+`MBoosterKnownPedals` (serial key and transport identity), one
+`MBoosterBrakeFadeOverride` per unit — the config device id, and for each
+register the value written and the value it replaced (-1 pair = not
+overridden). The record follows every write and restore
+(`MBoosterDeviceController.SetBrakeFadeLive` → the plugin's
+`OnMBoosterBrakeFadeOverridesChanged`, `PersistSettings`) and is removed once
+nothing is overridden.
 
-Each calibration ramps linearly from its own base value at
-`BrakeFadeOnsetC` to its own cap
-(`MBoosterUiConstants.BrakeFadeMaxTravelEndMm` = 47.9mm, explicitly
-below `TravelMaxMm`'s 49.7mm slider ceiling per direct instruction, not
-derived from any spec; `BrakeFadeMaxThresholdKg` = 200kg, the
-theoretical full-scale `MaxThresholdKg`'s own wire encoding uses) at
-`BrakeFadeOnsetC + BrakeFadeSpanC` (`BrakeFadeSpanC = 200`, fixed, not
-user-configurable — same "one configurable knob, one fixed span"
-pattern Threshold's trigger/release hysteresis uses). If a base value
-is already at or above its own cap, there's no room to extend and that
-calibration is a no-op (never shrinks below the user's own configured
-base).
+On the next connect, once the lane's settings are final (serial resolved —
+no fade can run before then), the controller loads what was left and
+resolves it on the primary worker's tick (`ServiceBrakeFadeLeftovers`),
+comparing each register with the unit's own read-back (the connect read
+burst fills the `OutputRegisterValue` cache):
 
-The sustained Test toggle forces both caps for as long as it's on
-(same always-allow-off semantics as the other effects' tests — see
-`MBoosterDeviceController.SetEngineTestActive`), bypassing Enabled and
-the temperature gate — there's no live brake-temperature signal to
-preview against outside a real drive with genuinely hot brakes, and
-unlike those tests, this one produces a real, physically verifiable
-change: the pedal should visibly/physically require more travel and
-more force while the test is on, and snap back the moment it's
-switched off.
+- The unit still reports the exact value Brake Fade wrote: it is a leftover.
+  AZOM writes back the profile's value if the pedal that owns the unit's
+  Travel / Max Threshold registers sets one (what the connect apply writes;
+  writing it also wins any race with that apply), else the value the
+  override replaced.
+- It reports anything else: a profile apply, Pit House or a clean restore
+  already changed it. The record is dropped with no write.
+- It never reports within 30s, or the record names a unit id the lane doesn't
+  have (USB ↔ routed since; a routed chain finds its units after connect, so
+  this waits too): dropped, logged at Warn, nothing written.
 
-### Custom Effects — user-defined NCalc/SimHub-driven vibration (Experimental)
+No worker fades on the lane while a leftover is pending, so a fresh fade
+can't interleave with a restore. A restart while the brakes are hot
+therefore costs a restore then a new fade write. A clean shutdown restores
+but may not get to persist the cleared record (the handler skips once the
+plugin is shutting down); the next connect then finds the unit at its base
+and drops the record unwritten.
+
+**Telemetry**: `MBoosterTelemetrySnapshot.BrakeTempC`, from SimHub's
+`DataCorePlugin.GameData.BrakesTemperatureMax`
+(`StatusDataBase.BrakesTemperatureMax`, `MBoosterBrakeFade.SourceProperty`)
+in `MozaPlugin.DataUpdate`, unless the card's **Source** sets another
+(`MBoosterEffectSettings.BrakeFadeSourceFormula`, lane-wide; empty or the
+default property = the default). That's a SimHub property or formula
+(bare path, NCalc or `js:`, edited with Custom Effects' pencil/ƒₓ field —
+see "Custom Effects" below), evaluated by the worker each tick with the
+custom effects' haptics evaluator (`MBoosterBrakeFade.SourceTempC`) and by
+the card with `MozaPlugin.EvalHapticsFormula`. Its value is read in
+SimHub's temperature unit, like the default property, and the label says
+which; the snapshot's `BrakeTempUnit` falls back to the setting itself
+(`MozaPlugin.SimHubTemperatureUnit`) without game data. A raw game
+property in a fixed unit needs converting in the formula. Reflecting
+`GameReaderCommon.dll`:
+
+- `BrakesTemperatureMax` is a plain `double`, not nullable. SimHub sets it
+  to the max of `BrakeTemperatureFrontLeft/FrontRight/RearLeft/RearRight`
+  each frame, so it's the hottest corner — any one overheating wheel fades
+  the pedal. A game that doesn't fill in the corners leaves it 0, and the
+  fade never starts.
+- `TemperatureUnit` is the user's SimHub unit setting
+  (`GameUnitSettings.LocalTemperatureUnitString`, the name of enum
+  `LocalTemperatureUnit`: `Celcius` (sic), `Fahrenheit`, `Kelvin`), not a
+  per-game hint. `MBoosterBrakeFade.ToCelsius` converts from it ("F" →
+  Fahrenheit, "K" → Kelvin, anything else Celsius) and passes the raw unit
+  on as `BrakeTempUnit`. Kelvin used to be taken as Celsius, fading 273°
+  early.
+- The unit is per game: `GameManagerBase` converts every temperature with
+  `ConvertDegreesCToUserUnit` → its `GameUnitSettings` (the game's display
+  override, else SimHub's global units), and `StatusData` takes
+  `TemperatureUnit` from the same object. The card reads it without a
+  game running as `PluginManager.GameManager.GameUnitSettings`
+  (`MozaPlugin.SimHubTemperatureUnit`), the path SimHub's own dash
+  "Temperature Unit" text uses.
+
+**Design**, in `MBoosterEffectWorker.UpdateBrakeFade` with the math in
+`MBoosterBrakeFade` — called every tick on the worker whose pedal holds
+the Brake role, it computes one fade fraction from brake temp (1.0 while
+the sustained Test toggle is on, 0.0 while disabled) and passes each
+calibration's target to `UpdateBrakeFadeTravelEnd`/
+`UpdateBrakeFadeThreshold`, so both progress in lockstep. Neither touches
+the motor-stream slot or vibration priority ladder at all (this is a
+completely separate mechanism from the vibration effects). The settings
+are lane-wide (`MBoosterDeviceSettings.BrakeFade`, one brake temperature
+per unit); the bases are the Brake pedal's own. Four settings, all set
+on the card's graph (below):
+
+- **Onset Temperature** (230–1190°C,
+  `MBoosterEffectSettings.BrakeFadeOnsetC`, default 550) — fade starts.
+  The floor is ~450°F (230°C = 446°F, 503 K); it was 300°C (road pads
+  fade from ~300°C) until 2026-11-28.
+- **Maximum Fade Temperature** (240–1200°C, `BrakeFadeFullC`) — fade is
+  full. The two stay `BrakeFadeTempMinGapC` (10°C) apart; dragging one
+  past the other pushes it. Null (a profile from before this setting)
+  means Onset + `BrakeFadeLegacySpanC` (200), the old fixed span; the
+  first edit of either temperature stores it.
+- **Added Travel** (0–51.6 mm, `BrakeFadeAddedTravelMm`, default 10) —
+  pedal-face arc mm (see "Travel display: pedal-face arc mm"), the unit
+  the End of Travel slider shows, added to the base End of Travel at full
+  fade. The target is `ScrewMm(ArcMm(base) + fade × added)`. The range
+  ends at the most the cap leaves room for: arc(47.9) − arc(7.6, the
+  shortest End of Travel), floored to 0.1.
+- **Added Max Threshold** (`BrakeFadeAddedThresholdPct`, default 50) —
+  share of the base Max Threshold added at full fade:
+  `base × (1 + fade × pct / 100)`, capped at 200 kg. Its range runs to
+  the whole % that reaches 200 kg from the base
+  (`MBoosterBrakeFade.AddedThresholdMaxPct`: +300 % from 50 kg, 0 at
+  200), or 0–100 % while the base is unknown; it used to stop at +100 %.
+
+Temperatures are stored in °C but shown and dragged in SimHub's unit, in
+tens of it, so a °F pick stores a fractional °C; the °C bounds clamp after
+conversion.
+
+Fade is linear in temperature between Onset and Maximum Fade. Both
+targets are capped (`MBoosterUiConstants.BrakeFadeMaxTravelEndMm` =
+47.9 screw mm = 61.5 arc mm as the card shows it, explicitly below
+`TravelMaxMm`'s 49.7 screw mm (63.9 arc) slider ceiling per direct
+instruction, not derived from any spec; `BrakeFadeMaxThresholdKg` =
+200kg, the full scale of `MaxThresholdKg`'s wire encoding) and never go
+below the base. If a base value is already at or above its cap, that
+calibration is a no-op. Everything the card shows for travel is arc mm
+(`MBoosterTravelArc.ShownArcMm`); screw mm stays in the wire values, the
+cap constant and the worker's 0.2mm write delta.
+
+Before these settings, both calibrations ramped from the base straight to
+the caps over a fixed 200°C span — at full fade every pedal went to
+47.9 screw mm (61.5 arc) and 200kg, whatever its own setting.
+
+**Card readout** (`SettingsControl.RefreshMBoosterBrakeFadeReadout`, on
+the 500ms refresh and every Brake Fade edit), in SimHub's unit:
+
+- `BrakeFadeGraph`, against a fixed 130–1200°C axis (from 100° below the
+  Onset floor; ticks at round values of the shown unit; Onset / Maximum
+  Fade labelled above): what
+  the fade adds to End of Travel (cyan, arc mm, 0 to Added Travel's max
+  at the top) and Max Threshold (amber, % up to its 200 kg top), each flat to Onset,
+  ramping to Maximum Fade, flat after. The ramps are sampled through
+  `MBoosterBrakeFade.TravelEndMm/ThresholdKg`, so a cap flattens its line
+  early; the asked-for ramp then stays dashed up to its knee, which is
+  labelled with its Added amount (+mm / +%).
+  The left gutter has both values at no fade (the base), the right at full
+  fade; "—" and a faint line = base not set, nothing to fade. The base is
+  the Brake worker's (`MBoosterDeviceController.BrakeFadeStatus`) while it
+  runs, else the pedal's config. A dashed line marks the live brake
+  temperature (`MozaMBoosterRegistry.LatestTelemetry`) while a game runs;
+  while the fade runs (Enabled with a game, or Test), dots on the lines
+  carry what the pedal holds now — the last value written, so up to one
+  write round (Update Rate) behind. Test pins them to the full-fade knee.
+- The knees are the only editor (`BrakeFadeGraph.Dragged` →
+  `SettingsControl.MBoosterBrakeFadeGraph_Dragged`, which clamps and
+  stores; temperatures arrive in °C): Onset sideways; each full-fade knee
+  sideways (Maximum Fade) and up/down (its Added amount). Temperatures
+  snap to tens of the shown unit, Added Travel to 0.1 mm, Added Max
+  Threshold to 1 %; an axis moves only after 3 px, so a vertical drag
+  leaves the temperature alone.
+- With no device selected (the no-hardware preview) the card edits a
+  local copy (`_mboosterBrakeFadePreview`), never saved, so it still
+  responds.
+- A `StatusPill` beside Enable / Test: Off, Waiting for
+  pedal (no Brake worker running it: disconnected, leftovers pending,
+  calibration), Test, Waiting for game, Below onset, Fading n%, Full fade.
+- The **Source** field (`FormulaFieldTemplate`), labelled with the unit
+  its value is read in, under the graph.
+
+The sustained Test toggle holds both calibrations at their full-fade
+values for as long as it's on (same always-allow-off semantics as the
+other effects' tests — see `MBoosterDeviceController.SetEngineTestActive`),
+bypassing Enabled and the temperature gate — there's no live
+brake-temperature signal to preview against outside a real drive with
+genuinely hot brakes, and unlike those tests, this one produces a real,
+physically verifiable change: the pedal should visibly/physically
+require more travel and more force while the test is on, and snap back
+the moment it's switched off.
+
+### Custom Effects — user-defined NCalc/SimHub-driven vibration
 
 Seventh addition to the Effects card, and the first that isn't a fixed,
 pre-built effect: a user-addable list of custom effects
 (`MBoosterDeviceSettings.CustomEffects`, `List<MBoosterCustomEffect>`),
-each rendered as its own Expander in the "Custom Effects (Experimental)"
+each rendered as its own Expander in the "Custom Effects"
 card below the five built-in effects. Each entry has Name, Enable, a
 Formula field, an optional Threshold gate, and Frequency/Intensity
 sliders. A "+ Add Custom Effect" button creates a new blank entry; each
@@ -1452,27 +1624,22 @@ entry's own "Delete Effect" button removes it.
 the same dual-mode pencil/ƒₓ editor `docs/ncalc-channel-mapping.md`
 already built for the telemetry channel-mapper, applied to
 `MBoosterCustomEffect.Formula` instead of a channel's `SimHubProperty`.
-`MBoosterCustomEffectRow` (`UI/MBoosterCustomEffectRow.cs`) carries its
-own copy of the sync/serialize logic
-(`Expression`/`ApplyEditedFormula`/`MakeExpression`/
-`ApplyStoredToExpression`/`SerializeExpression`) mirroring
-`Devices/Ui/ChannelMappingRow.cs` line-for-line minus the FSR1/CM1
-boundary-stepper baggage that doesn't apply here:
+`MBoosterCustomEffectRow` derives from `FormulaFieldBase`
+(`UI/FormulaField.cs`), drawn by `SettingsControl.xaml`'s
+`FormulaFieldTemplate`; Brake Fade's source is the same field (a
+delegate-backed `FormulaField`), so both get identical buttons:
 
 - **Pencil** → the simple inline editor: a filterable, virtualized list
   of every live SimHub property name (`MozaPlugin.GetAllSimHubPropertyNames()`,
-  snapshotted once per tab repopulate so every row shares one backing
-  list). Picking one commits a bare property path.
-- **ƒₓ** → SimHub's own `BindingEditor` dialog (`SimHub.Plugins
-  .OutputPlugins.EditorControls`), opened against the shared
-  `NCalcEngineBase` (`MozaPlugin.ChannelFormulaEngine`) and a throwaway
-  copy of the row's `ExpressionValue` so the dialog never mutates the
-  live formula mid-edit — full NCalc `[prop]` expressions or a `js:`
-  JavaScript escape, exactly as in the dashboard/channel-mapper formula
-  dialog. `SettingsControl.MBoosterAdvancedEditFormula_Click` is a
-  byte-for-byte port of `DashboardManagementControl
-  .AdvancedEditMapping_Click`, retargeted at the custom-effects row
-  collection.
+  re-read on each open, as the game's properties change with the game).
+  Picking one commits a bare property path. One inline editor is open at
+  a time across all fields (`SettingsControl.FormulaFields`).
+- **ƒₓ** → SimHub's own `BindingEditor` dialog through
+  `FormulaEditing.EditAsync`, opened against the shared `NCalcEngineBase`
+  (`MozaPlugin.ChannelFormulaEngine`) on the shown formula — full NCalc
+  `[prop]` expressions or a `js:` JavaScript escape, exactly as in the
+  dashboard/channel-mapper formula dialog. OK stores the result (a sole
+  `[property]` unwrapped to a bare path), cancel leaves it.
 
 Formula stays a single persisted string (`MBoosterCustomEffect.Formula`)
 exactly like `ChannelDefinition.SimHubProperty` — no schema/persistence
@@ -1502,7 +1669,7 @@ last one processed reaches the motor (same latest-wins masking rule as
 every other pair in the priority ladder — see "Stream lane" above).
 Custom effects are emitted right after Engine/Road Texture and before
 Abs/Lockup/Threshold in `Tick()`, so a real safety-relevant braking cue
-always overrides an experimental custom effect, but a custom effect can
+always overrides a custom effect, but a custom effect can
 override ambient Engine vibration.
 
 Capped at `CustomEffectScaleMax = 0.10` (same ceiling as Engine) since a
@@ -2668,7 +2835,11 @@ generation 2 constants, because no V20 unit is known in the field.
   gap (`TravelMinGapMm`) stay in screw mm. The slider seeds from the stored
   value without rounding it to 0.1 screw mm.
 - The Pit House import preview shows the travel pair in arc mm.
-- G-Force max pedal movement still shows screw mm.
+- G-Force's Max Pedal Travel slider shows arc mm too: 0–19.4 (the shown
+  arc of the 15 screw mm cap, `GForceMaxTravelMaxArcMm`) in 0.1 steps, committed
+  through `ScrewMmForEdit` with bounds 0–15. `MaxTravelMm`, the Pit House
+  import and the wire's 15 mm full scale stay screw mm; the import preview
+  shows arc.
 
 ### Deadzone / Max Force — REVISED: real hardware calibration, not host-side (bug bundle 5VR5AQ8Y)
 
@@ -2863,6 +3034,16 @@ The sustained Test toggle substitutes the pedal's own press for
 for whichever role the pedal holds, raised by its own HID position, so
 the test works on any motorized pedal, not only the throttle.
 
+**ShakeIt port.** `MozaTractionControlContainer` ("Traction Control" in
+ShakeIt's AZOM group) plays the same formula: gated on `TCActive != 0`
+alone, `SynthesizeTractionControl(1, phase, TractionControlSmoothness01)`
+with the phase stepped at the tone frequency in the worker's 20 ms
+ticks (`MBoosterTickPhase`), the effect gain as Intensity (default 50)
+and the tone as Frequency (default `TractionControlFreqDefaultHz`, 22).
+The mBooster worker's ShakeIt path scales gain by the same 0.10 ceiling,
+so gain × ceiling × wave matches the tab's amplitude. On the mBooster
+device it is seeded onto the Throttle channel only.
+
 ### Wheel Spin — Traction Control's physics-heuristic sibling
 
 Seventh vibration effect, added with the exact same slider config as
@@ -2871,37 +3052,51 @@ same Engine-wire-slot reuse (`ProcessWheelSpinEffect`,
 `MBoosterEffectSynthesizer.SynthesizeWheelSpin` — another exact copy of
 `SynthesizeAbs`'s formula), but a deliberately different trigger:
 rather than reading SimHub's `TCActive` flag (which reflects whether
-the *game's own* TC system chose to intervene), Wheel Spin runs its own
-raw wheel-slip physics heuristic in `UpdateWheelSpinRequest` — the
-acceleration-side counterpart to Lockup's braking-side heuristic (see
-"Lockup rebuild" above):
+the *game's own* TC system chose to intervene), Wheel Spin fires on a
+driven wheel overspeeding under throttle — the acceleration-side
+counterpart to Lockup. Its intensity is the spin amount (0–1) × the
+Intensity ceiling.
 
-```text
-isSpinning = throttle > 0.8 && groundSpeed < 40
-          && maxWheelSpeed > groundSpeed * 1.3 && maxWheelSpeed - groundSpeed > 2
-```
+**Wheel lock / spin source.** `Devices/Haptics/HapticsTelemetrySignals.cs`
+`WheelSlipDetector`, run once per `DataUpdate` frame, feeds Lockup, Wheel
+Spin and the exported `AZOM.WheelLockup` / `AZOM.WheelSlip` (0/1). It picks
+a source from the game manager's `FeedbackCapabilities` (cached per manager,
+refreshed once a second), after SimHub's ShakeIt Wheels lock / slip effects
+(`WheelSlipEffect`) at default sensitivity:
 
-gated to `groundSpeed < 40` m/s (~144 km/h) since wheelspin is a
-low/mid-speed launch or corner-exit phenomenon, not something that
-should fire from flooring the throttle at speed in a tall gear. The
-2 m/s absolute margin keeps ordinary launch slip near standstill out.
+| Source        | Declared by (SimHub 9.13)                              | Lock (brake > 20 %)                                           | Spin (throttle > 10 %, ground < 144 km/h)          |
+| ------------- | ------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------- |
+| `DirectLock` / `DirectSlip` | External-sim manifests (`WheelsLockDirectMode`, 9.13+ / `WheelsSlipDirectMode`) | `FeedbackData.WheelLock`, max wheel | `FeedbackData.WheelSlip`, max wheel |
+| `DummyRadius` | AC Rally (`DetectLockFromWheelsRPSAndDummyRadius`)      | `RPS × 2.05 m ÷ body speed`: 0 at 0.6, full at 0.05, smoothed | (spin uses `WheelRps`)                             |
+| `WheelSpeed`  | F1, EA WRC, rF2 / LMU, RaceRoom, GT7, BeamNG, RBR, PMR, Rennsport, Wreckfest 2 | 40 % slower than ground → stopped wheel; PMR / Rennsport (`DetectLockFromWheelsSpeed`): `1 − 1.2 × wheel ÷ ground`, faded in to 30 km/h | overspeed 30 % → 60 %, and > 2 m/s |
+| `WheelRps`    | AC, ACC, AC EVO, AMS1/2, PC2, Forza, rF1, NR2003, ETS2 / ATS | 50 % → 80 % below the learned ratio, faded in to 20 km/h      | as `WheelSpeed`, wheel speed = RPS ÷ learned ratio |
+| `RpmVsSpeed`  | iRacing and any non-flight game with only Speed + RPM  | `Δ(ground ÷ RPM) per frame × 4000 × (brake 55 → 90 %)`        | same × (throttle 70 → 100 %), throttle > 40 %, brake ≤ 20 % |
 
-**Wheel-speed source.** `MozaPlugin.DataUpdate` reads SimHub's
-`NewData.FeedbackData.WheelSpeed[4]` (km/h, written by the game reader)
-and passes the fastest/slowest wheel plus `FeedbackData.GroundSpeed`
-(falling back to `SpeedKmh`, which some readers derive from wheel
-speed). The arrays are only trusted when
-`GameManager.GetFeedbackCapabilities().WheelsSpeed` is true (cached per
-manager, refreshed once a second). SimHub 9.13 declares it for
-the Codemasters reader (F1 2017–25, EA WRC), rFactor 2 / LMU, RaceRoom, GT7, BeamNG, RBR,
-Project Motor Racing and Wreckfest 2, but not iRacing or AC/ACC. Without
-it, Wheel Spin and Lockup stay off: an earlier fallback fired from pedal
-position alone (throttle > 0.9 / brake > 0.9) and buzzed on every
-launch and hard stop (ticket BRE60X3R). `FeedbackData.WheelSlip` is not
-used; its scale differs per reader (AC slip magnitude, rF2
-`1 - gripFract`, F1 signed slip ratio). The sustained Test toggle substitutes the
-pedal's own press (via the same `EffectiveOwnPress` helper Traction
-Control uses), gated at 60%.
+- The learned ratio is each axle's mean `|RPS| ÷ ground km/h`, taken off the
+  brake (< 5 %) above 50 km/h, per game and car (`CarId` / `CarModel`); usable
+  after 60 samples, then a 3000-sample window. Lock and spin from it stay off
+  until then (the diagnostics line shows `rps ratio F=…/60`).
+- `RpmVsSpeed` only sees the driven wheels with the clutch engaged: it is
+  muted for 500 ms after a gear change, in neutral, and with the clutch
+  > 5 % (ShakeIt has no clutch check on the brake side).
+- Wheel speed outranks the learned ratio when a reader has both (ShakeIt
+  takes RPS first); it needs no learning.
+- ShakeIt's brake pedal × speed path (`WheelSlipUseSimpleBraking`: ETS2 /
+  ATS, Bus Bound) is never used: firing from pedal position alone buzzed on
+  every launch and hard stop (ticket BRE60X3R). ETS2 / ATS take `WheelRps`
+  (the reader's `WheelRPS` is the SCS wheel velocity, first four truck
+  wheels; its `WheelSpeed` is that × 10, not km/h, so `WheelsSpeed` is
+  undeclared); Bus Bound takes `RpmVsSpeed`.
+- ShakeIt's percentile-calibrated `FeedbackData.WheelSlip` path is not ported;
+  its scale differs per reader. Games with only that fall to `RpmVsSpeed`.
+- The brake gate applies to every lock source (ShakeIt skips it for
+  `DummyRadius`), and nothing fires while `FeedbackData.IsFlying`.
+- On/off has hysteresis on the 0–1 amount: on at 0.10, off below 0.05.
+  `GroundSpeed` is the reference speed where the reader reports it, else
+  `SpeedKmh`.
+
+The sustained Test toggle substitutes the pedal's own press (via the same
+`EffectiveOwnPress` helper Traction Control uses), gated at 60%.
 
 This makes ABS/Traction Control (simple game-flag effects) and
 Lockup/Wheel Spin (raw physics-heuristic effects) a deliberate

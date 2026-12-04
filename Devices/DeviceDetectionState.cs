@@ -70,7 +70,7 @@ namespace MozaPlugin.Devices
         // HardwareApplier. Volatile for cross-thread visibility.
         public volatile MozaDeviceManager? BaseOwner;
 
-        // Flips true on the first base-ambient-brightness response (R21/R25/R27 family).
+        // Flips true on the first base-ambient-brightness response (Ultras, the only bases with a strip).
         public volatile bool BaseAmbientLedSupported;
         // Edge guard: fire the ambient probe at most once per base detect.
         public volatile bool BaseAmbientProbed;

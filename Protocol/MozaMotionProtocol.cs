@@ -102,6 +102,12 @@ namespace MozaPlugin.Protocol
         public const int PortCount = 8;
         public const int SupportedActuators = 4;
 
+        /// <summary>
+        /// Motion Manager's number for wire <paramref name="port"/> ("Device N", sockets Dev 1–8 on its
+        /// controller picture): each bank of four counts the other way.
+        /// </summary>
+        public static int SocketNumber(int port) => port <= 4 ? 5 - port : 13 - port;
+
         public const byte GroupWrite = 0x1E;
         public const byte GroupRead = 0x1F;
         public const byte GroupRunState = 0x20;
