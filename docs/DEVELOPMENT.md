@@ -157,7 +157,7 @@ touch session lifecycle, test a game switch explicitly.
 | `Telemetry/Era/`, `TestMode/`, `TileServer/` | Era policy (`MozaWheelEra`/`EraPolicy`, always resolved from the wheel — there is no user override); test-signal generator/catalog + the dashboard test pattern and the auto test-mode latch; tile-server state build/parse |
 | `Hardware/` | `HardwareApplier` (partials: core, `.Cm2`, `.MBooster`) — every hardware-side write path: `Apply*ToHardware`, the detection-gated `WriteIf*` family, CM2 write routing; plus `ProcessResponsivenessManager` (EcoQoS opt-out + timer resolution) |
 | `Settings/` | The whole settings domain: `MozaPluginSettings`, `MozaProfile`, `MozaProfileStore`, the separate `MozaChannelDefaults{Profile,Store}` (master channel mapper's own profile list), `BaseSettingCatalog`, `ProfileCoordinator` (persistence + main profile system + per-wheel-page accessors), `DeviceProfileCoordinator` + `DeviceProfiles/` (each device page's own profile store, `DeviceProfileRegistry`, the split migration) |
-| `Integration/` | SimHub-registration surfaces: `SimHubRegistrar` (`AZOM.*` properties + button actions), `ControlMapperBridge` + `MozaVariantProvider` (see [`docs/controlmapper.md`](controlmapper.md)) |
+| `Integration/` | SimHub-registration surfaces: `SimHubRegistrar` (`AZOM.*` properties + button actions), `ControlMapperBridge` + `MozaVariantProvider` (see [`docs/controlmapper.md`](controlmapper.md)), `SuccessorPlugin` (coexistence with AZOM 2.0, see [`docs/azom-2.0-migration.md`](azom-2.0-migration.md)) |
 | `UI/` | Plugin settings pane (`SettingsControl` + partials), status hints, diagnostics text/bundle, `TemperatureHistory`, custom controls (`UI/Controls/`, `namespace MozaControls`), PitHouse import wizard (`UI/Import/`), update check (`UI/UpdateCheck/`) |
 | `Sdk/` | Third-party SDK emulation: `SdkLifecycleCoordinator` (owns the servers + stub child process), CoAP server (`MozaSdkCoapServer`), `CoapStubManager`, `PitHouseUdp/` control server, CBOR codec, `Resources/` URI handlers. `CoapStub/` (separate console project) is the stub executable |
 | `Diagnostics/` | `MozaLog` (ring-buffered log wrapper), `SerialTrafficCapture` (frame ring + JSONL wire-trace sink), `FirmwareDebugLog`, `DeviceLogStore`/`DeviceLogParser` (display application log), `CaptureRedactor`, `Fsr1ProbeTool` |
@@ -195,6 +195,7 @@ extracting a collaborator.
   | `.Haptics.cs` | LFE test triggers + the ShakeIt channel bridge |
   | `.PedalHaptics.cs` | Pedal-haptics registry surface: routed-lane registration, definition deploy on detect, the ShakeIt per-channel post path, and the ShakeIt-vs-plugin-tab source gate (`PedalHapticsRoutedToShakeIt`) |
   | `.Shims.cs` | the remaining forwarder facade to extracted collaborators |
+  | `.Successor.cs` | dormant mode while AZOM 2.0 (`AzomPlugin.dll`) is enabled — see `Integration/SuccessorPlugin.cs` and [`azom-2.0-migration.md`](azom-2.0-migration.md) |
 
 - **`Telemetry/TelemetrySender`** (telemetry orchestrator): `.cs` (fields, ctor, `Rebind`, `Dispose`, nested `TierState`), `.Lifecycle.cs` (`Start`/`StartInner`/`Stop`), `.Tick.cs` (the timer loop and per-tick emitters), `.CatalogSync.cs` (resync probe, subscription growth, post-switch convergence), `.Subscription.cs`, `.Profile.cs`, `.Sessions.cs`, `.DashCommands.cs`, `.Library.cs` (configJson + library sync), `.Session09.cs`, `.DeviceLog.cs`, `.Frames.cs`.
 
@@ -566,12 +567,11 @@ Use `MozaDeviceConstants.ResolveWheelGuid(prefix)` to map a model prefix to a pa
 
 ### Adding a new telemetry channel
 
-Most new channels only need step 1 — set `simhub_property` (and optional `simhub_scale`) in `Data/Telemetry.json` and the resolver pulls the value via `PluginManager.GetPropertyValue`. Steps 2–4 are only required when the channel should also be readable via the legacy `SimHubField` snapshot path.
+Most new channels only need step 1 — set `simhub_property` (and optional `simhub_scale`) in `Data/Telemetry.json` and the resolver pulls the value via `PluginManager.GetPropertyValue`. Steps 2–3 are only for per-frame values computed from the track-map / radar snapshot (today only `PlayerIndex`); anything SimHub exposes as a property must use step 1.
 
 1. **`Data/Telemetry.json`** — ensure URL, compression, package_level; add `simhub_property` for a default mapping and `simhub_scale` when units differ (e.g. `0.01` for 0–100 → 0–1, `57.2957795` for radians → degrees). `simhub_scale` belongs to the JSON's **own** property: a user mapping (per-dashboard override or the per-game master mapper) replaces the property and resets the channel's scale to 1, so an override supplies the value in the channel's wire unit and a differing source unit is converted with a formula (`[prop]*100`). Inheriting the JSON scale silently zeroed integer channels — `ErsState` is `uint3` (4-bit, truncating) with scale `0.01`, so every mapped strat value under 100 packed as 0 — and saturated the ×100 percent channels; `DashboardProfileStore.ResolveDefaultBinding` is where the two are resolved together. `simhub_property: "@internal/<key>"` locks the channel to a plugin-computed value (add the `case` in `SimHubPropertyResolver`'s internal-channel switch).
-2. *(optional)* `Telemetry/Dashboard/DashboardProfileStore.cs` — URL suffix → `SimHubField` in `UrlFieldMap`.
-3. *(optional)* `Telemetry/Dashboard/DashboardProfile.cs` — extend the `SimHubField` enum.
-4. *(optional)* `Telemetry/Frames/GameDataSnapshot.cs` — field + `FromStatusData()` + `GetField()` case.
+2. *(optional)* `Telemetry/Dashboard/DashboardProfile.cs` — add a `SimHubField` enum member and name it in the channel's `simhub_field` (no `simhub_property`).
+3. *(optional)* `Telemetry/Frames/GameDataSnapshot.cs` — field, set in `PopulateCarLocations`, copied in `PopulateCarPositionsShared`, plus its `GetField()` case.
 
 ### String-typed channels (out-of-band on sess=0x01)
 

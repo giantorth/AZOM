@@ -156,9 +156,22 @@ namespace MozaPlugin
             // Flush any pending settings synchronously-ish before we ask SimHub
             // to tear down — ScheduleSave is debounced, but SimHub's own
             // shutdown also persists plugin settings, so this is belt-and-braces.
-            try { PersistSettings(); } catch { /* best-effort */ }
+            // A dormant instance loaded none.
+            if (!_dormant)
+            {
+                try { PersistSettings(); } catch { /* best-effort */ }
+            }
+            return RequestSimHubRestart(_pluginManager);
+        }
 
-            var pm = _pluginManager;
+        /// <summary>The exit request behind <see cref="RestartSimHub"/>, for callers
+        /// without a live instance. A null manager falls back to SimHub's current one.</summary>
+        internal static bool RequestSimHubRestart(PluginManager? pm)
+        {
+            if (pm == null)
+            {
+                try { pm = PluginManager.GetInstance(); } catch { }
+            }
             if (pm == null)
             {
                 MozaLog.Warn("[UpdateInstall] restart requested but PluginManager is null");

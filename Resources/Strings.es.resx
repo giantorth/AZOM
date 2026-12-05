@@ -1008,4 +1008,10 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Desvanecimiento máximo</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Frecuencia de Actualización (s)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efectos</value></data>
+  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 está en ejecución</value></data>
+  <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Reinicia SimHub para terminar el cambio de versión de AZOM.</value></data>
+  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0 (AzomPlugin.dll) está instalado pero desactivado en SimHub.</value></data>
+  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Cambiar a 2.0</value></data>
+  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Quitar 2.0</value></data>
+  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 ya está instalado</value></data>
 </root>

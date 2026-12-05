@@ -2,6 +2,18 @@
 
 All notable changes to the AZOM plugin are documented here.
 
+## [1.7.8]
+
+## Added
+
+- **Ready for upgrade to AZOM 2.0** adds support for retiring this plugin when 2.0 is released.
+
+## Fixed
+
+### Dashboards
+
+- **Wheel dashboard comes back after the PC wakes from sleep;** it stayed blank until telemetry was toggled off and on.
+
 ## [1.7.7]
 
 ## Highlights

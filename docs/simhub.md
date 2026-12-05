@@ -22,8 +22,8 @@ Core lifecycle — every plugin implements this.
 | `PluginManager PluginManager { set; }` | Injected by SimHub before `Init` |
 | `string LeftMenuTitle { get; }` | Label shown in SimHub's left nav |
 | `ImageSource PictureIcon { get; }` | Icon for the nav (nullable) |
-| `void Init(PluginManager pluginManager)` | Called once at startup |
-| `void End(PluginManager pluginManager)` | Called on shutdown |
+| `void Init(PluginManager pluginManager)` | Called at startup and on every plugin reload (see [Plugin activation and reloads](#plugin-activation-and-reloads)) |
+| `void End(PluginManager pluginManager)` | Called on shutdown and before every plugin reload |
 
 ### IDataPlugin
 
@@ -191,6 +191,15 @@ public void RequestApplicationExit(bool restart)
 The call raises the **internal** `ApplicationExitRequested` event carrying the `restart` flag; the SimHub WPF shell (`SimHubWPF.exe` — not in `SimHub.Plugins.dll`) subscribes and performs the actual teardown and (when `restart` is true) relaunch. The method is a no-op until `PluginManager.IsInitialized` is true, so call it after `Init` has run (e.g. from a UI action), not during early startup.
 
 SimHub also ships an "Automatic restart" user setting (the strings `HasAutomaticRestartEnabled` and "Automatic restart delay (seconds):" are present in the assembly), but its owning type and gating are not on `PluginManager` and were not reverse-engineered — `RequestApplicationExit(true)` is the load-bearing call and works regardless. (Note: `RequestReload` is a method on `DevicesPlugin`, not `PluginManager`; it reloads device/dashboard definitions without a full process restart.)
+
+### Plugin activation and reloads
+
+From `SimHubWPF.exe` (`MainWindow`) and `SimHub.Plugins.dll` (`PluginManager`), 9.13.9:
+
+- **`PluginsData\PluginsActivation.json`** is an array of `{ "ClassName", "IsEnabled", "ShowInMainMenu", "ShowInMainMenuPosition" }`. An entry matches a plugin on its full class name **or the last segment** of it. A user plugin with no entry goes to the "New plugins" dialog and stays disabled until ticked. A missing or empty file enables every plugin. Outside safe mode SimHub writes the file from the plugins loaded this session, so entries for absent DLLs are dropped.
+- **Exit order** (`RequestApplicationExit` and closing the window alike): `SaveSettings()` writes the activation file, then `PluginManager.End(finalize: true)` calls each plugin's `End`. A plugin's `End` can therefore edit the file after SimHub's last write.
+- **Reloads.** A game switch, or enabling/disabling plugins (settings, or the New plugins dialog), runs `PluginManager.End(finalize: false)` and then builds a **new** `PluginManager` with new plugin instances, all in the same process. The list of user plugins is built once at startup (`MainWindow.LoadData` → `InitModel`), so a DLL added later can't be enabled before a restart. `DevicesPlugin` is `IReusable`: it loads devices and evaluates `IDeviceExtensionFilter`s once per process, so extensions attached under one plugin set stay through later reloads.
+- **`PluginManager.GetInstance()`** (public static) returns the current manager, set at the start of its init. **`GetPlugins<IPlugin>()`** lists the enabled plugin instances; it is empty on a new manager until every plugin is constructed, and complete before the first `Init`.
 
 The MOZA plugin calls `RequestApplicationExit(true)` from `MozaPlugin.RestartSimHub()`, called automatically once an in-app update install succeeds; the update banner's "Restart SimHub" button is the fallback if that request can't be issued.
 
