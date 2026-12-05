@@ -241,3 +241,35 @@ in `ChannelCatalogParser.ClearBuffer` on every `StartInner` and waits for the
 wheel's fresh advertisement before the FF-init, and `DisplayWatchdog` treats
 a wheel-initiated CLOSE of the session the last tier-def rode (within 10 s of
 it) as a reject and restarts.
+
+### Host suspend/resume: the wheel drops every session
+
+Bundle R692HKVC (W17 on CS-Pro, Linux/Wine host, 8.5 h suspend) has a rolling
+capture starting at the resume:
+
+- ~100 ms after resume the wheel sends a type=0x81 device-init on sess=0x05
+  (`7c 00 05 81 05 00 05 00 fd 02`) with no host session frame before it,
+  then pushes data on 0x05.
+- From then on: no data chunk and no fc:00 ack on 0x01, 0x02 or 0x09. Host
+  retransmits of the device-log request on 0x01 (every ~2 s) and of the
+  configJson reply on 0x09 went unanswered for 90 s, until a manual telemetry
+  toggle. Meanwhile the wheel kept answering group-0x40 polls and `7c:23`
+  frames.
+- Bundles 4REJAM5Y and TV3W1RJS show the same: a seq restart on sess=0x05
+  after every resume (including a 47 s freeze), then silent core sessions
+  (TV3W1RJS: 19.7 h). The toggle (Stop → ~11 s silence → fresh opens)
+  always recovered it.
+- The 0x05 device-init answers the host's periodic display-config pair
+  `7C 27 0F 80 05 00 03 00 FE 01` + `7C 23 46 80 07 00 05 00 FE 01` — the
+  same port-open + FT-activate pair `SendFileTransferActivate` uses. In
+  these captures the wheel device-inited 0x05 once after each host session
+  open, and once after each resume.
+
+Plugin: the sender tick (`OnTimerElapsedInner`) compares wall-clock time with
+the previous tick before emitting anything. A gap of at least
+`SilenceGate.StopReopenSilenceMs` (11 s) with sessions open means the host
+slept or froze, so `RestartAfterHostSleep` runs a warm `RestartForSwitch`
+(Stop → Start, the telemetry toggle) and `StartInner` skips the silence wait:
+the sleep already was that silence. If the wheel did keep a session, it acks
+`ProbeAndOpenSessions`' close and the stale-session settle (above) holds the
+11 s before the opens.

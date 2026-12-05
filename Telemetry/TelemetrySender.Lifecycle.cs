@@ -122,6 +122,7 @@ namespace Azom.Telemetry
             int wheelLossGen = Volatile.Read(ref _wheelLossGen);
             bool afterWheelLoss = wheelLossGen != Volatile.Read(ref _wheelLossGenHandled);
             bool coldReprovoke = isFirstStartInProcess || forceColdReprovoke || afterWheelLoss;
+            bool afterHostSleep = Interlocked.Exchange(ref _skipSilenceGateOnce, 0) == 1;
             if (afterWheelLoss && !isFirstStartInProcess)
                 MozaLog.Info("[AZOM] Start: wheel was lost since the last start — taking the cold path (wide close + fresh catalog)");
             // Genuine new start (not a wedge retry) → fresh re-provoke budget.
@@ -143,7 +144,13 @@ namespace Azom.Telemetry
             // reactively in ProbeAndOpenSessions, whose acked-close settle
             // enforces the equivalent silence before the fresh opens.
             int waitMs = _silenceGate.RemainingStopReopenWaitMs(preStopTicks);
-            if (!isFirstStartInProcess)
+            if (afterHostSleep)
+            {
+                MozaLog.Debug(
+                    "[AZOM] Start: host slept past the silence gate — skipping the wait " +
+                    "(stale-session settle still applies if the wheel acks a close)");
+            }
+            else if (!isFirstStartInProcess)
             {
                 long elapsedMs = (System.DateTime.UtcNow.Ticks - preStopTicks)
                     / System.TimeSpan.TicksPerMillisecond;
@@ -530,6 +537,8 @@ namespace Azom.Telemetry
             double intervalMs = _baseTickMs;
             var timer = new Timer(intervalMs) { AutoReset = true };
             timer.Elapsed += OnTimerElapsed;
+            // A previous cycle's last tick is not a sleep gap.
+            Interlocked.Exchange(ref _lastTickUtcTicks, 0);
             _sendTimer = timer;
             // A Stop() landing between StartInner's last gate and the assignment
             // above ran its Exchange against null — reclaim the orphan here.
