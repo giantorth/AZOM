@@ -2,6 +2,12 @@
 
 All notable changes to the AZOM plugin are documented here.
 
+## [1.7.8]
+
+## Added
+
+- **Ready for upgrade to AZOM 2.0** adds support for retiring this plugin when 2.0 is released.
+
 ## [1.7.7]
 
 ## Highlights

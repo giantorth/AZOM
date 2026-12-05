@@ -1003,4 +1003,10 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>完全衰减</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>更新间隔 (秒)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>重新缩放效果</value></data>
+  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 正在运行</value></data>
+  <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>请重启 SimHub 以完成 AZOM 版本切换。</value></data>
+  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0（AzomPlugin.dll）已安装，但在 SimHub 中处于关闭状态。</value></data>
+  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>切换到 2.0</value></data>
+  <data name="Button_RemoveAzom2" xml:space="preserve"><value>移除 2.0</value></data>
+  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 已安装</value></data>
 </root>

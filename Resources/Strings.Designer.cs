@@ -1068,5 +1068,11 @@ namespace MozaPlugin.Resources
         public static string Status_BrakeFadeFull => Get("Status_BrakeFadeFull");
         public static string SliderLabel_UpdateRateS => Get("SliderLabel_UpdateRateS");
         public static string Label_RescaleEffects => Get("Label_RescaleEffects");
+        public static string Banner_AzomSuccessorRunning_Title => Get("Banner_AzomSuccessorRunning_Title");
+        public static string Banner_AzomSwitchRestart => Get("Banner_AzomSwitchRestart");
+        public static string Banner_AzomSuccessorInstalled => Get("Banner_AzomSuccessorInstalled");
+        public static string Button_SwitchToAzom2 => Get("Button_SwitchToAzom2");
+        public static string Button_RemoveAzom2 => Get("Button_RemoveAzom2");
+        public static string Status_InstallFailedSuccessorPresent => Get("Status_InstallFailedSuccessorPresent");
     }
 }
