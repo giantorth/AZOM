@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Text;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// Scalar payload codec helpers for the MOZA SDK over CoAP. The capture

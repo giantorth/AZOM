@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// Evaluates a channel mapping that is a SimHub <b>formula</b> rather than a

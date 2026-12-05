@@ -7,9 +7,9 @@ using BA63Driver.Mapper;
 using SerialDash;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     /// <summary>
     /// Virtual ILedDeviceManager for devices whose live LEDs are one or more strips of
@@ -72,9 +72,9 @@ namespace MozaPlugin.Devices.Led
         /// <summary>Wire layout of a strip on <paramref name="dm"/>, or null if unknown.</summary>
         protected abstract LedZoneLayout? StripLayout(MozaDeviceManager dm, int strip, int ledsPerStrip);
         /// <summary>Pipe the strips are written to (null = not available).</summary>
-        protected abstract MozaDeviceManager? Pipe(MozaPlugin plugin);
+        protected abstract MozaDeviceManager? Pipe(AzomPlugin plugin);
         /// <summary>Whether live frames may go out now (link up, device in live mode).</summary>
-        protected abstract bool LaneReady(MozaPlugin plugin);
+        protected abstract bool LaneReady(AzomPlugin plugin);
         public abstract bool IsConnected();
         public abstract string GetSerialNumber();
         public abstract string GetFirmwareVersion();
@@ -131,7 +131,7 @@ namespace MozaPlugin.Devices.Led
             }
             else
             {
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 var leds = plugin != null ? Pipe(plugin)?.Leds : null;
                 for (int s = 0; s < _lastBitmask.Length; s++)
                 {
@@ -240,7 +240,7 @@ namespace MozaPlugin.Devices.Led
                 if (overrideColors.Length > 0)
                     colors = MozaLedDeviceManager.ApplyOverrides(colors, overrideColors, 0, totalLeds);
 
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin == null || !LaneReady(plugin)) return;
                 var dm = Pipe(plugin);
                 if (dm == null) return;
@@ -317,9 +317,9 @@ namespace MozaPlugin.Devices.Led
         /// </summary>
         internal void TickKeepalive()
         {
-            if (MozaPlugin.IsShuttingDown || _hostClosed) return;
+            if (AzomPlugin.IsShuttingDown || _hostClosed) return;
 
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !LaneReady(plugin)) return;
             if (!IsConnected()) return;
             if ((HonorsUploadStandDown && UploadProgressLedBar.IsStandDownActive) || _uploadPaused) return;

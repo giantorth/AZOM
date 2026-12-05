@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// Finds the widget images an mzdash references (<c>MD5/&lt;32hex&gt;.&lt;ext&gt;</c>)

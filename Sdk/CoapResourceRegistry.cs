@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// Maps CoAP Uri-Path values to <see cref="CoapResourceHandler"/> instances.

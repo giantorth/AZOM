@@ -1,6 +1,6 @@
 using System.Threading;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>Positively-identified passive-shifter model. <c>Unknown</c> until a
     /// probe resolves it: the standalone-USB lane resolves it from the PID at connect

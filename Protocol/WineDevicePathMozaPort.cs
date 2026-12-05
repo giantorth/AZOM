@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// <see cref="IMozaPort"/> that opens a serial device DIRECTLY by its unix

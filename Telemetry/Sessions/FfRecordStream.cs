@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>One decoded FF property record lifted off a session stream.</summary>
     internal readonly struct FfRecord

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Telemetry.Dashboard;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// Builds <see cref="ChannelMappingRow"/> lists for the per-wheel
@@ -29,7 +29,7 @@ namespace MozaPlugin.Devices.Ui
             }
         }
 
-        public static BuildResult Build(MozaPlugin plugin)
+        public static BuildResult Build(AzomPlugin plugin)
         {
             if (plugin == null) return new BuildResult(null, "");
 
@@ -57,7 +57,7 @@ namespace MozaPlugin.Devices.Ui
         /// fields are protocol-filled and omitted. Each row carries the field's
         /// current mapping (user override or catalog default) + input scale range.
         /// </summary>
-        private static BuildResult BuildFromFsr1Catalog(MozaPlugin plugin, NCalcEngineBase? engine, IReadOnlyList<string> props)
+        private static BuildResult BuildFromFsr1Catalog(AzomPlugin plugin, NCalcEngineBase? engine, IReadOnlyList<string> props)
         {
             var rows = new List<ChannelMappingRow>();
             // Follow the ACTIVE dashboard (like a CM2/modern display): show only the
@@ -117,7 +117,7 @@ namespace MozaPlugin.Devices.Ui
         /// field key to a SimHub property; values are streamed as big-endian float32.
         /// Default mappings are blank (best-effort labels only) so users assign channels.
         /// </summary>
-        public static BuildResult BuildForCm1(MozaPlugin plugin)
+        public static BuildResult BuildForCm1(AzomPlugin plugin)
         {
             if (plugin == null) return new BuildResult(null, "");
             var engine = plugin.ChannelFormulaEngine;
@@ -148,7 +148,7 @@ namespace MozaPlugin.Devices.Ui
         /// catalog-synthesised profile (tier-def channels — never FSR1). Independent
         /// of the wheel's profile/catalog.
         /// </summary>
-        public static BuildResult BuildForCm2(MozaPlugin plugin, Telemetry.TelemetrySender? cm2Sender)
+        public static BuildResult BuildForCm2(AzomPlugin plugin, Telemetry.TelemetrySender? cm2Sender)
         {
             if (plugin == null) return new BuildResult(null, "");
             var profile = cm2Sender?.Profile;
@@ -157,7 +157,7 @@ namespace MozaPlugin.Devices.Ui
             return BuildFromProfile(profile, plugin.ChannelFormulaEngine, plugin.GetAllSimHubPropertyNames());
         }
 
-        private static BuildResult BuildFromCatalog(MozaPlugin plugin, NCalcEngineBase? engine, IReadOnlyList<string> props)
+        private static BuildResult BuildFromCatalog(AzomPlugin plugin, NCalcEngineBase? engine, IReadOnlyList<string> props)
         {
             var catalog = plugin.WheelChannelCatalogForDiagnostics;
             if (catalog == null || catalog.Count == 0)

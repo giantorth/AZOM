@@ -1,9 +1,9 @@
 using System;
 using System.Timers;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
+using Azom.Diagnostics;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>Which routine a run is executing.</summary>
     public enum MBoosterCalKind

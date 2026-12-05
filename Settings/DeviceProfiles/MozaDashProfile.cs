@@ -4,12 +4,12 @@ using System.Windows.Controls;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// One dash's per-game settings (CM2 or CM1), in that dash's own profile store
     /// (<see cref="DeviceProfileRegistry.Dashes"/>, keyed by
-    /// <c>MozaPlugin.Cm2PageGuid</c> / <c>MozaPlugin.Cm1PageGuid</c>).
+    /// <c>AzomPlugin.Cm2PageGuid</c> / <c>AzomPlugin.Cm1PageGuid</c>).
     /// -1 / null = leave the dash's stored value alone.
     /// </summary>
     public class MozaDashProfile
@@ -61,7 +61,7 @@ namespace MozaPlugin.Settings
 
         /// <summary>Fill sentinels from the plugin-wide defaults. Idempotent; SimHub
         /// creates per-game profiles all-sentinel, which would leave the display dark.</summary>
-        public void SeedBaselineFromFlatFields(MozaPluginSettings settings)
+        public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
         {
             if (settings == null) return;
             if (DashRpmBrightness     < 0) DashRpmBrightness     = settings.DashRpmBrightness;

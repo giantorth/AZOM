@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>What a legacy scan found, or empty fields when there is nothing to do.</summary>
     internal sealed class LegacyBaseScanResult
@@ -46,7 +46,7 @@ namespace MozaPlugin.Devices.Extensions
     ///
     /// Read-only and fail-soft by construction: this never writes, never deletes, and
     /// returns an empty result rather than throwing. Consumption is recorded in
-    /// MozaPluginSettings, not on disk, so a failed import can be retried and the
+    /// AzomPluginSettings, not on disk, so a failed import can be retried and the
     /// user's old data is never destroyed.
     /// </summary>
     internal static class LegacyBaseDeviceMigration

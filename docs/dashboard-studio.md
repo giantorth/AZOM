@@ -79,7 +79,7 @@ after the wheel's **display sub-device** MCU UID, not the wheel's own: the folde
 is a different UID. The library reloads when the display UID arrives after the post-detection
 load. The display re-probe stops at the first identity field, so a lost UID reply is re-asked
 alone (`SendDisplayUidProbe`) every poll tick, up to 12 times per wheel session. One optional **custom folder** per wheel page is scanned
-on top. `MozaPlugin.DashboardLibraryFolders()` composes the list and
+on top. `AzomPlugin.DashboardLibraryFolders()` composes the list and
 `DashboardCache.LoadFromFolders(...)` scans it with **later folders winning** on a duplicate
 profile name: PitHouse's synced copy, then Studio's editable one, then the custom folder. The
 Files tab's source card shows each of the three on its own row, in that scan order; the custom row has Set folder

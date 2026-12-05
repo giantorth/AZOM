@@ -1,6 +1,6 @@
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Wheel-base ambient LED settings stored in SimHub device profiles.
@@ -40,7 +40,7 @@ namespace MozaPlugin.Devices.Extensions
         /// <paramref name="profile"/> is provided, prefer profile values over
         /// the flat-field fallback — the new R5 source of truth.
         /// </summary>
-        public void CaptureFromCurrent(MozaPluginSettings settings, MozaData data,
+        public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
             MozaBaseDeviceProfile? profile = null)
         {
             int Pick(int p, int s) => p >= 0 ? p : s;
@@ -72,7 +72,7 @@ namespace MozaPlugin.Devices.Extensions
         /// Does NOT write to hardware — caller routes through
         /// <c>ApplyBaseAmbientToHardware</c> after this.
         /// </summary>
-        public void ApplyTo(MozaPluginSettings settings, MozaData data, MozaBaseDeviceProfile? profile = null)
+        public void ApplyTo(AzomPluginSettings settings, MozaData data, MozaBaseDeviceProfile? profile = null)
         {
             if (BaseAmbientBrightness     >= 0) data.BaseAmbientBrightness     = BaseAmbientBrightness;
             if (BaseAmbientStandbyMode    >= 0) data.BaseAmbientStandbyMode    = BaseAmbientStandbyMode;

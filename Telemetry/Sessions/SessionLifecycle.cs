@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Session open/close state machine for <see cref="TelemetrySender"/>:
@@ -206,7 +206,7 @@ namespace MozaPlugin.Telemetry.Sessions
         /// to co-exist with a concurrent PitHouse instance, but SimHub + PitHouse
         /// can't share the serial port anyway, and the burst of 96 close+open
         /// frames at 4ms pacing saturated the write queue for 4s. During that
-        /// window the <see cref="MozaPlugin.PollStatus"/> watchdog (2s interval,
+        /// window the <see cref="AzomPlugin.PollStatus"/> watchdog (2s interval,
         /// 3-miss threshold) would fire mid-handshake and reset the wheel state,
         /// looping forever before telemetry could start.
         ///

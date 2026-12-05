@@ -170,11 +170,11 @@ Observed range: 151-960 ms for first tier-def emission, 3-14 emissions over ~5-1
 
 **PitHouse does NOT re-parse the Phase 3 catalog push.** It builds the tier-def from its own locally-cached mzdash channel metadata + the initial preamble catalog indices (which stay valid for the entire session). The wheel's post-switch catalog push is informational — the wheel confirms what it switched to, but PitHouse already knows. See [`../dashboard-upload/download-session-0x0b.md`](../dashboard-upload/download-session-0x0b.md) for how PitHouse downloads mzdash files from the wheel at cold-start.
 
-#### Plugin implementation (hot re-negotiation, gated on `MozaPluginSettings.EnableHotRenegotiation`)
+#### Plugin implementation (hot re-negotiation, gated on `AzomPluginSettings.EnableHotRenegotiation`)
 
 PitHouse-initiated switch (UI dropdown):
 
-1. `MozaPlugin.OnDashboardSwitched(slot)` → `ApplyTelemetrySettings` (stages new profile in sender) → `TelemetrySender.SwitchToProfile(slot, null)`.
+1. `AzomPlugin.OnDashboardSwitched(slot)` → `ApplyTelemetrySettings` (stages new profile in sender) → `TelemetrySender.SwitchToProfile(slot, null)`.
 2. `SwitchToProfile` emits kind=4 via `SendDashboardSwitch`, then arms the hot-reneg burst: `_pendingHotTierDefReemit = HotSwitchEmissionCount = 4`.
 3. `TickGrowSubscriptionIfCatalogStable` runs in the tick loop; once the wheel's post-switch catalog activity has been seen and quieted (or fallback timer at 1500 ms) — except that if an END that advanced since arm has not yet been re-asserted (`ChannelCatalogParser.HasUnsettledEndSince`, see [`session-02-channel-catalog.md`](session-02-channel-catalog.md) § END settle), the first emission waits for the re-assertion instead, capped at `FirstEmissionUnsettledCapMs` (4000 ms): an END that lands mid-announcement would be echoed for a partial generation (bundle DJQ23F6D). It then calls `ApplySubscription(force:true)` which builds a fresh tier-def reading `_catalogParser.LastWheelEndMarker` and emits on sess=0x01. Decrements the counter; subsequent emissions pace `HotSwitchEmissionSpacingMs = 1000` ms apart.
 4. After 4 emissions the counter clears.
@@ -185,7 +185,7 @@ Wheel-initiated switch (user pressed wheel hardware control):
    - Updates `_lastEmittedKind4Slot` to the new slot (so subsequent echoes don't re-trigger).
    - Arms the same hot-reneg burst (`_pendingHotTierDefReemit = HotSwitchEmissionCount`) **without emitting kind=4** — the wheel already did.
    - Raises `WheelInitiatedSwitch` event with the new slot.
-2. `MozaPlugin.OnWheelInitiatedSwitch` resolves slot → dashboard name via `WheelStateForDiagnostics.ConfigJsonList`, updates `ActiveTelemetryProfileName`, calls `ApplyTelemetrySettings` (stages the new profile in the sender), persists settings, and raises `DashboardSelectionChanged` so the UI dropdown reflects the wheel's choice.
+2. `AzomPlugin.OnWheelInitiatedSwitch` resolves slot → dashboard name via `WheelStateForDiagnostics.ConfigJsonList`, updates `ActiveTelemetryProfileName`, calls `ApplyTelemetrySettings` (stages the new profile in the sender), persists settings, and raises `DashboardSelectionChanged` so the UI dropdown reflects the wheel's choice.
 3. From here the same `TickGrowSubscriptionIfCatalogStable` tick loop fires the 4-emission tier-def burst at the wheel's new flag-base, echoing the END marker the wheel just pushed.
 
 Wheel-initiated page change uses the same `b8 02 [00|01]` → b2h kind=4 path with `field3 != 0`; same hot-reneg burst applies, but the channel set doesn't change (same dashboard) so the tier-def's flag-base advances yet binds the same channels at a higher flag.

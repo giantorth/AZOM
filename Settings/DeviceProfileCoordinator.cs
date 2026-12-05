@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Windows;
-using MozaPlugin.Devices;
+using Azom.Devices;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Runtime side of the per-device profile stores (<see cref="DeviceProfileRegistry"/>):
@@ -13,7 +13,7 @@ namespace MozaPlugin.Settings
     /// </summary>
     internal sealed class DeviceProfileCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly ProfileCoordinator _profiles;
         private readonly object _lock = new object();
 
@@ -26,7 +26,7 @@ namespace MozaPlugin.Settings
         // on every rim swap / transient reconnect while the base itself stays put.
         private Guid? _lastBasePageGuid;
 
-        internal DeviceProfileCoordinator(MozaPlugin plugin, ProfileCoordinator profiles)
+        internal DeviceProfileCoordinator(AzomPlugin plugin, ProfileCoordinator profiles)
         {
             _plugin = plugin;
             _profiles = profiles;
@@ -231,8 +231,8 @@ namespace MozaPlugin.Settings
             !string.IsNullOrEmpty(deviceTypeId)
             && (deviceTypeId!.Equals(MozaDeviceConstants.DashCm1Guid, StringComparison.OrdinalIgnoreCase)
                 || deviceTypeId.StartsWith(MozaDeviceConstants.DashCm1Guid + "_", StringComparison.OrdinalIgnoreCase))
-                ? MozaPlugin.Cm1PageGuid
-                : MozaPlugin.Cm2PageGuid;
+                ? AzomPlugin.Cm1PageGuid
+                : AzomPlugin.Cm2PageGuid;
 
         // ===== Active device resolution =====
 
@@ -255,7 +255,7 @@ namespace MozaPlugin.Settings
         /// discriminator says so, else CM2). Null when no dash is present.</summary>
         internal Guid? CurrentDashPageGuid =>
             _plugin.IsDashDetected
-                ? (_plugin.DashIsCm1 ? MozaPlugin.Cm1PageGuid : MozaPlugin.Cm2PageGuid)
+                ? (_plugin.DashIsCm1 ? AzomPlugin.Cm1PageGuid : AzomPlugin.Cm2PageGuid)
                 : (Guid?)null;
 
         internal MozaWheelProfile? ActiveWheelProfile
@@ -299,7 +299,7 @@ namespace MozaPlugin.Settings
             _plugin.ShouldDriveDashboard() ? ActiveWheelProfile : null;
 
         /// <summary>The CM2 page's current profile, which owns the CM2's dashboard pick.</summary>
-        internal MozaDashProfile? Cm2DashboardProfile => DashProfileFor(MozaPlugin.Cm2PageGuid);
+        internal MozaDashProfile? Cm2DashboardProfile => DashProfileFor(AzomPlugin.Cm2PageGuid);
 
         // ===== Wheel LED tabs: global vs per-profile =====
 
@@ -432,7 +432,7 @@ namespace MozaPlugin.Settings
                     case DeviceProfileKind.Dash:
                         if (CurrentDashPageGuid != guid) return;
                         _plugin.HardwareApplier.ApplyDashToHardware();
-                        if (guid == MozaPlugin.Cm2PageGuid)
+                        if (guid == AzomPlugin.Cm2PageGuid)
                             _profiles.ApplyCm2SavedDashboard(DashStore(guid, false)?.CurrentProfile);
                         _profiles.SyncTelemetryAfterApply();
                         break;
@@ -468,8 +468,8 @@ namespace MozaPlugin.Settings
 
         private static string Describe(Guid g)
         {
-            if (g == MozaPlugin.Cm2PageGuid) return "CM2";
-            if (g == MozaPlugin.Cm1PageGuid) return "CM1";
+            if (g == AzomPlugin.Cm2PageGuid) return "CM2";
+            if (g == AzomPlugin.Cm1PageGuid) return "CM1";
             var s = g.ToString();
             var wheel = MozaDeviceConstants.GetWheelModelPrefix(s);
             if (!string.IsNullOrEmpty(wheel)) return wheel!;

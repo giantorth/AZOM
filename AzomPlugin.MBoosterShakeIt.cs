@@ -1,9 +1,9 @@
 using System;
-using MozaPlugin.Devices.Extensions;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Settings;
+using Azom.Devices.Extensions;
+using Azom.Devices.MBooster;
+using Azom.Settings;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// mBooster vibrations from SimHub ShakeIt: one combined device with a channel
@@ -11,7 +11,7 @@ namespace MozaPlugin
     /// or the plugin's mBooster tab. G-Force and Brake Fade stay plugin-driven in
     /// both modes.
     /// </summary>
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
         // Created in Init before the registry; every effect worker reads it.
         private MBoosterShakeItSink? _mboosterShakeItSink;

@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Per-effect waveform synthesis for the Moza mBooster vibration motor.

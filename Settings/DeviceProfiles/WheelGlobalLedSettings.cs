@@ -1,4 +1,4 @@
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>The wheel page's LED tabs that can be switched to global storage.</summary>
     public enum WheelLedGroup
@@ -33,7 +33,7 @@ namespace MozaPlugin.Settings
 
     /// <summary>
     /// One wheel page's LED settings shared by every profile, per tab, keyed by page
-    /// GUID on <see cref="MozaPluginSettings.WheelGlobalLedByPageGuid"/>. A tab whose
+    /// GUID on <see cref="AzomPluginSettings.WheelGlobalLedByPageGuid"/>. A tab whose
     /// toggle is on reads and writes these instead of the active device profile; the
     /// toggles themselves live here too, never on a profile.
     /// </summary>

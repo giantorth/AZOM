@@ -194,7 +194,11 @@ def main():
         return 2
     simhub = sys.argv[1]
     verbose = "--verbose" in sys.argv
-    path = os.path.join(simhub, "PluginsData", "Common", "MozaPlugin.MozaPluginSettings.json")
+    # AZOM 2.0's settings file, else 1.x's (Settings/LegacySettingsMigration.cs).
+    common = os.path.join(simhub, "PluginsData", "Common")
+    path = os.path.join(common, "AzomPlugin.Settings.json")
+    if not os.path.exists(path):
+        path = os.path.join(common, "MozaPlugin.MozaPluginSettings.json")
     with open(path, encoding="utf-8-sig") as fh:
         settings = json.load(fh)
     guid_to_prefix = load_registry(simhub)

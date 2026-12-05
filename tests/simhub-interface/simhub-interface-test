@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the SimHub interface harness (see Program.cs) against a SimHub installation.
 #
-#   simhub-interface-test --simhub <dir> --plugin <MozaPlugin.dll> [--contract]
+#   simhub-interface-test --simhub <dir> --plugin <AzomPlugin.dll> [--contract]
 #                         [--label <text>] [--report <file.md>] [--expect-version <x.y.z>]
 #
 # Builds the harness when its sources are newer than the exe. On Windows the exe runs
@@ -11,7 +11,7 @@
 #   WINE=~/linux-simracing-utils/bin/wine WINEPREFIX=~/linux-simracing-utils/pfx \
 #   tests/simhub-interface/simhub-interface-test --contract \
 #       --simhub ~/linux-simracing-utils/pfx/drive_c/Program\ Files\ \(x86\)/SimHub \
-#       --plugin bin/x86/Release/MozaPlugin.dll
+#       --plugin bin/x86/Release/AzomPlugin.dll
 #
 # Exit code 0 pass, 1 failures, 2 usage/setup error.
 set -euo pipefail

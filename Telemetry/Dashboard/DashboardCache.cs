@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// On-disk + in-memory cache of parsed dashboard profiles, keyed by MD5 hash

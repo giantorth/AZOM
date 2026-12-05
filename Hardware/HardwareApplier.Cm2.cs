@@ -1,10 +1,10 @@
-using MozaPlugin.Devices;
-using MozaPlugin.Protocol;
+using Azom.Devices;
+using Azom.Protocol;
 
-namespace MozaPlugin.Hardware
+namespace Azom.Hardware
 {
     /// <summary>
-    /// CM2 dashboard write routing. Moved here from MozaPlugin: this class owns
+    /// CM2 dashboard write routing. Moved here from AzomPlugin: this class owns
     /// every hardware-side write, and it was already the heaviest consumer of
     /// these helpers (all the cm2-* meter-config writes in ApplyDashToHardware).
     ///

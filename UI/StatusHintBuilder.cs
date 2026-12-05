@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Devices;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
+using Azom.Devices;
+using Azom.Protocol;
+using Azom.Resources;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Pure function over current plugin state that produces the list of
@@ -51,7 +51,7 @@ namespace MozaPlugin.UI
             }
         }
 
-        public static IReadOnlyList<StatusHint> Build(MozaPlugin plugin, DateTime nowUtc)
+        public static IReadOnlyList<StatusHint> Build(AzomPlugin plugin, DateTime nowUtc)
         {
             if (plugin == null) return Array.Empty<StatusHint>();
 
@@ -168,7 +168,7 @@ namespace MozaPlugin.UI
             // budget (or hit a terminal park) and stopped the telemetry pipeline.
             // Surface WHY (the verbatim park reason) and how to retry.
             var sender = plugin.TelemetrySender;
-            if (sender != null && sender.Phase == global::MozaPlugin.Telemetry.PipelinePhase.Parked)
+            if (sender != null && sender.Phase == global::Azom.Telemetry.PipelinePhase.Parked)
             {
                 var rec = sender.Recovery;
                 string? reason = rec?.ParkReason;
@@ -233,7 +233,7 @@ namespace MozaPlugin.UI
             if (profileGate)
             {
                 // Rule 3: ProfileNotAddedDash
-                if (detection.DashDetected && !MozaPlugin.DashDeviceExtensionActive)
+                if (detection.DashDetected && !AzomPlugin.DashDeviceExtensionActive)
                 {
                     const string dashDeviceName = "MOZA CM2 Racing Dash";
                     list.Add(new StatusHint(
@@ -247,7 +247,7 @@ namespace MozaPlugin.UI
                 // fall back to the legacy shared name while the model is unknown.
                 bool baseDeviceExpected =
                     detection.BaseAmbientLedSupported || plugin.WheelbaseWantsShakeItHaptics;
-                if (baseDeviceExpected && !MozaPlugin.BaseAmbientDeviceExtensionActive)
+                if (baseDeviceExpected && !AzomPlugin.BaseAmbientDeviceExtensionActive)
                 {
                     var basePrefix = Devices.BaseModelInfo.ExtractPrefix(plugin.Data?.BaseModelName);
                     string baseDeviceName = basePrefix.Length != 0
@@ -329,7 +329,7 @@ namespace MozaPlugin.UI
             if (elapsed >= ProfileNotAddedSettling
                 && !plugin.DeviceDefinitionDeployed
                 && plugin.IsFcsDetected
-                && !MozaPlugin.FcsDeviceExtensionActive)
+                && !AzomPlugin.FcsDeviceExtensionActive)
             {
                 const string fcsDeviceName = Devices.Extensions.DeviceDefinitionDeployer.FcsDeviceName;
                 list.Add(new StatusHint(

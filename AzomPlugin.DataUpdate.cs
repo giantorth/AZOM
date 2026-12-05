@@ -10,24 +10,24 @@ using System.Timers;
 using System.Windows.Media;
 using GameReaderCommon;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Hardware;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.TileServer;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
+using Azom.Hardware;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.TileServer;
+using Azom.UI.UpdateCheck;
 using Timer = System.Timers.Timer;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin
+namespace Azom
 {
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
         private const double StandardGravityMs2 = 9.80665;
 
@@ -38,7 +38,7 @@ namespace MozaPlugin
             // StandbyCoordinator.Apply). Done first so a stale-instance early-out below
             // doesn't make the feed look quiet.
             _standby?.NoteDataUpdate(data.GameRunning);
-            // AZOM.MaxTorque is a per-game-session peak: clear it on the game-start
+            // AzomPlugin.MaxTorque is a per-game-session peak: clear it on the game-start
             // edge, the same false→true edge TelemetrySender.SetGameRunning uses.
             // The rolling graph ring is deliberately NOT cleared — its own peak
             // feeds the graph's autoscale fallback, and blanking a 2-minute trace
@@ -160,7 +160,7 @@ namespace MozaPlugin
             }
 
             // Wheel lock / spin and road position, shared by the mBooster
-            // snapshot below and the exported AZOM.WheelLockup / WheelSlip /
+            // snapshot below and the exported AzomPlugin.WheelLockup / WheelSlip /
             // RoadPosition properties, which any haptics formula may reference.
             var nd = data.NewData;
             UpdateHapticsSignals(pluginManager, data, engineOn, nd?.AccelerationHeave ?? 0.0);

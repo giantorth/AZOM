@@ -1,78 +1,100 @@
 using System;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Display;
-using MozaPlugin.Settings;
+using Azom.Devices;
+using Azom.Devices.MBooster;
+using Azom.Telemetry;
+using Azom.Telemetry.Display;
+using Azom.Settings;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
-    /// SimHub property + action registration for the plugin: the AZOM.*
-    /// property delegates and the button-bindable actions (step/cycle/toggle)
-    /// that mirror the SettingsControl sliders. Every delegate reads live
-    /// plugin state at invoke time (<c>_plugin.Data?.X</c> etc.) — never a
-    /// captured snapshot — because SimHub may invoke getters during plugin
-    /// reload windows where the backing fields are unset or mid-teardown.
+    /// SimHub property + action registration for the plugin: the
+    /// <c>AzomPlugin.*</c> property delegates and the button-bindable actions
+    /// (step/cycle/toggle) that mirror the SettingsControl sliders. Every
+    /// delegate reads live plugin state at invoke time (<c>_plugin.Data?.X</c>
+    /// etc.) — never a captured snapshot — because SimHub may invoke getters
+    /// during plugin reload windows where the backing fields are unset or
+    /// mid-teardown.
+    ///
+    /// Each name is also registered, hidden, under its 1.x name
+    /// <c>MozaPlugin.AZOM.&lt;name&gt;</c>, so existing mappings, dashboards and
+    /// formulas keep working (docs/azom-2.0-migration.md).
     /// </summary>
     internal sealed class SimHubRegistrar
     {
+        /// <summary>Prefix of every 1.x property/action name.</summary>
+        internal const string LegacyPrefix = "MozaPlugin.AZOM.";
+
         /// <summary>
-        /// Name SimHub publishes for an <c>AZOM.*</c> property/action: the
-        /// AddAction/AttachDelegate extensions prefix the plugin's type name.
+        /// Name SimHub publishes for a property/action: SimHub prefixes the
+        /// registering type's short name.
         /// </summary>
-        internal static string FullName(string azomName) => typeof(MozaPlugin).Name + ".AZOM." + azomName;
+        internal static string FullName(string name) => typeof(AzomPlugin).Name + "." + name;
 
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
+        private readonly PluginManager _pm;
 
-        internal SimHubRegistrar(MozaPlugin plugin)
+        internal SimHubRegistrar(AzomPlugin plugin, PluginManager pluginManager)
         {
             _plugin = plugin;
+            _pm = pluginManager;
         }
 
-        internal void RegisterProperties(PluginManager pluginManager)
+        // SimHub's own alias: the 1.x name is a second, hidden key on the same delegate.
+        private void Prop<T>(string name, Func<T> value)
+            => _pm.AttachDelegate(name, LegacyPrefix + name, typeof(AzomPlugin), value);
+
+        // Actions have no alias parameter: the 1.x name is a hidden action of its own,
+        // registered under a marker type whose short name is the 1.x plugin class.
+        private void Act(string name, Action<PluginManager, string> start)
+        {
+            _pm.AddAction(name, typeof(AzomPlugin), start);
+            _pm.AddAction("AZOM." + name, typeof(Legacy.MozaPlugin), start, null, hidden: true);
+        }
+
+        internal void RegisterProperties()
         {
             // Null-guard each delegate: SimHub may invoke property getters during
             // plugin reload windows where Data is unset, or after End() left fields
             // intact but mid-teardown. A throw inside a property getter destabilises
             // SimHub's property polling, so each getter returns a sentinel default.
-            _plugin.AttachDelegate("AZOM.BaseConnected", () => _plugin.Data?.IsBaseConnected ?? false);
+            Prop("BaseConnected", () => _plugin.Data?.IsBaseConnected ?? false);
             // PropertyResolver is constructed later in Init than RegisterProperties
             // runs, so guard it too — SimHub may read these before it exists.
-            _plugin.AttachDelegate("AZOM.McuTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.McuTemp));
-            _plugin.AttachDelegate("AZOM.MosfetTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.MosfetTemp));
-            _plugin.AttachDelegate("AZOM.MotorTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.MotorTemp));
-            _plugin.AttachDelegate("AZOM.BaseState", () => _plugin.Data?.BaseState ?? 0);
+            Prop("McuTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.McuTemp));
+            Prop("MosfetTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.MosfetTemp));
+            Prop("MotorTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.MotorTemp));
+            Prop("BaseState", () => _plugin.Data?.BaseState ?? 0);
             // Live motor torque in Nm, unsigned — direction is dropped, since
             // torque is torque whichever way the wheel is turning (this is how
             // PitHouse graphs it too). CurrentTorqueRaw is the same reading with
             // the direction sign kept. Both refresh at 5 Hz off
-            // MozaPlugin.SampleTorqueHistory, panel open or not.
-            _plugin.AttachDelegate("AZOM.CurrentTorque", () => _plugin.Data?.LiveTorqueNm ?? 0.0);
-            _plugin.AttachDelegate("AZOM.CurrentTorqueRaw", () => _plugin.Data?.LiveTorqueSignedNm ?? 0.0);
+            // AzomPlugin.SampleTorqueHistory, panel open or not.
+            Prop("CurrentTorque", () => _plugin.Data?.LiveTorqueNm ?? 0.0);
+            Prop("CurrentTorqueRaw", () => _plugin.Data?.LiveTorqueSignedNm ?? 0.0);
             // Peak |torque| this game session — cleared on each game start by
-            // MozaPlugin.DataUpdate, and by the plugin reload a game switch causes.
-            _plugin.AttachDelegate("AZOM.MaxTorque", () => _plugin.Data?.LiveTorquePeakNm ?? 0.0);
+            // AzomPlugin.DataUpdate, and by the plugin reload a game switch causes.
+            Prop("MaxTorque", () => _plugin.Data?.LiveTorquePeakNm ?? 0.0);
             // The base's rated peak (torque boost included), the figure the Base-tab
             // graph scales to. -1 = not established (an unrecognised model). Distinct
-            // from AZOM.Torque, which is the user's own output limit as a percentage.
-            _plugin.AttachDelegate("AZOM.TorqueLimit", () =>
+            // from AzomPlugin.Torque, which is the user's own output limit as a percentage.
+            Prop("TorqueLimit", () =>
             {
                 double rated = _plugin.Data?.BaseRatedNm ?? 0;
                 return rated > 0 ? rated : -1.0;
             });
-            _plugin.AttachDelegate("AZOM.MaxAngle", () => (_plugin.Data?.MaxAngle ?? 0) * 2);
+            Prop("MaxAngle", () => (_plugin.Data?.MaxAngle ?? 0) * 2);
 
             // Haptics trigger signals for effect formulas (S12 tab defaults use
             // them). Lockup / slip: 0/1 from Haptics.WheelSlipDetector, 0 when the
             // game gives it no source. RoadPosition: 0..100 stand-in for suspension travel.
-            _plugin.AttachDelegate("AZOM.WheelLockup", () => _plugin.HapticsWheelLockup);
-            _plugin.AttachDelegate("AZOM.WheelSlip", () => _plugin.HapticsWheelSlip);
-            _plugin.AttachDelegate("AZOM.RoadPosition", () => _plugin.HapticsRoadPosition);
+            Prop("WheelLockup", () => _plugin.HapticsWheelLockup);
+            Prop("WheelSlip", () => _plugin.HapticsWheelSlip);
+            Prop("RoadPosition", () => _plugin.HapticsRoadPosition);
 
             // Every wheelbase setting, in the same display units the Base-tab
-            // sliders show (AZOM.FfbStrength is one of these — it kept its
+            // sliders show (AzomPlugin.FfbStrength is one of these — it kept its
             // historical percent scaling). Values track the device read-back,
             // so they read their _data defaults until the base answers its
             // settings sweep. Unsupported settings (EQ bands 7-10 on legacy
@@ -80,7 +102,7 @@ namespace MozaPlugin.Integration
             foreach (var s in BaseSettingCatalog.Numeric)
             {
                 var def = s; // capture per iteration
-                _plugin.AttachDelegate("AZOM." + def.Name, () =>
+                Prop(def.Name, () =>
                 {
                     var d = _plugin.Data;
                     if (d == null || !def.IsSupported(d)) return -1;
@@ -89,13 +111,13 @@ namespace MozaPlugin.Integration
                 // Live bounds (EQ band mode, curve neighbours), so dashboards
                 // can grey out step buttons at the rail.
                 if (def.MinFor != null)
-                    _plugin.AttachDelegate("AZOM." + def.Name + "Min", () =>
+                    Prop(def.Name + "Min", () =>
                     {
                         var d = _plugin.Data;
                         return d == null ? def.Min : def.EffectiveMin(d);
                     });
                 if (def.MaxFor != null)
-                    _plugin.AttachDelegate("AZOM." + def.Name + "Max", () =>
+                    Prop(def.Name + "Max", () =>
                     {
                         var d = _plugin.Data;
                         return d == null ? def.Max : def.EffectiveMax(d);
@@ -104,66 +126,66 @@ namespace MozaPlugin.Integration
             foreach (var t in BaseSettingCatalog.Toggles)
             {
                 var def = t; // capture per iteration
-                _plugin.AttachDelegate("AZOM." + def.Name, () =>
+                Prop(def.Name, () =>
                 {
                     var d = _plugin.Data;
                     return d != null && def.IsOn(d);
                 });
             }
             // Standby: raw register value (0 = running, 1 = standby), matching
-            // the existing AZOM.WorkModeOn/Off actions rather than the UI
+            // the existing AzomPlugin.WorkModeOn/Off actions rather than the UI
             // checkbox's inverted "Standby Mode" sense.
-            _plugin.AttachDelegate("AZOM.WorkMode", () => _plugin.Data?.WorkMode ?? 0);
+            Prop("WorkMode", () => _plugin.Data?.WorkMode ?? 0);
             // Road sensitivity as the 0-10 preset index the Base-tab buttons
             // use, not the 10..50 register value. -1 until the base reports it.
-            _plugin.AttachDelegate("AZOM.RoadSensitivity",
+            Prop("RoadSensitivity",
                 () => BaseSettingCatalog.RoadSensitivityPresetFromRaw(_plugin.Data?.RoadSensitivity ?? -1));
             // Clutch split point (issue #125) — the wheel overlay is the source
             // of truth; newer KS-family firmware drops the cmd-9 read-back.
-            _plugin.AttachDelegate("AZOM.ClutchSplitPoint", () => CurrentClutchSplitPoint());
+            Prop("ClutchSplitPoint", () => CurrentClutchSplitPoint());
             // Clutch bite point for the current game and car (0..100, -1 when
             // uncalibrated), its calibration (BitePointCalState name; Car/Game/""
             // scope and sample count), the clutch it reads (0..100, -1 = none),
             // what a standing start still needs, and the last launch measured.
-            _plugin.AttachDelegate("AZOM.ClutchBitePoint", () => _plugin.CurrentClutchBitePointPct);
-            _plugin.AttachDelegate("AZOM.ClutchBitePointCalibration", () => _plugin.BitePointCalibrationState.ToString());
-            _plugin.AttachDelegate("AZOM.ClutchBitePointScope", () => _plugin.ClutchBitePointInfo().Scope);
-            _plugin.AttachDelegate("AZOM.ClutchBitePointSamples", () => _plugin.ClutchBitePointInfo().SampleCount);
-            _plugin.AttachDelegate("AZOM.ClutchBitePointClutch",
+            Prop("ClutchBitePoint", () => _plugin.CurrentClutchBitePointPct);
+            Prop("ClutchBitePointCalibration", () => _plugin.BitePointCalibrationState.ToString());
+            Prop("ClutchBitePointScope", () => _plugin.ClutchBitePointInfo().Scope);
+            Prop("ClutchBitePointSamples", () => _plugin.ClutchBitePointInfo().SampleCount);
+            Prop("ClutchBitePointClutch",
                 () => _plugin.TryGetBitePointClutchPosition(out double clutch01) ? Math.Round(clutch01 * 100, 1) : -1.0);
-            _plugin.AttachDelegate("AZOM.ClutchBitePointInGame", () => _plugin.BitePointConditionsMet(BitePointConditions.InGame));
-            _plugin.AttachDelegate("AZOM.ClutchBitePointHasClutch", () => _plugin.BitePointConditionsMet(BitePointConditions.HasClutch));
-            _plugin.AttachDelegate("AZOM.ClutchBitePointInGear", () => _plugin.BitePointConditionsMet(BitePointConditions.InGear));
-            _plugin.AttachDelegate("AZOM.ClutchBitePointStopped", () => _plugin.BitePointConditionsMet(BitePointConditions.Stopped));
-            _plugin.AttachDelegate("AZOM.ClutchBitePointClutchIn", () => _plugin.BitePointConditionsMet(BitePointConditions.ClutchIn));
-            _plugin.AttachDelegate("AZOM.ClutchBitePointLastSample", () => _plugin.BitePointLastLaunch?.Pct ?? -1);
-            _plugin.AttachDelegate("AZOM.ClutchBitePointLastRate", () => _plugin.BitePointLastLaunch?.ReleaseRatePct ?? -1);
-            _plugin.AttachDelegate("AZOM.ClutchBitePointLastSkipped", () => _plugin.BitePointLastLaunch?.Skipped ?? false);
+            Prop("ClutchBitePointInGame", () => _plugin.BitePointConditionsMet(BitePointConditions.InGame));
+            Prop("ClutchBitePointHasClutch", () => _plugin.BitePointConditionsMet(BitePointConditions.HasClutch));
+            Prop("ClutchBitePointInGear", () => _plugin.BitePointConditionsMet(BitePointConditions.InGear));
+            Prop("ClutchBitePointStopped", () => _plugin.BitePointConditionsMet(BitePointConditions.Stopped));
+            Prop("ClutchBitePointClutchIn", () => _plugin.BitePointConditionsMet(BitePointConditions.ClutchIn));
+            Prop("ClutchBitePointLastSample", () => _plugin.BitePointLastLaunch?.Pct ?? -1);
+            Prop("ClutchBitePointLastRate", () => _plugin.BitePointLastLaunch?.ReleaseRatePct ?? -1);
+            Prop("ClutchBitePointLastSkipped", () => _plugin.BitePointLastLaunch?.Skipped ?? false);
             // Telemetry pipeline health, so users can show a degraded/parked state on
             // an overlay. TelemetryState = the PipelinePhase name (Idle/SilenceWait/
             // Starting/Active/HotSwitchBurst/Recovery/Parked). DashboardBound is a
             // best-effort "telemetry actively flowing" flag (Phase==Active) — there is
             // no true wheel-side commit signal yet (see P4), so it can read true while
             // a wheel silently ignores the binding; documented limitation.
-            _plugin.AttachDelegate("AZOM.TelemetryState", () => (_plugin.TelemetrySender?.Phase ?? PipelinePhase.Idle).ToString());
-            _plugin.AttachDelegate("AZOM.DashboardBound", () => (_plugin.TelemetrySender?.Phase ?? PipelinePhase.Idle) == PipelinePhase.Active);
+            Prop("TelemetryState", () => (_plugin.TelemetrySender?.Phase ?? PipelinePhase.Idle).ToString());
+            Prop("DashboardBound", () => (_plugin.TelemetrySender?.Phase ?? PipelinePhase.Idle) == PipelinePhase.Active);
 
             // Active plugin profile, and the dashboard on the active display — the
             // wheel's screen, else a CM1/CM2 dash (same target as DashboardNext/Prev
             // for CM1). "" when nothing is known.
-            _plugin.AttachDelegate("AZOM.ProfileName", () => _plugin.Settings?.ProfileStore?.CurrentProfile?.Name ?? "");
-            _plugin.AttachDelegate("AZOM.DashboardName", () => CurrentDashboardName());
+            Prop("ProfileName", () => _plugin.Settings?.ProfileStore?.CurrentProfile?.Name ?? "");
+            Prop("DashboardName", () => CurrentDashboardName());
 
             // Live physical-input positions read directly from the device HID
             // surface (independent of any game telemetry — these update even with
             // no sim running, see issue #59). HidReader is constructed later in
             // Init than RegisterProperties, so guard it on every getter.
-            _plugin.AttachDelegate("AZOM.HidConnected", () => _plugin.Data?.IsHidConnected ?? false);
+            Prop("HidConnected", () => _plugin.Data?.IsHidConnected ?? false);
             // Signed steering angle in degrees: 0 = center, + / - = each lock
             // direction. Scaled by the base's reported max-angle (MaxAngle*2 =
             // full physical range), matching Moza.MaxAngle. Returns 0 until the
             // max-angle and HID range are both known.
-            _plugin.AttachDelegate("AZOM.SteeringAngle", () =>
+            Prop("SteeringAngle", () =>
             {
                 var hid = _plugin.HidReader;
                 int maxAngleDeg = (_plugin.Data?.MaxAngle ?? 0) * 2;
@@ -173,15 +195,15 @@ namespace MozaPlugin.Integration
             // Steering as a 0-100 position (0 = full lock one way, 50 = center,
             // 100 = full lock the other). Independent of max-angle. Returns -1
             // when no HID device is connected or the range is unknown.
-            _plugin.AttachDelegate("AZOM.SteeringPosition", () => _plugin.HidReader?.GetSteeringPositionPercent() ?? -1.0);
+            Prop("SteeringPosition", () => _plugin.HidReader?.GetSteeringPositionPercent() ?? -1.0);
             // Pedal / paddle axes as 0-100 positions.
-            _plugin.AttachDelegate("AZOM.Throttle", () => _plugin.Data?.ThrottlePosition ?? 0);
-            _plugin.AttachDelegate("AZOM.Brake", () => _plugin.Data?.BrakePosition ?? 0);
-            _plugin.AttachDelegate("AZOM.Clutch", () => _plugin.Data?.ClutchPosition ?? 0);
-            _plugin.AttachDelegate("AZOM.Handbrake", () => _plugin.Data?.HandbrakePosition ?? 0);
-            _plugin.AttachDelegate("AZOM.LeftPaddle", () => _plugin.Data?.LeftPaddlePosition ?? 0);
-            _plugin.AttachDelegate("AZOM.RightPaddle", () => _plugin.Data?.RightPaddlePosition ?? 0);
-            _plugin.AttachDelegate("AZOM.CombinedPaddle", () => _plugin.Data?.CombinedPaddlePosition ?? 0);
+            Prop("Throttle", () => _plugin.Data?.ThrottlePosition ?? 0);
+            Prop("Brake", () => _plugin.Data?.BrakePosition ?? 0);
+            Prop("Clutch", () => _plugin.Data?.ClutchPosition ?? 0);
+            Prop("Handbrake", () => _plugin.Data?.HandbrakePosition ?? 0);
+            Prop("LeftPaddle", () => _plugin.Data?.LeftPaddlePosition ?? 0);
+            Prop("RightPaddle", () => _plugin.Data?.RightPaddlePosition ?? 0);
+            Prop("CombinedPaddle", () => _plugin.Data?.CombinedPaddlePosition ?? 0);
 
             // AB9 active shifter presence + current mechanical layout (issue #112).
             // The active profile's Ab9 block is authoritative for the layout — the
@@ -189,19 +211,19 @@ namespace MozaPlugin.Integration
             // it on connect; the device offers no parsed layout read-back. The label
             // is the invariant English UI string so dashboards can key on the value
             // regardless of UI language.
-            _plugin.AttachDelegate("AZOM.Ab9Connected", () => (_plugin.Ab9Manager?.IsConnected ?? false) || _plugin.IsAb9Detected);
-            _plugin.AttachDelegate("AZOM.Ab9Layout", () => Ab9LayoutLabel(CurrentAb9Layout()));
+            Prop("Ab9Connected", () => (_plugin.Ab9Manager?.IsConnected ?? false) || _plugin.IsAb9Detected);
+            Prop("Ab9Layout", () => Ab9LayoutLabel(CurrentAb9Layout()));
 
             // MOZA Motion Controller (HMA150): lane phase, controller mode, last fault.
-            _plugin.AttachDelegate("AZOM.MotionConnected", () => _plugin.MotionController?.IsConnected ?? false);
-            _plugin.AttachDelegate("AZOM.MotionPhase", () => (_plugin.MotionController?.Phase ?? Devices.Motion.MotionLanePhase.Disconnected).ToString());
-            _plugin.AttachDelegate("AZOM.MotionMode", () => _plugin.MotionController?.ModeCurrent ?? -1);
-            _plugin.AttachDelegate("AZOM.MotionFault", () => _plugin.MotionController?.FaultReason ?? "");
+            Prop("MotionConnected", () => _plugin.MotionController?.IsConnected ?? false);
+            Prop("MotionPhase", () => (_plugin.MotionController?.Phase ?? Devices.Motion.MotionLanePhase.Disconnected).ToString());
+            Prop("MotionMode", () => _plugin.MotionController?.ModeCurrent ?? -1);
+            Prop("MotionFault", () => _plugin.MotionController?.FaultReason ?? "");
         }
 
         internal void RegisterActions()
         {
-            _plugin.AddAction("AZOM.ClearLeds", (a, b) =>
+            Act("ClearLeds", (a, b) =>
             {
                 _plugin.HardwareApplier.ClearLedsOnHardware();
                 MozaLog.Debug("[AZOM] LEDs cleared via action");
@@ -219,7 +241,7 @@ namespace MozaPlugin.Integration
             foreach (var s in BaseSettingCatalog.Numeric)
             {
                 var def = s; // capture per iteration
-                AddStepActions("AZOM." + def.Name, def.Fine, def.Coarse, d => StepBaseSetting(def, d));
+                AddStepActions(def.Name, def.Fine, def.Coarse, d => StepBaseSetting(def, d));
             }
             foreach (var t in BaseSettingCatalog.Toggles)
             {
@@ -229,45 +251,45 @@ namespace MozaPlugin.Integration
             // Road sensitivity steps the 0..10 preset, not the raw register —
             // the preset also rewrites the EQ curve, and moving one without the
             // other leaves the base in a state the Base tab can't represent.
-            AddStepActions("AZOM.RoadSensitivity", 1, 2, StepRoadSensitivity);
+            AddStepActions("RoadSensitivity", 1, 2, StepRoadSensitivity);
 
             // Clutch split point, 0..100 % (issue #125; cf.
             // MozaWheelSettingsControl's WiClutchPointSlider). Only meaningful
             // with Paddles Mode = Combined.
-            AddStepActions("AZOM.ClutchSplit", 5, 10, StepClutchSplit);
+            AddStepActions("ClutchSplit", 5, 10, StepClutchSplit);
 
             // AB9 shifter vibration.
-            AddStepActions("AZOM.Ab9EngineIntensity",    5, 10, StepAb9EngineIntensity);    // 0..100
-            AddStepActions("AZOM.Ab9EngineFrequency",   10, 20, StepAb9EngineFrequency);    // 0..200 Hz
-            AddStepActions("AZOM.Ab9GearShiftIntensity", 5, 10, StepAb9GearShiftIntensity); // 0..100
+            AddStepActions("Ab9EngineIntensity",    5, 10, StepAb9EngineIntensity);    // 0..100
+            AddStepActions("Ab9EngineFrequency",   10, 20, StepAb9EngineFrequency);    // 0..200 Hz
+            AddStepActions("Ab9GearShiftIntensity", 5, 10, StepAb9GearShiftIntensity); // 0..100
 
             // AB9 mechanical layout (issue #112): Next/Prev cycle the six layouts
             // in UI-combo order (wraparound), plus one direct-set action per
             // layout. With the AB9 offline the choice still lands in the profile
             // and applies on the next connect.
-            _plugin.AddAction("AZOM.Ab9LayoutNext", (a, b) => CycleAb9Layout(+1));
-            _plugin.AddAction("AZOM.Ab9LayoutPrev", (a, b) => CycleAb9Layout(-1));
+            Act("Ab9LayoutNext", (a, b) => CycleAb9Layout(+1));
+            Act("Ab9LayoutPrev", (a, b) => CycleAb9Layout(-1));
             foreach (var layout in Ab9Layouts)
             {
                 var target = layout.Mode; // capture per iteration
-                _plugin.AddAction("AZOM.Ab9Layout" + layout.Suffix, (a, b) => SetAb9Layout(target));
+                Act("Ab9Layout" + layout.Suffix, (a, b) => SetAb9Layout(target));
             }
 
             // Clear the mBooster clutch bite point for the current game or car.
-            _plugin.AddAction("AZOM.ClutchBitePointReset", (a, b) => _plugin.ResetClutchBitePoint());
+            Act("ClutchBitePointReset", (a, b) => _plugin.ResetClutchBitePoint());
 
             // Cycle the wheel's displayed dashboard (wraparound).
-            _plugin.AddAction("AZOM.DashboardNext", (a, b) => CycleDashboard(+1));
-            _plugin.AddAction("AZOM.DashboardPrev", (a, b) => CycleDashboard(-1));
+            Act("DashboardNext", (a, b) => CycleDashboard(+1));
+            Act("DashboardPrev", (a, b) => CycleDashboard(-1));
 
             // Dashboard telemetry on/off for the active wheel page.
-            _plugin.AddAction("AZOM.DashboardTelemetryToggle", (a, b) => ToggleDashboardTelemetry());
-            _plugin.AddAction("AZOM.DashboardTelemetryOn", (a, b) =>
+            Act("DashboardTelemetryToggle", (a, b) => ToggleDashboardTelemetry());
+            Act("DashboardTelemetryOn", (a, b) =>
             {
                 _plugin.SetTelemetryEnabled(true);
                 MozaLog.Debug("[AZOM] Dashboard telemetry on via action");
             });
-            _plugin.AddAction("AZOM.DashboardTelemetryOff", (a, b) =>
+            Act("DashboardTelemetryOff", (a, b) =>
             {
                 _plugin.SetTelemetryEnabled(false);
                 MozaLog.Debug("[AZOM] Dashboard telemetry off via action");
@@ -278,14 +300,14 @@ namespace MozaPlugin.Integration
             // nudge ±5, the Coarse variants ±10; the stepper seeds from the
             // wheel's real brightness with the slider's fallback chain so the
             // first press never starts from the -1 sentinel.
-            AddStepActions("AZOM.DisplayBrightness", 5, 10, StepDisplayBrightness);
+            AddStepActions("DisplayBrightness", 5, 10, StepDisplayBrightness);
 
             // Jump straight to a fixed display brightness in 10-% steps
             // (Moza.DisplayBrightness0 .. Moza.DisplayBrightness100).
             for (int pct = 0; pct <= 100; pct += 10)
             {
                 int target = pct; // capture per iteration
-                _plugin.AddAction($"AZOM.DisplayBrightness{pct}", (a, b) =>
+                Act($"DisplayBrightness{pct}", (a, b) =>
                 {
                     SetDisplayBrightness(target);
                     MozaLog.Debug($"[AZOM] Display brightness → {target}% via action");
@@ -296,7 +318,7 @@ namespace MozaPlugin.Integration
             // main-set-work-mode; value 1 is the state the UI surfaces as
             // "Standby Mode" on (cf. SettingsControl.StandbyCheck_Click), which
             // is what "work mode off" means for the base.
-            _plugin.AddAction("AZOM.WorkModeOff", (a, b) =>
+            Act("WorkModeOff", (a, b) =>
             {
                 _plugin.SetWorkMode(1);
                 _plugin.SaveSettings();
@@ -304,7 +326,7 @@ namespace MozaPlugin.Integration
             });
             // Turn work mode back on: value 0 is "Standby Mode" off — the base's
             // normal active state.
-            _plugin.AddAction("AZOM.WorkModeOn", (a, b) =>
+            Act("WorkModeOn", (a, b) =>
             {
                 _plugin.SetWorkMode(0);
                 _plugin.SaveSettings();
@@ -312,7 +334,7 @@ namespace MozaPlugin.Integration
             });
             // Flip between the two. Registered by hand rather than through the
             // toggle table so it can't clash with the WorkModeOn/Off names above.
-            _plugin.AddAction("AZOM.WorkModeToggle", (a, b) =>
+            Act("WorkModeToggle", (a, b) =>
             {
                 var data = _plugin.Data;
                 if (data == null) return;
@@ -324,11 +346,11 @@ namespace MozaPlugin.Integration
 
             // Toggle the wheel screen on/off, remembering the on-brightness so a
             // later toggle-on restores it instead of a fixed default.
-            _plugin.AddAction("AZOM.DisplayToggle", (a, b) => ToggleDisplay());
+            Act("DisplayToggle", (a, b) => ToggleDisplay());
 
             // Toggle the dashboard test pattern on every display pipeline — same
             // path as the dashboard UI's Send Test Pattern / Stop Test button.
-            _plugin.AddAction("AZOM.TestModeToggle", (a, b) =>
+            Act("TestModeToggle", (a, b) =>
             {
                 bool on = _plugin.ToggleDashboardTestPattern();
                 MozaLog.Debug($"[AZOM] Test pattern → {(on ? "on" : "off")} via action");
@@ -337,17 +359,17 @@ namespace MozaPlugin.Integration
             // FSR V1 single-byte probe diagnostic: step the probed payload offset with
             // wheel buttons so the boundaries can be walked hands-on while watching the
             // screen (mirrors the ◀/▶ buttons on the Dashboard Telemetry card).
-            _plugin.AddAction("AZOM.Fsr1ProbeToggle", (a, b) =>
+            Act("Fsr1ProbeToggle", (a, b) =>
             {
                 _plugin.Fsr1Probe.SetProbe(!_plugin.Fsr1Probe.Active);
                 MozaLog.Debug($"[AZOM] FSR1 byte probe {(_plugin.Fsr1Probe.Active ? "on" : "off")} via action");
             });
-            _plugin.AddAction("AZOM.Fsr1ProbeNext", (a, b) => StepFsr1Probe(+1));
-            _plugin.AddAction("AZOM.Fsr1ProbePrev", (a, b) => StepFsr1Probe(-1));
+            Act("Fsr1ProbeNext", (a, b) => StepFsr1Probe(+1));
+            Act("Fsr1ProbePrev", (a, b) => StepFsr1Probe(-1));
 
             // Re-center the wheelbase (same command as the UI's Calibrate Center
             // button, cf. SettingsControl.BaseCalibrateButton_Click).
-            _plugin.AddAction("AZOM.CalibrateCenter", (a, b) =>
+            Act("CalibrateCenter", (a, b) =>
             {
                 _plugin.HardwareApplier.WriteIfBaseConnected("base-calibration", 1);
                 MozaLog.Debug("[AZOM] Base center calibration via action");
@@ -393,7 +415,7 @@ namespace MozaPlugin.Integration
             if (b < 0)
             {
                 b = TargetsCm2Screen
-                    ? _plugin.DeviceProfiles?.DashProfileFor(MozaPlugin.Cm2PageGuid)?.DashDisplayBrightness ?? -1
+                    ? _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm2PageGuid)?.DashDisplayBrightness ?? -1
                     : _plugin.ActiveWheelProfile?.DashDisplayBrightness ?? -1;
                 if (b < 0) b = _plugin.Settings?.DashDisplayBrightness ?? 100;
             }
@@ -412,7 +434,7 @@ namespace MozaPlugin.Integration
         {
             val = val < 0 ? 0 : (val > 100 ? 100 : val);
             if (_plugin.Data != null) _plugin.Data.DashDisplayBrightness = val;
-            if (TargetsCm2Screen) _plugin.UpdateDashProfile(MozaPlugin.Cm2PageGuid, p => p.DashDisplayBrightness = val);
+            if (TargetsCm2Screen) _plugin.UpdateDashProfile(AzomPlugin.Cm2PageGuid, p => p.DashDisplayBrightness = val);
             else _plugin.UpdateActiveWheelProfile(p => p.DashDisplayBrightness = val);
             // FSR1 wheel display: brightness is a group-0x32 EEPROM param write.
             if (_plugin.IsFsr1DisplayWheel && _plugin.ActiveCm2Sender == null)
@@ -441,10 +463,10 @@ namespace MozaPlugin.Integration
         /// </summary>
         private void AddStepActions(string name, int fine, int coarse, Action<int> apply)
         {
-            _plugin.AddAction(name + "Up",         (a, b) => apply(+fine));
-            _plugin.AddAction(name + "Down",       (a, b) => apply(-fine));
-            _plugin.AddAction(name + "UpCoarse",   (a, b) => apply(+coarse));
-            _plugin.AddAction(name + "DownCoarse", (a, b) => apply(-coarse));
+            Act(name + "Up",         (a, b) => apply(+fine));
+            Act(name + "Down",       (a, b) => apply(-fine));
+            Act(name + "UpCoarse",   (a, b) => apply(+coarse));
+            Act(name + "DownCoarse", (a, b) => apply(-coarse));
         }
 
         /// <summary>
@@ -454,9 +476,9 @@ namespace MozaPlugin.Integration
         /// </summary>
         private void AddToggleActions(BaseSettingCatalog.ToggleSetting def)
         {
-            _plugin.AddAction("AZOM." + def.Name + "On",     (a, b) => SetToggle(def, true));
-            _plugin.AddAction("AZOM." + def.Name + "Off",    (a, b) => SetToggle(def, false));
-            _plugin.AddAction("AZOM." + def.Name + "Toggle", (a, b) =>
+            Act(def.Name + "On",     (a, b) => SetToggle(def, true));
+            Act(def.Name + "Off",    (a, b) => SetToggle(def, false));
+            Act(def.Name + "Toggle", (a, b) =>
             {
                 var data = _plugin.Data;
                 if (data != null) SetToggle(def, !def.IsOn(data));
@@ -634,7 +656,7 @@ namespace MozaPlugin.Integration
 
         // The ten mechanical layouts in UI-combo order (cf. SettingsControl's
         // Ab9ModeCombo, which orders by the 0x1F/D3 layout byte): action-name suffix
-        // + the invariant label the AZOM.Ab9Layout property reports (matches the
+        // + the invariant label the AzomPlugin.Ab9Layout property reports (matches the
         // English UI strings). Ab9LayoutNext/Prev cycles this list, so every entry
         // here must be a layout a user can safely land on.
         private static readonly (Ab9Mode Mode, string Suffix, string Label)[] Ab9Layouts =

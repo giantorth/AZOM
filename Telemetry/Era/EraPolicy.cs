@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.Telemetry.Era
+namespace Azom.Telemetry.Era
 {
     /// <summary>
     /// Tier-definition body shape. Picks which builder produces the message.

@@ -4,11 +4,11 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices;
+using Azom.Resources;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Embeddable version of the PitHouse preset import wizard. Hosts the same
@@ -21,7 +21,7 @@ namespace MozaPlugin.UI.Import
     /// </summary>
     public partial class PitHouseImportControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private string? _customPathOverride;
 
         // Pedals path only: the attached pedals the preset can be applied to,
@@ -53,7 +53,7 @@ namespace MozaPlugin.UI.Import
         /// call right after the host's InitializeComponent — the visual tree is
         /// already built by then.
         /// </summary>
-        public void Initialize(MozaPlugin plugin)
+        public void Initialize(AzomPlugin plugin)
         {
             _plugin = plugin ?? throw new ArgumentNullException(nameof(plugin));
             _customPathOverride = plugin.Settings?.PitHousePresetsPathOverride;
@@ -118,7 +118,7 @@ namespace MozaPlugin.UI.Import
         private void SetFolderButton_Click(object sender, RoutedEventArgs e)
         {
             // Use Windows Forms folder browser (System.Windows.Forms is already
-            // referenced in MozaPlugin.csproj). WPF lacks a native folder picker
+            // referenced in AzomPlugin.csproj). WPF lacks a native folder picker
             // on net48 and pulling Microsoft.Win32.OpenFolderDialog requires .NET 8.
             using (var fbd = new System.Windows.Forms.FolderBrowserDialog())
             {

@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <!-- SimHub and MozaPlugin are 32-bit and get loaded in-process. -->
+    <!-- SimHub and AzomPlugin are 32-bit and get loaded in-process. -->
     <PlatformTarget>x86</PlatformTarget>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
@@ -14,7 +14,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- No SimHub or MozaPlugin reference on purpose: everything is reached by name at
+  <!-- No SimHub or AzomPlugin reference on purpose: everything is reached by name at
        run time, so one build tests any SimHub version and any plugin build. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3">

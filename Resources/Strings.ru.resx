@@ -1003,10 +1003,6 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Полное затухание</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Частота обновления (с)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Масштабировать эффекты</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 запущен</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Перезапустите SimHub, чтобы завершить смену версии AZOM.</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0 (AzomPlugin.dll) установлен, но отключён в SimHub.</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Перейти на 2.0</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Удалить 2.0</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 уже установлен</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x запущен</value></data>
 </root>

@@ -128,7 +128,7 @@ pipeline never ran
 
 `CloseHostSessions()` (called from the plugin's `TelemetrySender.Stop()`
 to clean-close `0x01..0x03` on shutdown / reload) is additionally gated
-on `MozaPlugin.ShouldDriveDashboard()`. When the wheel is known to have
+on `AzomPlugin.ShouldDriveDashboard()`. When the wheel is known to have
 no display (`WheelModelInfo.HasDisplay == false` — `CS V2.1`, `KS`,
 `GS V2P`, `TSW`, `RS V2`, original `CS`), the host never opened sessions
 `0x01..0x03` in the first place, and emitting closes for them just adds

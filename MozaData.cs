@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Devices.Led;
+using Azom.Devices.Led;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// Holds the latest values read from Moza hardware.
@@ -14,7 +14,7 @@ namespace MozaPlugin
         /// <summary>
         /// True when a standalone dashboard (e.g. CM2 Racing Dash on PID 0x0025) is
         /// confirmed on the serial bus — either via USB-PID-driven detection in
-        /// <c>MozaPlugin.MarkStandaloneDashboardDetectedFromUsb</c> or because the
+        /// <c>AzomPlugin.MarkStandaloneDashboardDetectedFromUsb</c> or because the
         /// dashboard answered a dash-* settings read on the wire. Lets
         /// <see cref="IsConnected"/> turn true without a wheelbase/hub present.
         /// </summary>
@@ -44,9 +44,9 @@ namespace MozaPlugin
         /// <summary>
         /// FSR V1 (hw "RS21-D03-*", model "FSR") — a distinct, older product from
         /// FSR V2 ("W13"). Keyed primarily on the hw-version (most specific), with the
-        /// model name as corroboration. Lives here rather than on MozaPlugin so the
+        /// model name as corroboration. Lives here rather than on AzomPlugin so the
         /// hardware-write path can consult it without a plugin back-reference;
-        /// <c>MozaPlugin.IsFsr1DisplayWheel</c> forwards to this.
+        /// <c>AzomPlugin.IsFsr1DisplayWheel</c> forwards to this.
         /// </summary>
         public bool IsFsr1DisplayWheel =>
             (WheelHwVersion?.StartsWith("RS21-D03", StringComparison.OrdinalIgnoreCase) ?? false)
@@ -78,7 +78,7 @@ namespace MozaPlugin
         /// <summary>
         /// Byte sequences that appear verbatim on the wire and identify this
         /// specific hardware — MCU UIDs (raw wire bytes) and serial-number ASCII.
-        /// <see cref="MozaPlugin.Diagnostics.CaptureRedactor"/> masks any
+        /// <see cref="Azom.Diagnostics.CaptureRedactor"/> masks any
         /// occurrence of these inside an uploaded/exported serial capture. Only
         /// sequences of ≥ 6 bytes are returned so a short value can't
         /// false-positive against ordinary telemetry bytes.
@@ -141,13 +141,13 @@ namespace MozaPlugin
             Math.Abs(LiveTorqueRaw - LiveTorqueZeroBias) / 10.0;
 
         /// <summary>Signed live torque in Nm; the sign is which way the base is
-        /// pulling. Feeds AZOM.CurrentTorqueRaw.</summary>
+        /// pulling. Feeds AzomPlugin.CurrentTorqueRaw.</summary>
         public double LiveTorqueSignedNm =>
             (LiveTorqueRaw - LiveTorqueZeroBias) / 10.0;
 
         // Peak |torque| since the last ResetLiveTorquePeak(), in wire counts so
         // the compare-and-store below stays an int (no Interlocked on a double).
-        // Reset per game session by MozaPlugin.DataUpdate; feeds AZOM.MaxTorque.
+        // Reset per game session by AzomPlugin.DataUpdate; feeds AzomPlugin.MaxTorque.
         public volatile int LiveTorquePeakDeviation;
 
         // Rejected as garbage by the peak-hold: 100 Nm, ~4x the largest MOZA base.

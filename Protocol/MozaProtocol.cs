@@ -1,4 +1,4 @@
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Constants from the MOZA Racing serial protocol (docs/protocol/, device tables in docs/protocol/devices/).

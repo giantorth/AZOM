@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Hot-renegotiation burst state machine. When the user switches
@@ -88,7 +88,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
         /// <summary>Feature flag. When false, dashboard switches cycle the
         /// full Stop+Start pipeline; when true, switches stay in this hot
         /// path. Defaults ON, matching
-        /// <c>MozaPluginSettings.EnableHotRenegotiation</c> — that setting is the
+        /// <c>AzomPluginSettings.EnableHotRenegotiation</c> — that setting is the
         /// override, not the only switch. The default must stay true: every
         /// TelemetrySender owns one of these, and a secondary sender whose owner
         /// forgets to propagate the setting would otherwise be silently stuck on

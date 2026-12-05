@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// Points a device page's SimHub <c>ProfileList</c> at that device's own profile

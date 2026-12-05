@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Whole-file writes staged to a sibling <c>.tmp</c> and swapped into place, so a

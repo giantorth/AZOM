@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// Automatic bite point: a clutch pedal's Pedal Feel curve drawn from
@@ -20,7 +20,7 @@ namespace MozaPlugin
     /// The data thread keeps the unit on the right curve as the game, vehicle
     /// or calibration changes, writing only while the clutch is released.
     /// </summary>
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
         // A map sample needs both positions within this range (%) over the
         // window: 10 %/s, so the telemetry's lag costs well under 1 %.

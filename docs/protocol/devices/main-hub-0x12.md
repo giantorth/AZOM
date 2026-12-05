@@ -39,7 +39,7 @@ CM2, and dev=`0x17` for a wheel-resident display. See
 [`../telemetry/live-stream.md`](../telemetry/live-stream.md) § Target device id
 and [`dash-0x14.md`](dash-0x14.md).
 
-Plugin implementation: `MozaPlugin.ShouldUseStandaloneDashboardTarget()` returns true when the open USB port has a Dashboard-category PID and no wheel is detected; the dashboard binding coordinator then pins `TelemetrySender.TargetDeviceId` to the meter — `0x14` for a base-bridged CM2, `0x12` for a standalone-USB CM2 (`MozaPlugin.PreferredStandaloneDashboardTargetDeviceId`).
+Plugin implementation: `AzomPlugin.ShouldUseStandaloneDashboardTarget()` returns true when the open USB port has a Dashboard-category PID and no wheel is detected; the dashboard binding coordinator then pins `TelemetrySender.TargetDeviceId` to the meter — `0x14` for a base-bridged CM2, `0x12` for a standalone-USB CM2 (`AzomPlugin.PreferredStandaloneDashboardTargetDeviceId`).
 
 ### Group `0x01` (1) — Lifecycle (soft reboot)
 

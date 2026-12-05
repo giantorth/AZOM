@@ -9,10 +9,10 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.BugReport
+namespace Azom.UI.BugReport
 {
     /// <summary>
     /// Client side of the "Submit bug report" feature: sanitizes the user's
@@ -82,7 +82,7 @@ namespace MozaPlugin.UI.BugReport
             string version;
             try { version = DiagnosticsTextBuilder.GetPluginVersion(); }
             catch { version = "unknown"; }
-            s_http.DefaultRequestHeaders.UserAgent.ParseAdd($"MozaPlugin/{version}");
+            s_http.DefaultRequestHeaders.UserAgent.ParseAdd($"AzomPlugin/{version}");
         }
 
         /// <summary>

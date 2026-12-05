@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Multi-connection owner for MOZA peripherals plugged STRAIGHT into the PC
@@ -31,7 +31,7 @@ namespace MozaPlugin.Devices
             new List<StandalonePeripheralController>();
         private readonly object _lock = new object();
 
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly DeviceDetectionState _detectionState;
         private readonly Func<bool> _isShuttingDown;
@@ -44,7 +44,7 @@ namespace MozaPlugin.Devices
             || MozaUsbIds.IsFcsPid(pid);
 
         public MozaStandalonePeripheralRegistry(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaData data,
             DeviceDetectionState detectionState,
             Func<bool> isShuttingDown)

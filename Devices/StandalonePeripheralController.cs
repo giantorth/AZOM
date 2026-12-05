@@ -1,8 +1,8 @@
 using System;
 using System.Diagnostics;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Describes one supported directly-USB-attached peripheral type so the
@@ -53,7 +53,7 @@ namespace MozaPlugin.Devices
         public string? FirmwareLogSource { get; }
         /// <summary>Called with each parsed reply of this lane after the MozaData
         /// mirror is updated (e.g. to prime a connect-time reconcile cache).</summary>
-        public Action<MozaPlugin, ParsedResponse>? OnReadback { get; }
+        public Action<AzomPlugin, ParsedResponse>? OnReadback { get; }
 
         public StandalonePeripheralDescriptor(
             MozaDeviceCategory category,
@@ -70,7 +70,7 @@ namespace MozaPlugin.Devices
             string[]? periodicReadCommands = null,
             int periodicReadMs = 0,
             string? firmwareLogSource = null,
-            Action<MozaPlugin, ParsedResponse>? onReadback = null)
+            Action<AzomPlugin, ParsedResponse>? onReadback = null)
         {
             Category = category;
             PidFilter = pidFilter ?? throw new ArgumentNullException(nameof(pidFilter));
@@ -212,7 +212,7 @@ namespace MozaPlugin.Devices
     internal sealed class StandalonePeripheralController : IDisposable
     {
         private readonly StandalonePeripheralDescriptor _desc;
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly DeviceDetectionState _detectionState;
         private readonly Func<bool> _isShuttingDown;
@@ -256,7 +256,7 @@ namespace MozaPlugin.Devices
             StandalonePeripheralDescriptor descriptor,
             string identity,
             string portName,
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaData data,
             DeviceDetectionState detectionState,
             Func<bool> isShuttingDown)

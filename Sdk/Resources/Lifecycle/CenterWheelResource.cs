@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Lifecycle
+namespace Azom.Sdk.Resources.Lifecycle
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/CenterWheel</c>. POST

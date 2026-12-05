@@ -5,9 +5,8 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using MozaPlugin.Integration;
 
-namespace MozaPlugin.UI.UpdateCheck
+namespace Azom.UI.UpdateCheck
 {
     public enum InstallPhase
     {
@@ -27,10 +26,9 @@ namespace MozaPlugin.UI.UpdateCheck
         Cancelled,
         ZipMalformed,      // ZipArchive failed to open or no plugin DLL entry
         Validation,        // DLL too small / missing MZ magic
-        OldPending,        // MozaPlugin.dll.old exists — caller must restart first
+        OldPending,        // AzomPlugin.dll.old exists — caller must restart first
         WriteFailed,       // rename or move failed (perms / locked / etc.)
         Unknown,
-        SuccessorPresent,  // AzomPlugin.dll already installed — see SuccessorPlugin
     }
 
     /// <summary>
@@ -66,32 +64,25 @@ namespace MozaPlugin.UI.UpdateCheck
         public bool Success { get; }
         public InstallErrorKind ErrorKind { get; }
         public string ErrorMessage { get; }
-        /// <summary>AzomPlugin.dll was installed and MozaPlugin.dll retired.</summary>
-        public bool InstalledSuccessor { get; }
 
-        public InstallResult(bool success, InstallErrorKind kind, string message, bool installedSuccessor = false)
+        public InstallResult(bool success, InstallErrorKind kind, string message)
         {
             Success = success;
             ErrorKind = kind;
             ErrorMessage = message ?? "";
-            InstalledSuccessor = installedSuccessor;
         }
 
-        public static InstallResult Ok(bool installedSuccessor = false)
-            => new InstallResult(true, InstallErrorKind.None, "", installedSuccessor);
+        public static InstallResult Ok() => new InstallResult(true, InstallErrorKind.None, "");
         public static InstallResult Fail(InstallErrorKind kind, string message)
             => new InstallResult(false, kind, message);
     }
 
     /// <summary>
     /// In-app installer for plugin updates. Streams the release ZIP from
-    /// GitHub, extracts MozaPlugin.dll, and swaps it into place using the
+    /// GitHub, extracts AzomPlugin.dll, and swaps it into place using the
     /// rename-aside trick (Windows lets a loaded DLL be renamed but not
     /// deleted/overwritten). Caller is responsible for telling the user to
     /// restart SimHub afterward — the previous DLL stays loaded until exit.
-    ///
-    /// An AZOM 2.0 ZIP carries AzomPlugin.dll instead: that is installed beside
-    /// this DLL, which is then retired to MozaPlugin.dll.old.
     ///
     /// All temp files live alongside the target DLL so move operations
     /// stay within one filesystem.
@@ -100,8 +91,11 @@ namespace MozaPlugin.UI.UpdateCheck
     {
         public const string OldSuffix = ".old";
         public const string NewSuffix = ".new";
-        public const string ZipTempName = "MozaPlugin.update.zip";
-        private const string DllName = "MozaPlugin.dll";
+        public const string ZipTempName = "AzomPlugin.update.zip";
+        private const string DllName = "AzomPlugin.dll";
+        // AZOM 1.x install artifacts (docs/azom-2.0-migration.md).
+        private const string LegacyDllName = "MozaPlugin.dll";
+        private const string LegacyZipTempName = "MozaPlugin.update.zip";
 
         // Minimum plausible DLL size — current release is ~1.5MB. A sub-100KB
         // file means the download truncated or the ZIP entry was wrong.
@@ -112,7 +106,7 @@ namespace MozaPlugin.UI.UpdateCheck
         private const int ReadBufferBytes = 32 * 1024;
 
         /// <summary>
-        /// Returns the absolute path of the currently loaded MozaPlugin.dll.
+        /// Returns the absolute path of the currently loaded AzomPlugin.dll.
         /// This is the file we'll rename to .old during install.
         /// </summary>
         public static string GetPluginAssemblyPath()
@@ -121,11 +115,14 @@ namespace MozaPlugin.UI.UpdateCheck
         }
 
         /// <summary>
-        /// Best-effort cleanup of MozaPlugin.dll.old (left over from a
-        /// previous successful install) and any stale MozaPlugin.dll.new /
-        /// AzomPlugin.dll.new (download interrupted before the swap). Safe to
-        /// call from Init. Swallows failures — the files are non-critical and
-        /// the next install attempt will retry the deletion.
+        /// Best-effort cleanup of AzomPlugin.dll.old (left over from a
+        /// previous successful install), any stale AzomPlugin.dll.new
+        /// (download interrupted before the swap) or AzomPlugin.update.zip,
+        /// and the same three AZOM 1.x artifacts (MozaPlugin.dll.old, left by
+        /// the 1.x installer or by retiring MozaPlugin.dll). Safe to call from
+        /// Init. Swallows failures — the files are non-critical, a still-loaded
+        /// .old can't be deleted until SimHub restarts, and the next call
+        /// retries the deletion.
         /// </summary>
         public static void CleanupLeftoverArtifacts(Action<string>? log = null)
         {
@@ -139,8 +136,11 @@ namespace MozaPlugin.UI.UpdateCheck
 
             TryDelete(dllPath + OldSuffix, log);
             TryDelete(dllPath + NewSuffix, log);
-            TryDelete(Path.Combine(dir, SuccessorPlugin.DllName + NewSuffix), log);
             TryDelete(Path.Combine(dir, ZipTempName), log);
+            string legacyDll = Path.Combine(dir, LegacyDllName);
+            TryDelete(legacyDll + OldSuffix, log);
+            TryDelete(legacyDll + NewSuffix, log);
+            TryDelete(Path.Combine(dir, LegacyZipTempName), log);
         }
 
         /// <summary>
@@ -179,7 +179,7 @@ namespace MozaPlugin.UI.UpdateCheck
         /// the plugin DLL, and swaps it into place. Reports progress through
         /// <paramref name="progress"/> (Downloading → Extracting → Installing
         /// → Done). The currently running DLL is renamed to
-        /// <c>MozaPlugin.dll.old</c>; the user must restart SimHub for the new
+        /// <c>AzomPlugin.dll.old</c>; the user must restart SimHub for the new
         /// DLL to load. On failure, any in-place rename is rolled back so the
         /// running plugin remains intact.
         /// </summary>
@@ -204,8 +204,8 @@ namespace MozaPlugin.UI.UpdateCheck
 
             string dir = Path.GetDirectoryName(dllPath) ?? "";
             string oldPath = dllPath + OldSuffix;
+            string newPath = dllPath + NewSuffix;
             string zipPath = Path.Combine(dir, ZipTempName);
-            string successorPath = Path.Combine(dir, SuccessorPlugin.DllName);
 
             // Refuse to install if a previous install is still pending (the
             // .old file from that install is still loaded — overwriting it
@@ -216,15 +216,11 @@ namespace MozaPlugin.UI.UpdateCheck
                     InstallErrorKind.OldPending,
                     "a previous install is pending — restart SimHub first");
             }
-            // An installed-but-off 2.0 is SuccessorPlugin's banner, not an update.
-            if (UpdateCheckService.IsSuccessorAssetUrl(assetUrl) && File.Exists(successorPath))
-                return SuccessorPresent();
 
             // Clean any stale staging files from a prior failed attempt so
             // we start from a known state. Failures here are non-fatal.
             try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch { }
-            try { if (File.Exists(dllPath + NewSuffix)) File.Delete(dllPath + NewSuffix); } catch { }
-            try { if (File.Exists(successorPath + NewSuffix)) File.Delete(successorPath + NewSuffix); } catch { }
+            try { if (File.Exists(newPath)) File.Delete(newPath); } catch { }
 
             // -------- Download phase --------
             progress?.Report(new InstallProgress(InstallPhase.Downloading, 0, -1));
@@ -237,22 +233,17 @@ namespace MozaPlugin.UI.UpdateCheck
 
             // -------- Extract phase --------
             progress?.Report(new InstallProgress(InstallPhase.Extracting, 0, -1));
-            bool successor = false;
-            string newPath = "";
             try
             {
                 using (var zip = ZipFile.OpenRead(zipPath))
                 {
-                    var entry = FindDllEntry(zip, out successor);
+                    var entry = FindDllEntry(zip);
                     if (entry == null)
                     {
                         return InstallResult.Fail(
                             InstallErrorKind.ZipMalformed,
-                            "no plugin DLL in release ZIP");
+                            $"{DllName} not found in release ZIP");
                     }
-                    if (successor && File.Exists(successorPath))
-                        return SuccessorPresent();
-                    newPath = (successor ? successorPath : dllPath) + NewSuffix;
                     entry.ExtractToFile(newPath, overwrite: true);
                 }
             }
@@ -296,18 +287,11 @@ namespace MozaPlugin.UI.UpdateCheck
 
             // -------- Install phase --------
             progress?.Report(new InstallProgress(InstallPhase.Installing, 0, -1));
-            var result = successor
-                ? InstallSuccessor(dllPath, oldPath, newPath, successorPath)
-                : SwapInPlace(dllPath, oldPath, newPath);
+            var result = SwapInPlace(dllPath, oldPath, newPath);
             if (result.Success)
                 progress?.Report(new InstallProgress(InstallPhase.Done, 0, -1));
             return result;
         }
-
-        private static InstallResult SuccessorPresent()
-            => InstallResult.Fail(
-                InstallErrorKind.SuccessorPresent,
-                $"{SuccessorPlugin.DllName} is already installed");
 
         // Rename-aside + move-into-place.
         private static InstallResult SwapInPlace(string dllPath, string oldPath, string newPath)
@@ -343,38 +327,6 @@ namespace MozaPlugin.UI.UpdateCheck
                 return InstallResult.Fail(InstallErrorKind.WriteFailed, ex.Message);
             }
             return InstallResult.Ok();
-        }
-
-        // AZOM 2.0: AzomPlugin.dll goes in first, then this DLL is retired, so
-        // the folder never holds neither plugin. If the retire fails the new
-        // DLL comes back out, leaving 1.x alone as before.
-        private static InstallResult InstallSuccessor(
-            string dllPath, string oldPath, string newPath, string successorPath)
-        {
-            try
-            {
-                File.Move(newPath, successorPath);
-            }
-            catch (Exception ex)
-            {
-                try { if (File.Exists(newPath)) File.Delete(newPath); } catch { }
-                return InstallResult.Fail(InstallErrorKind.WriteFailed, ex.Message);
-            }
-
-            try
-            {
-                File.Move(dllPath, oldPath);
-            }
-            catch (Exception ex)
-            {
-                try { File.Delete(successorPath); }
-                catch (Exception rex)
-                {
-                    MozaLog.Warn($"[UpdateInstall] could not roll back {SuccessorPlugin.DllName}: {rex.Message}");
-                }
-                return InstallResult.Fail(InstallErrorKind.WriteFailed, ex.Message);
-            }
-            return InstallResult.Ok(installedSuccessor: true);
         }
 
         // Streams the asset to disk with progress callbacks. Uses ResponseHeadersRead
@@ -444,24 +396,17 @@ namespace MozaPlugin.UI.UpdateCheck
             }
         }
 
-        // Find the plugin DLL entry regardless of whether it's at the archive
-        // root or inside a versioned folder. AzomPlugin.dll wins over
-        // MozaPlugin.dll.
-        private static ZipArchiveEntry? FindDllEntry(ZipArchive zip, out bool successor)
+        // Find the AzomPlugin.dll entry regardless of whether it's at the
+        // archive root or inside a versioned folder. A 1.x ZIP (MozaPlugin.dll)
+        // has none, so it can never be installed over 2.0.
+        private static ZipArchiveEntry? FindDllEntry(ZipArchive zip)
         {
-            ZipArchiveEntry? legacy = null;
             foreach (var entry in zip.Entries)
             {
-                if (string.Equals(entry.Name, SuccessorPlugin.DllName, StringComparison.OrdinalIgnoreCase))
-                {
-                    successor = true;
+                if (string.Equals(entry.Name, DllName, StringComparison.OrdinalIgnoreCase))
                     return entry;
-                }
-                if (legacy == null && string.Equals(entry.Name, DllName, StringComparison.OrdinalIgnoreCase))
-                    legacy = entry;
             }
-            successor = false;
-            return legacy;
+            return null;
         }
 
         // PE files start with 'MZ' (0x4D 0x5A) — the DOS stub header. Cheap

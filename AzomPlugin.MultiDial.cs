@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin
+namespace Azom
 {
     // Multi-mode thumb dial (wheel cmd 0x28 + session FF kind=18 labels). Settings
     // live per wheel page in WheelMultiDialSettings; the wire config is applied by
     // HardwareApplier, the labels ride the dashboard session.
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
         // Wheel heartbeat line carrying Table 2 Param 62. Anchored on the line end
         // so a line split across log frames can't yield a truncated number.

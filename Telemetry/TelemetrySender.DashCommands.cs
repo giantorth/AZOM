@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -152,13 +152,13 @@ namespace MozaPlugin.Telemetry
             if (percent > 100) percent = 100;
             if (percent == 0 && !allowZero)
             {
-                global::MozaPlugin.MozaLog.Debug(
+                global::Azom.MozaLog.Debug(
                     "[AZOM] SendDashDisplayBrightness: skipping non-explicit 0 push " +
                     "(use allowZero=true for deliberate display-off)");
                 return;
             }
             SendSessionPropertyU32(
-                global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashBrightness,
+                global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashBrightness,
                 (uint)percent);
         }
 
@@ -199,7 +199,7 @@ namespace MozaPlugin.Telemetry
                 return false;
             }
 
-            byte[] body = global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder
+            byte[] body = global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder
                 .BuildDashboardSwitchBody(slotIndex);
             _propertyPushQueue.SendBody(body);
             // Arm the UI cooldown (IsInSilenceCooldown) and the

@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Sdk.Coap
+namespace Azom.Sdk.Coap
 {
     /// <summary>
     /// CoAP (RFC 7252) message-type and code constants used by the SDK

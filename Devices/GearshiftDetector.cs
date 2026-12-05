@@ -1,13 +1,13 @@
 using System;
 using GameReaderCommon;
-using MozaPlugin.UI;
-using MozaPlugin.Settings;
+using Azom.UI;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Gear-change edge detection for the one-shot shift effects on the
-    /// wheelbase and the AB9 active shifter. Extracted from MozaPlugin; called
+    /// wheelbase and the AB9 active shifter. Extracted from AzomPlugin; called
     /// once per DataUpdate tick.
     ///
     /// <para>The two devices keep independent gear-string latches and debounce
@@ -18,7 +18,7 @@ namespace MozaPlugin.Devices
     /// </summary>
     internal sealed class GearshiftDetector
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly MozaDeviceManager _deviceManager;
         private readonly MozaAb9DeviceManager _ab9Manager;
@@ -38,7 +38,7 @@ namespace MozaPlugin.Devices
         private bool _lastGameRunning;
 
         internal GearshiftDetector(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaData data,
             MozaDeviceManager deviceManager,
             MozaAb9DeviceManager ab9Manager,
@@ -52,7 +52,7 @@ namespace MozaPlugin.Devices
         }
 
         // Settings are read live, never cached: ProfileCoordinator.ClearSettings
-        // replaces the whole MozaPluginSettings instance.
+        // replaces the whole AzomPluginSettings instance.
         private MozaProfile? CurrentProfile => _plugin.Settings?.ProfileStore?.CurrentProfile;
 
         /// <summary>Run both device paths for this tick.</summary>

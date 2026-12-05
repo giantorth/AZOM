@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Describes the physical LED layout for a specific wheel model.
@@ -312,7 +312,7 @@ namespace MozaPlugin.Devices
             // deliberately keeps the standard dashboard pipeline, the 0x43-wrapped
             // display probe, and the display-wedge reconnect watchdog all OFF (the
             // wheel never answers that probe); the 0x42 sender is started instead via
-            // the explicit MozaPlugin.IsFsr1DisplayWheel bypass. The 10 RPM + 10
+            // the explicit AzomPlugin.IsFsr1DisplayWheel bypass. The 10 RPM + 10
             // button LEDs use the standard group-0x3F SimHub LED path unchanged.
             // knobEncoderCount 5 is owner-confirmed, but this rim reads NOTHING back
             // (BuildNewWheelLedReadCommands returns empty for FSR1 — its param store

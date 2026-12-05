@@ -8,10 +8,10 @@ using SimHub.Plugins;
 using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Devices.Ui;
+using Azom.Devices.Led;
+using Azom.Devices.Ui;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// SimHub device extension for MOZA wheels.
@@ -59,9 +59,9 @@ namespace MozaPlugin.Devices.Extensions
             // Injection is deferred to DataUpdate() — calling it here would run before
             // LedModuleDevice.SetSettings(), causing a KeyNotFoundException in that call.
 
-            MozaPlugin.DeviceExtensionActive = true;
+            AzomPlugin.DeviceExtensionActive = true;
             if (_expectedModelPrefix != null && _expectedModelPrefix.Length > 0)
-                MozaPlugin.RegisterActiveModelPrefix(_expectedModelPrefix);
+                AzomPlugin.RegisterActiveModelPrefix(_expectedModelPrefix);
 
             // Report active only when the matching wheel model is connected
             pluginManager.AttachDelegate(
@@ -115,7 +115,7 @@ namespace MozaPlugin.Devices.Extensions
                             if (modelInfoNow != null)
                                 ApplyCounts(lmd.ledModuleSettings, modelInfoNow);
 
-                            MozaPlugin.DeviceExtensionActive = true;
+                            AzomPlugin.DeviceExtensionActive = true;
 
                             MozaLog.Debug("[AZOM] Injected virtual LED driver — effects UI should be available");
                         }
@@ -139,9 +139,9 @@ namespace MozaPlugin.Devices.Extensions
                 LinkedDevice.DeviceDescriptor.Name + "_MozaWheelActive",
                 this.GetType());
 
-            MozaPlugin.DeviceExtensionActive = false;
+            AzomPlugin.DeviceExtensionActive = false;
             if (_expectedModelPrefix != null)
-                MozaPlugin.UnregisterActiveModelPrefix(_expectedModelPrefix);
+                AzomPlugin.UnregisterActiveModelPrefix(_expectedModelPrefix);
             MozaLog.Debug("[AZOM] Device extension ended");
 
             // Restore SimHub's original driver, then drop ours from the static
@@ -215,7 +215,7 @@ namespace MozaPlugin.Devices.Extensions
                 if (!ReferenceEquals(info, WheelModelInfo.Default))
                     return info;
             }
-            return MozaPlugin.Instance?.WheelModelInfo;
+            return AzomPlugin.Instance?.WheelModelInfo;
         }
 
         /// <summary>
@@ -252,7 +252,7 @@ namespace MozaPlugin.Devices.Extensions
         // Mirror this page's own wheel profile into the device JSON.
         private void CaptureFromPlugin()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             var settings = plugin?.Settings;
             if (plugin == null || settings == null) return;
             var dp = plugin.DeviceProfiles;
@@ -267,7 +267,7 @@ namespace MozaPlugin.Devices.Extensions
 
             if (!isDefault)
             {
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin != null)
                     plugin.HardwareApplier.ApplyWheelExtensionSettings(_settings, _expectedModelPrefix);
             }

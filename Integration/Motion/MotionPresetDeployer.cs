@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Text;
-using MozaPlugin.Devices;
-using MozaPlugin.Diagnostics;
+using Azom.Devices;
+using Azom.Diagnostics;
 
-namespace MozaPlugin.Integration.Motion
+namespace Azom.Integration.Motion
 {
     /// <summary>
     /// Writes the SimHub Motion presets that make the HMA150 output selectable. SimHub's

@@ -3,17 +3,17 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
-using MozaPlugin.Telemetry.Lifecycle;
+using Azom.Telemetry.Lifecycle;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -133,7 +133,7 @@ namespace MozaPlugin.Telemetry
             get => _session01OutboundSeq;
             set => _session01OutboundSeq = value;
         }
-        internal global::MozaPlugin.Telemetry.Sessions.SessionRetransmitter Retransmitter => _retransmitter;
+        internal global::Azom.Telemetry.Sessions.SessionRetransmitter Retransmitter => _retransmitter;
         internal void SendAndTrackChunkInternal(byte[] frame) => SendAndTrackChunk(frame);
         internal MultiStreamProfile? ProfileRef => _profile;
         /// <summary>Guards publication of _profile/_tiers and any swap of the live
@@ -272,7 +272,7 @@ namespace MozaPlugin.Telemetry
         /// <summary>Clear the display-detected latch on wheel hot-swap /
         /// disconnect. Without this, the next wheel's
         /// <c>StartTelemetryIfReady</c> gate (which keys on
-        /// <c>MozaPlugin.IsDisplayDetected</c>) reads the prior wheel's stale
+        /// <c>AzomPlugin.IsDisplayDetected</c>) reads the prior wheel's stale
         /// detection and starts the session pipeline before the new wheel's
         /// display sub-device has finished booting — re-creating the original
         /// hot-attach failure mode. Not called from <c>Stop()</c> directly:
@@ -350,11 +350,11 @@ namespace MozaPlugin.Telemetry
         {
             if (_state == TelemetryState.Idle || !_connection.IsConnected) return;
 
-            byte[] init2 = global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder
+            byte[] init2 = global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder
                 .BuildSessionInitField2Body();
             _propertyPushQueue.SendBody(init2);
 
-            byte[] init7 = global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder
+            byte[] init7 = global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder
                 .BuildSessionInitField7Body();
             _propertyPushQueue.SendBody(init7);
 
@@ -463,7 +463,7 @@ namespace MozaPlugin.Telemetry
             if (minutes < 1) minutes = 1;
             ulong ms = (ulong)minutes * 60_000UL;
             SendSessionPropertyU64(
-                global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashStandbyMs,
+                global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashStandbyMs,
                 ms);
         }
 
@@ -482,7 +482,7 @@ namespace MozaPlugin.Telemetry
             if (mode < 0) mode = 0;
             if (mode > 2) mode = 2;
             SendSessionPropertyU8(
-                global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashDisplayRotation,
+                global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashDisplayRotation,
                 (byte)mode);
         }
     }

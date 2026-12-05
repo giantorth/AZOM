@@ -4,7 +4,7 @@ using System.IO.Compression;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Loads the preset JSON document from either a legacy raw-JSON preset file

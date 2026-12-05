@@ -8,22 +8,22 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.UI;
+using Azom.Devices;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.UI;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = MozaPlugin.Diagnostics.CaptureRedactor;
-using MozaPlugin.Devices.MBooster;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {
@@ -70,7 +70,7 @@ namespace MozaPlugin.UI
         private int _mboosterSeededPedalIndex = -1;
 
         // The exact MBoosterDeviceSettings INSTANCE last seeded from — not
-        // just a string identity check, because MozaPlugin
+        // just a string identity check, because AzomPlugin
         // .GetOrCreateMBoosterSettings can return a genuinely DIFFERENT
         // object for the SAME identity string across two calls: it first
         // hands back a fresh, all-defaults placeholder keyed by the raw
@@ -201,7 +201,7 @@ namespace MozaPlugin.UI
                         // comment). Connectivity is frequently ALREADY known at
                         // this point from the persisted cache (seeded well
                         // before the live "PD Linked" diagnostic confirms it —
-                        // see MozaPlugin.LookupMBoosterKnownPedals), so defaulting
+                        // see AzomPlugin.LookupMBoosterKnownPedals), so defaulting
                         // to axis 0 blindly showed this device's (often
                         // long-stale/orphaned) axis-0 flat-field data — e.g. a
                         // Sim Input Mapping/Pedal Feel curve nobody's touched in
@@ -263,7 +263,7 @@ namespace MozaPlugin.UI
                         var rowSettings = _plugin.GetOrCreateMBoosterSettings(row.Identity);
                         row.RoleIndex = rowController != null
                             ? (int)rowController.AxisRole(row.AxisIndex, rowSettings)
-                            : (int)global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(rowSettings, row.AxisIndex, 1);
+                            : (int)global::Azom.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(rowSettings, row.AxisIndex, 1);
                         row.IsSelected = string.Equals(row.Identity, _mboosterSelectedIdentity, StringComparison.OrdinalIgnoreCase)
                             && row.AxisIndex == _mboosterEffectPedalIndex;
                     }
@@ -292,7 +292,7 @@ namespace MozaPlugin.UI
             // OnMBoosterSerialResolved (which migrates the real saved settings
             // in under the device's serial key, asynchronously, once the
             // serial has actually been read back over the wire — see
-            // MozaPlugin.GetOrCreateMBoosterSettings/OnMBoosterSerialResolved);
+            // AzomPlugin.GetOrCreateMBoosterSettings/OnMBoosterSerialResolved);
             // AxisTypes (passive-pedal detection) similarly only populates once
             // the 0x0E diagnostic arrives. Neither call bumps _mboosterUiSeeded
             // above, and re-selecting the identity string never changes once
@@ -472,7 +472,7 @@ namespace MozaPlugin.UI
             {
                 var seeded = new MBoosterRole[length];
                 for (int i = 0; i < length; i++)
-                    seeded[i] = global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(s, i, connectedAxisCount);
+                    seeded[i] = global::Azom.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(s, i, connectedAxisCount);
                 s.AxisRoles = roles = seeded;
             }
             if (axisIndex >= 0 && axisIndex < roles.Length)
@@ -494,7 +494,7 @@ namespace MozaPlugin.UI
             int length = Math.Max(rawAxisCount, axisIndex + 1);
             var current = new MBoosterRole[length];
             for (int i = 0; i < length; i++)
-                current[i] = global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(s, i, connectedAxisCount);
+                current[i] = global::Azom.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(s, i, connectedAxisCount);
             int partner = Array.FindIndex(current, (r) => r == role);
             if (partner == axisIndex) partner = Array.FindIndex(current, axisIndex + 1, (r) => r == role);
             if (partner < 0) return -1;
@@ -555,7 +555,7 @@ namespace MozaPlugin.UI
             // hardware isn't using.
             if (role != MBoosterRole.Disabled && controller != null)
             {
-                var cfg = global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.GetOrCreatePedalConfig(s, axisIndex, controller.SoleConnectedAxis());
+                var cfg = global::Azom.Devices.MBooster.MozaMBoosterRegistry.GetOrCreatePedalConfig(s, axisIndex, controller.SoleConnectedAxis());
                 if (cfg != null)
                 {
                     // Hardware, not role — reassigning an ACTIVE pedal from
@@ -622,7 +622,7 @@ namespace MozaPlugin.UI
             // The pedal now reports on newAxis, so its config is that axis's.
             // Clamp it to this pedal's hardware range; the re-apply that
             // follows the role-map read-back pushes it to the right unit.
-            var cfg = global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.GetOrCreatePedalConfig(
+            var cfg = global::Azom.Devices.MBooster.MozaMBoosterRegistry.GetOrCreatePedalConfig(
                 s, newAxis, lone ? newAxis : controller.SoleConnectedAxis());
             if (cfg != null)
             {
@@ -880,7 +880,7 @@ namespace MozaPlugin.UI
                 // on a 0.1 screw mm grid, and rounding it would rewrite it on
                 // the other end's next edit.
                 MBoosterTravelRangeSlider.LowValue = Pick(ts, "mbooster-brake-travel-start",
-                    global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeTravelMm, MBoosterUiConstants.TravelMinMm);
+                    global::Azom.Protocol.MozaMBoosterProtocol.DecodeTravelMm, MBoosterUiConstants.TravelMinMm);
                 MBoosterTravelRangeSlider.HighValue = te >= 0 ? te
                     : own.TravelEndMm >= 0 ? own.TravelEndMm : MBoosterUiConstants.TravelDefaultEndMm;
                 UpdateMBoosterTravelSpan();
@@ -901,23 +901,23 @@ namespace MozaPlugin.UI
                 SetValueText(box, slider.Value.ToString("F0"));
             }
             Int(MBoosterEndstopFrontSlider, MBoosterEndstopFrontValue, fx?.EndstopFrontStiffness ?? -1,
-                "mbooster-brake-endstop-front", global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeEndstopStiffness, 1);
+                "mbooster-brake-endstop-front", global::Azom.Protocol.MozaMBoosterProtocol.DecodeEndstopStiffness, 1);
             Int(MBoosterEndstopEndSlider, MBoosterEndstopEndValue, fx?.EndstopEndStiffness ?? -1,
-                "mbooster-brake-endstop-end", global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeEndstopStiffness, 1);
+                "mbooster-brake-endstop-end", global::Azom.Protocol.MozaMBoosterProtocol.DecodeEndstopStiffness, 1);
             Int(MBoosterNaturalFrictionSlider, MBoosterNaturalFrictionValue, fx?.NaturalFrictionPct ?? -1,
-                "mbooster-brake-friction-0", global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeFrictionPct, 0);
+                "mbooster-brake-friction-0", global::Azom.Protocol.MozaMBoosterProtocol.DecodeFrictionPct, 0);
             // Plain Virtual Damping (0xAD) — separate registers from the 0xB7
             // segments; see MBoosterDeviceSettings.DampingPressPct.
             Int(MBoosterDampingPressSlider, MBoosterDampingPressValue, fx?.DampingPressPct ?? -1,
-                "mbooster-brake-damping-press", global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeFrictionPct, 0);
+                "mbooster-brake-damping-press", global::Azom.Protocol.MozaMBoosterProtocol.DecodeFrictionPct, 0);
             Int(MBoosterDampingReleaseSlider, MBoosterDampingReleaseValue, fx?.DampingReleasePct ?? -1,
-                "mbooster-brake-damping-release", global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeFrictionPct, 0);
+                "mbooster-brake-damping-release", global::Azom.Protocol.MozaMBoosterProtocol.DecodeFrictionPct, 0);
 
             float dz = fx?.DeadzoneKg ?? -1;
             if (!unsetOnly || dz < 0)
             {
                 MBoosterDeadzoneSlider.Value = Math.Round(Pick(dz, "mbooster-brake-deadzone",
-                    global::MozaPlugin.Protocol.MozaMBoosterProtocol.DecodeThresholdKg, 0), 1);
+                    global::Azom.Protocol.MozaMBoosterProtocol.DecodeThresholdKg, 0), 1);
                 SetValueText(MBoosterDeadzoneValue, MBoosterDeadzoneSlider.Value.ToString("F1"));
             }
         }

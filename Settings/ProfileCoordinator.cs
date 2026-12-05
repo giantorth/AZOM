@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Protocol;
+using Azom.Devices;
+using Azom.Protocol;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Settings persistence (debounced save, clear/reset) plus the SimHub
@@ -17,9 +17,9 @@ namespace MozaPlugin.Settings
     /// </summary>
     internal sealed class ProfileCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
-        internal ProfileCoordinator(MozaPlugin plugin)
+        internal ProfileCoordinator(AzomPlugin plugin)
         {
             _plugin = plugin;
         }
@@ -29,7 +29,7 @@ namespace MozaPlugin.Settings
             // Resolve the wheel screen's current dashboard key (wheel:<name> > file:<...>
             // > builtin:<name>) so the wheel profile records the user's pick. Re-applied
             // on profile load so each game keeps its own dashboard selection. The CM2's
-            // pick is recorded as it is made (MozaPlugin.ActiveCm2DashboardName).
+            // pick is recorded as it is made (AzomPlugin.ActiveCm2DashboardName).
             try
             {
                 var holder = _plugin.DeviceProfiles?.WheelDashboardKeyProfile;
@@ -85,7 +85,7 @@ namespace MozaPlugin.Settings
         {
             try
             {
-                _plugin.SaveCommonSettings("MozaPluginSettings", _plugin.Settings);
+                _plugin.SaveCommonSettings(AzomPlugin.SettingsKey, _plugin.Settings);
                 _saveFailureStreak = 0;
             }
             catch (Exception ex)
@@ -126,8 +126,8 @@ namespace MozaPlugin.Settings
             // where a first-time install would, or "clear all settings" silently
             // hands them a worse configuration than a clean install (dashboard
             // telemetry off for new wheels, wheelbase LFE off ShakeIt).
-            _plugin._settings = MozaPluginSettings.CreateForNewInstall();
-            _plugin.SaveCommonSettings("MozaPluginSettings", _plugin.Settings);
+            _plugin._settings = AzomPluginSettings.CreateForNewInstall();
+            _plugin.SaveCommonSettings(AzomPlugin.SettingsKey, _plugin.Settings);
             _plugin.LoadBitePointTravel();
             // InitProfileSystem re-pushes the master-mapper defaults from the
             // freshly-seeded profile, replacing the cleared set's snapshot.
@@ -148,7 +148,7 @@ namespace MozaPlugin.Settings
             var store = _plugin.Settings.ProfileStore;
 
             // Ensure at least one default profile exists. Seed its baselines
-            // from the legacy MozaPluginSettings flat fields so pre-refactor
+            // from the legacy AzomPluginSettings flat fields so pre-refactor
             // users (whose JSON has no profile entries at all) get sane
             // Seed the baseline so first-launch writes (e.g. DashDisplayBrightness)
             // don't sit at the -1 sentinel and leave the display dark.
@@ -249,7 +249,7 @@ namespace MozaPlugin.Settings
 
         /// <summary>
         /// One-shot drain of the retired plugin-global master channel defaults
-        /// (<c>MozaPluginSettings.TelemetryDefaultMappings</c>) into the channel-defaults
+        /// (<c>AzomPluginSettings.TelemetryDefaultMappings</c>) into the channel-defaults
         /// store's first profile. Fill-only: a URL that profile already maps wins, so a
         /// re-run could never clobber a user edit. Clears the legacy dict afterwards so
         /// nothing reads it again.
@@ -598,7 +598,7 @@ namespace MozaPlugin.Settings
         /// resolves that to on — it exists to show a dashboard, so it streams until
         /// the user says otherwise, matching <see cref="ActiveDashTelemetryEnabled"/>.
         /// Screenless and unknown models fall back to
-        /// <see cref="MozaPluginSettings.TelemetryEnabledDefaultForNewWheels"/>.
+        /// <see cref="AzomPluginSettings.TelemetryEnabledDefaultForNewWheels"/>.
         ///
         /// That install-wide flag alone was not enough: it is only set true by the
         /// ReadCommonSettings create-if-not-found factory, so every settings file
@@ -646,13 +646,13 @@ namespace MozaPlugin.Settings
         /// GUID, so <see cref="ActiveTelemetryEnabled"/> reads false and its setter
         /// no-ops there — never gate the dash pipeline on it.
         ///
-        /// Resolution order: explicit entry under <see cref="MozaPlugin.Cm2PageGuid"/>
+        /// Resolution order: explicit entry under <see cref="AzomPlugin.Cm2PageGuid"/>
         /// (user toggled it on the dash page) → the wheel page's resolved value while
         /// a wheel IS identified (one shared toggle for wheel+dash rigs, install default
         /// included) → on. Dict-missing is "no opinion", never a hard off.
         ///
         /// The final "on" is deliberate: with no wheel identified there is no wheel
-        /// setting to inherit and <see cref="MozaPluginSettings.TelemetryEnabledDefaultForNewWheels"/>
+        /// setting to inherit and <see cref="AzomPluginSettings.TelemetryEnabledDefaultForNewWheels"/>
         /// is not a signal about a dash (it is keyed on wheels, and reads false for every
         /// pre-existing install). Falling through to it left a hub-only / dash-only rig
         /// with its only display dark AND — because the dash pipeline is what used to
@@ -666,7 +666,7 @@ namespace MozaPlugin.Settings
             {
                 var s = _plugin.Settings;
                 if (s?.WheelTelemetryEnabledByPageGuid == null) return false;
-                if (s.WheelTelemetryEnabledByPageGuid.TryGetValue(MozaPlugin.Cm2PageGuid, out var v))
+                if (s.WheelTelemetryEnabledByPageGuid.TryGetValue(AzomPlugin.Cm2PageGuid, out var v))
                     return v;
                 if (_plugin.GetCurrentWheelPageGuid().HasValue) return ActiveTelemetryEnabled;
                 return true;
@@ -680,7 +680,7 @@ namespace MozaPlugin.Settings
                     var next = s.WheelTelemetryEnabledByPageGuid == null
                         ? new Dictionary<Guid, bool>()
                         : new Dictionary<Guid, bool>(s.WheelTelemetryEnabledByPageGuid);
-                    next[MozaPlugin.Cm2PageGuid] = value;
+                    next[AzomPlugin.Cm2PageGuid] = value;
                     s.WheelTelemetryEnabledByPageGuid = next;
                 }
             }

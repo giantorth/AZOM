@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Handbrake
+namespace Azom.Sdk.Resources.Handbrake
 {
     /// <summary>
     /// Wires every Handbrake resource handler into a

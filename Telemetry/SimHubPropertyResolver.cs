@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Protocol;
+using Azom.Telemetry.Frames;
 using SimHub.Plugins;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary><see cref="SimHubPropertyResolver.TryResolveAsDouble(string, out double)"/> shape:
     /// false when the property has no value.</summary>

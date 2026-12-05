@@ -7,19 +7,19 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Navigation;
-using MozaPlugin.Resources;
-using MozaPlugin.UI;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Resources;
+using Azom.UI;
+using Azom.UI.UpdateCheck;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl that owns the in-plugin
     // update-notification surface: the "update available" banner inside the
     // About card, plus the enable toggle, channel selector, "Check now"
     // button, and "last checked" status label below it.
     //
-    // Persist-then-render: the background check in MozaPlugin.Init() writes
-    // its result into MozaPluginSettings; this partial reads from those
+    // Persist-then-render: the background check in AzomPlugin.Init() writes
+    // its result into AzomPluginSettings; this partial reads from those
     // settings on construction (via InitUpdateBannerControls) and after every
     // user action. We deliberately do NOT subscribe to a live event from the
     // background check — if the user has the About tab open when an auto-
@@ -209,7 +209,7 @@ namespace MozaPlugin.UI
             try
             {
                 using var stream = typeof(SettingsControl).Assembly
-                    .GetManifestResourceStream("MozaPlugin.CHANGELOG.md");
+                    .GetManifestResourceStream("Azom.CHANGELOG.md");
                 if (stream == null) return;
                 using var reader = new StreamReader(stream);
                 ChangelogBox.Document = BuildReleaseNotesDocument(reader.ReadToEnd(), ChangelogBox);
@@ -463,9 +463,6 @@ namespace MozaPlugin.UI
                 case InstallErrorKind.WriteFailed:
                     desc = Strings.Status_InstallFailedWriteDenied;
                     break;
-                case InstallErrorKind.SuccessorPresent:
-                    desc = Strings.Status_InstallFailedSuccessorPresent;
-                    break;
                 default:
                     desc = string.IsNullOrEmpty(detail) ? "unknown" : detail;
                     break;
@@ -482,7 +479,7 @@ namespace MozaPlugin.UI
         }
 
         // Updates the "last checked" status line. Uses the same persisted
-        // DateTime the throttle logic in MozaPlugin.Init() reads from, so the
+        // DateTime the throttle logic in AzomPlugin.Init() reads from, so the
         // UI never disagrees with the actual check cadence.
         private void RefreshLastCheckedText()
         {
@@ -725,7 +722,7 @@ namespace MozaPlugin.UI
             }
         }
 
-        private async Task RunManualCheckCoreAsync(Settings.MozaPluginSettings s, CancellationTokenSource cts, CancellationToken ct)
+        private async Task RunManualCheckCoreAsync(Settings.AzomPluginSettings s, CancellationTokenSource cts, CancellationToken ct)
         {
             SnapshotFetchResult fetch;
             try

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using SimHub.Plugins;
 
-namespace MozaPlugin.Integration.Motion
+namespace Azom.Integration.Motion
 {
     internal enum MotionSetupStatus
     {

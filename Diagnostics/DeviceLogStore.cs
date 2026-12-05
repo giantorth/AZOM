@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Diagnostics
+namespace Azom.Diagnostics
 {
     /// <summary>
     /// Ring buffer of log lines pulled from the wheel display's own logger via

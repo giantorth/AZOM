@@ -1,8 +1,8 @@
 using System;
 using System.Windows;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Automatic deadzone in the mBooster Sim Input Mapping card: while on, the

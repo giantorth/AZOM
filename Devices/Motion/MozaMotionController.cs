@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Threading;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
+using Azom.Diagnostics;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Motion
+namespace Azom.Devices.Motion
 {
     /// <summary>
     /// Dedicated lane for the MOZA Motion Controller (HMA150 platform, PID <c>0x2000</c>).

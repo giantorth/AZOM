@@ -2,16 +2,16 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
+using static Azom.UI.UiHelpers;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {

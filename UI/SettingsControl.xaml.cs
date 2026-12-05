@@ -8,21 +8,21 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.UI;
+using Azom.Devices;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.UI;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = MozaPlugin.Diagnostics.CaptureRedactor;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {
@@ -31,7 +31,7 @@ namespace MozaPlugin.UI
         // builds but never shows isn't pinned.
         internal static SettingsControl? Instance { get; private set; }
 
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaDeviceManager _device;
         private readonly MozaData _data;
         private readonly DispatcherTimer _refreshTimer;
@@ -52,7 +52,7 @@ namespace MozaPlugin.UI
         private Slider[]? _throttleCurveSliders, _brakeCurveSliders, _clutchCurveSliders;
 
 
-        public SettingsControl(MozaPlugin plugin)
+        public SettingsControl(AzomPlugin plugin)
         {
             _plugin = plugin;
             _device = plugin.DeviceManager;
@@ -93,7 +93,7 @@ namespace MozaPlugin.UI
 
             // Inline PitHouse import wizard (Import tab). Instantiated here
             // rather than as a named XAML element because a generated typed
-            // field of MozaPlugin.UI.Import.* collides with the MozaPlugin
+            // field of Azom.UI.Import.* collides with the AzomPlugin
             // class name. Hand it the plugin and route Apply to ApplyImportPlan.
             var importControl = new UI.Import.PitHouseImportControl();
             importControl.Initialize(_plugin);
@@ -101,7 +101,7 @@ namespace MozaPlugin.UI
             ImportTab.Content = importControl;
 
             // Host the shared banner control (instantiated here — a generated
-            // typed field of MozaPlugin.UI.* collides with the MozaPlugin class
+            // typed field of Azom.UI.* collides with the AzomPlugin class
             // name). Wire its in-app navigation; device-page hosts leave these
             // null and fall back to the external URL / a hidden Configure button.
             BannersHost.Content = new UI.PluginBanners

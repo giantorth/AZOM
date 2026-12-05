@@ -1000,10 +1000,6 @@
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Awoo!</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Yip Grrowl!</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Re-woof!</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>Woof woof!</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Arf arf arf!</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>Bark bark bark!</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Yip!</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Grr!</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>Wuff wuff!</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Woof woof!</value></data>
 </root>

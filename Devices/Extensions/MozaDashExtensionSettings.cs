@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Dashboard-specific settings stored in SimHub device profiles.
@@ -32,7 +32,7 @@ namespace MozaPlugin.Devices.Extensions
         /// is provided, capture from the profile (the new R5 source of truth)
         /// rather than the flat-field path.
         /// </summary>
-        public void CaptureFromCurrent(MozaPluginSettings settings, MozaData data,
+        public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
             MozaDashProfile? profile = null)
         {
             if (!data.BaseSettingsRead) return;
@@ -72,7 +72,7 @@ namespace MozaPlugin.Devices.Extensions
         /// UI sees them immediately. Does NOT write to hardware — caller routes
         /// through <c>ApplyDashToHardware</c> after this.
         /// </summary>
-        public void ApplyTo(MozaPluginSettings settings, MozaData data, MozaDashProfile? profile = null)
+        public void ApplyTo(AzomPluginSettings settings, MozaData data, MozaDashProfile? profile = null)
         {
             // Indicator/display modes are device-read state — UI binds to _data.
             if (DashRpmIndicatorMode   >= 0) data.DashRpmIndicatorMode   = DashRpmIndicatorMode;

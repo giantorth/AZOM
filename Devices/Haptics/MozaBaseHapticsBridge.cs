@@ -12,9 +12,9 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.Device;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Device.MotorsWithFrequency;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
-using MozaPlugin.Integration;
+using Azom.Integration;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// The wheelbase side of a device definition that declares BOTH LedsFeature and
@@ -369,7 +369,7 @@ namespace MozaPlugin.Devices.Haptics
         // the narrower LFE gate.
         public bool IsConnected()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             return plugin != null
                 && plugin.DetectionState.BaseDetected
                 && plugin.DeviceManager?.IsConnected == true;
@@ -396,8 +396,8 @@ namespace MozaPlugin.Devices.Haptics
             // injected driver does. Nothing to do.
         }
 
-        public string GetSerialNumber() => MozaPlugin.ScreenId(BaseSerialNumber());
-        public string GetFirmwareVersion() => MozaPlugin.Instance?.Data?.BaseFwVersionText ?? "";
+        public string GetSerialNumber() => AzomPlugin.ScreenId(BaseSerialNumber());
+        public string GetFirmwareVersion() => AzomPlugin.Instance?.Data?.BaseFwVersionText ?? "";
         public object GetDriverInstance() => _motors;
         public void Close() => _motors.Clear();
         public void ResetDetection() { }
@@ -407,7 +407,7 @@ namespace MozaPlugin.Devices.Haptics
         /// <summary>Hex MCU UID — the closest thing the base has to a serial number.</summary>
         internal static string BaseSerialNumber()
         {
-            var uid = MozaPlugin.Instance?.Data?.BaseMcuUid;
+            var uid = AzomPlugin.Instance?.Data?.BaseMcuUid;
             if (uid == null || uid.Length == 0) return "";
             return BitConverter.ToString(uid).Replace("-", "");
         }
@@ -425,14 +425,14 @@ namespace MozaPlugin.Devices.Haptics
         // Narrower than the connection manager's gate: this one drives the Haptics
         // section's connected state and the ShakeIt mixer's, and LFE genuinely
         // needs firmware >= 1.2.10.10.
-        public bool IsConnected => MozaPlugin.Instance?.IsBaseLfeHapticsReady == true;
+        public bool IsConnected => AzomPlugin.Instance?.IsBaseLfeHapticsReady == true;
 
-        public string SerialNumber => MozaPlugin.ScreenId(MozaBaseConnectionManager.BaseSerialNumber());
-        public string FirmwareVersion => MozaPlugin.Instance?.Data?.BaseFwVersionText ?? "";
+        public string SerialNumber => AzomPlugin.ScreenId(MozaBaseConnectionManager.BaseSerialNumber());
+        public string FirmwareVersion => AzomPlugin.Instance?.Data?.BaseFwVersionText ?? "";
 
         public bool SendMotors(MotorStates states, bool forceRefresh)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return false;
 
             var s = states?.States;
@@ -451,7 +451,7 @@ namespace MozaPlugin.Devices.Haptics
             return true;
         }
 
-        public void Clear() => MozaPlugin.Instance?.ClearShakeItLfeChannels();
+        public void Clear() => AzomPlugin.Instance?.ClearShakeItLfeChannels();
 
         public void Dispose() => Clear();
     }

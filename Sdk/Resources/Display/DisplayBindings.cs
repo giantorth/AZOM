@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Display
+namespace Azom.Sdk.Resources.Display
 {
     /// <summary>
     /// Wires the standalone-Display resource handlers (api-inventory §3.6)

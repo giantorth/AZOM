@@ -8,22 +8,22 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.UI;
+using Azom.Devices;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.UI;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = MozaPlugin.Diagnostics.CaptureRedactor;
-using MozaPlugin.Devices.MBooster;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {
@@ -137,18 +137,18 @@ namespace MozaPlugin.UI
         private string? MBoosterSelectedPedalRolePrefix()
         {
             var role = MBoosterSelectedPedalRole();
-            return role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Throttle ? "throttle"
-                 : role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Brake ? "brake"
-                 : role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Clutch ? "clutch" : null;
+            return role == global::Azom.Devices.MBooster.MBoosterRole.Throttle ? "throttle"
+                 : role == global::Azom.Devices.MBooster.MBoosterRole.Brake ? "brake"
+                 : role == global::Azom.Devices.MBooster.MBoosterRole.Clutch ? "clutch" : null;
         }
 
         /// <summary>The currently-selected config pedal's role; Disabled when no
         /// device is selected.</summary>
-        private global::MozaPlugin.Devices.MBooster.MBoosterRole MBoosterSelectedPedalRole()
+        private global::Azom.Devices.MBooster.MBoosterRole MBoosterSelectedPedalRole()
         {
             var s = CurrentMBoosterSettings();
             var c = CurrentMBoosterController();
-            if (s == null || c == null) return global::MozaPlugin.Devices.MBooster.MBoosterRole.Disabled;
+            if (s == null || c == null) return global::Azom.Devices.MBooster.MBoosterRole.Disabled;
             return c.AxisRole(_mboosterEffectPedalIndex, s);
         }
 
@@ -200,7 +200,7 @@ namespace MozaPlugin.UI
         // dragged X positions back to them.
         private static readonly float[] MBoosterInputCurveDefault =
             Array.ConvertAll(
-                global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.FeelCurveFractions,
+                global::Azom.Devices.MBooster.MozaMBoosterRegistry.FeelCurveFractions,
                 f => (float)Math.Round(f * 100.0));
 
         // Pedal Feel input curve — CONFIRMED real hardware calibration (see
@@ -212,7 +212,7 @@ namespace MozaPlugin.UI
         {
             var s = CurrentMBoosterEffectTarget();
             if (s == null || MBoosterAutoBiteActive(s)) return;
-            int n = global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
+            int n = global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
             if (s.InputCurveY == null || s.InputCurveY.Length != n)
                 s.InputCurveY = Array.ConvertAll(MBoosterInputCurvePresets[0], x => (float)x);
             s.InputCurveY[index] = v;
@@ -235,7 +235,7 @@ namespace MozaPlugin.UI
         {
             var s = CurrentMBoosterEffectTarget();
             if (s == null || MBoosterAutoBiteActive(s)) return;
-            int n = global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
+            int n = global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
             if (s.InputCurveX == null || s.InputCurveX.Length != n)
                 s.InputCurveX = Array.ConvertAll(MBoosterInputCurvePresets[0], x => (float)x);
             s.InputCurveX[index] = v;
@@ -263,7 +263,7 @@ namespace MozaPlugin.UI
         {
             var s = CurrentMBoosterEffectTarget();
             if (s == null) return;
-            int n = global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
+            int n = global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
             if (s.InputCurveY == null || s.InputCurveY.Length != n) s.InputCurveY = new float[n];
             // Presets are a clean, standard shape — reset any dragged X
             // positions back to the fixed breakpoints too (same convention
@@ -316,9 +316,9 @@ namespace MozaPlugin.UI
         /// these to the wrong physical pedal. Falls back to the axis device
         /// until the map resolves. (Direction/Min/Max/output-curve stay on the
         /// host 0x12, which aggregates the output mapping.)</summary>
-        private static bool TryMBoosterCalibDevice(global::MozaPlugin.Devices.MBooster.MBoosterDeviceController? controller, int axisIndex, out byte dev)
+        private static bool TryMBoosterCalibDevice(global::Azom.Devices.MBooster.MBoosterDeviceController? controller, int axisIndex, out byte dev)
         {
-            dev = global::MozaPlugin.Protocol.MozaProtocol.DeviceMain;
+            dev = global::Azom.Protocol.MozaProtocol.DeviceMain;
             if (controller == null) return false;
             // Resolves against the CONNECTED axis count, not the raw HID axis
             // count — same fix as MBoosterSelectedPedalRolePrefix. Otherwise
@@ -380,7 +380,7 @@ namespace MozaPlugin.UI
         /// MBoosterDeviceController.PushFeelCurveResync.
         /// </summary>
         private void PushMBoosterFeelCurve(IMBoosterPedalConfig s,
-            global::MozaPlugin.Devices.MBooster.MBoosterFeelPushGuard guard = global::MozaPlugin.Devices.MBooster.MBoosterFeelPushGuard.None)
+            global::Azom.Devices.MBooster.MBoosterFeelPushGuard guard = global::Azom.Devices.MBooster.MBoosterFeelPushGuard.None)
         {
             var controller = CurrentMBoosterController();
             if (controller == null) return;
@@ -395,8 +395,8 @@ namespace MozaPlugin.UI
         /// zero-arg overload above delegates here using the currently
         /// selected controller/axis.
         /// </summary>
-        private void PushMBoosterFeelCurve(IMBoosterPedalConfig s, global::MozaPlugin.Devices.MBooster.MBoosterDeviceController controller, int axisIndex,
-            global::MozaPlugin.Devices.MBooster.MBoosterFeelPushGuard guard = global::MozaPlugin.Devices.MBooster.MBoosterFeelPushGuard.None)
+        private void PushMBoosterFeelCurve(IMBoosterPedalConfig s, global::Azom.Devices.MBooster.MBoosterDeviceController controller, int axisIndex,
+            global::Azom.Devices.MBooster.MBoosterFeelPushGuard guard = global::Azom.Devices.MBooster.MBoosterFeelPushGuard.None)
         {
             // Singleton Pedal Feel hardware — see QueueMBoosterPedalFeelPush.
             if (!controller.IsAxisMotorized(axisIndex)) return;
@@ -448,13 +448,13 @@ namespace MozaPlugin.UI
                 }
                 if (dirty.Start)
                     controller.SendIntWrite("mbooster-brake-travel-start",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeTravelMm(startMm), dev);
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeTravelMm(startMm), dev);
                 if (dirty.End)
                     controller.SendIntWrite("mbooster-brake-travel-end",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeTravelMm(endMm), dev);
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeTravelMm(endMm), dev);
                 // Never push default feel values over the unit's own.
                 plugin.PushResolvedFeelCurve(s, controller, axis, dev, allX: true,
-                    guard: global::MozaPlugin.Devices.MBooster.MBoosterFeelPushGuard.IfSet);
+                    guard: global::Azom.Devices.MBooster.MBoosterFeelPushGuard.IfSet);
             });
         }
 
@@ -482,7 +482,7 @@ namespace MozaPlugin.UI
             if (slider == null || MBoosterRescaleGainValue == null) return;
             double start = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.LowValue));
             double end = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.HighValue));
-            double gain = global::MozaPlugin.Devices.MBooster.MBoosterEffectWorker.TravelSpanGain(start, end);
+            double gain = global::Azom.Devices.MBooster.MBoosterEffectWorker.TravelSpanGain(start, end);
             MBoosterRescaleGainValue.Text = "×" + gain.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
             MBoosterRescaleGainValue.Opacity = MBoosterRescaleEffectsEnable?.IsChecked == true ? 1.0 : 0.4;
         }
@@ -575,7 +575,7 @@ namespace MozaPlugin.UI
                 s.MaxThresholdKg = v;
                 QueueMBoosterPedalFeelPush("brake-threshold", (c, dev) =>
                     c.SendIntWrite("mbooster-brake-threshold",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeThresholdKg(v), dev));
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeThresholdKg(v), dev));
                 ApplyMBoosterAutoDeadzone();
             });
         }
@@ -597,7 +597,7 @@ namespace MozaPlugin.UI
                 s.EndstopFrontStiffness = v;
                 QueueMBoosterPedalFeelPush("endstop-front", (c, dev) =>
                     c.SendIntWrite("mbooster-brake-endstop-front",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(v), dev));
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(v), dev));
             });
         }
 
@@ -611,7 +611,7 @@ namespace MozaPlugin.UI
                 s.EndstopEndStiffness = v;
                 QueueMBoosterPedalFeelPush("endstop-end", (c, dev) =>
                     c.SendIntWrite("mbooster-brake-endstop-end",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(v), dev));
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(v), dev));
             });
         }
 
@@ -635,7 +635,7 @@ namespace MozaPlugin.UI
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
                 s.NaturalFrictionPct = v;
-                int raw = global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(v);
+                int raw = global::Azom.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(v);
                 QueueMBoosterPedalFeelPush("friction", (c, dev) =>
                 {
                     c.SendIntWrite("mbooster-brake-friction-0", raw, dev);
@@ -660,7 +660,7 @@ namespace MozaPlugin.UI
             MBoosterNaturalFrictionSlider.IsEnabled = s.NaturalFrictionEnabled;
             _plugin.SaveSettings();
             float pct = s.NaturalFrictionEnabled ? (float)MBoosterNaturalFrictionSlider.Value : 0f;
-            int raw = global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(pct);
+            int raw = global::Azom.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(pct);
             QueueMBoosterPedalFeelPush("friction", (c, dev) =>
             {
                 c.SendIntWrite("mbooster-brake-friction-0", raw, dev);
@@ -717,7 +717,7 @@ namespace MozaPlugin.UI
         /// half still has to resend the other half's current values (the
         /// wire command has no partial-update form). Not-yet-set fields
         /// (-1 sentinel) fall back to Pit House's own factory defaults, same
-        /// as <see cref="MozaPlugin.ApplyMBoosterToHardware"/> does on connect.
+        /// as <see cref="AzomPlugin.ApplyMBoosterToHardware"/> does on connect.
         /// When <see cref="MBoosterSegmentedDampingSettings.DampingEnabled"/>
         /// is off, every segment field is forced to 0% regardless of what's
         /// stored/displayed — same wire effect as the user zeroing all six
@@ -735,7 +735,7 @@ namespace MozaPlugin.UI
             // plots hold when the drag settles, not a mid-drag snapshot.
             QueueMBoosterPedalFeelPush("segdamp", (c, dev) =>
             {
-                c.SendSegmentedDampingIfChanged(global::MozaPlugin.Protocol.MozaMBoosterProtocol.BuildSegmentedDampingFrame(
+                c.SendSegmentedDampingIfChanged(global::Azom.Protocol.MozaMBoosterProtocol.BuildSegmentedDampingFrame(
                     sd.Divider1Pressed >= 0 ? sd.Divider1Pressed : MBoosterUiConstants.SegDampDivider1PressedDefaultPct,
                     sd.Divider2Pressed >= 0 ? sd.Divider2Pressed : MBoosterUiConstants.SegDampDivider2PressedDefaultPct,
                     sd.Divider1Released >= 0 ? sd.Divider1Released : MBoosterUiConstants.SegDampDivider1ReleasedDefaultPct,
@@ -753,8 +753,8 @@ namespace MozaPlugin.UI
 
         /// <summary>The plain damping sliders' values, wire-encoded (press, release).</summary>
         private (int Press, int Release) MBoosterPlainDampingRaw() => (
-            global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(Math.Round(MBoosterDampingPressSlider.Value)),
-            global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(Math.Round(MBoosterDampingReleaseSlider.Value)));
+            global::Azom.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(Math.Round(MBoosterDampingPressSlider.Value)),
+            global::Azom.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(Math.Round(MBoosterDampingReleaseSlider.Value)));
 
         // Segmented Damping on shows its plots; off shows the plain sliders.
         private void ShowMBoosterDampingMode(bool segmented)

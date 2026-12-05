@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Multi-device owner for Moza mBooster Pedals (PID <c>0x0008</c>).
@@ -495,7 +495,7 @@ namespace MozaPlugin.Devices.MBooster
         /// <summary>
         /// Register a ROUTED lane — an mBooster tunneled behind a wheelbase/hub
         /// pedal port (dev 0x19) rather than on its own USB pipe. The caller
-        /// (MozaPlugin) creates the controller against the owning pipe's shared
+        /// (AzomPlugin) creates the controller against the owning pipe's shared
         /// connection and only registers it once the model-name read has
         /// confirmed an actual mBooster. Wires the same events as USB discovery;
         /// identity/detection already latched during the pre-registration probe
@@ -620,7 +620,7 @@ namespace MozaPlugin.Devices.MBooster
 
         /// <summary>
         /// Fan-out the latest game telemetry to every controller's worker.
-        /// Called from <c>MozaPlugin.DataUpdate</c> once per SimHub tick.
+        /// Called from <c>AzomPlugin.DataUpdate</c> once per SimHub tick.
         /// </summary>
         public void OnDataUpdate(in MBoosterTelemetrySnapshot snap)
         {
@@ -756,7 +756,7 @@ namespace MozaPlugin.Devices.MBooster
         /// implicit (0,0) origin and a flat plateau past the last node — the
         /// shape the retired host-side output curve
         /// (<c>CurveX</c>/<c>CurveY</c>) had. Kept for resampling saved and
-        /// imported curves onto the device curve (see MozaPlugin's curve
+        /// imported curves onto the device curve (see AzomPlugin's curve
         /// migrations and PitHousePedalsMapper).
         /// </summary>
         internal static double EvaluateCurveArbitraryX(float[] xs, float[] ys, double x)

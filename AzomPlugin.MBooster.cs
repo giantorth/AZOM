@@ -10,24 +10,24 @@ using System.Timers;
 using System.Windows.Media;
 using GameReaderCommon;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Hardware;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.TileServer;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
+using Azom.Hardware;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.TileServer;
+using Azom.UI.UpdateCheck;
 using Timer = System.Timers.Timer;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin
+namespace Azom
 {
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
 
         // Transport-identity → "mbooster:<serial>" once a lane's serial is
@@ -169,7 +169,7 @@ namespace MozaPlugin
         /// </summary>
         private static bool IsUntouchedMBoosterPlaceholder(MBoosterDeviceSettings s)
         {
-            return s.Role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Disabled
+            return s.Role == global::Azom.Devices.MBooster.MBoosterRole.Disabled
                 && s.AxisRoles == null
                 && s.SleepMinutes < 0
                 && IsUntouchedPedalConfig(s)
@@ -209,7 +209,7 @@ namespace MozaPlugin
         /// defaults to <c>true</c>, so "off" and "never set" are not
         /// distinguishable and it cannot participate in a sentinel test.</para>
         /// </summary>
-        private static bool IsUntouchedPedalConfig(global::MozaPlugin.Devices.MBooster.IMBoosterPedalConfig c)
+        private static bool IsUntouchedPedalConfig(global::Azom.Devices.MBooster.IMBoosterPedalConfig c)
         {
             return c.Direction < 0 && c.Min < 0 && c.Max < 0
                 && c.CurveY == null && c.CurveX == null && c.HardwareCurveY == null
@@ -247,9 +247,9 @@ namespace MozaPlugin
         {
             if (from == null || into == null) return;
 
-            if (into.Role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Disabled)
+            if (into.Role == global::Azom.Devices.MBooster.MBoosterRole.Disabled)
                 into.Role = from.Role;
-            else if (from.Role != global::MozaPlugin.Devices.MBooster.MBoosterRole.Disabled
+            else if (from.Role != global::Azom.Devices.MBooster.MBoosterRole.Disabled
                      && from.Role != into.Role)
                 conflicts.Add("Role");
 
@@ -268,8 +268,8 @@ namespace MozaPlugin
                 // workers read Pedals without a lock, so publish a new dictionary
                 // by atomic reference swap rather than mutating in place.
                 var merged = into.Pedals != null
-                    ? new Dictionary<int, global::MozaPlugin.Devices.MBooster.MBoosterPedalSettings>(into.Pedals)
-                    : new Dictionary<int, global::MozaPlugin.Devices.MBooster.MBoosterPedalSettings>();
+                    ? new Dictionary<int, global::Azom.Devices.MBooster.MBoosterPedalSettings>(into.Pedals)
+                    : new Dictionary<int, global::Azom.Devices.MBooster.MBoosterPedalSettings>();
                 foreach (var kv in from.Pedals)
                 {
                     if (kv.Value == null) continue;
@@ -286,8 +286,8 @@ namespace MozaPlugin
         /// pedal's worth of config. <paramref name="label"/> prefixes any conflict
         /// names so a per-pedal clash is distinguishable from a device-level one.</summary>
         private static void MergeMBoosterPedalConfig(
-            global::MozaPlugin.Devices.MBooster.IMBoosterPedalConfig from,
-            global::MozaPlugin.Devices.MBooster.IMBoosterPedalConfig into,
+            global::Azom.Devices.MBooster.IMBoosterPedalConfig from,
+            global::Azom.Devices.MBooster.IMBoosterPedalConfig into,
             List<string> conflicts, string label)
         {
             void Int(string name, Func<int> get, Action<int> set, int other)
@@ -882,7 +882,7 @@ namespace MozaPlugin
             for (int a = 0; a < roles.Length; a++)
             {
                 bool aConnected = a < connected.Length && connected[a];
-                if (aConnected || roles[a] == global::MozaPlugin.Devices.MBooster.MBoosterRole.Disabled) continue;
+                if (aConnected || roles[a] == global::Azom.Devices.MBooster.MBoosterRole.Disabled) continue;
                 for (int b = 0; b < roles.Length; b++)
                 {
                     if (b == a || roles[b] != roles[a]) continue;
@@ -892,7 +892,7 @@ namespace MozaPlugin
                             $"[AZOM/mBooster] {shortId}: cleared stale '{roles[a]}' role from axis {a} " +
                             $"in profile '{profileName}' — the device reports no pedal wired there and " +
                             $"the wired pedal on axis {b} holds that role");
-                        roles[a] = global::MozaPlugin.Devices.MBooster.MBoosterRole.Disabled;
+                        roles[a] = global::Azom.Devices.MBooster.MBoosterRole.Disabled;
                         changed = true;
                         break;
                     }
@@ -909,7 +909,7 @@ namespace MozaPlugin
 
         /// <summary>
         /// One-shot migration (see
-        /// <see cref="MozaPluginSettings.MBoosterCurveArraysMigratedTo6"/>):
+        /// <see cref="AzomPluginSettings.MBoosterCurveArraysMigratedTo6"/>):
         /// resamples every saved mBooster CurveY/CurveX (Sim Input Mapping)
         /// and InputCurveY (Pedal Feel) array from its old 5-node shape to
         /// the current 6-node one, across every profile's master settings
@@ -938,29 +938,29 @@ namespace MozaPlugin
             }
         }
 
-        private static void MigrateOneMBoosterCurveSet(global::MozaPlugin.Devices.MBooster.IMBoosterPedalConfig cfg)
+        private static void MigrateOneMBoosterCurveSet(global::Azom.Devices.MBooster.IMBoosterPedalConfig cfg)
         {
             const int oldNodeCount = 5;
             if (cfg.CurveY != null && cfg.CurveY.Length == oldNodeCount)
             {
                 var oldXs = (cfg.CurveX != null && cfg.CurveX.Length == oldNodeCount)
                     ? cfg.CurveX : LegacyMBoosterCurveDefaultX;
-                var newY = new float[global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.SimInputMappingNodeCount];
+                var newY = new float[global::Azom.Devices.MBooster.MBoosterUiConstants.SimInputMappingNodeCount];
                 for (int i = 0; i < newY.Length; i++)
                 {
                     double x = (i + 1) * 100.0 / 6.0;
-                    newY[i] = (float)global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.EvaluateCurveArbitraryX(oldXs, cfg.CurveY, x);
+                    newY[i] = (float)global::Azom.Devices.MBooster.MozaMBoosterRegistry.EvaluateCurveArbitraryX(oldXs, cfg.CurveY, x);
                 }
                 cfg.CurveY = newY;
                 cfg.CurveX = null;
             }
             if (cfg.InputCurveY != null && cfg.InputCurveY.Length == oldNodeCount)
             {
-                var newInput = new float[global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount];
+                var newInput = new float[global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount];
                 for (int i = 0; i < newInput.Length; i++)
                 {
-                    double x = global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.FeelCurveFractions[i] * 100.0;
-                    newInput[i] = (float)global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.EvaluateCurveArbitraryX(LegacyMBoosterCurveDefaultX, cfg.InputCurveY, x);
+                    double x = global::Azom.Devices.MBooster.MozaMBoosterRegistry.FeelCurveFractions[i] * 100.0;
+                    newInput[i] = (float)global::Azom.Devices.MBooster.MozaMBoosterRegistry.EvaluateCurveArbitraryX(LegacyMBoosterCurveDefaultX, cfg.InputCurveY, x);
                 }
                 cfg.InputCurveY = newInput;
             }
@@ -991,7 +991,7 @@ namespace MozaPlugin
 
         /// <summary>
         /// One-shot follow-up migration (see
-        /// <see cref="MozaPluginSettings.MBoosterCurveArraysFixedSeventhsBug"/>):
+        /// <see cref="AzomPluginSettings.MBoosterCurveArraysFixedSeventhsBug"/>):
         /// a saved Sim Input Mapping curve that exactly matches one of the
         /// old, too-low preset shapes (baked in by the 100/7 breakpoint bug,
         /// either directly via a preset button or via
@@ -1020,10 +1020,10 @@ namespace MozaPlugin
             }
         }
 
-        private static void FixOneMBoosterCurveSeventhsBug(global::MozaPlugin.Devices.MBooster.IMBoosterPedalConfig cfg)
+        private static void FixOneMBoosterCurveSeventhsBug(global::Azom.Devices.MBooster.IMBoosterPedalConfig cfg)
         {
             if (cfg.CurveX != null) return; // user has dragged X — not a stock preset shape
-            if (cfg.CurveY == null || cfg.CurveY.Length != global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.SimInputMappingNodeCount) return;
+            if (cfg.CurveY == null || cfg.CurveY.Length != global::Azom.Devices.MBooster.MBoosterUiConstants.SimInputMappingNodeCount) return;
             for (int p = 0; p < OldMBoosterCurvePresetsSeventhsBug.Length; p++)
             {
                 var old = OldMBoosterCurvePresetsSeventhsBug[p];
@@ -1059,7 +1059,7 @@ namespace MozaPlugin
 
         /// <summary>
         /// One-shot migration (see
-        /// <see cref="MozaPluginSettings.MBoosterOutputCurveMovedToDevice"/>):
+        /// <see cref="AzomPluginSettings.MBoosterOutputCurveMovedToDevice"/>):
         /// every profile's and every pedal's host-side output curve becomes the
         /// device curve — see MozaMBoosterRegistry.MigrateLegacyOutputCurve.
         /// </summary>
@@ -1074,10 +1074,10 @@ namespace MozaPlugin
                 foreach (var device in profile.MBoosterSettings.Values)
                 {
                     if (device == null) continue;
-                    if (global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.MigrateLegacyOutputCurve(device)) moved++;
+                    if (global::Azom.Devices.MBooster.MozaMBoosterRegistry.MigrateLegacyOutputCurve(device)) moved++;
                     if (device.Pedals != null)
                         foreach (var pedal in device.Pedals.Values)
-                            if (pedal != null && global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.MigrateLegacyOutputCurve(pedal)) moved++;
+                            if (pedal != null && global::Azom.Devices.MBooster.MozaMBoosterRegistry.MigrateLegacyOutputCurve(pedal)) moved++;
                 }
             }
             if (moved > 0)

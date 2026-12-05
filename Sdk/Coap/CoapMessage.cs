@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MozaPlugin.Sdk.Coap
+namespace Azom.Sdk.Coap
 {
     /// <summary>
     /// A parsed or to-be-built CoAP message (RFC 7252 §3). Header layout:

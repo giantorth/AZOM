@@ -6,16 +6,16 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MozaPlugin.Devices.Ui;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Devices.Ui;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry.Dashboard;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Master channel mapper — edits the DEFAULT mapping for every channel declared
@@ -43,7 +43,7 @@ namespace MozaPlugin.UI
     /// </summary>
     public partial class MasterChannelMapperDialog : Window
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
         // Master list (every eligible channel) + the filtered view bound to the
         // ItemsControl. Filtering swaps the observable collection's contents; the row
@@ -62,7 +62,7 @@ namespace MozaPlugin.UI
         // the ground truth for what colour SimHub paints behind the plugin page.
         private readonly DependencyObject? _backdropSource;
 
-        public MasterChannelMapperDialog(MozaPlugin plugin, DependencyObject? backdropSource = null)
+        public MasterChannelMapperDialog(AzomPlugin plugin, DependencyObject? backdropSource = null)
         {
             _plugin = plugin ?? throw new ArgumentNullException(nameof(plugin));
             _backdropSource = backdropSource;

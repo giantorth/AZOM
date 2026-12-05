@@ -1,14 +1,14 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using MozaPlugin.Devices.MBooster;
-using static MozaPlugin.UI.UiHelpers;
+using Azom.Devices.MBooster;
+using static Azom.UI.UiHelpers;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Automatic bite point in the mBooster Pedal Feel card (see
-    /// MozaPlugin.MBoosterAutoBiteFeel.cs). While it owns the selected clutch's
+    /// AzomPlugin.MBoosterAutoBiteFeel.cs). While it owns the selected clutch's
     /// curve, the graph shows the curve the pedal gets and can't be edited, the
     /// presets are off, and Sensor Output Ratio stays at angle only. The stored
     /// curve is kept for when it's turned off.
@@ -20,7 +20,7 @@ namespace MozaPlugin.UI
         private bool _mboosterAutoBiteShown;
 
         /// <summary>The automatic bite point owns this pedal's curve: on, and an
-        /// active clutch (the gate MozaPlugin.TryAutoBiteFeelCurve applies).</summary>
+        /// active clutch (the gate AzomPlugin.TryAutoBiteFeelCurve applies).</summary>
         private bool MBoosterAutoBiteActive(IMBoosterPedalConfig? fx) =>
             fx?.AutoBiteFeel?.Enabled == true
             && MBoosterSelectedPedalRole() == MBoosterRole.Clutch

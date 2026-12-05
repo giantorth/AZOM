@@ -1,9 +1,9 @@
 using System;
 using System.Windows;
-using MozaPlugin.Sdk;
-using MozaPlugin.Resources;
+using Azom.Sdk;
+using Azom.Resources;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl holding the CoAP / UDP
     // control toggles, which live on the Options tab's SDK card. Per-request

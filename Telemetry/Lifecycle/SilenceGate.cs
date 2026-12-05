@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Two host-side silence timers that keep <see cref="TelemetrySender"/>

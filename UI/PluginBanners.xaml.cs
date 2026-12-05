@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using MozaPlugin.Integration;
-using MozaPlugin.Resources;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Integration;
+using Azom.Resources;
+using Azom.UI.UpdateCheck;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Unified, self-contained banner stack shown at the top of the plugin pane
     /// and every SimHub device page: status hints + update notification + SDK
-    /// nudge. Resolves <see cref="MozaPlugin.Instance"/> and repaints itself on a
+    /// nudge. Resolves <see cref="AzomPlugin.Instance"/> and repaints itself on a
     /// 500 ms tick (only while loaded), so hosts just drop the tag in — no wiring
     /// required beyond the two optional in-app navigation delegates below.
     ///
@@ -80,7 +80,7 @@ namespace MozaPlugin.UI
 
         private void Refresh()
         {
-            RefreshSuccessorBanner();
+            RefreshLegacyPluginBanner();
             RefreshHints();
             // Skip the update repaint mid-install so it doesn't clobber the live
             // progress line (progress + completion are event-driven instead).
@@ -90,67 +90,36 @@ namespace MozaPlugin.UI
             RefreshDashUpdateBanner();
         }
 
-        // ===== 0. AZOM 2.0 coexistence =====
+        // ===== 0. AZOM 1.x coexistence =====
 
-        private void RefreshSuccessorBanner()
+        private void RefreshLegacyPluginBanner()
         {
-            bool restart = SuccessorPlugin.RestartRequired;
-            // Offered only by the active plugin; a dormant one means 2.0 is already
-            // on. After an in-app install to 2.0 the update banner carries the restart.
-            bool offer = !restart && !SuccessorPlugin.ActivationRequested
-                && MozaPlugin.Instance != null
-                && SuccessorPlugin.IsInstalled && !SuccessorPlugin.IsDormant;
-            if (!restart && !offer)
+            if (!LegacyPlugin.RestartRequired)
             {
-                SuccessorBanner.Visibility = Visibility.Collapsed;
+                LegacyPluginBanner.Visibility = Visibility.Collapsed;
                 return;
             }
-            SuccessorBanner.Visibility = Visibility.Visible;
-            SuccessorBannerText.Text = restart
-                ? Strings.Banner_AzomSwitchRestart
-                : Strings.Banner_AzomSuccessorInstalled;
-            var offerVis = offer ? Visibility.Visible : Visibility.Collapsed;
-            SuccessorSwitchButton.Visibility = offerVis;
-            SuccessorRemoveButton.Visibility = offerVis;
-            SuccessorRestartButton.Visibility = restart ? Visibility.Visible : Visibility.Collapsed;
+            LegacyPluginBanner.Visibility = Visibility.Visible;
+            // MozaPlugin.dll couldn't be renamed, so it would load again after a restart.
+            string? error = LegacyPlugin.RetireError;
+            LegacyPluginBannerErrorText.Text = error == null ? "" : Strings.Status_InstallFailedWriteDenied;
+            LegacyPluginBannerErrorText.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private void SuccessorSwitch_Click(object sender, RoutedEventArgs e)
+        // Device pages can outlive the plugin instance across a reload, so there may be no Instance.
+        private void LegacyPluginRestart_Click(object sender, RoutedEventArgs e)
         {
-            SuccessorPlugin.RequestActivation();
-            SuccessorPlugin.MarkRestartRequired();
-            RestartFromSuccessorBanner();
-        }
-
-        private void SuccessorRemove_Click(object sender, RoutedEventArgs e)
-        {
-            if (SuccessorPlugin.Remove())
-            {
-                SuccessorBannerErrorText.Visibility = Visibility.Collapsed;
-                RestartFromSuccessorBanner();
-                return;
-            }
-            SuccessorBannerErrorText.Text = Strings.Status_InstallFailedWriteDenied;
-            SuccessorBannerErrorText.Visibility = Visibility.Visible;
-        }
-
-        private void SuccessorRestart_Click(object sender, RoutedEventArgs e) => RestartFromSuccessorBanner();
-
-        // Device pages can outlive a switch to dormant, so there may be no Instance.
-        private void RestartFromSuccessorBanner()
-        {
-            RefreshSuccessorBanner();
-            SuccessorRestartButton.IsEnabled = false;
-            var plugin = MozaPlugin.Instance;
-            bool ok = plugin != null ? plugin.RestartSimHub() : MozaPlugin.RequestSimHubRestart(null);
-            if (!ok) SuccessorRestartButton.IsEnabled = true;
+            LegacyPluginRestartButton.IsEnabled = false;
+            var plugin = AzomPlugin.Instance;
+            bool ok = plugin != null ? plugin.RestartSimHub() : AzomPlugin.RequestSimHubRestart(null);
+            if (!ok) LegacyPluginRestartButton.IsEnabled = true;
         }
 
         // ===== 1. Status hints =====
 
         private void RefreshHints()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             IReadOnlyList<StatusHint> hints = plugin == null
                 ? Array.Empty<StatusHint>()
                 : StatusHintBuilder.Build(plugin, DateTime.UtcNow);
@@ -169,7 +138,7 @@ namespace MozaPlugin.UI
         {
             var button = sender as Button;
             if (button != null) button.IsEnabled = false;
-            bool ok = MozaPlugin.Instance?.RestartSimHub() ?? false;
+            bool ok = AzomPlugin.Instance?.RestartSimHub() ?? false;
             if (!ok && button != null) button.IsEnabled = true;
         }
 
@@ -177,7 +146,7 @@ namespace MozaPlugin.UI
 
         private void RefreshUpdateBanner()
         {
-            var s = MozaPlugin.Instance?.Settings;
+            var s = AzomPlugin.Instance?.Settings;
             string current = DiagnosticsTextBuilder.GetPluginVersion();
             string latest = s?.LastSeenLatestVersion ?? "";
             UpdateInstallCoordinator.Instance.Compute(
@@ -239,7 +208,7 @@ namespace MozaPlugin.UI
 
         private async void HeaderUpdateInstall_Click(object sender, RoutedEventArgs e)
         {
-            var s = MozaPlugin.Instance?.Settings;
+            var s = AzomPlugin.Instance?.Settings;
             if (s == null || string.IsNullOrEmpty(s.LastSeenAssetUrl)) return;
             if (UpdateInstallCoordinator.Instance.InstallInProgress) return;
             SetHeaderState_Installing();
@@ -249,7 +218,7 @@ namespace MozaPlugin.UI
         private void HeaderUpdateRestart_Click(object sender, RoutedEventArgs e)
         {
             if (HeaderUpdateRestartButton != null) HeaderUpdateRestartButton.IsEnabled = false;
-            bool ok = MozaPlugin.Instance?.RestartSimHub() ?? false;
+            bool ok = AzomPlugin.Instance?.RestartSimHub() ?? false;
             if (!ok && HeaderUpdateRestartButton != null) HeaderUpdateRestartButton.IsEnabled = true;
         }
 
@@ -257,7 +226,7 @@ namespace MozaPlugin.UI
 
         private void HeaderUpdateDismiss_Click(object sender, RoutedEventArgs e)
         {
-            UpdateInstallCoordinator.DismissLatest(MozaPlugin.Instance);
+            UpdateInstallCoordinator.DismissLatest(AzomPlugin.Instance);
             RefreshUpdateBanner();
             // The About card only repaints on demand.
             try { SettingsControl.Instance?.RefreshUpdateNotifications(); } catch { }
@@ -273,7 +242,7 @@ namespace MozaPlugin.UI
                 catch (Exception ex) { MozaLog.Debug($"[PluginBanners] in-app notes nav failed: {ex.Message}"); }
             }
 
-            string url = MozaPlugin.Instance?.Settings?.LastSeenReleaseUrl ?? "";
+            string url = AzomPlugin.Instance?.Settings?.LastSeenReleaseUrl ?? "";
             if (string.IsNullOrEmpty(url))
                 url = "https://github.com/giantorth/AZOM/releases";
             UiHelpers.OpenExternalUrl(url);
@@ -325,7 +294,7 @@ namespace MozaPlugin.UI
 
         private void RefreshSdkPrompt()
         {
-            var s = MozaPlugin.Instance?.Settings;
+            var s = AzomPlugin.Instance?.Settings;
             bool show = s != null && !s.SdkEmulationEnabled && !s.SdkPromptDismissed;
             SdkPromptBanner.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             // Configure can only reach the Options tab on the plugin pane.
@@ -345,7 +314,7 @@ namespace MozaPlugin.UI
 
         private void DismissSdkPrompt()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             var s = plugin?.Settings;
             if (s != null && !s.SdkPromptDismissed)
             {
@@ -362,14 +331,14 @@ namespace MozaPlugin.UI
         // once the settings actually land on the new device.
         private void RefreshLegacyLfeBanner()
         {
-            var s = MozaPlugin.Instance?.Settings;
+            var s = AzomPlugin.Instance?.Settings;
             LegacyLfeBanner.Visibility =
                 s != null && s.LegacyLfeMigrationPending ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void LegacyLfeDismiss_Click(object sender, RoutedEventArgs e)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             var s = plugin?.Settings;
             if (s != null && s.LegacyLfeMigrationPending)
             {
@@ -397,7 +366,7 @@ namespace MozaPlugin.UI
 
         private void DashUpdateDismiss_Click(object sender, RoutedEventArgs e)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null) Integration.ControlDash.DashTemplateInstaller.DismissPending(plugin);
             RefreshDashUpdateBanner();
         }

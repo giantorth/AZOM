@@ -10,33 +10,39 @@ using System.Timers;
 using System.Windows.Media;
 using GameReaderCommon;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Hardware;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.TileServer;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
+using Azom.Hardware;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.TileServer;
+using Azom.UI.UpdateCheck;
 using Timer = System.Timers.Timer;
-using MozaPlugin.Telemetry.Display;
-using MozaPlugin.UI;
-using MozaPlugin.Integration;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Devices.Haptics;
+using Azom.Telemetry.Display;
+using Azom.UI;
+using Azom.Integration;
+using Azom.Devices.MBooster;
+using Azom.Devices.Haptics;
 
-namespace MozaPlugin
+namespace Azom
 {
     [PluginDescription("Configure MOZA Racing hardware and send SimHub game telemetry to wheel/dashboard RPM LEDs")]
     [PluginAuthor("giantorth")]
     [PluginName("AZOM")]
-    public partial class MozaPlugin : IPlugin, IDataPlugin, IWPFSettingsV2
+    public partial class AzomPlugin : IPlugin, IDataPlugin, IWPFSettingsV2
     {
-        internal static MozaPlugin? Instance { get; private set; }
+        internal static AzomPlugin? Instance { get; private set; }
+
+        /// <summary>
+        /// Folder under %LOCALAPPDATA% for the dashboard cache and previews. Kept
+        /// from AZOM 1.x so an upgrade keeps them (tests/simhub-interface pins it).
+        /// </summary>
+        internal const string LocalDataFolder = "MozaSimHubPlugin";
 
         // Persistent wire: survives plugin reload on game switch so the
         // wheel never sees the ~10–14s sess=0x09 settle. Disposed only on
@@ -113,7 +119,7 @@ namespace MozaPlugin
         // while the base IS the primary — gated on PrimaryBoundToHub.
         private MozaBaseDeviceManager _baseManager = null!;
         private MozaMBoosterRegistry? _mboosterRegistry;
-        // Pedal-haptics units (bus device 0x1F). See MozaPlugin.PedalHaptics.cs.
+        // Pedal-haptics units (bus device 0x1F). See AzomPlugin.PedalHaptics.cs.
         private Devices.PedalHaptics.MozaPedalHapticsRegistry? _pedalHapticsRegistry;
         // Dedicated lane for peripherals plugged STRAIGHT into the PC (their own
         // USB port + PID) rather than through a base/hub — one connection per
@@ -127,18 +133,18 @@ namespace MozaPlugin
         // session's diagnostics view. See OnMessageReceived (0x0E branch)
         // for the capture site and DiagnosticsTextBuilder.BuildFirmwareDebug
         // for the render site.
-        private readonly global::MozaPlugin.Diagnostics.FirmwareDebugLog _firmwareDebugLog
-            = new global::MozaPlugin.Diagnostics.FirmwareDebugLog();
-        internal global::MozaPlugin.Diagnostics.FirmwareDebugLog FirmwareDebugLogForDiagnostics
+        private readonly global::Azom.Diagnostics.FirmwareDebugLog _firmwareDebugLog
+            = new global::Azom.Diagnostics.FirmwareDebugLog();
+        internal global::Azom.Diagnostics.FirmwareDebugLog FirmwareDebugLogForDiagnostics
             => _firmwareDebugLog;
 
         // Wheel-display application log, pulled over the session layer (FF
         // kind=14 request / kind=15 receipt) by TelemetrySender's slow path.
         // Distinct source from the group-0x0E ring above: that is base/wheel
         // MCU chatter, this is the display's own MOZADash logger.
-        private readonly global::MozaPlugin.Diagnostics.DeviceLogStore _deviceLog
-            = new global::MozaPlugin.Diagnostics.DeviceLogStore();
-        internal global::MozaPlugin.Diagnostics.DeviceLogStore DeviceLogForDiagnostics
+        private readonly global::Azom.Diagnostics.DeviceLogStore _deviceLog
+            = new global::Azom.Diagnostics.DeviceLogStore();
+        internal global::Azom.Diagnostics.DeviceLogStore DeviceLogForDiagnostics
             => _deviceLog;
 
         // Third-party SDK (CoAP-over-UDP) emulation server + name-impersonation
@@ -155,11 +161,11 @@ namespace MozaPlugin
         /// <summary>SDK-emulation lifecycle (CoAP server, stub child, UDP control
         /// server). Null until Init constructs it.</summary>
         internal Sdk.SdkLifecycleCoordinator? SdkLifecycle => _sdk;
-        internal global::MozaPlugin.Protocol.PendingResponseTracker PendingResponses { get; }
-            = new global::MozaPlugin.Protocol.PendingResponseTracker();
+        internal global::Azom.Protocol.PendingResponseTracker PendingResponses { get; }
+            = new global::Azom.Protocol.PendingResponseTracker();
         // Internal: ProfileCoordinator.ClearSettings replaces this field with a
         // fresh instance. Everything else reads it live via the Settings property.
-        internal MozaPluginSettings _settings = null!;
+        internal AzomPluginSettings _settings = null!;
         private Timer _pollTimer = null!;
         private Timer _retryTimer = null!;
         private Timer _reconnectTimer = null!;
@@ -184,7 +190,7 @@ namespace MozaPlugin
         internal UI.TemperatureHistory TemperatureHistory => _tempHistory;
 
         // Live-torque history for the Base-tab graph, and the sole feed for the
-        // AZOM.CurrentTorque* / MaxTorque properties. Sampled on a background
+        // AzomPlugin.CurrentTorque* / MaxTorque properties. Sampled on a background
         // timer, NOT on the WPF dispatcher: the per-sample work (a wire read plus
         // a geometry rebuild) is far too much to put on the UI thread, which is
         // what the first cut of this got wrong. 600 × 200 ms = 2 min window.
@@ -200,7 +206,7 @@ namespace MozaPlugin
         private Timer _torqueHistoryTimer = null!;
         internal UI.TorqueHistory TorqueHistory => _torqueHistory;
 
-        // Game-start edge latch for the per-session torque peak (AZOM.MaxTorque).
+        // Game-start edge latch for the per-session torque peak (AzomPlugin.MaxTorque).
         private bool _lastGameRunningForTorquePeak;
         // CAS re-entry guard: a 5 s reconnect tick can outlast its interval
         // (probe fallback ~600 ms/port under Wine, Disconnect joins at 1 s) —
@@ -466,7 +472,7 @@ namespace MozaPlugin
 
         // Control Mapper IVariantProvider bridge — see Integration/. Registration
         // is reflection-based against an internal SimHub API, so the bridge is wrapped
-        // in defensive guards and gated on MozaPluginSettings.EnableControlMapperVariants.
+        // in defensive guards and gated on AzomPluginSettings.EnableControlMapperVariants.
         // Constructed in Init when the toggle is on; null otherwise.
         private Integration.ControlMapperBridge? _controlMapperBridge;
         internal Integration.ControlMapperBridge? ControlMapperBridge => _controlMapperBridge;
@@ -493,8 +499,8 @@ namespace MozaPlugin
 
         public PluginManager PluginManager { set => _pluginManager = value; }
         public ImageSource? PictureIcon => NavIcon.Value;
-        // Tells the two menu entries apart while AZOM 2.0 runs alongside.
-        public string LeftMenuTitle => _dormant ? "AZOM 1.x" : "AZOM";
+        // Tells the two menu entries apart while AZOM 1.x runs alongside.
+        public string LeftMenuTitle => _dormant ? "AZOM 2.0" : "AZOM";
 
         // Wheel-with-screen nav icon. Cyan tint for SimHub's dark nav.
         private static readonly Lazy<ImageSource> NavIcon = new Lazy<ImageSource>(BuildNavIcon);
@@ -537,7 +543,7 @@ namespace MozaPlugin
 
         internal MozaData Data => _data;
         internal MozaDeviceManager DeviceManager => _deviceManager;
-        internal MozaPluginSettings Settings => _settings;
+        internal AzomPluginSettings Settings => _settings;
 
         internal static bool IsStreamerMode => Instance?._settings?.StreamerMode == true;
 
@@ -1005,7 +1011,7 @@ namespace MozaPlugin
         }
 
         /// <summary>Flip the test pattern on every display pipeline. Shared by the
-        /// dashboard UI's test button and the <c>AZOM.TestModeToggle</c> action.
+        /// dashboard UI's test button and the <c>AzomPlugin.TestModeToggle</c> action.
         /// Thread-agnostic (no WPF access). Returns the new state.</summary>
         internal bool ToggleDashboardTestPattern()
         {

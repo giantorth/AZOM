@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// One wheel's per-game settings, in that wheel page's own profile store
@@ -122,7 +122,7 @@ namespace MozaPlugin.Settings
 
         /// <summary>Fill the wheel-screen sentinels from the plugin-wide defaults, so a
         /// profile SimHub creates (all sentinel) still has a display brightness to show.</summary>
-        public void SeedBaselineFromFlatFields(MozaPluginSettings settings)
+        public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
         {
             if (settings == null) return;
             if (DashDisplayBrightness < 0) DashDisplayBrightness = settings.DashDisplayBrightness;

@@ -1,20 +1,20 @@
 using System;
 using System.Linq;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Display;
+using Azom.Telemetry;
+using Azom.Telemetry.Display;
 
-namespace MozaPlugin.Diagnostics
+namespace Azom.Diagnostics
 {
     /// <summary>
     /// FSR V1 display-decode probes plus the live byte-strip visualization feed.
     /// Diagnostic-only: nothing here runs unless the user arms a probe from the
-    /// wheel's Dashboard tab or a button action. Extracted from MozaPlugin.
+    /// wheel's Dashboard tab or a button action. Extracted from AzomPlugin.
     /// </summary>
     internal sealed class Fsr1ProbeTool
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
-        internal Fsr1ProbeTool(MozaPlugin plugin)
+        internal Fsr1ProbeTool(AzomPlugin plugin)
         {
             _plugin = plugin;
         }
@@ -149,7 +149,7 @@ namespace MozaPlugin.Diagnostics
         }
 
         /// <summary>Disarm BOTH probes without touching the test pattern — used by
-        /// MozaPlugin.SetDashboardTestPattern, which is mutually exclusive with them
+        /// AzomPlugin.SetDashboardTestPattern, which is mutually exclusive with them
         /// (calling SetProbe/SetFieldProbe from there would re-enter).</summary>
         internal void DisarmAll()
         {

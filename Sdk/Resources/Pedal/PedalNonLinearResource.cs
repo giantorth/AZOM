@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Pedal
+namespace Azom.Sdk.Resources.Pedal
 {
     /// <summary>
     /// Shared scaffolding for the three pedal "non-linear curve" resources

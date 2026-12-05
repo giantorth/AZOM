@@ -1,8 +1,8 @@
 using System;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Display
+namespace Azom.Telemetry.Display
 {
     /// <summary>
     /// Tracks the wheel's currently-bound dashboard slot from b2h type-04

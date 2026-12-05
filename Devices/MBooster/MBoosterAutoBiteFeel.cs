@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Automatic bite point settings for one pedal (IMBoosterPedalConfig.AutoBiteFeel).

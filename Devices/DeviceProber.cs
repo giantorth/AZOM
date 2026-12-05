@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Devices.Extensions;
+using Azom.Protocol;
+using Azom.Telemetry;
+using Azom.Devices.Extensions;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Decodes command responses and flips per-device detection flags on first sight.
@@ -329,7 +329,7 @@ namespace MozaPlugin.Devices
             "hub-port1-loss", "hub-port2-loss", "hub-port3-loss", "hub-port4-loss",
         };
 
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaSerialConnection _connection;
         private readonly MozaDeviceManager _deviceManager;
         private readonly MozaData _data;
@@ -347,7 +347,7 @@ namespace MozaPlugin.Devices
         private int _lastHubPedalPortRaw = -1;
 
         public DeviceProber(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaSerialConnection connection,
             MozaDeviceManager deviceManager,
             MozaData data,
@@ -396,7 +396,7 @@ namespace MozaPlugin.Devices
         /// First-sight detection cascade for the dashboard sub-device. Called
         /// from the data-response path (parser case "dash-rpm-indicator-mode")
         /// and from the empty-presence-probe path
-        /// (<see cref="MozaPlugin.OnPresenceProbeAck"/>). Idempotent — only the
+        /// (<see cref="AzomPlugin.OnPresenceProbeAck"/>). Idempotent — only the
         /// first call does work.
         /// </summary>
         public void MarkDashDetected()
@@ -750,7 +750,7 @@ namespace MozaPlugin.Devices
         /// Re-trigger telemetry start once the display sub-device's identity
         /// has answered. The probe replies field-by-field, and on some wheels
         /// (W17 / CS Pro) the model-name field comes back EMPTY while
-        /// HW/SW/MCU-UID populate. <see cref="MozaPlugin.IsDisplayDetected"/>
+        /// HW/SW/MCU-UID populate. <see cref="AzomPlugin.IsDisplayDetected"/>
         /// — and therefore both the <c>StartTelemetryIfReady</c> display gate
         /// and the PollStatus display-wedge watchdog — rises on ANY of those
         /// fields, so the pipeline-start re-trigger must fire from every
@@ -1184,7 +1184,7 @@ namespace MozaPlugin.Devices
 
                             // First-sight wheel detect — fire the FULL ApplyProfile,
                             // not just ApplyWheelToHardware. The Init-time
-                            // AutoApplyProfileOnLaunch call at MozaPlugin.InitProfileSystem
+                            // AutoApplyProfileOnLaunch call at AzomPlugin.InitProfileSystem
                             // fired when no wheel was detected yet, so all the
                             // per-section gates (NewWheelDetected, DashDetected, ...)
                             // were false and nothing wrote. Now that the wheel is
@@ -1200,7 +1200,7 @@ namespace MozaPlugin.Devices
                                 _plugin.ApplyProfileOnConnect(initialProfile);
 
                             // Auto-load the dashboard library (see
-                            // MozaPlugin.DashboardLibraryFolders).
+                            // AzomPlugin.DashboardLibraryFolders).
                             var ovFolder = _plugin.ActiveTelemetryMzdashFolder;
                             MozaLog.Debug("[AZOM] Loading dashboard library from: "
                                 + string.Join(", ", _plugin.DashboardLibraryFolders(ovFolder)));
@@ -1357,7 +1357,7 @@ namespace MozaPlugin.Devices
                         if ((deviceId == MozaProtocol.DeviceDash || deviceId == MozaProtocol.DashDeviceIdSwapped)
                             && _plugin.IsCm2BehindBaseCandidate
                             && MozaDeviceConstants.IsCm2DisplayModel(_data.DisplayModelName))
-                            _plugin.DualDisplay?.NoteCm2Evidence(global::MozaPlugin.Telemetry.Cm2Evidence.DisplayModel);
+                            _plugin.DualDisplay?.NoteCm2Evidence(global::Azom.Telemetry.Cm2Evidence.DisplayModel);
                         // Bridged CM2 confirmed by display identity. The CM2 itself is
                         // driven by the dedicated _cm2Sender at 0x14 (EnsureCm2Pipeline,
                         // already running) — NOT the main sender. This block only

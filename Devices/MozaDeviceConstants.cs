@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     internal static class MozaDeviceConstants
     {

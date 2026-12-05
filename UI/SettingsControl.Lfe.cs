@@ -8,22 +8,22 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.UI;
+using Azom.Devices;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.UI;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = MozaPlugin.Diagnostics.CaptureRedactor;
-using MozaPlugin.Settings;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
+using Azom.Settings;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {
@@ -377,7 +377,7 @@ namespace MozaPlugin.UI
 
         // ── Preset library ────────────────────────────────────────────────────
         // Built-in presets are code-generated (the original preset buttons); user
-        // presets persist in MozaPluginSettings.BaseLfePresets. A user preset shadows
+        // presets persist in AzomPluginSettings.BaseLfePresets. A user preset shadows
         // a same-named built-in (so a built-in can be "edited"); deleting it restores
         // the built-in. The list is rebuilt only on init/load/save/delete — NOT per
         // RefreshDisplay tick — so the dropdown selection isn't clobbered.
@@ -620,7 +620,7 @@ namespace MozaPlugin.UI
             var s = (stored ?? "").Trim();
             if (s.Length == 0) { ev.UseJavascript = false; ev.Expression = ""; }
             else if (s.StartsWith("js:", StringComparison.OrdinalIgnoreCase)) { ev.UseJavascript = true; ev.Expression = s.Substring(3); }
-            else { ev.UseJavascript = false; ev.Expression = global::MozaPlugin.Telemetry.NCalcExpressionEvaluator.LooksLikeExpression(s) ? s : "[" + s + "]"; }
+            else { ev.UseJavascript = false; ev.Expression = global::Azom.Telemetry.NCalcExpressionEvaluator.LooksLikeExpression(s) ? s : "[" + s + "]"; }
             return ev;
         }
         private static string LfeSerializeExpression(ExpressionValue ev)
@@ -632,7 +632,7 @@ namespace MozaPlugin.UI
             {
                 var inner = expr.Substring(1, expr.Length - 2);
                 if (inner.IndexOf('[') < 0 && inner.IndexOf(']') < 0
-                    && !global::MozaPlugin.Telemetry.NCalcExpressionEvaluator.LooksLikeExpression(inner))
+                    && !global::Azom.Telemetry.NCalcExpressionEvaluator.LooksLikeExpression(inner))
                     return inner;
             }
             return expr;

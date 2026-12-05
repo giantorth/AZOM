@@ -1,12 +1,12 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Devices.Extensions;
+using Azom.Protocol;
+using Azom.Devices.Extensions;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
-    /// Multi-connection management for <see cref="MozaPlugin"/>: primary
+    /// Multi-connection management for <see cref="AzomPlugin"/>: primary
     /// wheelbase connect + per-device dedicated lanes (AB9 / standalone CM2 /
     /// Universal Hub / base-aux), the base↔hub primary migration state machine
     /// (broken base, wheel on hub), and the hub/base pipe polling + inbound
@@ -16,7 +16,7 @@ namespace MozaPlugin.Devices
     /// </summary>
     internal sealed class ConnectionCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly DeviceDetectionState _detectionState;
         private readonly MozaSerialConnection _connection;
@@ -29,7 +29,7 @@ namespace MozaPlugin.Devices
         private readonly DeviceProber _baseDeviceProber;
 
         internal ConnectionCoordinator(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaData data,
             DeviceDetectionState detectionState,
             MozaSerialConnection connection,
@@ -164,7 +164,7 @@ namespace MozaPlugin.Devices
                     // the dedicated base-aux pipe owns these). Base-bound primary
                     // still polls them to drive base detection.
                     if (!PrimaryBoundToHub)
-                        _deviceManager.ReadSettings(MozaPlugin.StatusPollCommands);
+                        _deviceManager.ReadSettings(AzomPlugin.StatusPollCommands);
                     _deviceManager.ProbeWheelDetection();
                     _deviceManager.ReadSetting("dash-rpm-indicator-mode");
                     _deviceManager.ReadSetting("handbrake-direction");
@@ -217,7 +217,7 @@ namespace MozaPlugin.Devices
         /// current dash profile, and asks the binding coordinator to apply
         /// telemetry settings + start the sender. Each phase is wrapped in
         /// try/catch so a single failed phase doesn't abort the rest of the
-        /// detection sequence. Called from <see cref="MozaPlugin.Init"/> (covers
+        /// detection sequence. Called from <see cref="AzomPlugin.Init"/> (covers
         /// persistent-connection reuse and reload-without-restart) and from
         /// <see cref="TryConnect"/> (covers normal first-connect).
         /// </summary>
@@ -433,7 +433,7 @@ namespace MozaPlugin.Devices
         /// </summary>
         internal void MigratePrimaryToHubIfNeeded()
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             if (_connection == null || !_connection.IsConnected) return;
 
             // Primary must be on a wheelbase (the broken base). If it's already on
@@ -557,7 +557,7 @@ namespace MozaPlugin.Devices
         /// </summary>
         internal void MigratePrimaryToWheelbaseIfNeeded()
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             if (_connection == null || !_connection.IsConnected) return;
 
             // Only meaningful when a source can categorize ports by PID — the
@@ -649,7 +649,7 @@ namespace MozaPlugin.Devices
             var dm = _hubManager.DeviceManager;
             // Owner-null also re-probes: the flag can ride a persistent-wire reload
             // that cleared the owner, and the ACK is what re-points it (mirrors the
-            // primary pipe's gate in MozaPlugin.PollStatusCore).
+            // primary pipe's gate in AzomPlugin.PollStatusCore).
             if (!_detectionState.PedalsDetected || _detectionState.PedalsOwner == null)
                 dm.SendPresenceProbe(MozaProtocol.DevicePedals);
             if (!_detectionState.HandbrakeDetected || _detectionState.HandbrakeOwner == null)
@@ -682,7 +682,7 @@ namespace MozaPlugin.Devices
         /// whichever pipe answers next.</summary>
         internal void OnHubDisconnected()
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             _detectionState.HubDetected = false;
             _data.IsHubConnected = false;
             _data.ResetHubPorts();
@@ -705,7 +705,7 @@ namespace MozaPlugin.Devices
         /// </summary>
         internal void OnHubMessageReceived(byte[] data)
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             if (data == null || data.Length < 2) return;
 
             // Firmware debug noise.
@@ -775,7 +775,7 @@ namespace MozaPlugin.Devices
         internal void PollBaseAux()
         {
             if (_baseManager == null || !_baseManager.IsConnected) return;
-            _baseManager.DeviceManager.ReadSettings(MozaPlugin.StatusPollCommands);
+            _baseManager.DeviceManager.ReadSettings(AzomPlugin.StatusPollCommands);
         }
 
         /// <summary>Inbound from the dedicated base-aux connection. The INVERSE
@@ -785,7 +785,7 @@ namespace MozaPlugin.Devices
         /// is dispatched to the base prober so BaseOwner lands on this pipe.</summary>
         internal void OnBaseMessageReceived(byte[] data)
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             if (data == null || data.Length < 2) return;
 
             // Firmware debug noise.
@@ -815,7 +815,7 @@ namespace MozaPlugin.Devices
         /// OnHubDisconnected.</summary>
         internal void OnBaseDisconnected()
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             _detectionState.ResetBase();
             _data.IsBaseConnected = false;
             _data.ClearBaseIdentity();

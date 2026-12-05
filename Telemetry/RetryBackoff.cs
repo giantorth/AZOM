@@ -1,4 +1,4 @@
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// Retry-backoff schedules for the telemetry pipeline. Centralised so

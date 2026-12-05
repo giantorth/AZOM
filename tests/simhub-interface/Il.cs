@@ -171,7 +171,7 @@ namespace SimHubInterfaceTest
         /// </summary>
         public static readonly (string Type, string Method)[] PluginSinks =
         {
-            ("MozaPlugin.Devices.Haptics.MozaBaseHapticsBridge", "GetProp"),
+            ("Azom.Devices.Haptics.MozaBaseHapticsBridge", "GetProp"),
         };
 
         public static Dictionary<string, SortedSet<string>> Collect(IEnumerable<Type> types)

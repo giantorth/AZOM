@@ -1,4 +1,4 @@
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device-definition deployment for the FCS farming panel: six button LEDs on
@@ -22,7 +22,7 @@ namespace MozaPlugin.Devices.Extensions
         /// <summary>Bulk-redeploy path; only with an FCS attached.</summary>
         private static (int Written, int Total) RedeployAllFcs()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.IsFcsDetected) return (0, 0);
             return (DeployForFcs("0x0030", force: true) ? 1 : 0, 1);
         }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Bindable formula field for SettingsControl's <c>FormulaFieldTemplate</c>:
@@ -44,7 +44,7 @@ namespace MozaPlugin.UI
         /// <summary>Title the ƒₓ dialog shows for the field.</summary>
         public virtual string FormulaTitle => Label;
 
-        /// <summary>Shared SimHub formula engine (<c>MozaPlugin.ChannelFormulaEngine</c>);
+        /// <summary>Shared SimHub formula engine (<c>AzomPlugin.ChannelFormulaEngine</c>);
         /// null if engine construction failed, and ƒₓ then does nothing.</summary>
         public NCalcEngineBase? Engine { get; set; }
 

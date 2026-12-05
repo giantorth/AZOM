@@ -1,11 +1,11 @@
-﻿<UserControl x:Class="MozaPlugin.UI.SettingsControl"
+﻿<UserControl x:Class="Azom.UI.SettingsControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:profilescommon="clr-namespace:SimHub.Plugins.ProfilesCommon;assembly=SimHub.Plugins"
              xmlns:ctrl="clr-namespace:MozaControls"
-             xmlns:mbooster="clr-namespace:MozaPlugin.Devices.MBooster"
-             xmlns:ui="clr-namespace:MozaPlugin.UI"
-             xmlns:res="clr-namespace:MozaPlugin.Resources"
+             xmlns:mbooster="clr-namespace:Azom.Devices.MBooster"
+             xmlns:ui="clr-namespace:Azom.UI"
+             xmlns:res="clr-namespace:Azom.Resources"
              Padding="0"
              Background="{DynamicResource BgPanelBrush}"
              TextElement.Foreground="{DynamicResource TextBrush}"
@@ -14,8 +14,8 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/MozaPlugin;component/Themes/MozaTheme.xaml"/>
-                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/MozaPlugin;component/Themes/MozaIcons.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Custom Effects' inline formula editor (mirrors DashboardManagementControl.xaml's
@@ -370,8 +370,8 @@
         <!-- Unified banner stack: status hints + update notification + SDK
              nudge. Self-contained shared control (also hosted on every device
              page) — refreshes itself every ~500ms. Instantiated in code-behind
-             (a generated typed field of MozaPlugin.UI.* collides with the
-             MozaPlugin class name) and its in-app nav delegates wired there. -->
+             (a generated typed field of Azom.UI.* collides with the
+             AzomPlugin class name) and its in-app nav delegates wired there. -->
         <ContentControl x:Name="BannersHost" DockPanel.Dock="Top" Margin="22,0,22,0"/>
 
         <!-- Tabs -->
@@ -550,7 +550,7 @@
                                              window. Single series: the wire value is signed only to
                                              say which way the base pulls, and torque is torque either
                                              way, so the magnitude is what gets plotted (the signed
-                                             reading is AZOM.CurrentTorqueRaw). MaxValue is set from
+                                             reading is AzomPlugin.CurrentTorqueRaw). MaxValue is set from
                                              code each tick — the base's rated Nm where
                                              BaseModelInfo knows it, floored auto-scale where it
                                              doesn't. -->
@@ -2741,7 +2741,7 @@
                                                               Unit="mm" Decimals="1"
                                                               LowValue="3.8" HighValue="35.9"
                                                               RangeChanged="MBoosterTravelRangeSlider_RangeChanged"/>
-                                        <!-- Global, not per pedal: MozaPluginSettings.MBoosterRescaleEffects.
+                                        <!-- Global, not per pedal: AzomPluginSettings.MBoosterRescaleEffects.
                                              The gain is the slider's span's (UpdateMBoosterRescaleGain). -->
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                             <ctrl:OffOnToggle x:Name="MBoosterRescaleEffectsEnable" Content="{x:Static res:Strings.Label_RescaleEffects}"
@@ -4354,7 +4354,7 @@
             <!-- Content is the PitHouseImportControl, instantiated in code-behind
                  and assigned to ImportTab.Content. Done in code rather than as a
                  named XAML element because a generated typed field of
-                 MozaPlugin.UI.Import.* collides with the MozaPlugin class name. -->
+                 Azom.UI.Import.* collides with the AzomPlugin class name. -->
             <TabItem x:Name="ImportTab" Header="{x:Static res:Strings.TabHeader_Import}"/>
 
 
@@ -4705,7 +4705,7 @@
                         </ctrl:SectionCard>
 
                         <!-- Hidden: dashboard upload/download UI collapsed while the feature is
-                             in development. Runtime values are forced off in MozaPlugin; the
+                             in development. Runtime values are forced off in AzomPlugin; the
                              upload/download scaffolding is intentionally preserved. It kept its
                              own panel when the enclosing Dashboard-telemetry card (which only
                              ever showed the retired firmware-era override) was removed. -->

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
+using Azom.Diagnostics;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.PedalHaptics
+namespace Azom.Devices.PedalHaptics
 {
     /// <summary>
     /// Owns every S12 pedal vibration unit — USB units found by PID, and routed

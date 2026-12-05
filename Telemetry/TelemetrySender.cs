@@ -3,17 +3,17 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
-using MozaPlugin.Telemetry.Lifecycle;
+using Azom.Telemetry.Lifecycle;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// Lifecycle state of <see cref="TelemetrySender"/>. Replaces the prior
@@ -202,8 +202,8 @@ namespace MozaPlugin.Telemetry
 
         // Per-chunk retransmit until fc:00 ack drains the queue.
         // See docs/protocol/sessions/chunk-format.md.
-        private readonly global::MozaPlugin.Telemetry.Sessions.SessionRetransmitter _retransmitter
-            = new global::MozaPlugin.Telemetry.Sessions.SessionRetransmitter();
+        private readonly global::Azom.Telemetry.Sessions.SessionRetransmitter _retransmitter
+            = new global::Azom.Telemetry.Sessions.SessionRetransmitter();
 
         // Property-push coalescing moved to PropertyPushQueue.
 
@@ -236,7 +236,7 @@ namespace MozaPlugin.Telemetry
 
         /// <summary>Feature flag — when true, dashboard switches use the hot
         /// path; when false, they cycle the full pipeline. Set from
-        /// <c>MozaPluginSettings.EnableHotRenegotiation</c>.</summary>
+        /// <c>AzomPluginSettings.EnableHotRenegotiation</c>.</summary>
         public bool EnableHotRenegotiation
         {
             get => _hotSwitch.Enabled;
@@ -244,7 +244,7 @@ namespace MozaPlugin.Telemetry
         }
 
         /// <summary>Resolves the connected wheel's model info (null until
-        /// identity resolves). Set by MozaPlugin at sender wiring; used to
+        /// identity resolves). Set by AzomPlugin at sender wiring; used to
         /// force display rotation off on non-VGS display wheels at session
         /// init. Only wired on the main wheel sender, never the CM2 sender.</summary>
         internal Func<Devices.WheelModelInfo?>? WheelModelInfoProvider { get; set; }
@@ -449,7 +449,7 @@ namespace MozaPlugin.Telemetry
         }
 
         // Active per-era policy. All wire-protocol axes derive from this.
-        // Set by MozaPlugin.ApplyTelemetrySettings; mutated in place by
+        // Set by AzomPlugin.ApplyTelemetrySettings; mutated in place by
         // ResolveAutoPolicy / upload sub-msg-1 fallback (Auto only).
         private EraPolicy _policy = EraPolicy.For(MozaWheelEra.Auto);
 
@@ -714,7 +714,7 @@ namespace MozaPlugin.Telemetry
                 if (value != null)
                     _dashboardDownloader = new DashboardDownloader(
                         () => _connection, () => _targetDeviceId, value,
-                        MozaPlugin.Instance?.DashProfileStore ?? new DashboardProfileStore(),
+                        AzomPlugin.Instance?.DashProfileStore ?? new DashboardProfileStore(),
                         _retransmitter, _dispatcher);
                 else
                     _dashboardDownloader = null;
@@ -750,7 +750,7 @@ namespace MozaPlugin.Telemetry
         {
             get
             {
-                string m = (MozaPlugin.Instance?.Data?.WheelModelName ?? "")
+                string m = (AzomPlugin.Instance?.Data?.WheelModelName ?? "")
                     .ToUpperInvariant();
                 return !(m.Contains("W13") || m.Contains("FSR"));
             }
@@ -979,7 +979,7 @@ namespace MozaPlugin.Telemetry
 
         /// <summary>
         /// Resolver invoked per frame for channels with a non-empty
-        /// <see cref="ChannelDefinition.SimHubProperty"/>. Set by MozaPlugin before
+        /// <see cref="ChannelDefinition.SimHubProperty"/>. Set by AzomPlugin before
         /// assigning <see cref="Profile"/>; bound into each TelemetryFrameBuilder at
         /// profile-assign time so there is no per-frame lookup cost.
         /// </summary>
@@ -988,7 +988,7 @@ namespace MozaPlugin.Telemetry
         /// <summary>
         /// String-valued sibling of <see cref="PropertyResolver"/>. Used by the
         /// sess=0x01 type=0x05 string-channel emitter to read a SimHub property as
-        /// a string (game-running mode). Set by MozaPlugin alongside
+        /// a string (game-running mode). Set by AzomPlugin alongside
         /// <see cref="PropertyResolver"/>. Returns <c>null</c> when the path is
         /// missing or the read throws; callers treat null as empty.
         /// </summary>
@@ -1049,7 +1049,7 @@ namespace MozaPlugin.Telemetry
                     Retransmitter.ReleaseHold(s);
                     Retransmitter.DropSession(s);
                 },
-                acquireTimerResolution: () => MozaPlugin.Instance?.AcquireTimerResolutionHold());
+                acquireTimerResolution: () => AzomPlugin.Instance?.AcquireTimerResolutionHold());
 
             // Single-line outcome log per upload attempt. Without this, a
             // silent failure (e.g. NoFtSession) only shows up as a Warn deep
@@ -1146,13 +1146,13 @@ namespace MozaPlugin.Telemetry
         // bail without touching disposed ManualResetEventSlim instances.
         private int _disposed;
 
-        /// <summary>True once Dispose() has run on this sender. MozaPlugin's
+        /// <summary>True once Dispose() has run on this sender. AzomPlugin's
         /// persistent-singleton reuse check reads this to decide whether to
         /// reuse the prior instance or build a fresh one.</summary>
         public bool IsDisposedFlag => System.Threading.Volatile.Read(ref _disposed) != 0;
 
         /// <summary>Current lifecycle state. Exposed for diagnostic / reuse
-        /// logging from MozaPlugin.</summary>
+        /// logging from AzomPlugin.</summary>
         internal TelemetryState State => _state;
 
         public void Dispose()
