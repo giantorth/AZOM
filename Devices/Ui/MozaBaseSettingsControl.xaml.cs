@@ -4,18 +4,18 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MozaPlugin.UI;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.UI;
+using Azom.Resources;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     public partial class MozaBaseSettingsControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private MozaDeviceManager? _device;
         private MozaData? _data;
-        private MozaPluginSettings? _settings;
+        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
 
@@ -73,7 +73,7 @@ namespace MozaPlugin.Devices.Ui
 
         private bool ResolvePlugin()
         {
-            _plugin = MozaPlugin.Instance;
+            _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
             _device = _plugin.DeviceManager;
             _data = _plugin.Data;

@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Owns a dedicated <see cref="MozaSerialConnection"/> for a MOZA wheelbase on
@@ -15,7 +15,7 @@ namespace MozaPlugin.Devices
     /// In the normal case the base IS the primary connection, so this manager
     /// finds the base port already held by the primary (the _activePorts guard)
     /// and no-ops — it only ever claims a base port the primary has LEFT after a
-    /// base→hub migration. <see cref="MozaPlugin.PrimaryBoundToHub"/> gates the
+    /// base→hub migration. <see cref="AzomPlugin.PrimaryBoundToHub"/> gates the
     /// reconnect-tick TryConnectBase so it never even attempts an open while the
     /// base is the primary.
     ///

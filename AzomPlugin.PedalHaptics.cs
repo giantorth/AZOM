@@ -1,9 +1,9 @@
 using System;
-using MozaPlugin.Devices.Extensions;
-using MozaPlugin.Devices.PedalHaptics;
-using MozaPlugin.Settings;
+using Azom.Devices.Extensions;
+using Azom.Devices.PedalHaptics;
+using Azom.Settings;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// Pedal-haptics coordination: the registry that owns every unit, the
@@ -14,9 +14,9 @@ namespace MozaPlugin
     /// per-pedal or combined device definitions, or the plugin's S12 tab. Both
     /// would write the same slots, so the inactive one posts nothing.
     /// </summary>
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
-        // Constructed in Init (MozaPlugin.Bootstrap.cs), refreshed by the 5 s
+        // Constructed in Init (AzomPlugin.Bootstrap.cs), refreshed by the 5 s
         // poll, disposed in the ordered teardown.
         internal MozaPedalHapticsRegistry? PedalHapticsRegistry => _pedalHapticsRegistry;
 

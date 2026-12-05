@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Pre-cached and per-call frame construction for <see cref="TelemetrySender"/>:

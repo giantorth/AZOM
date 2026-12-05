@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.Resources;
+using Azom.Settings;
 using Newtonsoft.Json.Linq;
-using static MozaPlugin.Integration.ControlDash.DashItems;
+using static Azom.Integration.ControlDash.DashItems;
 
-namespace MozaPlugin.Integration.ControlDash
+namespace Azom.Integration.ControlDash
 {
     /// <summary>
     /// Generates the "MOZA Wheelbase Control" SimHub Dash Studio dashboard: a
     /// touch layout (phone/tablet via SimHub's web dash) that drives the
-    /// wheelbase through the <c>AZOM.*</c> step/toggle actions and shows the
-    /// matching <c>AZOM.*</c> properties. Rows come from
+    /// wheelbase through the <c>AzomPlugin.*</c> step/toggle actions and shows the
+    /// matching <c>AzomPlugin.*</c> properties. Rows come from
     /// <see cref="BaseSettingCatalog"/>, so every button targets an action that
     /// exists. Labels use the current UI culture. See docs/simhub.md
     /// "Dash Studio dashboards".
@@ -59,7 +59,7 @@ namespace MozaPlugin.Integration.ControlDash
             public string Name = "";
             public Func<string> Label = () => "";
             public string Unit = "";
-            public string MinExpr = "0", MaxExpr = "0"; // NCalc bounds (constant or AZOM.<Name>Min/Max)
+            public string MinExpr = "0", MaxExpr = "0"; // NCalc bounds (constant or AzomPlugin.<Name>Min/Max)
             public bool Gated;   // hide the row when the property reads -1 (unsupported)
         }
         private sealed class Toggle : Entry
@@ -109,7 +109,7 @@ namespace MozaPlugin.Integration.ControlDash
 
         private static List<Page> Pages()
         {
-            // WorkMode: 0 = running, 1 = standby (cf. AZOM.WorkModeToggle).
+            // WorkMode: 0 = running, 1 = standby (cf. AzomPlugin.WorkModeToggle).
             var standby = new Toggle
             {
                 Name = "WorkMode", Label = () => Strings.SliderLabel_StandbyMode,
@@ -349,7 +349,7 @@ namespace MozaPlugin.Integration.ControlDash
         /// <summary>
         /// Graphic EQ: one vertical bar per band in frequency order, ▲▲ ▲ above
         /// and ▼ ▼▼ below. Two layouts, picked by firmware: 10-band (bars scaled
-        /// to 500 %) and legacy 6-band (400 %). <c>AZOM.Equalizer7</c> reads -1
+        /// to 500 %) and legacy 6-band (400 %). <c>AzomPlugin.Equalizer7</c> reads -1
         /// exactly when the base lacks 10-band support.
         /// </summary>
         private static IEnumerable<JObject> EqualizerPage()

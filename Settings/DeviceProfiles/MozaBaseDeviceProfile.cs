@@ -2,7 +2,7 @@ using System.Windows.Controls;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// One wheelbase model's ambient-LED settings per game, in that base page's own
@@ -52,7 +52,7 @@ namespace MozaPlugin.Settings
         }
 
         /// <summary>Fill sentinels from the plugin-wide defaults. Idempotent.</summary>
-        public void SeedBaselineFromFlatFields(MozaPluginSettings settings)
+        public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
         {
             if (settings == null) return;
             if (BaseAmbientBrightness     < 0) BaseAmbientBrightness     = settings.BaseAmbientBrightness;

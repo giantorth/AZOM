@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.PitHouseUdp.Handlers
+namespace Azom.Sdk.PitHouseUdp.Handlers
 {
     /// <summary>
     /// PacketId 3 — set steering lock. Body shape (observed from RSF):

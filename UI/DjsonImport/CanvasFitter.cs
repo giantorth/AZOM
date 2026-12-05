@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// Rescales a dashboard onto the wheel's canvas.

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MozaPlugin.Diagnostics
+namespace Azom.Diagnostics
 {
     /// <summary>
     /// Renders a serial capture to text with hardware identifiers masked out.

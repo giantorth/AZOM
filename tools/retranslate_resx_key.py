@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rewrite the value of an EXISTING key across every MozaPlugin resx file.
+"""Rewrite the value of an EXISTING key across every AzomPlugin resx file.
 
 tools/add_resx_strings.py is deliberately idempotent — it skips keys that are
 already present — so it cannot reword one. This does that job, and only that:

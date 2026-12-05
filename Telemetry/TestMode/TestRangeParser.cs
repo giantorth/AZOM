@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace MozaPlugin.Telemetry.TestMode
+namespace Azom.Telemetry.TestMode
 {
     /// <summary>
     /// Parses the free-form <c>range</c> / <c>data_type</c> fields shipped in

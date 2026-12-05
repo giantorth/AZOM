@@ -2,10 +2,10 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text;
 using System.Windows.Media;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Display;
+using Azom.Telemetry;
+using Azom.Telemetry.Display;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// Bindable view-model for one streamed FSR1 record in the live byte-strip

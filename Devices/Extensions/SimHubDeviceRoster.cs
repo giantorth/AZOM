@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>One device instance SimHub has saved settings for.</summary>
     internal sealed class SimHubDeviceEntry

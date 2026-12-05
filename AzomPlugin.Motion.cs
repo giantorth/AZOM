@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using MozaPlugin.Devices.Motion;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Settings;
+using Azom.Devices.Motion;
+using Azom.Diagnostics;
+using Azom.Settings;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// MOZA Motion Controller (HMA150 platform) lane. It opens the port itself while the SimHub
@@ -20,7 +20,7 @@ namespace MozaPlugin
     /// ("Output connection failure"). A held lane is handed to the next instance instead and
     /// keeps its heartbeat and stream running; it is disposed on process exit.
     /// </summary>
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
         private MozaMotionController? _motionController;
         private static MozaMotionController? s_persistentMotionController;

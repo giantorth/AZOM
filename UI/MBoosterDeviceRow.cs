@@ -1,9 +1,9 @@
 using System;
 using System.ComponentModel;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Row view-model for the mBooster tab's device/pedal list — one row per

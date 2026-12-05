@@ -123,7 +123,7 @@ udpPort=40288
 
 Third-party clients (RSF observed; presumably others) read that file to
 discover the live port. The plugin's `MozaControlUdpServer` accepts a
-port override at construction (`MozaPluginSettings.ControlUdpPort`,
+port override at construction (`AzomPluginSettings.ControlUdpPort`,
 default 40288); it does **not** currently write the settings.ini so
 third-party clients reading it would see whatever a real PitHouse
 install left there. Adding the write would make non-default ports
@@ -145,8 +145,8 @@ discoverable to RSF; tracked in [open questions](#open-questions).
 | Handler interface + reply context | [`Sdk/PitHouseUdp/IPitHousePacketHandler.cs`](../../../Sdk/PitHouseUdp/IPitHousePacketHandler.cs) |
 | PacketId 3 handler (write) | [`Sdk/PitHouseUdp/Handlers/SteerLockWriteHandler.cs`](../../../Sdk/PitHouseUdp/Handlers/SteerLockWriteHandler.cs) |
 | PacketId 4 handler (read) | [`Sdk/PitHouseUdp/Handlers/SteerLockReadHandler.cs`](../../../Sdk/PitHouseUdp/Handlers/SteerLockReadHandler.cs) |
-| Lifecycle wiring | `MozaPlugin.Init` / `MozaPlugin.End` (started/stopped alongside the CoAP server under the `SdkEmulationEnabled` gate) |
-| Port setting | `MozaPluginSettings.ControlUdpPort` (default 40288) |
+| Lifecycle wiring | `AzomPlugin.Init` / `AzomPlugin.End` (started/stopped alongside the CoAP server under the `SdkEmulationEnabled` gate) |
+| Port setting | `AzomPluginSettings.ControlUdpPort` (default 40288) |
 
 Receive loop mirrors `MozaSdkCoapServer`: dedicated thread, loopback-only
 bind, 200 ms receive timeout for clean `_stopRequested` polling, joined

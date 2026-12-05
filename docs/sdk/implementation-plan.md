@@ -71,7 +71,7 @@ The asymmetry (ASCII text on read, binary on write) is unusual but matches byte-
 ## Phase 1 architecture (as shipped)
 
 ```
-MozaPlugin/
+AzomPlugin/
 ├── Sdk/                                          ← new namespace
 │   ├── MozaSdkCoapServer.cs                      UDP listener + dispatch + Observe registry
 │   ├── Coap/
@@ -106,15 +106,15 @@ MozaPlugin/
 │           ├── SteerLockWriteHandler.cs          PacketId 3 — MotSetSteer_LimitAngle / MaximumAngle → base-{limit,max-angle}
 │           └── SteerLockReadHandler.cs           PacketId 4 — MotGetSteer_* read-back via Head.ReplyPort
 ├── UI/SettingsControl.xaml + .Sdk.cs             "Third-party SDK" tab
-├── Settings/MozaPluginSettings.cs                      SdkEmulationEnabled / SdkCoapPort / ControlUdpPort
-└── MozaPlugin.csproj                             Embed PitHouseStub.exe as resource
+├── Settings/AzomPluginSettings.cs                      SdkEmulationEnabled / SdkCoapPort / ControlUdpPort
+└── AzomPlugin.csproj                             Embed PitHouseStub.exe as resource
 
 PitHouseStub/                                     ← sibling project
 ├── PitHouseStub.csproj                           net48, OutputType=Exe, AssemblyName="MOZA Pit House"
 └── Program.cs                                    Idle stub (Phase 1 release)
 ```
 
-The stub binary is embedded inside `MozaPlugin.dll` as a manifest resource (`MozaPlugin.Sdk.PitHouseStub.exe`); on toggle-on, the plugin extracts it to `%LOCALAPPDATA%\SimHub\MozaPlugin\PitHouseStub\MOZA Pit House.exe`, creates a Win32 JobObject with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, spawns suspended, assigns to the JobObject, resumes.
+The stub binary is embedded inside `AzomPlugin.dll` as a manifest resource (`Azom.Sdk.PitHouseStub.exe`); on toggle-on, the plugin extracts it to `%LOCALAPPDATA%\SimHub\MozaPlugin\PitHouseStub\MOZA Pit House.exe`, creates a Win32 JobObject with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, spawns suspended, assigns to the JobObject, resumes.
 
 ### Implementation streams (all merged)
 
@@ -122,9 +122,9 @@ The stub binary is embedded inside `MozaPlugin.dll` as a manifest resource (`Moz
 2. ✅ **CBOR codec** (`Sdk/Cbor/*` — 3 files, ~850 LOC). 5/5 tests pass. Byte-exact against captured PitHouse frames.
 3. ✅ **PitHouseStub project + manager.** JobObject lifecycle, embedded as resource, extracted on Start.
 4. ✅ **DeviceCatalog.** 6/6 tests pass. IDs = SHA-1-first-16-hex of MCU UID (placeholder derivation — vendor's algorithm unknown).
-5. ✅ **UI tab** (`SettingsControl.xaml` + `.Sdk.cs` + 3 new `MozaPluginSettings` props). Live status binding; 20-row rolling request log.
+5. ✅ **UI tab** (`SettingsControl.xaml` + `.Sdk.cs` + 3 new `AzomPluginSettings` props). Live status binding; 20-row rolling request log.
 6. ✅ **Resource handlers** (~85 small files across the eight `Resources/*` subdirectories). All test suites pass.
-7. ✅ **CoAP server + MozaPlugin lifecycle wiring.** 5/5 server tests pass.
+7. ✅ **CoAP server + AzomPlugin lifecycle wiring.** 5/5 server tests pass.
 8. ✅ **PitHouse UDP control server (2026-05-23)** — `Sdk/PitHouseUdp/*` (5 files, ~400 LOC). Second PitHouse-equivalent external API on port 40288, plain CBOR-over-UDP (no CoAP). Used by RallySimFans (RBR) to read/write steering lock; canonical protocol reference at [`../protocol/pithouse-udp/README.md`](../protocol/pithouse-udp/README.md). Starts and stops alongside the CoAP server under the same `SdkEmulationEnabled` gate. Independent bind failures (40288 conflict vs 40266 conflict) don't take the other server down. Extension point for new PacketIds is one handler class + one `RegisterHandler` call.
 
 ## Integration test results (Wine + real wheel, 2026-05-20)
@@ -134,7 +134,7 @@ The stub binary is embedded inside `MozaPlugin.dll` as a manifest resource (`Moz
 Test setup:
 - Wine prefix `compatdata/2825720939` (SimHub's Proton prefix on this dev box).
 - Real MOZA R5 Base attached (host `lsusb` shows `346e:0004 Gudsen MOZA R5 Base`; Wine's `system.reg` has `HID\VID_346E&PID_0004` entry).
-- Plugin deployed and `SdkEmulationEnabled=true` in `MozaPluginSettings.json`.
+- Plugin deployed and `SdkEmulationEnabled=true` in `AzomPlugin.Settings.json`.
 - Probe binary `CoapProbe.exe` built — net48 x86, P/Invokes through the vendor `MOZA_API_CSharp.dll` → `MOZA_API_C.dll` → `MOZA_SDK.dll`. Source at `/tmp/moza-sdk-probe/`. Calls `installMozaSDK()`, sleeps 3s (per the vendor `sdk_api_test.cc` pattern), then `EnumShifterDevices`, `setMotorFfbStrength(50)`, `setMotorPeakTorque(75)`, `CenterWheel()`, and the matching getters.
 - Diagnostic build of the stub (`PitHouseStub/Program.cs`) — logs args, every byte received on stdin, heartbeats, and shutdown signals to `%LOCALAPPDATA%\SimHub\MozaPlugin\PitHouseStub\stub-trace-<pid>-<stamp>.log`. The shipped stub (`CoapStub/Program.cs`) keeps this trace under `...\MozaPlugin\CoapStub\`: it polls parent liveness every 2 s but writes a heartbeat line only about every 5 min, caps each file at 4 MB (pruned after 7 days), and exempts lifecycle lines (parent exit, fatal, unhandled exception, ProcessExit, Ctrl-C) from that cap under their own 64 KB budget so the end of a trace survives.
 
@@ -194,7 +194,7 @@ Searched statically in `MOZA_SDK.dll` (both x64 and x86) plus dynamic Wine test:
 
 ### Blocking — must complete before iRacing acceptance
 
-- **(B-1) SDK ↔ PitHouse discovery channel.** ✅ **Resolved.** Disassembly of `MOZA_SDK.dll` shows the destination port is hardcoded — the immediate `0x9D4A` (40266) is loaded into `dx` at the libcoap address-setup call in both the 1.0.1.8 build and iRacing's customized variant. There is no discovery channel; PitHouse simply binds 40266 and the SDK targets it directly. No `Sdk/PitHousePortAdvertiser.cs` needed — the plugin's `MozaSdkCoapServer` binds 40266 by default (`MozaPluginSettings.SdkCoapPort`).
+- **(B-1) SDK ↔ PitHouse discovery channel.** ✅ **Resolved.** Disassembly of `MOZA_SDK.dll` shows the destination port is hardcoded — the immediate `0x9D4A` (40266) is loaded into `dx` at the libcoap address-setup call in both the 1.0.1.8 build and iRacing's customized variant. There is no discovery channel; PitHouse simply binds 40266 and the SDK targets it directly. No `Sdk/PitHousePortAdvertiser.cs` needed — the plugin's `MozaSdkCoapServer` binds 40266 by default (`AzomPluginSettings.SdkCoapPort`).
 
 - **(B-2) Phase-1-blocking Wine behavior gap.** The SDK doesn't appear to do anything useful in Wine even with real hardware attached. Even the simplest path — `installMozaSDK()` then a setter — never reaches the network or HID layer. With B-1 resolved (plugin binds the right port), this is now the only thing keeping the Wine integration test from going green; worth understanding even if we ultimately target Windows users.
 
@@ -227,7 +227,7 @@ These return-by-design URIs need either a `MozaData` field or a `MozaCommandData
 
 ## Verification gates (for the final acceptance)
 
-1. **Build (Linux, repeatable today).** `dotnet build -c Release` builds both `MozaPlugin` and `PitHouseStub`. Embedded resource verified in deployed DLL.
+1. **Build (Linux, repeatable today).** `dotnet build -c Release` builds both `AzomPlugin` and `PitHouseStub`. Embedded resource verified in deployed DLL.
 2. **Stub lifecycle.** Toggle SDK on; confirm `MOZA Pit House.exe` appears in Task Manager; flip off, confirm gone; flip on, close SimHub, confirm stub dies with SimHub.
 3. **CoAP server liveness.** Hand-craft a CoAP `GET coap://127.0.0.1:40266/MOZARacing/ProductDevice` (Python `socket` is enough); verify response is 2.05 with CBOR array payload. ✅ **Done — confirmed working today.** (Originally verified against port 5683 during early development; port has since moved to 40266 to match the SDK's hardcoded target.)
 4. **Per-device manifest.** `GET /MOZARacing/ProductDevice/<id>`; verify CBOR manifest matches the captured schema. *Blocked on real MCU UID data populating `MozaData` — needs the wheel actually detected by the plugin.*

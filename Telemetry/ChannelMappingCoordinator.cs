@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Settings;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// Per-channel SimHub-property overrides and the master channel defaults.
-    /// Extracted from MozaPlugin.
+    /// Extracted from AzomPlugin.
     ///
     /// <para>Resolution order, highest first: per-dashboard override (device profile ×
     /// page × dashboard × channel) → the active channel-defaults profile →
@@ -25,9 +25,9 @@ namespace MozaPlugin.Telemetry
     /// </summary>
     internal sealed class ChannelMappingCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
-        internal ChannelMappingCoordinator(MozaPlugin plugin)
+        internal ChannelMappingCoordinator(AzomPlugin plugin)
         {
             _plugin = plugin;
         }
@@ -193,7 +193,7 @@ namespace MozaPlugin.Telemetry
             // Live-rewire the matching channel on the target sender's profile so the
             // next frame uses the new property. No tier-def restart. A CM2 write for a
             // dashboard the CM2 isn't showing (DjsonImport) must not touch its live channels.
-            if (pageGuid != MozaPlugin.Cm2PageGuid
+            if (pageGuid != AzomPlugin.Cm2PageGuid
                 || string.Equals(dashKey, _plugin.Cm2MappingDashKey, StringComparison.OrdinalIgnoreCase))
                 UpdateActive(channelUrl, trimmed, sender);
 
@@ -258,15 +258,15 @@ namespace MozaPlugin.Telemetry
                 Action<Dictionary<string, Dictionary<string, string>>> set) { Get = get; Set = set; }
         }
 
-        /// <summary>The CM2 dash store's current profile for <see cref="MozaPlugin.Cm2PageGuid"/>,
+        /// <summary>The CM2 dash store's current profile for <see cref="AzomPlugin.Cm2PageGuid"/>,
         /// else the wheel store's (the attached wheel when <paramref name="pageGuid"/> is null).</summary>
         private MappingStore? MappingOwner(Guid? pageGuid)
         {
             var dp = _plugin.DeviceProfiles;
             if (dp == null) return null;
-            if (pageGuid == MozaPlugin.Cm2PageGuid)
+            if (pageGuid == AzomPlugin.Cm2PageGuid)
             {
-                var dash = dp.DashProfileFor(MozaPlugin.Cm2PageGuid);
+                var dash = dp.DashProfileFor(AzomPlugin.Cm2PageGuid);
                 return dash == null ? null : new MappingStore(() => dash.ChannelMappings, d => dash.ChannelMappings = d);
             }
             var wheel = pageGuid.HasValue

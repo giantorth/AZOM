@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Telemetry;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices.MBooster;
+using Azom.Devices.StalksTruckSim;
+using Azom.Telemetry;
+using Azom.UI.UpdateCheck;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>Which subsystem drives the wheelbase LFE oscillators.</summary>
     public enum WheelbaseLfeSource
@@ -58,7 +58,7 @@ namespace MozaPlugin.Settings
     /// Persisted plugin settings. Saved/loaded via SimHub's ReadCommonSettings/SaveCommonSettings.
     /// Stores values that the wheel doesn't retain between sessions.
     /// </summary>
-    public class MozaPluginSettings
+    public class AzomPluginSettings
     {
         /// <summary>
         /// Defaults for an install with no settings file yet — the ONE place the code
@@ -71,7 +71,7 @@ namespace MozaPlugin.Settings
         /// Anything set here MUST keep its conservative value in the field initializer
         /// so an existing settings file is never retroactively changed.
         /// </summary>
-        public static MozaPluginSettings CreateForNewInstall() => new MozaPluginSettings
+        public static AzomPluginSettings CreateForNewInstall() => new AzomPluginSettings
         {
             TelemetryEnabledDefaultForNewWheels = true,
             WheelbaseLfeSource = WheelbaseLfeSource.ShakeIt,
@@ -165,7 +165,7 @@ namespace MozaPlugin.Settings
 
         // CM2 dash (dual-screen): the dashboard last selected for the CM2's own
         // pipeline, independent of the wheel's. The per-profile pick lives on the CM2
-        // dash profile (MozaPlugin.ActiveCm2DashboardName); this tracks it and seeds a
+        // dash profile (AzomPlugin.ActiveCm2DashboardName); this tracks it and seeds a
         // profile that has none. Empty = catalog default.
         public string Cm2SelectedDashboard { get; set; } = "";
 
@@ -236,7 +236,7 @@ namespace MozaPlugin.Settings
         // Clutch bite point calibration per SimHub game code and clutch source
         // (game key: game, "game:"+game or "formula:"+game), and per vehicle
         // (game key + "|car:" + CarId/CarModel). Absent = uncalibrated; a vehicle
-        // without its own inherits the game's. See MozaPlugin.MBoosterBitePoint.cs.
+        // without its own inherits the game's. See AzomPlugin.MBoosterBitePoint.cs.
         public Dictionary<string, MBoosterBitePointCalibration> MBoosterClutchBitePointCalibrations { get; set; }
             = new Dictionary<string, MBoosterBitePointCalibration>(StringComparer.OrdinalIgnoreCase);
 
@@ -264,7 +264,7 @@ namespace MozaPlugin.Settings
         // byte-identical to mbooster-* — during Init, before the model probe can
         // answer. Without it every plugin reload lands one CRP calibration burst on
         // the mBooster's registers. Maintained (added AND removed) by
-        // MozaPlugin.OnRoutedMBoosterModelResolved, so a hookup swap self-corrects.
+        // AzomPlugin.OnRoutedMBoosterModelResolved, so a hookup swap self-corrects.
         public List<string> RoutedMBoosterPedalSlots { get; set; } = new List<string>();
 
         // Last successful COM port per device lane — seeded into that lane's
@@ -322,7 +322,7 @@ namespace MozaPlugin.Settings
         public bool ShowAllTabs { get; set; } = false;
 
         // Masks serial numbers and hardware IDs wherever the UI shows them
-        // (MozaPlugin.ScreenId). Bug-report bundles keep their own redaction.
+        // (AzomPlugin.ScreenId). Bug-report bundles keep their own redaction.
         public bool StreamerMode { get; set; } = false;
 
         // When true, automatically put the wheelbase into Work Mode standby
@@ -360,7 +360,7 @@ namespace MozaPlugin.Settings
         // Diagnostic serial capture is always on (no user toggle): the
         // dual-segment ring (SerialTrafficCapture) keeps the first ~60s of
         // startup plus a rolling last-N-minutes window in RAM so a bug report
-        // always has the connect/handshake. See MozaPlugin.Init.
+        // always has the connect/handshake. See AzomPlugin.Init.
 
         // Client-side cooldown timestamp for the "Submit bug report" button —
         // guards against accidental double-submits. Server enforces the real
@@ -372,7 +372,7 @@ namespace MozaPlugin.Settings
         // every MOZA wheel as the same wheelbase controller. Default-on; hidden
         // escape hatch for the rare case where a future SimHub assembly change
         // breaks the reflection-based registration — flip to false in
-        // MozaPluginSettings.json to disable. See docs/controlmapper.md.
+        // AzomPlugin.Settings.json to disable. See docs/controlmapper.md.
         public bool EnableControlMapperVariants { get; set; } = true;
 
         // Bridge-format JSONL wire trace at SimHub/Logs/moza-wire-*.jsonl.
@@ -383,7 +383,7 @@ namespace MozaPlugin.Settings
 
         // Per-frame wire / firmware-debug / display-driver diagnostic lines
         // (MozaLog.WireDebugEnabled). No UI — flip to true in
-        // MozaPluginSettings.json when debugging the frame path.
+        // AzomPlugin.Settings.json when debugging the frame path.
         //
         // Default OFF: measured across the diagnostics bundles in usb-capture/,
         // the WIRE session-chunk line alone was 46–74 % of moza-log.txt at 2–4
@@ -393,14 +393,14 @@ namespace MozaPlugin.Settings
         public bool VerboseWireDebugLog { get; set; } = false;
 
         // One-shot marker for the migration that clears the old serialized
-        // VerboseWireDebugLog=true. See MozaPlugin.Init.
+        // VerboseWireDebugLog=true. See AzomPlugin.Init.
         public bool VerboseWireDebugLogDefaultMigrated { get; set; }
 
         // One-shot marker for the migration that resamples every saved
         // mBooster CurveY/CurveX/InputCurveY array from its old 5-node
         // shape to the current 6-node one, preserving each curve's visual
         // shape instead of silently discarding it to a default. See
-        // MozaPlugin.Init and MozaPlugin.MBooster's
+        // AzomPlugin.Init and AzomPlugin.MBooster's
         // MigrateMBoosterCurveArraysTo6.
         public bool MBoosterCurveArraysMigratedTo6 { get; set; }
 
@@ -410,13 +410,13 @@ namespace MozaPlugin.Settings
         // mechanism), capping Linear/preset/migrated curves at ~86% output
         // instead of reaching 100%. Any profile already run through
         // MBoosterCurveArraysMigratedTo6, or that clicked a preset button,
-        // baked in the too-low shape. See MozaPlugin.Init and
+        // baked in the too-low shape. See AzomPlugin.Init and
         // FixMBoosterCurveArraysSeventhsBug.
         public bool MBoosterCurveArraysFixedSeventhsBug { get; set; }
 
         // One-shot marker for moving the mBooster output curve from the
         // host-side CurveY/CurveX to the device curve (HardwareCurveY over
-        // Min..Max). See MozaPlugin.MigrateMBoosterOutputCurveToDevice.
+        // Min..Max). See AzomPlugin.MigrateMBoosterOutputCurveToDevice.
         public bool MBoosterOutputCurveMovedToDevice { get; set; }
 
         // Where wheelbase LFE effects come from. The plugin's own LFE tab and a
@@ -457,7 +457,7 @@ namespace MozaPlugin.Settings
         // device (DeviceTypeID F208F60B-…), which was code-registered and vanished
         // when v1.6 replaced it with the per-model wheelbase device's Haptics
         // section. See Devices/Extensions/LegacyBaseDeviceMigration.cs and
-        // MozaPlugin.Init. Latched whether or not an orphan was found, so a user
+        // AzomPlugin.Init. Latched whether or not an orphan was found, so a user
         // who later picks the plugin LFE tab is never flipped back.
         public bool LegacyLfeDeviceMigrated { get; set; }
 
@@ -479,7 +479,7 @@ namespace MozaPlugin.Settings
 
         // ~1/min pull of the wheel display's own log via session FF kind=14,
         // acked with kind=15 (which clears those lines on the device). No UI —
-        // flip to false in MozaPluginSettings.json to stop the pull entirely.
+        // flip to false in AzomPlugin.Settings.json to stop the pull entirely.
         public bool EnableDeviceLogPull { get; set; } = true;
 
         // Radar (patch/ri*, OpponentCount, PlayerIndex) + track-map
@@ -531,7 +531,7 @@ namespace MozaPlugin.Settings
 
         // Release stream the checker follows: "stable", or "pr/<N>" to track
         // the newest per-commit build of an open pull request. Empty means
-        // not migrated yet — MozaPlugin.Init resolves it to "stable".
+        // not migrated yet — AzomPlugin.Init resolves it to "stable".
         public string UpdateChannelId { get; set; } = "";
 
         // Display label of the selected PR channel (e.g. "PR #42: Fix …") so
@@ -568,12 +568,17 @@ namespace MozaPlugin.Settings
         // notes" banner button. Empty when LastSeenLatestVersion is empty.
         public string LastSeenReleaseUrl { get; set; } = "";
 
-        // browser_download_url of the first MozaPlugin*.zip asset on the
+        // browser_download_url of the first AzomPlugin*.zip asset on the
         // latest release. Used by the in-app installer to fetch the new DLL
         // without re-hitting the GitHub API. Empty if the latest release has
         // no matching asset (manual hand-cut tags, or 404 on dev-latest) —
         // in which case the banner falls back to the release-notes link only.
         public string LastSeenAssetUrl { get; set; } = "";
+
+        // AZOM 1.x version these settings were imported from on the first 2.0
+        // start (Settings/LegacySettingsMigration.cs); "unknown" when the 1.x
+        // DLL was already gone. Empty when 2.0 started without 1.x settings.
+        public string MigratedFromVersion { get; set; } = "";
 
         // ===== Third-party SDK emulation =====
         // Master toggle for the in-plugin CoAP/UDP server that mimics MOZA's
@@ -639,7 +644,7 @@ namespace MozaPlugin.Settings
         // bundle + overlay. MozaWheelExtensionSettings.ApplyTo gates on this:
         // once true, subsequent SetSettings calls (which fire every restart and
         // every profile switch) skip the merge entirely, so a stale device JSON
-        // cannot clobber the user's saved values. Lives on MozaPluginSettings
+        // cannot clobber the user's saved values. Lives on AzomPluginSettings
         // (which the plugin reliably flushes via the debounce timer + End())
         // rather than on the DTO (which SimHub doesn't reliably re-serialize
         // before shutdown).
@@ -797,7 +802,7 @@ namespace MozaPlugin.Settings
         /// <summary>
         /// FSR V1 active built-in dashboard/page index (0..18), keyed by wheel-page
         /// GUID. The plugin selects it by sending the group-0x32 cmd-0x81 index write
-        /// (<see cref="MozaPlugin.Telemetry.Display.Fsr1DisplayEmitter.BuildSelect"/>); the
+        /// (<see cref="Azom.Telemetry.Display.Fsr1DisplayEmitter.BuildSelect"/>); the
         /// wheel also changes it via its HID button combo and reports it back. Absent
         /// = default 0. Per-wheel (not per-game) — the wheel shows one dashboard.
         /// </summary>
@@ -855,7 +860,7 @@ namespace MozaPlugin.Settings
 
     /// <summary>
     /// Per-wheel-page sleep-light bundle stored on
-    /// <see cref="MozaPluginSettings.WheelSleepByPageGuid"/>. Wraps the
+    /// <see cref="AzomPluginSettings.WheelSleepByPageGuid"/>. Wraps the
     /// four wheel sleep-light fields into one dict-value so the JSON shape
     /// stays compact and adding a future field doesn't require a new dict.
     /// All fields use -1 (or null for the color array) as the "not set"
@@ -885,7 +890,7 @@ namespace MozaPlugin.Settings
 
     /// <summary>
     /// Per-wheel-page idle-effect + idle-speed bundle stored on
-    /// <see cref="MozaPluginSettings.WheelIdleByPageGuid"/>. Wraps the
+    /// <see cref="AzomPluginSettings.WheelIdleByPageGuid"/>. Wraps the
     /// three telemetry/buttons/knob effect IDs and the three matching
     /// per-group speed values (ms) into one dict-value, mirroring the
     /// per-page sleep bundle (<see cref="WheelSleepSettings"/>).
@@ -939,7 +944,7 @@ namespace MozaPlugin.Settings
 
     /// <summary>
     /// Per-wheel-page multi-mode thumb dial stored on
-    /// <see cref="MozaPluginSettings.WheelMultiDialByPageGuid"/>. -1 / null = no
+    /// <see cref="AzomPluginSettings.WheelMultiDialByPageGuid"/>. -1 / null = no
     /// opinion (the wheel keeps its own value). Replace <see cref="Labels"/> with a
     /// new list rather than editing it — readers may hold the old one.
     /// </summary>
@@ -975,7 +980,7 @@ namespace MozaPlugin.Settings
     /// <summary>
     /// Truck-sim keyboard-mapping config for the MOZA Multi-Function Stalks. Stored
     /// on <see cref="MozaProfile.StalksTruckSim"/>, with
-    /// <see cref="MozaPluginSettings.StalksTruckSim"/> as the fallback. New installs start from
+    /// <see cref="AzomPluginSettings.StalksTruckSim"/> as the fallback. New installs start from
     /// <see cref="CreateEts2Defaults"/>; the field initializers keep the button map
     /// empty so an existing settings file's map is never merged with defaults.
     /// </summary>

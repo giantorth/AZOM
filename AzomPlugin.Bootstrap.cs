@@ -10,33 +10,33 @@ using System.Timers;
 using System.Windows.Media;
 using GameReaderCommon;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Hardware;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.TileServer;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
+using Azom.Hardware;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.TileServer;
+using Azom.UI.UpdateCheck;
 using Timer = System.Timers.Timer;
-using MozaPlugin.Integration;
-using MozaPlugin.Integration.ControlDash;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Devices.Extensions;
-using MozaPlugin.Devices.Haptics;
+using Azom.Integration;
+using Azom.Integration.ControlDash;
+using Azom.Devices.MBooster;
+using Azom.Devices.Extensions;
+using Azom.Devices.Haptics;
 
-namespace MozaPlugin
+namespace Azom
 {
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
 
         public void Init(PluginManager pluginManager)
         {
-            if (Integration.SuccessorPlugin.IsDormant)
+            if (LegacyPlugin.IsDormant)
             {
                 InitDormant(pluginManager);
                 return;
@@ -72,7 +72,7 @@ namespace MozaPlugin
             // Reset detection flags so a plugin reload doesn't carry over stale
             // "device detected" state from the prior session.
             //
-            // Only ever reset OUR OWN bag: SimHub constructs a new MozaPlugin per
+            // Only ever reset OUR OWN bag: SimHub constructs a new AzomPlugin per
             // reload, so DetectionState is a fresh instance here and the persistent
             // bag adopted further down is a different object. On a same-object
             // re-Init they would be reference-identical and this would wipe the
@@ -89,8 +89,7 @@ namespace MozaPlugin
             try
             {
                 _data = new MozaData();
-                _settings = this.ReadCommonSettings<MozaPluginSettings>("MozaPluginSettings",
-                    MozaPluginSettings.CreateForNewInstall);
+                _settings = LoadSettings(pluginManager);
                 LoadBitePointTravel();
                 _fsr1Cm1Mapping = new Fsr1Cm1MappingCoordinator(this);
                 _profileCoordinator = new ProfileCoordinator(this);
@@ -116,11 +115,16 @@ namespace MozaPlugin
                 // Sweep leftover install artifacts before doing anything
                 // heavyweight. After a successful in-app update + SimHub
                 // restart, we land here with the NEW DLL loaded and the
-                // PREVIOUS DLL renamed to MozaPlugin.dll.old next to us;
+                // PREVIOUS DLL renamed to AzomPlugin.dll.old next to us;
                 // it's safe to delete because nothing holds a handle to it
-                // anymore. Also cleans up MozaPlugin.dll.new / AzomPlugin.dll.new
-                // (interrupted install) and MozaPlugin.update.zip (interrupted download).
+                // anymore. Also cleans up AzomPlugin.dll.new (interrupted
+                // install), AzomPlugin.update.zip (interrupted download) and
+                // the same AZOM 1.x leftovers (MozaPlugin.dll.old etc.).
                 UpdateInstallService.CleanupLeftoverArtifacts(MozaLog.Debug);
+
+                // A MozaPlugin.dll still here runs alongside until SimHub
+                // restarts; retire it so it doesn't load after that.
+                LegacyPlugin.RetireIfPresent();
 
                 // Set the UI culture BEFORE any WPF control is constructed —
                 // x:Static bindings in SettingsControl.xaml evaluate against
@@ -288,7 +292,7 @@ namespace MozaPlugin
                         string baseDir = AppDomain.CurrentDomain.BaseDirectory ?? ".";
                         string logsDir = System.IO.Path.Combine(baseDir, "Logs");
                         string sinkPath = System.IO.Path.Combine(logsDir, $"moza-wire-{ts}.jsonl");
-                        global::MozaPlugin.Diagnostics.SerialTrafficCapture.Instance.StartFileSink(sinkPath);
+                        global::Azom.Diagnostics.SerialTrafficCapture.Instance.StartFileSink(sinkPath);
                         MozaLog.Debug($"[AZOM] Wire trace sink → {sinkPath}");
                     }
                     catch (Exception ex)
@@ -303,7 +307,7 @@ namespace MozaPlugin
                 // dual-segment ring (and its frozen first-minute) survives the
                 // plugin reload on game switches.
                 {
-                    var cap = global::MozaPlugin.Diagnostics.SerialTrafficCapture.Instance;
+                    var cap = global::Azom.Diagnostics.SerialTrafficCapture.Instance;
                     bool wasRunning = cap.Enabled;
                     cap.EnsureRunning();
                     MozaLog.Debug(wasRunning
@@ -330,8 +334,8 @@ namespace MozaPlugin
                 // because AutoApplyProfile calls ApplyProfile which delegates to
                 // _hardwareApplier. See further down in Init.
 
-                _simHubRegistrar = new SimHubRegistrar(this);
-                _simHubRegistrar.RegisterProperties(pluginManager);
+                _simHubRegistrar = new SimHubRegistrar(this, pluginManager);
+                _simHubRegistrar.RegisterProperties();
                 _simHubRegistrar.RegisterActions();
                 DashTemplateInstaller.InstallWhenDashStudioReady(pluginManager, _data.UseFahrenheit);
 
@@ -893,7 +897,7 @@ namespace MozaPlugin
                 // Propagate the hot-renegotiation feature flag from settings.
                 // Reading from settings here (rather than via a callback) is
                 // fine because the flag is JSON-ignored and only set
-                // programmatically at runtime — see MozaPluginSettings.
+                // programmatically at runtime — see AzomPluginSettings.
                 // _settings is assigned earlier in this method (line ~580); the
                 // null-forgiving operator silences CS8602 without a runtime check.
                 _telemetrySender.EnableHotRenegotiation = _settings!.EnableHotRenegotiation;
@@ -920,7 +924,7 @@ namespace MozaPlugin
                 // Initialize dashboard cache for download-on-connect.
                 string cacheDir = System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "MozaSimHubPlugin", "DashboardCache");
+                    LocalDataFolder, "DashboardCache");
                 DashCache = new DashboardCache(cacheDir, DashProfileStore);
                 DashCache.LoadFromDisk();
                 // Per-wheel folder is loaded on wheel-model-name detection via
@@ -985,7 +989,7 @@ namespace MozaPlugin
 
         /// <summary>
         /// Tear down any resources allocated by Init() before it threw. Runs End()'s
-        /// shared teardown steps (MozaPlugin.Shutdown.cs) in End()'s order, minus the
+        /// shared teardown steps (AzomPlugin.Shutdown.cs) in End()'s order, minus the
         /// End-only ones (silence frames, settings save, LED clear, detection-bag
         /// capture); tolerates null fields and never sets IsShuttingDown (caller may
         /// retry).

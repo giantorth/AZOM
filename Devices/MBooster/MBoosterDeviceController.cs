@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Owns the lifecycle of one Moza mBooster Pedals unit on its own COM port:
@@ -2789,7 +2789,7 @@ namespace MozaPlugin.Devices.MBooster
         // HardwareApplier.QueueWheelCfgWrite uses for the wheel's own
         // flash-backed writes, minus its change cache.
         //
-        // The connect-time apply (MozaPlugin.ApplyMBoosterToHardware) deliberately
+        // The connect-time apply (AzomPlugin.ApplyMBoosterToHardware) deliberately
         // does NOT go through this — it fires once and must not be deferred.
         private const double CalibFlushDelayMs = 400.0;
         private readonly Dictionary<string, Action> _pendingCalibWrites =
@@ -3142,7 +3142,7 @@ namespace MozaPlugin.Devices.MBooster
             // motor device (host 0x12 until the map resolves — the first burst
             // is what discovers it), so a chained pedal's read reflects THAT
             // pedal's real values rather than the host's defaults. Mirrors the
-            // writes (see MozaPlugin.ApplyMBoosterToHardware).
+            // writes (see AzomPlugin.ApplyMBoosterToHardware).
             ReadRoleCalibration("throttle", 0);
             ReadRoleCalibration("brake", 1);
             ReadRoleCalibration("clutch", 2);

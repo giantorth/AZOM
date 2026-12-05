@@ -2,7 +2,7 @@ using System.Windows.Controls;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// FCS button-LED settings per game, in the FCS page's own profile store

@@ -6,10 +6,10 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Coap;
+using Azom.Hardware;
+using Azom.Sdk.Coap;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// UDP listener that ties the foundation CoAP wire codec, resource
@@ -91,7 +91,7 @@ namespace MozaPlugin.Sdk
         /// <remarks>
         /// Constructor is internal because <see cref="HardwareApplier"/> is an
         /// internal type; the public read-only <see cref="Status"/> remains
-        /// accessible to external callers via <see cref="MozaPlugin.SdkServer"/>.
+        /// accessible to external callers via <see cref="AzomPlugin.SdkServer"/>.
         /// </remarks>
         internal MozaSdkCoapServer(MozaData data, HardwareApplier hw)
         {

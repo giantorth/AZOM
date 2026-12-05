@@ -9,11 +9,11 @@ using SimHub.Plugins;
 using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
-using MozaPlugin.Devices.Haptics;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Devices.Ui;
+using Azom.Devices.Haptics;
+using Azom.Devices.Led;
+using Azom.Devices.Ui;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// SimHub device extension for the MOZA wheelbase device. Injects a virtual
@@ -76,12 +76,12 @@ namespace MozaPlugin.Devices.Extensions
             pluginManager.AttachDelegate(
                 LinkedDevice.DeviceDescriptor.Name + "_MozaBaseAmbientActive",
                 this.GetType(),
-                () => MozaPlugin.Instance?.IsBaseAmbientLedSupported ?? false);
+                () => AzomPlugin.Instance?.IsBaseAmbientLedSupported ?? false);
 
             _modelPrefix = MozaDeviceConstants.GetBaseModelPrefix(
                 LinkedDevice.DeviceDescriptor?.DeviceTypeID ?? "") ?? "";
 
-            MozaPlugin.BaseAmbientDeviceExtensionActive = true;
+            AzomPlugin.BaseAmbientDeviceExtensionActive = true;
 
             TryEarlyProviderInstall();
             RemoveConnectionSubDevice();
@@ -270,7 +270,7 @@ namespace MozaPlugin.Devices.Extensions
         {
             try
             {
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 var settings = plugin?.Settings;
                 if (plugin == null || settings == null) return;
 
@@ -347,7 +347,7 @@ namespace MozaPlugin.Devices.Extensions
         /// device that imported nothing still needs that pass, or it keeps SimHub's
         /// stock all-channels-on defaults and sums to a silent 3x.
         /// </summary>
-        private void Settle(MozaPlugin plugin, bool imported)
+        private void Settle(AzomPlugin plugin, bool imported)
         {
             _legacyImportSettled = true;
             _settings.LegacyLfeImported = true;
@@ -382,7 +382,7 @@ namespace MozaPlugin.Devices.Extensions
         /// what the migration reads, and orphaning the instance before they are
         /// carried across risks SimHub reaping them first.
         /// </summary>
-        private void TryRetireLegacyDefinition(MozaPlugin plugin)
+        private void TryRetireLegacyDefinition(AzomPlugin plugin)
         {
             if (_modelPrefix.Length == 0) return;
 
@@ -499,7 +499,7 @@ namespace MozaPlugin.Devices.Extensions
                 LinkedDevice.DeviceDescriptor.Name + "_MozaBaseAmbientActive",
                 this.GetType());
 
-            MozaPlugin.BaseAmbientDeviceExtensionActive = false;
+            AzomPlugin.BaseAmbientDeviceExtensionActive = false;
             MozaLog.Debug("[AZOM] Base ambient device extension ended");
 
             // Restore SimHub's original driver and drop ours so neither
@@ -577,7 +577,7 @@ namespace MozaPlugin.Devices.Extensions
         // Mirror this page's own wheelbase profile into the device JSON.
         private void CaptureFromPlugin()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
             var dp = plugin.DeviceProfiles;
             var g = dp?.BasePageGuidFor(_modelPrefix);
@@ -592,7 +592,7 @@ namespace MozaPlugin.Devices.Extensions
 
             if (!isDefault)
             {
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin != null)
                     plugin.HardwareApplier.ApplyBaseExtensionSettings(_settings,
                         plugin.DeviceProfiles?.BasePageGuidFor(_modelPrefix));

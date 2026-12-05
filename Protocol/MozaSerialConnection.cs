@@ -7,10 +7,10 @@ using System.IO.Ports;
 using System.Linq;
 using System.Threading;
 using HidSharp;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Latest-wins coalescing slot identifier; one slot per kind. Use Send() for
@@ -752,7 +752,7 @@ namespace MozaPlugin.Protocol
 
         /// <summary>
         /// Clear the classified-failure surface. Called from <see cref="TryOpen"/>
-        /// on success and from <see cref="MozaPlugin"/> when the user toggles
+        /// on success and from <see cref="AzomPlugin"/> when the user toggles
         /// the connection off (so a stale "port in use" banner doesn't linger
         /// after a deliberate disable).
         /// </summary>
@@ -1178,7 +1178,7 @@ namespace MozaPlugin.Protocol
             // attempt; the device-path fallback must not retry it.
             WineDevicePathMozaPort.WarmUpEndpoint(devicePath!);
             if (!string.IsNullOrEmpty(com)
-                && MozaPlugin.Instance?.Settings?.PreferComPortOnWine != false)
+                && AzomPlugin.Instance?.Settings?.PreferComPortOnWine != false)
             {
                 try
                 {
@@ -1848,7 +1848,7 @@ namespace MozaPlugin.Protocol
                         // Rejecting these produced silent resyncs (no DROP log,
                         // since neither frameError nor cksumFail fired) at
                         // ~3/s steady-state, and the rest of the plugin never
-                        // got to see these frames — including `MozaPlugin
+                        // got to see these frames — including `AzomPlugin
                         // .OnMessageReceived`'s `data.Length == 2 && data[0]
                         // == 0x80` presence-probe ACK handler, which was
                         // unreachable in practice. Accept any non-negative LEN;

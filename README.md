@@ -38,9 +38,11 @@ This plugin opens up MOZA hardware to the wider world of SimHub. Drive your LEDs
 
 ## Install
 
-1. Download the latest `MozaPlugin_<version>.zip` from the [Releases](https://github.com/giantorth/AZOM/releases/latest) page.
-2. Extract `MozaPlugin.dll` into your SimHub installation directory — by default `C:\Program Files (x86)\SimHub\`.
+1. Download the latest `AzomPlugin_<version>.zip` from the [Releases](https://github.com/giantorth/AZOM/releases/latest) page.
+2. Extract `AzomPlugin.dll` into your SimHub installation directory — by default `C:\Program Files (x86)\SimHub\`.
 3. Restart SimHub and enable **AZOM** when prompted. Connect your hardware, restart once more, then add the device under **Devices**.
+
+**Upgrading from 1.x** (`MozaPlugin.dll`): 1.7.8 and later install 2.0 from **Options › Updates**. On an older 1.x, extract `AzomPlugin.dll` next to `MozaPlugin.dll`, enable it when SimHub asks, and restart SimHub. Either way 2.0 retires `MozaPlugin.dll` and keeps your settings, button mappings, dashboards and device profiles.
 
 Requires **SimHub 9.12.0+**.
 
@@ -71,7 +73,7 @@ Screen-by-screen walkthrough: **[Install the Plugin](https://giant.orth.cc/guide
 | | [Wheel Files & Dashboard Upload](https://giant.orth.cc/guides/wheel-files/) | Upload `.mzdash` layouts, convert SimHub dashboards |
 | **Controls** | [Controls & Actions](https://giant.orth.cc/guides/controls-and-actions/) | Bind wheel buttons to AZOM actions |
 | | [Control Mapper](https://giant.orth.cc/guides/control-mapper/) | Make several wheels act as one virtual controller |
-| | [Properties & Actions Reference](https://giant.orth.cc/guides/properties-and-actions/) | Every `AZOM.*` property and action, with ranges |
+| | [Properties & Actions Reference](https://giant.orth.cc/guides/properties-and-actions/) | Every `AzomPlugin.*` property and action, with ranges |
 | **Plugin** | [SDK & iRacing](https://giant.orth.cc/guides/sdk-and-iracing/) | The embedded MOZA SDK server, for iRacing and 360 Hz |
 | | [Plugin Options](https://giant.orth.cc/guides/options/) | Plugin-wide switches, updates, device definitions |
 | | [Diagnostics & Bug Reports](https://giant.orth.cc/guides/diagnostics-and-bug-reports/) | The Help tab: diagnostic report, redacted bundles |
@@ -140,7 +142,7 @@ Spanish language with English dub and subtitles available.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-`MozaPlugin.dll` in stable releases and PR pre-releases is built and signed by this repository's GitHub Actions. Every build signed with the SignPath Foundation certificate is approved manually.
+`AzomPlugin.dll` (`MozaPlugin.dll` before 2.0) in stable releases and PR pre-releases is built and signed by this repository's GitHub Actions. Every build signed with the SignPath Foundation certificate is approved manually.
 
 - **Committers and reviewers:** [giantorth](https://github.com/giantorth)
 - **Approvers:** [giantorth](https://github.com/giantorth)

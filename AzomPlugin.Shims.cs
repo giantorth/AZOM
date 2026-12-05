@@ -10,22 +10,22 @@ using System.Timers;
 using System.Windows.Media;
 using GameReaderCommon;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Hardware;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.TileServer;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
+using Azom.Hardware;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.TileServer;
+using Azom.UI.UpdateCheck;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin
+namespace Azom
 {
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
 
         // ===== DashboardBindingCoordinator shims (external API surface) =====

@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.UI.Import;
+using Azom.UI.Import;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Partial-class continuation of <see cref="SettingsControl"/> that holds

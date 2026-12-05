@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Handbrake
+namespace Azom.Sdk.Resources.Handbrake
 {
     /// <summary>
     /// Shared scaffolding for Handbrake scalar resources. GET = ASCII text

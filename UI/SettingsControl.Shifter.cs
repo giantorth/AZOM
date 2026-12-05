@@ -3,16 +3,16 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
+using Azom.Devices;
+using Azom.Resources;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Settings tabs for the passive HGP (H-pattern) and SGP (sequential) shifters.
     /// They are independent devices — a user can run both at once (each on its own USB
-    /// port), so each tab is gated on its own detection (<see cref="MozaPlugin.IsHgpShifterDetected"/> /
-    /// <see cref="MozaPlugin.IsSgpShifterDetected"/>), reads/writes its own device mirror
+    /// port), so each tab is gated on its own detection (<see cref="AzomPlugin.IsHgpShifterDetected"/> /
+    /// <see cref="AzomPlugin.IsSgpShifterDetected"/>), reads/writes its own device mirror
     /// (<c>MozaData.ShifterHgp</c> / <c>ShifterSgp</c>), and routes writes to its own pipe.
     /// Both expose reverse-direction + paddle-sync; the SGP adds 2 configurable LEDs
     /// (fixed 8-colour palette, index 0-7) + brightness; the HGP has an H-pattern

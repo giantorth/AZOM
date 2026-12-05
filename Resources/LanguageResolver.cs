@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace MozaPlugin.Resources
+namespace Azom.Resources
 {
     /// <summary>
     /// Resolves the effective UI culture for the plugin.
@@ -27,8 +27,8 @@ namespace MozaPlugin.Resources
     /// the next step rather than locking the plugin into an unsupported
     /// language.
     ///
-    /// Called once from <c>MozaPlugin.Init</c> and again from
-    /// <c>MozaPlugin.GetWPFSettingsControl</c> (because the WPF UI thread
+    /// Called once from <c>AzomPlugin.Init</c> and again from
+    /// <c>AzomPlugin.GetWPFSettingsControl</c> (because the WPF UI thread
     /// predates plugin Init and would otherwise keep its own
     /// <c>CurrentUICulture</c>).
     /// </summary>
@@ -36,9 +36,9 @@ namespace MozaPlugin.Resources
     {
         // Locales we ship a Strings.<lang>.resx satellite for. The neutral
         // ("en") resources live in the main assembly; the rest are satellites
-        // under <install>/<culture>/MozaPlugin.resources.dll. Adding a new
+        // under <install>/<culture>/AzomPlugin.resources.dll. Adding a new
         // language means: drop Strings.<lang>.resx in Resources/, append the
-        // culture code here, add an EmbeddedResource entry in MozaPlugin.csproj,
+        // culture code here, add an EmbeddedResource entry in AzomPlugin.csproj,
         // and add a DisplayNames entry below.
 
         public static readonly IReadOnlyList<string> SupportedCultures = new[] { "en", "de", "el", "es", "fr", "it", "ko", "nb", "pt", "ru", "vi", "zh-Hans", "qps-ploc" };

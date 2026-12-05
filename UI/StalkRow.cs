@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Resources;
+using Azom.Devices.StalksTruckSim;
+using Azom.Resources;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// One selectable assignment in the Stalks truck-sim button-map editor: an

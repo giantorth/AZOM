@@ -1,9 +1,9 @@
 using System;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.Extensions;
-using MozaPlugin.Settings;
+using Azom.Devices;
+using Azom.Devices.Extensions;
+using Azom.Settings;
 
-namespace MozaPlugin.Hardware
+namespace Azom.Hardware
 {
     /// <summary>
     /// FCS (farming control panel) writes. LED settings follow the FCS device profile

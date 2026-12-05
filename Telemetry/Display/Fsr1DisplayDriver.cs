@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Settings;
+using Azom.Protocol;
+using Azom.Telemetry.TestMode;
+using Azom.Settings;
 
-namespace MozaPlugin.Telemetry.Display
+namespace Azom.Telemetry.Display
 {
     /// <summary>
     /// Standalone driver for the FSR V1 group-0x42 display push (dev 0x17). Runs on
@@ -19,7 +19,7 @@ namespace MozaPlugin.Telemetry.Display
     ///
     /// Reuses <see cref="Fsr1DisplayEmitter"/> / <see cref="Fsr1DashboardCatalog"/> and
     /// the plugin's per-field mappings, active-index, pending-select, and Param-6
-    /// follow (all on <see cref="MozaPlugin"/>). See docs/protocol/devices/wheel-0x17.md
+    /// follow (all on <see cref="AzomPlugin"/>). See docs/protocol/devices/wheel-0x17.md
     /// § Group 0x42.
     /// </summary>
     internal sealed class Fsr1DisplayDriver : IDisposable
@@ -150,7 +150,7 @@ namespace MozaPlugin.Telemetry.Display
                 SendDeclarationSweep();
             }
 
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             // Resolved once per tick (profile + wheel-page lookup) instead of once per
             // field; the mapping dicts are copy-on-write snapshots.
             var fsr1Maps = plugin?.GetActiveFsr1Mappings();

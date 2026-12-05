@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Motor
+namespace Azom.Sdk.Resources.Motor
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/FfbStrength</c>.

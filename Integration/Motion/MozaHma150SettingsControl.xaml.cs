@@ -6,11 +6,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MozaPlugin.Devices.Motion;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
+using Azom.Devices.Motion;
+using Azom.Protocol;
+using Azom.Resources;
 
-namespace MozaPlugin.Integration.Motion
+namespace Azom.Integration.Motion
 {
     /// <summary>
     /// HMA150 controller setup, shown inside SimHub Motion's controller settings: live
@@ -69,7 +69,7 @@ namespace MozaPlugin.Integration.Motion
             _held = null;
         }
 
-        private static MozaMotionController? Lane => MozaPlugin.SharedMotionController;
+        private static MozaMotionController? Lane => AzomPlugin.SharedMotionController;
 
         private void RequestReads()
         {
@@ -125,8 +125,8 @@ namespace MozaPlugin.Integration.Motion
             {
                 // The active profile's values where it has them, else the lane's defaults, else what the controller holds.
                 _effectsLoaded = true;
-                var profileEffects = MozaPlugin.Instance?.Settings?.ProfileStore?.CurrentProfile?.MotionEffects;
-                var desired = MozaPlugin.ToDesiredEffects(profileEffects);
+                var profileEffects = AzomPlugin.Instance?.Settings?.ProfileStore?.CurrentProfile?.MotionEffects;
+                var desired = AzomPlugin.ToDesiredEffects(profileEffects);
                 for (int i = 0; i < _effectBoxes.Count; i++)
                 {
                     var held = i < s.Effects.Length ? s.Effects[i]!.Value : s.RoadDetail.Value;
@@ -345,7 +345,7 @@ namespace MozaPlugin.Integration.Motion
                 if (!TryParse(_effectBoxes[i].Smoothness.Text, out double sp) || sp < 0 || sp > 100) continue;
                 values[i] = ((int)Math.Round(ip), (int)Math.Round(sp));
             }
-            MozaPlugin.Instance?.SetMotionEffects(values, Percent(_engineBox), Percent(_tactileBox));
+            AzomPlugin.Instance?.SetMotionEffects(values, Percent(_engineBox), Percent(_tactileBox));
         }
 
         private static int? Percent(TextBox? box)

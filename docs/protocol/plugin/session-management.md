@@ -105,7 +105,7 @@ The plugin handles this with a **silence gate**, now its own class
 - Cold-start (first start in the process) skips the gate.
 
 Dashboard switches **do NOT route through Stop+Start in the current default**
-(`EnableHotRenegotiation = true` in `MozaPluginSettings`). The hot-reneg path
+(`EnableHotRenegotiation = true` in `AzomPluginSettings`). The hot-reneg path
 keeps sessions 0x01-0x03 open across switches and emits a paced multi-emission
 tier-def burst echoing the wheel's END marker — see
 [`../tier-definition/handshake.md`](../tier-definition/handshake.md) § In-game
@@ -115,7 +115,7 @@ The legacy `OnDashboardSwitched → RestartForSwitch` Stop+Start cycle (with the
 full 11 s silence gate) is reached only from:
 
 - `EnableHotRenegotiation = false`,
-- Game-switch / wheel hot-swap (`MozaPlugin.ResetWheelDetection`),
+- Game-switch / wheel hot-swap (`AzomPlugin.ResetWheelDetection`),
 - sess=0x02 engagement-watchdog exhaustion (`TickSession02EngagementWatchdog`
   escalation after 5-round backoff).
 

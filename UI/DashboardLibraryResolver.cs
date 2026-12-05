@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Reflection;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Diagnostics;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Resolves dashboard library entries (cache + builtin embedded resources)
@@ -58,11 +58,11 @@ namespace MozaPlugin.UI
                 if (bytes != null) return bytes;
             }
             // Builtins: read from embedded resource (mirrors
-            // MozaPlugin.ApplyTelemetrySettings' builtin fallback).
+            // AzomPlugin.ApplyTelemetrySettings' builtin fallback).
             foreach (var p in profileStore.BuiltinProfiles)
             {
                 if (!string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) continue;
-                string resourceName = $"MozaPlugin.Data.Dashes.{p.Name.Replace(" ", "_")}.mzdash";
+                string resourceName = $"Azom.Data.Dashes.{p.Name.Replace(" ", "_")}.mzdash";
                 var assembly = Assembly.GetExecutingAssembly();
                 using var stream = assembly.GetManifestResourceStream(resourceName);
                 if (stream == null) return null;

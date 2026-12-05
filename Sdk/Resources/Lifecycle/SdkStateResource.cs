@@ -1,4 +1,4 @@
-namespace MozaPlugin.Sdk.Resources.Lifecycle
+namespace Azom.Sdk.Resources.Lifecycle
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/SdkState</c>.

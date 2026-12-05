@@ -1,9 +1,9 @@
 using System;
-using MozaPlugin.Devices;
-using MozaPlugin.Protocol;
+using Azom.Devices;
+using Azom.Protocol;
 using SimHub.Plugins.OutputPlugins.ControlRemapper.Variants;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
     /// Reports the currently-attached MOZA wheel model as an
@@ -52,7 +52,7 @@ namespace MozaPlugin.Integration
         /// </summary>
         internal static string? ComputeCurrentVariant()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return null;
             // ES/ESX (old-protocol) wheels are base-proxied at dev 0x13 and report
             // the wheelbase's identity, not their own — no serial way to read the
@@ -69,7 +69,7 @@ namespace MozaPlugin.Integration
         /// <summary>
         /// Compare the freshly-resolved variant against the cached value and
         /// fire <see cref="VariantChanged"/> when they differ. Called once
-        /// per <see cref="MozaPlugin.DataUpdate"/> tick via
+        /// per <see cref="AzomPlugin.DataUpdate"/> tick via
         /// <see cref="ControlMapperBridge.Poll"/>.
         /// </summary>
         internal void Poll()

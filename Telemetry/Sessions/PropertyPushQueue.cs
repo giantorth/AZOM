@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Protocol;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Coalescing queue for wheel-integrated dashboard FF property pushes

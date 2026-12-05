@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Frame builder + value encoders for the wheelbase "low-frequency effects"

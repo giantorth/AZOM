@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Unified, content-aware display watchdog. Replaces the five former
@@ -705,7 +705,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
             // false for the whole session and nothing re-queries — so it is not
             // sufficient evidence of a screenless wheel on its own. The device
             // prober's identity read is the corroborating source, and
-            // MozaPlugin.IsDisplayDetected already fuses both.
+            // AzomPlugin.IsDisplayDetected already fuses both.
             //
             // Bundle TFYW9H33 (W17/CS-Pro, 2026-08-23, "no display"): the 0x87
             // reply arrived at 10:01:41.296, one millisecond after the sender
@@ -714,7 +714,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
             // "DisplayDetected: sender=False probe=True" while the identity
             // block plainly showed "W17 Display" — and this parked a wheel that
             // has a screen, blaming a hardware trait rather than the race.
-            if (MozaPlugin.Instance?.IsDisplayDetected == true) return;
+            if (AzomPlugin.Instance?.IsDisplayDetected == true) return;
             _s09ScreenlessParked = true;
             _sender.Recovery.Park(
                 $"Screenless wheel — no display sub-device after {S09RetryMaxRounds} sess=0x09 rounds; " +

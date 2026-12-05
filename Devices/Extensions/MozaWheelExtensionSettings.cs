@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Wheel-specific settings stored in SimHub device profiles.
@@ -47,7 +47,7 @@ namespace MozaPlugin.Devices.Extensions
         // Dashboard telemetry (per-wheel-profile).
         // NOTE: TelemetryEnabled / TelemetryProfileName / TelemetryMzdashPath
         // intentionally NOT persisted here — they are global plugin settings on
-        // MozaPluginSettings. Persisting them per-wheel-profile caused stale
+        // AzomPluginSettings. Persisting them per-wheel-profile caused stale
         // extension JSON to clobber the freshly-loaded global value on startup
         // (e.g. user picks a .mzdash file, restart, path resets to empty).
         public bool TelemetrySettingsPresent { get; set; } = false;
@@ -73,7 +73,7 @@ namespace MozaPlugin.Devices.Extensions
         /// (this page's current wheel profile) and <paramref name="pageModelPrefix"/>
         /// are provided, capture from that profile instead of the flat-field path.
         /// </summary>
-        public void CaptureFromCurrent(MozaPluginSettings settings, MozaData data,
+        public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
             MozaWheelProfile? profile = null, string? pageModelPrefix = null)
         {
             if (!data.BaseSettingsRead) return;
@@ -83,7 +83,7 @@ namespace MozaPlugin.Devices.Extensions
             {
                 var ov = profile;
                 // Sleep-light + idle-effect/speed bundles are keyed by the same
-                // page GUID on the shared MozaPluginSettings dicts (per-wheel-page,
+                // page GUID on the shared AzomPluginSettings dicts (per-wheel-page,
                 // not per-game).
                 WheelSleepSettings? sleep = null;
                 if (settings.WheelSleepByPageGuid != null)
@@ -147,7 +147,7 @@ namespace MozaPlugin.Devices.Extensions
         /// UI sees them immediately. Does NOT write to hardware — caller routes
         /// through <c>ApplyWheelToHardware</c> after this.
         /// </summary>
-        public void ApplyTo(MozaPluginSettings settings, MozaData data,
+        public void ApplyTo(AzomPluginSettings settings, MozaData data,
             MozaWheelProfile? profile = null, string? pageModelPrefix = null)
         {
             // Migration is one-shot. The plugin settings file (bundle + overlay)
@@ -159,7 +159,7 @@ namespace MozaPlugin.Devices.Extensions
             // win on restart whenever SimHub failed to call GetSettings before
             // shutdown.
             //
-            // Gate on MozaPluginSettings.WheelExtensionDrained — saved with the
+            // Gate on AzomPluginSettings.WheelExtensionDrained — saved with the
             // plugin's own debounce timer + End() flush, so it's reliable.
             // Affects every wheel device-extension instance (one per saved-on-
             // disk device GUID — the user can accumulate several): once the
@@ -177,7 +177,7 @@ namespace MozaPlugin.Devices.Extensions
                 MergeIntoProfile(profile);
 
                 // Sleep-light bundle is per-wheel-page (NOT per-game), so it
-                // lives on MozaPluginSettings.WheelSleepByPageGuid. The plugin
+                // lives on AzomPluginSettings.WheelSleepByPageGuid. The plugin
                 // settings file is loaded BEFORE this method is invoked, so the
                 // bundle already holds the user's most recent value at this
                 // point. The DTO can lag behind (SimHub only re-serializes the
@@ -312,7 +312,7 @@ namespace MozaPlugin.Devices.Extensions
         /// Copy non-sentinel fields from this DTO into the given wheel profile.
         /// FILL-ONLY: a DTO value only writes into the profile when the profile
         /// field is still at its sentinel. The profile (in
-        /// MozaPluginSettings) is loaded before SetSettings fires, so the
+        /// AzomPluginSettings) is loaded before SetSettings fires, so the
         /// user's most recent value is already in place when this runs — and
         /// the device JSON can lag behind (SimHub doesn't always call
         /// GetSettings before shutdown). Unconditional overwrites here were
@@ -325,11 +325,11 @@ namespace MozaPlugin.Devices.Extensions
             if (ov.WheelKnobLedMode        < 0 && WheelKnobLedMode        >= 0) ov.WheelKnobLedMode        = WheelKnobLedMode;
             if (ov.WheelButtonsLedMode     < 0 && WheelButtonsLedMode     >= 0) ov.WheelButtonsLedMode     = WheelButtonsLedMode;
             // WheelSleep* are no longer on the overlay — handled by the
-            // ApplyTo caller into MozaPluginSettings.WheelSleepByPageGuid.
+            // ApplyTo caller into AzomPluginSettings.WheelSleepByPageGuid.
             // WheelIdleEffect / WheelButtonsIdleEffect / WheelKnobIdleEffect /
             // WheelTelemetryIdleSpeedMs / WheelButtonsIdleSpeedMs /
             // WheelKnobIdleSpeedMs are also no longer on the overlay (schema v9)
-            // — handled into MozaPluginSettings.WheelIdleByPageGuid.
+            // — handled into AzomPluginSettings.WheelIdleByPageGuid.
             if (ov.WheelRpmBrightness      < 0 && WheelRpmBrightness      >= 0) ov.WheelRpmBrightness      = WheelRpmBrightness;
             if (ov.WheelButtonsBrightness  < 0 && WheelButtonsBrightness  >= 0) ov.WheelButtonsBrightness  = WheelButtonsBrightness;
             if (ov.WheelFlagsBrightness    < 0 && WheelFlagsBrightness    >= 0) ov.WheelFlagsBrightness    = WheelFlagsBrightness;
@@ -371,7 +371,7 @@ namespace MozaPlugin.Devices.Extensions
             WheelKnobLedMode        = ov.WheelKnobLedMode;
             WheelButtonsLedMode     = ov.WheelButtonsLedMode;
             // WheelSleep* + WheelIdle*/Speed* now live on per-page dicts in
-            // MozaPluginSettings — populated here from the optional bundles
+            // AzomPluginSettings — populated here from the optional bundles
             // the caller looked up by the same page GUID. SimHub-side device
             // JSON still includes them so users with multiple wheels round-trip
             // correctly when they un-/re-install.

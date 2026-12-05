@@ -6,11 +6,11 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using MozaPlugin.Telemetry.TestMode;
+using Azom.Telemetry.TestMode;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// Builds and stores multi-stream dashboard profiles from bundled data and .mzdash files.
@@ -46,7 +46,7 @@ namespace MozaPlugin.Telemetry.Dashboard
         // Layer 2 of the mapping resolution: per-dashboard override (device profile
         // ChannelMappings) > THIS > Telemetry.json simhub_property >
         // StringChannelDefaults. Static because TelemetrySender constructs a
-        // throwaway store when MozaPlugin.Instance is null — both must see the
+        // throwaway store when AzomPlugin.Instance is null — both must see the
         // same overrides. Copy-on-write: SetDefaultOverrides builds a fresh dict
         // and reference-swaps; readers snapshot the reference once.
         //
@@ -632,7 +632,7 @@ namespace MozaPlugin.Telemetry.Dashboard
                     string content = reader.ReadToEnd();
 
                     string displayName = resourceName
-                        .Replace("MozaPlugin.Data.Dashes.", "")
+                        .Replace("Azom.Data.Dashes.", "")
                         .Replace(".mzdash", "")
                         .Replace("_", " ");
 
@@ -1103,7 +1103,7 @@ namespace MozaPlugin.Telemetry.Dashboard
             try
             {
                 var assembly = Assembly.GetExecutingAssembly();
-                using var stream = assembly.GetManifestResourceStream("MozaPlugin.Data.Telemetry.json");
+                using var stream = assembly.GetManifestResourceStream("Azom.Data.Telemetry.json");
                 if (stream == null)
                 {
                     MozaLog.Warn("[AZOM] Telemetry.json embedded resource not found");

@@ -633,7 +633,7 @@ per-LED read/write index range.
 Because the model name is the only discriminator, `DeviceProber` reads it
 **before** the ambient capability probe (the device answers FIFO, so the
 reverse order left `BaseModelName` empty at deploy time). A late-arriving model
-name re-deploys the definition from `MozaPlugin.Inbound`; the deployer's
+name re-deploys the definition from `AzomPlugin.Inbound`; the deployer's
 staleness check makes that idempotent.
 
 **Ranges implemented:** brightness slider 0–100 (percent), sleep-timeout slider

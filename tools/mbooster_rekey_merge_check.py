@@ -6,7 +6,7 @@ asserts that every value bundle A6N521CS lost (pedal 1 Direction, its output
 curve, and the whole pedal-2 row) now survives, while the transport-keyed side
 keeps the one value it actually held (pedal 1 MaxForceKg = 24).
 
-The logic here MIRRORS MozaPlugin.MBooster.cs -- IsUntouchedPedalConfig,
+The logic here MIRRORS AzomPlugin.MBooster.cs -- IsUntouchedPedalConfig,
 IsUntouchedMBoosterPlaceholder, MergeMBoosterSettings and
 MergeMBoosterPedalConfig. There is no C# test project in this repo, so this is
 the only executable check on that code; update it alongside any change to those

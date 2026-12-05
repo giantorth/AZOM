@@ -5,10 +5,10 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>One channel as the resolver needs to see it: its canonical URL and the
     /// SimHub property Telemetry.json binds it to. Keeping this a plain value rather than
@@ -337,7 +337,7 @@ namespace MozaPlugin.UI.DjsonImport
 
         private void LoadPropertyMap()
         {
-            var root = LoadEmbeddedJson("MozaPlugin.Data.DjsonPropertyMap.json");
+            var root = LoadEmbeddedJson("Azom.Data.DjsonPropertyMap.json");
             if (root == null) return;
 
             CopySection(root["aliases"] as JObject, _aliases, validateUrl: true);

@@ -4,13 +4,13 @@
     <TargetFramework>net48</TargetFramework>
     <PlatformTarget>x86</PlatformTarget>
     <OutputType>Library</OutputType>
-    <RootNamespace>MozaPlugin</RootNamespace>
-    <AssemblyName>MozaPlugin</AssemblyName>
+    <RootNamespace>Azom</RootNamespace>
+    <AssemblyName>AzomPlugin</AssemblyName>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Version>0.0.0</Version>
-    <AssemblyTitle>MozaPlugin</AssemblyTitle>
+    <AssemblyTitle>AzomPlugin</AssemblyTitle>
     <Description>SimHub plugin for MOZA Racing hardware</Description>
     <!-- Must equal the SignPath project name: SignPath Foundation requires
          ProductName to match it, enforced by product-name in
@@ -79,78 +79,78 @@
          (no per-culture satellite assemblies) so deployment is a single file.
          WithCulture=false tells MSBuild "this filename has a .<culture>. in it
          but don't route it to a satellite" — the .resources blob gets bundled
-         in MozaPlugin.dll under the ManifestResourceName below. The custom
+         in AzomPlugin.dll under the ManifestResourceName below. The custom
          accessor in Resources/Strings.Designer.cs reads them via a per-culture
          ResourceManager, so we don't depend on .NET's satellite resolver. -->
     <EmbeddedResource Update="Resources\Strings.resx">
-      <ManifestResourceName>MozaPlugin.Resources.Strings</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.de.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.de</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.de</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.el.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.el</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.el</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.es.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.es</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.es</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.fr.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.fr</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.fr</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.it.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.it</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.it</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.ko.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.ko</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.ko</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.nb.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.nb</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.nb</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.pt.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.pt</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.pt</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.ru.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.ru</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.ru</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.vi.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.vi</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.vi</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.zh-Hans.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.zh-Hans</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.zh-Hans</ManifestResourceName>
     </EmbeddedResource>
     <!-- "Bark" — a joke locale on Windows' qps-ploc pseudo-language slot,
          so CultureInfo("qps-ploc") resolves without registering a custom
          culture. -->
     <EmbeddedResource Update="Resources\Strings.qps-ploc.resx">
       <WithCulture>false</WithCulture>
-      <ManifestResourceName>MozaPlugin.Resources.Strings.qps-ploc</ManifestResourceName>
+      <ManifestResourceName>Azom.Resources.Strings.qps-ploc</ManifestResourceName>
     </EmbeddedResource>
-    <EmbeddedResource Include="Data\Telemetry.json" LogicalName="MozaPlugin.Data.Telemetry.json" />
-    <EmbeddedResource Include="CHANGELOG.md" LogicalName="MozaPlugin.CHANGELOG.md" />
+    <EmbeddedResource Include="Data\Telemetry.json" LogicalName="Azom.Data.Telemetry.json" />
+    <EmbeddedResource Include="CHANGELOG.md" LogicalName="Azom.CHANGELOG.md" />
     <!-- Wheel track-map outline names + bounds + iRacing lines (tools/gen_track_outlines.py).
          Single extension only: as "TrackOutlinePoints.bin.gz" the Windows CI DLL lacked it
          (likely culture inference: "bin" = Bini), while the Linux build had it. -->
-    <EmbeddedResource Include="Data\TrackOutlines.json" LogicalName="MozaPlugin.Data.TrackOutlines.json" />
-    <EmbeddedResource Include="Data\TrackOutlinePoints.gz" LogicalName="MozaPlugin.Data.TrackOutlinePoints.gz" />
+    <EmbeddedResource Include="Data\TrackOutlines.json" LogicalName="Azom.Data.TrackOutlines.json" />
+    <EmbeddedResource Include="Data\TrackOutlinePoints.gz" LogicalName="Azom.Data.TrackOutlinePoints.gz" />
     <!-- SimHub .djson import tables (UI/DjsonImport). Data, not code: extending
          property or font coverage is an edit here, never a recompile of the mapper. -->
-    <EmbeddedResource Include="Data\DjsonPropertyMap.json" LogicalName="MozaPlugin.Data.DjsonPropertyMap.json" />
-    <EmbeddedResource Include="Data\DjsonFontMap.json" LogicalName="MozaPlugin.Data.DjsonFontMap.json" />
-    <EmbeddedResource Include="Data\DjsonDisplayMap.json" LogicalName="MozaPlugin.Data.DjsonDisplayMap.json" />
-    <EmbeddedResource Include="DeviceTemplates\MozaWheelGeneric\MOZA Racing Wheel\device.json" LogicalName="MozaPlugin.Devices.WheelGeneric.device.json" />
-    <EmbeddedResource Include="DeviceTemplates\MozaDashCm2\MOZA CM2 Racing Dash\device.json" LogicalName="MozaPlugin.Devices.DashCm2.device.json" />
-    <EmbeddedResource Include="DeviceTemplates\MozaDashCm1\MOZA CM1 Racing Dash\device.json" LogicalName="MozaPlugin.Devices.DashCm1.device.json" />
+    <EmbeddedResource Include="Data\DjsonPropertyMap.json" LogicalName="Azom.Data.DjsonPropertyMap.json" />
+    <EmbeddedResource Include="Data\DjsonFontMap.json" LogicalName="Azom.Data.DjsonFontMap.json" />
+    <EmbeddedResource Include="Data\DjsonDisplayMap.json" LogicalName="Azom.Data.DjsonDisplayMap.json" />
+    <EmbeddedResource Include="DeviceTemplates\MozaWheelGeneric\MOZA Racing Wheel\device.json" LogicalName="Azom.Devices.WheelGeneric.device.json" />
+    <EmbeddedResource Include="DeviceTemplates\MozaDashCm2\MOZA CM2 Racing Dash\device.json" LogicalName="Azom.Devices.DashCm2.device.json" />
+    <EmbeddedResource Include="DeviceTemplates\MozaDashCm1\MOZA CM1 Racing Dash\device.json" LogicalName="Azom.Devices.DashCm1.device.json" />
     <!-- Device-profile artwork. SimHub renders a profile's picture from a
          `thumbnail.png` sidecar next to device.json; DeviceDefinitionDeployer
          writes one out per detected device. Filename = the firmware model prefix
@@ -165,10 +165,10 @@
          profile SimHub seeds before the plugin's provider is installed. Data, so
          the feel can be retuned without a rebuild. -->
     <EmbeddedResource Include="ShakeItDefaults\MozaWheelbaseLfe\*.json">
-      <LogicalName>MozaPlugin.ShakeItDefaults.MozaWheelbaseLfe.%(Filename).json</LogicalName>
+      <LogicalName>Azom.ShakeItDefaults.MozaWheelbaseLfe.%(Filename).json</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="DeviceTemplates\Thumbnails\*.png">
-      <LogicalName>MozaPlugin.Devices.Thumbnails.%(Filename).png</LogicalName>
+      <LogicalName>Azom.Devices.Thumbnails.%(Filename).png</LogicalName>
     </EmbeddedResource>
     <!-- Factory dashboards shipped with MOZA wheel firmware. Copied verbatim
          from PitHouse `bin/dashes/<Name>/<Name>.mzdash`. Name underscores in
@@ -177,7 +177,7 @@
          widget tree to derive per-widget tier-defs that match PitHouse's
          channel-renegotiation pattern when the wheel switches dashboards. -->
     <EmbeddedResource Include="Data\Dashes\*.mzdash">
-      <LogicalName>MozaPlugin.Data.Dashes.%(Filename).mzdash</LogicalName>
+      <LogicalName>Azom.Data.Dashes.%(Filename).mzdash</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 
@@ -198,7 +198,7 @@
          at runtime. AssemblyName stays "MOZA Pit House" because the stub's
          purpose is to impersonate that process name. -->
     <EmbeddedResource Include="CoapStub\bin\x86\$(Configuration)\MOZA Pit House.exe"
-                      LogicalName="MozaPlugin.Sdk.CoapStub.exe"
+                      LogicalName="Azom.Sdk.CoapStub.exe"
                       Visible="false" />
   </ItemGroup>
 
@@ -224,7 +224,7 @@
   </ItemGroup>
 
   <!-- Copy output DLL to SimHub folder on build. All localized resources are
-       embedded inside MozaPlugin.dll (see i18n resource group above), so a
+       embedded inside AzomPlugin.dll (see i18n resource group above), so a
        single file is the full deployment — no per-culture satellite folders. -->
   <Target Name="CopyToSimHub" AfterTargets="Build" Condition="'$(SIMHUB_PATH)' != ''">
     <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll" DestinationFolder="$(SIMHUB_PATH)" />

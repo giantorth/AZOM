@@ -5,7 +5,7 @@
     <PlatformTarget>x86</PlatformTarget>
     <OutputType>Exe</OutputType>
     <AssemblyName>MOZA Pit House</AssemblyName>
-    <RootNamespace>MozaPlugin.CoapStub</RootNamespace>
+    <RootNamespace>Azom.CoapStub</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <UseWindowsForms>false</UseWindowsForms>

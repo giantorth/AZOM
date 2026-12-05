@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MozaPlugin.Sdk.PitHouseUdp
+namespace Azom.Sdk.PitHouseUdp
 {
     /// <summary>
     /// Decoded envelope of a PitHouse-style UDP control packet.

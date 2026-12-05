@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -24,7 +24,7 @@ namespace MozaPlugin.Telemetry
                 MozaLog.Warn("[AZOM] Start() ignored — sender disposed");
                 return;
             }
-            // Persistent-sender reuse: when MozaPlugin reuses this sender
+            // Persistent-sender reuse: when AzomPlugin reuses this sender
             // across plugin reload (game switch with sessions kept alive),
             // the new plugin instance's StartTelemetryIfReady fires when
             // wheel-detected, eventually calling Start() here. The sender
@@ -274,7 +274,7 @@ namespace MozaPlugin.Telemetry
                 // which is the genuinely-truncated case worth a re-cycle.
                 const int CatalogWaitBaseMs = 5000;
                 int CatalogWaitMaxMs =
-                    (MozaPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false)
+                    (AzomPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false)
                         ? 30000 : CatalogWaitBaseMs;
                 const int CatalogStallMs = 3000;
                 const int CatalogWaitSliceMs = 100;
@@ -302,7 +302,7 @@ namespace MozaPlugin.Telemetry
                 // clean catalog is caught without user intervention. Each attempt
                 // exits early the instant a real catalog commits.
                 int MaxCatalogRequests =
-                    (MozaPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false)
+                    (AzomPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false)
                         ? 6 : 3;
                 byte mgmt = EffectiveMgmtPort;
                 byte flag = FlagByte;
@@ -551,7 +551,7 @@ namespace MozaPlugin.Telemetry
         /// wheel's ~10–14s internal sess=0x09 timeout is the actual re-engage
         /// gate; <see cref="Lifecycle.SilenceGate.StopReopenSilenceMs"/> bridges it.
         ///
-        /// Gated on <see cref="MozaPlugin.ShouldDriveDashboard"/>: on screenless
+        /// Gated on <see cref="AzomPlugin.ShouldDriveDashboard"/>: on screenless
         /// wheels Start() never ran, the host never opened any session, and the
         /// closes would just emit three dashboard-session frames (group 0x43
         /// dev=0x17 cmd `7C 00`) to a wheel that doesn't speak the session
@@ -571,7 +571,7 @@ namespace MozaPlugin.Telemetry
             // stray dev=0x17 session frames to a wheel that doesn't speak the layer.
             bool cm2TargetSender = _targetDeviceId == MozaProtocol.DeviceMain
                                    || _targetDeviceId == MozaProtocol.DeviceDash;
-            if (!cm2TargetSender && MozaPlugin.Instance?.ShouldDriveDashboard() == false) return;
+            if (!cm2TargetSender && AzomPlugin.Instance?.ShouldDriveDashboard() == false) return;
             try { _sessionLife.SendSessionClose(0x01); } catch { }
             try { _sessionLife.SendSessionClose(0x02); } catch { }
             try { _sessionLife.SendSessionClose(0x03); } catch { }

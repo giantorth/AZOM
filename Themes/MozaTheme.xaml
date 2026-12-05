@@ -1550,7 +1550,7 @@
     <!-- ============================================================ -->
     <!-- Read-only-looking value box that reveals editable chrome on
          hover/focus. Wire it to a slider with the SliderValueBox.Slider
-         attached behavior (clr-namespace MozaPlugin.UI) — focus strips the
+         attached behavior (clr-namespace Azom.UI) — focus strips the
          unit suffix, Enter/blur pushes the typed value back to the slider.
          The main settings page keeps its own copy of this key with a GotFocus
          EventSetter; this shared version relies on the attached behavior. -->

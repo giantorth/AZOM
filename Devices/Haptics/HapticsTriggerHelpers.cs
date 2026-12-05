@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// On-change trigger edge detection shared by the wheelbase LFE and S12

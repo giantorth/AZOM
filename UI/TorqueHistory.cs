@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Thread-safe rolling history of live wheelbase torque in Nm, sampled by a

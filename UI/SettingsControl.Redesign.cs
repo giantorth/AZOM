@@ -9,11 +9,11 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Resources;
-using MozaPlugin.UI;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
+using Azom.Resources;
+using Azom.UI;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl that holds wiring for the
     // redesigned layout (top bar, SectionCard-wrapped sections, SteeringArc /
@@ -35,7 +35,7 @@ namespace MozaPlugin.UI
         private long _bwPeakOut;
 
         // ---- Live-torque sparkline ----
-        // Samples and the wire poll live on MozaPlugin (_plugin.TorqueHistory,
+        // Samples and the wire poll live on AzomPlugin (_plugin.TorqueHistory,
         // fed by a background timer) exactly like the temperature graph. This
         // class only renders a snapshot on the shared 500 ms refresh tick and
         // owns no timer of its own: the first cut sampled on the WPF dispatcher
@@ -45,7 +45,7 @@ namespace MozaPlugin.UI
         private const double TorqueScaleFloorNm = 2.0;  // only used when the rating is unknown
         private double _torqueScaleNm;                  // last MaxValue pushed; avoids redundant sets
 
-        // Temperature-graph history + session peaks live on MozaPlugin
+        // Temperature-graph history + session peaks live on AzomPlugin
         // (_plugin.TemperatureHistory), sampled by a plugin-lifetime background
         // timer so the graph shows its full window the moment this panel opens
         // rather than only accumulating while the panel is loaded. This class
@@ -232,8 +232,8 @@ namespace MozaPlugin.UI
                 InitAboutGuides();
 
                 // Update-notification banner + settings (About tab). Reads
-                // persisted state from MozaPluginSettings populated by the
-                // fire-and-forget check kicked off from MozaPlugin.Init().
+                // persisted state from AzomPluginSettings populated by the
+                // fire-and-forget check kicked off from AzomPlugin.Init().
                 InitUpdateBannerControls();
 
                 // Connection pill initial sync
@@ -443,18 +443,18 @@ namespace MozaPlugin.UI
             ConnectionPill.IsConnected = active;
             if (!active)
             {
-                ConnectionPill.StatusText = global::MozaPlugin.Resources.Strings.Status_Disconnected;
+                ConnectionPill.StatusText = global::Azom.Resources.Strings.Status_Disconnected;
             }
             else
             {
                 // Widen the connected pill with telemetry phase so Recovery/Parked
                 // are visible at a glance without opening the Diagnostics tab.
-                var phase = _plugin.TelemetrySender?.Phase ?? global::MozaPlugin.Telemetry.PipelinePhase.Idle;
-                string connected = global::MozaPlugin.Resources.Strings.Status_Connected;
-                if (phase == global::MozaPlugin.Telemetry.PipelinePhase.Recovery)
-                    ConnectionPill.StatusText = connected + " · " + global::MozaPlugin.Resources.Strings.Status_Recovering;
-                else if (phase == global::MozaPlugin.Telemetry.PipelinePhase.Parked)
-                    ConnectionPill.StatusText = connected + " · " + global::MozaPlugin.Resources.Strings.Status_Parked;
+                var phase = _plugin.TelemetrySender?.Phase ?? global::Azom.Telemetry.PipelinePhase.Idle;
+                string connected = global::Azom.Resources.Strings.Status_Connected;
+                if (phase == global::Azom.Telemetry.PipelinePhase.Recovery)
+                    ConnectionPill.StatusText = connected + " · " + global::Azom.Resources.Strings.Status_Recovering;
+                else if (phase == global::Azom.Telemetry.PipelinePhase.Parked)
+                    ConnectionPill.StatusText = connected + " · " + global::Azom.Resources.Strings.Status_Parked;
                 else
                     ConnectionPill.StatusText = connected;
             }
@@ -548,7 +548,7 @@ namespace MozaPlugin.UI
             bool connected = _data.IsBaseConnected;
             double nm = connected ? _data.LiveTorqueNm : 0.0;
             // Two different peaks by design. The legend shows the per-game-session
-            // one users also get as AZOM.MaxTorque; the autoscale fallback below
+            // one users also get as AzomPlugin.MaxTorque; the autoscale fallback below
             // uses the ring's own never-reset peak, because a ceiling that drops
             // back at every game start would rescale the trace mid-session.
             double peak = _data.LiveTorquePeakNm;
@@ -615,7 +615,7 @@ namespace MozaPlugin.UI
         {
             try
             {
-                var report = BuildDiagnosticsDump(MozaPlugin.IsStreamerMode);
+                var report = BuildDiagnosticsDump(AzomPlugin.IsStreamerMode);
                 FullDiagReportBox.Text = report;
                 int lineCount = report.Split('\n').Length;
                 FullDiagSummaryText.Text = string.Format(

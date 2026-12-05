@@ -4,10 +4,10 @@ using GameReaderCommon;
 using Newtonsoft.Json.Linq;
 using SimHub.Plugins;
 using SimHub.Plugins.Devices.DeviceExtensions;
-using MozaPlugin.Devices.Haptics;
-using MozaPlugin.Devices.Led;
+using Azom.Devices.Haptics;
+using Azom.Devices.Led;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device extension for the mBooster pedals' ShakeIt device. Two jobs, as
@@ -42,7 +42,7 @@ namespace MozaPlugin.Devices.Extensions
         {
             if (!_registeredActive)
             {
-                MozaPlugin.MBoosterDeviceExtensionStarted();
+                AzomPlugin.MBoosterDeviceExtensionStarted();
                 _registeredActive = true;
             }
 
@@ -165,7 +165,7 @@ namespace MozaPlugin.Devices.Extensions
 
             if (_registeredActive)
             {
-                MozaPlugin.MBoosterDeviceExtensionEnded();
+                AzomPlugin.MBoosterDeviceExtensionEnded();
                 _registeredActive = false;
             }
         }

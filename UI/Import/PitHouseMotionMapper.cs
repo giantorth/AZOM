@@ -1,9 +1,9 @@
 using System;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.Resources;
+using Azom.Settings;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Maps a Motion Manager preset (<c>tags.deviceType = "GMotion"</c>, e.g. the HMA150)

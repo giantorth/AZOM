@@ -6,14 +6,14 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.UI;
-using MozaPlugin.UI.DjsonImport;
-using MozaPlugin.Resources;
+using Azom.Diagnostics;
+using Azom.Telemetry.Dashboard;
+using Azom.UI;
+using Azom.UI.DjsonImport;
+using Azom.Resources;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// Files tab: dashboard upload + on-device dashboard inventory
@@ -24,7 +24,7 @@ namespace MozaPlugin.Devices.Ui
     /// </summary>
     public partial class DashboardFilesControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private MozaData? _data;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
@@ -35,7 +35,7 @@ namespace MozaPlugin.Devices.Ui
         /// (<c>ActiveCm2Sender</c>), not the wheel. Set by the CM2 device page.</summary>
         internal bool IsCm2Target { get; set; }
 
-        private global::MozaPlugin.Telemetry.TelemetrySender? ActiveSender =>
+        private global::Azom.Telemetry.TelemetrySender? ActiveSender =>
             _plugin == null ? null : (IsCm2Target ? _plugin.ActiveCm2Sender : _plugin.TelemetrySender);
 
         public DashboardFilesControl()
@@ -54,7 +54,7 @@ namespace MozaPlugin.Devices.Ui
             };
 
             // Settings restore and the Studio probe run here, not in the ctor:
-            // MozaPlugin.Instance can still be null at construction (see
+            // AzomPlugin.Instance can still be null at construction (see
             // ResolvePlugin above), and IsCm2Target is applied by an object
             // initializer AFTER the ctor returns, so a ctor-time read of it
             // would always see false.
@@ -70,7 +70,7 @@ namespace MozaPlugin.Devices.Ui
 
         private bool ResolvePlugin()
         {
-            _plugin = MozaPlugin.Instance;
+            _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
             _data = _plugin.Data;
             return true;
@@ -95,8 +95,8 @@ namespace MozaPlugin.Devices.Ui
             new System.Text.RegularExpressions.Regex(@"(?<=[\\/])[0-9A-Fa-f]{24}(?=[\\/]|$)");
 
         private static string ScreenPath(string path)
-            => MozaPlugin.IsStreamerMode && !string.IsNullOrEmpty(path)
-                ? s_uidPathSegment.Replace(path, m => MozaPlugin.ScreenId(m.Value))
+            => AzomPlugin.IsStreamerMode && !string.IsNullOrEmpty(path)
+                ? s_uidPathSegment.Replace(path, m => AzomPlugin.ScreenId(m.Value))
                 : path;
 
         // MOZA Dashboard Studio (the vendor's standalone editor) state. The exe
@@ -134,8 +134,8 @@ namespace MozaPlugin.Devices.Ui
             if (_plugin?.Settings != null)
             {
                 _plugin.Settings.DashboardUploadSourceMode = libMode
-                    ? global::MozaPlugin.Settings.DashboardUploadSource.Library
-                    : global::MozaPlugin.Settings.DashboardUploadSource.LocalFile;
+                    ? global::Azom.Settings.DashboardUploadSource.Library
+                    : global::Azom.Settings.DashboardUploadSource.LocalFile;
                 _plugin.SaveSettings();
             }
         }
@@ -154,14 +154,14 @@ namespace MozaPlugin.Devices.Ui
         /// <summary>
         /// Re-apply the persisted source selection. Plugin-global, so the wheel page
         /// and the CM2 dash page share it — see the field comment on
-        /// <see cref="MozaPluginSettings.DashboardUploadSourceMode"/>.
+        /// <see cref="AzomPluginSettings.DashboardUploadSourceMode"/>.
         /// Idempotent: safe to re-run on every page revisit.
         /// </summary>
         private void RestoreUploadSourceMode()
         {
             if (!ResolvePlugin() || _plugin?.Settings == null) return;
             bool lib = _plugin.Settings.DashboardUploadSourceMode
-                       == global::MozaPlugin.Settings.DashboardUploadSource.Library;
+                       == global::Azom.Settings.DashboardUploadSource.Library;
             using (_suppressor.Begin())
             {
                 if (UploadSourceSelector != null) UploadSourceSelector.SelectedIndex = lib ? 1 : 0;
@@ -355,7 +355,7 @@ namespace MozaPlugin.Devices.Ui
                     if (IsCm2Target)
                     {
                         _plugin.ChannelMapping.Set(o.Url, o.Source,
-                            MozaPlugin.Cm2PageGuid, dashKey, _plugin.ActiveCm2Sender);
+                            AzomPlugin.Cm2PageGuid, dashKey, _plugin.ActiveCm2Sender);
                     }
                     else
                     {
@@ -881,7 +881,7 @@ namespace MozaPlugin.Devices.Ui
             string folders = (_plugin.LoadedLibraryFolders ?? "") + "|"
                 + (det.NewWheelDetected || det.OldWheelDetected) + "|"
                 + WheelUiHelpers.UidToHex(_plugin.Data?.DisplayMcuUid ?? Array.Empty<byte>()) + "|"
-                + MozaPlugin.IsStreamerMode;
+                + AzomPlugin.IsStreamerMode;
             if (folders != _shownLibraryFolders)
             {
                 _shownLibraryFolders = folders;

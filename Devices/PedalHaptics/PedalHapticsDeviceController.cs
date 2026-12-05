@@ -1,9 +1,9 @@
 using System;
 using System.Text;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
+using Azom.Diagnostics;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.PedalHaptics
+namespace Azom.Devices.PedalHaptics
 {
     /// <summary>
     /// One S12 pedal vibration unit. Two lanes, same as the mBooster:

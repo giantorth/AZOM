@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>One display's dashboard canvas.</summary>
     public readonly struct DisplayCanvas
@@ -74,7 +74,7 @@ namespace MozaPlugin.UI.DjsonImport
                 if (s_displays != null) return;
                 s_displays = new Dictionary<string, DisplayCanvas>(StringComparer.OrdinalIgnoreCase);
 
-                var root = LoadEmbedded("MozaPlugin.Data.DjsonDisplayMap.json");
+                var root = LoadEmbedded("Azom.Data.DjsonDisplayMap.json");
                 if (root == null) return;
 
                 if (root["default"] is JObject dflt)

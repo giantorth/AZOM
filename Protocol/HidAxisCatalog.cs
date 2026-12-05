@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using HidSharp;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// A chosen HID axis, as saved in settings: the device (matched by path

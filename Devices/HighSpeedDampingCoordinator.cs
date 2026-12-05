@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// High Speed Damping: while the in-game speed is at or above the trigger
@@ -18,7 +18,7 @@ namespace MozaPlugin.Devices
         private const long MinWriteIntervalMs = 1000;
         private const long FeedStaleMs = 3000;
 
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly DeviceDetectionState _detectionState;
 
@@ -30,7 +30,7 @@ namespace MozaPlugin.Devices
         private long _lastFeedTicks;
         private volatile bool _lastGameRunning;
 
-        internal HighSpeedDampingCoordinator(MozaPlugin plugin, MozaData data, DeviceDetectionState detectionState)
+        internal HighSpeedDampingCoordinator(AzomPlugin plugin, MozaData data, DeviceDetectionState detectionState)
         {
             _plugin = plugin;
             _data = data;
@@ -40,7 +40,7 @@ namespace MozaPlugin.Devices
         /// <summary>DataUpdate tick.</summary>
         internal void Tick(bool gameRunning, double speedKmh)
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             Interlocked.Exchange(ref _lastFeedTicks, DateTime.UtcNow.Ticks);
             _lastGameRunning = gameRunning;
             lock (_lock)
@@ -54,7 +54,7 @@ namespace MozaPlugin.Devices
         /// so a stale feed releases the boost here.</summary>
         internal void Reconcile()
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             lock (_lock)
             {
                 long lastFeed = Interlocked.Read(ref _lastFeedTicks);

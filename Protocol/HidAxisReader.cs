@@ -4,7 +4,7 @@ using System.Threading;
 using HidSharp;
 using Microsoft.Win32.SafeHandles;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Reads one axis of any HID device on its own thread, straight off the

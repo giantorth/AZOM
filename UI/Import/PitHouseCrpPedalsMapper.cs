@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Maps a PitHouse Pedals preset onto the CRP / CRP2 / SRP pedal surface —

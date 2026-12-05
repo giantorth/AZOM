@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Shared static helpers used by the plugin-level <see cref="SettingsControl"/>

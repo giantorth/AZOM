@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Controls;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Per-wheel-page overlay layered on top of a <see cref="MozaProfile"/>'s
@@ -27,10 +27,10 @@ namespace MozaPlugin.Settings
         public int WheelKnobLedMode { get; set; } = -1;
         public int WheelButtonsLedMode { get; set; } = -1;
         // NOTE: WheelSleep* (mode / timeout / speed / color) live on
-        // MozaPluginSettings.WheelSleepByPageGuid — sleep is a firmware
+        // AzomPluginSettings.WheelSleepByPageGuid — sleep is a firmware
         // preference, not a per-game-per-wheel decision. WheelIdleEffect /
         // WheelButtonsIdleEffect / WheelKnobIdleEffect and the matching *SpeedMs
-        // fields live on MozaPluginSettings.WheelIdleByPageGuid for the same reason.
+        // fields live on AzomPluginSettings.WheelIdleByPageGuid for the same reason.
 
         // Brightness (-1 = use profile baseline)
         public int WheelRpmBrightness { get; set; } = -1;
@@ -75,7 +75,7 @@ namespace MozaPlugin.Settings
         public string? TelemetryProfileName { get; set; }
         public string? TelemetryMzdashPath { get; set; }
         // Telemetry enable and mzdash folder are per-wheel-page (shared across
-        // games): MozaPluginSettings.WheelTelemetryEnabledByPageGuid /
+        // games): AzomPluginSettings.WheelTelemetryEnabledByPageGuid /
         // WheelMzdashFolderByPageGuid.
 
         public WheelOverride Clone()
@@ -441,7 +441,7 @@ namespace MozaPlugin.Settings
     }
 
     /// <summary>A named snapshot of the three LFE slots. Built-ins are code-generated
-    /// (BuiltIn=true, not persisted); user presets live in MozaPluginSettings.BaseLfePresets.</summary>
+    /// (BuiltIn=true, not persisted); user presets live in AzomPluginSettings.BaseLfePresets.</summary>
     public sealed class BaseLfePreset
     {
         public string Name { get; set; } = "";
@@ -529,15 +529,15 @@ namespace MozaPlugin.Settings
         private const string G = "[DataCorePlugin.GameData.";
         public const string TcTrigger = G + "TCActive]";
         public const string AbsTrigger = G + "ABSActive]";
-        public const string LockupTrigger = "[MozaPlugin.AZOM.WheelLockup]";
+        public const string LockupTrigger = "[AzomPlugin.WheelLockup]";
         public const string BrakeThresholdTrigger = "if(" + G + "Brake] >= 60, 1, 0)";
         public const string EngineTrigger = G + "Rpms]";
         public const string EngineFrequency = G + "Rpms] / " + G + "MaxRpm] * 100";
         public const string ClutchBiteTrigger = "if(" + G + "Clutch] >= 30 && " + G + "Clutch] <= 60, 1, 0)";
         public const string GearTrigger = G + "Gear]";
-        public const string WheelSlipTrigger = "[MozaPlugin.AZOM.WheelSlip]";
+        public const string WheelSlipTrigger = "[AzomPlugin.WheelSlip]";
         public const string RoadTrigger = G + "SpeedKmh]";
-        public const string RoadPosition = "[MozaPlugin.AZOM.RoadPosition]";
+        public const string RoadPosition = "[AzomPlugin.RoadPosition]";
 
         public PedalHapticsEffect TractionControl { get; set; } = new PedalHapticsEffect
         { Throttle = true, TriggerFormula = TcTrigger, Frequency = 40 };
@@ -626,7 +626,7 @@ namespace MozaPlugin.Settings
         public int Spring { get; set; } = -1;               // raw = percent * 10
         public int SpeedDamping { get; set; } = -1;
         public int SpeedDampingPoint { get; set; } = -1;
-        // Steering Wheel Inertia is per wheel: MozaPluginSettings.WheelNaturalInertiaByPageGuid.
+        // Steering Wheel Inertia is per wheel: AzomPluginSettings.WheelNaturalInertiaByPageGuid.
         public int SoftLimitStiffness { get; set; } = -1;   // raw uses formula
         public int SoftLimitStrength { get; set; } = -1;    // % of max: 50/75/100
         public int SoftLimitRetain { get; set; } = -1;      // 0 = off, 20 = on
@@ -661,10 +661,10 @@ namespace MozaPlugin.Settings
         public int WheelKnobLedMode { get; set; } = -1;
         public int WheelButtonsLedMode { get; set; } = -1;
         // NOTE: WheelSleep* (mode / timeout / speed / color) live on
-        // MozaPluginSettings.WheelSleepByPageGuid (sleep is a wheel-level, not
+        // AzomPluginSettings.WheelSleepByPageGuid (sleep is a wheel-level, not
         // per-game, preference). WheelIdleEffect / WheelButtonsIdleEffect /
         // WheelKnobIdleEffect and the matching *SpeedMs fields live on
-        // MozaPluginSettings.WheelIdleByPageGuid for the same reason.
+        // AzomPluginSettings.WheelIdleByPageGuid for the same reason.
         public int WheelRpmBrightness { get; set; } = -1;
         public int WheelButtonsBrightness { get; set; } = -1;
         public int WheelFlagsBrightness { get; set; } = -1;
@@ -794,7 +794,7 @@ namespace MozaPlugin.Settings
         public MotionEffectsSettings? MotionEffects { get; set; }
 
         // ===== Multi-Function Stalks =====
-        // Null = the MozaPluginSettings field of the same name. The truck-sim config is
+        // Null = the AzomPluginSettings field of the same name. The truck-sim config is
         // copied from the plugin-wide one on its first edit in this profile.
         public StalkMode? StalksMode { get; set; }
         public StalkTruckSimSettings? StalksTruckSim { get; set; }
@@ -863,7 +863,7 @@ namespace MozaPlugin.Settings
             = new Dictionary<Guid, Dictionary<string, Fsr1FieldMapping>>();
 
         // ===== Wheelbase ambient LED (per-profile) =====
-        // Moved out of MozaPluginSettings 2026-05-14 so each game can pick its own
+        // Moved out of AzomPluginSettings 2026-05-14 so each game can pick its own
         // ambient palette. -1 sentinel = "leave the persisted base value alone".
         public int BaseAmbientBrightness { get; set; } = -1;
         public int BaseAmbientStandbyMode { get; set; } = -1;
@@ -887,7 +887,7 @@ namespace MozaPlugin.Settings
         public int BaseAmbientSleepBreathInterval { get; set; } = -1;  // ms
 
         // ===== Gearshift event tuning (per-profile) =====
-        // Plugin-side gearshift event coalescing. Moved out of MozaPluginSettings
+        // Plugin-side gearshift event coalescing. Moved out of AzomPluginSettings
         // 2026-05-14 since users want per-game tuning (H-pattern vs paddles).
         // -1 = unset (fall back to plugin default: VibrateOnNeutral=0, DebounceMs=500).
         public int GearshiftVibrateOnNeutral { get; set; } = -1;  // 0/1
@@ -920,9 +920,9 @@ namespace MozaPlugin.Settings
             WheelTelemetryMode = p.WheelTelemetryMode;
             WheelKnobLedMode = p.WheelKnobLedMode;
             WheelButtonsLedMode = p.WheelButtonsLedMode;
-            // Idle effect/speed moved to per-wheel-page MozaPluginSettings.WheelIdleByPageGuid
+            // Idle effect/speed moved to per-wheel-page AzomPluginSettings.WheelIdleByPageGuid
             // in schema v9 — not copied per profile.
-            // WheelSleep* now lives on MozaPluginSettings.WheelSleepByPageGuid
+            // WheelSleep* now lives on AzomPluginSettings.WheelSleepByPageGuid
             // (per-wheel, shared across profiles) — not copied here.
             WheelRpmBrightness = p.WheelRpmBrightness; WheelButtonsBrightness = p.WheelButtonsBrightness;
             WheelFlagsBrightness = p.WheelFlagsBrightness;
@@ -1182,11 +1182,11 @@ namespace MozaPlugin.Settings
 
         /// <summary>
         /// Seed this profile's gearshift baselines from the global
-        /// <see cref="MozaPluginSettings"/> flat defaults. Sentinel-only, so it's
+        /// <see cref="AzomPluginSettings"/> flat defaults. Sentinel-only, so it's
         /// idempotent and never overwrites a user value. The dash / base-ambient
         /// equivalents live on the device profiles.
         /// </summary>
-        public void SeedBaselineFromFlatFields(MozaPluginSettings settings)
+        public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
         {
             if (settings == null) return;
 

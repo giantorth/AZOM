@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using SimHub.Plugins;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
     /// Reflection-based plumbing that registers a <see cref="MozaVariantProvider"/>
@@ -326,7 +326,7 @@ namespace MozaPlugin.Integration
 
         /// <summary>
         /// Drive the provider's wheel-change detection and keep the provider in
-        /// SimHub's list. Called once per <c>MozaPlugin.DataUpdate</c> tick. Cheap —
+        /// SimHub's list. Called once per <c>AzomPlugin.DataUpdate</c> tick. Cheap —
         /// the provider compares a single string against its cache and only fires
         /// <see cref="MozaVariantProvider.VariantChanged"/> on transition; the list
         /// check runs once a second.
@@ -949,7 +949,7 @@ namespace MozaPlugin.Integration
         /// Remove the provider from Control Mapper's list so a plugin
         /// reload without SimHub restart doesn't leave a dead provider
         /// hanging in <c>VariantHelper.VariantProviders</c>. Called from
-        /// <c>MozaPlugin.End</c>.
+        /// <c>AzomPlugin.End</c>.
         /// </summary>
         public void Unregister()
         {

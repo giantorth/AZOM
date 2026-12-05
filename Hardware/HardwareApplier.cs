@@ -1,11 +1,11 @@
 using System;
-using MozaPlugin.Devices;
-using MozaPlugin.Settings;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Devices.Extensions;
-using MozaPlugin.Protocol;
+using Azom.Devices;
+using Azom.Settings;
+using Azom.Devices.Led;
+using Azom.Devices.Extensions;
+using Azom.Protocol;
 
-namespace MozaPlugin.Hardware
+namespace Azom.Hardware
 {
     /// <summary>
     /// All hardware-side writes: Apply*ToHardware + the detection-gated WriteIf*
@@ -14,7 +14,7 @@ namespace MozaPlugin.Hardware
     /// </summary>
     internal sealed partial class HardwareApplier
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly MozaDeviceManager _deviceManager;
         private readonly MozaAb9DeviceManager _ab9Manager;
@@ -24,7 +24,7 @@ namespace MozaPlugin.Hardware
         private readonly MozaDashboardDeviceManager _dashboardManager;
 
         public HardwareApplier(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaData data,
             MozaDeviceManager deviceManager,
             MozaAb9DeviceManager ab9Manager,
@@ -1718,7 +1718,7 @@ namespace MozaPlugin.Hardware
             // profile at sentinel follows its own limit. Without this the
             // sentinel never resolves (Apply's seed source is at sentinel too),
             // the register is never written and _data.MaxAngle stays -1, which
-            // blanks the steering-angle readout, AZOM.MaxAngle/SteeringAngle
+            // blanks the steering-angle readout, AzomPlugin.MaxAngle/SteeringAngle
             // and @internal/SteeringWheelAngle.
             if (profile.MaxAngle < 0 && profile.Limit >= 0)
                 profile.MaxAngle = profile.Limit;
@@ -1938,7 +1938,7 @@ namespace MozaPlugin.Hardware
         /// <summary>
         /// Run all Apply*ToHardware methods for a profile. The orchestrator
         /// (persist + dashboard-pending + telemetry sync) stays with
-        /// <see cref="MozaPlugin.ApplyProfile"/>; this is the hardware-write half.
+        /// <see cref="AzomPlugin.ApplyProfile"/>; this is the hardware-write half.
         /// </summary>
         /// <param name="includeDevices">Also apply the attached wheel / dash / wheelbase
         /// ambient from their own device profile stores.</param>
@@ -1988,20 +1988,20 @@ namespace MozaPlugin.Hardware
         public void ApplyMotionToHardware(MozaProfile? profile)
         {
             if (!ProfileWritesAllowed) return;
-            MozaPlugin.PushMotionEffects(_plugin.MotionController, profile?.MotionEffects);
+            AzomPlugin.PushMotionEffects(_plugin.MotionController, profile?.MotionEffects);
         }
 
         /// <summary>
         /// Re-push mBooster hardware calibration (Direction/Min/Max/output-
         /// curve/Travel Start-End/Endstop stiffness/Sensor Ratio/Max
         /// Threshold) for every currently-connected mBooster. Before this,
-        /// <see cref="MozaPlugin.ApplyMBoosterToHardware"/> only ever ran on
-        /// (re)connect (<see cref="MozaPlugin.OnMBoosterDeviceDetected"/>) or
+        /// <see cref="AzomPlugin.ApplyMBoosterToHardware"/> only ever ran on
+        /// (re)connect (<see cref="AzomPlugin.OnMBoosterDeviceDetected"/>) or
         /// the manual "Apply Cal" button — a profile switch with the device
         /// already connected silently left the PREVIOUS profile's calibration
         /// on the hardware, since nothing re-applied the new one. Doesn't
         /// read <paramref name="profile"/> directly (unlike the other
-        /// Apply*ToHardware methods) — MozaPlugin.GetOrCreateMBoosterSettings
+        /// Apply*ToHardware methods) — AzomPlugin.GetOrCreateMBoosterSettings
         /// resolves per-device settings off <c>ProfileStore.CurrentProfile</c>,
         /// which is already the new profile by the time
         /// ProfileCoordinator.OnProfileChanged calls this (it reads
@@ -2076,7 +2076,7 @@ namespace MozaPlugin.Hardware
         }
 
         /// <param name="dashPageGuid">The extension's own dash page
-        /// (<see cref="MozaPlugin.Cm2PageGuid"/> / <see cref="MozaPlugin.Cm1PageGuid"/>).</param>
+        /// (<see cref="AzomPlugin.Cm2PageGuid"/> / <see cref="AzomPlugin.Cm1PageGuid"/>).</param>
         public void ApplyDashExtensionSettings(MozaDashExtensionSettings extSettings, Guid dashPageGuid)
         {
             MozaLog.Debug("[AZOM] Applying dash device extension settings");
@@ -2576,10 +2576,10 @@ namespace MozaPlugin.Hardware
         /// knob-ring (group 3) groups all receive the same value (cmd <c>1B [G] FF</c>).
         /// Called from the data thread when the user moves the master slider (the
         /// wheel LED driver publishes the settled value into
-        /// <see cref="MozaPlugin.WheelLedMasterBrightness"/>). Flag brightness lives
+        /// <see cref="AzomPlugin.WheelLedMasterBrightness"/>). Flag brightness lives
         /// on the Meter sub-device and is out of the wheel LED-group scope. ES/ESX
         /// (old-protocol) wheels are handled separately on the steady poll timer
-        /// (<see cref="MozaPlugin"/>) — their only dimmer is the legacy brightness
+        /// (<see cref="AzomPlugin"/>) — their only dimmer is the legacy brightness
         /// register and neither Display() nor DataUpdate ticks at idle, so they can't
         /// ride this data-thread path (issue #113). Change-gated through the same
         /// per-wheel cfg cache as <c>ApplyWheelToHardware</c>, so a value already on the
@@ -2628,7 +2628,7 @@ namespace MozaPlugin.Hardware
         /// Called from the data thread when the driver publishes a settled value, and
         /// change-gated through the same per-wheel cfg cache as
         /// <see cref="ApplyWheelToHardware"/> so a value already on the wheel is not
-        /// re-flashed. <see cref="MozaPlugin.WheelLedAppliedBrightnessRpm"/> and siblings
+        /// re-flashed. <see cref="AzomPlugin.WheelLedAppliedBrightnessRpm"/> and siblings
         /// mirror what is now in each register so the driver can divide it back out of its
         /// per-frame factor instead of dimming twice; they stay -1 for a zone this wheel has
         /// no writable register for.

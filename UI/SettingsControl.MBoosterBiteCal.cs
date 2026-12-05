@@ -1,15 +1,15 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using MozaPlugin.Devices.MBooster;
-using static MozaPlugin.UI.UiHelpers;
+using Azom.Devices.MBooster;
+using static Azom.UI.UiHelpers;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Clutch bite point calibration section of the mBooster Clutch Bite Point card
-    /// (per game and car, learned from standing starts; see MozaPlugin.MBoosterBitePoint.cs).
-    /// No clutch source picker: the card's effect reads the mBooster clutch (MozaPlugin.BitePointSource).
+    /// (per game and car, learned from standing starts; see AzomPlugin.MBoosterBitePoint.cs).
+    /// No clutch source picker: the card's effect reads the mBooster clutch (AzomPlugin.BitePointSource).
     /// Trigger Input Level shows the calibrated value while the calibration is in
     /// use, else the fallback.
     /// </summary>
@@ -20,7 +20,7 @@ namespace MozaPlugin.UI
         private void RefreshMBoosterBiteCal()
         {
             var info = _plugin.ClutchBitePointInfo();
-            MBoosterBiteCalState.Text = MozaPlugin.BitePointValueText(info);
+            MBoosterBiteCalState.Text = AzomPlugin.BitePointValueText(info);
             MBoosterBiteCalIndicator.Show(info, _plugin.BitePointCalibrationState, _plugin.BitePointLastLaunch);
             MBoosterBiteCalResetButton.IsEnabled = info.IsCalibrated && !info.Inherited;
 

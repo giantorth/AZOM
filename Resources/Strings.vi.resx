@@ -1003,10 +1003,6 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Mất phanh tối đa</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Tần suất Cập nhật (giây)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Điều chỉnh tỷ lệ hiệu ứng</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 đang chạy</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Khởi động lại SimHub để hoàn tất việc chuyển phiên bản AZOM.</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0 (AzomPlugin.dll) đã được cài đặt nhưng đang tắt trong SimHub.</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Chuyển sang 2.0</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Gỡ bỏ 2.0</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 đã được cài đặt</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x đang chạy</value></data>
 </root>

@@ -9,7 +9,7 @@ using Newtonsoft.Json.Linq;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Device.MotorsWithFrequency;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Settings;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// The plugin's ShakeIt effect defaults for the wheelbase Haptics section:
@@ -42,7 +42,7 @@ namespace MozaPlugin.Devices.Haptics
         /// </summary>
         private const string BaselineKey = "_Baseline";
 
-        private const string ResourcePrefix = "MozaPlugin.ShakeItDefaults.MozaWheelbaseLfe.";
+        private const string ResourcePrefix = "Azom.ShakeItDefaults.MozaWheelbaseLfe.";
 
         private static readonly Dictionary<string, string> Cache =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

@@ -7,9 +7,9 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.Device.MotorsWithFrequency;
 using SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Settings;
 using SimHub.Plugins.Devices;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
     /// ShakeIt Motors channels provider for <b>one pedal</b> of an S12 module.
@@ -62,7 +62,7 @@ namespace MozaPlugin.Integration
         public string DefaultSettingsKey
             => "MozaPedalHaptics" + MozaPedalHapticsProtocol.PedalLabel(_pedal);
 
-        public bool IsConnected => MozaPlugin.Instance?.IsPedalHapticsActive(combined: false) == true;
+        public bool IsConnected => AzomPlugin.Instance?.IsPedalHapticsActive(combined: false) == true;
 
         /// <summary>
         /// The channel list SimHub sees — and deliberately not the same list in
@@ -119,7 +119,7 @@ namespace MozaPlugin.Integration
 
         public void UpdateOutput(Dictionary<int, ChannelValue> values)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || plugin.PedalHapticsCombined) return;
 
             for (int i = 0; i < _channels.Count; i++)
@@ -137,7 +137,7 @@ namespace MozaPlugin.Integration
         // Inactive layout must not clear what the active one is driving.
         public void Stop()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null && !plugin.PedalHapticsCombined)
                 plugin.ClearShakeItPedalHaptics(_pedalIndex);
         }
@@ -210,7 +210,7 @@ namespace MozaPlugin.Integration
 
         public string DefaultSettingsKey => "MozaPedalHapticsCombined";
 
-        public bool IsConnected => MozaPlugin.Instance?.IsPedalHapticsActive(combined: true) == true;
+        public bool IsConnected => AzomPlugin.Instance?.IsPedalHapticsActive(combined: true) == true;
 
         /// <summary>
         /// UI thread gets the pedal ticks, the data-thread mixer gets ticks plus
@@ -233,7 +233,7 @@ namespace MozaPlugin.Integration
 
         public void UpdateOutput(Dictionary<int, ChannelValue> values)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.PedalHapticsCombined) return;
 
             for (int p = 0; p < PedalChannels; p++)
@@ -253,7 +253,7 @@ namespace MozaPlugin.Integration
 
         public void Stop()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.PedalHapticsCombined) return;
             for (int p = 0; p < PedalChannels; p++)
                 plugin.ClearShakeItPedalHaptics(p);

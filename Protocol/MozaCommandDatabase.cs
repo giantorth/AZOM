@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Pre-built command definitions from docs/protocol/devices/.
@@ -318,7 +318,7 @@ namespace MozaPlugin.Protocol
             for (byte i = 0; i < 5; i++)
                 AddCommand($"wheel-knob-signal-mode{i}", "wheel", 64, 63, new byte[] { 42, i }, 1, "int");
             // Multi-mode thumb dial (cmd 0x28), write-only: the C0 71 28 read replies
-            // belong to the parity polls (see MozaPlugin.Inbound). Knob index is the
+            // belong to the parity polls (see AzomPlugin.Inbound). Knob index is the
             // firmware knob index (WheelModelInfo.MultiDialKnobOrder); side value = the
             // bound thumb wheel's index (KS Pro) or the side's own index, 0xFF = none.
             AddCommand("wheel-multifn-enable",     "wheel", 0xFF, 63, new byte[] { 40, 0 },    1, "int");

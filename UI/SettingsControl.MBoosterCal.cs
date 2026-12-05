@@ -1,10 +1,10 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
+using Azom.Devices.MBooster;
+using Azom.Resources;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// The mBooster tab's two real hardware calibration ROUTINES (travel and

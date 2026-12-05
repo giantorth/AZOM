@@ -10,23 +10,23 @@ using System.Timers;
 using System.Windows.Media;
 using GameReaderCommon;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Hardware;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.TileServer;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
+using Azom.Hardware;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.TileServer;
+using Azom.UI.UpdateCheck;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin
+namespace Azom
 {
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
 
         /// <summary>True when some display pipeline is live and can render a test
@@ -161,9 +161,9 @@ namespace MozaPlugin
             _telemetrySender?.FramesSent ?? 0;
 
         // Bandwidth + wire-error counters surfaced in the Diagnostics tab.
-        internal global::MozaPlugin.Protocol.WriteBudget.Snapshot SerialBudgetForDiagnostics
+        internal global::Azom.Protocol.WriteBudget.Snapshot SerialBudgetForDiagnostics
             => _connection?.CurrentBudget ?? default;
-        internal global::MozaPlugin.Protocol.MozaSerialConnection.WireErrorCounters SerialWireErrorsForDiagnostics
+        internal global::Azom.Protocol.MozaSerialConnection.WireErrorCounters SerialWireErrorsForDiagnostics
             => _connection?.WireErrors ?? default;
 
         // Subscription diagnostics for the "Subscription" section of the Diagnostics tab.

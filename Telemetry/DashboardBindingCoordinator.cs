@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Settings;
+using Azom.Devices;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Settings;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// Dashboard-binding pipeline: telemetry settings push, kind=4 emission for
@@ -18,7 +18,7 @@ namespace MozaPlugin.Telemetry
     /// </summary>
     internal sealed class DashboardBindingCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly MozaSerialConnection _connection;
         private readonly DeviceDetectionState _detectionState;
@@ -91,7 +91,7 @@ namespace MozaPlugin.Telemetry
         private static readonly TimeSpan RetryWarnInterval = TimeSpan.FromSeconds(30);
 
         public DashboardBindingCoordinator(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaData data,
             MozaSerialConnection connection,
             DeviceDetectionState detectionState)
@@ -169,7 +169,7 @@ namespace MozaPlugin.Telemetry
                 return;
             }
 
-            var profile = _plugin.DeviceProfiles?.DashProfileFor(MozaPlugin.Cm2PageGuid, seed: false);
+            var profile = _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm2PageGuid, seed: false);
             if (profile == null
                 || !string.Equals(profile.TelemetryDashboardKey, snap.Key, StringComparison.OrdinalIgnoreCase))
             {
@@ -293,7 +293,7 @@ namespace MozaPlugin.Telemetry
             sender.MappingDashKeyProvider = null;
             // The main sender always uses lane base 0. Its strict-inbound / shares-
             // connection flags (set when a co-resident _cm2Sender shares the bus) are
-            // owned by MozaPlugin.EnsureCm2Pipeline, not reset here.
+            // owned by AzomPlugin.EnsureCm2Pipeline, not reset here.
             sender.StreamSlotBase = 0;
 
             // Source from the current wheel's overlay (single source of truth).
@@ -355,7 +355,7 @@ namespace MozaPlugin.Telemetry
                         if (found != null && mzdashContent == null)
                         {
                             mzdashName = found.Name;
-                            string resourceName = $"MozaPlugin.Data.Dashes.{found.Name.Replace(" ", "_")}.mzdash";
+                            string resourceName = $"Azom.Data.Dashes.{found.Name.Replace(" ", "_")}.mzdash";
                             var assembly = Assembly.GetExecutingAssembly();
                             using var stream = assembly.GetManifestResourceStream(resourceName);
                             if (stream != null)
@@ -1141,7 +1141,7 @@ namespace MozaPlugin.Telemetry
                 && !_detectionState.OldWheelDetected) return;
 
             // FSR V1 (group-0x42 display push) is driven by the standalone
-            // Telemetry/Fsr1DisplayDriver (started from MozaPlugin), NOT by this
+            // Telemetry/Fsr1DisplayDriver (started from AzomPlugin), NOT by this
             // tier-def sender — so it is not handled here at all.
 
             // Capability gate: known displayless wheels never get the dashboard

@@ -5,9 +5,9 @@ using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
-using MozaPlugin.Devices.Led;
+using Azom.Devices.Led;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// SimHub device extension for an LED-only MOZA device (the LedModuleDevice is the

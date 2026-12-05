@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Shared bounds for the Pedal Feel "Start/End of Travel (mm)" range
@@ -866,7 +866,7 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterEffectSettings WheelSpin { get; set; } = new MBoosterEffectSettings { FrequencyHz = 30 };
         // Gear Shift — a one-shot pulse fired on every detected gear change
         // (any->any, same pulse regardless of up/down), mirroring the
-        // wheelbase's own gear-shift-vibration feature (MozaPlugin
+        // wheelbase's own gear-shift-vibration feature (AzomPlugin
         // .CheckGearshiftEvent): string-latch edge detection on SimHub's
         // Gear telemetry, warm-up guard, neutral-transition suppression
         // (VibrateOnNeutral) and a debounce window (DebounceMs) to absorb
@@ -954,7 +954,7 @@ namespace MozaPlugin.Devices.MBooster
         // Retired host-side output curve: 6 node Y values (CurveY) at
         // draggable X (CurveX, null = 100/6 * k), applied to AZOM's own
         // telemetry only, never the device or the game. Read once by
-        // MozaPlugin.MigrateMBoosterOutputCurveToDevice into HardwareCurveY/
+        // AzomPlugin.MigrateMBoosterOutputCurveToDevice into HardwareCurveY/
         // Min/Max, then cleared.
         public float[]? CurveY { get; set; } = null;
         public float[]? CurveX { get; set; } = null;
@@ -969,7 +969,7 @@ namespace MozaPlugin.Devices.MBooster
         // (axes 1+), keyed by HID axis index. Axis 0 (the master) keeps its
         // calibration in the flat Direction/Min/Max/HardwareCurveY fields above
         // (unchanged for the existing UI). Absent key = that pedal uses no
-        // calibration override. See MozaPlugin.ApplyMBoosterToHardware, which
+        // calibration override. See AzomPlugin.ApplyMBoosterToHardware, which
         // writes each pedal's calibration to its role-specific command.
         public Dictionary<int, MBoosterPedalSettings> Pedals { get; set; }
             = new Dictionary<int, MBoosterPedalSettings>();
@@ -1195,7 +1195,7 @@ namespace MozaPlugin.Devices.MBooster
 
     /// <summary>
     /// Subset of game telemetry the mBooster effect worker reads each tick.
-    /// Populated from SimHub's data in <c>MozaPlugin.DataUpdate</c> and
+    /// Populated from SimHub's data in <c>AzomPlugin.DataUpdate</c> and
     /// published via <c>MozaMBoosterRegistry.OnDataUpdate</c>.
     /// All speed fields are in m/s for consistency (the protocol note's
     /// "unit gotcha" warns about mixing m/s and km/h — we normalise here).
@@ -1242,7 +1242,7 @@ namespace MozaPlugin.Devices.MBooster
         public readonly double BrakeTempC;
         public readonly string? BrakeTempUnit;
         // Monotonic gear-shift counter — incremented once in
-        // MozaPlugin.DataUpdate each tick SimHub's Gear string differs from
+        // AzomPlugin.DataUpdate each tick SimHub's Gear string differs from
         // the previous one (its own string latch, independent of the
         // wheelbase's/AB9's). A counter rather than a one-tick bool edge
         // because the Gear Shift effect worker samples this snapshot on its

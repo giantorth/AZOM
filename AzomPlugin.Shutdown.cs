@@ -10,31 +10,32 @@ using System.Timers;
 using System.Windows.Media;
 using GameReaderCommon;
 using SimHub.Plugins;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Hardware;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.TileServer;
-using MozaPlugin.UI.UpdateCheck;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
+using Azom.Hardware;
+using Azom.Protocol;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.TileServer;
+using Azom.UI.UpdateCheck;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin
+namespace Azom
 {
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
 
         public void End(PluginManager pluginManager)
         {
             if (_dormant)
             {
-                // Nothing to tear down and no settings to save: AZOM 2.0 owns them.
-                Integration.SuccessorPlugin.SeedActivationIfRequested();
+                // Nothing to tear down and no settings to save: AZOM 1.x owns the
+                // hardware, and our settings aren't loaded until we're active.
+                Integration.LegacyPlugin.SeedActivationIfRequested();
                 return;
             }
 
@@ -109,7 +110,7 @@ namespace MozaPlugin
             }
 
             // 2. Persist settings and clear LEDs while connection is still alive.
-            Teardown("settings save", () => this.SaveCommonSettings("MozaPluginSettings", _settings));
+            Teardown("settings save", () => this.SaveCommonSettings(SettingsKey, _settings));
             Teardown("LED clear", () => _hardwareApplier?.ClearLedsOnHardware());
 
             // 3. Detach event subscriptions so any in-flight callback from a still-running
@@ -155,8 +156,8 @@ namespace MozaPlugin
             Instance = null;
 
             // 9. SimHub rewrote PluginsActivation.json just before ending plugins;
-            //    re-apply a pending switch to AZOM 2.0 on top of that write.
-            Integration.SuccessorPlugin.SeedActivationIfRequested();
+            //    after retiring MozaPlugin.dll, re-apply our entry on top of that write.
+            Integration.LegacyPlugin.SeedActivationIfRequested();
         }
 
         // ===== Teardown steps shared by End() and CleanupPartialInit, in End()'s order =====
@@ -222,7 +223,7 @@ namespace MozaPlugin
             // detaches routed lanes from the (possibly persistent) shared pipe.
             Teardown("pedal-haptics registry", () => { _pedalHapticsRegistry?.Dispose(); _pedalHapticsRegistry = null; });
             // Motion controller — kept running while the SimHub Motion output holds it (game
-            // switch); otherwise closed. See MozaPlugin.Motion.cs.
+            // switch); otherwise closed. See AzomPlugin.Motion.cs.
             Teardown("motion lane", DisposeMotionLane);
             // Standalone pedals/handbrake connections — close before MozaData
             // teardown so the response path (which writes to _data) can't race.
@@ -287,7 +288,7 @@ namespace MozaPlugin
             // Release the wire-trace file handle (new file per Init by design).
             // The in-memory ring stays enabled across the plugin reload (capture
             // is always on) so buffered frames survive game switches.
-            Teardown("wire-trace file sink", () => global::MozaPlugin.Diagnostics.SerialTrafficCapture.Instance.StopFileSink());
+            Teardown("wire-trace file sink", () => global::Azom.Diagnostics.SerialTrafficCapture.Instance.StopFileSink());
             // Cancel paced setting-reads (avoids tasks running past teardown).
             Teardown("device manager", () => _deviceManager?.Dispose());
             Teardown("HID reader", () => _hidReader?.Dispose());
@@ -370,7 +371,7 @@ namespace MozaPlugin
         private static void OnAppDomainProcessExit(object? sender, EventArgs e) => ReleasePersistentHardware();
 
         // Releases what End() keeps alive across plugin reloads: motion lane, wire
-        // and SDK stub. Also run by a dormant Init (MozaPlugin.Successor.cs) when an
+        // and SDK stub. Also run by a dormant Init (AzomPlugin.Legacy.cs) when an
         // earlier reload in this process was active.
         private static void ReleasePersistentHardware()
         {

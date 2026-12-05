@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
+using Azom.Devices.Led;
+using Azom.Protocol;
+using Azom.Resources;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Writes SimHub device definitions (<c>device.json</c>) into
@@ -24,8 +24,8 @@ namespace MozaPlugin.Devices.Extensions
     /// </summary>
     internal static partial class DeviceDefinitionDeployer
     {
-        private const string DashCm2Resource = "MozaPlugin.Devices.DashCm2.device.json";
-        private const string DashCm1Resource = "MozaPlugin.Devices.DashCm1.device.json";
+        private const string DashCm2Resource = "Azom.Devices.DashCm2.device.json";
+        private const string DashCm1Resource = "Azom.Devices.DashCm1.device.json";
         private const string DashCm2DeviceName = "MOZA CM2 Racing Dash";
         private const string DashCm2ProductName = "CM2 Racing Dash";
         private const string DashCm1DeviceName = "MOZA CM1 Racing Dash";
@@ -46,7 +46,7 @@ namespace MozaPlugin.Devices.Extensions
         // field). Art is embedded keyed by firmware model prefix (generated wheels)
         // or by an explicit template key (dashes/base); see the csproj glob.
         private const string ThumbnailFileName = "thumbnail.png";
-        private const string ThumbnailResourcePrefix = "MozaPlugin.Devices.Thumbnails.";
+        private const string ThumbnailResourcePrefix = "Azom.Devices.Thumbnails.";
 
         // Template-based definitions (the CM1/CM2 dashes, base ambient, old-proto
         // wheel) deploy via DeployFromResource and have no firmware model prefix,
@@ -189,14 +189,14 @@ namespace MozaPlugin.Devices.Extensions
             // for a model the user may not own — the live base-fw-version trigger
             // writes those. The connected base still gets its real haptics and
             // strip state.
-            var connectedBasePrefix = BaseModelInfo.ExtractPrefix(MozaPlugin.Instance?.Data?.BaseModelName);
+            var connectedBasePrefix = BaseModelInfo.ExtractPrefix(AzomPlugin.Instance?.Data?.BaseModelName);
             foreach (var (prefix, friendlyName, ledsPerStrip, _) in BaseModelInfo.KnownModels)
             {
                 bool isConnected = string.Equals(prefix, connectedBasePrefix, StringComparison.OrdinalIgnoreCase);
                 bool wantHaptics = isConnected && wheelbaseWantsHaptics;
                 bool hasLeds = isConnected
                     ? ResolveBaseLeds(prefix, "MOZA " + friendlyName,
-                        MozaPlugin.Instance?.IsBaseAmbientLedSupported ?? false)
+                        AzomPlugin.Instance?.IsBaseAmbientLedSupported ?? false)
                     : ledsPerStrip > 0;
                 if (!hasLeds && !wantHaptics)
                     continue;
@@ -688,7 +688,7 @@ namespace MozaPlugin.Devices.Extensions
             // Either spelling of the attached base counts: callers name a definition
             // by the catalog prefix (DeployAllKnown) or by the raw firmware token
             // (DeployForBaseModel), and both address the same unit.
-            var data = MozaPlugin.Instance?.Data;
+            var data = AzomPlugin.Instance?.Data;
             bool isAttached =
                 string.Equals(BaseModelInfo.ExtractPrefix(data?.BaseModelName), prefix, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(BaseModelInfo.ExtractToken(data?.BaseModelName), prefix, StringComparison.OrdinalIgnoreCase);

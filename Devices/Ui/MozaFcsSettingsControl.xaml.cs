@@ -5,11 +5,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using MozaControls;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.UI;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.UI;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// FCS device page: Inputs (live axes/buttons, calibration, joystick modes) and
@@ -19,7 +19,7 @@ namespace MozaPlugin.Devices.Ui
     /// </summary>
     public partial class MozaFcsSettingsControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private MozaData? _data;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
@@ -95,7 +95,7 @@ namespace MozaPlugin.Devices.Ui
 
         private bool ResolvePlugin()
         {
-            _plugin = MozaPlugin.Instance;
+            _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
             _data = _plugin.Data;
             return true;

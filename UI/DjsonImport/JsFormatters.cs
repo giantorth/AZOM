@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// The JavaScript formatters a converted dashboard uses.

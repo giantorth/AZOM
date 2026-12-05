@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using GameReaderCommon;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
+using Azom.Devices.MBooster;
+using Azom.Protocol;
+using Azom.Resources;
 using SimHub.Plugins;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// Clutch bite point for the Clutch Bite Point effect: the clutch position
@@ -21,7 +21,7 @@ namespace MozaPlugin
     /// that value keeps refining from the game's samples, anything further off
     /// discards them and starts the vehicle fresh.
     /// </summary>
-    public partial class MozaPlugin
+    public partial class AzomPlugin
     {
         // Automatic samples are only trusted from a slow release: detection
         // can't see delay in the game's own speed output, which a fast release
@@ -90,7 +90,7 @@ namespace MozaPlugin
 
             public bool IsCalibrated => Pct >= 0;
 
-            /// <summary>"Car", "Game", or "" when uncalibrated (AZOM.ClutchBitePointScope).</summary>
+            /// <summary>"Car", "Game", or "" when uncalibrated (AzomPlugin.ClutchBitePointScope).</summary>
             public string Scope => !IsCalibrated ? "" : OwnVehicle ? "Car" : "Game";
         }
 

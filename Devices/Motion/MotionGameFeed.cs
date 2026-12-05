@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 using SimHub.Plugins;
 
-namespace MozaPlugin.Devices.Motion
+namespace Azom.Devices.Motion
 {
     /// <summary>
     /// Game telemetry → <c>0x22/00</c> frame, the way Motion Manager fills it: raw physics,

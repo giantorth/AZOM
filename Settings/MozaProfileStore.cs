@@ -1,6 +1,6 @@
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Manages Moza device profiles using SimHub's native profile system.

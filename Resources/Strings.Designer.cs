@@ -1,22 +1,22 @@
 ﻿//------------------------------------------------------------------------------
-// Strongly-typed accessor over MozaPlugin.Resources.Strings. Each property
+// Strongly-typed accessor over Azom.Resources.Strings. Each property
 // returns the localized string for its key via a per-culture ResourceManager +
 // the ambient Thread.CurrentUICulture. Adding a new key: append a one-line
 // property below AND add matching <data name="..."/> entries to every
 // Strings.*.resx file. Adding a new culture: drop Strings.<lang>.resx in
 // Resources/, add a row to _byCulture below, add an EmbeddedResource entry in
-// MozaPlugin.csproj (WithCulture=false), and update LanguageResolver's
+// AzomPlugin.csproj (WithCulture=false), and update LanguageResolver's
 // SupportedCultures + DisplayNames.
 //------------------------------------------------------------------------------
 using System.Collections.Generic;
 using System.Globalization;
 using System.Resources;
 
-namespace MozaPlugin.Resources
+namespace Azom.Resources
 {
     /// <summary>
     /// Strongly-typed accessor for localized strings. All locales are embedded
-    /// inside the main MozaPlugin.dll (no per-culture satellite assemblies) so
+    /// inside the main AzomPlugin.dll (no per-culture satellite assemblies) so
     /// the plugin ships as a single file. Each row in <see cref="_byCulture"/>
     /// maps a BCP-47 tag to a <see cref="ResourceManager"/> reading one of the
     /// embedded <c>.resources</c> blobs; <see cref="Get"/> walks the current UI
@@ -27,23 +27,23 @@ namespace MozaPlugin.Resources
     {
         // Each ResourceManager wraps a single embedded .resources blob in the
         // main DLL. The baseName matches the ManifestResourceName set in
-        // MozaPlugin.csproj for each Strings.*.resx file.
+        // AzomPlugin.csproj for each Strings.*.resx file.
         private static readonly Dictionary<string, ResourceManager> _byCulture =
             new Dictionary<string, ResourceManager>(System.StringComparer.OrdinalIgnoreCase)
             {
-                { "",   new ResourceManager("MozaPlugin.Resources.Strings",    typeof(Strings).Assembly) },
-                { "de", new ResourceManager("MozaPlugin.Resources.Strings.de", typeof(Strings).Assembly) },
-                { "el", new ResourceManager("MozaPlugin.Resources.Strings.el", typeof(Strings).Assembly) },
-                { "es", new ResourceManager("MozaPlugin.Resources.Strings.es", typeof(Strings).Assembly) },
-                { "fr", new ResourceManager("MozaPlugin.Resources.Strings.fr", typeof(Strings).Assembly) },
-                { "it", new ResourceManager("MozaPlugin.Resources.Strings.it", typeof(Strings).Assembly) },
-                { "ko", new ResourceManager("MozaPlugin.Resources.Strings.ko", typeof(Strings).Assembly) },
-                { "nb", new ResourceManager("MozaPlugin.Resources.Strings.nb", typeof(Strings).Assembly) },
-                { "pt", new ResourceManager("MozaPlugin.Resources.Strings.pt", typeof(Strings).Assembly) },
-                { "ru", new ResourceManager("MozaPlugin.Resources.Strings.ru", typeof(Strings).Assembly) },
-                { "vi", new ResourceManager("MozaPlugin.Resources.Strings.vi", typeof(Strings).Assembly) },
-                { "zh-Hans", new ResourceManager("MozaPlugin.Resources.Strings.zh-Hans", typeof(Strings).Assembly) },
-                { "qps-ploc", new ResourceManager("MozaPlugin.Resources.Strings.qps-ploc", typeof(Strings).Assembly) },
+                { "",   new ResourceManager("Azom.Resources.Strings",    typeof(Strings).Assembly) },
+                { "de", new ResourceManager("Azom.Resources.Strings.de", typeof(Strings).Assembly) },
+                { "el", new ResourceManager("Azom.Resources.Strings.el", typeof(Strings).Assembly) },
+                { "es", new ResourceManager("Azom.Resources.Strings.es", typeof(Strings).Assembly) },
+                { "fr", new ResourceManager("Azom.Resources.Strings.fr", typeof(Strings).Assembly) },
+                { "it", new ResourceManager("Azom.Resources.Strings.it", typeof(Strings).Assembly) },
+                { "ko", new ResourceManager("Azom.Resources.Strings.ko", typeof(Strings).Assembly) },
+                { "nb", new ResourceManager("Azom.Resources.Strings.nb", typeof(Strings).Assembly) },
+                { "pt", new ResourceManager("Azom.Resources.Strings.pt", typeof(Strings).Assembly) },
+                { "ru", new ResourceManager("Azom.Resources.Strings.ru", typeof(Strings).Assembly) },
+                { "vi", new ResourceManager("Azom.Resources.Strings.vi", typeof(Strings).Assembly) },
+                { "zh-Hans", new ResourceManager("Azom.Resources.Strings.zh-Hans", typeof(Strings).Assembly) },
+                { "qps-ploc", new ResourceManager("Azom.Resources.Strings.qps-ploc", typeof(Strings).Assembly) },
             };
 
         private static string Get(string key)
@@ -1068,11 +1068,7 @@ namespace MozaPlugin.Resources
         public static string Status_BrakeFadeFull => Get("Status_BrakeFadeFull");
         public static string SliderLabel_UpdateRateS => Get("SliderLabel_UpdateRateS");
         public static string Label_RescaleEffects => Get("Label_RescaleEffects");
-        public static string Banner_AzomSuccessorRunning_Title => Get("Banner_AzomSuccessorRunning_Title");
         public static string Banner_AzomSwitchRestart => Get("Banner_AzomSwitchRestart");
-        public static string Banner_AzomSuccessorInstalled => Get("Banner_AzomSuccessorInstalled");
-        public static string Button_SwitchToAzom2 => Get("Button_SwitchToAzom2");
-        public static string Button_RemoveAzom2 => Get("Button_RemoveAzom2");
-        public static string Status_InstallFailedSuccessorPresent => Get("Status_InstallFailedSuccessorPresent");
+        public static string Banner_AzomLegacyRunning_Title => Get("Banner_AzomLegacyRunning_Title");
     }
 }

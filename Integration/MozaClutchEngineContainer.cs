@@ -7,9 +7,9 @@ using System.Windows.Data;
 using GameReaderCommon;
 using GameReaderCommon.Enums;
 using GameReaderCommon.Feedback;
-using MozaPlugin.Devices.Haptics;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
+using Azom.Devices.Haptics;
+using Azom.Devices.MBooster;
+using Azom.Resources;
 using Newtonsoft.Json;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Calibration;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Effects;
@@ -19,7 +19,7 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.Filters;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Outputs.Audio;
 using SimHub.Plugins.UI;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>When <see cref="MozaClutchEngineContainer"/> counts the clutch as closed.</summary>
     public enum MozaClutchClosedMode
@@ -38,7 +38,7 @@ namespace MozaPlugin.Integration
     /// Engine vibration played only while the clutch is closed, so the engine is
     /// felt through the pedal when it's connected to the drivetrain, or always if
     /// chosen. Clutch position and bite point are the ones Clutch Bite Point uses
-    /// (MozaPlugin.MBoosterBitePoint.cs).
+    /// (AzomPlugin.MBoosterBitePoint.cs).
     ///
     /// RPM drives pitch and strength alike: the tone runs from Min frequency at
     /// 0 RPM to Max frequency at redline (SimHub's tone renderer plays a
@@ -151,7 +151,7 @@ namespace MozaPlugin.Integration
         {
             double minHz = ClampFrequency(MinFrequencyHz);
             frequencyHz = minHz;
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             var nd = data?.NewData;
             bool always = ClosedMode == MozaClutchClosedMode.Always;
             double pos = 0;

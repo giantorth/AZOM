@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using MozaPlugin.Devices.StalksTruckSim;
-using MozaPlugin.Resources;
+using Azom.Devices.StalksTruckSim;
+using Azom.Resources;
 
 namespace MozaControls
 {

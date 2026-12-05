@@ -9,24 +9,24 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using MozaControls;
-using MozaPlugin.Devices.Ui;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.UI;
-using static MozaPlugin.UI.UiHelpers;
-using static MozaPlugin.Devices.Ui.WheelUiHelpers;
-using MozaPlugin.Settings;
-using MozaPlugin.Devices.Led;
+using Azom.Devices.Ui;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.UI;
+using static Azom.UI.UiHelpers;
+using static Azom.Devices.Ui.WheelUiHelpers;
+using Azom.Settings;
+using Azom.Devices.Led;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     public partial class MozaWheelSettingsControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private MozaDeviceManager? _device;
         private MozaData? _data;
-        private MozaPluginSettings? _settings;
+        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
         private bool _swatchesBuilt;
@@ -194,7 +194,7 @@ skipReadByMode:
 
         private bool ResolvePlugin()
         {
-            _plugin = MozaPlugin.Instance;
+            _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
             _device = _plugin.DeviceManager;
             _data = _plugin.Data;
@@ -941,7 +941,7 @@ skipReadByMode:
         }
 
         // Idle-effect handlers commit to the per-wheel-page idle bundle on
-        // MozaPluginSettings.WheelIdleByPageGuid (schema v9). Idle animation
+        // AzomPluginSettings.WheelIdleByPageGuid (schema v9). Idle animation
         // is a property of the wheel, not the game — same reasoning as the
         // sleep-light bundle below.
         private void WheelIdleEffectCombo_Changed(object sender, SelectionChangedEventArgs e)

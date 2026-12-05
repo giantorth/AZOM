@@ -4,11 +4,11 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Protocol;
+using Azom.Telemetry.Frames;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Host→wheel JSON RPC machinery on session 0x0a. Wire format mirrors configJson:
@@ -116,7 +116,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 else
                 {
                     id = _nextId++;
-                    global::MozaPlugin.MozaLog.Debug(
+                    global::Azom.MozaLog.Debug(
                         $"[AZOM] RPC method \"{method}\" has no known fixed id — " +
                         $"using counter {id}; current firmware may ignore it");
                 }
@@ -124,7 +124,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 // overwrite the first and the two calls would steal each other's reply.
                 if (_waiters.ContainsKey(id))
                 {
-                    global::MozaPlugin.MozaLog.Debug($"[AZOM] RPC \"{method}\" (id {id}) already in flight — call dropped");
+                    global::Azom.MozaLog.Debug($"[AZOM] RPC \"{method}\" (id {id}) already in flight — call dropped");
                     busy = true;
                 }
                 else
