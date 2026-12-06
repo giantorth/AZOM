@@ -1146,4 +1146,12 @@ Id: {2}</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>View status</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Devices needing attention: {0}</value></data>
   <data name="Button_OpenInSimHub" xml:space="preserve"><value>Open in SimHub</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Move Wheelbase Settings</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>The Base tab will move to the wheelbase's device page in SimHub, and each profile's wheelbase settings will move into that wheelbase's own profiles there.
+
+Continue?</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>The Base tab will move back to this plugin, and the wheelbase's profiles will hand their wheelbase settings back to the main profiles.
+
+Continue?</value></data>
 </root>

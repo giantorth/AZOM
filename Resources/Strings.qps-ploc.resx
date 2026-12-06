@@ -1136,4 +1136,12 @@
   <data name="Button_ViewStatus" xml:space="preserve"><value>Yip Arf!</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Woof Grr Bark: {0}!</value></data>
   <data name="Button_OpenInSimHub" xml:space="preserve"><value>Woof Yip!</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Sniff-sniff!</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Bork Woof!</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Grrowl Yip Bork Woof Ruff Awoo Barff.
+
+Woof?</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Awoo Ruff Grrowl Yap Bork Woof.
+
+Woof?</value></data>
 </root>

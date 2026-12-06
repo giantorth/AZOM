@@ -75,7 +75,7 @@ namespace Azom.Settings
         private static int To255(int display) => (int)Math.Round(display * 2.55);
 
         // Soft-limit stiffness: display 1-10 <-> raw 100-500 (affine, cf.
-        // SoftLimitStiffnessSlider_ValueChanged / RefreshBaseTab).
+        // BaseSettingsPanel.SoftLimitStiffnessSlider_ValueChanged / RefreshControls).
         private const double SoftLimitStep = 400.0 / 9.0;
         private static int FromSoftLimit(int raw) => (int)Math.Round((raw / SoftLimitStep) - 2.25 + 1.0);
         private static int ToSoftLimit(int display) => (int)Math.Round(display * SoftLimitStep - SoftLimitStep + 100.0);
@@ -306,7 +306,7 @@ namespace Azom.Settings
 
             // ── FFB equalizer (register order; see EqRegisterFrequencies) ────
             // Legacy firmware caps every band at 400 %; 10-band firmware raises
-            // 1-5 to 500 % and drops band 6 (100 Hz) to 100 % — cf. ApplyEqBandMode.
+            // 1-5 to 500 % and drops band 6 (100 Hz) to 100 % — cf. BaseSettingsPanel.ApplyEqBandMode.
             EqBand(1, d => d.Equalizer1, (d, v) => d.Equalizer1 = v),
             EqBand(2, d => d.Equalizer2, (d, v) => d.Equalizer2 = v),
             EqBand(3, d => d.Equalizer3, (d, v) => d.Equalizer3 = v),

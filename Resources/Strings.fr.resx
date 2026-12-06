@@ -1139,4 +1139,12 @@ Id : {2}</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Voir l'état</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Appareils nécessitant une attention : {0}</value></data>
   <data name="Button_OpenInSimHub" xml:space="preserve"><value>Ouvrir dans SimHub</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Déplacer les réglages de la base</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>L'onglet Base passera sur la page de l'appareil de la base dans SimHub, et les réglages de la base de chaque profil passeront dans les profils propres à cette base.
+
+Continuer ?</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>L'onglet Base reviendra dans ce plugin, et les profils de la base rendront leurs réglages de la base aux profils principaux.
+
+Continuer ?</value></data>
 </root>

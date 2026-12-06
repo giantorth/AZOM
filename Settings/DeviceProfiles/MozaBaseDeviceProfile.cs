@@ -5,14 +5,16 @@ using SimHub.Plugins.ProfilesCommon;
 namespace Azom.Settings
 {
     /// <summary>
-    /// One wheelbase model's ambient-LED settings per game, in that base page's own
-    /// profile store (<see cref="DeviceProfileRegistry.Bases"/>, keyed by the base
-    /// page GUID). Base FFB stays on the main <see cref="MozaProfile"/>.
-    /// -1 / null = leave the base's stored value alone.
+    /// One wheelbase model's settings per game, in that base page's own profile
+    /// store (<see cref="DeviceProfileRegistry.Bases"/>, keyed by the base page
+    /// GUID): its ambient LEDs, plus the Base tab's settings while
+    /// <see cref="BaseSettingsHome"/> keeps them here (otherwise on the main
+    /// <see cref="MozaProfile"/>). -1 / null = leave the base's stored value alone.
     /// </summary>
     public class MozaBaseDeviceProfile
         : ProfileBase<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>,
-          IProfile, IProfile<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>
+          IProfile, IProfile<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>,
+          IBaseTabFields
     {
         [JsonIgnore]
         public override Control ProfileContentControl => null!;
@@ -34,9 +36,58 @@ namespace Azom.Settings
         public int[]? BaseAmbientStandbyIntervals { get; set; }
         public int BaseAmbientSleepBreathInterval { get; set; } = -1;  // ms
 
+        // ===== Base tab (IBaseTabFields; same units as MozaProfile) =====
+        public int Limit { get; set; } = -1;
+        public int MaxAngle { get; set; } = -1;
+        public int FfbStrength { get; set; } = -1;
+        public int Interpolation { get; set; } = -1;
+        public int Torque { get; set; } = -1;
+        public int Speed { get; set; } = -1;
+        public int Damper { get; set; } = -1;
+        public int Friction { get; set; } = -1;
+        public int Inertia { get; set; } = -1;
+        public int Spring { get; set; } = -1;
+        public int SpeedDamping { get; set; } = -1;
+        public int SpeedDampingPoint { get; set; } = -1;
+        public int SoftLimitStiffness { get; set; } = -1;
+        public int SoftLimitStrength { get; set; } = -1;
+        public int SoftLimitRetain { get; set; } = -1;
+        public int FfbReverse { get; set; } = -1;
+        public int Protection { get; set; } = -1;
+        public int FfbStyle { get; set; } = -1;
+        public int GameDamper { get; set; } = -1;
+        public int GameFriction { get; set; } = -1;
+        public int GameInertia { get; set; } = -1;
+        public int GameSpring { get; set; } = -1;
+        public int GearshiftVibration { get; set; } = -1;
+        public int TempStrategy { get; set; } = -1;
+        public int Equalizer1 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer2 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer3 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer4 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer5 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer6 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer7 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer8 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer9 { get; set; } = BaseTabFields.EqUnset;
+        public int Equalizer10 { get; set; } = BaseTabFields.EqUnset;
+        public int RoadSensitivity { get; set; } = -1;
+        public int FfbCurveX1 { get; set; } = -1;
+        public int FfbCurveX2 { get; set; } = -1;
+        public int FfbCurveX3 { get; set; } = -1;
+        public int FfbCurveX4 { get; set; } = -1;
+        public int FfbCurveY1 { get; set; } = -1;
+        public int FfbCurveY2 { get; set; } = -1;
+        public int FfbCurveY3 { get; set; } = -1;
+        public int FfbCurveY4 { get; set; } = -1;
+        public int FfbCurveY5 { get; set; } = -1;
+        public int GearshiftVibrateOnNeutral { get; set; } = -1;
+        public int GearshiftDebounceMs { get; set; } = -1;
+
         public override void CopyProfilePropertiesFrom(MozaBaseDeviceProfile p)
         {
             if (p == null) return;
+            BaseTabFields.Copy(p, this);
             BaseAmbientBrightness = p.BaseAmbientBrightness;
             BaseAmbientStandbyMode = p.BaseAmbientStandbyMode;
             BaseAmbientIndicatorState = p.BaseAmbientIndicatorState;

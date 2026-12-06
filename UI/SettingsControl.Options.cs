@@ -36,18 +36,6 @@ namespace Azom.UI
             _plugin.SetConnectionEnabled(ConnectionToggle.IsChecked == true);
         }
 
-        private void SoftRebootButton_Click(object sender, RoutedEventArgs e)
-        {
-            var result = MessageBox.Show(
-                Strings.Dialog_RestartWheelbase_Body,
-                Strings.Dialog_RestartWheelbase_Caption,
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-            if (result != MessageBoxResult.Yes)
-                return;
-            _plugin.HardwareApplier.WriteIfBaseConnected("main-soft-reboot", 1);
-        }
-
         // ===== Options tab =====
 
         private void AutoApplyProfileCheck_Changed(object sender, RoutedEventArgs e)
@@ -256,8 +244,29 @@ namespace Azom.UI
                 : WheelbaseLfeSource.PluginTab;
             if (chosen == _plugin.Settings.WheelbaseLfeSource) return;
 
-            _plugin.Settings.WheelbaseLfeSource = chosen;
+            // The Base tab follows the source, and its per-profile settings with it.
+            bool toDevice = chosen == WheelbaseLfeSource.ShakeIt;
+            var home = _plugin.BaseSettingsHome;
+            if (home != null && home.WillMove(toDevice))
+            {
+                var answer = MessageBox.Show(
+                    toDevice ? Strings.Dialog_MoveWheelbaseSettingsToDevice_Body
+                             : Strings.Dialog_MoveWheelbaseSettingsToPlugin_Body,
+                    Strings.Dialog_MoveWheelbaseSettings_Caption,
+                    MessageBoxButton.OKCancel,
+                    MessageBoxImage.Information);
+                if (answer != MessageBoxResult.OK)
+                {
+                    using (_suppressor.Begin()) SyncWheelbaseLfeSourceCombo();
+                    return;
+                }
+            }
+
+            // Capture into where the settings live now, then flip and move them.
             _plugin.SaveSettings();
+            _plugin.Settings.WheelbaseLfeSource = chosen;
+            home?.Settle();
+            _plugin.PersistSettings();
 
             // The choice IS the HapticsFeature block, so the definition has to be
             // rewritten and SimHub restarted before it takes effect.

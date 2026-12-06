@@ -1138,4 +1138,12 @@ Id: {2}</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Προβολή κατάστασης</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Συσκευές που χρειάζονται προσοχή: {0}</value></data>
   <data name="Button_OpenInSimHub" xml:space="preserve"><value>Άνοιγμα στο SimHub</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Διαμόρφωση</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Μετακίνηση ρυθμίσεων βάσης</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα μετακινηθεί στη σελίδα συσκευής της βάσης στο SimHub και οι ρυθμίσεις βάσης κάθε προφίλ θα μεταφερθούν εκεί στα δικά της προφίλ.
+
+Συνέχεια;</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα επιστρέψει σε αυτό το πρόσθετο και τα προφίλ της βάσης θα επιστρέψουν τις ρυθμίσεις βάσης στα κύρια προφίλ.
+
+Συνέχεια;</value></data>
 </root>

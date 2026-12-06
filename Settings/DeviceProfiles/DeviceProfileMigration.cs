@@ -63,12 +63,29 @@ namespace Azom.Settings
         // MozaProfile's own properties. Any other key on a serialized profile is
         // SimHub's ProfileBase state (ProfileId, Name, GameCode, CarChoice, ...) and
         // is carried to the device profile verbatim.
-        private static readonly HashSet<string> MozaProfileOwnNames = new HashSet<string>(
-            typeof(MozaProfile).GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        private static readonly HashSet<string> MozaProfileOwnNames = OwnPropertyNames(typeof(MozaProfile));
+
+        private static HashSet<string> OwnPropertyNames(Type type) => new HashSet<string>(
+            type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Select(p => p.Name),
             StringComparer.Ordinal);
 
         private static JsonSerializer Serializer => JsonSerializer.CreateDefault();
+
+        /// <summary>
+        /// A fresh <typeparamref name="TTo"/> carrying <paramref name="source"/>'s SimHub
+        /// profile identity and game binding (ProfileId, Name, GameCode, ...) and none
+        /// of its settings — the same carry-over the split does.
+        /// </summary>
+        internal static TTo NewWithIdentityOf<TFrom, TTo>(TFrom source) where TTo : class, new()
+        {
+            var ser = Serializer;
+            var own = OwnPropertyNames(typeof(TFrom));
+            var tj = JObject.FromObject(new TTo(), ser);
+            foreach (var prop in JObject.FromObject(source!, ser).Properties())
+                if (!own.Contains(prop.Name)) tj[prop.Name] = prop.Value.DeepClone();
+            return tj.ToObject<TTo>(ser) ?? new TTo();
+        }
 
         /// <summary>
         /// One-shot split. Runs before the profile system initialises. Creates a store

@@ -186,10 +186,8 @@ hours unit and no scale flag. The R25's long-recorded `00 0F` was therefore
 15 minutes.
 
 > The device accepts at least 300. The plugin's own slider
-> ([`MozaBaseSettingsControl.xaml:142`](../../../Devices/Ui/MozaBaseSettingsControl.xaml))
-> is capped at `Maximum="120"`, so it cannot express anything above 2 hours
-> even though the hardware and the vendor UI both go to 5. Not a correctness
-> bug — 120 is a valid value — but it caps below hardware capability.
+> ([`MozaBaseSettingsControl.xaml:172`](../../../Devices/Ui/MozaBaseSettingsControl.xaml))
+> runs to `Maximum="300"`, the same 5 hours as the vendor UI.
 
 ### Observed values from R25 base
 

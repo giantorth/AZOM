@@ -1139,4 +1139,12 @@ Id: {2}</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Показать состояние</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Устройства, требующие внимания: {0}</value></data>
   <data name="Button_OpenInSimHub" xml:space="preserve"><value>Открыть в SimHub</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Конфигурация</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Перенос настроек базы</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Вкладка «База» переместится на страницу устройства базы в SimHub, а настройки базы из каждого профиля перейдут в собственные профили этой базы.
+
+Продолжить?</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Вкладка «База» вернётся в этот плагин, а профили базы вернут свои настройки базы в основные профили.
+
+Продолжить?</value></data>
 </root>

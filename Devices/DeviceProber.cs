@@ -1025,7 +1025,7 @@ namespace Azom.Devices
                     if (_data.BaseSupportsEq10 && !_detectionState.BaseEq10Probed)
                     {
                         _detectionState.BaseEq10Probed = true;
-                        _plugin.HardwareApplier.ApplyBaseToHardware(_plugin.Settings?.ProfileStore?.CurrentProfile);
+                        _plugin.HardwareApplier.ApplyBaseToHardware();
                         _deviceManager.ReadSettings(BaseEq10ReadCommands);
                     }
                     break;

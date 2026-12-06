@@ -1,33 +1,15 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
-using System.Windows.Threading;
-using Azom.Devices;
 using Azom.Resources;
-using Azom.Telemetry;
-using Azom.Telemetry.Dashboard;
-using Azom.Telemetry.Era;
-using Azom.UI;
-using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
-using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
-using SimHub.Plugins.OutputPlugins.EditorControls;
-using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
 using static Azom.UI.UiHelpers;
-using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
 
 namespace Azom.UI
 {
-    public partial class SettingsControl : UserControl
+    public partial class BaseSettingsPanel
     {
-
-        // ===== Base tab slider handlers =====
+        // ===== Slider handlers =====
         // Each handler writes to device AND updates _data so the refresh timer doesn't revert.
 
         private void RotationSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -50,7 +32,7 @@ namespace Azom.UI
             // it doesn't spam SimHub.txt during slider drags (~100 ticks per
             // full sweep with the 10° snap); the in-process MozaLog ring
             // buffer still records it for the Diagnostics export bundle.
-            var profile = _plugin.Settings?.ProfileStore?.CurrentProfile;
+            var profile = _plugin.BaseTabProfile;
             MozaLog.Debug(
                 $"[AZOM] Rotation slider → {deg}° (raw={raw}); " +
                 $"active profile='{profile?.Name ?? "(none)"}', " +
@@ -202,7 +184,7 @@ namespace Azom.UI
         {
             if (_suppressEvents) return;
             bool on = GearshiftVibrateOnNeutralCheck.IsChecked == true;
-            _plugin.UpdateActiveProfile(p => p.GearshiftVibrateOnNeutral = on ? 1 : 0);
+            _plugin.UpdateBaseTabProfile(p => p.GearshiftVibrateOnNeutral = on ? 1 : 0);
             _plugin.SaveSettings();
         }
 
@@ -217,7 +199,7 @@ namespace Azom.UI
             if (val < 0) val = 0;
             if (val > 1000) val = 1000;
             GearshiftDebounceValue.Text = $"{val} ms";
-            _plugin.UpdateActiveProfile(p => p.GearshiftDebounceMs = val);
+            _plugin.UpdateBaseTabProfile(p => p.GearshiftDebounceMs = val);
             _plugin.SaveSettings();
         }
 
@@ -376,5 +358,161 @@ namespace Azom.UI
             _plugin.HardwareApplier.WriteIfBaseConnected("base-music-volume-set", raw);
         }
 
+        // ===== Effect / damping / soft-limit sliders =====
+
+        private void SpeedSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = pct * 10;
+            SpeedValue.Text = $"{pct}%";
+            _data.Speed = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-speed", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void DamperSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = pct * 10;
+            DamperValue.Text = $"{pct}%";
+            _data.Damper = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-damper", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void FrictionSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = pct * 10;
+            FrictionValue.Text = $"{pct}%";
+            _data.Friction = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-friction", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void InertiaSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int val = (int)Math.Round(e.NewValue);
+            int raw = val * 10;
+            InertiaValue.Text = $"{val}";
+            _data.Inertia = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-inertia", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void SpringSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = pct * 10;
+            SpringValue.Text = $"{pct}%";
+            _data.Spring = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-spring", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void GameDamperSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = (int)Math.Round(pct * 2.55);
+            GameDamperValue.Text = $"{pct}%";
+            _data.GameDamper = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("main-set-damper-gain", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void GameFrictionSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = (int)Math.Round(pct * 2.55);
+            GameFrictionValue.Text = $"{pct}%";
+            _data.GameFriction = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("main-set-friction-gain", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void GameInertiaSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = (int)Math.Round(pct * 2.55);
+            GameInertiaValue.Text = $"{pct}%";
+            _data.GameInertia = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("main-set-inertia-gain", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void GameSpringSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int pct = (int)Math.Round(e.NewValue);
+            int raw = (int)Math.Round(pct * 2.55);
+            GameSpringValue.Text = $"{pct}%";
+            _data.GameSpring = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("main-set-spring-gain", raw);
+            _plugin.SaveSettings();
+        }
+
+        private void SpeedDampingSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int val = (int)Math.Round(e.NewValue);
+            SpeedDampingValue.Text = $"{val}%";
+            _data.SpeedDamping = val;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-speed-damping", val);
+            _plugin.SaveSettings();
+        }
+
+        private void SpeedDampingPointSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int val = (int)Math.Round(e.NewValue);
+            SpeedDampingPointValue.Text = $"{val} kph";
+            _data.SpeedDampingPoint = val;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-speed-damping-point", val);
+            _plugin.SaveSettings();
+        }
+
+        private void NaturalInertiaSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int val = (int)Math.Round(e.NewValue);
+            NaturalInertiaValue.Text = $"{val}";
+            _data.NaturalInertia = val;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-natural-inertia", val);
+            _plugin.SetActiveWheelNaturalInertia(val);
+            _plugin.SaveSettings();
+        }
+
+        private void SoftLimitStiffnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int display = (int)Math.Round(e.NewValue);
+            int raw = (int)Math.Round(display * (400.0 / 9.0) - (400.0 / 9.0) + 100.0);
+            SoftLimitStiffnessValue.Text = $"{display}";
+            _data.SoftLimitStiffness = raw;
+            _plugin.HardwareApplier.WriteIfBaseConnected("base-soft-limit-stiffness", raw);
+            _plugin.SaveSettings();
+        }
+
+        // ===== Restart =====
+
+        private void SoftRebootButton_Click(object sender, RoutedEventArgs e)
+        {
+            var result = MessageBox.Show(
+                Strings.Dialog_RestartWheelbase_Body,
+                Strings.Dialog_RestartWheelbase_Caption,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (result != MessageBoxResult.Yes)
+                return;
+            _plugin.HardwareApplier.WriteIfBaseConnected("main-soft-reboot", 1);
+        }
     }
 }

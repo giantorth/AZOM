@@ -36,16 +36,9 @@ namespace Azom.UI
         private readonly MozaData _data;
         private readonly DispatcherTimer _refreshTimer;
         private readonly DispatcherTimer _steeringAngleTimer;
-        // Rotation-limit readback: the slider floor (60°) sits below PitHouse's
-        // 90°, and firmware clamps silently — measured floor 60° on tested
-        // base, other firmware may differ. After the last slider tick re-read
-        // the stored value and log write vs. device truth. Two-phase one-shot:
-        // debounce → issue reads, then one more tick to log the settled reply.
-        private readonly DispatcherTimer _rotationReadbackTimer;
-        private bool _rotationReadbackLogPhase;
-        private int _rotationLastWrittenDeg;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
+        private readonly SliderValueEntry _sliderEntry;
 
         // Per-pedal Y-curve sliders, cached after InitializeComponent so
         // ApplyPedalCurvePreset can take one array instead of 5 args.
@@ -57,6 +50,7 @@ namespace Azom.UI
             _plugin = plugin;
             _device = plugin.DeviceManager;
             _data = plugin.Data;
+            _sliderEntry = new SliderValueEntry(_suppressor);
 
             using (_suppressor.Begin())
             {
@@ -75,15 +69,9 @@ namespace Azom.UI
                 SyncPedalHapticsSourceCombo();
                 SyncWheelbaseLfeSourceCombo();
                 SyncMBoosterSourceCombo();
-                SyncAutoStandbyCombo();
                 int kaSec = plugin.Settings.WheelKeepaliveTimeoutSec;
                 KeepaliveTimeoutSlider.Value = Math.Max(KeepaliveTimeoutSlider.Minimum, Math.Min(KeepaliveTimeoutSlider.Maximum, kaSec));
                 KeepaliveTimeoutValue.Text = $"{kaSec} s";
-                // Gearshift coalescing controls (GearshiftVibrateOnNeutralCheck,
-                // GearshiftDebounceSlider) are profile-sourced — populated by
-                // RefreshBaseTab on every 500 ms tick so a profile switch with
-                // the panel open tracks the new game's values. See the comment
-                // in RefreshBaseTab for why the constructor copy was removed.
             }
 
             InitProfilesTab();
@@ -123,9 +111,6 @@ namespace Azom.UI
             };
             _steeringAngleTimer.Tick += OnSteeringAngleTick;
 
-            _rotationReadbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-            _rotationReadbackTimer.Tick += OnRotationReadbackTick;
-
             Loaded   += OnLoadedStartTimers;
             Unloaded += OnUnloadedStopTimers;
 
@@ -153,9 +138,6 @@ namespace Azom.UI
             bool wasRunning = _refreshTimer.IsEnabled;
             if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
             if (!_steeringAngleTimer.IsEnabled) _steeringAngleTimer.Start();
-            if (_bandwidthTimer != null && !_bandwidthTimer.IsEnabled) _bandwidthTimer.Start();
-            // Card visibility only — the torque sampler is plugin-side and always on.
-            ApplyBaseGraphMode();
 
             // A genuine (re)load — not just a redundant Loaded firing while
             // everything's already running — means this control's timers were
@@ -170,7 +152,7 @@ namespace Azom.UI
             // tab visibility so the default tab is selected before first paint.
             if (!wasRunning)
             {
-                RequestAllSettingsThrottled();
+                RequestOptionsDeviceStateThrottled();
                 _mboosterUiSeeded = false;
                 RefreshDisplay(this, EventArgs.Empty);
             }
@@ -180,18 +162,15 @@ namespace Azom.UI
         {
             // Stop only — leave Tick handlers attached so a subsequent Loaded
             // re-Start picks up where it left off. Detaching here permanently
-            // killed the timers if the control was reloaded. The _bandwidthTimer
-            // MUST be stopped on Unload too: its Tick captures `this`, so a
-            // running DispatcherTimer roots the entire SettingsControl past
-            // panel-close. Across many open/close cycles this leaked one
-            // SettingsControl + _plugin/_data graph per cycle until process exit.
+            // killed the timers if the control was reloaded. The repeating timers
+            // MUST be stopped on Unload: a Tick captures `this`, so a running
+            // DispatcherTimer roots the entire SettingsControl past panel-close.
+            // Across many open/close cycles this leaked one SettingsControl +
+            // _plugin/_data graph per cycle until process exit.
             _refreshTimer.Stop();
             _steeringAngleTimer.Stop();
-            _rotationReadbackTimer.Stop();
-            _bandwidthTimer?.Stop();
-            // Calibration countdowns and the base-cal status timer are left to
-            // finish (a few seconds at most) so their stop write / status
-            // restore still happens.
+            // Calibration countdowns are left to finish (a few seconds at most)
+            // so their stop write / status restore still happens.
             // Detach from the mBooster calibration runner (which lives on the
             // registry and outlives this panel): its ProgressChanged handler
             // captures `this`, so staying subscribed would root the whole

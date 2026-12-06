@@ -113,9 +113,9 @@ namespace Azom.Devices
             // user has opted in. Some games report neutral as "0" instead of
             // "N" — treat both as neutral.
             bool isNeutral = (gear == "N" || gear == "0");
-            // Source from the active profile (single source of truth). Falls back
+            // Source from the profile holding the Base tab's settings. Falls back
             // to safe defaults when the profile field is sentinel (-1 = unset).
-            var gsProfile = CurrentProfile;
+            var gsProfile = _plugin.BaseTabProfile;
             bool vibrateOnNeutral = gsProfile?.GearshiftVibrateOnNeutral == 1;
             int debounceMs = gsProfile?.GearshiftDebounceMs ?? -1;
             if (debounceMs < 0) debounceMs = 500;

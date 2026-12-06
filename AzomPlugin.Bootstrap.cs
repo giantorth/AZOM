@@ -94,6 +94,7 @@ namespace Azom
                 _fsr1Cm1Mapping = new Fsr1Cm1MappingCoordinator(this);
                 _profileCoordinator = new ProfileCoordinator(this);
                 _deviceProfiles = new DeviceProfileCoordinator(this, _profileCoordinator);
+                _baseSettingsHome = new BaseSettingsHome(this, _deviceProfiles);
                 _idleDashboards = new IdleDashboardCoordinator(this, _profileCoordinator, _fsr1Cm1Mapping);
                 _channelMapping = new ChannelMappingCoordinator(this);
                 _updateCheck = new UpdateCheckCoordinator(this);
@@ -655,12 +656,13 @@ namespace Azom
                 _pollTimer.AutoReset = true;
                 _pollTimer.Start();
 
-                // Base-tab temperature-graph history sampler — runs for the
-                // plugin's whole life so the graph shows its full window the
-                // moment the settings panel opens. Reads the temps that the 5 s
+                // Base-tab temperature- and bandwidth-graph history sampler — runs
+                // for the plugin's whole life so the graphs show their full window
+                // the moment the settings panel opens. Reads the temps that the 5 s
                 // _pollTimer refreshes; UI-independent by design.
                 _tempHistoryTimer = new Timer(TempHistoryIntervalMs);
                 _tempHistoryTimer.Elapsed += SampleTemperatureHistory;
+                _tempHistoryTimer.Elapsed += SampleBandwidthHistory;
                 _tempHistoryTimer.AutoReset = true;
                 _tempHistoryTimer.Start();
 

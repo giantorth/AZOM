@@ -58,11 +58,23 @@
                  users who only visit the device page still see them. -->
             <ui:PluginBanners/>
 
-            <!-- This wheelbase's own profile list (bound in code-behind). -->
-            <StackPanel x:Name="DeviceProfileRow" Orientation="Horizontal"
-                        HorizontalAlignment="Right" Margin="0,4,0,8" Visibility="Collapsed">
-                <profilescommon:ProfileList x:Name="DeviceProfileList" VerticalAlignment="Center"/>
-            </StackPanel>
+            <TabControl x:Name="BaseTabs" Style="{StaticResource MozaHeaderTabControl}" Margin="0,4,0,0"
+                        SelectionChanged="BaseTabs_SelectionChanged">
+            <ctrl:TabStrip.TrailingContent>
+                <!-- This wheelbase's own LED profile list (bound in code-behind). -->
+                <StackPanel x:Name="DeviceProfileRow" Orientation="Horizontal" Visibility="Collapsed">
+                    <profilescommon:ProfileList x:Name="DeviceProfileList" VerticalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:TabStrip.TrailingContent>
+
+            <!-- The plugin pane's Base tab, here while Wheelbase LFE is set to
+                 Device. Hosts the shared BaseSettingsPanel, built on first show. -->
+            <TabItem x:Name="BaseSettingsTab" Header="{x:Static res:Strings.TabHeader_Base}" Visibility="Collapsed">
+                <ContentControl x:Name="BaseSettingsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
+            <TabItem x:Name="LedsTab" Header="{x:Static res:Strings.TabHeader_Leds}">
+                <StackPanel>
 
             <!-- Detection status -->
             <StackPanel x:Name="BaseAmbientNotDetectedPanel">
@@ -70,10 +82,10 @@
                            Style="{StaticResource MutedHintText}" FontStyle="Italic" Margin="0,10" TextWrapping="Wrap"/>
             </StackPanel>
 
-            <StackPanel x:Name="BasePanel" Visibility="Collapsed">
+            <StackPanel x:Name="AmbientLedPanel" Visibility="Collapsed">
 
                 <!-- Mode + brightness side by side: both are single-control cards.
-                     Same two-column pattern as SettingsControl's Core Settings /
+                     Same two-column pattern as BaseSettingsPanel's Core Settings /
                      Gearshift pair — equal * columns, 7px inner gutter each side,
                      14px bottom margin so the next card does not touch. -->
                 <Grid>
@@ -179,6 +191,10 @@
                 </ctrl:SectionCard>
 
             </StackPanel>
+                </StackPanel>
+            </TabItem>
+
+            </TabControl>
         </StackPanel>
     <!-- /ScrollViewer -->
 </UserControl>

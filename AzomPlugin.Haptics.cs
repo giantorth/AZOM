@@ -113,6 +113,14 @@ namespace Azom
             Settings?.WheelbaseLfeSource == LfeSource.ShakeIt
             && Devices.Haptics.MozaBaseHapticsBridge.IsSupported;
 
+        /// <summary>
+        /// True when the Base tab's contents live on the wheelbase device page
+        /// instead of the plugin pane: LFE is routed to the device and the attached
+        /// base's page exists. Without the page the tab stays in the pane, or the
+        /// settings would have nowhere to show.
+        /// </summary>
+        internal bool BaseTabOnDevicePage => WheelbaseLfeRoutedToShakeIt && AttachedBaseHasDevicePage;
+
         /// <summary>True when the base's device definition should carry a HapticsFeature block: LFE-capable firmware AND the user routed LFE to ShakeIt.</summary>
         internal bool WheelbaseWantsShakeItHaptics => WheelbaseLfeRoutedToShakeIt && _data.BaseSupportsLfe;
 

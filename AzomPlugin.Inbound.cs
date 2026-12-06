@@ -323,6 +323,13 @@ namespace Azom
                     if (DetectionState.BaseAmbientLedSupported)
                         _hardwareApplier?.ApplyBaseAmbientToHardware();
 
+                    // The base's profile list is known now: with the LFE source on
+                    // Device, move the Base tab's settings into it the first time
+                    // (queued to the UI thread), then apply from wherever they live
+                    // — a detect-time apply skipped them while the base was unnamed.
+                    _baseSettingsHome?.Settle();
+                    _hardwareApplier?.ApplyBaseToHardware();
+
                     // This string NAMES the device definition and selects its LED
                     // count, so nothing can be written until it lands. DeviceProber
                     // reads the model before the capability probes so it is normally

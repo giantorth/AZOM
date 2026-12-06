@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace Azom.UI
 {
@@ -49,6 +50,60 @@ namespace Azom.UI
             slider.Value = shown;
             SetValueText(label, $"{shown:F0}%");
         }
+
+        /// <summary>Set a hidden data-store slider (the backing store of a curve/EQ editor), clamped.</summary>
+        public static void SetDataSlider(Slider slider, int value, int min, int max)
+            => slider.Value = (int)Clamp(value, min, max);
+
+        // Two-way bind a MozaCurveEditor's YN dependency properties to the
+        // corresponding slider's Value. Accepts 5 sliders (curve mode), 6
+        // (legacy equalizer mode) or 10 (10-band equalizer).
+        public static void BindEditorToSliders(MozaControls.MozaCurveEditor editor, Slider[] sliders)
+        {
+            if (editor == null || sliders == null || sliders.Length < 5) return;
+            var ys = new[] {
+                MozaControls.MozaCurveEditor.Y1Property, MozaControls.MozaCurveEditor.Y2Property,
+                MozaControls.MozaCurveEditor.Y3Property, MozaControls.MozaCurveEditor.Y4Property,
+                MozaControls.MozaCurveEditor.Y5Property, MozaControls.MozaCurveEditor.Y6Property,
+                MozaControls.MozaCurveEditor.Y7Property, MozaControls.MozaCurveEditor.Y8Property,
+                MozaControls.MozaCurveEditor.Y9Property, MozaControls.MozaCurveEditor.Y10Property };
+            int n = System.Math.Min(sliders.Length, ys.Length);
+            for (int i = 0; i < n; i++)
+                BindingOperations.SetBinding(editor, ys[i], SliderValueBinding(sliders[i]));
+        }
+
+        // Two-way bind a MozaCurveEditor's X dependency properties to sliders —
+        // only meaningful when the editor has AllowHorizontalDrag="True". Accepts
+        // 6 sliders (mBooster Pedal Feel — all nodes draggable) or 4 (the
+        // wheelbase FFB curve, whose last node is pinned
+        // at input=100 via LockLastNodeX so X5 keeps its DP default).
+        // Horizontal drag isn't offered on the 6-band EQ.
+        public static void BindEditorXToSliders(MozaControls.MozaCurveEditor editor, Slider[] sliders)
+        {
+            if (editor == null || sliders == null || sliders.Length < 4) return;
+            var xs = new[] {
+                MozaControls.MozaCurveEditor.X1Property, MozaControls.MozaCurveEditor.X2Property,
+                MozaControls.MozaCurveEditor.X3Property, MozaControls.MozaCurveEditor.X4Property,
+                MozaControls.MozaCurveEditor.X5Property, MozaControls.MozaCurveEditor.X6Property };
+            int n = System.Math.Min(sliders.Length, xs.Length);
+            for (int i = 0; i < n; i++)
+                BindingOperations.SetBinding(editor, xs[i], SliderValueBinding(sliders[i]));
+        }
+
+        // Two-way bind a 6-node EndpointRangeMode editor's first and last X.
+        public static void BindEditorEndpointXToSliders(MozaControls.MozaCurveEditor editor, Slider start, Slider end)
+        {
+            if (editor == null || start == null || end == null) return;
+            BindingOperations.SetBinding(editor, MozaControls.MozaCurveEditor.X1Property, SliderValueBinding(start));
+            BindingOperations.SetBinding(editor, MozaControls.MozaCurveEditor.X6Property, SliderValueBinding(end));
+        }
+
+        private static Binding SliderValueBinding(Slider source) => new Binding(nameof(Slider.Value))
+        {
+            Source = source,
+            Mode = BindingMode.TwoWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
+        };
 
         /// <summary>
         /// True when <paramref name="text"/> begins with the literal prefix of a

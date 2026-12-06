@@ -213,6 +213,19 @@ namespace Azom
             catch (Exception ex) { MozaLog.Warn($"[AZOM] Temp-history sample failed: {ex.Message}"); }
         }
 
+        // Background feed for the Base-tab bandwidth graph, on _tempHistoryTimer.
+        // Two counter reads; the rate is the delta since the previous tick.
+        private void SampleBandwidthHistory(object sender, ElapsedEventArgs e)
+        {
+            if (IsShuttingDown) return;
+            try
+            {
+                var traffic = global::Azom.Diagnostics.SerialTrafficCapture.Instance;
+                _bandwidthHistory.Record(traffic.TotalRxBytes, traffic.TotalTxBytes);
+            }
+            catch (Exception ex) { MozaLog.Warn($"[AZOM] Bandwidth-history sample failed: {ex.Message}"); }
+        }
+
         // Background feed for live torque: the Base-tab graph's history ring and
         // the whole AzomPlugin.CurrentTorque* / MaxTorque family. Ungated — the
         // properties are read by dashboards with the settings panel shut, and one
@@ -330,7 +343,7 @@ namespace Azom
 
             DetectionState.BaseFfbStyleProbed = true;
             // Write before read so the read-back reflects the profile value.
-            _hardwareApplier?.ApplyBaseToHardware(_settings?.ProfileStore?.CurrentProfile);
+            _hardwareApplier?.ApplyBaseToHardware();
             owner.ReadSetting("base-ffb-style");
         }
 

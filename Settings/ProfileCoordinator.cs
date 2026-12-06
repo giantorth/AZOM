@@ -42,6 +42,10 @@ namespace Azom.Settings
             }
             catch { /* candidate resolver is conservative; ignore early-init errors */ }
             _plugin.Settings.ProfileStore?.CurrentProfile?.CaptureFromCurrent(_plugin.Data);
+            // The Base tab's settings go wherever they live (main or wheelbase
+            // profile); skipped while that's unresolved.
+            var baseTab = _plugin.BaseTabProfile;
+            if (baseTab != null) BaseTabFields.CaptureFromCurrent(baseTab, _plugin.Data);
             // Single source of truth = profile + overlay. UI handlers write
             // overlay/profile directly; CaptureFromCurrent picks up device-read
             // state. No more legacy slot/UID mirror.
@@ -183,6 +187,10 @@ namespace Azom.Settings
 
             // Each device page's own store, before the initial apply reads them.
             _plugin.DeviceProfiles?.InitAll();
+            // Then the Base tab's settings back to the main profiles if the LFE
+            // source left Device while they were on a wheelbase's (moving them onto
+            // one waits for that base to identify).
+            _plugin.BaseSettingsHome?.Settle();
 
             // Apply the initially selected profile
             if (store.CurrentProfile != null)
@@ -577,7 +585,8 @@ namespace Azom.Settings
         /// <summary>
         /// Apply <paramref name="mutator"/> to the current main profile (or no-op if
         /// no profile is selected). Used by UI handlers that own main-tab fields
-        /// (motor/FFB/handbrake/pedals/shifters/AB9/LFE).
+        /// (handbrake/pedals/shifters/AB9/LFE); the Base tab's go through
+        /// AzomPlugin.UpdateBaseTabProfile, which follows BaseSettingsHome.
         /// </summary>
         internal void UpdateActiveProfile(Action<MozaProfile> mutator)
         {

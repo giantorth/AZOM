@@ -15,6 +15,7 @@ All notable changes to the AZOM plugin are documented here.
 - **The plugin is now `AzomPlugin.dll`;** it replaces `MozaPlugin.dll`, which it retires on first start, and imports the 1.x settings.
 - **Properties and actions are named `AzomPlugin.<Name>`;** the 1.x names `MozaPlugin.AZOM.<Name>` keep working, so existing mappings, dashboards and formulas need no changes.
 - **Device warnings on the plugin page moved to the Status tab;** one line above the tabs counts the devices needing attention.
+- **Wheelbase settings move to the wheelbase's device page when Wheelbase LFE is set to Device;** its tab is now Configuration, with Base and LEDs tabs, and each profile's wheelbase settings move into that page's profiles (and back when switched back).
 
 ## Fixed
 

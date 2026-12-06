@@ -241,6 +241,16 @@ namespace Azom
         internal MozaFcsDeviceProfile? ActiveFcsProfile => _deviceProfiles?.ActiveFcsProfile;
         internal void UpdateFcsProfile(Action<MozaFcsDeviceProfile> mutator) => _profileCoordinator.UpdateFcsProfile(mutator);
         internal void UpdateActiveProfile(Action<MozaProfile> mutator) => _profileCoordinator.UpdateActiveProfile(mutator);
+        /// <summary>The profile holding the Base tab's settings (main, or the attached
+        /// wheelbase's — see <see cref="Settings.BaseSettingsHome"/>); null while unresolved.</summary>
+        internal IBaseTabFields? BaseTabProfile => _baseSettingsHome != null
+            ? _baseSettingsHome.Profile
+            : _settings?.ProfileStore?.CurrentProfile;
+        internal void UpdateBaseTabProfile(Action<IBaseTabFields> mutator)
+        {
+            var p = BaseTabProfile;
+            if (p != null) mutator(p);
+        }
         internal bool ActiveTelemetryEnabled
         {
             get => _profileCoordinator.ActiveTelemetryEnabled;

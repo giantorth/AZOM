@@ -131,6 +131,9 @@ namespace Azom.UI
             if (dp != null)
                 foreach (var line in dp.DescribeStores())
                     sb.Append(Environment.NewLine + "Device:         " + line);
+            var home = plugin?.BaseSettingsHome;
+            if (home != null)
+                sb.Append(Environment.NewLine + "Base tab:       " + home.Describe());
             return sb.ToString();
         }
 

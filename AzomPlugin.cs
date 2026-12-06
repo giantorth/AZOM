@@ -189,6 +189,12 @@ namespace Azom
         private Timer _tempHistoryTimer = null!;
         internal UI.TemperatureHistory TemperatureHistory => _tempHistory;
 
+        // Serial-traffic history for the Base-tab bandwidth graph. Sampled on the
+        // same timer as the temperatures: the two graphs share a time axis.
+        private readonly UI.BandwidthHistory _bandwidthHistory =
+            new UI.BandwidthHistory(TempHistorySamples);
+        internal UI.BandwidthHistory BandwidthHistory => _bandwidthHistory;
+
         // Live-torque history for the Base-tab graph, and the sole feed for the
         // AzomPlugin.CurrentTorque* / MaxTorque properties. Sampled on a background
         // timer, NOT on the WPF dispatcher: the per-sample work (a wire read plus
@@ -311,6 +317,9 @@ namespace Azom
         // Each device page's own profile store — see Settings/DeviceProfileCoordinator.cs.
         private DeviceProfileCoordinator _deviceProfiles = null!;
         internal DeviceProfileCoordinator? DeviceProfiles => _deviceProfiles;
+        // Where the Base tab's settings live — see Settings/BaseSettingsHome.cs.
+        private BaseSettingsHome _baseSettingsHome = null!;
+        internal BaseSettingsHome? BaseSettingsHome => _baseSettingsHome;
         // Per-device dashboard shown while no game runs — see Telemetry/IdleDashboardCoordinator.cs.
         private IdleDashboardCoordinator? _idleDashboards;
         internal IdleDashboardCoordinator? IdleDashboards => _idleDashboards;
@@ -602,11 +611,53 @@ namespace Azom
             set => s_fcsDeviceExtensionActive = value;
         }
 
-        private static volatile bool s_baseAmbientDeviceExtensionActive;
-        internal static bool BaseAmbientDeviceExtensionActive
+        // Live wheelbase device extensions by model prefix ("" = the legacy shared
+        // device, which follows the attached base), counted: the legacy and a
+        // per-model device can both be live, and one ending must not report the
+        // other gone. Copy-on-write like s_activeModelPrefixes; writers lock.
+        private static volatile Dictionary<string, int> s_activeBasePrefixes =
+            new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object s_activeBasePrefixesLock = new object();
+
+        internal static bool BaseAmbientDeviceExtensionActive => s_activeBasePrefixes.Count > 0;
+
+        internal static void BaseDeviceExtensionStarted(string modelPrefix)
         {
-            get => s_baseAmbientDeviceExtensionActive;
-            set => s_baseAmbientDeviceExtensionActive = value;
+            lock (s_activeBasePrefixesLock)
+            {
+                var next = new Dictionary<string, int>(s_activeBasePrefixes, StringComparer.OrdinalIgnoreCase);
+                next[modelPrefix] = next.TryGetValue(modelPrefix, out var n) ? n + 1 : 1;
+                s_activeBasePrefixes = next;
+            }
+        }
+
+        internal static void BaseDeviceExtensionEnded(string modelPrefix)
+        {
+            lock (s_activeBasePrefixesLock)
+            {
+                var next = new Dictionary<string, int>(s_activeBasePrefixes, StringComparer.OrdinalIgnoreCase);
+                if (!next.TryGetValue(modelPrefix, out var n)) return;
+                if (n > 1) next[modelPrefix] = n - 1;
+                else next.Remove(modelPrefix);
+                s_activeBasePrefixes = next;
+            }
+        }
+
+        /// <summary>True when the attached base has a live wheelbase device page.</summary>
+        internal bool AttachedBaseHasDevicePage
+        {
+            get
+            {
+                var active = s_activeBasePrefixes;
+                if (active.Count == 0) return false;
+                if (active.ContainsKey("")) return true;
+                var dp = _deviceProfiles;
+                var page = dp?.CurrentBasePageGuid;
+                if (dp == null || !page.HasValue) return false;
+                foreach (var prefix in active.Keys)
+                    if (dp.BasePageGuidFor(prefix) == page) return true;
+                return false;
+            }
         }
 
         // Counts, not flags: one extension instance per pedal device. Split by

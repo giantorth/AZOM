@@ -1,33 +1,14 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Shapes;
 using System.Windows.Threading;
-using Azom.Devices;
 using Azom.Resources;
-using Azom.Telemetry;
-using Azom.Telemetry.Dashboard;
-using Azom.Telemetry.Era;
-using Azom.UI;
-using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
-using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
-using SimHub.Plugins.OutputPlugins.EditorControls;
-using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static Azom.UI.UiHelpers;
-using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
 using Azom.Settings;
 
 namespace Azom.UI
 {
-    public partial class SettingsControl : UserControl
+    public partial class BaseSettingsPanel
     {
-
         // ===== FFB Equalizer handlers =====
 
         // EQ write commands in register order. Shared with the AZOM step
@@ -47,7 +28,7 @@ namespace Azom.UI
 
         // 10-band mappings in FREQUENCY order (5/10/15/25/30/40/50/60/80/100 Hz)
         // — the new registers interleave. Keep in sync with the FfbEqualizer10
-        // slider binding in SettingsControl.Redesign.cs.
+        // slider binding in the constructor.
         private static readonly string[] Eq10Commands = BaseSettingCatalog.Eq10FreqOrderCommands;
         private Slider[] Eq10Sliders() => new[] {
             Eq1Slider, Eq7Slider, Eq2Slider, Eq3Slider, Eq8Slider,

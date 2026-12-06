@@ -210,7 +210,10 @@ namespace Azom.UI.Import
             if (string.Equals(preset.DeviceType, "Motor", StringComparison.OrdinalIgnoreCase))
             {
                 var profile = _plugin?.Settings?.ProfileStore?.CurrentProfile;
-                if (profile == null)
+                // Null while the Base tab's settings sit on a wheelbase that
+                // hasn't identified yet.
+                var baseTab = _plugin?.BaseTabProfile;
+                if (profile == null || baseTab == null)
                 {
                     System.Windows.MessageBox.Show(Window.GetWindow(this),
                         Strings.Import_NoActiveProfile,
@@ -219,7 +222,7 @@ namespace Azom.UI.Import
                     return;
                 }
                 SelectedPreset = preset;
-                Plan = PitHouseMotorMapper.BuildPlan(preset, profile, _plugin?.ActiveBaseProfile);
+                Plan = PitHouseMotorMapper.BuildPlan(preset, profile, baseTab, _plugin?.ActiveBaseProfile);
                 _pedalControllers = Array.Empty<MBoosterDeviceController>();
                 PopulatePedalTargets(null);
             }
@@ -383,7 +386,10 @@ namespace Azom.UI.Import
         {
             if (SelectedPreset == null || Plan == null) return;
 
-            string profileName = _plugin?.Settings?.ProfileStore?.CurrentProfile?.Name
+            // A Motor preset lands in the profile holding the Base tab's settings,
+            // which may be the wheelbase's own rather than the main one.
+            bool motor = string.Equals(SelectedPreset.DeviceType, "Motor", StringComparison.OrdinalIgnoreCase);
+            string profileName = (motor ? _plugin?.BaseTabProfile?.Name : _plugin?.Settings?.ProfileStore?.CurrentProfile?.Name)
                                  ?? "(unknown)";
 
             // Header card key/value rows.

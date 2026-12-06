@@ -1667,13 +1667,22 @@ namespace Azom.Hardware
             if (ShifterCfgChanged(model, command, v)) dm.WriteSetting(command, v);
         }
 
+        /// <summary>Push the Base tab's settings from wherever they live
+        /// (<see cref="AzomPlugin.BaseTabProfile"/>).</summary>
+        public void ApplyBaseToHardware() => ApplyBaseToHardware(_plugin.BaseTabProfile);
+
         /// <summary>
         /// Push base/FFB settings (motor limits, FFB curve breakpoints) to the
         /// wheelbase. _data is mirrored always; writes gated on base-connected.
         /// </summary>
-        public void ApplyBaseToHardware(MozaProfile? profile)
+        public void ApplyBaseToHardware(IBaseTabFields? profile)
         {
-            if (profile == null || !ProfileWritesAllowed) return;
+            if (profile == null) return;
+            // Captured from uninitialized device data (first-launch race): reset
+            // to sentinels so the device keeps its own values.
+            if (BaseTabFields.ResetIfZeroed(profile))
+                MozaLog.Warn("[AZOM] Profile has zeroed base settings — resetting to sentinels");
+            if (!ProfileWritesAllowed) return;
 
             // Drop the per-base write cache if a different base is now attached
             // (keeps base config from being re-pushed on every wheel hot-attach —
@@ -1702,10 +1711,10 @@ namespace Azom.Hardware
             // write — the 2026-05-27 "rotation angle carries over to new
             // profile" pattern) → mirror to _data → write to the wire when
             // BaseDetected (persisted across plugin reloads). Adding a new
-            // base/motor setting requires one line here, one line each in
-            // MozaProfile.CopyProfilePropertiesFrom and CaptureFromCurrent,
-            // and the field declaration itself — no parallel seed list to
-            // drift out of sync.
+            // base/motor setting requires one line here, its IBaseTabFields
+            // member (declared on MozaProfile and MozaBaseDeviceProfile) and
+            // its lines in BaseTabFields — no parallel seed list to drift out
+            // of sync.
             // Two independent registers: base-limit is the mechanical stop,
             // base-max-angle the in-game full lock (gameMax <= limit).
             // ORDER IS LOAD-BEARING: base-limit first — the base rejects a
@@ -1948,24 +1957,14 @@ namespace Azom.Hardware
             if (ProfileWritesAllowed && _plugin.Settings != null)
                 profile.SeedBaselineFromFlatFields(_plugin.Settings);
 
-            // Guard: a profile with all core base settings at zero was captured
-            // from uninitialized device data (first-launch race). Reset to
-            // sentinels so they're skipped — device keeps its own values.
-            if (profile.Limit == 0 && profile.FfbStrength == 0 && profile.Torque == 0 && profile.Speed == 0)
-            {
-                MozaLog.Warn("[AZOM] Profile has zeroed base settings — resetting to sentinels");
-                profile.Limit = -1; profile.MaxAngle = -1;
-                profile.FfbStrength = -1; profile.Torque = -1; profile.Speed = -1;
-                profile.Damper = -1; profile.Friction = -1; profile.Inertia = -1; profile.Spring = -1;
-                profile.SpeedDamping = -1; profile.SpeedDampingPoint = -1;
-                profile.SoftLimitStiffness = -1;
-                profile.SoftLimitStrength = -1; profile.SoftLimitRetain = -1; profile.FfbReverse = -1; profile.Protection = -1;
-                profile.FfbStyle = -1;
-                profile.GameDamper = -1; profile.GameFriction = -1;
-                profile.GameInertia = -1; profile.GameSpring = -1;
-            }
-
-            ApplyBaseToHardware(profile);
+            // The Base tab's settings: this profile's, unless they live on the
+            // wheelbase's device profiles — then a main-selector switch
+            // (includeDevices false) leaves them to that store's own switch.
+            var baseTab = _plugin.BaseTabProfile;
+            if (baseTab is MozaProfile)
+                ApplyBaseToHardware(profile);
+            else if (includeDevices)
+                ApplyBaseToHardware(baseTab);
             if (includeDevices)
             {
                 ApplyWheelToHardware();

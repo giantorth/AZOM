@@ -431,6 +431,12 @@ namespace Azom.Settings
         // LegacyLfeDeviceMigrated one-shot below.
         public WheelbaseLfeSource WheelbaseLfeSource { get; set; } = WheelbaseLfeSource.PluginTab;
 
+        // Wheelbase pages (device-profile store GUIDs) whose profiles hold the Base
+        // tab's settings, moved there from the main profiles because the LFE source
+        // is Device. Empty = they're on the main profiles. Replaced, never mutated:
+        // device threads read it. See Settings/BaseSettingsHome.cs.
+        public List<Guid> BaseTabDevicePages { get; set; } = new List<Guid>();
+
         // S12 pedal haptics as one SimHub device with a channel per pedal, instead
         // of one device per pedal. Both definitions are kept so effects can be
         // carried across; only the chosen one is driven. Initializer stays false

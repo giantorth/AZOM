@@ -8,31 +8,35 @@ using Azom.Settings;
 namespace Azom.UI.Import
 {
     /// <summary>
-    /// Maps a PitHouse Motor preset's <c>deviceParams</c> onto the active
-    /// <see cref="MozaProfile"/>. Field set + transforms ported from
+    /// Maps a PitHouse Motor preset's <c>deviceParams</c> onto the profile holding
+    /// the Base tab's settings (LFE effects onto the active <see cref="MozaProfile"/>). Field set + transforms ported from
     /// <c>foxblat/foxblat/pithouse_converter.py</c> (GPL-3.0). Plugin-specific
     /// transforms (Limit stored as degrees/2; Equalizer identity) verified
     /// against <c>Hardware/HardwareApplier.cs</c> and <c>MozaData.cs</c>.
     /// </summary>
     public static class PitHouseMotorMapper
     {
+        /// <param name="profile">The active main profile (LFE effects).</param>
+        /// <param name="baseTab">The profile holding the Base tab's settings
+        /// (<see cref="AzomPlugin.BaseTabProfile"/>): the main profile, or the
+        /// attached wheelbase's while those live on its device page.</param>
         /// <param name="baseProfile">The attached wheelbase's ambient-LED profile (its
         /// own device store); null skips the ambient fields.</param>
         public static ImportPlan BuildPlan(PitHousePreset preset, MozaProfile profile,
-            MozaBaseDeviceProfile? baseProfile)
+            IBaseTabFields baseTab, MozaBaseDeviceProfile? baseProfile)
         {
             var plan = new ImportPlan();
-            if (preset == null || profile == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
+            if (preset == null || profile == null || baseTab == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
 
             var dp = preset.DeviceParams;
 
             // ----- Scalar mappings (all sentinel-aware via FieldDiff closure) -----
 
             AddBoolToInt(plan, dp, "gameForceFeedbackReversal", "FFB Reverse",
-                         () => profile.FfbReverse, v => profile.FfbReverse = v);
+                         () => baseTab.FfbReverse, v => baseTab.FfbReverse = v);
 
             AddScaledInt(plan, dp, "gameForceFeedbackStrength", "FFB Strength", "%", 10,
-                         () => profile.FfbStrength, v => profile.FfbStrength = v);
+                         () => baseTab.FfbStrength, v => baseTab.FfbStrength = v);
 
             // Rotation lock. PitHouse stores maximumSteeringAngle in HALF-degree
             // units (raw) — exactly like MozaProfile.Limit and the wheelbase wire
@@ -42,15 +46,15 @@ namespace Azom.UI.Import
             // matching every other rotation surface (SettingsControl.xaml.cs:361
             // `_data.Limit * 2.0`, AzomPlugin.cs:2140, RSF SteerLockReadHandler).
             AddHalfDegrees(plan, dp, "maximumSteeringAngle", "Max Steering Angle",
-                   () => profile.Limit, v => profile.Limit = v);
+                   () => baseTab.Limit, v => baseTab.Limit = v);
 
             // The base's other rotation register (base-max-angle) — in-game
             // full lock, same half-degree units as maximumSteeringAngle.
             AddHalfDegrees(plan, dp, "maximumGameSteeringAngle", "In-Game Max Angle",
-                   () => profile.MaxAngle, v => profile.MaxAngle = v);
+                   () => baseTab.MaxAngle, v => baseTab.MaxAngle = v);
 
             AddBoolToInt(plan, dp, "safeDrivingEnabled", "Protection",
-                         () => profile.Protection, v => profile.Protection = v);
+                         () => baseTab.Protection, v => baseTab.Protection = v);
 
             // safeDrivingMode has no profile field — MozaData carries it
             // read-only. Surface as Not Imported.
@@ -59,66 +63,66 @@ namespace Azom.UI.Import
 
             AddInt(plan, dp, "softLimitGameForceStrength", "Soft Limit Retain", "",
                    v => v, v => v,
-                   () => profile.SoftLimitRetain, v => profile.SoftLimitRetain = v);
+                   () => baseTab.SoftLimitRetain, v => baseTab.SoftLimitRetain = v);
 
             AddInt(plan, dp, "softLimitStiffness", "Soft Limit Stiffness", "",
                    v => v, v => v,
-                   () => profile.SoftLimitStiffness, v => profile.SoftLimitStiffness = v);
+                   () => baseTab.SoftLimitStiffness, v => baseTab.SoftLimitStiffness = v);
 
             // Raw % of max, same as the wire value: Soft 50 / Middle 75 / Hard 100.
             AddInt(plan, dp, "softLimitStrength", "Soft Limit Strength", "%",
                    v => v, v => v,
-                   () => profile.SoftLimitStrength, v => profile.SoftLimitStrength = v);
+                   () => baseTab.SoftLimitStrength, v => baseTab.SoftLimitStrength = v);
 
             AddInt(plan, dp, "speedDependentDamping", "Speed Damping", "",
                    v => v, v => v,
-                   () => profile.SpeedDamping, v => profile.SpeedDamping = v);
+                   () => baseTab.SpeedDamping, v => baseTab.SpeedDamping = v);
 
             AddInt(plan, dp, "initialSpeedDependentDamping", "Speed Damping Point", "",
                    v => v, v => v,
-                   () => profile.SpeedDampingPoint, v => profile.SpeedDampingPoint = v);
+                   () => baseTab.SpeedDampingPoint, v => baseTab.SpeedDampingPoint = v);
 
             // Equalizer bands — PitHouse uses 0..100, plugin stores 0..400 with
             // 100=flat; both have 100 as the flat reference so a 1:1 mapping
             // preserves the user's intent. Plugin sentinel is -1000.
-            AddEqualizer(plan, dp, "equalizerGain1", "FFB Equalizer 1", () => profile.Equalizer1, v => profile.Equalizer1 = v);
-            AddEqualizer(plan, dp, "equalizerGain2", "FFB Equalizer 2", () => profile.Equalizer2, v => profile.Equalizer2 = v);
-            AddEqualizer(plan, dp, "equalizerGain3", "FFB Equalizer 3", () => profile.Equalizer3, v => profile.Equalizer3 = v);
-            AddEqualizer(plan, dp, "equalizerGain4", "FFB Equalizer 4", () => profile.Equalizer4, v => profile.Equalizer4 = v);
-            AddEqualizer(plan, dp, "equalizerGain5", "FFB Equalizer 5", () => profile.Equalizer5, v => profile.Equalizer5 = v);
-            AddEqualizer(plan, dp, "equalizerGain6", "FFB Equalizer 6", () => profile.Equalizer6, v => profile.Equalizer6 = v);
+            AddEqualizer(plan, dp, "equalizerGain1", "FFB Equalizer 1", () => baseTab.Equalizer1, v => baseTab.Equalizer1 = v);
+            AddEqualizer(plan, dp, "equalizerGain2", "FFB Equalizer 2", () => baseTab.Equalizer2, v => baseTab.Equalizer2 = v);
+            AddEqualizer(plan, dp, "equalizerGain3", "FFB Equalizer 3", () => baseTab.Equalizer3, v => baseTab.Equalizer3 = v);
+            AddEqualizer(plan, dp, "equalizerGain4", "FFB Equalizer 4", () => baseTab.Equalizer4, v => baseTab.Equalizer4 = v);
+            AddEqualizer(plan, dp, "equalizerGain5", "FFB Equalizer 5", () => baseTab.Equalizer5, v => baseTab.Equalizer5 = v);
+            AddEqualizer(plan, dp, "equalizerGain6", "FFB Equalizer 6", () => baseTab.Equalizer6, v => baseTab.Equalizer6 = v);
 
             AddScaledInt(plan, dp, "mechanicalDamper", "Damper", "%", 10,
-                         () => profile.Damper, v => profile.Damper = v);
+                         () => baseTab.Damper, v => baseTab.Damper = v);
             AddScaledInt(plan, dp, "mechanicalFriction", "Friction", "%", 10,
-                         () => profile.Friction, v => profile.Friction = v);
+                         () => baseTab.Friction, v => baseTab.Friction = v);
             AddScaledInt(plan, dp, "naturalInertiaV2", "Inertia", "%", 10,
-                         () => profile.Inertia, v => profile.Inertia = v);
+                         () => baseTab.Inertia, v => baseTab.Inertia = v);
             AddScaledInt(plan, dp, "mechanicalSpringStrength", "Spring", "%", 10,
-                         () => profile.Spring, v => profile.Spring = v);
+                         () => baseTab.Spring, v => baseTab.Spring = v);
             AddScaledInt(plan, dp, "maximumSteeringSpeed", "Max Steering Speed", "%", 10,
-                         () => profile.Speed, v => profile.Speed = v);
+                         () => baseTab.Speed, v => baseTab.Speed = v);
 
             AddInt(plan, dp, "maximumTorque", "Max Torque", "%",
                    v => v, v => v,
-                   () => profile.Torque, v => profile.Torque = v);
+                   () => baseTab.Torque, v => baseTab.Torque = v);
 
             // Game-effect gains: PitHouse 0..100 → plugin 0..255 via ×2.55.
             AddGameGain(plan, dp, "setGameDampingValue", "Game Damper Gain",
-                        () => profile.GameDamper, v => profile.GameDamper = v);
+                        () => baseTab.GameDamper, v => baseTab.GameDamper = v);
             AddGameGain(plan, dp, "setGameFrictionValue", "Game Friction Gain",
-                        () => profile.GameFriction, v => profile.GameFriction = v);
+                        () => baseTab.GameFriction, v => baseTab.GameFriction = v);
             AddGameGain(plan, dp, "setGameInertiaValue", "Game Inertia Gain",
-                        () => profile.GameInertia, v => profile.GameInertia = v);
+                        () => baseTab.GameInertia, v => baseTab.GameInertia = v);
             AddGameGain(plan, dp, "setGameSpringValue", "Game Spring Gain",
-                        () => profile.GameSpring, v => profile.GameSpring = v);
+                        () => baseTab.GameSpring, v => baseTab.GameSpring = v);
 
             // constForceExtraMode is the RAW wire value (0-100), same scale as
             // MozaProfile.Interpolation — PitHouse stores it raw (like
             // maximumSteeringAngle), NOT as its 0-10 slider value. Import 1:1;
             // display divided by 10 to match the plugin's interpolation slider.
             AddInterpolation(plan, dp, "constForceExtraMode", "Interpolation",
-                             () => profile.Interpolation, v => profile.Interpolation = v);
+                             () => baseTab.Interpolation, v => baseTab.Interpolation = v);
 
             AddSkipped(plan, dp, "gameForceFeedbackFilter", "no profile field");
             AddSkipped(plan, dp, "gearJoltLevel", "no profile field");
@@ -211,7 +215,7 @@ namespace Azom.UI.Import
                 plan.NotImported.Add($"standby*IndicatorColor* = [{palette.Count} per-LED entries]    (no profile field for ambient palette)");
 
             // FFB curve — packed in a 12-char string per foxblat decode.
-            AddFfbCurve(plan, dp, profile);
+            AddFfbCurve(plan, dp, baseTab);
 
             // Meta key that's part of every PitHouse preset envelope but isn't
             // a setting the user can change — mark it considered so the
@@ -514,7 +518,7 @@ namespace Azom.UI.Import
         /// [3,5,7,9,11]); point 5's X is fixed at input=100 (no x5 command).
         /// One combined diff row + apply closure writes all nine fields.
         /// </summary>
-        private static void AddFfbCurve(ImportPlan plan, JObject dp, MozaProfile profile)
+        private static void AddFfbCurve(ImportPlan plan, JObject dp, IBaseTabFields profile)
         {
             plan.ConsideredKeys.Add("forceFeedbackMaping");
             var t = dp["forceFeedbackMaping"];

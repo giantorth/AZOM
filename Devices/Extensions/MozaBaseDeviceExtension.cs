@@ -10,6 +10,7 @@ using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using Azom.Devices.Haptics;
+using Azom.Resources;
 using Azom.Devices.Led;
 using Azom.Devices.Ui;
 
@@ -63,7 +64,7 @@ namespace Azom.Devices.Extensions
         // re-asserted every tick.
         private object? _motorsDevice;
 
-        public override string ExtentionTabTitle => "MOZA Wheel Base";
+        public override string ExtentionTabTitle => Strings.TabHeader_Configuration;
 
         /// <summary>Model token this device's definition was written for ("R16"), empty for the legacy shared definition.</summary>
         private string _modelPrefix = "";
@@ -73,18 +74,22 @@ namespace Azom.Devices.Extensions
             // Injection is deferred to DataUpdate() — calling it here would run before
             // LedModuleDevice.SetSettings(), causing a KeyNotFoundException in that call.
 
+            var descriptor = LinkedDevice.DeviceDescriptor;
+            _modelPrefix = MozaDeviceConstants.GetBaseModelPrefix(descriptor?.DeviceTypeID ?? "") ?? "";
+            // Before anything that can throw, so End's removal always has a match.
+            AzomPlugin.BaseDeviceExtensionStarted(_modelPrefix);
+
             pluginManager.AttachDelegate(
-                LinkedDevice.DeviceDescriptor.Name + "_MozaBaseAmbientActive",
+                descriptor!.Name + "_MozaBaseAmbientActive",
                 this.GetType(),
                 () => AzomPlugin.Instance?.IsBaseAmbientLedSupported ?? false);
 
-            _modelPrefix = MozaDeviceConstants.GetBaseModelPrefix(
-                LinkedDevice.DeviceDescriptor?.DeviceTypeID ?? "") ?? "";
-
-            AzomPlugin.BaseAmbientDeviceExtensionActive = true;
-
             TryEarlyProviderInstall();
             RemoveConnectionSubDevice();
+
+            // A page added while the base is already identified: the Base tab's
+            // settings can move onto it now (no-op unless LFE is set to Device).
+            AzomPlugin.Instance?.BaseSettingsHome?.Settle();
         }
 
         /// <summary>
@@ -495,11 +500,12 @@ namespace Azom.Devices.Extensions
 
         public override void End(PluginManager pluginManager)
         {
+            AzomPlugin.BaseDeviceExtensionEnded(_modelPrefix);
+
             pluginManager.DetachDelegate(
                 LinkedDevice.DeviceDescriptor.Name + "_MozaBaseAmbientActive",
                 this.GetType());
 
-            AzomPlugin.BaseAmbientDeviceExtensionActive = false;
             MozaLog.Debug("[AZOM] Base ambient device extension ended");
 
             // Restore SimHub's original driver and drop ours so neither

@@ -424,6 +424,9 @@ namespace Azom.Settings
                     case DeviceProfileKind.Base:
                         if (CurrentBasePageGuid != guid) return;
                         _plugin.HardwareApplier.ApplyBaseAmbientToHardware();
+                        // The Base tab's settings ride this store too while they live here.
+                        if (_plugin.BaseTabProfile is MozaBaseDeviceProfile)
+                            _plugin.HardwareApplier.ApplyBaseToHardware();
                         break;
                     case DeviceProfileKind.Fcs:
                         if (!_plugin.DetectionState.FcsDetected) return;
