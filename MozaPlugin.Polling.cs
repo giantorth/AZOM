@@ -536,6 +536,12 @@ namespace MozaPlugin
                     MozaLog.Info("[AZOM] Wheel param-store storm cleared — resuming identity rechecks.");
                 }
 
+                // Model still unresolved past the first tick: a wheel that answers its
+                // MCU UID but not the model name (faulted original CS) takes the model
+                // it last reported; see TryRestoreWheelModelFromUid.
+                if (DetectionState.NewWheelDetected && WheelModelInfo == null)
+                    _deviceProber?.TryRestoreWheelModelFromUid();
+
                 // wheel-model-name recheck: triggers initial identity resolution
                 // and hot-swap model-change detection. Every tick while unresolved
                 // (fast identity, as before); once resolved the presence ACK is the

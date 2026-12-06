@@ -1,23 +1,23 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using MozaPlugin.Protocol;
 
 namespace MozaPlugin.Diagnostics
 {
     /// <summary>
-    /// Ring buffer of recent firmware-debug frames (raw wire group 0x0E,
-    /// subtype 0x05) received from any of the wheel-bus devices (main bridge,
-    /// wheel, display). The wheel firmware emits unsolicited ASCII status /
+    /// Ring buffer of recent firmware-debug log lines (raw wire group 0x0E,
+    /// subtype 0x05) from the wheel-bus devices (main bridge, base, wheel,
+    /// pedals, handbrake, dash). The firmware emits unsolicited ASCII status /
     /// log lines on this group during operation — e.g.
     /// <c>[INFO]param_manage.c:344 Table 10, Param 11 Written: 1114636288</c>.
-    /// They are not part of the request/response protocol and the rest of the
-    /// plugin ignores them, but they carry useful firmware-side visibility
-    /// (parameter writes, init traces, occasional warnings) so we capture the
-    /// most recent into a small ring buffer for the Diagnostics tab and bundle
-    /// export. Subtype-0x03 error-code reports are counted per code alongside.
+    /// A line longer than one frame arrives in chunks (~60 bytes on a 0x71 rim,
+    /// 24 on the CS behind the R21's NRF quick release) and ends with '\n';
+    /// chunks are joined per source before anything matches on them.
+    /// Subtype-0x03 error-code reports are counted per code alongside.
     ///
     /// Thread safety: a single shared lock guards all mutations. Writers run
-    /// on the serial-read thread (one append per inbound 0x0E frame); the UI
+    /// on the serial-read threads (one call per inbound 0x0E frame); the UI
     /// thread reads via <see cref="Snapshot"/>.
     /// </summary>
     public sealed class FirmwareDebugLog
@@ -46,6 +46,18 @@ namespace MozaPlugin.Diagnostics
         private readonly LinkedList<Entry> _entries = new LinkedList<Entry>();
         private readonly object _gate = new object();
         private long _totalReceived;
+
+        // Partial line per source, until its '\n' chunk arrives.
+        private sealed class PendingLine
+        {
+            public readonly StringBuilder Text = new StringBuilder();
+            public DateTime StartUtc;
+        }
+        private readonly Dictionary<(string Source, byte Dev), PendingLine> _pending =
+            new Dictionary<(string Source, byte Dev), PendingLine>();
+        // Bounds a line whose '\n' chunk was lost and no level tag follows.
+        private const int MaxLineLength = 512;
+        private static readonly string[] NoLines = new string[0];
 
         // ── Wheel param-store fault tracking ────────────────────────────────
         // A wedged wheel parameter subsystem logs "Table Id N, ParamAddr M:
@@ -84,80 +96,90 @@ namespace MozaPlugin.Diagnostics
             new Dictionary<(string Source, int Code), ErrorCodeReport>();
 
         /// <summary>
-        /// Record a firmware-debug frame. <paramref name="rawDeviceId"/> is the
-        /// nibble-swapped device byte from the wire (0x21 main bridge,
-        /// 0x71 / 0x51 wheel, 0xB1 display) — passed in raw form so the source label
-        /// can be derived locally and the caller doesn't need to know the swap.
-        /// Empty text is recorded too (continuation frames split mid-string)
-        /// so the ordering between adjacent fragments is preserved.
-        /// </summary>
-        public void Record(byte rawDeviceId, string text, string? sourceName = null)
-        {
-            var entry = new Entry(
-                DateTime.UtcNow,
-                sourceName ?? SourceNameFor(rawDeviceId),
-                text ?? string.Empty);
-            lock (_gate)
-            {
-                _entries.AddLast(entry);
-                while (_entries.Count > MaxEntries)
-                    _entries.RemoveFirst();
-                _totalReceived++;
-                // Wheel param-store failures. The write-fail line is split
-                // across two frames at a point that moves with the digit count
-                // ("…Failed to Wri" + "te", "…Failed to Wr" + "ite"), so match its
-                // "Table Id N, ParamAddr M:" prefix — read-fail and "Written" lines
-                // never carry "ParamAddr".
-                if (IsWheelSource(rawDeviceId) && text != null)
-                {
-                    bool w = text.Contains("ParamAddr");
-                    bool r = !w && text.Contains("Failed to Read Parameter");
-                    if (w || r)
-                    {
-                        if (w) _paramWriteFails++; else _paramReadFails++;
-                        _recentParamFails.Enqueue(entry.TimestampUtc);
-                        TrimStormWindow(entry.TimestampUtc);
-                        if (_firstParamFailUtc == default) _firstParamFailUtc = entry.TimestampUtc;
-                        _lastParamFailUtc = entry.TimestampUtc;
-                    }
-                }
-            }
-        }
-
-        /// <summary>
         /// Record an inbound group-0x0E frame (dispatch layout, framing stripped):
-        /// a <c>[0x0E][dev][0x05][ascii…]</c> log line, whose text is returned, or a
+        /// a <c>[0x0E][dev][0x05][ascii…]</c> log chunk, or a
         /// <c>[0x0E][dev][0x03][code hi][code lo]…</c> error-code report, counted per
-        /// code. Returns null for anything but a log line. <paramref name="sourceName"/>
-        /// overrides the label derived from the device byte (a standalone device's
-        /// 0x21 isn't the base).
+        /// code. Returns the log lines this frame completed — usually none or one.
+        /// <paramref name="sourceName"/> overrides the label derived from the device
+        /// byte (a standalone device's 0x21 isn't the base).
         /// </summary>
-        public string? RecordFrame(byte[] data, string? sourceName = null)
+        public IReadOnlyList<string> RecordFrame(byte[] data, string? sourceName = null)
         {
             if (data == null || data.Length < 4 || data[0] != 0x0E)
-                return null;
+                return NoLines;
+            byte dev = data[1];
+            string source = sourceName ?? SourceNameFor(dev);
             if (data[2] == 0x03)
             {
                 if (data.Length >= 5)
-                    RecordErrorCode(sourceName ?? SourceNameFor(data[1]), (data[3] << 8) | data[4]);
-                return null;
+                    RecordErrorCode(source, (data[3] << 8) | data[4]);
+                return NoLines;
             }
             if (data[2] != 0x05)
-                return null;
-            string text;
-            try
+                return NoLines;
+            // Non-printables decode as '?'.
+            string chunk = Encoding.ASCII.GetString(data, 3, data.Length - 3).Replace("\0", string.Empty);
+            var now = DateTime.UtcNow;
+            List<string>? lines = null;
+            lock (_gate)
             {
-                // Trim newline / null padding; non-printables decode as '?'.
-                text = System.Text.Encoding.ASCII
-                    .GetString(data, 3, data.Length - 3)
-                    .TrimEnd('\n', '\r', '\0');
+                _totalReceived++;
+                var key = (source, dev);
+                if (!_pending.TryGetValue(key, out var p))
+                    _pending[key] = p = new PendingLine();
+                // A chunk opening with a level tag starts a new line even when the
+                // previous one never got its '\n' (dropped chunk, or firmware that
+                // omits it).
+                if (p.Text.Length > 0 && StartsWithLevelTag(chunk))
+                    CompleteLine(p, source, dev, ref lines);
+                int start = 0;
+                while (true)
+                {
+                    int nl = chunk.IndexOf('\n', start);
+                    int end = nl < 0 ? chunk.Length : nl;
+                    if (end > start)
+                    {
+                        if (p.Text.Length == 0) p.StartUtc = now;
+                        p.Text.Append(chunk, start, end - start);
+                    }
+                    if (nl < 0) break;
+                    CompleteLine(p, source, dev, ref lines);
+                    start = nl + 1;
+                }
+                if (p.Text.Length >= MaxLineLength)
+                    CompleteLine(p, source, dev, ref lines);
             }
-            catch
-            {
-                text = $"<{data.Length - 3} bytes>";
-            }
-            Record(data[1], text, sourceName);
-            return text;
+            return (IReadOnlyList<string>?)lines ?? NoLines;
+        }
+
+        private static bool StartsWithLevelTag(string s) =>
+            s.Length >= 6 && s[0] == '[' && s[5] == ']'
+            && char.IsUpper(s[1]) && char.IsUpper(s[2]) && char.IsUpper(s[3]) && char.IsUpper(s[4]);
+
+        // Caller holds _gate.
+        private void CompleteLine(PendingLine p, string source, byte dev, ref List<string>? lines)
+        {
+            string line = p.Text.ToString().TrimEnd('\r');
+            p.Text.Clear();
+            if (line.Length == 0) return;
+            var entry = new Entry(p.StartUtc, source, line);
+            _entries.AddLast(entry);
+            while (_entries.Count > MaxEntries)
+                _entries.RemoveFirst();
+            (lines ??= new List<string>(1)).Add(line);
+
+            // Wheel param-store failures. Read-fail and "Written" lines never carry
+            // "ParamAddr"; write-fail lines ("Table Id N, ParamAddr M: Failed to
+            // Write") always do.
+            if (!IsWheelSource(dev)) return;
+            bool w = line.Contains("ParamAddr");
+            bool r = !w && line.Contains("Failed to Read Parameter");
+            if (!w && !r) return;
+            if (w) _paramWriteFails++; else _paramReadFails++;
+            _recentParamFails.Enqueue(entry.TimestampUtc);
+            TrimStormWindow(entry.TimestampUtc);
+            if (_firstParamFailUtc == default) _firstParamFailUtc = entry.TimestampUtc;
+            _lastParamFailUtc = entry.TimestampUtc;
         }
 
         private void RecordErrorCode(string source, int code)
@@ -216,6 +238,28 @@ namespace MozaPlugin.Diagnostics
             }
         }
 
+        // Error 30: the legacy CS's Table 8 overwrite fault, re-reported every
+        // ~1.6 s for as long as it lasts (wheel-0x17.md § Legacy "CS").
+        private const int WheelParamOverwriteError = 30;
+
+        /// <summary>True while the wheel's parameter store is failing: a live
+        /// failure storm (<see cref="ParamStormActive"/>), or error 30 still being
+        /// re-reported. HardwareApplier holds flash-backed profile writes meanwhile.</summary>
+        public bool WheelParamStoreFaulted
+        {
+            get
+            {
+                var now = DateTime.UtcNow;
+                lock (_gate)
+                {
+                    TrimStormWindow(now);
+                    if (_recentParamFails.Count >= StormThreshold) return true;
+                    return _errorCodes.TryGetValue((WheelSourceName, WheelParamOverwriteError), out var r)
+                        && now - r.LastUtc <= StormWindow;
+                }
+            }
+        }
+
         // Caller must hold _gate.
         private void TrimStormWindow(DateTime nowUtc)
         {
@@ -223,9 +267,9 @@ namespace MozaPlugin.Diagnostics
                 _recentParamFails.Dequeue();
         }
 
-        /// <summary>Total number of frames recorded across the connection
-        /// lifetime (including ones that fell out of the ring). Diagnostics
-        /// displays this so the user can see firmware-chatter rate.</summary>
+        /// <summary>Total number of log frames (chunks) received across the
+        /// connection lifetime, including lines that fell out of the ring.
+        /// Diagnostics displays this so the user can see firmware-chatter rate.</summary>
         public long TotalReceived
         {
             get { lock (_gate) return _totalReceived; }
@@ -259,6 +303,7 @@ namespace MozaPlugin.Diagnostics
                 _lastParamFailUtc = default;
                 _recentParamFails.Clear();
                 _errorCodes.Clear();
+                _pending.Clear();
             }
         }
 
@@ -268,6 +313,8 @@ namespace MozaPlugin.Diagnostics
             => rawDeviceId == MozaProtocol.WheelDeviceIdSwapped
             || rawDeviceId == MozaProtocol.Wheel15DeviceIdSwapped;
 
+        internal const string WheelSourceName = "wheel";
+
         /// <summary>Map the raw (nibble-swapped) wire device byte to a
         /// human-readable source label for diagnostics. Unknown devices fall
         /// back to a hex display so unmapped firmware sources are still
@@ -275,16 +322,16 @@ namespace MozaPlugin.Diagnostics
         internal static string SourceNameFor(byte rawDeviceId)
         {
             // Wire device byte = swap(actual device id).
-            // 0x21 ↔ 0x12 = main bridge
-            // 0x71 ↔ 0x17, 0x51 ↔ 0x15 = wheel
-            // 0xB1 ↔ 0x1B = display sub-device
             switch (rawDeviceId)
             {
-                case 0x21: return "main";
-                case MozaProtocol.WheelDeviceIdSwapped:
-                case MozaProtocol.Wheel15DeviceIdSwapped:
-                    return "wheel";
-                case 0xB1: return "display";
+                case 0x21: return "main";                              // 0x12 main bridge
+                case 0x31: return "base";                              // 0x13 base / motor
+                case MozaProtocol.DashDeviceIdSwapped: return "dash";  // 0x14
+                case MozaProtocol.WheelDeviceIdSwapped:                // 0x17
+                case MozaProtocol.Wheel15DeviceIdSwapped:              // 0x15
+                    return WheelSourceName;
+                case 0x91: return "pedals";                            // 0x19
+                case 0xB1: return "handbrake";                         // 0x1B
                 default:   return $"dev=0x{rawDeviceId:X2}";
             }
         }

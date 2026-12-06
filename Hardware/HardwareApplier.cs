@@ -993,7 +993,16 @@ namespace MozaPlugin.Hardware
             // resolves identity within ~1-2 s and DeviceProber re-applies then; a wheel
             // we can't identify is left alone rather than poked with guessed config.
             var model = _plugin.WheelModelInfo;   // null until identity resolves
-            if (_detectionState.NewWheelDetected && model != null)
+            // Hold every persistent write — colour arrays included, which are flash
+            // too on the original CS (Table 8 Params 33–42) — while the wheel's param
+            // store is failing (storm, or error 30 still re-reported). Skipped writes
+            // aren't cached, so the apply after the wheel reboots and re-detects
+            // writes whatever actually differs. User edits still write through.
+            bool storeFaulted = _detectionState.NewWheelDetected && model != null
+                && _plugin.FirmwareDebugLogForDiagnostics.WheelParamStoreFaulted;
+            if (storeFaulted)
+                MozaLog.Info("[AZOM] Wheel parameter store is faulted — holding this apply's wheel settings until it re-detects");
+            if (_detectionState.NewWheelDetected && model != null && !storeFaulted)
             {
                 // Capability snapshot for the (now identified) active wheel.
                 int rpmCount = model.RpmLedCount;

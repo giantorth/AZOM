@@ -95,6 +95,9 @@ namespace MozaPlugin.Devices
 
         public volatile bool Group3ColorsRead;
         public volatile string LastKnownWheelModel = "";
+        // LastKnownWheelModel came from MozaPluginSettings.KnownWheelModels (the
+        // wheel answered its MCU UID but never the model name), not a live reply.
+        public volatile bool WheelModelFromUidCache;
         // Wheel bus address the prober locked (0 = never locked). MozaDeviceManager's
         // _wheelDeviceId is per-instance and defaults to 0x17, but the detected flags
         // above ride this bag across a persistent-wire plugin reload — so the id has
@@ -240,6 +243,7 @@ namespace MozaPlugin.Devices
             Group3ColorsRead = false;
             ResetWheelPollMisses();
             LastKnownWheelModel = "";
+            WheelModelFromUidCache = false;
             LastKnownWheelDeviceId = 0;
             NewWheelActingOldProtocol = false;
             NewWheelActingOldModel = "";

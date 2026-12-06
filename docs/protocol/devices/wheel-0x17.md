@@ -535,7 +535,25 @@ answered `0x40` reads, `0x02`, `0x06` (MCU UID) and `0x11`, but never model-name
 sw, hw, serial, `0x04`, `0x05` or `0x09`. The reporter says Pit House can't detect
 the wheel in that state either until the base is power-cycled. On this rim the
 fault is the firmware's; the plugin has to ride it out (liveness and storm guard
-below), not avoid it.
+below), not avoid it. ZKHHTA9M (same rig, plugin with the liveness fix) opened the
+same way: error 30 from the first second and 11 min of unanswered model-name reads.
+The plugin held the lock but could never name the wheel, so SimHub and Control
+Mapper showed no CS (fixed by the UID cache below).
+
+**Onset with the plugin attached (V0SM548S, same rig).** After a base power cycle
+the wheel booted healthy (`ParamTableValidate: Found Table Id 8 Successfully`,
+model `CS` at 16:51:55). The plugin's connect-time RPM-colour writes landed
+(`Table 8, Param 33…41 Written`). From then on the host sent the wheel only the
+1-byte `0x43` keepalive every 5 s and a model-name read every 10 s, all answered. At
+16:53:59, 2 min after the colour writes, the sweep started at Param 60 and ran about
+three passes (368 lines in 35 s). Model-name went unanswered from then on. At
+16:54:34 the wheel's log stopped mid-line. 4 s later the base logged
+`daemon_wheel.c:427 steer_connected 0`, 7 s after that it re-paired the NRF link
+(`Reconnect the Wnfw Wheel!`), and the wheel booted again and answered as `CS`. No
+error 30 this time. The capture can't tell a wheel reset from the user re-seating
+the rim. This rim's log arrives in 24-byte chunks with `\n` ending each line, so a
+`Failed to Read Parameter` line spans three frames. The storm guard matched single
+frames until 1.7.8 and never fired on this wheel.
 
 **CS Table 8 layout.** On this firmware Table 8 plays the role Table 2 has on
 newer rims. From the param-write echoes in those two bundles:
@@ -577,11 +595,30 @@ calibration fixes it (see `paddles-calibration`).
 **Runtime self-protection (implemented 2026-08-10).** `FirmwareDebugLog.ParamStormActive` counts param failures
 (`Failed to Read Parameter` lines, plus write failures matched on `ParamAddr`) from either wheel log channel (`0x71` / `0x51`) in a trailing 10 s window; ≥ 3 marks a storm (and logs a
 one-time SimHub warning so it's on record even if the user never opens the pane).
+Matching runs on whole lines: chunks are joined per source up to their `\n` (see
+[`../periodic/group-0x0E-param-reader.md`](../periodic/group-0x0E-param-reader.md)).
 While a storm is active the plugin skips the heavy LED-capability read batch on
 re-detect (so it stops feeding the dogging loop) and the AZOM pane raises a header
 banner whose "Enable Serial Capture" button jumps the user to the serial-capture
 section so they can grab the traffic for us. The keepalives above are
 intentionally exempt.
+
+**Held writes.** While the store is failing (`FirmwareDebugLog.WheelParamStoreFaulted`:
+a storm, or error 30 re-reported within the last 10 s) `ApplyWheelToHardware` writes
+no persistent wheel settings, colour arrays included, since on this rim they are
+Table 8 Params 33–42. Held values aren't cached, so the apply after the wheel
+re-detects writes whatever differs. User edits still write through.
+
+**Identifying a faulted wheel (UID cache).** A faulted CS answers `0x06` (MCU UID)
+but not model-name. `MozaPluginSettings.KnownWheelModels` maps a truncated SHA-256 of
+each new-protocol wheel's UID to the model it last reported (never the raw UID; the
+settings file goes into bundles). When model-name is still unanswered 5 s after
+detection and the UID is known, `DeviceProber.TryRestoreWheelModelFromUid` resolves
+the wheel as that model through the normal first-sight path. The fallback sends
+nothing itself, and the profile apply it triggers is held while error 30 lasts. A
+later live reply confirms the model, or triggers the normal hot-swap reset if it
+differs. Diagnostics mark a remembered model. Whether a faulted CS takes LED frames
+is unconfirmed.
 
 **Liveness through the fault.** Every group-`0x0E` frame from the locked wheel's own
 channel (`0x71` on `0x17`, `0x51` on `0x15`), log line or error-code report, resets the

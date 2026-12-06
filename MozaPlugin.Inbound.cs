@@ -38,6 +38,52 @@ namespace MozaPlugin
 
         private void OnMessageReceived(byte[] data) => OnMessageReceived(data, fromDashboard: false);
 
+        /// <summary>One complete firmware-debug log line (chunks already joined by
+        /// <see cref="Diagnostics.FirmwareDebugLog.RecordFrame"/>).</summary>
+        private void OnFirmwareLogLine(string text, byte rawDeviceId, bool fromWheel, bool fromDashboard)
+        {
+            // FSR V1 reports its current dashboard/page index via this log on
+            // every switch (incl. wheel-side HID combo): "Table 7, Param 6
+            // Written: <N>". Parse it so the plugin follows wheel-initiated
+            // switches. See docs/protocol/devices/wheel-0x17.md § Group 0x42.
+            if (fromWheel && IsFsr1DisplayWheel)
+                _fsr1Cm1Mapping.TryFollowFsr1DashboardLog(text);
+            // Wheel heartbeat reports the multi-mode dial word (Table 2 Param 62).
+            if (fromWheel)
+                TryFollowMultiDialHeartbeat(text);
+            // Logged alongside the 3f 71 08 03 calibration result handled below.
+            if (fromWheel && text.Contains("Paddle Calib Success"))
+                _data?.NotePaddleCalibResult(0x03);
+            // A CM1 base-bridged dash reports its current page via the byte-identical
+            // "Table 7, Param 6 Written: N" log on dev 0x41 (0x14 swapped). Follow it.
+            if (rawDeviceId == 0x41 && DashIsCm1)
+                _fsr1Cm1Mapping.TryFollowCm1DashboardLog(text);
+            // CM2 meter heartbeat vocabulary identifies its firmware era (LED
+            // command family) — see DetectCm2LedFirmwareEra. A base-bridged CM2
+            // logs as the dash sub-device (raw 0x41) on the wheelbase pipe; a
+            // standalone-USB CM2 logs as its own main MCU (raw 0x21) on the
+            // dashboard pipe.
+            if ((rawDeviceId == 0x41 && !DashIsCm1) || (fromDashboard && rawDeviceId == 0x21))
+                DetectCm2LedFirmwareEra(text);
+            // The main bridge logs steering-wheel (rim) attach/detach edges
+            // here as "steer_connected <N>" / "Gpw Wheel Disconnected". A rim
+            // pull is NOT a USB/serial disconnect, so the poll-miss hot-swap
+            // path never fires — this is the only signal that tears down the
+            // stale cached identity/catalog. See TryHandleWheelConnectionLog.
+            // Wheelbase pipe only: a standalone CM2's 0x21 logs are the dash's
+            // own MCU, not the main bridge.
+            if (rawDeviceId == 0x21 && !fromDashboard)
+                TryHandleWheelConnectionLog(text);
+            if (MozaLog.WireDebugEnabled)
+                // NoRing: these arrive at ~1/s per device and are already
+                // retained in FirmwareDebugLog (its own ring, printed in the
+                // diagnostics dump) and in the wire trace. Mirroring them into
+                // MozaLog's ring as well cost 54 % of the bundle's log — the
+                // connect/handshake lines were long gone by report time.
+                MozaLog.DebugNoRing(
+                    $"[AZOM] firmware-debug src={(fromDashboard ? "dash" : global::MozaPlugin.Diagnostics.FirmwareDebugLog.SourceNameFor(rawDeviceId))}: {text}");
+        }
+
         // fromDashboard: frame arrived on the standalone-USB dashboard pipe (CM2 on
         // its own port) rather than the wheelbase pipe. Both pipes share this handler
         // and both tag their own main MCU as raw 0x21, so device id alone can't tell
@@ -53,9 +99,9 @@ namespace MozaPlugin
                 _deviceManager.MarkDashAlive();
 
             // Firmware debug frames (raw wire group 0x0E) are unsolicited, not part
-            // of the request/response protocol: subtype 0x05 carries ASCII log lines
-            // from the wheel-bus firmware (main bridge / wheel / display), subtype
-            // 0x03 a repeating error-code report. Recorded for diagnostics, then
+            // of the request/response protocol: subtype 0x05 carries ASCII log text
+            // from the wheel-bus firmware (one line per '\n', often in several
+            // chunks), subtype 0x03 a repeating error-code report. Recorded, then
             // short-circuited so MozaResponseParser doesn't try to match them.
             if (data.Length >= 1 && data[0] == MozaProtocol.FirmwareDebugGroup)
             {
@@ -70,49 +116,10 @@ namespace MozaPlugin
                 bool fromWheel = !fromDashboard && _deviceManager.IsLockedWheelRawId(rawDeviceId);
                 if (fromWheel)
                     _deviceManager.MarkWheelAlive();
-                var text = _firmwareDebugLog.RecordFrame(data);
-                if (text == null)
-                    return;
-                // FSR V1 reports its current dashboard/page index via this log on
-                // every switch (incl. wheel-side HID combo): "Table 7, Param 6
-                // Written: <N>". Parse it so the plugin follows wheel-initiated
-                // switches. See docs/protocol/devices/wheel-0x17.md § Group 0x42.
-                if (fromWheel && IsFsr1DisplayWheel)
-                    _fsr1Cm1Mapping.TryFollowFsr1DashboardLog(text);
-                // Wheel heartbeat reports the multi-mode dial word (Table 2 Param 62).
-                if (fromWheel)
-                    TryFollowMultiDialHeartbeat(text);
-                // Logged alongside the 3f 71 08 03 calibration result handled below.
-                if (fromWheel && text.Contains("Paddle Calib Success"))
-                    _data?.NotePaddleCalibResult(0x03);
-                // A CM1 base-bridged dash reports its current page via the byte-identical
-                // "Table 7, Param 6 Written: N" log on dev 0x41 (0x14 swapped). Follow it.
-                if (rawDeviceId == 0x41 && DashIsCm1)
-                    _fsr1Cm1Mapping.TryFollowCm1DashboardLog(text);
-                // CM2 meter heartbeat vocabulary identifies its firmware era (LED
-                // command family) — see DetectCm2LedFirmwareEra. A base-bridged CM2
-                // logs as the dash sub-device (raw 0x41) on the wheelbase pipe; a
-                // standalone-USB CM2 logs as its own main MCU (raw 0x21) on the
-                // dashboard pipe.
-                if ((rawDeviceId == 0x41 && !DashIsCm1) || (fromDashboard && rawDeviceId == 0x21))
-                    DetectCm2LedFirmwareEra(text);
-                // The main bridge logs steering-wheel (rim) attach/detach edges
-                // here as "steer_connected <N>" / "Gpw Wheel Disconnected". A rim
-                // pull is NOT a USB/serial disconnect, so the poll-miss hot-swap
-                // path never fires — this is the only signal that tears down the
-                // stale cached identity/catalog. See TryHandleWheelConnectionLog.
-                // Wheelbase pipe only: a standalone CM2's 0x21 logs are the dash's
-                // own MCU, not the main bridge.
-                if (rawDeviceId == 0x21 && !fromDashboard)
-                    TryHandleWheelConnectionLog(text);
-                if (MozaLog.WireDebugEnabled)
-                    // NoRing: these arrive at ~1/s per device and are already
-                    // retained in FirmwareDebugLog (its own ring, printed in the
-                    // diagnostics dump) and in the wire trace. Mirroring them into
-                    // MozaLog's ring as well cost 54 % of the bundle's log — the
-                    // connect/handshake lines were long gone by report time.
-                    MozaLog.DebugNoRing(
-                        $"[AZOM] firmware-debug src={(global::MozaPlugin.Diagnostics.FirmwareDebugLog.SourceNameFor(rawDeviceId))}: {text}");
+                // A standalone CM2 tags its own MCU 0x21 too; label it as the dash.
+                var lines = _firmwareDebugLog.RecordFrame(data, fromDashboard ? "dash" : null);
+                for (int i = 0; i < lines.Count; i++)
+                    OnFirmwareLogLine(lines[i], rawDeviceId, fromWheel, fromDashboard);
                 return;
             }
 
