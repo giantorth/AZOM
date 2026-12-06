@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="Azom.UI.SettingsControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:profilescommon="clr-namespace:SimHub.Plugins.ProfilesCommon;assembly=SimHub.Plugins"
              xmlns:ctrl="clr-namespace:MozaControls"
              xmlns:ui="clr-namespace:Azom.UI"
@@ -224,16 +225,21 @@
                                 </ItemsControl>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                                <StackPanel.Resources>
+                                    <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
+                                </StackPanel.Resources>
                                 <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
                                         Margin="0,0,8,0" VerticalAlignment="Center"
                                         Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
                                 <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
                                         Margin="0,0,8,0" VerticalAlignment="Center"
                                         Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
-                                <Button Content="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
-                                        Margin="0,0,8,0" VerticalAlignment="Center"
+                                <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconOptions}"
+                                        ToolTip="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
+                                        Margin="0,0,6,0" VerticalAlignment="Center"
                                         Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
-                                <Button Content="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
+                                <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconUsb}"
+                                        ToolTip="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
                                         Margin="0,0,8,0" VerticalAlignment="Center"
                                         Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
                                 <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"

@@ -305,13 +305,16 @@
     </Style>
 
     <!-- Square icon-only button. Content is a stroked MozaIcons Geometry, drawn in
-         the button's Foreground so it follows the hover/disabled colours. -->
+         the button's Foreground so it follows the hover/disabled colours, at
+         IconButtonGlyphSize (override it in a container's Resources). -->
+    <sys:Double x:Key="IconButtonGlyphSize">14</sys:Double>
     <Style x:Key="MozaIconButton" TargetType="Button" BasedOn="{StaticResource MozaButton}">
         <Setter Property="Padding" Value="7"/>
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <Path Data="{Binding}" Width="14" Height="14" Stretch="Uniform"
+                    <Path Data="{Binding}" Stretch="Uniform"
+                          Width="{DynamicResource IconButtonGlyphSize}" Height="{DynamicResource IconButtonGlyphSize}"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                           StrokeThickness="1.5" Fill="{x:Null}"
                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
