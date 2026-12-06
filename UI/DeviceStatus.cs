@@ -160,7 +160,7 @@ namespace Azom.UI
     }
 
     /// <summary>
-    /// One line of the Status tab. Immutable apart from <see cref="CanOpen"/>,
+    /// One line of the Status tab. Immutable apart from <see cref="CanOpenSettings"/>,
     /// which the host sets from its tab visibility before diffing; equality
     /// covers every field so an unchanged list skips the re-render.
     /// </summary>
@@ -195,15 +195,15 @@ namespace Azom.UI
         }
         public bool CanRestart => State == DeviceStatusState.RestartRequired;
         // A device SimHub has but whose extension isn't running (e.g. disabled) gets
-        // Open in SimHub rather than a second Add.
+        // Open Device rather than a second Add.
         public bool CanAdd => State == DeviceStatusState.NotAdded && Identity.Kind != DeviceIdentityKind.None
             && !SimHubInstanceId.HasValue;
-        public bool CanOpenInSimHub => SimHubInstanceId.HasValue;
+        public bool CanOpenDevice => SimHubInstanceId.HasValue;
         public bool HasDetail => Detail.Length != 0;
         public bool HasMessages => Messages.Count != 0;
 
-        /// <summary>The row's tab exists and is showing.</summary>
-        public bool CanOpen { get; set; }
+        /// <summary>The row's plugin tab exists and is showing.</summary>
+        public bool CanOpenSettings { get; set; }
 
         public DeviceStatusRow(string key, string name, string detail, DeviceStatusState state, string stateText,
             IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null)
@@ -245,7 +245,7 @@ namespace Azom.UI
                   && Identity.Equals(other.Identity)
                   && Tab == other.Tab
                   && SimHubInstanceId == other.SimHubInstanceId
-                  && CanOpen == other.CanOpen
+                  && CanOpenSettings == other.CanOpenSettings
                   && Messages.Count == other.Messages.Count))
                 return false;
             for (int i = 0; i < Messages.Count; i++)

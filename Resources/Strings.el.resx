@@ -1114,7 +1114,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Υποβλήθηκε για έγκριση.</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>Κατάσταση</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>Συσκευές</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>Προστέθηκαν στο SimHub, χωρίς σύνδεση</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Συσκευές εκτός σύνδεσης</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Δεν εντοπίστηκαν συσκευές MOZA.</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>Έτοιμο</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>Αναγνώριση</value></data>
@@ -1137,7 +1137,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>Προσθήκη στο SimHub</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Προβολή κατάστασης</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Συσκευές που χρειάζονται προσοχή: {0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Άνοιγμα στο SimHub</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Διαμόρφωση</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Μετακίνηση ρυθμίσεων βάσης</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα μετακινηθεί στη σελίδα συσκευής της βάσης στο SimHub και οι ρυθμίσεις βάσης κάθε προφίλ θα μεταφερθούν εκεί στα δικά της προφίλ.
@@ -1146,4 +1145,6 @@ Id: {2}</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα επιστρέψει σε αυτό το πρόσθετο και τα προφίλ της βάσης θα επιστρέψουν τις ρυθμίσεις βάσης στα κύρια προφίλ.
 
 Συνέχεια;</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Άνοιγμα συσκευής</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
 </root>

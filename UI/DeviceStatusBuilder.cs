@@ -354,7 +354,7 @@ namespace Azom.UI
             }
         }
 
-        // Each row's SimHub device, for Open in SimHub: its own definition over a
+        // Each row's SimHub device, for Open Device: its own definition over a
         // legacy shared one, then a connected instance over an idle duplicate.
         private static void LinkSimHubDevices(List<SimHubDevice> devices, List<Draft> rows)
         {

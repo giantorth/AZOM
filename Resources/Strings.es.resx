@@ -1120,7 +1120,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Enviado para revisión.</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>Estado</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>Dispositivos</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>Añadidos en SimHub, sin conectar</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Dispositivos desconectados</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>No se han detectado dispositivos MOZA.</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>Listo</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>Identificando</value></data>
@@ -1143,7 +1143,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>Añadir a SimHub</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Ver estado</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Dispositivos que requieren atención: {0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Abrir en SimHub</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Configuración</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Mover los ajustes de la base</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>La pestaña Base pasará a la página del dispositivo de la base en SimHub, y los ajustes de la base de cada perfil pasarán a los perfiles propios de esa base.
@@ -1152,4 +1151,6 @@ Id: {2}</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>La pestaña Base volverá a este plugin, y los perfiles de la base devolverán sus ajustes de la base a los perfiles principales.
 
 ¿Continuar?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Abrir dispositivo</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Abrir ajustes</value></data>
 </root>

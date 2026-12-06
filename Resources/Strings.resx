@@ -1122,7 +1122,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Submitted for review.</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>Devices</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>Added in SimHub, not connected</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Offline Devices</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>No MOZA devices detected.</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>Identifying</value></data>
@@ -1145,7 +1145,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>Add to SimHub</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>View status</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Devices needing attention: {0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Open in SimHub</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Configuration</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Move Wheelbase Settings</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>The Base tab will move to the wheelbase's device page in SimHub, and each profile's wheelbase settings will move into that wheelbase's own profiles there.
@@ -1154,4 +1153,6 @@ Continue?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>The Base tab will move back to this plugin, and the wheelbase's profiles will hand their wheelbase settings back to the main profiles.
 
 Continue?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Open Device</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Open Settings</value></data>
 </root>

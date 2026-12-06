@@ -1114,7 +1114,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>검토를 위해 제출했습니다.</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>상태</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>장치</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>SimHub에 추가됨, 연결 안 됨</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>오프라인 장치</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>감지된 MOZA 장치가 없습니다.</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>준비됨</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>확인 중</value></data>
@@ -1137,7 +1137,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>SimHub에 추가</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>상태 보기</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>확인이 필요한 장치: {0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>SimHub에서 열기</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>구성</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>베이스 설정 이동</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>베이스 탭이 SimHub의 휠베이스 장치 페이지로 이동하고, 각 프로필의 휠베이스 설정이 해당 휠베이스의 자체 프로필로 이동합니다.
@@ -1146,4 +1145,6 @@ Id: {2}</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>베이스 탭이 이 플러그인으로 돌아오고, 휠베이스의 프로필이 휠베이스 설정을 기본 프로필로 되돌립니다.
 
 계속하시겠습니까?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>장치 열기</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>설정 열기</value></data>
 </root>

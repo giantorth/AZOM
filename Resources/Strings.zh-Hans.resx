@@ -1115,7 +1115,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>已提交审核。</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>状态</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>设备</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>已在 SimHub 中添加，未连接</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>离线设备</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>未检测到 MOZA 设备。</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>就绪</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>识别中</value></data>
@@ -1138,7 +1138,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>添加到 SimHub</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>查看状态</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>需要注意的设备：{0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>在 SimHub 中打开</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>配置</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>移动基座设置</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>基座选项卡将移至 SimHub 中该基座的设备页面，每个配置文件中的基座设置将移入该基座自己的配置文件。
@@ -1147,4 +1146,6 @@ Id: {2}</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>基座选项卡将移回此插件，基座的配置文件会将基座设置交还给主配置文件。
 
 是否继续？</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>打开设备</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>打开设置</value></data>
 </root>

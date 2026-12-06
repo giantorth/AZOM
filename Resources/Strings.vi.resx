@@ -1115,7 +1115,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Đã gửi để duyệt.</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>Trạng thái</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>Đã thêm trong SimHub, chưa kết nối</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Thiết bị ngoại tuyến</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Không phát hiện thiết bị MOZA nào.</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>Đang nhận dạng</value></data>
@@ -1138,7 +1138,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>Thêm vào SimHub</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Xem trạng thái</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Thiết bị cần chú ý: {0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Mở trong SimHub</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Cấu hình</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Di chuyển cài đặt đế</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Thẻ Đế sẽ chuyển sang trang thiết bị của đế trong SimHub, và cài đặt đế của mỗi hồ sơ sẽ chuyển vào các hồ sơ riêng của đế đó.
@@ -1147,4 +1146,6 @@ Tiếp tục?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Thẻ Đế sẽ quay lại plugin này, và các hồ sơ của đế sẽ trả cài đặt đế về các hồ sơ chính.
 
 Tiếp tục?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Mở thiết bị</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Mở thiết lập</value></data>
 </root>

@@ -1115,7 +1115,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Отправлено на модерацию.</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>Состояние</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>Устройства</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>Добавлены в SimHub, не подключены</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Устройства не в сети</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Устройства MOZA не обнаружены.</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>Готово</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>Определение</value></data>
@@ -1138,7 +1138,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>Добавить в SimHub</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Показать состояние</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Устройства, требующие внимания: {0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Открыть в SimHub</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Конфигурация</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Перенос настроек базы</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Вкладка «База» переместится на страницу устройства базы в SimHub, а настройки базы из каждого профиля перейдут в собственные профили этой базы.
@@ -1147,4 +1146,6 @@ Id: {2}</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Вкладка «База» вернётся в этот плагин, а профили базы вернут свои настройки базы в основные профили.
 
 Продолжить?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Открыть устройство</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Открыть настройки</value></data>
 </root>

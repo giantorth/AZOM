@@ -314,14 +314,11 @@
             </DataTemplate>
 
             <!-- Status tab row (UI/DeviceStatus.cs DeviceStatusRow): name,
-                 connection/firmware line, problem text, actions, state pill. A row
-                 whose device has a tab opens it on click (StatusRow_MouseLeftButtonUp);
-                 the buttons handle their own clicks, so they don't navigate. Open in
-                 SimHub goes to the device's page in SimHub's Devices list. -->
+                 connection/firmware line, problem text, actions, state. Open Settings
+                 switches to the device's plugin tab; Open Device goes to its page in
+                 SimHub's Devices list. -->
             <DataTemplate x:Key="DeviceStatusRowTemplate">
-                <Border x:Name="Bd" Padding="10,10" CornerRadius="4" Background="Transparent"
-                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
-                        MouseLeftButtonUp="StatusRow_MouseLeftButtonUp">
+                <Border Padding="10,10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -351,16 +348,14 @@
                             <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
                                     Margin="0,0,8,0" VerticalAlignment="Center"
                                     Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
-                            <Button Content="{x:Static res:Strings.Button_OpenInSimHub}" Click="StatusRowOpenInSimHub_Click"
+                            <Button Content="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
                                     Margin="0,0,8,0" VerticalAlignment="Center"
-                                    Visibility="{Binding CanOpenInSimHub, Converter={StaticResource BoolToVisibility}}"/>
+                                    Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
+                            <Button Content="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
+                                    Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
                             <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
                                              Background="Transparent" BorderThickness="0" Padding="0"/>
-                            <Path x:Name="Chevron" Data="{StaticResource IconChevronRight}" Stretch="Uniform"
-                                  Width="10" Height="10" Margin="10,0,0,0" VerticalAlignment="Center"
-                                  Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.5" Fill="{x:Null}"
-                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Visibility="Hidden"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -368,17 +363,6 @@
                     <DataTrigger Binding="{Binding State}" Value="Offline">
                         <Setter TargetName="NameText" Property="Foreground" Value="{StaticResource TextDimBrush}"/>
                     </DataTrigger>
-                    <DataTrigger Binding="{Binding CanOpen}" Value="True">
-                        <Setter TargetName="Bd" Property="Cursor" Value="Hand"/>
-                        <Setter TargetName="Chevron" Property="Visibility" Value="Visible"/>
-                    </DataTrigger>
-                    <MultiDataTrigger>
-                        <MultiDataTrigger.Conditions>
-                            <Condition Binding="{Binding CanOpen}" Value="True"/>
-                            <Condition Binding="{Binding IsMouseOver, ElementName=Bd}" Value="True"/>
-                        </MultiDataTrigger.Conditions>
-                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgCardHoverBrush}"/>
-                    </MultiDataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>
         </ResourceDictionary>

@@ -4,7 +4,6 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace Azom.UI
 {
@@ -34,7 +33,7 @@ namespace Azom.UI
         private StatusTabBadge? _statusBadge;
 
         // The badge every tick; the lists only while the tab is shown. Runs after
-        // the per-tab refreshes, which settle the tab visibility CanOpen reads.
+        // the per-tab refreshes, which settle the tab visibility CanOpenSettings reads.
         private void RefreshStatusTab()
         {
             var now = DateTime.UtcNow;
@@ -51,7 +50,7 @@ namespace Azom.UI
 
             if (!shown) return;
 
-            foreach (var row in report.Devices) row.CanOpen = IsTabShown(TabFor(row.Tab));
+            foreach (var row in report.Devices) row.CanOpenSettings = IsTabShown(TabFor(row.Tab));
             if (!DeviceStatusRow.ListEquals(_statusDevices, report.Devices))
             {
                 StatusDeviceList.ItemsSource = report.Devices;
@@ -89,10 +88,9 @@ namespace Azom.UI
         // In-app target of the plugin-pane banner's summary line.
         private void NavigateToStatus() => MainTabs.SelectedItem = StatusTab;
 
-        // The row's buttons mark the mouse-up handled, so this only sees the row itself.
-        private void StatusRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private void StatusRowOpenSettings_Click(object sender, RoutedEventArgs e)
         {
-            if (!((sender as FrameworkElement)?.DataContext is DeviceStatusRow row) || !row.CanOpen) return;
+            if (!((sender as FrameworkElement)?.DataContext is DeviceStatusRow row)) return;
             var tab = TabFor(row.Tab);
             if (IsTabShown(tab)) MainTabs.SelectedItem = tab;
         }
@@ -105,7 +103,7 @@ namespace Azom.UI
             if (!ok && button != null) button.IsEnabled = true;
         }
 
-        private void StatusRowOpenInSimHub_Click(object sender, RoutedEventArgs e)
+        private void StatusRowOpenDevice_Click(object sender, RoutedEventArgs e)
         {
             if (!((sender as FrameworkElement)?.DataContext is DeviceStatusRow row) || !row.SimHubInstanceId.HasValue) return;
             try { _plugin.ShowSimHubDevice(row.SimHubInstanceId.Value); }

@@ -1203,10 +1203,11 @@ namespace Azom.Resources
         public static string Button_AddToSimHub => Get("Button_AddToSimHub");
         public static string Button_ViewStatus => Get("Button_ViewStatus");
         public static string Banner_DevicesNeedAttentionFmt => Get("Banner_DevicesNeedAttentionFmt");
-        public static string Button_OpenInSimHub => Get("Button_OpenInSimHub");
         public static string TabHeader_Configuration => Get("TabHeader_Configuration");
         public static string Dialog_MoveWheelbaseSettings_Caption => Get("Dialog_MoveWheelbaseSettings_Caption");
         public static string Dialog_MoveWheelbaseSettingsToDevice_Body => Get("Dialog_MoveWheelbaseSettingsToDevice_Body");
         public static string Dialog_MoveWheelbaseSettingsToPlugin_Body => Get("Dialog_MoveWheelbaseSettingsToPlugin_Body");
+        public static string Button_OpenDevice => Get("Button_OpenDevice");
+        public static string Button_OpenSettings => Get("Button_OpenSettings");
     }
 }

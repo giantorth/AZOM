@@ -1120,7 +1120,7 @@ Id: {2}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Sendt inn til gjennomgang.</value></data>
   <data name="TabHeader_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Section_StatusDevices" xml:space="preserve"><value>Enheter</value></data>
-  <data name="Section_StatusOffline" xml:space="preserve"><value>Lagt til i SimHub, ikke tilkoblet</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Frakoblede enheter</value></data>
   <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Ingen MOZA-enheter oppdaget.</value></data>
   <data name="DeviceState_Ready" xml:space="preserve"><value>Klar</value></data>
   <data name="DeviceState_Identifying" xml:space="preserve"><value>Identifiserer</value></data>
@@ -1143,7 +1143,6 @@ Id: {2}</value></data>
   <data name="Button_AddToSimHub" xml:space="preserve"><value>Legg til i SimHub</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Vis status</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Enheter som krever oppmerksomhet: {0}</value></data>
-  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Åpne i SimHub</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Konfigurasjon</value></data>
   <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Flytt basens innstillinger</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Base-fanen flyttes til basens enhetsside i SimHub, og hver profils baseinnstillinger flyttes inn i basens egne profiler der.
@@ -1152,4 +1151,6 @@ Fortsette?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Base-fanen flyttes tilbake til denne utvidelsen, og basens profiler gir baseinnstillingene tilbake til hovedprofilene.
 
 Fortsette?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Åpne enhet</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Åpne innstillinger</value></data>
 </root>
