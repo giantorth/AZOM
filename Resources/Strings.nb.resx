@@ -1010,5 +1010,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Skaler effekter</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Start SimHub på nytt for å fullføre byttet av AZOM-versjon.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x kjører</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>EKSPORTER DASHBORD…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lagre valgt dashbord med bilder og kanaltilpasninger som én .azomdash-fil</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTER DASHBORD…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Installer et .azomdash-dashbord med kanaltilpasningene</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>LAGRE…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Erstatt det</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Jeg har laget dette dashbordet eller har lov til å dele det</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Last opp til enheten etter import</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Kilde</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM-dashbord (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Importert</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Forfatter</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Innhold</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Beskrivelse</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Lisens</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Laget for</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Stikkord</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Din skjerm</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>passer også {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} elementer · {1} bilder · {2} forhåndsvisninger</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Alle {0}-skjermer</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Uventet fil i pakken: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0} er for lang eller inneholder ugyldige tegn.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Lisens støttes ikke: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Pakkeopplysningene er skadet.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Dashbordfilen er skadet eller er ikke et dashbord.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Navn: opptil 64 bokstaver, sifre, mellomrom, - eller _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Bildet er skadet eller i et format som ikke støttes: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Bilde som dashbordet ikke bruker: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Fant ikke bildet: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Laget med en nyere AZOM (pakkeformat {0}). Oppdater AZOM for å importere det.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Ikke en gyldig AZOM-dashbordfil.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Forhåndsvisning {0} er ikke en brukbar PNG.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Filen, eller noe i den, er større enn det delte dashbord tillater.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} elementer; et delt dashbord kan ha høyst {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>samme størrelse og form</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>laget for denne skjermen</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>annen størrelse eller form</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Dette dashbordet</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Kanalstandarder</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Finnes ikke i denne SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>inneholder ugyldige tegn</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>tom</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() kan ikke brukes i en delt tilpasning</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript kan ikke brukes i en delt tilpasning</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>dashbordet bruker ikke denne kanalen</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>lengre enn {0} tegn</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>ikke en kanal AZOM leverer</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Kanaler AZOM ikke leverer: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Den egendefinerte mappen din har et dashbord med dette navnet. Velg et annet navn.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Det finnes et dashbord med dette navnet på enheten.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Det finnes et dashbord med dette navnet i biblioteket ditt.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>Importerte {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Import mislyktes: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Koble til rattet for å installere kanaltilpasningene til dette dashbordet.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Lager forhåndsvisninger…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Lagret {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Kunne ikke lagre: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Oppdaterer kopien importert {0}; tilpasninger du har endret beholdes.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Eksporter dashbord</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Importer dashbord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Ikke byttet: forrige dashbordbytte pågår fortsatt.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Ingen kopi av «{0}» på denne PC-en å eksportere.</value></data>
 </root>

@@ -1005,5 +1005,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Điều chỉnh tỷ lệ hiệu ứng</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Khởi động lại SimHub để hoàn tất việc chuyển phiên bản AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x đang chạy</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>XUẤT BẢNG ĐIỀU KHIỂN…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lưu bảng điều khiển đã chọn, hình ảnh và ánh xạ kênh của nó thành một tệp .azomdash</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>NHẬP BẢNG ĐIỀU KHIỂN…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Cài đặt bảng điều khiển .azomdash cùng ánh xạ kênh của nó</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>NHẬP</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>LƯU…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Thay thế</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Tôi đã tạo bảng điều khiển này hoặc được phép chia sẻ nó</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Tải lên thiết bị sau khi nhập</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Bảng điều khiển AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Đã nhập</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Tác giả</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Giấy phép</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Dành cho</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Màn hình của bạn</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>cũng hợp với {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} phần tử · {1} hình ảnh · {2} bản xem trước</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Mọi màn hình {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Tệp không mong đợi trong gói: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0} quá dài hoặc chứa ký tự không được phép.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Giấy phép không được hỗ trợ: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Thông tin gói bị hỏng.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Tệp bảng điều khiển bị hỏng hoặc không phải bảng điều khiển.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Tên: tối đa 64 chữ cái, chữ số, dấu cách, - hoặc _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Hình ảnh bị hỏng hoặc không đúng định dạng hỗ trợ: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Hình ảnh không được bảng điều khiển sử dụng: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Không tìm thấy hình ảnh: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Được tạo bởi AZOM mới hơn (định dạng gói {0}). Hãy cập nhật AZOM để nhập.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Không phải tệp bảng điều khiển AZOM hợp lệ.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Bản xem trước {0} không phải PNG dùng được.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Tệp hoặc nội dung bên trong lớn hơn mức cho phép với bảng điều khiển chia sẻ.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} phần tử; bảng điều khiển chia sẻ chỉ được tối đa {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>cùng kích thước và hình dạng</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>dành cho màn hình này</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>khác kích thước hoặc hình dạng</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Bảng điều khiển này</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Mặc định kênh</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Không có trong SimHub này: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>chứa ký tự không được phép</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>trống</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>không thể dùng {0}() trong ánh xạ chia sẻ</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>không thể dùng JavaScript trong ánh xạ chia sẻ</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>bảng điều khiển không dùng kênh này</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>dài hơn {0} ký tự</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>không phải kênh AZOM cung cấp</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Các kênh AZOM không cung cấp: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Thư mục tùy chỉnh của bạn đã có bảng điều khiển trùng tên. Hãy chọn tên khác.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Thiết bị đã có bảng điều khiển trùng tên.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Thư viện của bạn đã có bảng điều khiển trùng tên.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>Đã nhập {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Nhập thất bại: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Hãy kết nối vô lăng để cài đặt ánh xạ kênh của bảng điều khiển này.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Đang tạo bản xem trước…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Đã lưu {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Không thể lưu: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Cập nhật bản đã nhập lúc {0}; các ánh xạ bạn đã thay đổi được giữ lại.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Xuất bảng điều khiển</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Nhập bảng điều khiển</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Chưa chuyển: lần chuyển bảng điều khiển trước vẫn chưa xong.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Không có bản sao của "{0}" trên máy này để xuất.</value></data>
 </root>

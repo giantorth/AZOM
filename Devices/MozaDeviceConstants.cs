@@ -302,7 +302,10 @@ namespace Azom.Devices
         /// <summary>Display identities a bridged CM2 answers the group-0x43 model probe
         /// with (docs/protocol/devices/dash-0x14.md). Positive CM2 evidence for the
         /// CM1 discriminator.</summary>
-        private static readonly string[] Cm2DisplayModels = { "S09 Display" };
+        /// <summary>The CM2's display sub-device model name, which is also its
+        /// dashboard <c>productType</c>.</summary>
+        internal const string Cm2DisplayModel = "S09 Display";
+        private static readonly string[] Cm2DisplayModels = { Cm2DisplayModel };
 
         public static bool IsCm2DisplayModel(string? displayModelName)
         {

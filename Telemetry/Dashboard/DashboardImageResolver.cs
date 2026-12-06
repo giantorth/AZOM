@@ -74,18 +74,28 @@ namespace Azom.Telemetry.Dashboard
             }
         }
 
+        /// <summary>Each distinct image the mzdash text references, as lowercase
+        /// (hex, extension), first spelling wins.</summary>
+        public static List<(string Hex, string Ext)> References(string mzdashText)
+        {
+            var result = new List<(string, string)>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Match m in ImageRefRegex.Matches(mzdashText))
+            {
+                string hex = m.Groups[1].Value.ToLowerInvariant();
+                if (!seen.Add(hex)) continue;
+                result.Add((hex, m.Groups[2].Value.ToLowerInvariant()));
+            }
+            return result;
+        }
+
         /// <summary>Each distinct image the mzdash text references, resolved or not.</summary>
         public static List<ImageRef> Resolve(string mzdashText, string? sourceDirectory)
         {
             var result = new List<ImageRef>();
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             List<string>? dirs = null;
-            foreach (Match m in ImageRefRegex.Matches(mzdashText))
+            foreach (var (hex, ext) in References(mzdashText))
             {
-                string hex = m.Groups[1].Value.ToLowerInvariant();
-                string ext = m.Groups[2].Value.ToLowerInvariant();
-                if (!seen.Add(hex)) continue;
-
                 dirs ??= new List<string>(SearchDirectories(sourceDirectory));
                 string fileName = hex + "." + ext;
                 var searched = new List<string>(dirs.Count);

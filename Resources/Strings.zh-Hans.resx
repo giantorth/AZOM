@@ -1005,5 +1005,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>重新缩放效果</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>请重启 SimHub 以完成 AZOM 版本切换。</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x 正在运行</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>导出仪表板…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>将所选仪表板及其图片和通道映射保存为一个 .azomdash 文件</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>导入仪表板…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>安装 .azomdash 仪表板及其通道映射</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>导入</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>保存…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>替换</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>此仪表板由我制作，或我有权分享</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>导入后上传到设备</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>来源</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM 仪表板 (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>已导入</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>作者</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>内容</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>描述</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>许可</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>适用于</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>标签</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>您的显示屏</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>也适用于 {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} 个元素 · {1} 张图片 · {2} 张预览</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>任意 {0} 显示屏</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>包中有意外文件：{0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}过长或包含不允许的字符。</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>不支持的许可：{0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>包信息已损坏。</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>仪表板文件已损坏或不是仪表板。</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>名称：最多 64 个字母、数字、空格、- 或 _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>图片已损坏或格式不受支持：{0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>仪表板未使用的图片：{0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>未找到图片：{0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>由较新版本的 AZOM 创建（包格式 {0}）。请更新 AZOM 后再导入。</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>不是有效的 AZOM 仪表板文件。</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>预览 {0} 不是可用的 PNG。</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>文件或其中内容超出共享仪表板允许的大小。</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} 个元素；共享仪表板最多允许 {1} 个。</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>尺寸和形状相同</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>专为此显示屏制作</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>尺寸或形状不同</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>此仪表板</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>通道默认值</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>此 SimHub 中没有：{0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>包含不允许的字符</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>为空</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>共享映射中不能使用 {0}()</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>共享映射中不能使用 JavaScript</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>仪表板未使用此通道</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>超过 {0} 个字符</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>不是 AZOM 提供数据的通道</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>AZOM 不提供数据的通道：{0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>您的自定义文件夹中已有同名仪表板。请换一个名称。</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>设备上已有同名仪表板。</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>您的库中已有同名仪表板。</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>已导入 {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>导入失败：{0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>请连接方向盘以安装此仪表板的通道映射。</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>正在生成预览…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>已保存 {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>无法保存：{0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>更新于 {0} 导入的副本；您修改过的映射会保留。</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>导出仪表板</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>导入仪表板</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>未切换：上一次仪表板切换尚未完成。</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>此电脑上没有“{0}”的副本可导出。</value></data>
 </root>

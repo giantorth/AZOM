@@ -1002,5 +1002,68 @@
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Re-woof!</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Arf arf arf!</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Woof woof!</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>FLING WOOF-BOARD…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Bury the woof-board, its bones and its sniffs in one .azomdash file</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>FETCH WOOF-BOARD…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Dig up a .azomdash woof-board and its sniffs</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>FETCH!</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>BURY…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Chew it up</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>This is my bone, I can share it</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Carry it to the wheel after fetching</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Sniffed from</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM woof-board (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Fetched!</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Good dog</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>In the bowl</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Bark bark</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Dog tag</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Fetched for</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Sniffs</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Your kennel</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>also sniffs {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} bones · {1} sticks · {2} sniffs</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Any {0} kennel</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Strange smell in the bag: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}: too long a howl!</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Weird dog tag: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>The label got chewed.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>That's not a woof-board, that's a squirrel.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Name: 64 woofs max, no funny sniffs</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Chewed-up picture: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Extra bone nobody wants: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Lost bone: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>A younger pup made this (format {0}). Update AZOM to fetch it.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>That's not a woof-board bag.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Sniff {0} smells wrong.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Too big a bone to carry.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} bones; the bowl holds {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>same size kennel</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>made for this kennel</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>wrong kennel</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>This woof-board</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Pack defaults</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Can't sniff in this SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>funny smell</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>empty bowl</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() is a bad dog</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>no JavaScript in the dog park</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>nobody sniffs this one</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>howl longer than {0}</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>AZOM can't fetch that</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Can't fetch: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Another dog already sleeps here. Pick another name.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>The wheel already has this bone.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>This bone is already buried here.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>Fetched {0}!</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Fetch failed: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Bring the wheel home to bury the sniffs.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Sniffing previews…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Buried {0}!</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Couldn't bury: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Fresh bone for the one fetched {0}; your sniffs stay.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Fling Woof-board</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Fetch Woof-board</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Wait! The last zoomie isn't done.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No "{0}" bone buried on this PC.</value></data>
 </root>

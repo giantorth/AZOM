@@ -799,6 +799,12 @@ namespace Azom.Settings
         // firmware, so this is the knob for bisecting the real limit against hardware.
         public int DjsonImportMaxNodes { get; set; } = 0;
 
+        // Dashboard sharing (Files tab Export…): the author details the export dialog
+        // pre-fills, and where its Save dialog opens. Convenience only.
+        public string ShareAuthorName { get; set; } = "";
+        public string ShareLicense { get; set; } = "";
+        public string LastShareDirectory { get; set; } = "";
+
         /// <summary>
         /// FSR V1 active built-in dashboard/page index (0..18), keyed by wheel-page
         /// GUID. The plugin selects it by sending the group-0x32 cmd-0x81 index write

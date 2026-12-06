@@ -1012,5 +1012,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Rescale Effects</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Restart SimHub to finish switching AZOM versions.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x is running</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORT DASHBOARD…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Save the selected dashboard, its images and its channel mappings as one .azomdash file</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORT DASHBOARD…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Install a .azomdash dashboard and its channel mappings</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>IMPORT</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>SAVE…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Replace it</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>I made this dashboard or have permission to share it</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Upload to the device after importing</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>From</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM dashboard (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Imported</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Contents</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>License</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Made for</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Your display</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>also fits {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} elements · {1} images · {2} previews</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Any {0} display</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Unexpected file in the bundle: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0} is too long or contains characters that aren't allowed.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Unsupported license: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>The bundle's details are damaged.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>The dashboard file is damaged or isn't a dashboard.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Name: up to 64 letters, digits, spaces, - or _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Image is damaged or not a supported format: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Image not used by the dashboard: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Image not found: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Made by a newer AZOM (bundle format {0}). Update AZOM to import it.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Not a valid AZOM dashboard file.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Preview {0} isn't a usable PNG.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>The file, or something in it, is larger than shared dashboards allow.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} elements; a shared dashboard may have at most {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>same size and shape</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>made for this display</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>different size or shape</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>This dashboard</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Channel defaults</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Not in this SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>contains characters that aren't allowed</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>empty</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() can't be used in a shared mapping</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript can't be used in a shared mapping</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>the dashboard doesn't use this channel</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>longer than {0} characters</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>not a channel AZOM feeds</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Channels AZOM doesn't feed: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Your custom folder has a dashboard with this name. Choose another name.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>A dashboard with this name is on the device.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>A dashboard with this name is in your library.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>Imported {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Import failed: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Connect the wheel to install this dashboard's channel mappings.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Rendering previews…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Couldn't save: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Updates the copy imported {0}; mappings you changed are kept.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Export Dashboard</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Import Dashboard</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Not switched: the last dashboard switch is still finishing.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No copy of "{0}" on this PC to export.</value></data>
 </root>

@@ -56,8 +56,10 @@ namespace Azom.Devices.Ui
             using (_suppressor.Begin())
             {
                 InitializeComponent();
-                DashMgmtHost.Content = new DashboardManagementControl();
-                DashFilesHost.Content = new DashboardFilesControl();
+                // Resolved per use: ExpectedModelPrefix is assigned after construction.
+                Func<Guid?> pageGuid = () => _plugin?.DeviceProfiles?.WheelPageGuidFor(ExpectedModelPrefix);
+                DashMgmtHost.Content = new DashboardManagementControl { WheelPageGuid = pageGuid };
+                DashFilesHost.Content = new DashboardFilesControl { WheelPageGuid = pageGuid };
 
                 if (ResolvePlugin())
                     BuildColorSwatches();

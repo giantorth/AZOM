@@ -234,6 +234,20 @@
                                     CornerRadius="12" Background="Blue" Cursor="Hand"
                                     MouseLeftButtonUp="SyncStatusLedSwatch_Click"/>
                         </StackPanel>
+                        <!-- .azomdash sharing of the selected dashboard. Hidden for FSR1/CM1,
+                             whose pages are built in (no mzdash). -->
+                        <StackPanel x:Name="SharePanel" Margin="0,8,0,4">
+                            <WrapPanel Orientation="Horizontal">
+                                <Button Content="{x:Static res:Strings.Button_ExportDashboard}"
+                                        ToolTip="{x:Static res:Strings.Tooltip_ExportDashboard}"
+                                        Margin="0,0,8,4" Click="ExportDashboard_Click"/>
+                                <Button Content="{x:Static res:Strings.Button_ImportDashboard}"
+                                        ToolTip="{x:Static res:Strings.Tooltip_ImportDashboard}"
+                                        Margin="0,0,8,4" Click="ImportDashboard_Click"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="ShareStatusText" Style="{StaticResource MutedHintText}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
                         <!-- FSR1-only byte probe. -->
                         <WrapPanel Orientation="Horizontal" Margin="0,4">
                             <Button x:Name="Fsr1ProbeBtn" Content="Probe bytes" Visibility="Collapsed"

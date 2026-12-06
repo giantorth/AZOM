@@ -4,6 +4,10 @@ All notable changes to the AZOM plugin are documented here.
 
 ## [2.0.0]
 
+## Added
+
+- **Share dashboards as one file;** Export and Import on the Dashboard and Files tabs save and install a `.azomdash` with the dashboard, its images, previews and channel mappings, labelled with the displays it fits.
+
 ## Changed
 
 - **The plugin is now `AzomPlugin.dll`;** it replaces `MozaPlugin.dll`, which it retires on first start, and imports the 1.x settings.

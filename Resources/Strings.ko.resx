@@ -1004,5 +1004,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>효과 재조정</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>AZOM 버전 전환을 마치려면 SimHub를 재시작하세요.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x 실행 중</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>대시보드 내보내기…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>선택한 대시보드와 이미지, 채널 매핑을 하나의 .azomdash 파일로 저장합니다</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>대시보드 가져오기…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>.azomdash 대시보드와 채널 매핑을 설치합니다</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>가져오기</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>저장…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>덮어쓰기</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>이 대시보드를 직접 만들었거나 공유할 권한이 있습니다</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>가져온 후 장치에 업로드</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>출처</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM 대시보드 (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>가져온 항목</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>작성자</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>구성</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>설명</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>라이선스</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>대상 장치</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>태그</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>내 디스플레이</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>{0}에도 맞음</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>요소 {0}개 · 이미지 {1}개 · 미리보기 {2}개</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>모든 {0} 디스플레이</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>번들에 예상치 못한 파일이 있습니다: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}이(가) 너무 길거나 허용되지 않는 문자가 있습니다.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>지원하지 않는 라이선스: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>번들 정보가 손상되었습니다.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>대시보드 파일이 손상되었거나 대시보드가 아닙니다.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>이름: 문자, 숫자, 공백, - 또는 _ 최대 64자</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>이미지가 손상되었거나 지원하지 않는 형식입니다: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>대시보드에서 사용하지 않는 이미지: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>이미지를 찾을 수 없습니다: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>최신 AZOM에서 만든 파일입니다(번들 형식 {0}). 가져오려면 AZOM을 업데이트하세요.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>올바른 AZOM 대시보드 파일이 아닙니다.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>미리보기 {0}은(는) 사용할 수 있는 PNG가 아닙니다.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>파일 또는 그 안의 항목이 공유 대시보드 허용 크기를 넘습니다.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>요소 {0}개: 공유 대시보드는 최대 {1}개까지 가능합니다.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>크기와 모양이 같음</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>이 디스플레이용</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>크기나 모양이 다름</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>이 대시보드</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>채널 기본값</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>이 SimHub에 없음: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>허용되지 않는 문자가 있음</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>비어 있음</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>공유 매핑에서는 {0}()을(를) 쓸 수 없음</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>공유 매핑에서는 JavaScript를 쓸 수 없음</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>대시보드가 이 채널을 쓰지 않음</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>{0}자 초과</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>AZOM이 공급하는 채널이 아님</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>AZOM이 공급하지 않는 채널: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>사용자 지정 폴더에 같은 이름의 대시보드가 있습니다. 다른 이름을 선택하세요.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>장치에 같은 이름의 대시보드가 있습니다.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>라이브러리에 같은 이름의 대시보드가 있습니다.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} 가져옴</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>가져오기 실패: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>이 대시보드의 채널 매핑을 설치하려면 휠을 연결하세요.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>미리보기 생성 중…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>저장됨: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>저장할 수 없음: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>{0}에 가져온 사본을 업데이트합니다. 변경한 매핑은 유지됩니다.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>대시보드 내보내기</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>대시보드 가져오기</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>전환되지 않음: 이전 대시보드 전환이 아직 끝나지 않았습니다.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>내보낼 "{0}"의 사본이 이 PC에 없습니다.</value></data>
 </root>

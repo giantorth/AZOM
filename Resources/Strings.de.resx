@@ -1005,5 +1005,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Effekte neu skalieren</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Starten Sie SimHub neu, um den Wechsel der AZOM-Version abzuschließen.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x läuft</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>DASHBOARD EXPORTIEREN…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Das gewählte Dashboard samt Bildern und Kanal-Zuordnungen als eine .azomdash-Datei speichern</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>DASHBOARD IMPORTIEREN…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Ein .azomdash-Dashboard samt Kanal-Zuordnungen installieren</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTIEREN</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>SPEICHERN…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Ersetzen</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Ich habe dieses Dashboard erstellt oder darf es weitergeben</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Nach dem Import auf das Gerät hochladen</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Quelle</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM-Dashboard (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Importiert</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Autor</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Inhalt</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Lizenz</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Erstellt für</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Schlagwörter</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Ihr Display</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>passt auch auf {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} Elemente · {1} Bilder · {2} Vorschauen</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Jedes {0}-Display</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Unerwartete Datei im Paket: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0} ist zu lang oder enthält unzulässige Zeichen.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Nicht unterstützte Lizenz: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Die Paketangaben sind beschädigt.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Die Dashboard-Datei ist beschädigt oder kein Dashboard.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Name: bis zu 64 Buchstaben, Ziffern, Leerzeichen, - oder _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Bild beschädigt oder in nicht unterstütztem Format: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Vom Dashboard nicht verwendetes Bild: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Bild nicht gefunden: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Mit einer neueren AZOM-Version erstellt (Paketformat {0}). Aktualisieren Sie AZOM, um es zu importieren.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Keine gültige AZOM-Dashboard-Datei.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Vorschau {0} ist kein verwendbares PNG.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Die Datei oder ein Teil davon ist größer, als für geteilte Dashboards erlaubt.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} Elemente; ein geteiltes Dashboard darf höchstens {1} haben.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>gleiche Größe und Form</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>für dieses Display erstellt</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>andere Größe oder Form</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Dieses Dashboard</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Kanal-Standards</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Fehlt in diesem SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>enthält unzulässige Zeichen</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>leer</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() ist in geteilten Zuordnungen nicht erlaubt</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript ist in geteilten Zuordnungen nicht erlaubt</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>das Dashboard nutzt diesen Kanal nicht</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>länger als {0} Zeichen</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>kein Kanal, den AZOM liefert</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Kanäle, die AZOM nicht liefert: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Ihr eigener Ordner enthält ein Dashboard mit diesem Namen. Wählen Sie einen anderen Namen.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Auf dem Gerät gibt es ein Dashboard mit diesem Namen.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>In Ihrer Bibliothek gibt es ein Dashboard mit diesem Namen.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} importiert</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Import fehlgeschlagen: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Verbinden Sie das Lenkrad, um die Kanal-Zuordnungen dieses Dashboards zu installieren.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Vorschauen werden erstellt…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Gespeichert: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Speichern fehlgeschlagen: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Aktualisiert die am {0} importierte Kopie; von Ihnen geänderte Zuordnungen bleiben erhalten.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Dashboard exportieren</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Dashboard importieren</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nicht gewechselt: Der letzte Dashboard-Wechsel läuft noch.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Keine Kopie von „{0}“ auf diesem PC zum Exportieren.</value></data>
 </root>

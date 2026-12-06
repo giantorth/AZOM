@@ -1005,5 +1005,68 @@ Id : {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Remise à l'échelle des effets</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Redémarrez SimHub pour terminer le changement de version d'AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x est en cours d'exécution</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORTER LE TABLEAU DE BORD…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Enregistrer le tableau de bord sélectionné, ses images et ses affectations de canaux dans un seul fichier .azomdash</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTER UN TABLEAU DE BORD…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Installer un tableau de bord .azomdash et ses affectations de canaux</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>ENREGISTRER…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Le remplacer</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>J'ai créé ce tableau de bord ou j'ai l'autorisation de le partager</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Envoyer à l'appareil après l'import</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Source</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Tableau de bord AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Importé</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Auteur</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Contenu</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Licence</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Conçu pour</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Mots-clés</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Votre écran</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>convient aussi à {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} éléments · {1} images · {2} aperçus</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Tout écran {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Fichier inattendu dans le paquet : {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0} : trop long ou contient des caractères non autorisés.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Licence non prise en charge : {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Les informations du paquet sont endommagées.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Le fichier du tableau de bord est endommagé ou n'en est pas un.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Nom : jusqu'à 64 lettres, chiffres, espaces, - ou _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Image endommagée ou dans un format non pris en charge : {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Image non utilisée par le tableau de bord : {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Image introuvable : {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Créé avec un AZOM plus récent (format de paquet {0}). Mettez AZOM à jour pour l'importer.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Ce n'est pas un fichier de tableau de bord AZOM valide.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>L'aperçu {0} n'est pas un PNG utilisable.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Le fichier, ou un élément qu'il contient, dépasse la taille autorisée pour les tableaux de bord partagés.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} éléments ; un tableau de bord partagé peut en avoir au plus {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>même taille et même forme</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>conçu pour cet écran</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>taille ou forme différente</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Ce tableau de bord</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Valeurs par défaut des canaux</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Absent de ce SimHub : {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>contient des caractères non autorisés</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>vide</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() n'est pas autorisé dans une affectation partagée</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript n'est pas autorisé dans une affectation partagée</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>le tableau de bord n'utilise pas ce canal</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>plus de {0} caractères</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>ce n'est pas un canal qu'AZOM alimente</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Canaux qu'AZOM n'alimente pas : {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Votre dossier personnalisé contient un tableau de bord portant ce nom. Choisissez un autre nom.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Un tableau de bord de ce nom se trouve sur l'appareil.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Un tableau de bord de ce nom se trouve dans votre bibliothèque.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} importé</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Échec de l'import : {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Connectez le volant pour installer les affectations de canaux de ce tableau de bord.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Génération des aperçus…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Enregistré : {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Enregistrement impossible : {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Met à jour la copie importée le {0} ; les affectations que vous avez modifiées sont conservées.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Exporter un tableau de bord</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Importer un tableau de bord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Pas de changement : le changement de tableau de bord précédent n'est pas terminé.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Aucune copie de « {0} » sur ce PC à exporter.</value></data>
 </root>

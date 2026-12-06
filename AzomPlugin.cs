@@ -347,12 +347,13 @@ namespace Azom
         internal readonly struct DashboardLibrarySources
         {
             public DashboardLibrarySources(string? studio, string? pitHouseWheel,
-                bool wheelConnected, bool displayKnown, string custom)
+                bool wheelConnected, bool displayKnown, string? shared, string custom)
             {
                 Studio = studio;
                 PitHouseWheel = pitHouseWheel;
                 WheelConnected = wheelConnected;
                 DisplayKnown = displayKnown;
+                Shared = shared;
                 Custom = custom;
             }
 
@@ -363,14 +364,22 @@ namespace Azom
             public string? PitHouseWheel { get; }
             public bool WheelConnected { get; }
             public bool DisplayKnown { get; }
+            /// <summary><see cref="SharedDashboardsFolder"/>; null until the first import creates it.</summary>
+            public string? Shared { get; }
             /// <summary>The user's folder; "" when unset or the same as an automatic source.</summary>
             public string Custom { get; }
         }
 
+        /// <summary>Where imported shared dashboards are installed, one
+        /// <c>&lt;Name&gt;\</c> folder each. Scanned as an automatic library source.</summary>
+        internal static string SharedDashboardsFolder => System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            LocalDataFolder, "SharedDashboards");
+
         /// <summary>
-        /// Studio's projectRoot and PitHouse's copy for the connected wheel are
-        /// automatic — neither tree is a superset of the other. The custom folder
-        /// is an optional extra.
+        /// Studio's projectRoot, PitHouse's copy for the connected wheel and the
+        /// imported shared dashboards are automatic — neither of the first two is a
+        /// superset of the other. The custom folder is an optional extra.
         /// </summary>
         /// <param name="configuredFolder">Overrides <see cref="ActiveTelemetryMzdashFolder"/>.</param>
         internal DashboardLibrarySources GetDashboardLibrarySources(string? configuredFolder = null)
@@ -384,16 +393,19 @@ namespace Azom
                 ? UI.DashboardStudioLauncher.ResolveWheelSyncFolder(Devices.Ui.WheelUiHelpers.UidToHex(uid))
                 : null;
             bool wheelConnected = DetectionState.NewWheelDetected || DetectionState.OldWheelDetected;
+            string sharedPath = SharedDashboardsFolder;
+            string? shared = System.IO.Directory.Exists(sharedPath) ? sharedPath : null;
             string custom = configuredFolder ?? ActiveTelemetryMzdashFolder ?? "";
-            if (SameFolder(custom, studio) || SameFolder(custom, wheel)) custom = "";
-            return new DashboardLibrarySources(studio, wheel, wheelConnected, displayKnown, custom);
+            if (SameFolder(custom, studio) || SameFolder(custom, wheel) || SameFolder(custom, sharedPath)) custom = "";
+            return new DashboardLibrarySources(studio, wheel, wheelConnected, displayKnown, shared, custom);
         }
 
         /// <summary>True when <paramref name="path"/> is already scanned automatically.</summary>
         internal bool IsAutomaticLibraryFolder(string? path)
         {
             var s = GetDashboardLibrarySources("");
-            return SameFolder(path, s.Studio) || SameFolder(path, s.PitHouseWheel);
+            return SameFolder(path, s.Studio) || SameFolder(path, s.PitHouseWheel)
+                || SameFolder(path, SharedDashboardsFolder);
         }
 
         private static bool SameFolder(string? a, string? b)
@@ -441,12 +453,13 @@ namespace Azom
 
         /// <summary>Every folder <see cref="ReloadDashboardLibrary"/> scans, in scan
         /// order: later folders win on a duplicate name, so PitHouse's synced copy
-        /// yields to Studio's editable one, and the custom folder wins over both.</summary>
+        /// yields to Studio's editable one, an imported shared dashboard wins over
+        /// both, and the custom folder wins over everything.</summary>
         internal IReadOnlyList<string> DashboardLibraryFolders(string? configuredFolder = null)
         {
             var s = GetDashboardLibrarySources(configuredFolder);
-            var result = new List<string>(3);
-            foreach (var f in new[] { s.PitHouseWheel, s.Studio, s.Custom })
+            var result = new List<string>(4);
+            foreach (var f in new[] { s.PitHouseWheel, s.Studio, s.Shared, s.Custom })
                 if (!string.IsNullOrEmpty(f) && !result.Any(p => SameFolder(p, f)))
                     result.Add(f!);
             return result;

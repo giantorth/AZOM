@@ -1004,5 +1004,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Επανακλιμάκωση εφέ</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Επανεκκινήστε το SimHub για να ολοκληρωθεί η αλλαγή έκδοσης του AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Το AZOM 1.x εκτελείται</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>ΕΞΑΓΩΓΗ ΤΑΜΠΛΟ…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Αποθήκευση του επιλεγμένου ταμπλό, των εικόνων και των αντιστοιχίσεων καναλιών του σε ένα αρχείο .azomdash</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>ΕΙΣΑΓΩΓΗ ΤΑΜΠΛΟ…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Εγκατάσταση ταμπλό .azomdash μαζί με τις αντιστοιχίσεις καναλιών του</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>ΕΙΣΑΓΩΓΗ</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>ΑΠΟΘΗΚΕΥΣΗ…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Αντικατάσταση</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Δημιούργησα αυτό το ταμπλό ή έχω άδεια να το μοιραστώ</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Μεταφόρτωση στη συσκευή μετά την εισαγωγή</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Προέλευση</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Ταμπλό AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Εισαγωγές</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Δημιουργός</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Περιεχόμενα</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Άδεια χρήσης</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Σχεδιασμένο για</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Ετικέτες</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Η οθόνη σας</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>ταιριάζει και σε {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} στοιχεία · {1} εικόνες · {2} προεπισκοπήσεις</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Οποιαδήποτε οθόνη {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Μη αναμενόμενο αρχείο στο πακέτο: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>Το πεδίο «{0}» είναι πολύ μεγάλο ή περιέχει μη επιτρεπόμενους χαρακτήρες.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Μη υποστηριζόμενη άδεια: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Τα στοιχεία του πακέτου είναι κατεστραμμένα.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Το αρχείο ταμπλό είναι κατεστραμμένο ή δεν είναι ταμπλό.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Όνομα: έως 64 γράμματα, ψηφία, κενά, - ή _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Η εικόνα είναι κατεστραμμένη ή σε μη υποστηριζόμενη μορφή: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Εικόνα που δεν χρησιμοποιείται από το ταμπλό: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Η εικόνα δεν βρέθηκε: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Δημιουργήθηκε από νεότερο AZOM (μορφή πακέτου {0}). Ενημερώστε το AZOM για να το εισαγάγετε.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Δεν είναι έγκυρο αρχείο ταμπλό AZOM.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Η προεπισκόπηση {0} δεν είναι έγκυρο PNG.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Το αρχείο, ή κάτι μέσα σε αυτό, είναι μεγαλύτερο από όσο επιτρέπεται για κοινόχρηστα ταμπλό.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} στοιχεία· ένα κοινόχρηστο ταμπλό μπορεί να έχει έως {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>ίδιο μέγεθος και σχήμα</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>σχεδιασμένο για αυτή την οθόνη</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>διαφορετικό μέγεθος ή σχήμα</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Αυτό το ταμπλό</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Προεπιλογές καναλιών</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Δεν υπάρχει σε αυτό το SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>περιέχει μη επιτρεπόμενους χαρακτήρες</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>κενό</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>το {0}() δεν επιτρέπεται σε κοινόχρηστη αντιστοίχιση</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>το JavaScript δεν επιτρέπεται σε κοινόχρηστη αντιστοίχιση</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>το ταμπλό δεν χρησιμοποιεί αυτό το κανάλι</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>μεγαλύτερο από {0} χαρακτήρες</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>δεν είναι κανάλι που τροφοδοτεί το AZOM</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Κανάλια που δεν τροφοδοτεί το AZOM: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Ο προσαρμοσμένος φάκελός σας έχει ταμπλό με αυτό το όνομα. Επιλέξτε άλλο όνομα.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Υπάρχει ταμπλό με αυτό το όνομα στη συσκευή.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Υπάρχει ταμπλό με αυτό το όνομα στη βιβλιοθήκη σας.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>Εισήχθη: {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Η εισαγωγή απέτυχε: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Συνδέστε το τιμόνι για να εγκατασταθούν οι αντιστοιχίσεις καναλιών αυτού του ταμπλό.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Δημιουργία προεπισκοπήσεων…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Αποθηκεύτηκε: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Η αποθήκευση απέτυχε: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Ενημερώνει το αντίγραφο που εισήχθη {0}· οι αντιστοιχίσεις που αλλάξατε διατηρούνται.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Εξαγωγή ταμπλό</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Εισαγωγή ταμπλό</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Δεν έγινε εναλλαγή: η προηγούμενη εναλλαγή ταμπλό δεν έχει ολοκληρωθεί.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Δεν υπάρχει αντίγραφο του «{0}» σε αυτόν τον υπολογιστή για εξαγωγή.</value></data>
 </root>

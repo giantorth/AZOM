@@ -29,6 +29,11 @@ namespace Azom.Settings
         private static readonly Regex s_legacyNames =
             new Regex(Regex.Escape(SimHubRegistrar.LegacyPrefix), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        /// <summary><paramref name="text"/> with every 1.x property-name prefix
+        /// (<c>MozaPlugin.AZOM.</c>) rewritten to the 2.0 one.</summary>
+        internal static string RewriteLegacyNames(string text)
+            => s_legacyNames.Replace(text, SimHubRegistrar.FullName(""));
+
         /// <summary>
         /// The 1.x settings, converted, when 2.0 has no settings file or backup of
         /// its own yet; null otherwise. Only called while 2.0 is the active plugin,
@@ -47,7 +52,7 @@ namespace Azom.Settings
                 {
                     // Our own settings hold 1.x property names in channel mappings and
                     // formulas (pedal haptics, LEDs, mBooster, $prop('MozaPlugin.AZOM.' + n)).
-                    string text = s_legacyNames.Replace(File.ReadAllText(path), SimHubRegistrar.FullName(""));
+                    string text = RewriteLegacyNames(File.ReadAllText(path));
                     AzomPluginSettings? s;
                     // The deserializer SimHub's ReadCommonSettings uses.
                     using (var reader = new JsonTextReader(new StringReader(text)))

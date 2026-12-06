@@ -13,6 +13,7 @@ using Azom.Resources;
 using Azom.Telemetry;
 using Azom.Telemetry.Dashboard;
 using Azom.UI;
+using Azom.UI.DashboardShare;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
@@ -213,6 +214,68 @@ namespace Azom.Devices.Ui
         /// <summary>True when this (CM2) page's dash is a confirmed CM1 (group-0x35) —
         /// it's driven by the Cm1DisplayDriver with a flat field set, not tier-def.</summary>
         private bool IsCm1 => IsCm2Target && (_plugin?.DashIsCm1 ?? false);
+
+        /// <summary>The hosting wheel page's own store, set by that page; null on the
+        /// generic pages, which follow the attached wheel.</summary>
+        internal Func<Guid?>? WheelPageGuid { get; set; }
+
+        // ── Dashboard sharing (.azomdash) ───────────────────────────────
+
+        private void ExportDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            string? name = TelemetryProfileList.SelectedItem?.ToString();
+            if (string.IsNullOrEmpty(name) || name == "(none)")
+            {
+                ShareStatusText.Text = Strings.Status_PickMzdashFirst;
+                return;
+            }
+            ShareExportSource? source;
+            try
+            {
+                // The wheel-less fallback list names a loaded custom file this way.
+                string path = _plugin.ActiveTelemetryMzdashPath;
+                source = name!.StartsWith("[Custom:", StringComparison.Ordinal)
+                    ? (System.IO.File.Exists(path) ? ShareExporter.FromFile(path) : null)
+                    : ShareActions.SourceForDeviceDashboard(_plugin, ActiveSender?.WheelState, name);
+            }
+            catch (Exception ex)
+            {
+                ShareStatusText.Text = string.Format(Strings.Dialog_ReadMzdashFailed, ex.Message);
+                return;
+            }
+            if (source == null)
+            {
+                ShareStatusText.Text = string.Format(Strings.Status_ShareNoLocalCopy, name);
+                return;
+            }
+            ShareStatusText.Text = "";
+            ShareActions.Export(this, _plugin, source,
+                ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target);
+        }
+
+        private void ImportDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            var ts = ActiveSender;
+            var outcome = ShareActions.Import(this, _plugin,
+                ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target, ts);
+            if (outcome == null) return;
+            string? name = outcome.InstalledName;
+            if (name == null)
+            {
+                ShareStatusText.Text = outcome.Error ?? "";
+                return;
+            }
+            string text = string.Format(Strings.Status_ShareImported, name);
+            if (outcome.UploadRequested && ts != null)
+            {
+                bool? queued = ShareActions.Upload(_plugin, ts, name);
+                if (queued == true) text = string.Format(Strings.Upload_Queued, name);
+                else if (queued == false) text = Strings.Upload_NotStarted;
+            }
+            ShareStatusText.Text = text;
+        }
 
         private void RefreshDashboardManagement()
         {
@@ -756,6 +819,9 @@ namespace Azom.Devices.Ui
                     : global::Azom.Resources.Strings.Button_SendTestPattern;
             }
             TelemetryProfileList.IsEnabled = selectorReady;
+
+            // FSR1 and CM1 pages are built in: nothing to export, nothing an import could upload.
+            SharePanel.Visibility = (fsr1 || IsCm1) ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 
             // Single-byte probe diagnostic: FSR1-only, live whenever its driver runs.
             bool probeOn = _plugin?.Fsr1Probe.Active ?? false;

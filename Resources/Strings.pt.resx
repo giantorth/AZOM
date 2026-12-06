@@ -1004,5 +1004,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efeitos</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Reinicie o SimHub para concluir a troca de versão do AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x está em execução</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORTAR PAINEL…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Salvar o painel selecionado, suas imagens e seus mapeamentos de canal em um único arquivo .azomdash</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTAR PAINEL…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Instalar um painel .azomdash e seus mapeamentos de canal</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTAR</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>SALVAR…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Substituir</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Eu criei este painel ou tenho permissão para compartilhá-lo</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Enviar ao dispositivo após importar</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Origem</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Painel AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Importada</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Autor</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Conteúdo</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Licença</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Feito para</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Etiquetas</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Sua tela</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>também serve para {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} elementos · {1} imagens · {2} prévias</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Qualquer tela {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Arquivo inesperado no pacote: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}: longo demais ou contém caracteres não permitidos.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Licença não suportada: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Os dados do pacote estão danificados.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>O arquivo do painel está danificado ou não é um painel.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Nome: até 64 letras, dígitos, espaços, - ou _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Imagem danificada ou em formato não suportado: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Imagem não usada pelo painel: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Imagem não encontrada: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Criado com um AZOM mais recente (formato de pacote {0}). Atualize o AZOM para importá-lo.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Não é um arquivo de painel AZOM válido.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>A prévia {0} não é um PNG utilizável.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>O arquivo, ou algo dentro dele, é maior do que o permitido para painéis compartilhados.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} elementos; um painel compartilhado pode ter no máximo {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>mesmo tamanho e formato</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>feito para esta tela</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>tamanho ou formato diferente</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Este painel</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Padrões de canal</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Não está neste SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>contém caracteres não permitidos</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>vazio</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() não pode ser usado em um mapeamento compartilhado</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript não pode ser usado em um mapeamento compartilhado</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>o painel não usa este canal</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>mais de {0} caracteres</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>não é um canal que o AZOM alimenta</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Canais que o AZOM não alimenta: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Sua pasta personalizada tem um painel com este nome. Escolha outro nome.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Há um painel com este nome no dispositivo.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Há um painel com este nome na sua biblioteca.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} importado</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Falha na importação: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Conecte o volante para instalar os mapeamentos de canal deste painel.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Gerando prévias…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Salvo: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Não foi possível salvar: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Atualiza a cópia importada em {0}; os mapeamentos que você alterou são mantidos.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Exportar painel</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Importar painel</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Não trocado: a troca de painel anterior ainda não terminou.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Não há cópia de "{0}" neste PC para exportar.</value></data>
 </root>

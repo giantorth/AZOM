@@ -1008,5 +1008,68 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Riscala effetti</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Riavvia SimHub per completare il cambio di versione di AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x è in esecuzione</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>ESPORTA CRUSCOTTO…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Salva il cruscotto selezionato, le sue immagini e le mappature canali in un unico file .azomdash</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTA CRUSCOTTO…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Installa un cruscotto .azomdash con le sue mappature canali</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTA</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>SALVA…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Sostituiscilo</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Ho creato questo cruscotto o ho il permesso di condividerlo</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Carica sul dispositivo dopo l'importazione</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Origine</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Cruscotto AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Importata</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Autore</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Contenuto</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Descrizione</value></data>
+  <data name="Label_ShareLicense" xml:space="preserve"><value>Licenza</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Creato per</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Tag</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Il tuo display</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>adatto anche a {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} elementi · {1} immagini · {2} anteprime</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Qualsiasi display {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>File inatteso nel pacchetto: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}: troppo lungo o contiene caratteri non consentiti.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Licenza non supportata: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>I dati del pacchetto sono danneggiati.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Il file del cruscotto è danneggiato o non è un cruscotto.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Nome: fino a 64 lettere, cifre, spazi, - o _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Immagine danneggiata o in un formato non supportato: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Immagine non usata dal cruscotto: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Immagine non trovata: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Creato con un AZOM più recente (formato pacchetto {0}). Aggiorna AZOM per importarlo.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Non è un file cruscotto AZOM valido.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>L'anteprima {0} non è un PNG utilizzabile.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Il file, o qualcosa al suo interno, supera le dimensioni consentite per i cruscotti condivisi.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} elementi; un cruscotto condiviso può averne al massimo {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>stesse dimensioni e forma</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>creato per questo display</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>dimensioni o forma diverse</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Questo cruscotto</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Predefiniti canali</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Non presente in questo SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>contiene caratteri non consentiti</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>vuoto</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() non è consentito in una mappatura condivisa</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript non è consentito in una mappatura condivisa</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>il cruscotto non usa questo canale</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>più di {0} caratteri</value></data>
+  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>non è un canale fornito da AZOM</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Canali non forniti da AZOM: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>La tua cartella personalizzata contiene un cruscotto con questo nome. Scegli un altro nome.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Sul dispositivo c'è un cruscotto con questo nome.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Nella tua libreria c'è un cruscotto con questo nome.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} importato</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Importazione non riuscita: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Collega il volante per installare le mappature canali di questo cruscotto.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Generazione anteprime…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Salvato: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Impossibile salvare: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Aggiorna la copia importata il {0}; le mappature che hai modificato vengono mantenute.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Esporta cruscotto</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Importa cruscotto</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nessun cambio: il cambio di cruscotto precedente è ancora in corso.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Nessuna copia di «{0}» su questo PC da esportare.</value></data>
 </root>

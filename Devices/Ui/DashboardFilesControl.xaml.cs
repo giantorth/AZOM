@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using Azom.Diagnostics;
 using Azom.Telemetry.Dashboard;
 using Azom.UI;
+using Azom.UI.DashboardShare;
 using Azom.UI.DjsonImport;
 using Azom.Resources;
 using Newtonsoft.Json.Linq;
@@ -34,6 +35,12 @@ namespace Azom.Devices.Ui
         /// <summary>When true this control targets the CM2 dash pipeline
         /// (<c>ActiveCm2Sender</c>), not the wheel. Set by the CM2 device page.</summary>
         internal bool IsCm2Target { get; set; }
+
+        /// <summary>The hosting wheel page's own store, set by that page; null on the
+        /// generic pages, which follow the attached wheel.</summary>
+        internal Func<Guid?>? WheelPageGuid { get; set; }
+
+        private Guid? MappingPageGuid() => ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid);
 
         private global::Azom.Telemetry.TelemetrySender? ActiveSender =>
             _plugin == null ? null : (IsCm2Target ? _plugin.ActiveCm2Sender : _plugin.TelemetrySender);
@@ -306,6 +313,7 @@ namespace Azom.Devices.Ui
             {
                 Owner = Window.GetWindow(this),
             };
+            HostBackdrop.Attach(dialog, this, "djson import");
             dialog.ShowDialog();
 
             if (!dialog.Converted) return;
@@ -326,8 +334,11 @@ namespace Azom.Devices.Ui
         /// happens if the mapping is stored — the mzdash alone just reads whatever the
         /// channel normally carries — so this runs before the library rescan.</para>
         ///
-        /// <para>Keyed to the converted file rather than the active dashboard: the user
-        /// has not selected it yet, and the mapping must be waiting when they do.</para>
+        /// <para>Keyed <c>wheel:&lt;file name&gt;</c> — the name the upload gives it on the
+        /// device, which is the key the telemetry path resolves once it is there — in every
+        /// profile of this page, since the dashboard is the same for every game. It is in
+        /// place before the user selects the dashboard. A re-conversion replaces the set:
+        /// borrowed channels can move between conversions.</para>
         /// </summary>
         private void PublishChannelOverrides(ConversionResult? result, string? mzdashPath)
         {
@@ -335,41 +346,81 @@ namespace Azom.Devices.Ui
             if (_plugin == null || overrides == null || overrides.Count == 0) return;
             if (string.IsNullOrEmpty(mzdashPath)) return;
 
+            var page = MappingPageGuid();
+            if (!page.HasValue)
+            {
+                MozaLog.Warn("[AZOM] DjsonImport: no wheel page to store the channel overrides on; not stored");
+                return;
+            }
             try
             {
-                var profile = _plugin.DashProfileStore.ParseMzdash(mzdashPath!);
-                if (profile == null)
-                {
-                    MozaLog.Warn("[AZOM] DjsonImport: converted dashboard did not re-parse; "
-                               + "channel overrides not stored");
-                    return;
-                }
-
-                // CM2: keyed by the name the upload gives it on the dash (file base name),
-                // which is how the CM2's dashboard picks are keyed.
-                string dashKey = IsCm2Target
-                    ? WheelDashboardKey.Prefix + System.IO.Path.GetFileNameWithoutExtension(mzdashPath)
-                    : DashboardProfileStore.GetDashboardKey(mzdashPath, profile);
-                foreach (var o in overrides)
-                {
-                    if (IsCm2Target)
-                    {
-                        _plugin.ChannelMapping.Set(o.Url, o.Source,
-                            AzomPlugin.Cm2PageGuid, dashKey, _plugin.ActiveCm2Sender);
-                    }
-                    else
-                    {
-                        _plugin.ChannelMapping.Set(o.Url, o.Source, pageGuid: null, fixedDashKey: dashKey);
-                    }
-                }
-
-                MozaLog.Info($"[AZOM] DjsonImport: stored {overrides.Count} channel override(s) "
-                           + $"for '{dashKey}'");
+                string dashKey = WheelDashboardKey.Prefix + System.IO.Path.GetFileNameWithoutExtension(mzdashPath);
+                var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var o in overrides) map[o.Url] = o.Source;
+                int profiles = _plugin.ChannelMapping.ImportDashboardMappings(page.Value, dashKey, map, previous: null);
+                MozaLog.Info($"[AZOM] DjsonImport: stored {map.Count} channel override(s) "
+                           + $"for '{dashKey}' in {profiles} profile(s)");
             }
             catch (Exception ex)
             {
                 MozaLog.Warn($"[AZOM] DjsonImport: could not store channel overrides: {ex}");
             }
+        }
+
+        // ── Dashboard sharing (.azomdash) ───────────────────────────────
+
+        private void ExportDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            ShareExportSource? source = null;
+            if (LibraryMode)
+            {
+                if (UploadLibraryCombo?.SelectedItem is string name && name.Length > 0)
+                    source = ShareExporter.FromLibrary(_plugin.DashCache, name);
+            }
+            else if (System.IO.File.Exists(_uploadPickedFilePath))
+            {
+                try { source = ShareExporter.FromFile(_uploadPickedFilePath); }
+                catch (Exception ex)
+                {
+                    ShareStatusText.Text = string.Format(Strings.Dialog_ReadMzdashFailed, ex.Message);
+                    return;
+                }
+            }
+            if (source == null)
+            {
+                ShareStatusText.Text = Strings.Status_PickMzdashFirst;
+                return;
+            }
+            ShareStatusText.Text = "";
+            ShareActions.Export(this, _plugin, source, MappingPageGuid(), IsCm2Target);
+        }
+
+        private void ImportDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            var outcome = ShareActions.Import(this, _plugin, MappingPageGuid(), IsCm2Target, ActiveSender);
+            if (outcome == null) return;
+            if (outcome.InstalledName == null)
+            {
+                ShareStatusText.Text = outcome.Error ?? "";
+                return;
+            }
+            ShareStatusText.Text = string.Format(Strings.Status_ShareImported, outcome.InstalledName);
+            SelectLibraryEntry(outcome.InstalledName);
+            if (outcome.UploadRequested) StartUpload();
+        }
+
+        /// <summary>Switch the picker to the library and select <paramref name="name"/> —
+        /// the just-imported dashboard, ready to upload.</summary>
+        private void SelectLibraryEntry(string name)
+        {
+            if (UploadSourceSelector != null && UploadSourceSelector.SelectedIndex != 1)
+                UploadSourceSelector.SelectedIndex = 1;
+            SeedUploadLibrary(force: true);
+            if (UploadLibraryCombo != null && UploadLibraryCombo.Items.Contains(name))
+                UploadLibraryCombo.SelectedItem = name;
+            UpdateUploadFolderInfo();
         }
 
         private void StudioCreate_Click(object sender, RoutedEventArgs e)
@@ -522,6 +573,7 @@ namespace Azom.Devices.Ui
                 : s.DisplayKnown ? Strings.Status_DashFolderNoWheelCopy
                 : s.WheelConnected ? Strings.Status_DashFolderNoDisplay
                 : Strings.Status_DashFolderWheelNotConnected;
+            UploadFolderSharedText.Text = s.Shared != null ? s.Shared : Strings.Status_DashFolderNone;
             bool hasCustom = s.Custom.Length > 0;
             UploadFolderCustomText.Text = hasCustom ? ScreenPath(s.Custom) : Strings.Status_DashFolderNone;
             UploadClearFolderButton.Visibility = hasCustom ? Visibility.Visible : Visibility.Collapsed;
@@ -573,7 +625,9 @@ namespace Azom.Devices.Ui
             }
         }
 
-        private void UploadNow_Click(object sender, RoutedEventArgs e)
+        private void UploadNow_Click(object sender, RoutedEventArgs e) => StartUpload();
+
+        private void StartUpload()
         {
             if (_plugin == null) return;
             var ts = ActiveSender;
@@ -815,23 +869,14 @@ namespace Azom.Devices.Ui
                     "Moza", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            byte[]? bytes = DashboardLibraryResolver.ResolveBytes(
-                _plugin.DashCache, _plugin.DashProfileStore, row.DirName);
-            if (bytes == null)
-            {
-                if (WheelFilesStatusBox != null)
-                    WheelFilesStatusBox.Text = string.Format(
-                        Strings.Upload_CannotResolveBytes, row.DirName);
-                return;
-            }
-            string dir = DashboardLibraryResolver.ResolveDirectory(_plugin.DashCache, row.DirName);
             _lastUploadPct = 0;
-            bool queued = ts.TriggerManualUpload(
-                bytes, row.DirName, string.IsNullOrEmpty(dir) ? null : dir);
+            bool? queued = ShareActions.Upload(_plugin, ts, row.DirName);
             if (WheelFilesStatusBox != null)
-                WheelFilesStatusBox.Text = queued
-                    ? string.Format(Strings.Upload_Queued, row.DirName)
-                    : Strings.Upload_NotStarted;
+                WheelFilesStatusBox.Text = queued == null
+                    ? string.Format(Strings.Upload_CannotResolveBytes, row.DirName)
+                    : queued.Value
+                        ? string.Format(Strings.Upload_Queued, row.DirName)
+                        : Strings.Upload_NotStarted;
         }
 
         // ── Refresh ─────────────────────────────────────────────────────
