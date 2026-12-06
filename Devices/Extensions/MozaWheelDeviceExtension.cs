@@ -10,6 +10,7 @@ using SimHub.Plugins.Devices.DeviceExtensions;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using Azom.Devices.Led;
 using Azom.Devices.Ui;
+using Azom.Resources;
 
 namespace Azom.Devices.Extensions
 {
@@ -45,7 +46,7 @@ namespace Azom.Devices.Extensions
         /// </summary>
         private string? _expectedModelPrefix;
 
-        public override string ExtentionTabTitle => "MOZA Wheel";
+        public override string ExtentionTabTitle => Strings.TabHeader_Configuration;
 
         public override void Init(PluginManager pluginManager)
         {
