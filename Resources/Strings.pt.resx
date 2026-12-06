@@ -1004,4 +1004,5 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efeitos</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Reinicie o SimHub para concluir a troca de versão do AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x está em execução</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Não trocado: a troca de painel anterior ainda não terminou.</value></data>
 </root>

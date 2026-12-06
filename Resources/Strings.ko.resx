@@ -1004,4 +1004,5 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>효과 재조정</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>AZOM 버전 전환을 마치려면 SimHub를 재시작하세요.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x 실행 중</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>전환되지 않음: 이전 대시보드 전환이 아직 끝나지 않았습니다.</value></data>
 </root>

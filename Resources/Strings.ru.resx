@@ -1005,4 +1005,5 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Масштабировать эффекты</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Перезапустите SimHub, чтобы завершить смену версии AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x запущен</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Не переключено: предыдущее переключение панели ещё не завершено.</value></data>
 </root>

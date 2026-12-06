@@ -1008,4 +1008,5 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Riscala effetti</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Riavvia SimHub per completare il cambio di versione di AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x è in esecuzione</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nessun cambio: il cambio di cruscotto precedente è ancora in corso.</value></data>
 </root>

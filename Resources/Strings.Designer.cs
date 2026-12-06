@@ -1070,5 +1070,6 @@ namespace Azom.Resources
         public static string Label_RescaleEffects => Get("Label_RescaleEffects");
         public static string Banner_AzomSwitchRestart => Get("Banner_AzomSwitchRestart");
         public static string Banner_AzomLegacyRunning_Title => Get("Banner_AzomLegacyRunning_Title");
+        public static string Status_DashboardSwitchNotSent => Get("Status_DashboardSwitchNotSent");
     }
 }

@@ -9,6 +9,12 @@ All notable changes to the AZOM plugin are documented here.
 - **The plugin is now `AzomPlugin.dll`;** it replaces `MozaPlugin.dll`, which it retires on first start, and imports the 1.x settings.
 - **Properties and actions are named `AzomPlugin.<Name>`;** the 1.x names `MozaPlugin.AZOM.<Name>` keep working, so existing mappings, dashboards and formulas need no changes.
 
+## Fixed
+
+### Dashboards
+
+- **Channel mappings are saved to the dashboard the wheel shows;** a pick made while the previous switch was still finishing no longer leaves the selection, and later mapping edits, on a different dashboard.
+
 ## [1.7.8]
 
 ## Added

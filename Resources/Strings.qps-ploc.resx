@@ -1002,4 +1002,5 @@
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Re-woof!</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Arf arf arf!</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Woof woof!</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Wait! The last zoomie isn't done.</value></data>
 </root>

@@ -857,9 +857,41 @@ namespace Azom.Telemetry
 
         /// <summary>Slot-aware dashboard switch on the wheel lane: emits FF kind=4,
         /// then the hot tier-def burst (or a Stop+Start when hot re-negotiation is off).</summary>
-        public void OnDashboardSwitched(uint slot)
+        public bool OnDashboardSwitched(uint slot)
+            => OnDashboardSwitched(slot, _plugin.TelemetrySender);
+
+        /// <summary>
+        /// A user's pick of a wheel dashboard (the Dashboard tab list, the cycle action).
+        /// The pick becomes the profile's dashboard only if the switch goes out: committing
+        /// it first and letting the switch be suppressed (post-switch cooldown, pipeline not
+        /// Active) left the wheel showing one dashboard while the profile — and every
+        /// channel mapping edited after — named another. Saves on success.
+        /// </summary>
+        public bool SwitchWheelDashboardTo(uint slot, string name)
         {
-            OnDashboardSwitched(slot, _plugin.TelemetrySender);
+            var sender = _plugin.TelemetrySender;
+            if (sender == null || !sender.CanSendDashboardSwitch)
+            {
+                MozaLog.Debug($"[AZOM] Dashboard pick '{name}' (slot {slot}) not sent: " +
+                              $"state={sender?.Phase.ToString() ?? "no sender"} cooldown={sender?.IsInSilenceCooldown ?? false}");
+                return false;
+            }
+            string prevName = _plugin.SavedTelemetryProfileName;
+            string prevPath = _plugin.ActiveTelemetryMzdashPath;
+            _plugin.ActiveTelemetryProfileName = name;
+            _plugin.ActiveTelemetryMzdashPath = "";
+            if (OnDashboardSwitched(slot, sender))
+            {
+                _plugin.SaveSettings();
+                return true;
+            }
+            // Refused after staging: put the previous pick back and re-stage it.
+            _plugin.ActiveTelemetryProfileName = prevName;
+            _plugin.ActiveTelemetryMzdashPath = prevPath;
+            ApplyTelemetrySettings();
+            sender.ReResolveActiveDashboardMappings();
+            MozaLog.Debug($"[AZOM] Dashboard pick '{name}' (slot {slot}) refused by the sender; kept '{prevName}'");
+            return false;
         }
 
         /// <summary>Switch a specific sender's dashboard to <paramref name="slot"/>

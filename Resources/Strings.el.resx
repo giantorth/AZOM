@@ -1004,4 +1004,5 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Επανακλιμάκωση εφέ</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Επανεκκινήστε το SimHub για να ολοκληρωθεί η αλλαγή έκδοσης του AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Το AZOM 1.x εκτελείται</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Δεν έγινε εναλλαγή: η προηγούμενη εναλλαγή ταμπλό δεν έχει ολοκληρωθεί.</value></data>
 </root>

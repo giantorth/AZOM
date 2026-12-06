@@ -79,7 +79,8 @@ namespace Azom
         }
         internal void RestartTelemetry() => _dashboardBindingCoordinator.RestartTelemetry();
         internal bool ApplyTelemetryDashboardFromProfile(IDashboardKeyProfile profile) => _dashboardBindingCoordinator.ApplyTelemetryDashboardFromProfile(profile);
-        internal void OnDashboardSwitched(uint slot) => _dashboardBindingCoordinator.OnDashboardSwitched(slot);
+        internal bool OnDashboardSwitched(uint slot) => _dashboardBindingCoordinator.OnDashboardSwitched(slot);
+        internal bool SwitchWheelDashboardTo(uint slot, string name) => _dashboardBindingCoordinator.SwitchWheelDashboardTo(slot, name);
         internal void OnDashboardSwitched() => _dashboardBindingCoordinator.OnDashboardSwitched();
         internal void SetTelemetryEnabled(bool enabled) => _dashboardBindingCoordinator.SetTelemetryEnabled(enabled);
         internal void SetDashTelemetryEnabled(bool enabled) => _dashboardBindingCoordinator.SetDashTelemetryEnabled(enabled);

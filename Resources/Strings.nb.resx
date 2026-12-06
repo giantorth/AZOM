@@ -1010,4 +1010,5 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Skaler effekter</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Start SimHub på nytt for å fullføre byttet av AZOM-versjon.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x kjører</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Ikke byttet: forrige dashbordbytte pågår fortsatt.</value></data>
 </root>

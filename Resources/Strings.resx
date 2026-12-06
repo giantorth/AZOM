@@ -1012,4 +1012,5 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Rescale Effects</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Restart SimHub to finish switching AZOM versions.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x is running</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Not switched: the last dashboard switch is still finishing.</value></data>
 </root>

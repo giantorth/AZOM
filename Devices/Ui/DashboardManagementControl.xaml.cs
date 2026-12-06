@@ -404,15 +404,16 @@ namespace Azom.Devices.Ui
             {
                 using (_suppressor.Begin())
                 {
-                    TelemetryProfileList.Items.Clear();
                     int min = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex;
                     int max = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex;
+                    var pages = new List<string>();
                     for (int i = min; i <= max; i++)
-                        TelemetryProfileList.Items.Add($"Dashboard {i}");
+                        pages.Add($"Dashboard {i}");
+                    SetListItems(pages);
                     // The stored pick, not an idle page showing.
                     int active = _plugin.GetStoredCm1Index();
                     int idx = active - min;
-                    TelemetryProfileList.SelectedIndex = (idx >= 0 && idx < TelemetryProfileList.Items.Count) ? idx : 0;
+                    SetListSelection((idx >= 0 && idx < TelemetryProfileList.Items.Count) ? idx : 0);
                     _lastPopulatedWheelSlot = -1;
                     _lastPopulatedCm1Index = active;
                 }
@@ -430,15 +431,16 @@ namespace Azom.Devices.Ui
                 // (auto-followed via OnFsr1ActiveIndexChanged).
                 using (_suppressor.Begin())
                 {
-                    TelemetryProfileList.Items.Clear();
                     int max = global::Azom.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex;
+                    var pages = new List<string>();
                     for (int i = 0; i <= max; i++)
-                        TelemetryProfileList.Items.Add($"Dashboard {i + 1}");
+                        pages.Add($"Dashboard {i + 1}");
+                    SetListItems(pages);
                     // The stored pick, not an idle page showing.
                     int active = (_plugin.IdleDashboards?.Fsr1OverrideIndex ?? -1) >= 0
                         ? _plugin.GetStoredFsr1Index()
                         : _plugin.GetActiveFsr1Index();
-                    TelemetryProfileList.SelectedIndex = (active >= 0 && active <= max) ? active : 0;
+                    SetListSelection((active >= 0 && active <= max) ? active : 0);
                     _lastPopulatedWheelSlot = -1;
                 }
                 return;
@@ -446,33 +448,33 @@ namespace Azom.Devices.Ui
 
             using (_suppressor.Begin())
             {
-                TelemetryProfileList.Items.Clear();
-
                 // Source dashboards from the target's OWN sender state (wheel sender
                 // for the wheel page, CM2 sender for the CM2 page).
                 var sender = ActiveSender;
                 var state = sender?.WheelState;
+                var names = new List<string>();
                 if (state != null && state.ConfigJsonList.Count > 0)
                 {
                     // Device-reported dashboards in configJsonList order.
                     // Dropdown index = configJsonList slot used by the switch command.
                     foreach (var name in state.ConfigJsonList)
-                        TelemetryProfileList.Items.Add(name);
+                        names.Add(name);
                 }
                 else if (!IsCm2Target)
                 {
                     // Wheel-only fallback: cached dashboard names (state not up yet).
-                    TelemetryProfileList.Items.Add("(none)");
+                    names.Add("(none)");
                     if (_plugin.DashCache != null)
                     {
                         foreach (var name in _plugin.DashCache.CachedNames)
-                            TelemetryProfileList.Items.Add(name);
+                            names.Add(name);
                     }
                     if (!string.IsNullOrEmpty(_plugin.ActiveTelemetryMzdashPath))
-                        TelemetryProfileList.Items.Add(
+                        names.Add(
                             "[Custom: " + System.IO.Path.GetFileName(
                                 _plugin.ActiveTelemetryMzdashPath) + "]");
                 }
+                SetListItems(names);
 
                 // Selection preference: the device-reported slot once it matches the
                 // latest switch (ours echoed, or the device's own — the wheel lane
@@ -510,6 +512,7 @@ namespace Azom.Devices.Ui
                     : reportedName;
                 if (string.IsNullOrEmpty(selectedName) && !idleShowing)
                     selectedName = savedName;
+                int target = -1;
                 if (!string.IsNullOrEmpty(selectedName))
                 {
                     for (int i = 0; i < TelemetryProfileList.Items.Count; i++)
@@ -521,19 +524,46 @@ namespace Azom.Devices.Ui
                         // leave the combo stuck on the prior selection.
                         if (string.Equals(TelemetryProfileList.Items[i]?.ToString(), selectedName, StringComparison.OrdinalIgnoreCase))
                         {
-                            TelemetryProfileList.SelectedIndex = i;
+                            target = i;
                             break;
                         }
                     }
                 }
-                if (TelemetryProfileList.SelectedIndex < 0 && TelemetryProfileList.Items.Count > 0 && !idleShowing)
-                    TelemetryProfileList.SelectedIndex = 0;
+                if (target < 0 && TelemetryProfileList.Items.Count > 0 && !idleShowing)
+                    target = 0;
+                SetListSelection(target);
 
                 // Snapshot the wheel-reported slot we just populated against,
                 // so RefreshTelemetryStatus only triggers a repopulate when
                 // the wheel reports a new slot rather than on every tick.
                 _lastPopulatedWheelSlot = sender?.WheelReportedSlot ?? -1;
             }
+        }
+
+        /// <summary>
+        /// Replace the list's rows only when the names differ. A rebuild regenerates
+        /// every row under the pointer, and this runs synchronously inside a click's
+        /// own switch (the switch raises DashboardSelectionChanged) — with the button
+        /// still held, a different row landing under the pointer can be drag-selected,
+        /// a second switch the user never made.
+        /// </summary>
+        private void SetListItems(IReadOnlyList<string> names)
+        {
+            var items = TelemetryProfileList.Items;
+            bool same = items.Count == names.Count;
+            for (int i = 0; same && i < names.Count; i++)
+                same = string.Equals(items[i]?.ToString(), names[i], StringComparison.Ordinal);
+            if (same) return;
+            items.Clear();
+            foreach (var n in names) items.Add(n);
+        }
+
+        /// <summary>Select <paramref name="index"/> (-1 = none) without touching an
+        /// unchanged selection.</summary>
+        private void SetListSelection(int index)
+        {
+            if (TelemetryProfileList.SelectedIndex != index)
+                TelemetryProfileList.SelectedIndex = index;
         }
 
         /// <summary>
@@ -1073,16 +1103,20 @@ namespace Azom.Devices.Ui
             if (active != null && state != null && state.ConfigJsonList.Count > 0
                 && idx >= 0 && idx < state.ConfigJsonList.Count)
             {
-                // OnDashboardSwitched(slot) routes through SwitchToProfile so the
-                // EnableHotRenegotiation feature flag is honoured and FF kind=4 is
-                // emitted from a single place.
-                _plugin.ActiveTelemetryProfileName = selected;
-                _plugin.ActiveTelemetryMzdashPath = "";
-                _plugin.SaveSettings();
-
-                _plugin.OnDashboardSwitched((uint)idx);
-
-                    PopulateChannelMappingList();
+                // Routes through SwitchToProfile so the EnableHotRenegotiation flag is
+                // honoured and FF kind=4 is emitted from a single place. The pick is
+                // only kept if the switch goes out; otherwise the list goes back to
+                // what the wheel shows.
+                if (!_plugin.SwitchWheelDashboardTo((uint)idx, selected))
+                {
+                    PopulateDashboardCombo();
+                    TelemetryMappingStatus.Text = global::Azom.Resources.Strings.Status_DashboardSwitchNotSent;
+                    return;
+                }
+                // The status tick re-enables the list once the switch settles; until
+                // then a second pick could only be suppressed.
+                TelemetryProfileList.IsEnabled = false;
+                PopulateChannelMappingList();
                 return;
             }
 

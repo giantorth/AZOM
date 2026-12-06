@@ -190,7 +190,7 @@ namespace Azom.Telemetry
             // kind=4 onto the wire BEFORE Start re-opened sessions, putting
             // the wheel into a state where it pushed corrupt backref-style
             // catalog records the parser couldn't decode.
-            if (_state != TelemetryState.Active || IsInSilenceCooldown)
+            if (!CanSendDashboardSwitch)
             {
                 MozaLog.Debug(
                     $"[AZOM] SendDashboardSwitch slot={slotIndex} suppressed: " +
@@ -231,6 +231,11 @@ namespace Azom.Telemetry
                 $"on FF session 0x{ResolveFfSession():X2} (mirror of tier-def session)");
             return true;
         }
+
+        /// <summary>True when <see cref="SendDashboardSwitch"/> would put a kind=4 on the
+        /// wire now: connected, Active, and past the post-emit cooldown.</summary>
+        public bool CanSendDashboardSwitch
+            => _connection.IsConnected && _state == TelemetryState.Active && !IsInSilenceCooldown;
 
         /// <summary>True while the post-emit silence enforcement gate is
         /// active (a kind=4 dashboard-switch frame went out on the wire

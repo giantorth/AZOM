@@ -810,10 +810,7 @@ namespace Azom.Integration
                 : ((cur + delta) % n + n) % n;
 
             string selected = list[target];
-            _plugin.ActiveTelemetryProfileName = selected;
-            _plugin.ActiveTelemetryMzdashPath = "";
-            _plugin.SaveSettings();
-            _plugin.OnDashboardSwitched((uint)target);
+            if (!_plugin.SwitchWheelDashboardTo((uint)target, selected)) return;
             MozaLog.Debug($"[AZOM] Dashboard cycle {(delta > 0 ? "next" : "prev")} → slot {target} \"{selected}\" via action");
         }
 
