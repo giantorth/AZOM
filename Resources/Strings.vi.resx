@@ -1069,4 +1069,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Nhập bảng điều khiển</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Chưa chuyển: lần chuyển bảng điều khiển trước vẫn chưa xong.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Không có bản sao của "{0}" trên máy này để xuất.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>BẢNG ĐIỀU KHIỂN CHIA SẺ…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Tìm và cài đặt bảng điều khiển do các tay đua khác chia sẻ</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Bảng điều khiển chia sẻ</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Tìm kiếm</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Vừa với {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>CÀI ĐẶT</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>CẬP NHẬT</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>CÀI ĐẶT LẠI</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>RÚT LẠI</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Đã cài đặt</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>Đã cài v{0}, có v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Gỡ "{0}" khỏi danh mục chia sẻ? Các bản đã cài vẫn được giữ nguyên.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>Đã rút {0}; nó sẽ rời danh mục trong vài phút.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Không thể rút lại: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>BÀI ĐÃ GỬI CỦA TÔI</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Đang tải danh mục…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Không thể tải danh mục: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Không thể cập nhật — đang hiển thị danh mục tải về gần nhất.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Đang tải xuống {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Tải xuống thất bại: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>không thể kết nối dịch vụ chia sẻ</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>quá nhiều yêu cầu — hãy thử lại sau</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>máy này không sở hữu bảng điều khiển đó</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>dữ liệu nhận được bị hỏng</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>lỗi dịch vụ {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Đang kiểm tra</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Chờ duyệt</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Đang xuất bản</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Đã xuất bản</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Bị từ chối</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Sự cố dịch vụ</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Phiên bản {0} đã lên</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Đã có trong danh mục.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Đã đang chờ duyệt.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Trùng với bảng điều khiển gốc của MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Giống phiên bản đã xuất bản.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>XUẤT BẢN…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Gửi lên danh mục chia sẻ; sẽ xuất hiện sau khi duyệt</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Gửi "{0}" lên danh mục chia sẻ? Nó sẽ xuất hiện sau khi được duyệt.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Gửi "{0}" làm phiên bản mới của bảng điều khiển chia sẻ của bạn? Nó sẽ thay thế bản hiện tại sau khi được duyệt.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Xuất bản bảng điều khiển</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Đang gửi…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Không thể gửi: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Đã gửi để duyệt.</value></data>
 </root>

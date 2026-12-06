@@ -70,14 +70,7 @@ namespace Azom.UI.BugReport
 
         static BugReportService()
         {
-            try
-            {
-                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-                const SecurityProtocolType tls13 = (SecurityProtocolType)12288;
-                ServicePointManager.SecurityProtocol |= tls13;
-            }
-            catch { /* best-effort */ }
-
+            WorkerHttp.EnableModernTls();
             s_http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
             string version;
             try { version = DiagnosticsTextBuilder.GetPluginVersion(); }
@@ -244,7 +237,7 @@ namespace Azom.UI.BugReport
                             };
                         }
 
-                        bool edge = IsEdgeBlock(resp, body);
+                        bool edge = WorkerHttp.IsEdgeBlock(resp, body);
                         if (edge)
                             rec.AppendLine("  Edge block:  yes — CDN challenge/block, request never reached the Worker");
 
@@ -290,25 +283,6 @@ namespace Azom.UI.BugReport
                     };
                 }
             }
-        }
-
-        // cf-mitigated is Cloudflare's challenge/block marker; an HTML body is the
-        // other tell, since every Worker answer is JSON or empty.
-        private static bool IsEdgeBlock(HttpResponseMessage resp, string body)
-        {
-            if (resp.Headers.Contains("cf-mitigated")) return true;
-
-            var mediaType = resp.Content?.Headers?.ContentType?.MediaType;
-            if (mediaType != null &&
-                mediaType.IndexOf("html", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-
-            if (!string.IsNullOrEmpty(body))
-            {
-                if (body.IndexOf("challenges.cloudflare.com", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-                if (body.IndexOf("cf-browser-verification", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-                if (body.IndexOf("Just a moment", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-            }
-            return false;
         }
 
         /// <summary>
@@ -426,42 +400,19 @@ namespace Azom.UI.BugReport
             return flat.Length <= max ? flat : flat.Substring(0, max) + $"… (+{flat.Length - max} chars)";
         }
 
-        // Hand-build the multipart/form-data body. .NET Framework's
-        // MultipartFormDataContent emits Content-Disposition names *unquoted*
-        // (name=bundle), which Cloudflare Workers' formData() parser rejects →
-        // HTTP 400. We emit RFC 7578-compliant quoted names in the exact byte
-        // layout verified against the deployed worker.
         private static HttpContent BuildMultipartContent(
             byte[] bundle, string description, string contact, string version, string os, string model)
         {
-            string boundary = "MozaReport" + Guid.NewGuid().ToString("N");
-            // Pre-sized, and handed to the content as a buffer slice below: the
-            // default doubling growth plus a ToArray() copy tripled a 10 MB bundle
-            // in large-object heap space inside the x86 process.
-            var ms = new MemoryStream(bundle.Length + 2048);
-            void Ascii(string s) { var b = Encoding.ASCII.GetBytes(s); ms.Write(b, 0, b.Length); }
-            void Utf8(string s) { var b = Encoding.UTF8.GetBytes(s); ms.Write(b, 0, b.Length); }
-            void Field(string name, string value)
+            var fields = new List<KeyValuePair<string, string>>
             {
-                Ascii($"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n");
-                Utf8(value);
-                Ascii("\r\n");
-            }
-
-            Field("description", SanitizeUserText(description, MaxDescriptionChars));
+                new KeyValuePair<string, string>("description", SanitizeUserText(description, MaxDescriptionChars)),
+            };
             if (!string.IsNullOrEmpty(contact))
-                Field("contact", SanitizeUserText(contact, MaxContactChars, singleLine: true));
-            Field("version", version ?? "");
-            Field("os", os ?? "");
-            Field("model", model ?? "");
-
-            Ascii($"--{boundary}\r\nContent-Disposition: form-data; name=\"bundle\"; filename=\"bundle.zip\"\r\nContent-Type: application/zip\r\n\r\n");
-            ms.Write(bundle, 0, bundle.Length);
-            Ascii($"\r\n--{boundary}--\r\n");
-
-            var httpContent = new ByteArrayContent(ms.GetBuffer(), 0, (int)ms.Length);
-            httpContent.Headers.ContentType = MediaTypeHeaderValue.Parse($"multipart/form-data; boundary={boundary}");
-            return httpContent;
+                fields.Add(new KeyValuePair<string, string>("contact", SanitizeUserText(contact, MaxContactChars, singleLine: true)));
+            fields.Add(new KeyValuePair<string, string>("version", version ?? ""));
+            fields.Add(new KeyValuePair<string, string>("os", os ?? ""));
+            fields.Add(new KeyValuePair<string, string>("model", model ?? ""));
+            return WorkerHttp.Multipart(fields, new WorkerHttp.FilePart("bundle", "bundle.zip", "application/zip", bundle));
         }
     }
 }

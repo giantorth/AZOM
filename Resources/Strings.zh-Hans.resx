@@ -1069,4 +1069,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>导入仪表板</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>未切换：上一次仪表板切换尚未完成。</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>此电脑上没有“{0}”的副本可导出。</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>浏览共享…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>查找并安装其他车手分享的仪表板</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>共享仪表板</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>搜索</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>适合 {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>安装</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>更新</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>重新安装</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>撤回</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>已安装</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>已安装 v{0}，可用 v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>要从共享目录中移除“{0}”吗？已安装的副本会保留。</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>已撤回 {0}；几分钟内会从目录中移除。</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>无法撤回：{0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>我的提交</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>正在加载目录…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>无法加载目录：{0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>无法更新 — 显示上次下载的目录。</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>正在下载 {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>下载失败：{0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>无法连接共享服务</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>请求过多，请稍后再试</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>此电脑不是该仪表板的所有者</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>收到的数据已损坏</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>服务错误 {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>检查中</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>等待审核</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>发布中</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>已发布</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>已拒绝</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>服务问题</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>版本 {0} 已上线</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>目录中已存在。</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>已在等待审核。</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>与 MOZA 出厂仪表板相同。</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>与已发布的版本相同。</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>发布…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>提交到共享目录；审核后显示</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>要将“{0}”提交到共享目录吗？通过审核后会显示在目录中。</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>要将“{0}”作为您共享仪表板的新版本提交吗？通过审核后将替换当前版本。</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>发布仪表板</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>正在提交…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>无法提交：{0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>已提交审核。</value></data>
 </root>

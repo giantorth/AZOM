@@ -101,6 +101,16 @@ namespace Azom.UI.DashboardShare
             return new ShareImportOutcome { InstalledName = dialog.InstalledName, UploadRequested = dialog.UploadRequested };
         }
 
+        /// <summary>The shared-dashboard catalog. <paramref name="onInstalled"/> runs after
+        /// each install with the installed name and whether an upload was asked for.</summary>
+        internal static void Browse(FrameworkElement opener, AzomPlugin plugin, Guid? pageGuid, bool cm2,
+            TelemetrySender? sender, Action<string, bool> onInstalled)
+        {
+            var dialog = new ShareBrowseDialog(plugin, pageGuid, cm2, sender, onInstalled) { Owner = Window.GetWindow(opener) };
+            HostBackdrop.Attach(dialog, opener, "share browse");
+            dialog.ShowDialog();
+        }
+
         /// <summary>Upload a library dashboard to <paramref name="sender"/>'s device. Null
         /// when the library has no bytes for it; otherwise whether the upload was queued.</summary>
         internal static bool? Upload(AzomPlugin plugin, TelemetrySender sender, string name)

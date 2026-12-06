@@ -1066,4 +1066,49 @@
   <data name="Title_ShareImport" xml:space="preserve"><value>Fetch Woof-board</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Wait! The last zoomie isn't done.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No "{0}" bone buried on this PC.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>SNIFF THE PARK…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Sniff out bones other pups have shared</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>The Dog Park</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Sniff</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Fits the {0} kennel</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>FETCH!</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>FRESH BONE!</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>FETCH AGAIN!</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>DIG IT UP</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Already fetched</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>Old bone v{0}, fresh bone v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Dig "{0}" up from the park? Bones already fetched stay fetched.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} dug up; gone from the park in a few minutes.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Couldn't dig it up: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MY BURIED BONES</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Sniffing the park…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Park is closed: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>No fresh sniffs — showing yesterday's park.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} of {1} bones</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Fetching {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Dropped the bone: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>the dog park is fenced off</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>too much barking — try again later</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>not this pup's bone</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>the bone came back chewed</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>park keeper says {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Sniffing</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Waiting for a pat</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Burying</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Buried in the park</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Bad dog</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Park gate stuck</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Bone v{0} is in the park</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Already buried in the park.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Already waiting for a pat.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Smells like a MOZA kennel bone.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Same old bone.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>BURY IN PARK…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Bury it in the dog park; shows up after a pat</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Bury "{0}" in the dog park? It shows up after a good-dog pat.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Bury a fresh "{0}" over your old bone? Swaps in after a good-dog pat.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Bury Woof-board</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Digging…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Couldn't dig: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Buried — waiting for a pat.</value></data>
 </root>

@@ -1069,4 +1069,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Импорт панели</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Не переключено: предыдущее переключение панели ещё не завершено.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>На этом ПК нет копии «{0}» для экспорта.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>ОБЩИЕ ПАНЕЛИ…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Найти и установить панели, которыми поделились другие пилоты</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Общие панели</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Поиск</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Подходит для {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>УСТАНОВИТЬ</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>ОБНОВИТЬ</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>ПЕРЕУСТАНОВИТЬ</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>ОТОЗВАТЬ</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Установлено</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>Установлена v{0}, доступна v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Убрать «{0}» из общего каталога? Уже установленные копии останутся.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} отозвано; исчезнет из каталога в течение нескольких минут.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Не удалось отозвать: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>МОИ ЗАЯВКИ</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Загрузка каталога…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Не удалось загрузить каталог: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Не удалось обновить — показан последний загруженный каталог.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} из {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Загрузка {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Ошибка загрузки: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>сервис обмена недоступен</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>слишком много запросов — повторите позже</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>этот ПК не является владельцем этой панели</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>полученные данные повреждены</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>ошибка сервиса {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Проверка</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Ожидает модерации</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Публикация</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Опубликовано</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Отклонено</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Сбой сервиса</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Версия {0} опубликована</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Уже есть в каталоге.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Уже ожидает модерации.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Совпадает с заводской панелью MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Совпадает с уже опубликованной версией.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>ОПУБЛИКОВАТЬ…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Отправить в общий каталог; появится после модерации</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Отправить «{0}» в общий каталог? Панель появится там после модерации.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Отправить «{0}» как новую версию вашей общей панели? Она заменит текущую после модерации.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Публикация панели</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Отправка…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Не удалось отправить: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Отправлено на модерацию.</value></data>
 </root>

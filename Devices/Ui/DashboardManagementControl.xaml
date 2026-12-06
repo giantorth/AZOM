@@ -244,6 +244,9 @@
                                 <Button Content="{x:Static res:Strings.Button_ImportDashboard}"
                                         ToolTip="{x:Static res:Strings.Tooltip_ImportDashboard}"
                                         Margin="0,0,8,4" Click="ImportDashboard_Click"/>
+                                <Button Content="{x:Static res:Strings.Button_BrowseDashboards}"
+                                        ToolTip="{x:Static res:Strings.Tooltip_BrowseDashboards}"
+                                        Margin="0,0,8,4" Click="BrowseDashboards_Click"/>
                             </WrapPanel>
                             <TextBlock x:Name="ShareStatusText" Style="{StaticResource MutedHintText}"
                                        TextWrapping="Wrap"/>

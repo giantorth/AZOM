@@ -1068,4 +1068,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Εισαγωγή ταμπλό</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Δεν έγινε εναλλαγή: η προηγούμενη εναλλαγή ταμπλό δεν έχει ολοκληρωθεί.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Δεν υπάρχει αντίγραφο του «{0}» σε αυτόν τον υπολογιστή για εξαγωγή.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>ΚΟΙΝΟΧΡΗΣΤΑ ΤΑΜΠΛΟ…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Βρείτε και εγκαταστήστε ταμπλό που έχουν μοιραστεί άλλοι οδηγοί</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Κοινόχρηστα ταμπλό</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Ταιριάζει σε {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>ΕΓΚΑΤΑΣΤΑΣΗ</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>ΕΝΗΜΕΡΩΣΗ</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>ΕΠΑΝΕΓΚΑΤΑΣΤΑΣΗ</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>ΑΠΟΣΥΡΣΗ</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Εγκατεστημένο</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>Εγκατεστημένη v{0}, διαθέσιμη v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Αφαίρεση του «{0}» από τον κατάλογο κοινόχρηστων ταμπλό; Τα αντίγραφα που έχουν ήδη εγκατασταθεί παραμένουν.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>Το {0} αποσύρθηκε· θα αφαιρεθεί από τον κατάλογο σε λίγα λεπτά.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Η απόσυρση απέτυχε: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>ΟΙ ΥΠΟΒΟΛΕΣ ΜΟΥ</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Φόρτωση καταλόγου…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του καταλόγου: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Η ενημέρωση απέτυχε — εμφανίζεται ο τελευταίος κατάλογος που λήφθηκε.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Λήψη {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Η λήψη απέτυχε: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>η υπηρεσία κοινής χρήσης δεν είναι προσβάσιμη</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>πάρα πολλά αιτήματα — δοκιμάστε ξανά αργότερα</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>αυτός ο υπολογιστής δεν είναι κάτοχος αυτού του ταμπλό</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>τα δεδομένα που λήφθηκαν ήταν κατεστραμμένα</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>σφάλμα υπηρεσίας {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Αναμονή έγκρισης</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Δημοσίευση</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Δημοσιεύτηκε</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Απορρίφθηκε</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Πρόβλημα υπηρεσίας</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Η έκδοση {0} είναι διαθέσιμη</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Υπάρχει ήδη στον κατάλογο.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Αναμένει ήδη έγκριση.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Ταιριάζει με εργοστασιακό ταμπλό της MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Ίδιο με την έκδοση που έχει ήδη δημοσιευτεί.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>ΔΗΜΟΣΙΕΥΣΗ…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Υποβολή στον κατάλογο κοινόχρηστων ταμπλό· εμφανίζεται μετά την έγκριση</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Υποβολή του «{0}» στον κατάλογο κοινόχρηστων ταμπλό; Θα εμφανιστεί εκεί μετά την έγκριση.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Υποβολή του «{0}» ως νέας έκδοσης του κοινόχρηστου ταμπλό σας; Θα αντικαταστήσει την τρέχουσα μετά την έγκριση.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Δημοσίευση ταμπλό</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Υποβολή…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Η υποβολή απέτυχε: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Υποβλήθηκε για έγκριση.</value></data>
 </root>

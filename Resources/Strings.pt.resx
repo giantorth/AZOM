@@ -1068,4 +1068,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importar painel</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Não trocado: a troca de painel anterior ainda não terminou.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Não há cópia de "{0}" neste PC para exportar.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>PAINÉIS COMPARTILHADOS…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Encontrar e instalar painéis compartilhados por outros pilotos</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Painéis compartilhados</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Compatível com {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>INSTALAR</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>ATUALIZAR</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>REINSTALAR</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>RETIRAR</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Instalado</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} instalada, v{1} disponível</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Remover "{0}" do catálogo compartilhado? As cópias já instaladas permanecem.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} retirado; sai do catálogo em alguns minutos.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Não foi possível retirar: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MEUS ENVIOS</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Carregando o catálogo…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Não foi possível carregar o catálogo: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Não foi possível atualizar — mostrando o último catálogo baixado.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Baixando {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Falha no download: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>não foi possível acessar o serviço de compartilhamento</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>muitas solicitações — tente novamente mais tarde</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>este PC não é o dono desse painel</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>os dados recebidos estavam corrompidos</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>erro do serviço {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Em verificação</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Aguardando revisão</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Publicando</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Publicado</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Rejeitado</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Problema no serviço</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>A versão {0} está no ar</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Já está no catálogo.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Já aguardando revisão.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Corresponde a um painel de fábrica da MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Igual à versão já publicada.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>PUBLICAR…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Enviar ao catálogo compartilhado; aparece após a revisão</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Enviar "{0}" ao catálogo compartilhado? Ele aparecerá lá após passar pela revisão.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Enviar "{0}" como nova versão do seu painel compartilhado? Ela substituirá a atual após passar pela revisão.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Publicar painel</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Enviando…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Não foi possível enviar: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Enviado para revisão.</value></data>
 </root>

@@ -1076,4 +1076,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Import Dashboard</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Not switched: the last dashboard switch is still finishing.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No copy of "{0}" on this PC to export.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>BROWSE SHARED…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Find and install dashboards other drivers have shared</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Shared Dashboards</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Fits {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>INSTALL</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>UPDATE</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>REINSTALL</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>WITHDRAW</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Installed</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} installed, v{1} available</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Remove "{0}" from the shared catalog? Copies already installed stay where they are.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} withdrawn; it leaves the catalog within a few minutes.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Couldn't withdraw: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MY SUBMISSIONS</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Loading the catalog…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Couldn't load the catalog: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Couldn't update — showing the last catalog downloaded.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Downloading {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Download failed: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>the sharing service can't be reached</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>too many requests — try again later</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>this PC doesn't own that dashboard</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>the data received was damaged</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>service error {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Checking</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Awaiting review</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Publishing</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Service problem</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Version {0} is live</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Already in the catalog.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Already waiting for review.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Matches a MOZA factory dashboard.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Same as the version already published.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>PUBLISH…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Submit to the shared catalog; it appears there after review</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Submit "{0}" to the shared catalog? It appears there once it passes review.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Submit "{0}" as a new version of your shared dashboard? It replaces the current one once it passes review.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Publish Dashboard</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Submitting…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Couldn't submit: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Submitted for review.</value></data>
 </root>

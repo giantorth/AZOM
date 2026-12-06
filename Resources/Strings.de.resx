@@ -1069,4 +1069,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Dashboard importieren</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nicht gewechselt: Der letzte Dashboard-Wechsel läuft noch.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Keine Kopie von „{0}“ auf diesem PC zum Exportieren.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>GETEILTE DASHBOARDS…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Von anderen Fahrern geteilte Dashboards finden und installieren</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Geteilte Dashboards</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Suche</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Passt auf {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>INSTALLIEREN</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>AKTUALISIEREN</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>NEU INSTALLIEREN</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>ZURÜCKZIEHEN</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Installiert</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} installiert, v{1} verfügbar</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>„{0}“ aus dem Katalog geteilter Dashboards entfernen? Bereits installierte Kopien bleiben erhalten.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} zurückgezogen; es verschwindet in wenigen Minuten aus dem Katalog.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Zurückziehen fehlgeschlagen: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MEINE EINREICHUNGEN</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Katalog wird geladen…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Katalog konnte nicht geladen werden: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Aktualisierung fehlgeschlagen – der zuletzt geladene Katalog wird angezeigt.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} von {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>{0} wird heruntergeladen…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Download fehlgeschlagen: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>der Freigabedienst ist nicht erreichbar</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>zu viele Anfragen – später erneut versuchen</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>dieser PC ist nicht Eigentümer dieses Dashboards</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>die empfangenen Daten waren beschädigt</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>Dienstfehler {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Wird geprüft</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Wartet auf Freigabe</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Wird veröffentlicht</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Veröffentlicht</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Dienstproblem</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Version {0} ist online</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Bereits im Katalog.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Wartet bereits auf Freigabe.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Entspricht einem Werks-Dashboard von MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Identisch mit der bereits veröffentlichten Version.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>VERÖFFENTLICHEN…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>An den Katalog geteilter Dashboards senden; erscheint nach der Freigabe</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>„{0}“ an den Katalog geteilter Dashboards senden? Es erscheint dort nach der Freigabe.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>„{0}“ als neue Version Ihres geteilten Dashboards senden? Sie ersetzt die aktuelle nach der Freigabe.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Dashboard veröffentlichen</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Wird gesendet…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Senden fehlgeschlagen: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Zur Freigabe gesendet.</value></data>
 </root>

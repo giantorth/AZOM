@@ -406,9 +406,20 @@ namespace Azom.Devices.Ui
                 ShareStatusText.Text = outcome.Error ?? "";
                 return;
             }
-            ShareStatusText.Text = string.Format(Strings.Status_ShareImported, outcome.InstalledName);
-            SelectLibraryEntry(outcome.InstalledName);
-            if (outcome.UploadRequested) StartUpload();
+            ShowShareInstalled(outcome.InstalledName, outcome.UploadRequested);
+        }
+
+        private void BrowseDashboards_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            ShareActions.Browse(this, _plugin, MappingPageGuid(), IsCm2Target, ActiveSender, ShowShareInstalled);
+        }
+
+        private void ShowShareInstalled(string name, bool uploadRequested)
+        {
+            ShareStatusText.Text = string.Format(Strings.Status_ShareImported, name);
+            SelectLibraryEntry(name);
+            if (uploadRequested) StartUpload();
         }
 
         /// <summary>Switch the picker to the library and select <paramref name="name"/> —

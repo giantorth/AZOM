@@ -1074,4 +1074,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importer dashbord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Ikke byttet: forrige dashbordbytte pågår fortsatt.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Ingen kopi av «{0}» på denne PC-en å eksportere.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>DELTE DASHBORD…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Finn og installer dashbord andre førere har delt</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Delte dashbord</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Søk</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Passer {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>INSTALLER</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>OPPDATER</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>INSTALLER PÅ NYTT</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>TREKK TILBAKE</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Installert</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} installert, v{1} tilgjengelig</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Fjerne «{0}» fra den delte katalogen? Kopier som allerede er installert, blir værende.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} trukket tilbake; den forsvinner fra katalogen i løpet av noen minutter.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Kunne ikke trekke tilbake: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MINE INNSENDINGER</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Laster katalogen…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Kunne ikke laste katalogen: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Kunne ikke oppdatere – viser sist nedlastede katalog.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} av {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Laster ned {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Nedlasting mislyktes: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>delingstjenesten kan ikke nås</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>for mange forespørsler – prøv igjen senere</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>denne PC-en eier ikke det dashbordet</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>de mottatte dataene var skadet</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>tjenestefeil {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Kontrolleres</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Venter på gjennomgang</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Publiseres</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Publisert</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Avvist</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Tjenesteproblem</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Versjon {0} er ute</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Finnes allerede i katalogen.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Venter allerede på gjennomgang.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Samsvarer med et fabrikkdashbord fra MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Lik versjonen som allerede er publisert.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>PUBLISER…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Send inn til den delte katalogen; vises etter gjennomgang</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Sende inn «{0}» til den delte katalogen? Den vises der når den er godkjent.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Sende inn «{0}» som en ny versjon av det delte dashbordet ditt? Den erstatter gjeldende versjon når den er godkjent.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Publiser dashbord</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Sender inn…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Kunne ikke sende inn: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Sendt inn til gjennomgang.</value></data>
 </root>

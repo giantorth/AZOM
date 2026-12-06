@@ -128,9 +128,13 @@
                            TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Button x:Name="SaveButton" Content="{x:Static res:Strings.Button_ShareSave}" MinWidth="120"
-                        Margin="0,0,8,0" IsEnabled="False" Style="{StaticResource MozaButtonPrimary}"
+                <Button x:Name="SaveButton" Content="{x:Static res:Strings.Button_ShareSave}" MinWidth="110"
+                        Margin="0,0,8,0" IsEnabled="False"
                         Click="Save_Click"/>
+                <Button x:Name="PublishButton" Content="{x:Static res:Strings.Button_SharePublish}" MinWidth="120"
+                        ToolTip="{x:Static res:Strings.Tooltip_SharePublish}"
+                        Margin="0,0,8,0" IsEnabled="False" Style="{StaticResource MozaButtonPrimary}"
+                        Click="Publish_Click"/>
                 <Button Content="{x:Static res:Strings.Button_Close}" MinWidth="90" Click="Close_Click"/>
             </StackPanel>
         </Grid>

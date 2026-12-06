@@ -261,14 +261,26 @@ namespace Azom.Devices.Ui
             var outcome = ShareActions.Import(this, _plugin,
                 ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target, ts);
             if (outcome == null) return;
-            string? name = outcome.InstalledName;
-            if (name == null)
+            if (outcome.InstalledName == null)
             {
                 ShareStatusText.Text = outcome.Error ?? "";
                 return;
             }
+            ShowShareInstalled(ts, outcome.InstalledName, outcome.UploadRequested);
+        }
+
+        private void BrowseDashboards_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            var ts = ActiveSender;
+            ShareActions.Browse(this, _plugin, ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target, ts,
+                (name, upload) => ShowShareInstalled(ts, name, upload));
+        }
+
+        private void ShowShareInstalled(TelemetrySender? ts, string name, bool uploadRequested)
+        {
             string text = string.Format(Strings.Status_ShareImported, name);
-            if (outcome.UploadRequested && ts != null)
+            if (uploadRequested && ts != null && _plugin != null)
             {
                 bool? queued = ShareActions.Upload(_plugin, ts, name);
                 if (queued == true) text = string.Format(Strings.Upload_Queued, name);

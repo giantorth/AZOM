@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using Microsoft.Win32;
 using Azom.Resources;
@@ -20,6 +21,7 @@ namespace Azom.UI.DashboardShare
         private readonly ShareExportDraft _draft;
         private readonly List<MappingRowView> _rows;
         private bool _rendering;
+        private bool _publishing;
 
         internal ShareExportDialog(AzomPlugin plugin, ShareExportSource source, Guid? pageGuid, bool cm2)
         {
@@ -69,18 +71,19 @@ namespace Azom.UI.DashboardShare
                 ? ShareUi.Contents(ShareBundleFormat.CountNodes(_draft.Root!, out _), _draft.Images.Count, _draft.Previews.Count)
                 : "—";
 
-
-
         private void Field_Changed(object sender, RoutedEventArgs e) => UpdateSave();
 
         private void UpdateSave()
         {
-            if (SaveButton == null) return;
-            SaveButton.IsEnabled = _draft.IsDashboard
+            if (SaveButton == null || PublishButton == null) return;
+            bool ready = _draft.IsDashboard
                 && _draft.MissingImages.Count == 0
                 && !_rendering
+                && !_publishing
                 && RightsCheck.IsChecked == true
                 && ShareBundleFormat.IsValidName(NameBox.Text.Trim());
+            SaveButton.IsEnabled = ready;
+            PublishButton.IsEnabled = ready;
         }
 
         private ShareManifest BuildManifest()
@@ -104,24 +107,42 @@ namespace Azom.UI.DashboardShare
             return manifest;
         }
 
-        private void Save_Click(object sender, RoutedEventArgs e)
+        /// <summary>The file, read back through the importer's checks; null (with the
+        /// problems shown) when it doesn't pass.</summary>
+        private ShareExportResult? BuildChecked(ShareManifest manifest)
         {
-            var manifest = BuildManifest();
             ShareExportResult built;
             try { built = ShareExporter.Build(_draft, manifest, _catalog); }
             catch (Exception ex)
             {
                 MozaLog.Warn($"[AZOM] Share: export of '{manifest.Name}' failed: {ex}");
                 StatusText.Text = string.Format(Strings.Status_ShareSaveFailed, ex.Message);
-                return;
+                return null;
             }
             var errors = built.Check.Problems.Where(p => p.IsError).ToList();
             if (errors.Count > 0)
             {
                 ShowProblems(ShareUi.Problems(errors));
-                return;
+                return null;
             }
             HideProblems();
+            return built;
+        }
+
+        private void RememberAuthor(ShareManifest manifest)
+        {
+            var settings = _plugin.Settings;
+            if (settings == null) return;
+            settings.ShareAuthorName = manifest.Author;
+            settings.ShareLicense = manifest.License;
+            _plugin.SaveSettings();
+        }
+
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+            var manifest = BuildManifest();
+            var built = BuildChecked(manifest);
+            if (built == null) return;
 
             var settings = _plugin.Settings;
             var dlg = new SaveFileDialog
@@ -148,13 +169,65 @@ namespace Azom.UI.DashboardShare
             MozaLog.Info($"[AZOM] Share: exported '{manifest.Name}' ({built.Bytes.Length} bytes, " +
                          $"{manifest.Mappings.Count} mappings) to {dlg.FileName}");
 
-            if (settings != null)
+            if (settings != null) settings.LastShareDirectory = Path.GetDirectoryName(dlg.FileName) ?? "";
+            RememberAuthor(manifest);
+        }
+
+        /// <summary>
+        /// Submit to the catalog. A dashboard installed from the catalog, or published from
+        /// this PC before under the same name, goes in as a new version of that entry when
+        /// this PC holds its owner token; anything else is a new dashboard. Every
+        /// submission is reviewed before it is listed.
+        /// </summary>
+        private async void Publish_Click(object sender, RoutedEventArgs e)
+        {
+            var manifest = BuildManifest();
+            string? sidecarId = string.IsNullOrEmpty(_draft.Source.SourceDir)
+                ? null : ShareSidecar.Read(_draft.Source.SourceDir!)?.Id;
+            string? updateOf = ShareAccount.UpdateTargetFor(manifest.Name, sidecarId);
+            if (updateOf != null) manifest.Id = updateOf;
+
+            var built = BuildChecked(manifest);
+            if (built == null) return;
+
+            string question = updateOf != null
+                ? string.Format(Strings.Dialog_SharePublishUpdate, manifest.Name)
+                : string.Format(Strings.Dialog_SharePublishNew, manifest.Name);
+            if (MessageBox.Show(this, question, Strings.Title_SharePublish, MessageBoxButton.OKCancel,
+                    MessageBoxImage.Question) != MessageBoxResult.OK) return;
+
+            _publishing = true;
+            UpdateSave();
+            StatusText.Text = Strings.Status_SharePublishing;
+            ShareCallResult<SubmitReceipt> r;
+            try
             {
-                settings.ShareAuthorName = manifest.Author;
-                settings.ShareLicense = manifest.License;
-                settings.LastShareDirectory = Path.GetDirectoryName(dlg.FileName) ?? "";
-                _plugin.SaveSettings();
+                r = await ShareService.SubmitAsync(built.Bytes, updateOf,
+                    updateOf != null ? ShareAccount.TokenFor(updateOf) : null, CancellationToken.None);
             }
+            finally
+            {
+                _publishing = false;
+                UpdateSave();
+            }
+            if (!r.Ok)
+            {
+                MozaLog.Warn($"[AZOM] Share: publish of '{manifest.Name}' failed: {r.Error} {r.Status} {r.Detail}");
+                StatusText.Text = string.Format(Strings.Status_SharePublishFailed, ShareUi.CallError(r));
+                return;
+            }
+
+            var receipt = r.Value!;
+            if (receipt.OwnerToken != null) ShareAccount.Remember(receipt.Id, receipt.OwnerToken);
+            ShareAccount.AddSubmission(new ShareSubmission
+            {
+                Sid = receipt.Sid, Id = receipt.Id, Name = manifest.Name,
+                Submitted = DateTime.UtcNow, State = receipt.State,
+            });
+            MozaLog.Info($"[AZOM] Share: submitted '{manifest.Name}' as {receipt.Sid} " +
+                         $"({(updateOf != null ? "update of " + updateOf : "new " + receipt.Id)}, {built.Bytes.Length} bytes)");
+            StatusText.Text = Strings.Status_SharePublished;
+            RememberAuthor(manifest);
         }
 
         private void ShowProblems(string text)

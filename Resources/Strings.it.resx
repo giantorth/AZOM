@@ -1072,4 +1072,49 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importa cruscotto</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nessun cambio: il cambio di cruscotto precedente è ancora in corso.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Nessuna copia di «{0}» su questo PC da esportare.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>CRUSCOTTI CONDIVISI…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Trova e installa cruscotti condivisi da altri piloti</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Cruscotti condivisi</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Cerca</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Adatto a {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>INSTALLA</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>AGGIORNA</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>REINSTALLA</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>RITIRA</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Installato</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} installata, v{1} disponibile</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Rimuovere «{0}» dal catalogo condiviso? Le copie già installate restano dove sono.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} ritirato; uscirà dal catalogo entro pochi minuti.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Ritiro non riuscito: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>I MIEI INVII</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Caricamento del catalogo…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Impossibile caricare il catalogo: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Aggiornamento non riuscito: viene mostrato l'ultimo catalogo scaricato.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} di {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Download di {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Download non riuscito: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>il servizio di condivisione non è raggiungibile</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>troppe richieste, riprova più tardi</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>questo PC non è proprietario di quel cruscotto</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>i dati ricevuti erano danneggiati</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>errore del servizio {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>In verifica</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>In attesa di revisione</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>In pubblicazione</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Pubblicato</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Rifiutato</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Problema del servizio</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>La versione {0} è online</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Già presente nel catalogo.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Già in attesa di revisione.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Corrisponde a un cruscotto di fabbrica MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Uguale alla versione già pubblicata.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>PUBBLICA…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Invia al catalogo condiviso; compare dopo la revisione</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Inviare «{0}» al catalogo condiviso? Comparirà dopo aver superato la revisione.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Inviare «{0}» come nuova versione del tuo cruscotto condiviso? Sostituirà quella attuale dopo aver superato la revisione.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Pubblica cruscotto</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Invio in corso…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Invio non riuscito: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Inviato per la revisione.</value></data>
 </root>

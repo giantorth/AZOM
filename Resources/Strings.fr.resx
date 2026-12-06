@@ -1069,4 +1069,49 @@ Id : {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importer un tableau de bord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Pas de changement : le changement de tableau de bord précédent n'est pas terminé.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Aucune copie de « {0} » sur ce PC à exporter.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>TABLEAUX PARTAGÉS…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Trouver et installer des tableaux de bord partagés par d'autres pilotes</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Tableaux de bord partagés</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Compatible avec {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>INSTALLER</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>METTRE À JOUR</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>RÉINSTALLER</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>RETIRER</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Installé</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} installée, v{1} disponible</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Retirer « {0} » du catalogue partagé ? Les copies déjà installées restent en place.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} retiré ; il disparaît du catalogue d'ici quelques minutes.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Retrait impossible : {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MES SOUMISSIONS</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Chargement du catalogue…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Impossible de charger le catalogue : {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Mise à jour impossible — affichage du dernier catalogue téléchargé.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Téléchargement de {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Échec du téléchargement : {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>le service de partage est injoignable</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>trop de requêtes — réessayez plus tard</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>ce PC n'est pas propriétaire de ce tableau de bord</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>les données reçues étaient endommagées</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>erreur du service {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Vérification</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>En attente de modération</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Publication</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Publié</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Refusé</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Problème du service</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>La version {0} est en ligne</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Déjà dans le catalogue.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Déjà en attente de modération.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Correspond à un tableau de bord d'usine MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Identique à la version déjà publiée.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>PUBLIER…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Envoyer au catalogue partagé ; il y apparaît après modération</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Envoyer « {0} » au catalogue partagé ? Il y apparaîtra une fois la modération passée.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Envoyer « {0} » comme nouvelle version de votre tableau de bord partagé ? Elle remplacera l'actuelle une fois la modération passée.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Publier un tableau de bord</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Envoi…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Envoi impossible : {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Envoyé pour modération.</value></data>
 </root>

@@ -148,6 +148,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" Content="{x:Static res:Strings.Button_ExportDashboard}"
@@ -156,7 +157,10 @@
                     <Button Grid.Column="1" Content="{x:Static res:Strings.Button_ImportDashboard}"
                             ToolTip="{x:Static res:Strings.Tooltip_ImportDashboard}"
                             Margin="0,0,8,0" Click="ImportDashboard_Click"/>
-                    <TextBlock Grid.Column="2" x:Name="ShareStatusText" VerticalAlignment="Center"
+                    <Button Grid.Column="2" Content="{x:Static res:Strings.Button_BrowseDashboards}"
+                            ToolTip="{x:Static res:Strings.Tooltip_BrowseDashboards}"
+                            Margin="0,0,8,0" Click="BrowseDashboards_Click"/>
+                    <TextBlock Grid.Column="3" x:Name="ShareStatusText" VerticalAlignment="Center"
                                Style="{StaticResource MutedHintText}"
                                TextTrimming="CharacterEllipsis"/>
                 </Grid>

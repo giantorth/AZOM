@@ -69,31 +69,90 @@ namespace Azom.UI.DashboardShare
         /// <summary>"CS Pro, Mustang GTD · 780×248 · also fits KS Pro", or "Any 780×248
         /// display" when the file names no target.</summary>
         internal static string Display(DashboardDisplayInfo? d)
+            => d == null || !d.HasCanvas ? "—" : Display(d.Targets, d.AlsoFits, d.CanvasText);
+
+        /// <summary>The same line for a catalog entry, which carries the labels precomputed.</summary>
+        internal static string Display(ShareCatalogEntry e)
+            => e.Width <= 0 || e.Height <= 0 ? "—"
+               : Display(e.Targets, e.Fits.Where(f => !e.Targets.Contains(f, StringComparer.OrdinalIgnoreCase)).ToList(),
+                         $"{e.Width}\u00D7{e.Height}");
+
+        private static string Display(IReadOnlyList<string> targets, IReadOnlyList<string> alsoFits, string canvas)
         {
-            if (d == null || !d.HasCanvas) return "—";
             var parts = new List<string>();
-            parts.Add(d.Targets.Count > 0
-                ? string.Join(", ", d.Targets.Select(DashboardDisplayInfo.DisplayName)) + " · " + d.CanvasText
-                : string.Format(Strings.Share_DisplayAny, d.CanvasText));
-            var also = d.AlsoFits;
-            if (d.Targets.Count > 0 && also.Count > 0)
-                parts.Add(string.Format(Strings.Share_AlsoFits, string.Join(", ", also.Select(DashboardDisplayInfo.DisplayName))));
-            return string.Join(" · ", parts);
+            parts.Add(targets.Count > 0
+                ? string.Join(", ", targets.Select(DashboardDisplayInfo.DisplayName)) + " \u00B7 " + canvas
+                : string.Format(Strings.Share_DisplayAny, canvas));
+            if (targets.Count > 0 && alsoFits.Count > 0)
+                parts.Add(string.Format(Strings.Share_AlsoFits, string.Join(", ", alsoFits.Select(DashboardDisplayInfo.DisplayName))));
+            return string.Join(" \u00B7 ", parts);
         }
 
         /// <summary>The connected display's name and how the dashboard fits it; "—" when
         /// nothing is connected.</summary>
         internal static string Fit(DashboardDisplayInfo? d, string? connected)
+            => Fit(connected, d?.FitFor(connected) ?? DisplayFit.Unknown);
+
+        internal static string Fit(string? connected, DisplayFit fit)
         {
             if (string.IsNullOrEmpty(connected)) return "—";
             string name = DashboardDisplayInfo.DisplayName(connected!);
-            var fit = d?.FitFor(connected) ?? DisplayFit.Unknown;
             switch (fit)
             {
-                case DisplayFit.Exact: return name + " · " + Strings.Share_FitExact;
-                case DisplayFit.Compatible: return name + " · " + Strings.Share_FitCompatible;
-                case DisplayFit.Incompatible: return name + " · " + Strings.Share_FitIncompatible;
+                case DisplayFit.Exact: return name + " \u00B7 " + Strings.Share_FitExact;
+                case DisplayFit.Compatible: return name + " \u00B7 " + Strings.Share_FitCompatible;
+                case DisplayFit.Incompatible: return name + " \u00B7 " + Strings.Share_FitIncompatible;
                 default: return name;
+            }
+        }
+
+        /// <summary>Why a call to the share service failed, for a status line.</summary>
+        internal static string CallError<T>(ShareCallResult<T> r)
+        {
+            switch (r.Error)
+            {
+                case ShareCallError.Network:
+                case ShareCallError.EdgeBlocked: return Strings.Share_Net_Unreachable;
+                case ShareCallError.RateLimited: return Strings.Share_Net_RateLimited;
+                case ShareCallError.TooLarge: return Strings.Share_Err_TooLarge;
+                case ShareCallError.Forbidden: return Strings.Share_Net_Forbidden;
+                case ShareCallError.BadContent: return Strings.Share_Net_BadDownload;
+                default: return string.Format(Strings.Share_Net_Server, r.Status);
+            }
+        }
+
+        /// <summary>A submission's state, as its owner reads it.</summary>
+        internal static string State(string state)
+        {
+            switch (state)
+            {
+                case "validating": return Strings.Share_State_Validating;
+                case "review": return Strings.Share_State_Review;
+                case "publishing": return Strings.Share_State_Publishing;
+                case "published": return Strings.Share_State_Published;
+                case "rejected": return Strings.Share_State_Rejected;
+                case "failed": return Strings.Share_State_Failed;
+                default: return state;
+            }
+        }
+
+        /// <summary>Why a submission was refused, or what it became: the maintainer's
+        /// reason, the validator's findings, or the copy it duplicates.</summary>
+        internal static string SubmissionDetail(ShareSubmission s)
+        {
+            if (s.State == "published" && s.Version.HasValue) return string.Format(Strings.Share_PublishedVersion, s.Version.Value);
+            if (s.State != "rejected") return "";
+            if (!string.IsNullOrEmpty(s.Reason)) return s.Reason!;
+            if (s.Problems.Count > 0)
+                return string.Join("; ", s.Problems.Select(p => Enum.TryParse(p.Code, out ShareProblemCode code)
+                    ? Problem(new ShareProblem(code, p.Args)) : p.Code));
+            switch (s.Duplicate)
+            {
+                case "published": return Strings.Share_Dup_Published;
+                case "pending": return Strings.Share_Dup_Pending;
+                case "factory": return Strings.Share_Dup_Factory;
+                case "unchanged": return Strings.Share_Dup_Unchanged;
+                default: return "";
             }
         }
 
