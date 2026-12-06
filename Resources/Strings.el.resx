@@ -1011,7 +1011,7 @@ Id: {2}</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>ΕΙΣΑΓΩΓΗ</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>ΑΠΟΘΗΚΕΥΣΗ…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Αντικατάσταση</value></data>
-  <data name="Check_ShareRights" xml:space="preserve"><value>Δημιούργησα αυτό το ταμπλό ή έχω άδεια να το μοιραστώ</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Δημιούργησα αυτό το ταμπλό ή έχω άδεια να το μοιραστώ, και οποιοσδήποτε μπορεί να το χρησιμοποιεί και να το τροποποιεί αναφέροντας τον δημιουργό</value></data>
   <data name="Check_ShareUploadNow" xml:space="preserve"><value>Μεταφόρτωση στη συσκευή μετά την εισαγωγή</value></data>
   <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Προέλευση</value></data>
   <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Ταμπλό AZOM (*.azomdash)|*.azomdash</value></data>
@@ -1019,7 +1019,6 @@ Id: {2}</value></data>
   <data name="Label_ShareAuthor" xml:space="preserve"><value>Δημιουργός</value></data>
   <data name="Label_ShareContents" xml:space="preserve"><value>Περιεχόμενα</value></data>
   <data name="Label_ShareDescription" xml:space="preserve"><value>Περιγραφή</value></data>
-  <data name="Label_ShareLicense" xml:space="preserve"><value>Άδεια χρήσης</value></data>
   <data name="Label_ShareMadeFor" xml:space="preserve"><value>Σχεδιασμένο για</value></data>
   <data name="Label_ShareTags" xml:space="preserve"><value>Ετικέτες</value></data>
   <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Η οθόνη σας</value></data>

@@ -73,7 +73,7 @@ namespace Azom.UI.DashboardShare
         public string Author { get; set; } = "";
         public string Description { get; set; } = "";
         public List<string> Tags { get; set; } = new List<string>();
-        public string License { get; set; } = ShareBundleFormat.DefaultLicense;
+        public string License { get; set; } = ShareBundleFormat.ExportLicense;
         /// <summary>Channel URL → SimHub property path or NCalc formula.</summary>
         public Dictionary<string, string> Mappings { get; set; }
             = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

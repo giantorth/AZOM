@@ -34,9 +34,6 @@ namespace Azom.UI.DashboardShare
             var settings = plugin.Settings;
             NameBox.Text = ShareExporter.SuggestName(source.Name);
             AuthorBox.Text = settings?.ShareAuthorName ?? "";
-            foreach (var l in ShareBundleFormat.Licenses) LicenseCombo.Items.Add(l);
-            string license = settings?.ShareLicense ?? "";
-            LicenseCombo.SelectedItem = ShareBundleFormat.Licenses.Contains(license) ? license : ShareBundleFormat.DefaultLicense;
 
             DisplayText.Text = ShareUi.Display(_draft.Display);
             MappingGrid.ItemsSource = _rows;
@@ -100,7 +97,6 @@ namespace Azom.UI.DashboardShare
                 Author = AuthorBox.Text.Trim(),
                 Description = DescriptionBox.Text.Trim(),
                 Tags = tags,
-                License = LicenseCombo.SelectedItem as string ?? ShareBundleFormat.DefaultLicense,
             };
             foreach (var r in _rows.Where(r => r.Include && r.CanInclude))
                 manifest.Mappings[r.Row.Url] = r.Row.Value;
@@ -134,7 +130,6 @@ namespace Azom.UI.DashboardShare
             var settings = _plugin.Settings;
             if (settings == null) return;
             settings.ShareAuthorName = manifest.Author;
-            settings.ShareLicense = manifest.License;
             _plugin.SaveSettings();
         }
 

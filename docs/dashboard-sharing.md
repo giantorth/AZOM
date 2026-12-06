@@ -163,7 +163,7 @@ import enforces it. Both run the same fixture corpus (good and bad bundles) so t
 | Area | Rule |
 |---|---|
 | Archive | zip ≤ 10 MB; ≤ 40 MB actually inflated (not header-declared); ≤ 512 entries; only the paths above; no duplicates |
-| manifest | `format` 1 (higher = "update AZOM"); `name` ≤ 64 chars in `MzdashWriter.SafeName`'s charset, not a Windows reserved name; author ≤ 64 single-line, description ≤ 2000; ≤ 8 lower-case tags; license from an allowlist |
+| manifest | `format` 1 (higher = "update AZOM"); `name` ≤ 64 chars in `MzdashWriter.SafeName`'s charset, not a Windows reserved name; author ≤ 64 single-line, description ≤ 2000; ≤ 8 lower-case tags; license from an allowlist (export always writes `CC-BY-4.0`, the only one the catalog accepts) |
 | mzdash | UTF-8 JSON ≤ 8 MB; root `Window.qml` with id 0; ids unique integers 0–9999; a canvas; nodes ≤ `DjsonConverter.DefaultMaxNodes` (817, the largest proven; 8006 locked a wheel's firmware) |
 | Channels | a referenced URL missing from `Data/Telemetry.json` is a **warning** (firmware can know channels the plugin doesn't feed); URLs include unit variants such as `TyrePressureFL&kpa` and `TyreTempFrontLeft&unit=F`; the catalog fetches Telemetry.json from the plugin repo's `main` at validate time |
 | Images | referenced set == bundled set; `hex == MD5(bytes)`; content is PNG/JPEG/BMP/GIF |
@@ -194,8 +194,10 @@ published version and every pending submission.
 Every submission waits for approval.
 
 1. The Worker queues the bundle and triggers validation.
-2. The Action validates and screens, then reports the verdict to the Worker. The Worker posts a
-   review ping: preview image, verdict, similarity hits.
+2. The Action validates and screens, uploads every image of a passing bundle (previews and
+   `Resource/MD5`), then reports the verdict to the Worker. The Worker posts a review ping:
+   first preview, verdict, similarity hits. The review page shows every image; approve is
+   refused until all the verdict counted have been uploaded.
 3. Maintainer approves or rejects from a CLI that mirrors `bugreports.py`
    (`list | show | approve | reject <sid> [reason] | takedown <id>`), or from the ping's link to a
    confirm page that POSTs. No GET has side effects (link unfurlers would trigger them).
@@ -261,9 +263,9 @@ a transport failure. The multipart builder and edge-block check are shared (`UI/
 | `POST /withdraw/<id>` | `X-Owner-Token` | queue a takedown |
 
 States: `validating` → `review` (or `rejected` by the workflow) → `publishing` → `published`;
-`failed` when a workflow run fails. The workflow, not the plugin, supplies the review preview
-(the bundle's `1.png`). Admin and workflow routes are token-gated and documented with the
-Worker (`worker/share/README.md`, outside git), as is its self-test (62 checks, playing the
+`failed` when a workflow run fails. The workflow, not the plugin, supplies the review images
+(`POST /actions/image/<sid>/<name>`, raw body, before the verdict). Admin and workflow routes
+are token-gated and documented with the Worker (`worker/share/README.md`, outside git), as is its self-test (76 checks, playing the
 workflow with the same requests and `catalog.py` commands as `share.yml`).
 
 - **GitHub credential**: a GitHub App installed only on the catalog repo with Contents read &
@@ -288,7 +290,9 @@ hex:
 
 - **Export dashboard…**: current pick (library entry or local file; not embedded builtins) →
   dialog with made-for line, contents, preview, mapping rows (tickable; refused ones show why),
-  author/description/tags/license and a rights checkbox → **Save…** or **Publish…**.
+  author/description/tags and a rights checkbox → **Save…** or **Publish…**. No license picker:
+  every export is `CC-BY-4.0`, and the checkbox states it in plain words (made it or may share it;
+  anyone may use and modify it with credit to the author).
 - **Publish…** submits the same bundle. It is an update (same id, owner token sent) when this PC
   holds the token for the dashboard's sidecar id, else for an earlier submission of the same
   name; otherwise a new dashboard, whose returned token is stored.
@@ -317,8 +321,7 @@ hex:
   scan never sees a half-written dashboard.
 - An import that renames the dashboard also renames the Window (`name`) inside the mzdash, so the
   device's title matches its folder.
-- Author, license and the last folder persist in settings (`ShareAuthorName`, `ShareLicense`,
-  `LastShareDirectory`).
+- Author and the last folder persist in settings (`ShareAuthorName`, `LastShareDirectory`).
 
 ## Phases
 

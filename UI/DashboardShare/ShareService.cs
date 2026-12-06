@@ -77,7 +77,6 @@ namespace Azom.UI.DashboardShare
         public string Author { get; set; } = "";
         public string Description { get; set; } = "";
         public List<string> Tags { get; set; } = new List<string>();
-        public string License { get; set; } = "";
         public int Version { get; set; }
         public string Updated { get; set; } = "";
         public int Width { get; set; }
@@ -361,7 +360,6 @@ namespace Azom.UI.DashboardShare
                     Author = Clip((string?)e["author"], 64),
                     Description = Clip((string?)e["description"], 2000),
                     Tags = Strings(e["tags"], 8, 32),
-                    License = Clip((string?)e["license"], 32),
                     Version = e["version"]?.Type == JTokenType.Integer ? (int)e["version"]! : 0,
                     Updated = Clip((string?)e["updated"], 40),
                     Width = d?["width"]?.Type == JTokenType.Integer ? (int)d["width"]! : 0,

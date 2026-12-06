@@ -1017,7 +1017,7 @@ Id: {2}</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LAGRE…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Erstatt det</value></data>
-  <data name="Check_ShareRights" xml:space="preserve"><value>Jeg har laget dette dashbordet eller har lov til å dele det</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Jeg har laget dette dashbordet eller har lov til å dele det, og alle kan bruke og endre det så lenge opphavspersonen krediteres</value></data>
   <data name="Check_ShareUploadNow" xml:space="preserve"><value>Last opp til enheten etter import</value></data>
   <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Kilde</value></data>
   <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM-dashbord (*.azomdash)|*.azomdash</value></data>
@@ -1025,7 +1025,6 @@ Id: {2}</value></data>
   <data name="Label_ShareAuthor" xml:space="preserve"><value>Forfatter</value></data>
   <data name="Label_ShareContents" xml:space="preserve"><value>Innhold</value></data>
   <data name="Label_ShareDescription" xml:space="preserve"><value>Beskrivelse</value></data>
-  <data name="Label_ShareLicense" xml:space="preserve"><value>Lisens</value></data>
   <data name="Label_ShareMadeFor" xml:space="preserve"><value>Laget for</value></data>
   <data name="Label_ShareTags" xml:space="preserve"><value>Stikkord</value></data>
   <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Din skjerm</value></data>

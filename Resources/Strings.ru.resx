@@ -1012,7 +1012,7 @@ Id: {2}</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>ИМПОРТ</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>СОХРАНИТЬ…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Заменить</value></data>
-  <data name="Check_ShareRights" xml:space="preserve"><value>Я создал эту панель или имею право ею делиться</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Я создал эту панель или имею право ею делиться, и любой может использовать и изменять её с указанием автора</value></data>
   <data name="Check_ShareUploadNow" xml:space="preserve"><value>Загрузить на устройство после импорта</value></data>
   <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Источник</value></data>
   <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Панель AZOM (*.azomdash)|*.azomdash</value></data>
@@ -1020,7 +1020,6 @@ Id: {2}</value></data>
   <data name="Label_ShareAuthor" xml:space="preserve"><value>Автор</value></data>
   <data name="Label_ShareContents" xml:space="preserve"><value>Содержимое</value></data>
   <data name="Label_ShareDescription" xml:space="preserve"><value>Описание</value></data>
-  <data name="Label_ShareLicense" xml:space="preserve"><value>Лицензия</value></data>
   <data name="Label_ShareMadeFor" xml:space="preserve"><value>Для</value></data>
   <data name="Label_ShareTags" xml:space="preserve"><value>Теги</value></data>
   <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Ваш дисплей</value></data>

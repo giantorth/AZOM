@@ -52,7 +52,10 @@ namespace Azom.UI.DashboardShare
         /// author never tried.</summary>
         internal const int MaxNodes = DjsonConverter.DefaultMaxNodes;
 
-        internal const string DefaultLicense = "CC-BY-4.0";
+        /// <summary>What every export is shared under; the export dialog's rights checkbox
+        /// says so in plain words, and the catalog accepts nothing else.</summary>
+        internal const string ExportLicense = "CC-BY-4.0";
+        /// <summary>Licenses an imported bundle may carry.</summary>
         internal static readonly IReadOnlyList<string> Licenses = new[]
         {
             "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC0-1.0",

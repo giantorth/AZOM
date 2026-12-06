@@ -1012,7 +1012,7 @@ Id: {2}</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>导入</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>保存…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>替换</value></data>
-  <data name="Check_ShareRights" xml:space="preserve"><value>此仪表板由我制作，或我有权分享</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>此仪表板由我制作，或我有权分享；任何人在注明作者的前提下均可使用和修改</value></data>
   <data name="Check_ShareUploadNow" xml:space="preserve"><value>导入后上传到设备</value></data>
   <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>来源</value></data>
   <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM 仪表板 (*.azomdash)|*.azomdash</value></data>
@@ -1020,7 +1020,6 @@ Id: {2}</value></data>
   <data name="Label_ShareAuthor" xml:space="preserve"><value>作者</value></data>
   <data name="Label_ShareContents" xml:space="preserve"><value>内容</value></data>
   <data name="Label_ShareDescription" xml:space="preserve"><value>描述</value></data>
-  <data name="Label_ShareLicense" xml:space="preserve"><value>许可</value></data>
   <data name="Label_ShareMadeFor" xml:space="preserve"><value>适用于</value></data>
   <data name="Label_ShareTags" xml:space="preserve"><value>标签</value></data>
   <data name="Label_ShareYourDisplay" xml:space="preserve"><value>您的显示屏</value></data>

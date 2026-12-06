@@ -1085,7 +1085,6 @@ namespace Azom.Resources
         public static string Label_ShareAuthor => Get("Label_ShareAuthor");
         public static string Label_ShareContents => Get("Label_ShareContents");
         public static string Label_ShareDescription => Get("Label_ShareDescription");
-        public static string Label_ShareLicense => Get("Label_ShareLicense");
         public static string Label_ShareMadeFor => Get("Label_ShareMadeFor");
         public static string Label_ShareTags => Get("Label_ShareTags");
         public static string Label_ShareYourDisplay => Get("Label_ShareYourDisplay");

@@ -1012,7 +1012,7 @@ Id: {2}</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>NHẬP</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LƯU…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Thay thế</value></data>
-  <data name="Check_ShareRights" xml:space="preserve"><value>Tôi đã tạo bảng điều khiển này hoặc được phép chia sẻ nó</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Tôi đã tạo bảng điều khiển này hoặc được phép chia sẻ nó, và bất kỳ ai cũng có thể sử dụng và chỉnh sửa nó nếu ghi công tác giả</value></data>
   <data name="Check_ShareUploadNow" xml:space="preserve"><value>Tải lên thiết bị sau khi nhập</value></data>
   <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Nguồn</value></data>
   <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Bảng điều khiển AZOM (*.azomdash)|*.azomdash</value></data>
@@ -1020,7 +1020,6 @@ Id: {2}</value></data>
   <data name="Label_ShareAuthor" xml:space="preserve"><value>Tác giả</value></data>
   <data name="Label_ShareContents" xml:space="preserve"><value>Nội dung</value></data>
   <data name="Label_ShareDescription" xml:space="preserve"><value>Mô tả</value></data>
-  <data name="Label_ShareLicense" xml:space="preserve"><value>Giấy phép</value></data>
   <data name="Label_ShareMadeFor" xml:space="preserve"><value>Dành cho</value></data>
   <data name="Label_ShareTags" xml:space="preserve"><value>Thẻ</value></data>
   <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Màn hình của bạn</value></data>

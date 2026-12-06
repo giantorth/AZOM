@@ -51,17 +51,7 @@
             <TextBox Grid.Row="1" Grid.Column="1" x:Name="AuthorBox" MaxLength="64" TextChanged="Field_Changed"/>
 
             <TextBlock Grid.Row="2" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareTags}"/>
-            <Grid Grid.Row="2" Grid.Column="1" Margin="0,0,0,6">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBox x:Name="TagsBox" Margin="0" TextChanged="Field_Changed"/>
-                <TextBlock Grid.Column="1" Style="{StaticResource ShareKey}" Margin="14,0,10,0"
-                           Text="{x:Static res:Strings.Label_ShareLicense}"/>
-                <ComboBox Grid.Column="2" x:Name="LicenseCombo" MinWidth="150"/>
-            </Grid>
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="TagsBox" TextChanged="Field_Changed"/>
 
             <TextBlock Grid.Row="3" Style="{StaticResource ShareKey}" VerticalAlignment="Top" Margin="0,4,12,6"
                        Text="{x:Static res:Strings.Label_ShareDescription}"/>
@@ -121,9 +111,10 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
-                <CheckBox x:Name="RightsCheck" Content="{x:Static res:Strings.Check_ShareRights}"
-                          Foreground="{StaticResource TextBrush}"
-                          Checked="Field_Changed" Unchecked="Field_Changed"/>
+                <CheckBox x:Name="RightsCheck" Foreground="{StaticResource TextBrush}"
+                          Checked="Field_Changed" Unchecked="Field_Changed">
+                    <TextBlock Text="{x:Static res:Strings.Check_ShareRights}" TextWrapping="Wrap"/>
+                </CheckBox>
                 <TextBlock x:Name="StatusText" Style="{StaticResource MutedHintText}" Margin="0,6,0,0"
                            TextTrimming="CharacterEllipsis"/>
             </StackPanel>

@@ -42,7 +42,6 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.SliderLabel_Name}"/>
@@ -60,24 +59,21 @@
             <TextBlock Grid.Row="2" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareAuthor}"/>
             <TextBlock Grid.Row="2" Grid.Column="1" x:Name="AuthorText" Style="{StaticResource ShareValue}"/>
 
-            <TextBlock Grid.Row="3" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareLicense}"/>
-            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="LicenseText" Style="{StaticResource ShareValue}"/>
-
-            <TextBlock Grid.Row="4" Style="{StaticResource ShareKey}" VerticalAlignment="Top"
+            <TextBlock Grid.Row="3" Style="{StaticResource ShareKey}" VerticalAlignment="Top"
                        Text="{x:Static res:Strings.Label_ShareDescription}"/>
-            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="DescriptionText" Style="{StaticResource ShareValue}"
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="DescriptionText" Style="{StaticResource ShareValue}"
                        MaxHeight="72" TextTrimming="CharacterEllipsis"/>
 
-            <TextBlock Grid.Row="5" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareMadeFor}"/>
-            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="DisplayText" Style="{StaticResource ShareValue}"/>
+            <TextBlock Grid.Row="4" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareMadeFor}"/>
+            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="DisplayText" Style="{StaticResource ShareValue}"/>
 
-            <TextBlock Grid.Row="6" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareYourDisplay}"/>
-            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="FitText" Style="{StaticResource ShareValue}"/>
+            <TextBlock Grid.Row="5" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareYourDisplay}"/>
+            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="FitText" Style="{StaticResource ShareValue}"/>
 
-            <TextBlock Grid.Row="7" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareContents}"/>
-            <TextBlock Grid.Row="7" Grid.Column="1" x:Name="ContentsText" Style="{StaticResource ShareValue}"/>
+            <TextBlock Grid.Row="6" Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareContents}"/>
+            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="ContentsText" Style="{StaticResource ShareValue}"/>
 
-            <Border Grid.Column="2" Grid.RowSpan="8" Margin="14,0,0,0" VerticalAlignment="Top"
+            <Border Grid.Column="2" Grid.RowSpan="7" Margin="14,0,0,0" VerticalAlignment="Top"
                     BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"
                     Background="{DynamicResource BgDeepBrush}">
                 <Image x:Name="PreviewImage" Width="260" MaxHeight="170" Stretch="Uniform"/>

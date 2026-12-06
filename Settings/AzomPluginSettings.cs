@@ -799,10 +799,9 @@ namespace Azom.Settings
         // firmware, so this is the knob for bisecting the real limit against hardware.
         public int DjsonImportMaxNodes { get; set; } = 0;
 
-        // Dashboard sharing (Files tab Export…): the author details the export dialog
+        // Dashboard sharing (Files tab Export…): the author name the export dialog
         // pre-fills, and where its Save dialog opens. Convenience only.
         public string ShareAuthorName { get; set; } = "";
-        public string ShareLicense { get; set; } = "";
         public string LastShareDirectory { get; set; } = "";
 
         /// <summary>

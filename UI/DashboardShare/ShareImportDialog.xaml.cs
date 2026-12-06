@@ -48,7 +48,6 @@ namespace Azom.UI.DashboardShare
             var m = bundle.Manifest;
             NameBox.Text = m.Name;
             AuthorText.Text = m.Author.Length > 0 ? m.Author : "—";
-            LicenseText.Text = m.License;
             DescriptionText.Text = m.Description.Length > 0 ? m.Description : "—";
             DescriptionText.ToolTip = m.Description.Length > 0 ? m.Description : null;
             DisplayText.Text = ShareUi.Display(bundle.Display);

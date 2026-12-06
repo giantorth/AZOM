@@ -298,7 +298,6 @@ namespace Azom.UI.DashboardShare
                     parts.Add("v" + Entry.Version);
                     if (DateTime.TryParse(Entry.Updated, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var when))
                         parts.Add(when.ToLocalTime().ToString("d"));
-                    parts.Add(Entry.License);
                     if (Entry.Tags.Count > 0) parts.Add(string.Join(", ", Entry.Tags));
                     return string.Join(" · ", parts);
                 }

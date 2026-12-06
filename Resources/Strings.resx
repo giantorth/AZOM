@@ -1019,7 +1019,7 @@ Id: {2}</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORT</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SAVE…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Replace it</value></data>
-  <data name="Check_ShareRights" xml:space="preserve"><value>I made this dashboard or have permission to share it</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>I made this dashboard or have permission to share it, and anyone may use and modify it with credit to the author</value></data>
   <data name="Check_ShareUploadNow" xml:space="preserve"><value>Upload to the device after importing</value></data>
   <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>From</value></data>
   <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM dashboard (*.azomdash)|*.azomdash</value></data>
@@ -1027,7 +1027,6 @@ Id: {2}</value></data>
   <data name="Label_ShareAuthor" xml:space="preserve"><value>Author</value></data>
   <data name="Label_ShareContents" xml:space="preserve"><value>Contents</value></data>
   <data name="Label_ShareDescription" xml:space="preserve"><value>Description</value></data>
-  <data name="Label_ShareLicense" xml:space="preserve"><value>License</value></data>
   <data name="Label_ShareMadeFor" xml:space="preserve"><value>Made for</value></data>
   <data name="Label_ShareTags" xml:space="preserve"><value>Tags</value></data>
   <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Your display</value></data>
