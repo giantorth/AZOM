@@ -141,6 +141,36 @@ namespace Azom
             set { _shakeItLfeDeviceDeployedCache = value == null ? -1 : (value.Value ? 1 : 0); }
         }
 
+        /// <summary>SimHub's Devices plugin, or null. Its device list is WPF-owned: enumerate it on the UI thread only.</summary>
+        internal SimHub.Plugins.Devices.DevicesPlugin? SimHubDevicesPlugin
+        {
+            get
+            {
+                try { return _pluginManager?.GetPlugin<SimHub.Plugins.Devices.DevicesPlugin>(); }
+                catch { return null; }
+            }
+        }
+
+        /// <summary>
+        /// Open SimHub's Devices page on one device, the way SimHub does after adding
+        /// one: select it, then show the page. UI thread. False when it's gone. Out of
+        /// line so a SimHub missing these members fails inside the caller's try.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        internal bool ShowSimHubDevice(Guid instanceId)
+        {
+            var settings = SimHubDevicesPlugin?.DevicesPluginSettings;
+            if (settings == null || _pluginManager == null) return false;
+            foreach (var d in settings.Devices)
+            {
+                if (d == null || d.InstanceId != instanceId) continue;
+                settings.SelectedDeviceInstance = d;
+                _pluginManager.ShowPluginUI<SimHub.Plugins.Devices.DevicesPlugin>();
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>True when a wheelbase device carrying the ShakeIt Haptics section is present in SimHub's device list, regardless of enable/game state. Diagnostics only — the LFE tab is gated by <see cref="WheelbaseLfeRoutedToShakeIt"/>, not by device presence. UI-thread callers only (enumerates SimHub's WPF-owned device collection); off-thread readers use <see cref="ShakeItLfeDeviceDeployedCached"/>.</summary>
         internal bool IsShakeItLfeDeviceDeployed
         {
@@ -148,7 +178,7 @@ namespace Azom
             {
                 try
                 {
-                    var dp = _pluginManager?.GetPlugin<SimHub.Plugins.Devices.DevicesPlugin>();
+                    var dp = SimHubDevicesPlugin;
                     if (dp == null) return false;
                     foreach (var d in dp.GetDevices())
                     {

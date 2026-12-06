@@ -1113,4 +1113,30 @@ Id: {2}</value></data>
   <data name="Status_SharePublishing" xml:space="preserve"><value>Wird gesendet…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>Senden fehlgeschlagen: {0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Zur Freigabe gesendet.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Geräte</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>In SimHub hinzugefügt, nicht verbunden</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Keine MOZA-Geräte erkannt.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Wird erkannt</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Nicht verbunden</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Neustart erforderlich</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Nicht hinzugefügt</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Erfordert Aufmerksamkeit</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Fehler</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Wheelbase</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Lenkrad</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>MOZA-Gerät</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>über die Wheelbase</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>über den Hub</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Firmware {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Die SimHub-Gerätedefinition wurde geändert. Starte SimHub neu, um sie zu laden.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>Die Plugin-Verbindung ist ausgeschaltet.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>Die AB9-Erkennung ist in den Optionen ausgeschaltet.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>In SimHub deaktiviert</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Zu SimHub hinzufügen</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Status anzeigen</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Geräte, die Aufmerksamkeit erfordern: {0}</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>In SimHub öffnen</value></data>
 </root>

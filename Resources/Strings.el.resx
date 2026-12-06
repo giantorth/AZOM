@@ -1112,4 +1112,30 @@ Id: {2}</value></data>
   <data name="Status_SharePublishing" xml:space="preserve"><value>Υποβολή…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>Η υποβολή απέτυχε: {0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Υποβλήθηκε για έγκριση.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Συσκευές</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Προστέθηκαν στο SimHub, χωρίς σύνδεση</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Δεν εντοπίστηκαν συσκευές MOZA.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Έτοιμο</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Αναγνώριση</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Χωρίς σύνδεση</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Εκτός σύνδεσης</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Απαιτείται επανεκκίνηση</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Δεν προστέθηκε</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Χρειάζεται προσοχή</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Σφάλμα</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Βάση</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Τιμόνι</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Συσκευή MOZA</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>μέσω της βάσης</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>μέσω του hub</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Υλικολογισμικό {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Ο ορισμός συσκευής του SimHub άλλαξε. Επανεκκινήστε το SimHub για να φορτωθεί.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>Η σύνδεση του πρόσθετου είναι απενεργοποιημένη.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>Η ανίχνευση AB9 είναι απενεργοποιημένη στις Επιλογές.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Απενεργοποιημένο στο SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Προσθήκη στο SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Προβολή κατάστασης</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Συσκευές που χρειάζονται προσοχή: {0}</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Άνοιγμα στο SimHub</value></data>
 </root>

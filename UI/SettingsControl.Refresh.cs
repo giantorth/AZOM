@@ -96,6 +96,8 @@ namespace Azom.UI
                     // runs after them. Turning it back off needs no undo here —
                     // those same assignments re-collapse on the next tick.
                     ApplyShowAllTabs();
+                    // After the tab visibility above: rows link only to shown tabs.
+                    RefreshStatusTab();
                 }
                 // Outside the suppressor: a switch re-enters via SelectionChanged.
                 EnsureVisibleTabSelected();
@@ -129,7 +131,7 @@ namespace Azom.UI
         // off a tab whose device went away, and back once it returns.
         private void EnsureVisibleTabSelected()
         {
-            _preferredTab ??= BaseTab;
+            _preferredTab ??= StatusTab;
             TabItem? target = null;
             if (_preferredTab.Visibility == Visibility.Visible)
                 target = _preferredTab;

@@ -73,6 +73,13 @@ namespace Azom.UI
         public string? RelatedModel { get; }
 
         /// <summary>
+        /// The Status-tab row this hint belongs to (<see cref="DeviceStatusKeys"/>);
+        /// null for plugin-wide hints. The plugin pane folds keyed hints into its
+        /// Status tab; device pages show them as banners.
+        /// </summary>
+        public string? DeviceKey { get; }
+
+        /// <summary>
         /// True for banners whose remediation is a SimHub restart — drives the
         /// "Restart SimHub" button in the hint template. Currently only the
         /// device-definition-deployed banner (a fresh device.json needs a restart
@@ -81,12 +88,14 @@ namespace Azom.UI
         /// </summary>
         public bool ShowRestartButton => Kind == StatusHintKind.DeviceDefinitionDeployed;
 
-        public StatusHint(StatusHintKind kind, string title, string body, string? relatedModel = null)
+        public StatusHint(StatusHintKind kind, string title, string body, string? relatedModel = null,
+            string? deviceKey = null)
         {
             Kind = kind;
             Title = title ?? string.Empty;
             Body = body ?? string.Empty;
             RelatedModel = relatedModel;
+            DeviceKey = deviceKey;
         }
 
         public bool Equals(StatusHint? other)
@@ -96,7 +105,8 @@ namespace Azom.UI
             return Kind == other.Kind
                 && string.Equals(Title, other.Title, StringComparison.Ordinal)
                 && string.Equals(Body, other.Body, StringComparison.Ordinal)
-                && string.Equals(RelatedModel, other.RelatedModel, StringComparison.Ordinal);
+                && string.Equals(RelatedModel, other.RelatedModel, StringComparison.Ordinal)
+                && string.Equals(DeviceKey, other.DeviceKey, StringComparison.Ordinal);
         }
 
         public override bool Equals(object? obj) => obj is StatusHint h && Equals(h);
@@ -109,6 +119,7 @@ namespace Azom.UI
                 hash = (hash * 397) ^ (Title?.GetHashCode() ?? 0);
                 hash = (hash * 397) ^ (Body?.GetHashCode() ?? 0);
                 hash = (hash * 397) ^ (RelatedModel?.GetHashCode() ?? 0);
+                hash = (hash * 397) ^ (DeviceKey?.GetHashCode() ?? 0);
                 return hash;
             }
         }

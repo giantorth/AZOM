@@ -103,11 +103,14 @@ namespace Azom.UI
             // Host the shared banner control (instantiated here — a generated
             // typed field of Azom.UI.* collides with the AzomPlugin class
             // name). Wire its in-app navigation; device-page hosts leave these
-            // null and fall back to the external URL / a hidden Configure button.
+            // null and fall back to the external URL / a hidden Configure button
+            // / per-device banners.
             BannersHost.Content = new UI.PluginBanners
             {
                 OpenReleaseNotesInApp = OpenReleaseNotes,
                 ConfigureSdkInApp = NavigateToSdkSettings,
+                OpenStatusInApp = NavigateToStatus,
+                StatusInView = () => StatusTab.IsSelected,
             };
 
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };

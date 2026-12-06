@@ -1113,4 +1113,30 @@ Id: {2}</value></data>
   <data name="Status_SharePublishing" xml:space="preserve"><value>Отправка…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>Не удалось отправить: {0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Отправлено на модерацию.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Устройства</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Добавлены в SimHub, не подключены</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Устройства MOZA не обнаружены.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Готово</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Определение</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Не подключено</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Не в сети</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Нужен перезапуск</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Не добавлено</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Требует внимания</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>База</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Руль</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Устройство MOZA</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>через базу</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>через хаб</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Прошивка {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Определение устройства SimHub изменилось. Перезапустите SimHub, чтобы загрузить его.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>Подключение плагина выключено.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>Обнаружение AB9 выключено в разделе «Параметры».</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Отключено в SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Добавить в SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Показать состояние</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Устройства, требующие внимания: {0}</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Открыть в SimHub</value></data>
 </root>

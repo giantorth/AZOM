@@ -1178,5 +1178,31 @@ namespace Azom.Resources
         public static string Status_SharePublishing => Get("Status_SharePublishing");
         public static string Status_SharePublishFailed => Get("Status_SharePublishFailed");
         public static string Status_SharePublished => Get("Status_SharePublished");
+        public static string TabHeader_Status => Get("TabHeader_Status");
+        public static string Section_StatusDevices => Get("Section_StatusDevices");
+        public static string Section_StatusOffline => Get("Section_StatusOffline");
+        public static string Status_NoDevicesDetected => Get("Status_NoDevicesDetected");
+        public static string DeviceState_Ready => Get("DeviceState_Ready");
+        public static string DeviceState_Identifying => Get("DeviceState_Identifying");
+        public static string DeviceState_NotConnected => Get("DeviceState_NotConnected");
+        public static string DeviceState_Offline => Get("DeviceState_Offline");
+        public static string DeviceState_RestartRequired => Get("DeviceState_RestartRequired");
+        public static string DeviceState_NotAdded => Get("DeviceState_NotAdded");
+        public static string DeviceState_Attention => Get("DeviceState_Attention");
+        public static string DeviceState_Error => Get("DeviceState_Error");
+        public static string DeviceName_Wheelbase => Get("DeviceName_Wheelbase");
+        public static string DeviceName_Wheel => Get("DeviceName_Wheel");
+        public static string DeviceName_UnknownDevice => Get("DeviceName_UnknownDevice");
+        public static string DeviceStatus_ViaBase => Get("DeviceStatus_ViaBase");
+        public static string DeviceStatus_ViaHub => Get("DeviceStatus_ViaHub");
+        public static string DeviceStatus_FirmwareFmt => Get("DeviceStatus_FirmwareFmt");
+        public static string DeviceStatus_RestartRequiredBody => Get("DeviceStatus_RestartRequiredBody");
+        public static string DeviceStatus_ConnectionOff => Get("DeviceStatus_ConnectionOff");
+        public static string DeviceStatus_Ab9DetectionOff => Get("DeviceStatus_Ab9DetectionOff");
+        public static string DeviceStatus_DisabledInSimHub => Get("DeviceStatus_DisabledInSimHub");
+        public static string Button_AddToSimHub => Get("Button_AddToSimHub");
+        public static string Button_ViewStatus => Get("Button_ViewStatus");
+        public static string Banner_DevicesNeedAttentionFmt => Get("Banner_DevicesNeedAttentionFmt");
+        public static string Button_OpenInSimHub => Get("Button_OpenInSimHub");
     }
 }

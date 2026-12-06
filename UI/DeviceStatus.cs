@@ -1,0 +1,301 @@
+using System;
+using System.Collections.Generic;
+using Azom.Devices;
+
+namespace Azom.UI
+{
+    /// <summary>Row keys shared by <see cref="StatusHint.DeviceKey"/> and <see cref="DeviceStatusRow.Key"/>.</summary>
+    internal static class DeviceStatusKeys
+    {
+        public const string Base = "base";
+        public const string Hub = "hub";
+        public const string Wheel = "wheel";
+        public const string Dash = "dash";
+        public const string Pedals = "pedals";
+        public const string Handbrake = "handbrake";
+        public const string Hgp = "hgp";
+        public const string Sgp = "sgp";
+        public const string Ab9 = "ab9";
+        public const string Stalks = "stalks";
+        public const string MBooster = "mbooster";
+        public const string PedalHaptics = "s12";
+        public const string Fcs = "fcs";
+        public const string Motion = "motion";
+
+        /// <summary>A USB port no detected device accounts for.</summary>
+        public static string Port(string? portName) => "port:" + (portName ?? "");
+    }
+
+    /// <summary>Row state in rising priority: the highest condition on a row wins.</summary>
+    internal enum DeviceStatusState
+    {
+        Offline,
+        Ready,
+        NotConnected,
+        Identifying,
+        Attention,
+        NotAdded,
+        RestartRequired,
+        Error,
+    }
+
+    internal enum DeviceStatusSeverity
+    {
+        Muted,
+        Ok,
+        Info,
+        Warning,
+        Error,
+    }
+
+    /// <summary>The plugin tab a row opens.</summary>
+    internal enum DeviceStatusTab
+    {
+        None,
+        Base,
+        Pedals,
+        Handbrake,
+        Hgp,
+        Sgp,
+        Hub,
+        Ab9,
+        Stalks,
+        MBooster,
+        PedalHaptics,
+    }
+
+    internal enum DeviceIdentityKind
+    {
+        None,
+        Base,
+        Wheel,
+        DashCm1,
+        DashCm2,
+        PedalHaptics,
+        MBooster,
+        Fcs,
+    }
+
+    /// <summary>Which SimHub device definitions belong to a row, by DeviceTypeID.</summary>
+    internal readonly struct DeviceIdentity : IEquatable<DeviceIdentity>
+    {
+        public readonly DeviceIdentityKind Kind;
+        private readonly string? _model;
+        // S12: the combined device is the active layout.
+        public readonly bool Combined;
+
+        /// <summary>Base: firmware model token. Wheel: firmware model name. Empty while unidentified (and for <c>default</c>).</summary>
+        public string Model => _model ?? "";
+
+        public DeviceIdentity(DeviceIdentityKind kind, string? model = null, bool combined = false)
+        {
+            Kind = kind;
+            _model = model;
+            Combined = combined;
+        }
+
+        /// <summary>
+        /// True when <paramref name="deviceTypeId"/> is this device's definition.
+        /// <paramref name="forAdd"/> leaves out what is claimed but never offered:
+        /// the legacy shared wheel/base identities and the S12's inactive layout.
+        /// </summary>
+        public bool Matches(string deviceTypeId, bool forAdd)
+        {
+            if (string.IsNullOrEmpty(deviceTypeId)) return false;
+            switch (Kind)
+            {
+                case DeviceIdentityKind.Base:
+                {
+                    var p = MozaDeviceConstants.GetBaseModelPrefix(deviceTypeId);
+                    if (p == null) return false;
+                    if (p.Length == 0) return !forAdd;
+                    return Model.Length != 0
+                        && (string.Equals(p, Model, StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(p, BaseModelInfo.ExtractPrefix(Model), StringComparison.OrdinalIgnoreCase));
+                }
+                case DeviceIdentityKind.Wheel:
+                {
+                    var p = MozaDeviceConstants.GetWheelModelPrefix(deviceTypeId);
+                    if (p == null) return false;
+                    if (p.Length == 0 || p == MozaDeviceConstants.OldProtocolMarker) return !forAdd;
+                    if (Model.Length == 0) return false;
+                    // Same rule as AzomPlugin.IsModelSpecificExtensionActive; adding
+                    // takes the one definition DeployForModel writes for this model.
+                    return forAdd
+                        ? string.Equals(p, WheelModelInfo.ExtractPrefix(Model), StringComparison.OrdinalIgnoreCase)
+                        : Model.StartsWith(p, StringComparison.OrdinalIgnoreCase);
+                }
+                case DeviceIdentityKind.DashCm1:
+                    return MozaDeviceConstants.IsDashCm1Device(deviceTypeId);
+                case DeviceIdentityKind.DashCm2:
+                    return MozaDeviceConstants.IsDashCm2Device(deviceTypeId);
+                case DeviceIdentityKind.PedalHaptics:
+                    if (!forAdd) return MozaDeviceConstants.IsPedalHapticsDevice(deviceTypeId);
+                    return Combined
+                        ? MozaDeviceConstants.IsPedalHapticsCombinedDevice(deviceTypeId)
+                        : MozaDeviceConstants.PedalHapticsPedalFor(deviceTypeId) != 0;
+                case DeviceIdentityKind.MBooster:
+                    return MozaDeviceConstants.IsMBoosterShakeItDevice(deviceTypeId);
+                case DeviceIdentityKind.Fcs:
+                    return MozaDeviceConstants.IsFcsDevice(deviceTypeId);
+                default:
+                    return false;
+            }
+        }
+
+        public bool Equals(DeviceIdentity other) =>
+            Kind == other.Kind
+            && string.Equals(Model, other.Model, StringComparison.Ordinal)
+            && Combined == other.Combined;
+
+        public override bool Equals(object? obj) => obj is DeviceIdentity o && Equals(o);
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                return ((int)Kind * 397) ^ Model.GetHashCode() ^ (Combined ? 1 : 0);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One line of the Status tab. Immutable apart from <see cref="CanOpen"/>,
+    /// which the host sets from its tab visibility before diffing; equality
+    /// covers every field so an unchanged list skips the re-render.
+    /// </summary>
+    internal sealed class DeviceStatusRow : IEquatable<DeviceStatusRow>
+    {
+        public string Key { get; }
+        public string Name { get; }
+        public string Detail { get; }
+        public DeviceStatusState State { get; }
+        public string StateText { get; }
+        public IReadOnlyList<string> Messages { get; }
+        public DeviceIdentity Identity { get; }
+        public DeviceStatusTab Tab { get; }
+        /// <summary>The device's instance in SimHub's Devices list, when it has one.</summary>
+        public Guid? SimHubInstanceId { get; }
+
+        public DeviceStatusSeverity Severity => SeverityOf(State);
+
+        public MozaControls.StatusTone Tone
+        {
+            get
+            {
+                switch (Severity)
+                {
+                    case DeviceStatusSeverity.Ok: return MozaControls.StatusTone.Green;
+                    case DeviceStatusSeverity.Info: return MozaControls.StatusTone.Cyan;
+                    case DeviceStatusSeverity.Warning: return MozaControls.StatusTone.Amber;
+                    case DeviceStatusSeverity.Error: return MozaControls.StatusTone.Red;
+                    default: return MozaControls.StatusTone.Muted;
+                }
+            }
+        }
+        public bool CanRestart => State == DeviceStatusState.RestartRequired;
+        // A device SimHub has but whose extension isn't running (e.g. disabled) gets
+        // Open in SimHub rather than a second Add.
+        public bool CanAdd => State == DeviceStatusState.NotAdded && Identity.Kind != DeviceIdentityKind.None
+            && !SimHubInstanceId.HasValue;
+        public bool CanOpenInSimHub => SimHubInstanceId.HasValue;
+        public bool HasDetail => Detail.Length != 0;
+        public bool HasMessages => Messages.Count != 0;
+
+        /// <summary>The row's tab exists and is showing.</summary>
+        public bool CanOpen { get; set; }
+
+        public DeviceStatusRow(string key, string name, string detail, DeviceStatusState state, string stateText,
+            IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null)
+        {
+            Key = key ?? "";
+            Name = name ?? "";
+            Detail = detail ?? "";
+            State = state;
+            StateText = stateText ?? "";
+            Messages = messages ?? Array.Empty<string>();
+            Identity = identity;
+            Tab = tab;
+            SimHubInstanceId = simHubInstanceId;
+        }
+
+        public static DeviceStatusSeverity SeverityOf(DeviceStatusState state)
+        {
+            switch (state)
+            {
+                case DeviceStatusState.Ready: return DeviceStatusSeverity.Ok;
+                case DeviceStatusState.Identifying: return DeviceStatusSeverity.Info;
+                case DeviceStatusState.Attention:
+                case DeviceStatusState.NotAdded:
+                case DeviceStatusState.RestartRequired: return DeviceStatusSeverity.Warning;
+                case DeviceStatusState.Error: return DeviceStatusSeverity.Error;
+                default: return DeviceStatusSeverity.Muted;
+            }
+        }
+
+        public bool Equals(DeviceStatusRow? other)
+        {
+            if (other is null) return false;
+            if (ReferenceEquals(this, other)) return true;
+            if (!(string.Equals(Key, other.Key, StringComparison.Ordinal)
+                  && string.Equals(Name, other.Name, StringComparison.Ordinal)
+                  && string.Equals(Detail, other.Detail, StringComparison.Ordinal)
+                  && State == other.State
+                  && string.Equals(StateText, other.StateText, StringComparison.Ordinal)
+                  && Identity.Equals(other.Identity)
+                  && Tab == other.Tab
+                  && SimHubInstanceId == other.SimHubInstanceId
+                  && CanOpen == other.CanOpen
+                  && Messages.Count == other.Messages.Count))
+                return false;
+            for (int i = 0; i < Messages.Count; i++)
+                if (!string.Equals(Messages[i], other.Messages[i], StringComparison.Ordinal)) return false;
+            return true;
+        }
+
+        public override bool Equals(object? obj) => obj is DeviceStatusRow r && Equals(r);
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                int hash = Key.GetHashCode();
+                hash = (hash * 397) ^ (int)State;
+                hash = (hash * 397) ^ Name.GetHashCode();
+                return hash;
+            }
+        }
+
+        public static bool ListEquals(IReadOnlyList<DeviceStatusRow>? a, IReadOnlyList<DeviceStatusRow>? b)
+        {
+            if (ReferenceEquals(a, b)) return true;
+            if (a is null || b is null || a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++)
+                if (!a[i].Equals(b[i])) return false;
+            return true;
+        }
+    }
+
+    /// <summary>The Status tab's two lists plus the count the badge and plugin-pane banner show.</summary>
+    internal sealed class DeviceStatusReport
+    {
+        public IReadOnlyList<DeviceStatusRow> Devices { get; }
+        public IReadOnlyList<DeviceStatusRow> Offline { get; }
+
+        /// <summary>Rows needing the user: warnings and errors.</summary>
+        public int AttentionCount { get; }
+        public bool HasError { get; }
+
+        public DeviceStatusReport(IReadOnlyList<DeviceStatusRow> devices, IReadOnlyList<DeviceStatusRow> offline)
+        {
+            Devices = devices;
+            Offline = offline;
+            foreach (var r in devices)
+            {
+                var sev = r.Severity;
+                if (sev >= DeviceStatusSeverity.Warning) AttentionCount++;
+                if (sev == DeviceStatusSeverity.Error) HasError = true;
+            }
+        }
+    }
+}

@@ -11,7 +11,9 @@ namespace Azom.UI
     /// banners shown under the top bar. Called every 500 ms on the UI
     /// refresh tick; the caller diffs the result so unchanged sets don't
     /// rebuild the visual tree. Severity-sorted (port-locked first,
-    /// restart notice second, profile-not-added last).
+    /// restart notice second, profile-not-added last). Device-specific hints
+    /// carry a <see cref="StatusHint.DeviceKey"/>: device pages show them as
+    /// banners, the plugin pane in its Status tab (<see cref="DeviceStatusBuilder"/>).
     /// </summary>
     internal static class StatusHintBuilder
     {
@@ -128,7 +130,8 @@ namespace Azom.UI
                 list.Add(new StatusHint(
                     StatusHintKind.PortLockedByOtherApp,
                     Strings.Banner_PortLocked_Title,
-                    string.Format(Strings.Banner_PortLocked_Body, port)));
+                    string.Format(Strings.Banner_PortLocked_Body, port),
+                    deviceKey: DeviceStatusKeys.Port(connection.LastFailure.PortName)));
             }
 
             // Rule 1b: PortVanished — registry saw the port but Open can't find it
@@ -146,7 +149,8 @@ namespace Azom.UI
                 list.Add(new StatusHint(
                     StatusHintKind.PortVanished,
                     Strings.Banner_PortVanished_Title,
-                    string.Format(Strings.Banner_PortVanished_Body, port)));
+                    string.Format(Strings.Banner_PortVanished_Body, port),
+                    deviceKey: DeviceStatusKeys.Port(connection.LastFailure.PortName)));
             }
 
             // Rule 1b2: DeviceUnresponsive — a write/close/open on the port hung.
@@ -161,7 +165,8 @@ namespace Azom.UI
                 list.Add(new StatusHint(
                     StatusHintKind.DeviceUnresponsive,
                     Strings.Banner_DeviceUnresponsive_Title,
-                    string.Format(Strings.Banner_DeviceUnresponsive_Body, port)));
+                    string.Format(Strings.Banner_DeviceUnresponsive_Body, port),
+                    deviceKey: DeviceStatusKeys.Port(connection.LastFailure.PortName)));
             }
 
             // Rule 1c: TelemetryParked — the recovery ladder exhausted its restart
@@ -211,7 +216,8 @@ namespace Azom.UI
                     StatusHintKind.WheelFirmwareOutdated,
                     Strings.Banner_WheelFwOutdated_Title,
                     string.Format(Strings.Banner_WheelFwOutdated_BodyFmt, subject),
-                    relatedModel: string.IsNullOrEmpty(advisoryModel) ? null : advisoryModel));
+                    relatedModel: string.IsNullOrEmpty(advisoryModel) ? null : advisoryModel,
+                    deviceKey: DeviceStatusKeys.Wheel));
             }
 
             // Rule 2: DeviceDefinitionDeployed (existing behaviour, kept verbatim)
@@ -232,14 +238,18 @@ namespace Azom.UI
 
             if (profileGate)
             {
-                // Rule 3: ProfileNotAddedDash
+                // Rule 3: ProfileNotAddedDash. A USB dash is always a CM2; a bridged
+                // one is whichever the CM1 discriminator settled on.
                 if (detection.DashDetected && !AzomPlugin.DashDeviceExtensionActive)
                 {
-                    const string dashDeviceName = "MOZA CM2 Racing Dash";
+                    string dashDeviceName = plugin.DashIsCm1 && !plugin.DashboardUsbConnected
+                        ? Devices.Extensions.DeviceDefinitionDeployer.DashCm1DeviceName
+                        : Devices.Extensions.DeviceDefinitionDeployer.DashCm2DeviceName;
                     list.Add(new StatusHint(
                         StatusHintKind.ProfileNotAddedDash,
                         string.Format(Strings.Banner_ProfileNotAdded_TitleFmt, dashDeviceName),
-                        string.Format(Strings.Banner_ProfileNotAddedDash_Body, dashDeviceName)));
+                        string.Format(Strings.Banner_ProfileNotAddedDash_Body, dashDeviceName),
+                        deviceKey: DeviceStatusKeys.Dash));
                 }
 
                 // Rule 4: ProfileNotAddedBase. Wheelbase definitions are
@@ -256,7 +266,8 @@ namespace Azom.UI
                     list.Add(new StatusHint(
                         StatusHintKind.ProfileNotAddedBase,
                         string.Format(Strings.Banner_ProfileNotAdded_TitleFmt, baseDeviceName),
-                        string.Format(Strings.Banner_ProfileNotAddedBase_Body, baseDeviceName)));
+                        string.Format(Strings.Banner_ProfileNotAddedBase_Body, baseDeviceName),
+                        deviceKey: DeviceStatusKeys.Base));
                 }
 
                 // Rule 5: ProfileNotAddedWheel
@@ -285,7 +296,8 @@ namespace Azom.UI
                             StatusHintKind.ProfileNotAddedWheel,
                             string.Format(Strings.Banner_ProfileNotAdded_TitleFmt, wheelDeviceName),
                             string.Format(Strings.Banner_ProfileNotAddedWheel_Body, wheelDeviceName, model),
-                            relatedModel: model));
+                            relatedModel: model,
+                            deviceKey: DeviceStatusKeys.Wheel));
                     }
                 }
             }
@@ -308,7 +320,8 @@ namespace Azom.UI
                             ? Devices.Extensions.DeviceDefinitionDeployer.PedalHapticsCombinedDeviceName
                             : "MOZA S12 " + MozaPedalHapticsProtocol.PedalLabel((byte)PedalHapticsPedal.Throttle)
                               + " / " + MozaPedalHapticsProtocol.PedalLabel((byte)PedalHapticsPedal.Brake)
-                              + " / " + MozaPedalHapticsProtocol.PedalLabel((byte)PedalHapticsPedal.Clutch))));
+                              + " / " + MozaPedalHapticsProtocol.PedalLabel((byte)PedalHapticsPedal.Clutch)),
+                    deviceKey: DeviceStatusKeys.PedalHaptics));
             }
 
             // Rule 6b: ProfileNotAddedMBooster. Same shape as rule 6.
@@ -322,7 +335,8 @@ namespace Azom.UI
                     StatusHintKind.ProfileNotAddedMBooster,
                     Strings.Banner_ProfileNotAddedMBooster_Title,
                     string.Format(Strings.Banner_ProfileNotAddedMBooster_Body,
-                        Devices.Extensions.DeviceDefinitionDeployer.MBoosterShakeItDeviceName)));
+                        Devices.Extensions.DeviceDefinitionDeployer.MBoosterShakeItDeviceName),
+                    deviceKey: DeviceStatusKeys.MBooster));
             }
 
             // Rule 6c: ProfileNotAddedFcs. Own USB device, so no wheelbase gate.
@@ -335,7 +349,8 @@ namespace Azom.UI
                 list.Add(new StatusHint(
                     StatusHintKind.ProfileNotAddedFcs,
                     string.Format(Strings.Banner_ProfileNotAdded_TitleFmt, fcsDeviceName),
-                    string.Format(Strings.Banner_ProfileNotAddedFcs_Body, fcsDeviceName)));
+                    string.Format(Strings.Banner_ProfileNotAddedFcs_Body, fcsDeviceName),
+                    deviceKey: DeviceStatusKeys.Fcs));
             }
 
             // Rule 7: the motion controller is on USB but SimHub Motion can't drive it —
@@ -352,13 +367,15 @@ namespace Azom.UI
                         list.Add(new StatusHint(
                             StatusHintKind.MotionPluginDisabled,
                             Strings.Banner_MotionPluginDisabled_Title,
-                            Strings.Banner_MotionPluginDisabled_Body));
+                            Strings.Banner_MotionPluginDisabled_Body,
+                            deviceKey: DeviceStatusKeys.Motion));
                         break;
                     case Integration.Motion.MotionSetupStatus.OutputNotAdded:
                         list.Add(new StatusHint(
                             StatusHintKind.ProfileNotAddedMotion,
                             Strings.Banner_ProfileNotAddedMotion_Title,
-                            Strings.Banner_ProfileNotAddedMotion_Body));
+                            Strings.Banner_ProfileNotAddedMotion_Body,
+                            deviceKey: DeviceStatusKeys.Motion));
                         break;
                 }
             }

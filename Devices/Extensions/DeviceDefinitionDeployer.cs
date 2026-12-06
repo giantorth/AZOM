@@ -26,9 +26,9 @@ namespace Azom.Devices.Extensions
     {
         private const string DashCm2Resource = "Azom.Devices.DashCm2.device.json";
         private const string DashCm1Resource = "Azom.Devices.DashCm1.device.json";
-        private const string DashCm2DeviceName = "MOZA CM2 Racing Dash";
+        internal const string DashCm2DeviceName = "MOZA CM2 Racing Dash";
         private const string DashCm2ProductName = "CM2 Racing Dash";
-        private const string DashCm1DeviceName = "MOZA CM1 Racing Dash";
+        internal const string DashCm1DeviceName = "MOZA CM1 Racing Dash";
         private const string DashCm1ProductName = "CM1 Racing Dash";
 
         // The single shared wheelbase definition wheelbases used before they got
@@ -106,6 +106,45 @@ namespace Azom.Devices.Extensions
         // generated body changes in a way that must re-deploy over a file whose
         // LED/haptics parameters are otherwise unchanged.
         private const int GeneratedBaseSchemaVersion = 1;
+
+        // DescriptorUniqueIds whose device.json was written or removed in this
+        // process. SimHub reads definitions only at startup, so each one waits on a
+        // restart. Static: a plugin reload doesn't restart SimHub. Copy-on-write.
+        private static volatile HashSet<string> s_changedThisSession =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object s_changedLock = new object();
+
+        private static void NoteChanged(string? descriptorId)
+        {
+            if (string.IsNullOrEmpty(descriptorId)) return;
+            lock (s_changedLock)
+            {
+                if (s_changedThisSession.Contains(descriptorId!)) return;
+                s_changedThisSession = new HashSet<string>(s_changedThisSession, StringComparer.OrdinalIgnoreCase)
+                    { descriptorId! };
+            }
+        }
+
+        // Before deleting a definition: its identity, for NoteChanged.
+        private static string? ReadDescriptorId(string deviceJsonPath)
+        {
+            try
+            {
+                return JObject.Parse(File.ReadAllText(deviceJsonPath)).SelectToken("DescriptorUniqueId")?.Value<string>();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>True when a definition matching <paramref name="matchesDeviceTypeId"/> changed since SimHub started.</summary>
+        internal static bool ChangedThisSession(Func<string, bool> matchesDeviceTypeId)
+        {
+            foreach (var id in s_changedThisSession)
+                if (matchesDeviceTypeId(id)) return true;
+            return false;
+        }
 
         /// <summary>
         /// Deploy a dynamically generated device definition for a new-protocol wheel.
@@ -394,6 +433,7 @@ namespace Azom.Devices.Extensions
                     return false;
 
                 Directory.Delete(deviceDir, recursive: true);
+                NoteChanged(MozaDeviceConstants.DashCm2Guid);
                 MozaLog.Info($"[AZOM] Removed speculative CM2 dash definition (this dash is a CM1; restart SimHub to drop the stale entry)");
                 return true;
             }
@@ -414,6 +454,7 @@ namespace Azom.Devices.Extensions
                     "DevicesDefinitions", "User", DashCm1DeviceName);
                 if (!Directory.Exists(deviceDir)) return false;
                 Directory.Delete(deviceDir, recursive: true);
+                NoteChanged(MozaDeviceConstants.DashCm1Guid);
                 MozaLog.Info("[AZOM] Removed CM1 dash definition (this dash is a CM2; restart SimHub to drop the stale entry)");
                 return true;
             }
@@ -548,6 +589,7 @@ namespace Azom.Devices.Extensions
                 Directory.CreateDirectory(deviceDir);
                 AtomicFile.WriteAllText(deviceJsonPath,
                     GenerateBaseDeviceJson(guid, BaseModelInfo.GetFriendlyName(prefix), ledCount, wantHaptics, pid));
+                NoteChanged(guid);
                 EnsureThumbnail(deviceDir, thumbnailKey);
                 EnsureLedDefaults(deviceDir);
 
@@ -706,10 +748,13 @@ namespace Azom.Devices.Extensions
             {
                 var deviceDir = Path.Combine(
                     AppDomain.CurrentDomain.BaseDirectory, "DevicesDefinitions", "User", deviceName);
-                if (!File.Exists(Path.Combine(deviceDir, "device.json")))
+                var deviceJsonPath = Path.Combine(deviceDir, "device.json");
+                if (!File.Exists(deviceJsonPath))
                     return false;
 
+                var descriptorId = ReadDescriptorId(deviceJsonPath);
                 Directory.Delete(deviceDir, recursive: true);
+                NoteChanged(descriptorId);
                 MozaLog.Info($"[AZOM] Removed base device definition '{deviceName}' ({reason}; restart SimHub to drop the entry)");
                 return true;
             }
@@ -760,6 +805,7 @@ namespace Azom.Devices.Extensions
                 // thumbnail. A recursive delete that trips over a locked picture
                 // used to abort before removing anything.
                 File.Delete(deviceJsonPath);
+                NoteChanged(MozaDeviceConstants.BaseAmbientGuid);
             }
             catch (Exception ex)
             {
@@ -877,6 +923,7 @@ namespace Azom.Devices.Extensions
 
                 var json = GenerateWheelDeviceJson(guid, productName, rpmCount, hasFlagLeds, buttonCount, knobCount, browSegmentSize, pid);
                 AtomicFile.WriteAllText(deviceJsonPath, json);
+                NoteChanged(guid);
                 EnsureThumbnail(deviceDir, modelPrefix);
                 EnsureLedDefaults(deviceDir);
 
@@ -944,6 +991,7 @@ namespace Azom.Devices.Extensions
 
                     // device.json alone drops the duplicate; SimHub may hold thumbnail.png open.
                     File.Delete(jsonPath);
+                    NoteChanged(guid);
                 }
                 catch (Exception ex)
                 {
@@ -1486,6 +1534,7 @@ namespace Azom.Devices.Extensions
                     }
 
                     AtomicFile.WriteAllText(deviceJsonPath, json);
+                    NoteChanged(expectedDescriptorId);
                 }
 
                 if (thumbnailKey != null)

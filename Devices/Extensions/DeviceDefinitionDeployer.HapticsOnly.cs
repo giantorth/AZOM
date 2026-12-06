@@ -61,6 +61,7 @@ namespace Azom.Devices.Extensions
 
                 Directory.CreateDirectory(deviceDir);
                 AtomicFile.WriteAllText(deviceJsonPath, GenerateHapticsOnlyDeviceJson(def, pid));
+                NoteChanged(def.Guid);
                 EnsureThumbnail(deviceDir, def.ThumbnailKey);
 
                 MozaLog.Info(

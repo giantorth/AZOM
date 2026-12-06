@@ -1113,4 +1113,30 @@ Id: {2}</value></data>
   <data name="Status_SharePublishing" xml:space="preserve"><value>正在提交…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>无法提交：{0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>已提交审核。</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>设备</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>已在 SimHub 中添加，未连接</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>未检测到 MOZA 设备。</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>就绪</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>识别中</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>离线</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>需要重启</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>未添加</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>需要注意</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>错误</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>底座</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>方向盘</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>MOZA 设备</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>经由底座</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>经由集线器</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>固件 {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>SimHub 设备定义已更改。请重启 SimHub 以加载。</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>插件连接已关闭。</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>已在“选项”中关闭 AB9 检测。</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>已在 SimHub 中禁用</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>添加到 SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>查看状态</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>需要注意的设备：{0}</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>在 SimHub 中打开</value></data>
 </root>

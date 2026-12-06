@@ -1112,4 +1112,30 @@ Id: {2}</value></data>
   <data name="Status_SharePublishing" xml:space="preserve"><value>Enviando…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>Não foi possível enviar: {0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Enviado para revisão.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Dispositivos</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Adicionados no SimHub, não conectados</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Nenhum dispositivo MOZA detectado.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Identificando</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Não conectado</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Reinício necessário</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Não adicionado</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Requer atenção</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Erro</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Base</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Volante</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Dispositivo MOZA</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>através da base</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>através do hub</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Firmware {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>A definição do dispositivo no SimHub mudou. Reinicie o SimHub para carregá-la.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>A conexão do plugin está desativada.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>A detecção do AB9 está desativada em Opções.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Desativado no SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Adicionar ao SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Ver status</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Dispositivos que requerem atenção: {0}</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Abrir no SimHub</value></data>
 </root>

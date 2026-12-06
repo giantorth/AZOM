@@ -312,6 +312,75 @@
                     </Border>
                 </StackPanel>
             </DataTemplate>
+
+            <!-- Status tab row (UI/DeviceStatus.cs DeviceStatusRow): name,
+                 connection/firmware line, problem text, actions, state pill. A row
+                 whose device has a tab opens it on click (StatusRow_MouseLeftButtonUp);
+                 the buttons handle their own clicks, so they don't navigate. Open in
+                 SimHub goes to the device's page in SimHub's Devices list. -->
+            <DataTemplate x:Key="DeviceStatusRowTemplate">
+                <Border x:Name="Bd" Padding="10,10" CornerRadius="4" Background="Transparent"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                        MouseLeftButtonUp="StatusRow_MouseLeftButtonUp">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Detail}" FontFamily="{StaticResource FontMono}" FontSize="12"
+                                       Foreground="{StaticResource TextFaintBrush}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"
+                                       Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
+                            <ItemsControl ItemsSource="{Binding Messages}" Margin="0,4,0,0" Focusable="False"
+                                          Visibility="{Binding HasMessages, Converter={StaticResource BoolToVisibility}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5"
+                                                   Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                            <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
+                                    Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
+                            <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
+                                    Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
+                            <Button Content="{x:Static res:Strings.Button_OpenInSimHub}" Click="StatusRowOpenInSimHub_Click"
+                                    Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Visibility="{Binding CanOpenInSimHub, Converter={StaticResource BoolToVisibility}}"/>
+                            <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
+                                             Background="Transparent" BorderThickness="0" Padding="0"/>
+                            <Path x:Name="Chevron" Data="{StaticResource IconChevronRight}" Stretch="Uniform"
+                                  Width="10" Height="10" Margin="10,0,0,0" VerticalAlignment="Center"
+                                  Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.5" Fill="{x:Null}"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Visibility="Hidden"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding State}" Value="Offline">
+                        <Setter TargetName="NameText" Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding CanOpen}" Value="True">
+                        <Setter TargetName="Bd" Property="Cursor" Value="Hand"/>
+                        <Setter TargetName="Chevron" Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding CanOpen}" Value="True"/>
+                            <Condition Binding="{Binding IsMouseOver, ElementName=Bd}" Value="True"/>
+                        </MultiDataTrigger.Conditions>
+                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgCardHoverBrush}"/>
+                    </MultiDataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -376,6 +445,61 @@
 
         <!-- Tabs -->
         <TabControl x:Name="MainTabs" Style="{StaticResource MozaTabControl}">
+
+            <!-- ==================== STATUS TAB ==================== -->
+            <!-- Every detected MOZA device and what it still needs, plus the MOZA
+                 devices added in SimHub that aren't connected. Always shown; the
+                 default tab. Filled by SettingsControl.Status.cs. The header badge
+                 counts the rows needing attention (TabItem.Tag, null = none). -->
+            <TabItem x:Name="StatusTab" Header="{x:Static res:Strings.TabHeader_Status}">
+                <TabItem.HeaderTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Foreground bound explicitly: the pane's implicit TextBlock
+                                 style would otherwise beat the tab's selected/hover color. -->
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+                            <Border Margin="7,0,0,0" MinWidth="18" Height="18" CornerRadius="9" Padding="5,0"
+                                    VerticalAlignment="Center"
+                                    DataContext="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabItem}}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource AmberBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource RedBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding Text}" FontSize="11" FontWeight="Bold"
+                                           Foreground="{StaticResource SurfaceOpaqueBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </TabItem.HeaderTemplate>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
+                    <StackPanel>
+                        <ctrl:SectionCard Title="{x:Static res:Strings.Section_StatusDevices}" Icon="{StaticResource IconDiag}">
+                            <StackPanel>
+                                <TextBlock x:Name="StatusEmptyText" Text="{x:Static res:Strings.Status_NoDevicesDetected}"
+                                           Style="{StaticResource MutedHintText}" Visibility="Collapsed"/>
+                                <ItemsControl x:Name="StatusDeviceList" Focusable="False"
+                                              ItemTemplate="{StaticResource DeviceStatusRowTemplate}"/>
+                            </StackPanel>
+                        </ctrl:SectionCard>
+                        <ctrl:SectionCard x:Name="StatusOfflineCard" Title="{x:Static res:Strings.Section_StatusOffline}"
+                                          Icon="{StaticResource IconMisc}" Visibility="Collapsed">
+                            <ItemsControl x:Name="StatusOfflineList" Focusable="False"
+                                          ItemTemplate="{StaticResource DeviceStatusRowTemplate}"/>
+                        </ctrl:SectionCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
 
             <!-- ==================== BASE TAB ==================== -->
             <TabItem x:Name="BaseTab" Header="{x:Static res:Strings.TabHeader_Base}">

@@ -1110,4 +1110,30 @@
   <data name="Status_SharePublishing" xml:space="preserve"><value>Digging…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>Couldn't dig: {0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Buried — waiting for a pat.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Woof!</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Bork!</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Yip Arf Grr Woof!</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Woof Bark Grr!</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Arf!</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Yip Yip!</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Grr Bark!</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Howl!</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Bork Yowl!</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Snarf Woof!</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Grrowl Arf!</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Barff!</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Grr!</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Yip!</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Woof Arf!</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>Arf Grr!</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>Arf Yip!</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Bork {0}!</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Woof Grr Bark Yowl Arf!</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>Woof Bark Grr!</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>Arf Yip Grr Woof!</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Grr Howl!</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Bark Woof!</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Yip Arf!</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Woof Grr Bark: {0}!</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Woof Yip!</value></data>
 </root>

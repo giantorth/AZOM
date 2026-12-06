@@ -43,6 +43,17 @@ namespace Azom.UI
         /// </summary>
         public Action? ConfigureSdkInApp { get; set; }
 
+        /// <summary>
+        /// Plugin pane only: opens its Status tab. When set, device-specific hints
+        /// (<see cref="StatusHint.DeviceKey"/>) leave the banner stack for that tab
+        /// and one summary line points there. Null on device pages, which keep
+        /// every hint as its own banner.
+        /// </summary>
+        public Action? OpenStatusInApp { get; set; }
+
+        /// <summary>Plugin pane only: the Status tab is showing, so the summary line is hidden.</summary>
+        public Func<bool>? StatusInView { get; set; }
+
         public PluginBanners()
         {
             InitializeComponent();
@@ -115,19 +126,58 @@ namespace Azom.UI
             if (!ok) LegacyPluginRestartButton.IsEnabled = true;
         }
 
-        // ===== 1. Status hints =====
+        // ===== 1. Status hints (device ones fold into the Status tab on the plugin pane) =====
 
         private void RefreshHints()
         {
             var plugin = AzomPlugin.Instance;
+            var now = DateTime.UtcNow;
             IReadOnlyList<StatusHint> hints = plugin == null
                 ? Array.Empty<StatusHint>()
-                : StatusHintBuilder.Build(plugin, DateTime.UtcNow);
+                : StatusHintBuilder.Build(plugin, now);
+
+            int attention = 0;
+            if (OpenStatusInApp != null && plugin != null)
+            {
+                // Unguarded, a throw reaches SimHub's dispatcher handler twice a
+                // second. On failure the device hints stay up as banners.
+                try
+                {
+                    attention = DeviceStatusBuilder.Build(plugin, now, hints, includeSimHubDevices: false).AttentionCount;
+                    var global = new List<StatusHint>(hints.Count);
+                    foreach (var h in hints)
+                        if (h.DeviceKey == null) global.Add(h);
+                    hints = global;
+                }
+                catch (Exception ex)
+                {
+                    MozaLog.DebugIfChanged("ui-tick-banner-status", $"[PluginBanners] Status count failed: {ex}");
+                }
+            }
+
             if (!StatusHint.ListEquals(_lastHints, hints))
             {
                 HintList.ItemsSource = hints;
                 _lastHints = hints;
             }
+            PaintStatusSummary(attention);
+        }
+
+        private void PaintStatusSummary(int attention)
+        {
+            bool inView = false;
+            try { inView = StatusInView?.Invoke() == true; } catch { }
+            bool show = attention > 0 && !inView;
+            StatusSummaryBanner.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (show)
+                StatusSummaryText.Text = string.Format(Strings.Banner_DevicesNeedAttentionFmt, attention);
+        }
+
+        private void StatusSummaryOpen_Click(object sender, RoutedEventArgs e)
+        {
+            try { OpenStatusInApp?.Invoke(); }
+            catch (Exception ex) { MozaLog.Debug($"[PluginBanners] Status nav failed: {ex.Message}"); }
+            RefreshHints();
         }
 
         // Restart button on the device-definition-deployed banner. It lives inside

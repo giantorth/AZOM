@@ -1113,4 +1113,30 @@ Id: {2}</value></data>
   <data name="Status_SharePublishing" xml:space="preserve"><value>Đang gửi…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>Không thể gửi: {0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Đã gửi để duyệt.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Đã thêm trong SimHub, chưa kết nối</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Không phát hiện thiết bị MOZA nào.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Đang nhận dạng</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Chưa kết nối</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Ngoại tuyến</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Cần khởi động lại</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Chưa thêm</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Cần chú ý</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Đế vô lăng</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Vô lăng</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Thiết bị MOZA</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>qua đế vô lăng</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>qua hub</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Firmware {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Định nghĩa thiết bị SimHub đã thay đổi. Hãy khởi động lại SimHub để tải định nghĩa mới.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>Kết nối của plugin đang tắt.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>Tính năng phát hiện AB9 đang tắt trong Tùy chọn.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Đã tắt trong SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Thêm vào SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Xem trạng thái</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Thiết bị cần chú ý: {0}</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Mở trong SimHub</value></data>
 </root>

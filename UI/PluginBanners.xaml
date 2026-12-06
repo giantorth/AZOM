@@ -89,6 +89,24 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <!-- 1b. Plugin pane only: the device hints above moved to its Status tab;
+             this line counts the devices needing attention and opens the tab. -->
+        <Border x:Name="StatusSummaryBanner" Style="{StaticResource BannerBorder}"
+                Margin="0,8,0,0" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StatusSummaryText" Grid.Column="0" FontWeight="Bold"
+                           Foreground="#FFD7A0" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource MozaButton}"
+                        Content="{x:Static res:Strings.Button_ViewStatus}"
+                        Click="StatusSummaryOpen_Click"
+                        VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </Grid>
+        </Border>
+
         <!-- 2. Update notification banner: newer release available (or an
              install pending a restart). Dismiss hides that version; the full
              controls (channel, skip, check-now, notes) live in About > Updates

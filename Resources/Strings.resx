@@ -1120,4 +1120,30 @@ Id: {2}</value></data>
   <data name="Status_SharePublishing" xml:space="preserve"><value>Submitting…</value></data>
   <data name="Status_SharePublishFailed" xml:space="preserve"><value>Couldn't submit: {0}</value></data>
   <data name="Status_SharePublished" xml:space="preserve"><value>Submitted for review.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Added in SimHub, not connected</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>No MOZA devices detected.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Identifying</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Restart required</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Not added</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Wheelbase</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Wheel</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>MOZA device</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>via wheelbase</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>via hub</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Firmware {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Its SimHub device definition changed. Restart SimHub to load it.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>The plugin connection is turned off.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>AB9 detection is turned off in Options.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Disabled in SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Add to SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>View status</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Devices needing attention: {0}</value></data>
+  <data name="Button_OpenInSimHub" xml:space="preserve"><value>Open in SimHub</value></data>
 </root>

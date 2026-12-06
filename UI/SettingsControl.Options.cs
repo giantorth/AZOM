@@ -94,7 +94,7 @@ namespace Azom.UI
                     if (item is TabItem t && t.Name == name) return t;
                 }
             }
-            return BaseTab;
+            return StatusTab;
         }
 
         // Takes effect the next time the pane is built; doesn't switch tabs now.

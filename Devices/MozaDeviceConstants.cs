@@ -318,9 +318,13 @@ namespace Azom.Devices
 
         /// <summary>Returns true if the DeviceTypeID is a known dashboard device (standalone CM2 or base-bridged CM1).</summary>
         public static bool IsDashDevice(string deviceTypeId) =>
-            !string.IsNullOrEmpty(deviceTypeId)
-            && (Matches(deviceTypeId, DashCm2Guid)
-                || Matches(deviceTypeId, DashCm1Guid));
+            IsDashCm2Device(deviceTypeId) || IsDashCm1Device(deviceTypeId);
+
+        public static bool IsDashCm2Device(string deviceTypeId) =>
+            !string.IsNullOrEmpty(deviceTypeId) && Matches(deviceTypeId, DashCm2Guid);
+
+        public static bool IsDashCm1Device(string deviceTypeId) =>
+            !string.IsNullOrEmpty(deviceTypeId) && Matches(deviceTypeId, DashCm1Guid);
 
         /// <summary>Returns true if the DeviceTypeID is a wheelbase device — either a
         /// per-model definition or the legacy shared "MOZA Wheel Base" identity.</summary>
@@ -354,6 +358,15 @@ namespace Azom.Devices
 
         public static bool IsFcsDevice(string deviceTypeId) =>
             !string.IsNullOrEmpty(deviceTypeId) && Matches(deviceTypeId, FcsGuid);
+
+        /// <summary>True for every DeviceTypeID the extension filter attaches an AZOM extension to.</summary>
+        public static bool IsMozaDevice(string deviceTypeId) =>
+            GetWheelModelPrefix(deviceTypeId) != null
+            || IsDashDevice(deviceTypeId)
+            || IsPedalHapticsDevice(deviceTypeId)
+            || IsMBoosterShakeItDevice(deviceTypeId)
+            || IsBaseDevice(deviceTypeId)
+            || IsFcsDevice(deviceTypeId);
 
         /// <summary>Deterministic id of the default LED profile shipped for a device definition.</summary>
         public static Guid LedDefaultsProfileId(string descriptorId) =>
