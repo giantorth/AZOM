@@ -81,6 +81,7 @@ namespace Azom.UI
                 // Outside the suppressor: a switch re-enters via SelectionChanged.
                 EnsureVisibleTabSelected();
                 EnsureBaseTabContent();
+                EnsureMBoosterTabContent();
             }
             catch (Exception ex)
             {
@@ -140,12 +141,15 @@ namespace Azom.UI
         {
             if (_plugin?.Settings?.ShowAllTabs != true) return;
 
-            // Not a detection gate: the Base tab is shown on the device page.
+            // Not a detection gate: these tabs are shown on their device pages.
             bool baseMoved = _plugin.BaseTabOnDevicePage;
+            bool mboosterMoved = _plugin.MBoosterTabOnDevicePage;
             foreach (var tab in HideableTabs)
             {
-                if (tab != null && !(baseMoved && ReferenceEquals(tab, BaseTab)))
-                    tab.Visibility = Visibility.Visible;
+                if (tab == null) continue;
+                if (baseMoved && ReferenceEquals(tab, BaseTab)) continue;
+                if (mboosterMoved && ReferenceEquals(tab, MBoosterTab)) continue;
+                tab.Visibility = Visibility.Visible;
             }
         }
 
@@ -187,85 +191,11 @@ namespace Azom.UI
                 BrakeLiveBar.Value = connected ? _data.BrakePosition : 0;
                 ClutchLiveBar.Value = connected ? _data.ClutchPosition : 0;
             }
-
-            UpdateMBoosterCurveMarkers(connected);
-        }
-
-        // Live position markers on the mBooster tab's two curve editors,
-        // driven by the currently selected device's latest HID position.
-        // Runs at the same 30 Hz cadence as the standard pedal bars above
-        // instead of the 500ms general refresh — that felt sluggish for
-        // direct pedal feedback.
-        private void UpdateMBoosterCurveMarkers(bool hidConnected)
-        {
-            if (MBoosterDevicePanel.Visibility != Visibility.Visible) return;
-            var selected = _plugin?.MBoosterRegistry?.FindByIdentity(_mboosterSelectedIdentity ?? "");
-            if (selected == null)
-            {
-                // Don't leave a departed device's live dot on the demo panel.
-                MBoosterInputCurveEditor.LiveX = double.NaN;
-                return;
-            }
-
-            // Effects card pedal trace — same 30 Hz cadence as the Inputs
-            // tab's pedal bars above, and the same merged 0-100 values
-            // (_data.*Position), so it shows every connected pedal's live
-            // position — mBooster or not, whichever device currently holds
-            // each role — not just an mBooster's own HID reading. Fed while
-            // the tab is hidden too, like the Pedals-tab trace.
-            PushTraceSample(_mboosterBrakeTraceSamples, hidConnected ? _data.BrakePosition : 0);
-            PushTraceSample(_mboosterThrottleTraceSamples, hidConnected ? _data.ThrottlePosition : 0);
-            PushTraceSample(_mboosterClutchTraceSamples, hidConnected ? _data.ClutchPosition : 0);
-
-            if (!MBoosterTab.IsSelected) return;
-
-            // Track the SELECTED pedal's own axis, not always the master's —
-            // otherwise every pedal page showed the master (throttle) input.
-            int idx = _mboosterEffectPedalIndex;
-            // TRUE raw reading — the pedal's HID position as the unit
-            // reports it. This is the Pedal Feel curve's real input domain
-            // (Deadzone-Max Force span) and what "Input Force" should show.
-            double rawInput = selected.AxisPedalPosition(idx) * 100.0;
-
-            // Pedal Feel's curve is now a REAL hardware effect (see
-            // MozaMBoosterRegistry.ComputeFeelCurveX) — the device reshapes
-            // the raw force before this HID read ever sees it, so AZOM has
-            // no live TRUE "input to that curve" value to plot (that would
-            // need the raw pre-reshape force, which AZOM never receives).
-            // Best available proxy: rawInput — positionally correct against
-            // the curve's own Deadzone-Max Force X axis, even though it can't
-            // reflect the device's own internal reshaping.
-            // The output curve runs on the device too, and AZOM has no
-            // reading of its input to place on it.
-            MBoosterInputCurveEditor.LiveX = hidConnected ? rawInput : double.NaN;
-            MBoosterCurveEditor.LiveX = double.NaN;
-
-            // Live "position % · kg force" readout above the Pedal Feel
-            // curve editor (MBoosterPedalFeelLiveLabel) — the raw force the
-            // user is applying to the pedal. kg is an estimate, not a
-            // directly-read sensor value: rawInput/100 * Max Force's own kg
-            // ceiling, falling back to 200kg if Max Force itself is unset.
-            if (hidConnected)
-            {
-                var cfg = PeekMBoosterEffectTarget();
-                double fullScaleKg = (cfg != null && cfg.MaxForceKg >= 0) ? cfg.MaxForceKg : 200.0;
-                double kg = rawInput / 100.0 * fullScaleKg;
-                MBoosterPedalFeelLiveLabel.Text = $"{Strings.Label_InputForce}: {rawInput:F0}% · {kg:F1} kg";
-            }
-            else
-            {
-                MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
-            }
         }
 
         // Append one sample to a rolling trace buffer, trimming to PedalTraceSamples.
-        // Shared by the mBooster page trace and the Pedals-tab trace.
         private static void PushTraceSample(ObservableCollection<double> samples, double value)
-        {
-            samples.Add(value);
-            while (samples.Count > PedalTraceSamples)
-                samples.RemoveAt(0);
-        }
+            => UiHelpers.PushSample(samples, value, PedalTraceSamples);
 
         private void UpdateHandbrakeButtonStatus(bool connected)
         {
@@ -299,6 +229,25 @@ namespace Azom.UI
             BaseLfeTab.Visibility = lfeSupported ? Visibility.Visible : Visibility.Collapsed;
             if (lfeSupported && BaseLfeTab.IsSelected)
                 SeedBaseLfeControls(_plugin.Settings.ProfileStore?.CurrentProfile?.BaseLfe);
+        }
+
+        // Tab header only. The tab's contents are MBoosterSettingsPanel, which
+        // refreshes itself while shown.
+        private void RefreshMBoosterTab()
+        {
+            bool any = _plugin.MBoosterRegistry?.Devices.Count > 0;
+            MBoosterTab.Visibility = any && !_plugin.MBoosterTabOnDevicePage
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private MBoosterSettingsPanel? MBoosterPanel => MBoosterTabHost.Content as MBoosterSettingsPanel;
+
+        // Built on first show, like the Base tab's panel.
+        private void EnsureMBoosterTabContent()
+        {
+            if (MBoosterTabHost.Content == null && MBoosterTab.Visibility == Visibility.Visible
+                && ReferenceEquals(MainTabs.SelectedItem, MBoosterTab))
+                MBoosterTabHost.Content = new MBoosterSettingsPanel(_plugin, hostScrolls: false);
         }
 
         // Built on first show: the panel is heavy, SimHub constructs this control

@@ -143,17 +143,12 @@ namespace Azom.UI
             // everything's already running — means this control's timers were
             // stopped (OnUnloadedStopTimers) for however long it was off-screen
             // (navigated away to another plugin's page, or the settings window
-            // was closed). RefreshMBoosterTab never ran during that window, so
-            // if the active SimHub profile changed while this page was hidden,
-            // waiting for _refreshTimer's first post-reload tick would show up
-            // to 500ms of the PREVIOUS profile's mBooster values the instant the
-            // tab becomes visible again. Force one immediate, synchronous
-            // refresh instead of waiting for that first tick — it also settles
-            // tab visibility so the default tab is selected before first paint.
+            // was closed). Force one immediate, synchronous refresh instead of
+            // waiting up to 500 ms for the first tick — it also settles tab
+            // visibility so the default tab is selected before first paint.
             if (!wasRunning)
             {
                 RequestOptionsDeviceStateThrottled();
-                _mboosterUiSeeded = false;
                 RefreshDisplay(this, EventArgs.Empty);
             }
         }
@@ -170,24 +165,9 @@ namespace Azom.UI
             _refreshTimer.Stop();
             _steeringAngleTimer.Stop();
             // Calibration countdowns are left to finish (a few seconds at most)
-            // so their stop write / status restore still happens.
-            // Detach from the mBooster calibration runner (which lives on the
-            // registry and outlives this panel): its ProgressChanged handler
-            // captures `this`, so staying subscribed would root the whole
-            // SettingsControl graph past panel-close. A run in flight keeps
-            // running — that's the point of it not living here — and
-            // re-subscribes on the next Loaded via EnsureMBoosterCalRunner.
-            if (_mboosterCalRunner != null)
-            {
-                _mboosterCalRunner.ProgressChanged -= OnMBoosterCalProgress;
-                _mboosterCalRunner = null;
-            }
-
+            // so their stop write / status restore still happens. The hosted
+            // Base and mBooster panels unload with this control and stop their own.
             UnsubscribeStalks();
-            // Closing the settings panel takes every mBooster Test toggle out
-            // of view — stop them so a forgotten toggle doesn't leave the
-            // pedal buzzing indefinitely with no UI left to turn it off.
-            StopMBoosterPedalTests();
             if (ReferenceEquals(Instance, this)) Instance = null;
         }
 

@@ -25,6 +25,14 @@ namespace Azom
             _settings?.MBoosterHapticsSource == MBoosterHapticsSource.ShakeIt
             && Devices.Haptics.MozaBaseHapticsBridge.IsSupported;
 
+        /// <summary>
+        /// True when the mBooster tab's contents live on the mBooster device page
+        /// instead of the plugin pane: the source is Device and that page exists.
+        /// Without the page the tab stays in the pane, or the settings would have
+        /// nowhere to show.
+        /// </summary>
+        internal bool MBoosterTabOnDevicePage => MBoosterRoutedToShakeIt && MBoosterDeviceExtensionActive;
+
         /// <summary>True when the plugin's mBooster tab drives the vibrations.</summary>
         internal bool MBoosterRoutedToPluginTab => _settings != null && !MBoosterRoutedToShakeIt;
 

@@ -1146,6 +1146,13 @@ Id: {2}</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Вкладка «База» вернётся в этот плагин, а профили базы вернут свои настройки базы в основные профили.
 
 Продолжить?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Перенос настроек mBooster</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Вкладка mBooster переместится на страницу устройства mBooster в SimHub, а настройки mBooster из каждого профиля перейдут в собственные профили этого устройства.
+
+Продолжить?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Вкладка mBooster вернётся в этот плагин, а профили устройства mBooster вернут свои настройки mBooster в основные профили.
+
+Продолжить?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Открыть устройство</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Открыть настройки</value></data>
 </root>

@@ -13,7 +13,7 @@ namespace Azom.UI
     /// Trigger Input Level shows the calibrated value while the calibration is in
     /// use, else the fallback.
     /// </summary>
-    public partial class SettingsControl
+    public partial class MBoosterSettingsPanel
     {
 
         /// <summary>Repaint from plugin state. Runs under the refresh tick's suppressor.</summary>

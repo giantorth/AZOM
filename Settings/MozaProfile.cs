@@ -609,7 +609,7 @@ namespace Azom.Settings
     /// Colors are stored as packed ints (R &lt;&lt; 16 | G &lt;&lt; 8 | B) for clean JSON serialization.
     /// </summary>
     public class MozaProfile : ProfileBase<MozaProfile, MozaProfileStore>, IProfile, IProfile<MozaProfile, MozaProfileStore>,
-        IBaseTabFields
+        IBaseTabFields, IMBoosterSettingsHolder
     {
         [JsonIgnore]
         public override Control ProfileContentControl => null!;
@@ -977,15 +977,7 @@ namespace Azom.Settings
             StalksTruckSim = p.StalksTruckSim?.Clone();
 
             // mBooster — deep-copy each per-device settings entry.
-            MBoosterSettings = new Dictionary<string, MBoosterDeviceSettings>(StringComparer.OrdinalIgnoreCase);
-            if (p.MBoosterSettings != null)
-            {
-                foreach (var kvp in p.MBoosterSettings)
-                {
-                    if (kvp.Value != null)
-                        MBoosterSettings[kvp.Key] = kvp.Value.Clone();
-                }
-            }
+            MBoosterSettings = DeviceProfileCopy.MBooster(p.MBoosterSettings);
 
             TelemetryDashboardKey = p.TelemetryDashboardKey;
 

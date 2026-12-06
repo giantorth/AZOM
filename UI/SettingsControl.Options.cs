@@ -373,11 +373,31 @@ namespace Azom.UI
             if (idx < 0) return;
 
             var source = idx == 1 ? MBoosterHapticsSource.ShakeIt : MBoosterHapticsSource.PluginTab;
+            if (source == _plugin.Settings.MBoosterHapticsSource) return;
+
+            // The mBooster tab follows the source, and its per-profile settings with it.
+            bool toDevice = source == MBoosterHapticsSource.ShakeIt;
+            var home = _plugin.MBoosterSettingsHome;
+            if (home != null && home.WillMove(toDevice))
+            {
+                var answer = MessageBox.Show(
+                    toDevice ? Strings.Dialog_MoveMBoosterSettingsToDevice_Body
+                             : Strings.Dialog_MoveMBoosterSettingsToPlugin_Body,
+                    Strings.Dialog_MoveMBoosterSettings_Caption,
+                    MessageBoxButton.OKCancel,
+                    MessageBoxImage.Information);
+                if (answer != MessageBoxResult.OK)
+                {
+                    using (_suppressor.Begin()) SyncMBoosterSourceCombo();
+                    return;
+                }
+            }
+
             if (_plugin.SetMBoosterHapticsSource(source))
                 _mboosterRestartPending = true;
+            home?.Settle();
             UpdateMBoosterSourceStatus();
-            StopMBoosterPedalTests();
-            ApplyMBoosterEffectSourceVisibility();
+            MBoosterPanel?.OnVibrationSourceChanged();
         }
 
         private void ClearAllSettingsButton_Click(object sender, RoutedEventArgs e)
@@ -402,8 +422,7 @@ namespace Azom.UI
             {
                 if (_plugin.ApplyMBoosterHapticsSource())
                     _mboosterRestartPending = true;
-                StopMBoosterPedalTests();
-                ApplyMBoosterEffectSourceVisibility();
+                MBoosterPanel?.OnVibrationSourceChanged();
             }
 
             using (_suppressor.Begin())
@@ -473,5 +492,45 @@ namespace Azom.UI
             _plugin.RestartTelemetry();
         }
 
+        // ------- Language picker (Options tab) -------
+        // null Culture = "Auto" row; otherwise a BCP-47 tag the user picked
+        // explicitly. Display is the language's own name so a user who can't
+        // read the current UI can still find theirs.
+        private sealed class LanguageOption
+        {
+            public string? Culture { get; set; }
+            public string Display { get; set; } = "";
+            public override string ToString() => Display;
+        }
+
+        private void InitLanguageCombo()
+        {
+            using (_suppressor.Begin())
+            {
+                var items = new List<LanguageOption>
+                {
+                    new LanguageOption { Culture = null, Display = "Auto" },
+                };
+                foreach (var code in LanguageResolver.SupportedCultures)
+                {
+                    var display = LanguageResolver.DisplayNames.TryGetValue(code, out var name) ? name : code;
+                    items.Add(new LanguageOption { Culture = code, Display = display });
+                }
+                LanguageCombo.ItemsSource = items;
+
+                var current = _plugin.Settings.PreferredLanguage;
+                LanguageCombo.SelectedItem = items.Find(i =>
+                    string.Equals(i.Culture ?? "", current ?? "", StringComparison.OrdinalIgnoreCase))
+                    ?? items[0];
+            }
+        }
+
+        private void LanguageCombo_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvents) return;
+            if (LanguageCombo.SelectedItem is not LanguageOption opt) return;
+            _plugin.Settings.PreferredLanguage = opt.Culture; // null = Auto
+            _plugin.SaveSettings();
+        }
     }
 }

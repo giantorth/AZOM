@@ -95,6 +95,7 @@ namespace Azom
                 _profileCoordinator = new ProfileCoordinator(this);
                 _deviceProfiles = new DeviceProfileCoordinator(this, _profileCoordinator);
                 _baseSettingsHome = new BaseSettingsHome(this, _deviceProfiles);
+                _mboosterSettingsHome = new MBoosterSettingsHome(this, _deviceProfiles);
                 _idleDashboards = new IdleDashboardCoordinator(this, _profileCoordinator, _fsr1Cm1Mapping);
                 _channelMapping = new ChannelMappingCoordinator(this);
                 _updateCheck = new UpdateCheckCoordinator(this);

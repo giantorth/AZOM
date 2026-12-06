@@ -10,6 +10,7 @@ namespace Azom.Settings
         Base = 1,
         Dash = 2,
         Fcs = 3,
+        MBooster = 4,
     }
 
     /// <summary>
@@ -35,12 +36,26 @@ namespace Azom.Settings
 
         public Dictionary<Guid, MozaFcsDeviceProfileStore> Fcs { get; set; }
             = new Dictionary<Guid, MozaFcsDeviceProfileStore>();
+
+        public Dictionary<Guid, MozaMBoosterDeviceProfileStore> MBoosters { get; set; }
+            = new Dictionary<Guid, MozaMBoosterDeviceProfileStore>();
     }
 
     /// <summary>Deep-copy helpers shared by the device profiles and the migration.</summary>
     internal static class DeviceProfileCopy
     {
         internal static int[]? Arr(int[]? a) => a != null ? (int[])a.Clone() : null;
+
+        /// <summary>Per-unit mBooster settings, each entry cloned.</summary>
+        internal static Dictionary<string, Devices.MBooster.MBoosterDeviceSettings> MBooster(
+            Dictionary<string, Devices.MBooster.MBoosterDeviceSettings>? src)
+        {
+            var dst = new Dictionary<string, Devices.MBooster.MBoosterDeviceSettings>(StringComparer.OrdinalIgnoreCase);
+            if (src == null) return dst;
+            foreach (var kv in src)
+                if (kv.Value != null) dst[kv.Key] = kv.Value.Clone();
+            return dst;
+        }
 
         internal static Dictionary<string, Dictionary<string, string>> Mappings(
             Dictionary<string, Dictionary<string, string>>? src)

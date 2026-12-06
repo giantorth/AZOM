@@ -107,8 +107,9 @@ namespace Azom.Settings
             var store = _devices.BaseStore(page, seed: true);
             if (main == null || store == null) return false;
 
-            int added = Transfer(main.Profiles, store.Profiles, skipEmpty: false,
-                m => DeviceProfileMigration.NewWithIdentityOf<MozaProfile, MozaBaseDeviceProfile>(m));
+            var pairs = ProfileTwins.Pair(main.Profiles, store.Profiles, _ => true,
+                m => DeviceProfileMigration.NewWithIdentityOf<MozaProfile, MozaBaseDeviceProfile>(m), out int added);
+            foreach (var p in pairs) BaseTabFields.Copy(p.Key, p.Value);
 
             _plugin.Settings.BaseTabDevicePages = new List<Guid>(Pages) { page };
             MozaLog.Info($"[AZOM] Moved the Base tab's settings from {main.Profiles.Count} main profile(s) "
@@ -129,8 +130,11 @@ namespace Azom.Settings
             var store = _devices.BaseStore(source, seed: false);
             int added = 0;
             if (store != null)
-                added = Transfer(store.Profiles, main.Profiles, skipEmpty: true,
-                    d => DeviceProfileMigration.NewWithIdentityOf<MozaBaseDeviceProfile, MozaProfile>(d));
+            {
+                var pairs = ProfileTwins.Pair(store.Profiles, main.Profiles, d => BaseTabFields.HasAny(d),
+                    d => DeviceProfileMigration.NewWithIdentityOf<MozaBaseDeviceProfile, MozaProfile>(d), out added);
+                foreach (var p in pairs) BaseTabFields.Copy(p.Key, p.Value);
+            }
 
             // Every moved list goes back to LEDs only.
             foreach (var g in pages)
@@ -145,49 +149,6 @@ namespace Azom.Settings
             MozaLog.Info($"[AZOM] Moved the Base tab's settings from wheelbase page {source:N} back into the main profiles"
                          + (added > 0 ? $" ({added} profile(s) added)" : ""));
             return true;
-        }
-
-        /// <summary>
-        /// Copy each source profile's Base tab fields onto its twin in
-        /// <paramref name="targets"/> (same ProfileId, else the one target with the
-        /// same name), adding a twin when there is none. Returns how many were added.
-        /// </summary>
-        private static int Transfer<TFrom, TTo>(IEnumerable<TFrom> sources, IList<TTo> targets,
-            bool skipEmpty, Func<TFrom, TTo> newTwin)
-            where TFrom : SimHub.Plugins.ProfilesCommon.IProfile, IBaseTabFields
-            where TTo : SimHub.Plugins.ProfilesCommon.IProfile, IBaseTabFields
-        {
-            var unmatched = targets.Where(t => t != null).ToList();
-            var byName = new List<TFrom>();
-            foreach (var src in sources)
-            {
-                if (src == null || (skipEmpty && !BaseTabFields.HasAny(src))) continue;
-                int i = unmatched.FindIndex(t => t.ProfileId == src.ProfileId);
-                if (i < 0) { byName.Add(src); continue; }
-                BaseTabFields.Copy(src, unmatched[i]);
-                unmatched.RemoveAt(i);
-            }
-
-            int added = 0;
-            foreach (var src in byName)
-            {
-                string name = ((IBaseTabFields)src).Name;
-                var named = unmatched.Where(t => string.Equals(((IBaseTabFields)t).Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
-                TTo twin;
-                if (named.Count == 1)
-                {
-                    twin = named[0];
-                    unmatched.Remove(twin);
-                }
-                else
-                {
-                    twin = newTwin(src);
-                    targets.Add(twin);
-                    added++;
-                }
-                BaseTabFields.Copy(src, twin);
-            }
-            return added;
         }
 
         /// <summary>One diagnostics line: where the Base tab's settings live.</summary>

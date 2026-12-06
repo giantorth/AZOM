@@ -134,6 +134,9 @@ namespace Azom.UI
             var home = plugin?.BaseSettingsHome;
             if (home != null)
                 sb.Append(Environment.NewLine + "Base tab:       " + home.Describe());
+            var mboosterHome = plugin?.MBoosterSettingsHome;
+            if (mboosterHome != null)
+                sb.Append(Environment.NewLine + "mBooster:       " + mboosterHome.Describe());
             return sb.ToString();
         }
 

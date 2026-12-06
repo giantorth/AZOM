@@ -200,6 +200,13 @@ namespace Azom.Settings
         internal static MozaDashProfileStore BuildDashStore(JObject? snapshot, Guid pageGuid) =>
             BuildStore<MozaDashProfileStore, MozaDashProfile>(snapshot, l => ToDash(l, pageGuid));
 
+        /// <summary>The mBooster page's store, born holding the main store's profile
+        /// identities and game-link state (no settings), so a game picks the same
+        /// profile on both lists when mBooster settings move over.</summary>
+        internal static MozaMBoosterDeviceProfileStore BuildMBoosterStore(MozaProfileStore? main) =>
+            BuildStore<MozaMBoosterDeviceProfileStore, MozaMBoosterDeviceProfile>(
+                main != null ? JObject.FromObject(main, Serializer) : null, _ => new MozaMBoosterDeviceProfile());
+
         private static TStore BuildStore<TStore, TProfile>(JObject? snapshot, Func<MozaProfile, TProfile> convert)
             where TStore : class, new()
         {

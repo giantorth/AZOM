@@ -51,6 +51,24 @@ namespace Azom.UI
             SetValueText(label, $"{shown:F0}%");
         }
 
+        /// <summary>Pit House's pedal output-curve presets, [Y1..Y5]: Linear, S Curve,
+        /// Exponential, Parabolic. Shared by the Pedals tab and the mBooster output curve.</summary>
+        public static readonly int[][] PedalCurvePresets =
+        {
+            new[] { 20, 40,  60,  80, 100 }, // Linear
+            new[] {  8, 24,  76,  92, 100 }, // S Curve
+            new[] {  6, 14,  28,  54, 100 }, // Exponential
+            new[] { 46, 72,  86,  94, 100 }, // Parabolic
+        };
+
+        /// <summary>Append one sample to a rolling trace buffer, trimming it to <paramref name="capacity"/>.</summary>
+        public static void PushSample(System.Collections.ObjectModel.ObservableCollection<double> samples, double value, int capacity)
+        {
+            samples.Add(value);
+            while (samples.Count > capacity)
+                samples.RemoveAt(0);
+        }
+
         /// <summary>Set a hidden data-store slider (the backing store of a curve/EQ editor), clamped.</summary>
         public static void SetDataSlider(Slider slider, int value, int min, int max)
             => slider.Value = (int)Clamp(value, min, max);

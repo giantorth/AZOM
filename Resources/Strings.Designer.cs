@@ -1207,6 +1207,9 @@ namespace Azom.Resources
         public static string Dialog_MoveWheelbaseSettings_Caption => Get("Dialog_MoveWheelbaseSettings_Caption");
         public static string Dialog_MoveWheelbaseSettingsToDevice_Body => Get("Dialog_MoveWheelbaseSettingsToDevice_Body");
         public static string Dialog_MoveWheelbaseSettingsToPlugin_Body => Get("Dialog_MoveWheelbaseSettingsToPlugin_Body");
+        public static string Dialog_MoveMBoosterSettings_Caption => Get("Dialog_MoveMBoosterSettings_Caption");
+        public static string Dialog_MoveMBoosterSettingsToDevice_Body => Get("Dialog_MoveMBoosterSettingsToDevice_Body");
+        public static string Dialog_MoveMBoosterSettingsToPlugin_Body => Get("Dialog_MoveMBoosterSettingsToPlugin_Body");
         public static string Button_OpenDevice => Get("Button_OpenDevice");
         public static string Button_OpenSettings => Get("Button_OpenSettings");
     }

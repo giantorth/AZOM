@@ -1151,6 +1151,13 @@ Fortsette?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Base-fanen flyttes tilbake til denne utvidelsen, og basens profiler gir baseinnstillingene tilbake til hovedprofilene.
 
 Fortsette?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Flytt mBooster-innstillingene</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>mBooster-fanen flyttes til mBooster-enhetssiden i SimHub, og hver profils mBooster-innstillinger flyttes inn i enhetens egne profiler der.
+
+Fortsette?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>mBooster-fanen flyttes tilbake til denne utvidelsen, og mBooster-enhetens profiler gir mBooster-innstillingene tilbake til hovedprofilene.
+
+Fortsette?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Åpne enhet</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Åpne innstillinger</value></data>
 </root>

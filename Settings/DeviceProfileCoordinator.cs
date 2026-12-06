@@ -57,6 +57,8 @@ namespace Azom.Settings
             foreach (var kv in reg.Dashes) Wire(DeviceProfileKind.Dash, kv.Key, kv.Value);
             if (reg.Fcs != null)
                 foreach (var kv in reg.Fcs) Wire(DeviceProfileKind.Fcs, kv.Key, kv.Value);
+            if (reg.MBoosters != null)
+                foreach (var kv in reg.MBoosters) Wire(DeviceProfileKind.MBooster, kv.Key, kv.Value);
         }
 
         /// <summary>Detach every store subscription (teardown / ClearSettings).</summary>
@@ -120,6 +122,10 @@ namespace Azom.Settings
                     Wire<MozaFcsDeviceProfile, MozaFcsDeviceProfileStore>(kind, guid, f,
                         () => new MozaFcsDeviceProfile { Name = "Default" });
                     break;
+                case MozaMBoosterDeviceProfileStore m:
+                    Wire<MozaMBoosterDeviceProfile, MozaMBoosterDeviceProfileStore>(kind, guid, m,
+                        () => new MozaMBoosterDeviceProfile { Name = "Default" });
+                    break;
             }
         }
 
@@ -145,6 +151,13 @@ namespace Azom.Settings
 
         /// <summary>The FCS page's profile whether or not the device is attached (UI).</summary>
         internal MozaFcsDeviceProfile? FcsProfile(bool seed = true) => FcsStore(FcsPageGuid, seed)?.CurrentProfile;
+
+        /// <summary>The mBooster page (one for every unit).</summary>
+        internal static Guid MBoosterPageGuid => Guid.Parse(MozaDeviceConstants.MBoosterShakeItGuid);
+
+        internal MozaMBoosterDeviceProfileStore? MBoosterStore(bool seed) =>
+            GetOrSeed(DeviceProfileKind.MBooster, MBoosterPageGuid, seed, r => r.MBoosters, (r, d) => r.MBoosters = d,
+                () => DeviceProfileMigration.BuildMBoosterStore(_plugin.Settings.ProfileStore));
 
         internal MozaDashProfileStore? DashStore(Guid guid, bool seed) =>
             GetOrSeed(DeviceProfileKind.Dash, guid, seed, r => r.Dashes, (r, d) => r.Dashes = d,
@@ -200,7 +213,8 @@ namespace Azom.Settings
             }
             Wire(kind, guid, store);
             MozaLog.Info($"[AZOM] Created {kind} profile store for page {guid:N} "
-                         + (_plugin.Settings.LegacyDeviceProfileSnapshot != null ? "(cloned from the pre-split profiles)" : "(Default)"));
+                         + (kind == DeviceProfileKind.MBooster ? "(profiles cloned from the main list)"
+                            : _plugin.Settings.LegacyDeviceProfileSnapshot != null ? "(cloned from the pre-split profiles)" : "(Default)"));
             _plugin.PersistSettings();
             RaiseChanged();
             return store;
@@ -395,6 +409,7 @@ namespace Azom.Settings
                 DeviceProfileKind.Wheel => WheelStore(guid, false)?.CurrentProfile,
                 DeviceProfileKind.Base => BaseStore(guid, false)?.CurrentProfile,
                 DeviceProfileKind.Fcs => FcsStore(guid, false)?.CurrentProfile,
+                DeviceProfileKind.MBooster => MBoosterStore(false)?.CurrentProfile,
                 _ => DashStore(guid, false)?.CurrentProfile,
             };
             MozaLog.Info($"[AZOM] {kind} profile changed (page {guid:N}): "
@@ -432,6 +447,11 @@ namespace Azom.Settings
                         if (!_plugin.DetectionState.FcsDetected) return;
                         _plugin.HardwareApplier.ApplyFcsToHardware();
                         break;
+                    case DeviceProfileKind.MBooster:
+                        // Only while the mBooster settings live here (MBoosterSettingsHome).
+                        if (_plugin.MBoosterSettingsHome?.OnDevice == true)
+                            _plugin.HardwareApplier.ApplyMBoosterToHardware();
+                        break;
                     case DeviceProfileKind.Dash:
                         if (CurrentDashPageGuid != guid) return;
                         _plugin.HardwareApplier.ApplyDashToHardware();
@@ -467,6 +487,9 @@ namespace Azom.Settings
             if (reg.Fcs != null)
                 foreach (var kv in reg.Fcs)
                     yield return $"fcs   FCS: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
+            if (reg.MBoosters != null)
+                foreach (var kv in reg.MBoosters)
+                    yield return $"mboo  mBooster: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
         }
 
         private static string Describe(Guid g)

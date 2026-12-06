@@ -25,7 +25,7 @@ using Azom.Devices.MBooster;
 
 namespace Azom.UI
 {
-    public partial class SettingsControl : UserControl
+    public partial class MBoosterSettingsPanel
     {
 
         // ===== Custom Effects =====
@@ -188,7 +188,7 @@ namespace Azom.UI
             MBoosterSegDampCard.Visibility = hwVisibility;
             // The calibration routines are per PEDAL now, so their buttons and
             // status live on each row of the device list (see
-            // SettingsControl.MBoosterCal.cs) and are gated there per row —
+            // MBoosterSettingsPanel.Cal.cs) and are gated there per row —
             // this whole-card gate can't express "hide it for pedal 2 only".
             RefreshMBoosterCalUi();
         }

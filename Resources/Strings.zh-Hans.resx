@@ -1146,6 +1146,13 @@ Id: {2}</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>基座选项卡将移回此插件，基座的配置文件会将基座设置交还给主配置文件。
 
 是否继续？</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>移动 mBooster 设置</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>mBooster 选项卡将移至 SimHub 中的 mBooster 设备页面，每个配置文件中的 mBooster 设置将移入该设备自己的配置文件。
+
+是否继续？</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>mBooster 选项卡将移回此插件，mBooster 设备的配置文件会将 mBooster 设置交还给主配置文件。
+
+是否继续？</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>打开设备</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>打开设置</value></data>
 </root>

@@ -23,10 +23,10 @@ namespace Azom.Devices.Extensions
     /// bridges computed colors to the base via group 0x20 / device 0x12.
     ///
     /// When the definition also declares HapticsFeature, the composite carries a
-    /// StandardProtocolConnectionDevice whose manager is swapped for
-    /// <see cref="MozaBaseConnectionManager"/> — that reports the wheelbase pipe's
-    /// state (which gates the LED sub-device) and supplies the motors driver that
-    /// receives ShakeIt's mixed output. See MozaBaseHapticsBridge.
+    /// StandardProtocolConnectionDevice: its manager is swapped for
+    /// <see cref="MozaBaseConnectionManager"/>, which supplies the motors driver
+    /// that receives ShakeIt's mixed output, and the sub-device is then dropped
+    /// (<see cref="TakeOverConnectionSubDevice"/>). See MozaBaseHapticsBridge.
     /// </summary>
     internal class MozaBaseDeviceExtension : DeviceExtension
     {
@@ -38,12 +38,11 @@ namespace Azom.Devices.Extensions
         private object? _originalDriver;
 
         // Haptics composite: the connection sub-device we took over, our manager,
-        // and SimHub's original — all restored in End().
+        // and SimHub's original — the manager restored in End().
         private object? _connectionDevice;
         private MozaBaseConnectionManager? _connectionManager;
         private object? _originalConnectionManager;
-        // Set once the swap has been tried, successfully or not, so an
-        // unsupported SimHub doesn't re-walk the composite every frame.
+        // Set once a connection sub-device was found and the takeover tried.
         private bool _connectionSwapAttempted;
         // Same latch for the LED driver swap: without it a host with no
         // DeviceDriver setter never satisfied ledsDone and InjectDrivers built a
@@ -85,7 +84,7 @@ namespace Azom.Devices.Extensions
                 () => AzomPlugin.Instance?.IsBaseAmbientLedSupported ?? false);
 
             TryEarlyProviderInstall();
-            RemoveConnectionSubDevice();
+            TakeOverConnectionSubDevice();
 
             // A page added while the base is already identified: the Base tab's
             // settings can move onto it now (no-op unless LFE is set to Device).
@@ -101,8 +100,11 @@ namespace Azom.Devices.Extensions
         {
             if (_driverInjected) return;
 
+            // Init normally took it over already; retried for a composite that
+            // wasn't finished then.
+            TakeOverConnectionSubDevice();
+
             bool sawLeds = false;
-            bool sawConnection = false;
             try
             {
                 foreach (var instance in LinkedDevice.GetInstances())
@@ -129,17 +131,6 @@ namespace Azom.Devices.Extensions
                         }
                         continue;
                     }
-
-                    // Present only when the definition declares HapticsFeature.
-                    // Its connected state gates the LED sub-device through
-                    // PrimaryDeviceMissing, so taking it over is load-bearing —
-                    // not just a haptics nicety.
-                    if (!sawConnection && IsConnectionDevice(instance))
-                    {
-                        sawConnection = true;
-                        if (!_connectionSwapAttempted)
-                            InjectConnectionManager(instance);
-                    }
                 }
 
                 // Latch only once everything this composite offers is in hand.
@@ -147,8 +138,7 @@ namespace Azom.Devices.Extensions
                 // device, so an empty pass retries on the next tick rather than
                 // giving up (the pre-haptics behaviour).
                 bool ledsDone = !sawLeds || _ledSwapAttempted;
-                bool connectionDone = !sawConnection || _connectionSwapAttempted;
-                if (!(sawLeds || sawConnection) || !ledsDone || !connectionDone)
+                if (!(sawLeds || _connectionSwapAttempted) || !ledsDone)
                     return;
 
                 _driverInjected = true;
@@ -432,69 +422,46 @@ namespace Azom.Devices.Extensions
         }
 
         /// <summary>
-        /// Remove SimHub's "Connection" sub-device from the composite.
+        /// Take over SimHub's "Connection" sub-device and drop it
+        /// (<see cref="LedDriverInjection.TakeOverConnectionDevice"/>).
         ///
-        /// It exists only because the definition declares HapticsFeature, and it
-        /// contributes nothing a MOZA user can act on: a serial-number picker for
+        /// It exists only because the definition declares HapticsFeature, and its
+        /// tab offers nothing a MOZA user can act on: a serial-number picker for
         /// hardware that has none, plus a connection state the LEDs tab already
-        /// shows. Its real cost is that it is the composite's ONLY primary, so its
-        /// state gates every other sub-device through PrimaryDeviceMissing.
-        ///
-        /// Removing it leaves every remaining child non-primary, which sends
-        /// CompositeDeviceInstance.DataUpdate down its uniform path — no
-        /// PrimaryDeviceMissing gating at all, so the ambient LEDs can no longer be
-        /// switched off by a connection state that was never meaningful here.
-        ///
-        /// Assigns a new list rather than mutating in place: Devices has a public
-        /// setter, and a reference swap cannot trip an enumeration already running
-        /// on the data thread.
+        /// shows. What matters is its manager, which hands ShakeIt's mixed output
+        /// to <see cref="MozaBaseMotorsDriver"/>. Dropping it also leaves no
+        /// primary, so the ambient LEDs can't be switched off by a connection state
+        /// that was never meaningful here.
         /// </summary>
-        private void RemoveConnectionSubDevice()
+        private void TakeOverConnectionSubDevice()
         {
-            try
-            {
-                if (!(LinkedDevice is CompositeDeviceInstance composite)) return;
-
-                var kept = composite.Devices.Where(d => !IsConnectionDevice(d)).ToList();
-                if (kept.Count == composite.Devices.Count) return;
-
-                composite.Devices = kept;
-                MozaLog.Info("[AZOM] Removed the wheelbase device's redundant Connection tab "
-                           + "(its state and identity are on the LEDs tab)");
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn($"[AZOM] Could not remove the Connection sub-device: {ex.Message}");
-            }
-        }
-
-        private static bool IsConnectionDevice(object instance) =>
-            string.Equals(instance?.GetType().FullName,
-                "SimHub.Plugins.OutputPlugins.CommonDevices.Devices.StandardProtocolConnectionDevice",
-                StringComparison.Ordinal);
-
-        private void InjectConnectionManager(object instance)
-        {
-            _connectionSwapAttempted = true;
-
+            if (_connectionSwapAttempted) return;
             // Guarded: the manager type binds 9.12-era SimHub/BA63 members, so it
             // must never be loaded on a build that lacks them.
             if (!MozaBaseHapticsBridge.IsSupported) return;
-
             try
             {
-                var manager = (MozaBaseConnectionManager)MozaBaseHapticsBridge.CreateConnectionManager();
-                var previous = LedDriverInjection.SwapConnectionManager(instance, manager);
-                if (previous == null) return;
+                if (!(LinkedDevice is CompositeDeviceInstance composite)
+                    || !composite.Devices.Any(d => LedDriverInjection.IsConnectionDevice(d)))
+                    return;
+                _connectionSwapAttempted = true;
 
-                _connectionDevice = instance;
+                var manager = (MozaBaseConnectionManager)MozaBaseHapticsBridge.CreateConnectionManager();
+                var (device, previous) = LedDriverInjection.TakeOverConnectionDevice(LinkedDevice, manager);
+                if (device == null)
+                {
+                    MozaLog.Warn("[AZOM] Could not take over the wheelbase connection manager");
+                    return;
+                }
+                _connectionDevice = device;
                 _connectionManager = manager;
                 _originalConnectionManager = previous;
-                MozaLog.Info("[AZOM] Took over the wheelbase device's connection manager (LEDs + LFE haptics)");
+                MozaLog.Info("[AZOM] Took over the wheelbase device's connection manager (LFE haptics) "
+                           + "and removed its redundant Connection tab");
             }
             catch (Exception ex)
             {
-                MozaLog.Warn($"[AZOM] Could not take over the wheelbase connection manager: {ex.Message}");
+                MozaLog.Warn($"[AZOM] Could not take over the wheelbase connection sub-device: {ex.Message}");
             }
         }
 
@@ -542,10 +509,9 @@ namespace Azom.Devices.Extensions
 
             // Notify SimHub when detection state changes so it resumes/pauses Display() calls
             _ledDriver?.UpdateConnectionState();
-            _connectionManager?.UpdateConnectionState();
 
-            // Haptics composite only (the connection sub-device and the motors one
-            // are created together). Looked up here rather than in the one-shot
+            // Haptics composite only (the motors sub-device comes with
+            // HapticsFeature). Looked up here rather than in the one-shot
             // injection walk so ordering inside GetInstances() can't lose it.
             // Re-asserted about once a second: a profile switch or a settings reload
             // runs CreateOutputManager again and stamps SimHub's stock provider back

@@ -24,7 +24,7 @@ namespace Azom.UI
     /// this settings panel being closed. This file is only the buttons, the
     /// per-row status text and the gating.
     /// </summary>
-    public partial class SettingsControl
+    public partial class MBoosterSettingsPanel
     {
         private MBoosterCalibrationRunner? _mboosterCalRunner;
 

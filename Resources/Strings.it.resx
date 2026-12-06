@@ -1149,6 +1149,13 @@ Continuare?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>La scheda Base tornerà in questo plugin e i profili della base restituiranno le impostazioni della base ai profili principali.
 
 Continuare?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Sposta le impostazioni mBooster</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>La scheda mBooster passerà alla pagina del dispositivo mBooster in SimHub e le impostazioni mBooster di ogni profilo passeranno ai profili propri di quel dispositivo.
+
+Continuare?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>La scheda mBooster tornerà in questo plugin e i profili del dispositivo mBooster restituiranno le impostazioni mBooster ai profili principali.
+
+Continuare?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Apri dispositivo</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Apri impostazioni</value></data>
 </root>

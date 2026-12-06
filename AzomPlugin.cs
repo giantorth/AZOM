@@ -320,6 +320,9 @@ namespace Azom
         // Where the Base tab's settings live — see Settings/BaseSettingsHome.cs.
         private BaseSettingsHome _baseSettingsHome = null!;
         internal BaseSettingsHome? BaseSettingsHome => _baseSettingsHome;
+        // Where the mBooster settings live — see Settings/MBoosterSettingsHome.cs.
+        private MBoosterSettingsHome _mboosterSettingsHome = null!;
+        internal MBoosterSettingsHome? MBoosterSettingsHome => _mboosterSettingsHome;
         // Per-device dashboard shown while no game runs — see Telemetry/IdleDashboardCoordinator.cs.
         private IdleDashboardCoordinator? _idleDashboards;
         internal IdleDashboardCoordinator? IdleDashboards => _idleDashboards;

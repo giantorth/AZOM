@@ -1146,6 +1146,13 @@ Fortfahren?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Der Basis-Tab wird zurück in dieses Plugin verschoben, und die Profile der Wheelbase geben ihre Wheelbase-Einstellungen an die Hauptprofile zurück.
 
 Fortfahren?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>mBooster-Einstellungen verschieben</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Der mBooster-Tab wird auf die mBooster-Geräteseite in SimHub verschoben, und die mBooster-Einstellungen jedes Profils werden dort in die eigenen Profile dieses Geräts übernommen.
+
+Fortfahren?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Der mBooster-Tab wird zurück in dieses Plugin verschoben, und die Profile des mBooster-Geräts geben ihre mBooster-Einstellungen an die Hauptprofile zurück.
+
+Fortfahren?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Gerät öffnen</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Einstellungen öffnen</value></data>
 </root>

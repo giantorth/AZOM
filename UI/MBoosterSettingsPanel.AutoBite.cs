@@ -13,7 +13,7 @@ namespace Azom.UI
     /// presets are off, and Sensor Output Ratio stays at angle only. The stored
     /// curve is kept for when it's turned off.
     /// </summary>
-    public partial class SettingsControl
+    public partial class MBoosterSettingsPanel
     {
         // Whether the graph last showed the automatic curve, so the stored one is
         // put back once when it stops applying.

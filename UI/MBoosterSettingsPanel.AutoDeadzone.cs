@@ -11,7 +11,7 @@ namespace Azom.UI
     /// from the sliders on every user edit of Deadzone, Sensor Output Ratio or
     /// Max Threshold, and stored and written like a drag of that point.
     /// </summary>
-    public partial class SettingsControl
+    public partial class MBoosterSettingsPanel
     {
         /// <summary>On, and this pedal owns the load cell the formula reads
         /// (its toggle is hidden otherwise).</summary>

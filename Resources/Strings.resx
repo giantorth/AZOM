@@ -1153,6 +1153,13 @@ Continue?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>The Base tab will move back to this plugin, and the wheelbase's profiles will hand their wheelbase settings back to the main profiles.
 
 Continue?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Move mBooster Settings</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>The mBooster tab will move to the mBooster device page in SimHub, and each profile's mBooster settings will move into that device's own profiles there.
+
+Continue?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>The mBooster tab will move back to this plugin, and the mBooster device's profiles will hand their mBooster settings back to the main profiles.
+
+Continue?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Open Device</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Open Settings</value></data>
 </root>

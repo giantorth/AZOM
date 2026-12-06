@@ -25,7 +25,7 @@ using Azom.Devices.MBooster;
 
 namespace Azom.UI
 {
-    public partial class SettingsControl : UserControl
+    public partial class MBoosterSettingsPanel
     {
 
         // =====================================================================
@@ -33,7 +33,7 @@ namespace Azom.UI
         // row per connected PEDAL, not per physical connection — see
         // MBoosterDeviceRow.cs) selects the active device+pedal; the settings
         // panel below populates from that selection's per-device/per-pedal
-        // entry in MozaProfile.MBoosterSettings (lazily created).
+        // entry in the profile holding the mBooster settings (lazily created).
         // =====================================================================
 
         private string? _mboosterSelectedIdentity;
@@ -59,7 +59,7 @@ namespace Azom.UI
 
         // Active-profile name + device identity the tab was last seeded for.
         // mBooster settings are per-profile (GetOrCreateMBoosterSettings reads
-        // ProfileStore.CurrentProfile) and per-device; the seed-once gate below
+        // the current profile wherever they live) and per-device; the seed-once gate below
         // must re-fire when either changes, or the tab keeps showing — and
         // edits keep writing against — the previously-seeded profile/device.
         private string? _mboosterSeededProfileName;
@@ -92,41 +92,27 @@ namespace Azom.UI
         private readonly System.Collections.ObjectModel.ObservableCollection<MBoosterCustomEffectRow> _mboosterCustomEffectRows =
             new System.Collections.ObjectModel.ObservableCollection<MBoosterCustomEffectRow>();
 
+        // Runs only while the panel is loaded, i.e. shown; the host decides
+        // whether it is shown at all.
         private void RefreshMBoosterTab()
         {
-            if (_plugin == null) { MBoosterTab.Visibility = Visibility.Collapsed; return; }
             var registry = _plugin.MBoosterRegistry;
-            if (registry == null) { MBoosterTab.Visibility = Visibility.Collapsed; return; }
+            if (registry == null) return;
             FollowMBoosterRoleSwap(registry);
             var devices = registry.Devices;
-            // Role-follow, selection validation and the device panel's
-            // Visibility (which gates the 30 Hz trace feed) run every tick; the
-            // rows, role/passive visibility and seeding only while the tab is
-            // shown (MainTabs_SelectionChanged repaints it on selection).
-            bool tabShown = MBoosterTab.IsSelected;
-            if (tabShown)
-            {
-                ApplyMBoosterEffectSourceVisibility();
-                RefreshMBoosterBiteCal();
-            }
+            ApplyMBoosterEffectSourceVisibility();
+            RefreshMBoosterBiteCal();
             if (devices.Count == 0)
             {
                 _mboosterUiSeeded = false;
-                if (_plugin.Settings?.ShowAllTabs == true)
-                {
-                    // Demo mode: no mBooster is connected, but the tab was force-
-                    // shown via Show-all-tabs. Surface the full per-pedal config UI
-                    // so it can be demonstrated. With no device to drive, every
-                    // control handler no-ops (each guards on a null effect target /
-                    // null controller), so nothing reaches hardware. The tab's own
-                    // visibility is owned by ApplyShowAllTabs.
-                    if (tabShown) ShowMBoosterDemoPanels();
-                    return;
-                }
-                MBoosterTab.Visibility = Visibility.Collapsed;
+                // Demo mode: no mBooster is connected, but Show-all-tabs shows the
+                // panel anyway. Surface the full per-pedal config UI so it can be
+                // demonstrated. With no device to drive, every control handler
+                // no-ops (each guards on a null effect target / null controller),
+                // so nothing reaches hardware.
+                if (_plugin.Settings?.ShowAllTabs == true) ShowMBoosterDemoPanels();
                 return;
             }
-            MBoosterTab.Visibility = Visibility.Visible;
             // A real device is present — drop the demo-seed latch so demo
             // defaults re-apply if it later disconnects with the tab still shown.
             _mboosterDemoSeeded = false;
@@ -137,24 +123,19 @@ namespace Azom.UI
             // one row per detected axis, not one row for the whole connection
             // (see MBoosterDeviceRow.cs — this replaces the old trio of Device
             // combo + per-axis Pedal Roles panel + Configure-pedal combo).
-            string? rowsSignature = null;
-            bool rowsStale = false;
-            if (tabShown)
+            var sigBuilder = new System.Text.StringBuilder();
+            foreach (var c in devices)
             {
-                var sigBuilder = new System.Text.StringBuilder();
-                foreach (var c in devices)
-                {
-                    int sigAxisCount = c.AxisSlotCount;
-                    sigBuilder.Append(c.Identity).Append('|').Append(sigAxisCount).Append('|');
-                    var sigConnected = c.ConnectedAxes;
-                    if (sigConnected != null)
-                        for (int k = 0; k < sigConnected.Length; k++) sigBuilder.Append(sigConnected[k] ? '1' : '0');
-                    sigBuilder.Append('|').Append(string.Join(",", MBoosterTabAxes(registry, c)));
-                    sigBuilder.Append(';');
-                }
-                rowsSignature = sigBuilder.ToString();
-                rowsStale = !string.Equals(rowsSignature, _mboosterDeviceRowsSignature, StringComparison.Ordinal);
+                int sigAxisCount = c.AxisSlotCount;
+                sigBuilder.Append(c.Identity).Append('|').Append(sigAxisCount).Append('|');
+                var sigConnected = c.ConnectedAxes;
+                if (sigConnected != null)
+                    for (int k = 0; k < sigConnected.Length; k++) sigBuilder.Append(sigConnected[k] ? '1' : '0');
+                sigBuilder.Append('|').Append(string.Join(",", MBoosterTabAxes(registry, c)));
+                sigBuilder.Append(';');
             }
+            string rowsSignature = sigBuilder.ToString();
+            bool rowsStale = !string.Equals(rowsSignature, _mboosterDeviceRowsSignature, StringComparison.Ordinal);
 
             using (_suppressor.Begin())
             {
@@ -191,7 +172,7 @@ namespace Azom.UI
                         _mboosterEffectPedalIndex = sameDeviceRetargetAxis;
                     else
                     {
-                        // First-ever selection (a brand-new SettingsControl, or
+                        // First-ever selection (a brand-new panel, or
                         // the previously-selected device vanished entirely) —
                         // this used to always land on axis 0, even when axis 0
                         // isn't actually wired (a standalone unit's sole pedal
@@ -224,7 +205,6 @@ namespace Azom.UI
                     }
                 }
 
-                // Only ever stale while the tab is shown (see above).
                 if (rowsStale)
                 {
                     _mboosterDeviceRowsSignature = rowsSignature;
@@ -255,7 +235,7 @@ namespace Azom.UI
                     }
                     MBoosterDeviceRowsList.ItemsSource = _mboosterDeviceRows;
                 }
-                else if (tabShown)
+                else
                 {
                     foreach (var row in _mboosterDeviceRows)
                     {
@@ -278,7 +258,6 @@ namespace Azom.UI
             }
 
             MBoosterDevicePanel.Visibility = Visibility.Visible;
-            if (!tabShown) return;
 
             // Live position marker (on the curve editors) is updated at
             // 30 Hz from UpdateHidInputDisplays (UpdateMBoosterCurveMarkers)
@@ -324,7 +303,7 @@ namespace Azom.UI
             // (mBooster settings are per-profile, per-device).
             if (_plugin == null) return;
             var s = _plugin.GetOrCreateMBoosterSettings(selected.Identity);
-            var currentProfileName = _plugin.Settings?.ProfileStore?.CurrentProfile?.Name;
+            var currentProfileName = _plugin.MBoosterSettingsProfileName;
             if (!string.Equals(currentProfileName, _mboosterSeededProfileName, StringComparison.Ordinal)
                 || !string.Equals(selected.Identity, _mboosterSeededIdentity, StringComparison.OrdinalIgnoreCase)
                 || _mboosterEffectPedalIndex != _mboosterSeededPedalIndex
@@ -450,187 +429,35 @@ namespace Azom.UI
             RefreshMBoosterTab();
         }
 
-        /// <summary>
-        /// Persist one pedal's role. <paramref name="rawAxisCount"/> sizes the
-        /// <see cref="MBoosterDeviceSettings.AxisRoles"/> array (it's indexed by
-        /// HID axis index, so it must cover every axis, wired or not), while
-        /// <paramref name="connectedAxisCount"/> is what role RESOLUTION uses —
-        /// the same split every other caller makes (see
-        /// <see cref="MBoosterDeviceController.ConnectedAxisCount"/>). Passing
-        /// the raw count to both, as this used to, seeded the array with
-        /// axis-order defaults instead of each pedal's own resolved role,
-        /// baking in a wrong (and sometimes duplicated) set the moment the user
-        /// touched any one dropdown.
-        /// </summary>
-        private static void SetMBoosterPedalRole(
-            MBoosterDeviceSettings s, int connectedAxisCount, int rawAxisCount, int axisIndex, MBoosterRole role)
-        {
-            if (connectedAxisCount <= 1) { s.Role = role; return; }
-            int length = Math.Max(rawAxisCount, axisIndex + 1);
-            var roles = s.AxisRoles;
-            if (roles == null || roles.Length != length)
-            {
-                var seeded = new MBoosterRole[length];
-                for (int i = 0; i < length; i++)
-                    seeded[i] = global::Azom.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(s, i, connectedAxisCount);
-                s.AxisRoles = roles = seeded;
-            }
-            if (axisIndex >= 0 && axisIndex < roles.Length)
-                roles[axisIndex] = role;
-        }
-
-        /// <summary>
-        /// The other axis of the lane that already holds <paramref name="role"/>,
-        /// or -1. It takes the edited axis's old role, or the first role no axis
-        /// holds if that was Disabled, so a lane keeps distinct roles (Pit House's
-        /// unit map goes 1/2/3 → 2/1/3 the same way).
-        /// </summary>
-        private static int MBoosterRoleSwapPartner(
-            MBoosterDeviceSettings s, int connectedAxisCount, int rawAxisCount, int axisIndex,
-            MBoosterRole role, out MBoosterRole partnerRole)
-        {
-            partnerRole = MBoosterRole.Disabled;
-            if (connectedAxisCount <= 1 || role == MBoosterRole.Disabled) return -1;
-            int length = Math.Max(rawAxisCount, axisIndex + 1);
-            var current = new MBoosterRole[length];
-            for (int i = 0; i < length; i++)
-                current[i] = global::Azom.Devices.MBooster.MozaMBoosterRegistry.ResolveAxisRole(s, i, connectedAxisCount);
-            int partner = Array.FindIndex(current, (r) => r == role);
-            if (partner == axisIndex) partner = Array.FindIndex(current, axisIndex + 1, (r) => r == role);
-            if (partner < 0) return -1;
-            partnerRole = current[axisIndex];
-            if (partnerRole == MBoosterRole.Disabled)
-            {
-                current[axisIndex] = role;
-                foreach (var r in new[] { MBoosterRole.Throttle, MBoosterRole.Brake, MBoosterRole.Clutch })
-                    if (Array.IndexOf(current, r) < 0) { partnerRole = r; break; }
-            }
-            return partner;
-        }
-
         /// <summary>Role-combo callback for <see cref="MBoosterDeviceRow"/> — edits
-        /// THAT row's pedal Role regardless of which row is currently selected.
-        /// A pedal already holding the new role swaps to the edited pedal's old
-        /// one (see <see cref="MBoosterRoleSwapPartner"/>).</summary>
+        /// THAT row's pedal Role regardless of which row is currently selected
+        /// (<see cref="MBoosterRoleChanges"/>); this adds the selection's follow-up.</summary>
         private void OnMBoosterDeviceRowRoleChanged(string identity, int axisIndex, MBoosterRole role)
         {
             if (_suppressEvents) return;
-            if (_plugin == null) return;
-            var s = _plugin.GetOrCreateMBoosterSettings(identity);
-            var controller = _plugin.MBoosterRegistry?.FindByIdentity(identity);
-            int axisCount = controller?.AxisSlotCount ?? 1;
-            int connectedAxisCount = controller?.ConnectedAxisCount ?? 1;
-            if (controller != null && controller.DeviceRolesKnown)
-            {
-                ChangeMBoosterDeviceRole(identity, controller, s, axisIndex, role);
-                return;
-            }
-            int partner = MBoosterRoleSwapPartner(s, connectedAxisCount, axisCount, axisIndex, role, out var partnerRole);
-            // A motor pedal's role lives on its unit — write it there too, as
-            // Pit House does. Both pedals of a swap are resolved before either
-            // is written; a passive pedal keeps the profile-only role.
-            if (controller != null)
-            {
-                var writes = new List<(int Axis, int Role)>();
-                if (role != MBoosterRole.Disabled) writes.Add((axisIndex, MBoosterDeviceController.RoleIndexOf(role)));
-                if (partner >= 0 && partnerRole != MBoosterRole.Disabled) writes.Add((partner, MBoosterDeviceController.RoleIndexOf(partnerRole)));
-                if (writes.Count > 0) controller.WriteAxisRoles(writes);
-            }
-            SetMBoosterPedalRole(s, connectedAxisCount, axisCount, axisIndex, role);
-            if (partner >= 0)
-            {
-                SetMBoosterPedalRole(s, connectedAxisCount, axisCount, partner, partnerRole);
-                MozaLog.Info($"[AZOM/mBooster] {identity}: axis {axisIndex} -> {role}, axis {partner} swapped to {partnerRole}");
-            }
-            _plugin.SaveSettings();
-            // Max Force/Deadzone bounds follow the pedal's hardware (active
-            // 0-200kg / 0-37kg, passive 4-20kg / 0-8kg) — a pedal whose type
-            // verdict changed may still carry a stored value outside its
-            // range. Clamp it into range and re-push immediately, targeting
-            // THIS specific axis
-            // (not necessarily the one selected in the UI — see
-            // PushMBoosterFeelCurve's axis-explicit overload). Left alone,
-            // the stored value and the slider disagree until the user happens
-            // to drag it, and the Pedal Feel curve plots against a span the
-            // hardware isn't using.
-            if (role != MBoosterRole.Disabled && controller != null)
-            {
-                var cfg = global::Azom.Devices.MBooster.MozaMBoosterRegistry.GetOrCreatePedalConfig(s, axisIndex, controller.SoleConnectedAxis());
-                if (cfg != null)
-                {
-                    // Hardware, not role — reassigning an ACTIVE pedal from
-                    // brake to throttle must not clamp its load-cell value
-                    // down to a spring pedal's ceiling (that clamp, plus the
-                    // slider's own coercion, is what walked Max Force to 24kg
-                    // in bug reports ARE6993X / QQS3MVDS).
-                    MBoosterUiConstants.ForceRanges(controller.IsAxisMotorized(axisIndex),
-                        out float mfMin, out float mfMax, out float dzMin, out float dzMax);
-                    bool clamped = false;
-                    if (cfg.MaxForceKg >= 0)
-                    {
-                        float mf = Math.Max(mfMin, Math.Min(mfMax, cfg.MaxForceKg));
-                        if (Math.Abs(mf - cfg.MaxForceKg) > 0.0001f) { cfg.MaxForceKg = mf; clamped = true; }
-                    }
-                    if (cfg.DeadzoneKg >= 0)
-                    {
-                        float dz = Math.Max(dzMin, Math.Min(dzMax, cfg.DeadzoneKg));
-                        if (Math.Abs(dz - cfg.DeadzoneKg) > 0.0001f) { cfg.DeadzoneKg = dz; clamped = true; }
-                    }
-                    if (clamped)
-                    {
-                        _plugin.SaveSettings();
-                        PushMBoosterFeelCurve(cfg, controller, axisIndex);
-                    }
-                }
-            }
-            if (string.Equals(identity, _mboosterSelectedIdentity, StringComparison.OrdinalIgnoreCase)
-                && (axisIndex == _mboosterEffectPedalIndex || partner == _mboosterEffectPedalIndex))
-            {
-                UpdateMBoosterConfigVisibilityForRole();
-                // Bounds just changed above — re-seed so a value that was
-                // just clamped (or simply out of the new role's range on
-                // screen) doesn't keep showing a stale number.
-                using (_suppressor.Begin())
-                    SeedMBoosterConfigControls(PeekMBoosterEffectTarget());
-            }
-        }
-
-        /// <summary>
-        /// Role change on a lane whose roles the hardware holds
-        /// (<see cref="MBoosterDeviceController.DeviceRolesKnown"/>): swap it
-        /// on the units — the pedal moves to the new role's HID axis and the
-        /// pedal holding that role takes the old one. Disabled is not a role the
-        /// hardware has, so it is refused. A lone pedal's role is also kept on
-        /// the profile (see <see cref="MBoosterDeviceController.SyncPedalRole"/>).
-        /// </summary>
-        private void ChangeMBoosterDeviceRole(string identity, MBoosterDeviceController controller,
-            MBoosterDeviceSettings s, int axisIndex, MBoosterRole role)
-        {
-            int roleIdx = MBoosterDeviceController.RoleIndexOf(role);
-            bool motorized = controller.IsAxisMotorized(axisIndex);
-            bool lone = controller.ConnectedAxisCount <= 1;
-            if (roleIdx < 0 || !controller.AssignAxisRole(axisIndex, roleIdx))
+            var r = MBoosterRoleChanges.Apply(_plugin, identity, axisIndex, role);
+            if (!r.Applied)
             {
                 RefreshMBoosterTab();
                 return;
             }
-            if (lone) s.Role = role;
-            int newAxis = controller.AxisAfterRoleChange(axisIndex, roleIdx);
-            if (newAxis != axisIndex && string.Equals(identity, _mboosterSelectedIdentity, StringComparison.OrdinalIgnoreCase))
-                _mboosterRoleFollow = (identity, axisIndex, newAxis, controller.RoleMapVersion, DateTime.UtcNow + TimeSpan.FromSeconds(3));
-
-            // The pedal now reports on newAxis, so its config is that axis's.
-            // Clamp it to this pedal's hardware range; the re-apply that
-            // follows the role-map read-back pushes it to the right unit.
-            var cfg = global::Azom.Devices.MBooster.MozaMBoosterRegistry.GetOrCreatePedalConfig(
-                s, newAxis, lone ? newAxis : controller.SoleConnectedAxis());
-            if (cfg != null)
+            bool selectedLane = string.Equals(identity, _mboosterSelectedIdentity, StringComparison.OrdinalIgnoreCase);
+            if (r.HardwareSwap)
             {
-                MBoosterUiConstants.ForceRanges(motorized, out float mfMin, out float mfMax, out float dzMin, out float dzMax);
-                if (cfg.MaxForceKg >= 0) cfg.MaxForceKg = Math.Max(mfMin, Math.Min(mfMax, cfg.MaxForceKg));
-                if (cfg.DeadzoneKg >= 0) cfg.DeadzoneKg = Math.Max(dzMin, Math.Min(dzMax, cfg.DeadzoneKg));
+                // The pedals move once the host's role map reads back; follow it.
+                if (r.NewAxis != axisIndex && selectedLane)
+                    _mboosterRoleFollow = (identity, axisIndex, r.NewAxis, r.RoleMapVersion, DateTime.UtcNow + TimeSpan.FromSeconds(3));
+                return;
             }
-            _plugin!.SaveSettings();
+            if (selectedLane && (axisIndex == _mboosterEffectPedalIndex || r.PartnerAxis == _mboosterEffectPedalIndex))
+            {
+                UpdateMBoosterConfigVisibilityForRole();
+                // Bounds may have just changed — re-seed so a value that was
+                // just clamped (or out of the new role's range on screen)
+                // doesn't keep showing a stale number.
+                using (_suppressor.Begin())
+                    SeedMBoosterConfigControls(PeekMBoosterEffectTarget());
+            }
         }
 
         // A role swap the selection follows once the host's role-map read-back

@@ -1207,6 +1207,18 @@ Also implement **`IConnectableLedDeviceManager`** (`void EnsureConnected()`, one
 replacement manager. Without it, `StandardProtocolConnectionDevice.DataUpdate` calls
 `Manager.Display(6 × () => new Color[0], forceRefresh: false)` on **every tick**.
 
+**Dropping the connection sub-device (and its "Connection" tab).** `CompositeDeviceInstance.Devices`
+has a public setter; assigning a list without the connection device removes its tab and leaves no
+primary, so `DataUpdate` takes the uniform path with no `PrimaryDeviceMissing` gating. The motors
+output survives because the motors extension's driver lambda captured the connection device
+*object* at build time, not the list — but **swap its manager first**: `GetInstances()` yields
+`this` plus `Devices`, so once it's dropped nothing can find it. What the dropped device no longer
+does: `DataUpdate`/`SetSettings`/`End` (the composite iterates `Devices`), saving its settings, its
+`SerialPortCanBeScanned` busy-marking of the definition's VID/PID (the plugin's own Arduino-scan veto
+covers MOZA ports), and supplying the instance-level `GetDetectionDescriptor()` — used only by the
+"export template" path, which falls back to the descriptor's own; auto-detection reads the
+descriptor's `DetectionDescriptors`. Verified against the 9.13 decompile.
+
 #### The motors interface
 
 ```csharp

@@ -30,15 +30,6 @@ namespace Azom.UI
 
         // ===== Pedals Tab =====
 
-        // Presets: [Y1, Y2, Y3, Y4, Y5]
-        private static readonly int[][] PedalCurvePresets =
-        {
-            new[] { 20, 40,  60,  80, 100 }, // Linear
-            new[] {  8, 24,  76,  92, 100 }, // S Curve
-            new[] {  6, 14,  28,  54, 100 }, // Exponential
-            new[] { 46, 72,  86,  94, 100 }, // Parabolic
-        };
-
         // Passive pedals an mBooster hosts (a CRP2 throttle/clutch behind an
         // active brake), indexed by role — see
         // MozaMBoosterRegistry.IsPedalsTabPassive. A group with an entry here
@@ -145,9 +136,9 @@ namespace Azom.UI
         /// <summary>
         /// Role picker on a passive pedal's column — the only place its role can
         /// be changed, since the mBooster tab lists just the pedals it configures
-        /// (<see cref="MBoosterTabAxes"/>); Pit House puts it on the mechanical
+        /// (MBoosterSettingsPanel.MBoosterTabAxes); Pit House puts it on the mechanical
         /// pedal's page too. Same path as the mBooster tab's row combo
-        /// (<see cref="OnMBoosterDeviceRowRoleChanged"/>): on a USB lane a
+        /// (<see cref="MBoosterRoleChanges"/>): on a USB lane a
         /// hardware swap with the pedal holding the new role, the passive one
         /// written to its host channel register (Pit House: `24 12 23 00
         /// &lt;role&gt;`); on a routed lane the profile's role. The pedal moves
@@ -160,7 +151,7 @@ namespace Azom.UI
             var target = PassivePedalFor(pedal);
             int picked = combo.SelectedIndex;
             if (target == null || picked < 0 || picked > 2 || picked == PedalRoleIndex(pedal)) return;
-            OnMBoosterDeviceRowRoleChanged(target.Value.Controller.Identity, target.Value.Axis,
+            MBoosterRoleChanges.Apply(_plugin, target.Value.Controller.Identity, target.Value.Axis,
                 (MBoosterRole)(picked + 1));
         }
 

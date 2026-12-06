@@ -1143,6 +1143,13 @@ Woof?</value></data>
   <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Awoo Ruff Grrowl Yap Bork Woof.
 
 Woof?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Yip Woof!</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Yap Bork Grrowl Woof Awoo Ruff Barff.
+
+Woof?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Awoo Yip Grrowl Bork Woof Ruff.
+
+Woof?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Woof Arf!</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Yip Bark!</value></data>
 </root>

@@ -454,6 +454,11 @@ namespace Azom.Settings
         // ShakeIt via CreateForNewInstall.
         public MBoosterHapticsSource MBoosterHapticsSource { get; set; } = MBoosterHapticsSource.PluginTab;
 
+        // The per-unit mBooster settings live on the mBooster page's own profiles
+        // (moved there from the main profiles because the source is Device). See
+        // Settings/MBoosterSettingsHome.cs.
+        public bool MBoosterSettingsOnDevicePage { get; set; }
+
         // Scale mBooster vibration amplitudes against each unit's travel span
         // (MBoosterEffectWorker.TravelGain). Initializer stays false so upgraders
         // keep the strength they tuned; new installs get true via CreateForNewInstall.

@@ -191,6 +191,7 @@ namespace Azom.Settings
             // source left Device while they were on a wheelbase's (moving them onto
             // one waits for that base to identify).
             _plugin.BaseSettingsHome?.Settle();
+            _plugin.MBoosterSettingsHome?.Settle();
 
             // Apply the initially selected profile
             if (store.CurrentProfile != null)

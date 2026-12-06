@@ -9,27 +9,14 @@ namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl that holds wiring for the
     // redesigned layout (top bar connection pill, MozaCurveEditor bindings,
-    // pedal-trace sparklines, Full Diagnostic Report expander). The Base tab's
-    // live header is BaseSettingsPanel's.
+    // Pedals-tab trace, Full Diagnostic Report expander). The Base and mBooster
+    // tabs' own live displays are BaseSettingsPanel's and MBoosterSettingsPanel's.
     public partial class SettingsControl
     {
-        // ---- mBooster Effects card pedal-trace sparkline. Pushed from
-        // UpdateMBoosterCurveMarkers, which already runs at 30 Hz (same
-        // cadence as the curve editors' live position dot) — 150 samples ×
-        // 1/30s = 5 seconds of rolling history. One buffer per pedal role
-        // (Brake=red/In, Throttle=green/Out, Clutch=blue/Third) rather than
-        // per selected device — whichever mBooster currently holds a given
-        // role feeds that role's buffer every tick, so all three pedals are
-        // visible together regardless of which device's tab is open. A role
-        // with no assigned device just holds flat at 0. ----
-        private const int PedalTraceSamples = 150;
-        private readonly ObservableCollection<double> _mboosterBrakeTraceSamples = new ObservableCollection<double>();
-        private readonly ObservableCollection<double> _mboosterThrottleTraceSamples = new ObservableCollection<double>();
-        private readonly ObservableCollection<double> _mboosterClutchTraceSamples = new ObservableCollection<double>();
         // Pedals-tab live-input trace (throttle/brake/clutch) — the scrolling
-        // graph that replaced the three progress bars. Its own buffers so it
-        // scrolls whenever the Inputs tick runs, independent of the mBooster
-        // trace's panel-gated feed.
+        // graph that replaced the three progress bars. 150 samples × 1/30 s =
+        // 5 s of history, pushed every Inputs tick.
+        private const int PedalTraceSamples = 150;
         private readonly ObservableCollection<double> _pedalBrakeTraceSamples = new ObservableCollection<double>();
         private readonly ObservableCollection<double> _pedalThrottleTraceSamples = new ObservableCollection<double>();
         private readonly ObservableCollection<double> _pedalClutchTraceSamples = new ObservableCollection<double>();
@@ -63,34 +50,7 @@ namespace Azom.UI
                     ClutchY1Slider, ClutchY2Slider, ClutchY3Slider,
                     ClutchY4Slider, ClutchY5Slider
                 });
-                BindEditorToSliders(MBoosterCurveEditor, new[]
-                {
-                    MBoosterY1Slider, MBoosterY2Slider, MBoosterY3Slider,
-                    MBoosterY4Slider, MBoosterY5Slider, MBoosterY6Slider
-                });
-                // Only the endpoints carry X (range start/end); the four
-                // between them are evenly spaced (EndpointRangeMode).
-                BindEditorEndpointXToSliders(MBoosterCurveEditor, MBoosterRangeStartSlider, MBoosterRangeEndSlider);
-                BindEditorToSliders(MBoosterInputCurveEditor, new[]
-                {
-                    MBoosterInputY1Slider, MBoosterInputY2Slider, MBoosterInputY3Slider,
-                    MBoosterInputY4Slider, MBoosterInputY5Slider, MBoosterInputY6Slider
-                });
-                BindEditorXToSliders(MBoosterInputCurveEditor, new[]
-                {
-                    MBoosterInputX1Slider, MBoosterInputX2Slider, MBoosterInputX3Slider,
-                    MBoosterInputX4Slider, MBoosterInputX5Slider, MBoosterInputX6Slider
-                });
 
-                // mBooster Effects card pedal trace: three series, fixed
-                // 0-100% scale (MaxValue set in XAML) — In=Brake, Out=Throttle,
-                // Third=Clutch.
-                if (MBoosterPedalTraceViz != null)
-                {
-                    MBoosterPedalTraceViz.InSamples = _mboosterBrakeTraceSamples;
-                    MBoosterPedalTraceViz.OutSamples = _mboosterThrottleTraceSamples;
-                    MBoosterPedalTraceViz.ThirdSamples = _mboosterClutchTraceSamples;
-                }
                 // Pedals-tab live-input trace: In=Brake (red), Out=Throttle
                 // (green), Third=Clutch (cyan) — same colour language as the bars
                 // it replaced.
@@ -102,9 +62,6 @@ namespace Azom.UI
                 }
                 for (int i = 0; i < PedalTraceSamples; i++)
                 {
-                    _mboosterBrakeTraceSamples.Add(0);
-                    _mboosterThrottleTraceSamples.Add(0);
-                    _mboosterClutchTraceSamples.Add(0);
                     _pedalBrakeTraceSamples.Add(0);
                     _pedalThrottleTraceSamples.Add(0);
                     _pedalClutchTraceSamples.Add(0);

@@ -39,6 +39,24 @@ namespace Azom
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _mboosterSerialByIdentity =
             new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly object _mboosterSettingsLock = new object();
+        /// <summary>Guards every profile's MBoosterSettings dict.</summary>
+        internal object MBoosterSettingsLock => _mboosterSettingsLock;
+
+        // The profile holding the mBooster settings (main, or the mBooster page's).
+        private IMBoosterSettingsHolder? MBoosterSettingsHolder => _mboosterSettingsHome != null
+            ? _mboosterSettingsHome.Profile
+            : _settings?.ProfileStore?.CurrentProfile;
+
+        /// <summary>Name of the profile holding the mBooster settings (UI seed gate).</summary>
+        internal string? MBoosterSettingsProfileName => MBoosterSettingsHolder?.Name;
+
+        // Every profile on both lists; only one list holds settings at a time.
+        private IEnumerable<IMBoosterSettingsHolder> AllMBoosterSettingsHolders()
+        {
+            if (_mboosterSettingsHome != null) return _mboosterSettingsHome.AllProfiles;
+            return (IEnumerable<IMBoosterSettingsHolder>?)_settings?.ProfileStore?.Profiles
+                   ?? Array.Empty<IMBoosterSettingsHolder>();
+        }
 
         /// <summary>Rescale Effects: every effect worker reads it each tick.</summary>
         internal bool MBoosterRescaleEffects
@@ -68,7 +86,7 @@ namespace Azom
 
             lock (_mboosterSettingsLock)
             {
-                var profile = _settings?.ProfileStore?.CurrentProfile;
+                var profile = MBoosterSettingsHolder;
                 if (profile == null) return new MBoosterDeviceSettings();
                 if (profile.MBoosterSettings == null)
                     profile.MBoosterSettings = new Dictionary<string, MBoosterDeviceSettings>(StringComparer.OrdinalIgnoreCase);
@@ -423,8 +441,7 @@ namespace Azom
             bool moved = false;
             lock (_mboosterSettingsLock)
             {
-                var profiles = _settings?.ProfileStore?.Profiles;
-                if (profiles == null) return false;
+                var profiles = AllMBoosterSettingsHolders();
                 foreach (var profile in profiles)
                 {
                     var dict = profile?.MBoosterSettings;
@@ -669,19 +686,15 @@ namespace Azom
                         if (serialKey != null) changed |= StoreKnownPedals(cache, serialKey, connected);
                     }
 
-                    var profiles = _settings?.ProfileStore?.Profiles;
-                    if (profiles != null)
+                    foreach (var profile in AllMBoosterSettingsHolders())
                     {
-                        foreach (var profile in profiles)
+                        var dict = profile.MBoosterSettings;
+                        if (dict == null) continue;
+                        foreach (var key in new[] { serialKey, identity })
                         {
-                            var dict = profile?.MBoosterSettings;
-                            if (dict == null) continue;
-                            foreach (var key in new[] { serialKey, identity })
-                            {
-                                if (key == null || !dict.TryGetValue(key, out var s) || s == null) continue;
-                                changed |= HealMBoosterAxisRoles(
-                                    s, connected, profile!.Name ?? "?", MBoosterDeviceController.ShortIdentity(identity));
-                            }
+                            if (key == null || !dict.TryGetValue(key, out var s) || s == null) continue;
+                            changed |= HealMBoosterAxisRoles(
+                                s, connected, profile.Name ?? "?", MBoosterDeviceController.ShortIdentity(identity));
                         }
                     }
                 }
@@ -922,8 +935,7 @@ namespace Azom
         /// </summary>
         private void MigrateMBoosterCurveArraysTo6()
         {
-            var profiles = _settings?.ProfileStore?.Profiles;
-            if (profiles == null) return;
+            var profiles = AllMBoosterSettingsHolders();
             foreach (var profile in profiles)
             {
                 if (profile?.MBoosterSettings == null) continue;
@@ -1004,8 +1016,7 @@ namespace Azom
         /// </summary>
         private void FixMBoosterCurveArraysSeventhsBug()
         {
-            var profiles = _settings?.ProfileStore?.Profiles;
-            if (profiles == null) return;
+            var profiles = AllMBoosterSettingsHolders();
             foreach (var profile in profiles)
             {
                 if (profile?.MBoosterSettings == null) continue;
@@ -1047,8 +1058,7 @@ namespace Azom
                 return list;
             lock (_mboosterSettingsLock)
             {
-                var profiles = _settings?.ProfileStore?.Profiles;
-                if (profiles == null) return list;
+                var profiles = AllMBoosterSettingsHolders();
                 foreach (var profile in profiles)
                     if (profile?.MBoosterSettings != null
                         && profile.MBoosterSettings.TryGetValue(key, out var s) && s != null)
@@ -1065,8 +1075,7 @@ namespace Azom
         /// </summary>
         private void MigrateMBoosterOutputCurveToDevice()
         {
-            var profiles = _settings?.ProfileStore?.Profiles;
-            if (profiles == null) return;
+            var profiles = AllMBoosterSettingsHolders();
             int moved = 0;
             foreach (var profile in profiles)
             {

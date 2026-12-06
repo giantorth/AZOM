@@ -1976,7 +1976,11 @@ namespace Azom.Hardware
             ApplyHgpToHardware(profile);
             ApplySgpToHardware(profile);
             ApplyAb9ToHardware(profile);
-            ApplyMBoosterToHardware(profile);
+            // From the main profile unless the mBooster settings live on the mBooster
+            // page's profiles — then a main-selector switch leaves them to that
+            // store's own switch.
+            if (includeDevices || _plugin.MBoosterSettingsHome?.OnDevice != true)
+                ApplyMBoosterToHardware();
             ApplyMotionToHardware(profile);
         }
 
@@ -1998,19 +2002,17 @@ namespace Azom.Hardware
         /// (re)connect (<see cref="AzomPlugin.OnMBoosterDeviceDetected"/>) or
         /// the manual "Apply Cal" button — a profile switch with the device
         /// already connected silently left the PREVIOUS profile's calibration
-        /// on the hardware, since nothing re-applied the new one. Doesn't
-        /// read <paramref name="profile"/> directly (unlike the other
-        /// Apply*ToHardware methods) — AzomPlugin.GetOrCreateMBoosterSettings
-        /// resolves per-device settings off <c>ProfileStore.CurrentProfile</c>,
-        /// which is already the new profile by the time
-        /// ProfileCoordinator.OnProfileChanged calls this (it reads
-        /// CurrentProfile fresh before invoking ApplyProfile). Host-rendered
+        /// on the hardware, since nothing re-applied the new one. Takes no
+        /// profile (unlike the other Apply*ToHardware methods) —
+        /// AzomPlugin.GetOrCreateMBoosterSettings resolves per-device settings
+        /// off the current profile of wherever they live (MBoosterSettingsHome),
+        /// already the new one by the time a profile switch calls this. Host-rendered
         /// effect settings (Abs/Lockup/Engine/etc., Pedal Feel, custom
         /// effects) don't need this — MBoosterEffectWorker re-reads settings
         /// fresh every ~20ms tick regardless of profile switches; only the
         /// one-shot hardware calibration writes needed this explicit re-push.
         /// </summary>
-        private void ApplyMBoosterToHardware(MozaProfile profile)
+        internal void ApplyMBoosterToHardware()
         {
             var registry = _plugin.MBoosterRegistry;
             if (registry == null) return;

@@ -25,7 +25,7 @@ using Azom.Devices.MBooster;
 
 namespace Azom.UI
 {
-    public partial class SettingsControl : UserControl
+    public partial class MBoosterSettingsPanel
     {
 
         // Output curve — device calibration, the registers Pit House drives
@@ -384,28 +384,7 @@ namespace Azom.UI
         {
             var controller = CurrentMBoosterController();
             if (controller == null) return;
-            PushMBoosterFeelCurve(s, controller, _mboosterEffectPedalIndex, guard);
-        }
-
-        /// <summary>
-        /// Axis-explicit overload — used when the write must target a
-        /// SPECIFIC pedal that isn't necessarily the one currently selected
-        /// in the UI (e.g. clamping Max Force/Deadzone into range right after
-        /// a role change, before the user has selected that row). The
-        /// zero-arg overload above delegates here using the currently
-        /// selected controller/axis.
-        /// </summary>
-        private void PushMBoosterFeelCurve(IMBoosterPedalConfig s, global::Azom.Devices.MBooster.MBoosterDeviceController controller, int axisIndex,
-            global::Azom.Devices.MBooster.MBoosterFeelPushGuard guard = global::Azom.Devices.MBooster.MBoosterFeelPushGuard.None)
-        {
-            // Singleton Pedal Feel hardware — see QueueMBoosterPedalFeelPush.
-            if (!controller.IsAxisMotorized(axisIndex)) return;
-            if (!TryMBoosterCalibDevice(controller, axisIndex, out byte dev)) return;
-            // Resolved when the coalesced write runs: the automatic bite point
-            // curve when it applies, else the stored one.
-            var plugin = _plugin;
-            controller.QueueCalibWrite($"{dev:x2}:feel-curve", () =>
-                plugin.PushResolvedFeelCurve(s, controller, axisIndex, dev, guard: guard));
+            MBoosterRoleChanges.PushFeelCurve(_plugin, s, controller, _mboosterEffectPedalIndex, guard);
         }
 
         private void MBoosterTravelRangeSlider_RangeChanged(object sender, EventArgs e)
@@ -792,47 +771,6 @@ namespace Azom.UI
             }
             ShowMBoosterDampingMode(sd.DampingEnabled);
             PushSegmentedDamping(sd);
-        }
-
-        // ------- Language picker (Options tab) -------
-        // null Culture = "Auto" row; otherwise a BCP-47 tag the user picked
-        // explicitly. Display is the language's own name so a user who can't
-        // read the current UI can still find theirs.
-        private sealed class LanguageOption
-        {
-            public string? Culture { get; set; }
-            public string Display { get; set; } = "";
-            public override string ToString() => Display;
-        }
-
-        private void InitLanguageCombo()
-        {
-            using (_suppressor.Begin())
-            {
-                var items = new List<LanguageOption>
-                {
-                    new LanguageOption { Culture = null, Display = "Auto" },
-                };
-                foreach (var code in LanguageResolver.SupportedCultures)
-                {
-                    var display = LanguageResolver.DisplayNames.TryGetValue(code, out var name) ? name : code;
-                    items.Add(new LanguageOption { Culture = code, Display = display });
-                }
-                LanguageCombo.ItemsSource = items;
-
-                var current = _plugin.Settings.PreferredLanguage;
-                LanguageCombo.SelectedItem = items.Find(i =>
-                    string.Equals(i.Culture ?? "", current ?? "", StringComparison.OrdinalIgnoreCase))
-                    ?? items[0];
-            }
-        }
-
-        private void LanguageCombo_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            if (_suppressEvents) return;
-            if (LanguageCombo.SelectedItem is not LanguageOption opt) return;
-            _plugin.Settings.PreferredLanguage = opt.Culture; // null = Auto
-            _plugin.SaveSettings();
         }
 
     }
