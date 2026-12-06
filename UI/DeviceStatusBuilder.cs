@@ -11,7 +11,10 @@ namespace Azom.UI
     /// <summary>
     /// Builds the Status tab: one row per detected device, rows for MOZA USB
     /// ports nothing accounts for, and the MOZA devices added in SimHub that
-    /// aren't connected. Problems come from <see cref="StatusHintBuilder"/>'s
+    /// aren't connected. Detected devices form a tree: each sits under the
+    /// device whose pipe the plugin reaches it through (wheelbase, Universal Hub,
+    /// or an S12 relaying its pedals), and the hub's occupied ports are labelled
+    /// on the rows they report. Problems come from <see cref="StatusHintBuilder"/>'s
     /// keyed hints, so the tab and the device-page banners can't disagree.
     /// UI thread only (SimHub's device list is WPF-owned).
     /// </summary>
@@ -38,6 +41,19 @@ namespace Azom.UI
             public DeviceStatusTab Tab;
             public Guid? SimHubInstance;
 
+            // Topology. Pipe: the connection the plugin reaches the device on.
+            // PortLabel: a device's own port when only its lane knows the name.
+            // Hosts: the pipes it relays for other devices. BusId: the id a hub
+            // port reports it as (0 = none).
+            public MozaSerialConnection? Pipe;
+            public string? PortLabel;
+            public Func<MozaSerialConnection, bool>? Hosts;
+            public int BusId;
+            public Draft? Parent;
+            // How it's reached, when no parent row shows it.
+            public string? Route;
+            public string? HubPort;
+
             public Draft(string key, string name, MozaDeviceCategory category, string? coverKey = null)
             {
                 Key = key;
@@ -57,9 +73,15 @@ namespace Azom.UI
                 if (state > State) State = state;
             }
 
-            public DeviceStatusRow Freeze() => new DeviceStatusRow(
-                Key, Name, string.Join(Separator, DetailParts), State, StateText(State),
-                Messages.ToArray(), Identity, Tab, SimHubInstance);
+            public DeviceStatusRow Freeze(int depth, bool isLastChild)
+            {
+                var parts = new List<string>(DetailParts.Count + 2);
+                if (!string.IsNullOrEmpty(Route)) parts.Add(Route!);
+                if (HubPort != null) parts.Add(HubPort);
+                parts.AddRange(DetailParts);
+                return new DeviceStatusRow(Key, Name, string.Join(Separator, parts), State, StateText(State),
+                    Messages.ToArray(), Identity, Tab, SimHubInstance, depth, isLastChild);
+            }
         }
 
         public static DeviceStatusReport Build(AzomPlugin plugin, DateTime nowUtc,
@@ -70,12 +92,13 @@ namespace Azom.UI
             AddUnclaimedPorts(plugin, nowUtc, rows);
             AttachHints(hints, rows);
             MarkRestartRequired(rows);
+            PlaceRows(plugin, rows);
+            AttachHubPorts(plugin.Data, rows);
 
             var simHub = includeSimHubDevices ? TryReadSimHubDevices(plugin) : null;
             if (simHub != null) LinkSimHubDevices(simHub, rows);
 
-            var devices = new List<DeviceStatusRow>(rows.Count);
-            foreach (var r in rows) devices.Add(r.Freeze());
+            var devices = Flatten(rows);
 
             var offline = simHub != null
                 ? BuildOffline(simHub, rows)
@@ -96,18 +119,27 @@ namespace Azom.UI
                 var r = new Draft(DeviceStatusKeys.Base,
                         Moza + (token.Length != 0 ? BaseModelInfo.GetFriendlyName(token) : Strings.DeviceName_Wheelbase),
                         MozaDeviceCategory.Wheelbase)
-                    { Identity = new DeviceIdentity(DeviceIdentityKind.Base, token), Tab = DeviceStatusTab.Base };
-                r.Detail(PortOf(d.BaseOwner?.Connection ?? plugin.Connection)).Detail(Firmware(data.BaseFwVersionText));
+                {
+                    Identity = new DeviceIdentity(DeviceIdentityKind.Base, token),
+                    Tab = DeviceStatusTab.Base,
+                    Pipe = d.BaseOwner?.Connection ?? plugin.Connection,
+                    Hosts = c => IsBasePipe(plugin, c),
+                    BusId = MozaProtocol.DeviceBase,
+                };
+                r.Detail(Firmware(data.BaseFwVersionText));
                 if (token.Length == 0) r.Raise(DeviceStatusState.Identifying);
                 rows.Add(r);
             }
 
             if (d.HubDetected)
             {
+                // Its own pipe, or the primary on a hub-only rig.
                 var hub = plugin.HubConnection;
-                var conn = hub?.IsConnected == true ? hub : plugin.Connection;
                 rows.Add(new Draft(DeviceStatusKeys.Hub, Moza + "Universal Hub", MozaDeviceCategory.Hub)
-                    { Tab = DeviceStatusTab.Hub }.Detail(PortOf(conn)));
+                {
+                    Pipe = hub?.IsConnected == true ? hub : plugin.PrimaryBoundToHub ? plugin.Connection : null,
+                    Hosts = c => IsHubPipe(plugin, c),
+                });
             }
 
             if (d.NewWheelDetected || d.OldWheelDetected)
@@ -118,8 +150,12 @@ namespace Azom.UI
                             ? WheelModelInfo.GetFriendlyName(WheelModelInfo.ExtractPrefix(model))
                             : Strings.DeviceName_Wheel),
                         MozaDeviceCategory.Unknown)
-                    { Identity = new DeviceIdentity(DeviceIdentityKind.Wheel, model) };
-                r.Detail(RelayOf(plugin, plugin.Connection)).Detail(Firmware(data.WheelFwVersionText));
+                {
+                    Identity = new DeviceIdentity(DeviceIdentityKind.Wheel, model),
+                    Pipe = plugin.Connection,
+                    BusId = MozaProtocol.DeviceWheel,
+                };
+                r.Detail(Firmware(data.WheelFwVersionText));
                 // An old-protocol wheel may never report a model; that is final, not pending.
                 if (model.Length == 0 && d.NewWheelDetected) r.Raise(DeviceStatusState.Identifying);
                 rows.Add(r);
@@ -131,37 +167,39 @@ namespace Azom.UI
                 // discriminator settled on.
                 bool usb = plugin.DashboardUsbConnected;
                 bool cm1 = !usb && plugin.DashIsCm1;
-                var r = new Draft(DeviceStatusKeys.Dash,
+                rows.Add(new Draft(DeviceStatusKeys.Dash,
                         cm1 ? DeviceDefinitionDeployer.DashCm1DeviceName : DeviceDefinitionDeployer.DashCm2DeviceName,
                         MozaDeviceCategory.Dashboard)
-                    { Identity = new DeviceIdentity(cm1 ? DeviceIdentityKind.DashCm1 : DeviceIdentityKind.DashCm2) };
-                r.Detail(usb ? PortOf(plugin.DashboardConnection) : RelayOf(plugin, plugin.Connection));
-                rows.Add(r);
+                {
+                    Identity = new DeviceIdentity(cm1 ? DeviceIdentityKind.DashCm1 : DeviceIdentityKind.DashCm2),
+                    Pipe = usb ? plugin.DashboardConnection : plugin.Connection,
+                    BusId = MozaProtocol.DeviceDash,
+                });
             }
 
             if (d.PedalsDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Pedals, Moza + Strings.TabHeader_Pedals, MozaDeviceCategory.Pedals)
-                    { Tab = DeviceStatusTab.Pedals }.Detail(RelayOf(plugin, d.PedalsOwner?.Connection)));
+                    { Tab = DeviceStatusTab.Pedals, Pipe = d.PedalsOwner?.Connection, BusId = MozaProtocol.DevicePedals });
 
             if (d.HandbrakeDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Handbrake, Moza + Strings.TabHeader_Handbrake, MozaDeviceCategory.Handbrake)
-                    { Tab = DeviceStatusTab.Handbrake }.Detail(RelayOf(plugin, d.HandbrakeOwner?.Connection)));
+                    { Tab = DeviceStatusTab.Handbrake, Pipe = d.HandbrakeOwner?.Connection, BusId = MozaProtocol.DeviceHandbrake });
 
             if (d.HgpDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Hgp, Moza + Strings.TabHeader_ShifterHgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: false))
-                    { Tab = DeviceStatusTab.Hgp }.Detail(RelayOf(plugin, d.HgpOwner?.Connection)));
+                    { Tab = DeviceStatusTab.Hgp, Pipe = d.HgpOwner?.Connection, BusId = MozaProtocol.DeviceHPattern });
 
             if (d.SgpDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Sgp, Moza + Strings.TabHeader_ShifterSgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: true))
-                    { Tab = DeviceStatusTab.Sgp }.Detail(RelayOf(plugin, d.SgpOwner?.Connection)));
+                    { Tab = DeviceStatusTab.Sgp, Pipe = d.SgpOwner?.Connection, BusId = MozaProtocol.DeviceHPattern });
 
             var ab9 = plugin.Ab9Manager?.Connection;
             if (d.Ab9Detected || ab9?.IsConnected == true)
             {
                 var r = new Draft(DeviceStatusKeys.Ab9, Moza + MozaUsbIds.ActiveShifterShortName(ab9?.DiscoveredPid),
                         MozaDeviceCategory.Ab9)
-                    { Tab = DeviceStatusTab.Ab9 };
-                r.Detail(PortOf(ab9)).Detail(Firmware(data.Ab9FwVersionText));
+                    { Tab = DeviceStatusTab.Ab9, Pipe = ab9 };
+                r.Detail(Firmware(data.Ab9FwVersionText));
                 rows.Add(r);
             }
 
@@ -179,7 +217,8 @@ namespace Azom.UI
                     if (!c.Detected) continue;
                     var r = new Draft(DeviceStatusKeys.MBooster, Moza + Strings.TabHeader_MBooster, MozaDeviceCategory.MBooster)
                         { Identity = new DeviceIdentity(DeviceIdentityKind.MBooster), Tab = DeviceStatusTab.MBooster };
-                    r.Detail(c.IsRouted ? RelayOf(plugin, c.Connection) : c.PortName);
+                    if (c.IsRouted) r.Pipe = c.Connection;
+                    else r.PortLabel = c.PortName;
                     if (detected > 1)
                         r.Detail(AzomPlugin.ScreenId(Devices.MBooster.MBoosterDeviceController.ShortIdentity(c.Identity)));
                     if (!c.IsConnected) r.Raise(DeviceStatusState.NotConnected);
@@ -198,7 +237,13 @@ namespace Azom.UI
                             MozaDeviceCategory.PedalHaptics)
                         { Identity = identity, Tab = DeviceStatusTab.PedalHaptics };
                     // A routed lane always rides the primary pipe.
-                    r.Detail(c.IsRouted ? RelayOf(plugin, plugin.Connection) : c.PortName);
+                    if (c.IsRouted) r.Pipe = plugin.Connection;
+                    else
+                    {
+                        r.PortLabel = c.PortName;
+                        // Pedals wired into the unit answer on its pipe.
+                        r.Hosts = c.SharesConnection;
+                    }
                     if (!c.IsConnected) r.Raise(DeviceStatusState.NotConnected);
                     rows.Add(r);
                 }
@@ -206,7 +251,7 @@ namespace Azom.UI
 
             if (d.FcsDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Fcs, DeviceDefinitionDeployer.FcsDeviceName, MozaDeviceCategory.Fcs)
-                    { Identity = new DeviceIdentity(DeviceIdentityKind.Fcs) }.Detail(PortOf(d.FcsOwner?.Connection)));
+                    { Identity = new DeviceIdentity(DeviceIdentityKind.Fcs), Pipe = d.FcsOwner?.Connection });
 
             // Presence, not connection: the lane only opens the port while motion runs.
             if (plugin.IsMotionPresent)
@@ -274,6 +319,140 @@ namespace Azom.UI
         }
 
         private static string ShifterCoverKey(bool sgp) => sgp ? "Shifter:SGP" : "Shifter:HGP";
+
+        // ===== Topology =====
+
+        // Each row goes under the row whose device relays its pipe. A row nothing
+        // relays shows how it's reached instead: its own port, or via wheelbase/hub
+        // while that device has no row.
+        private static void PlaceRows(AzomPlugin plugin, List<Draft> rows)
+        {
+            foreach (var r in rows)
+            {
+                var pipe = r.Pipe;
+                if (pipe == null)
+                {
+                    r.Route = r.PortLabel;
+                    continue;
+                }
+                if (!pipe.IsConnected) continue;
+                foreach (var host in rows)
+                {
+                    if (ReferenceEquals(host, r) || host.Hosts == null || !host.Hosts(pipe) || IsWithin(host, r)) continue;
+                    r.Parent = host;
+                    break;
+                }
+                if (r.Parent == null)
+                    r.Route = r.Hosts?.Invoke(pipe) == true ? pipe.LastPortName : RelayOf(plugin, pipe);
+            }
+        }
+
+        private static bool IsWithin(Draft row, Draft ancestor)
+        {
+            for (var p = row; p != null; p = p.Parent)
+                if (ReferenceEquals(p, ancestor)) return true;
+            return false;
+        }
+
+        // The hub reports each port's device by bus id. An occupied port labels
+        // that device's row: "Port n" under the hub, "Hub port n" on a row reached
+        // through another pipe. A port no row matches gets a row of its own;
+        // empty ports show nothing.
+        private static void AttachHubPorts(MozaData data, List<Draft> rows)
+        {
+            Draft? hub = null;
+            foreach (var r in rows)
+            {
+                if (r.Key != DeviceStatusKeys.Hub) continue;
+                hub = r;
+                break;
+            }
+            if (hub == null) return;
+
+            for (int i = 0; i < data.HubPortDevice.Length; i++)
+            {
+                int code = data.HubPortDevice[i];
+                if (code <= 0) continue;
+                int busId = code + 0x10;
+
+                Draft? target = null;
+                foreach (var r in rows)
+                {
+                    if (r.HubPort != null || !ReportsAs(r, busId)) continue;
+                    // HGP and SGP report the same id: prefer the one on the hub.
+                    if (target == null || (ReferenceEquals(r.Parent, hub) && !ReferenceEquals(target.Parent, hub)))
+                        target = r;
+                }
+
+                bool onHub = target == null || ReferenceEquals(target.Parent, hub);
+                string label = string.Format(onHub ? Strings.DeviceStatus_HubPortFmt : Strings.DeviceStatus_OnHubPortFmt, i + 1);
+                int loss = data.HubPortLoss[i];
+                if (loss >= 0 && loss < 1000)
+                    label += Separator + string.Format(Strings.HubPort_LossFormat, loss / 10.0);
+
+                if (target != null)
+                    target.HubPort = label;
+                else
+                    rows.Add(new Draft(DeviceStatusKeys.HubPort(i + 1), HubPortDeviceName(code), MozaDeviceCategory.Unknown)
+                        { Parent = hub, HubPort = label, State = DeviceStatusState.Connected });
+            }
+
+            // Pedals on the hub's pipe but no numbered port are on its pedal port,
+            // whose own connect byte is unresolved (main-hub-0x12.md).
+            foreach (var r in rows)
+            {
+                if (r.Key == DeviceStatusKeys.Pedals && ReferenceEquals(r.Parent, hub) && r.HubPort == null)
+                    r.HubPort = Strings.DeviceStatus_HubPedalPort;
+            }
+        }
+
+        private static bool ReportsAs(Draft r, int busId) =>
+            r.BusId != 0
+            && (r.BusId == busId
+                // The wheel row covers an ES wheel, which answers at its own id.
+                || (r.BusId == MozaProtocol.DeviceWheel && busId == MozaProtocol.DeviceEsWheel));
+
+        private static string HubPortDeviceName(int code)
+        {
+            switch (code + 0x10)
+            {
+                case MozaProtocol.DeviceBase: return Moza + Strings.HubDevice_Wheelbase;
+                case MozaProtocol.DeviceDash: return Moza + Strings.HubDevice_Dashboard;
+                case MozaProtocol.DeviceWheel: return Moza + Strings.HubDevice_Wheel;
+                case MozaProtocol.DeviceEsWheel: return Moza + Strings.HubDevice_EsWheel;
+                case MozaProtocol.DevicePedals: return Moza + Strings.HubDevice_Pedals;
+                case MozaProtocol.DeviceHPattern: return Moza + Strings.HubDevice_Shifter;
+                case MozaProtocol.DeviceHandbrake: return Moza + Strings.HubDevice_Handbrake;
+                default: return Moza + string.Format(Strings.HubDevice_Unknown, code);
+            }
+        }
+
+        // Tree order: each row, then its children in build order, one level deeper.
+        private static List<DeviceStatusRow> Flatten(List<Draft> rows)
+        {
+            var children = new Dictionary<Draft, List<Draft>>();
+            foreach (var r in rows)
+            {
+                if (r.Parent == null) continue;
+                if (!children.TryGetValue(r.Parent, out var list))
+                    children[r.Parent] = list = new List<Draft>();
+                list.Add(r);
+            }
+
+            var result = new List<DeviceStatusRow>(rows.Count);
+            foreach (var r in rows)
+                if (r.Parent == null) Emit(r, 0, false, children, result);
+            return result;
+        }
+
+        private static void Emit(Draft row, int depth, bool isLastChild,
+            Dictionary<Draft, List<Draft>> children, List<DeviceStatusRow> result)
+        {
+            result.Add(row.Freeze(depth, isLastChild));
+            if (!children.TryGetValue(row, out var kids)) return;
+            for (int i = 0; i < kids.Count; i++)
+                Emit(kids[i], depth + 1, i == kids.Count - 1, children, result);
+        }
 
         // ===== Problems =====
 
@@ -468,18 +647,24 @@ namespace Azom.UI
                 ? null
                 : string.Format(Strings.DeviceStatus_FirmwareFmt, version);
 
-        private static string? PortOf(MozaSerialConnection? conn) =>
-            conn?.IsConnected == true ? conn.LastPortName : null;
-
         /// <summary>How a device behind a pipe is reached: through the wheelbase,
         /// through the hub, or on its own USB port (a dedicated lane).</summary>
-        private static string? RelayOf(AzomPlugin plugin, MozaSerialConnection? conn)
+        private static string? RelayOf(AzomPlugin plugin, MozaSerialConnection conn)
         {
-            if (conn == null || !conn.IsConnected) return null;
-            if (ReferenceEquals(conn, plugin.HubConnection)) return Strings.DeviceStatus_ViaHub;
-            if (ReferenceEquals(conn, plugin.Connection) || ReferenceEquals(conn, plugin.BaseAuxConnection))
-                return MozaUsbIds.IsHubPid(conn.DiscoveredPid) ? Strings.DeviceStatus_ViaHub : Strings.DeviceStatus_ViaBase;
+            if (IsHubPipe(plugin, conn)) return Strings.DeviceStatus_ViaHub;
+            if (IsBasePipe(plugin, conn)) return Strings.DeviceStatus_ViaBase;
             return conn.LastPortName;
         }
+
+        private static bool IsHubPipe(AzomPlugin plugin, MozaSerialConnection conn)
+        {
+            if (ReferenceEquals(conn, plugin.HubConnection)) return true;
+            if (ReferenceEquals(conn, plugin.Connection)) return plugin.PrimaryBoundToHub;
+            return ReferenceEquals(conn, plugin.BaseAuxConnection) && MozaUsbIds.IsHubPid(conn.DiscoveredPid);
+        }
+
+        private static bool IsBasePipe(AzomPlugin plugin, MozaSerialConnection conn) =>
+            (ReferenceEquals(conn, plugin.Connection) || ReferenceEquals(conn, plugin.BaseAuxConnection))
+            && !IsHubPipe(plugin, conn);
     }
 }

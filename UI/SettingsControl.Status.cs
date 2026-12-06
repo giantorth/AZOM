@@ -74,7 +74,6 @@ namespace Azom.UI
                 case DeviceStatusTab.Handbrake: return HandbrakeTab;
                 case DeviceStatusTab.Hgp: return HgpTab;
                 case DeviceStatusTab.Sgp: return SgpTab;
-                case DeviceStatusTab.Hub: return HubTab;
                 case DeviceStatusTab.Ab9: return Ab9Tab;
                 case DeviceStatusTab.Stalks: return StalksTab;
                 case DeviceStatusTab.MBooster: return MBoosterTab;

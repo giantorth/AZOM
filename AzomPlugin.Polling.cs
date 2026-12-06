@@ -766,7 +766,7 @@ namespace Azom
             // hasn't been detected yet, keep issuing the hub-port2-loss presence read
             // — the connect-time read is tracked/retried, but this also recovers if the
             // hub re-enumerates without a full reconnect. Once detected, poll the full
-            // port-status set so the Hub-tab indicators stay current. Mirrors
+            // port-status set so the Status tab's hub ports stay current. Mirrors
             // PollHubPeripherals' trigger/full-set split for the dedicated hub pipe.
             if (DetectionState.HubDetected)
                 _deviceManager.ReadSettings(DeviceProber.HubReadCommands);

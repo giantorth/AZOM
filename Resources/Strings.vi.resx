@@ -9,7 +9,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Bàn đạp</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Tùy chọn</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Trợ giúp</value></data>
@@ -156,12 +155,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Mức kích hoạt đầu vào</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Độ suy giảm rung</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>ĐỌC TỪ THIẾT BỊ</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>BÀN ĐẠP</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Cổng bàn đạp</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>PHỤ KIỆN</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Cổng 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Cổng 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Cổng 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>CÀI ĐẶT</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Áp dụng cài đặt hồ sơ khi khởi chạy</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRY BẢNG ĐIỀU KHIỂN</value></data>
@@ -837,7 +830,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Đầu ra trực tiếp</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Độ dài xung</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Bàn đạp</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Cổng 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Vô lăng</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Bảng đồng hồ</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Bàn đạp</value></data>
@@ -1155,4 +1147,7 @@ Tiếp tục?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Mở thiết bị</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Mở thiết lập</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Không thể nhập cài đặt {0} tại đây.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Cổng {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Cổng hub {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Cổng bàn đạp</value></data>
 </root>

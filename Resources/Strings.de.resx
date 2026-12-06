@@ -9,7 +9,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Pedale</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Optionen</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Hilfe</value></data>
@@ -156,12 +155,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Auslöseschwelle</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Vibrationsabklingen</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>VOM GERÄT LESEN</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>PEDALE</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Pedal-Port</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>ZUBEHÖR</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Anschluss 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Anschluss 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Anschluss 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>EINSTELLUNGEN</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Profil-Einstellungen beim Start anwenden</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD-TELEMETRIE</value></data>
@@ -837,7 +830,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Live-Ausgabe</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Impulsdauer</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Pedale</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Anschluss 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Lenkrad</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Pedale</value></data>
@@ -1155,4 +1147,7 @@ Fortfahren?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Gerät öffnen</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Einstellungen öffnen</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>{0}-Presets können hier nicht importiert werden.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Anschluss {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Hub-Anschluss {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Pedalanschluss</value></data>
 </root>

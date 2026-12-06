@@ -24,12 +24,17 @@ namespace Azom.UI
 
         /// <summary>A USB port no detected device accounts for.</summary>
         public static string Port(string? portName) => "port:" + (portName ?? "");
+
+        /// <summary>A Universal Hub port (1-based) whose device has no row of its own.</summary>
+        public static string HubPort(int port) => "hubport:" + port;
     }
 
     /// <summary>Row state in rising priority: the highest condition on a row wins.</summary>
     internal enum DeviceStatusState
     {
         Offline,
+        // Reported on a hub port; not a device the plugin detects itself.
+        Connected,
         Ready,
         NotConnected,
         Identifying,
@@ -57,7 +62,6 @@ namespace Azom.UI
         Handbrake,
         Hgp,
         Sgp,
-        Hub,
         Ab9,
         Stalks,
         MBooster,
@@ -160,7 +164,8 @@ namespace Azom.UI
     }
 
     /// <summary>
-    /// One line of the Status tab. Immutable apart from <see cref="CanOpenSettings"/>,
+    /// One line of the Status tab, in tree order: a device's children follow it,
+    /// one <see cref="Depth"/> deeper. Immutable apart from <see cref="CanOpenSettings"/>,
     /// which the host sets from its tab visibility before diffing; equality
     /// covers every field so an unchanged list skips the re-render.
     /// </summary>
@@ -176,6 +181,10 @@ namespace Azom.UI
         public DeviceStatusTab Tab { get; }
         /// <summary>The device's instance in SimHub's Devices list, when it has one.</summary>
         public Guid? SimHubInstanceId { get; }
+        /// <summary>Nesting under the device it's reached through; 0 = top level.</summary>
+        public int Depth { get; }
+        /// <summary>The last child of its parent (the tree connector stops at this row).</summary>
+        public bool IsLastChild { get; }
 
         public DeviceStatusSeverity Severity => SeverityOf(State);
 
@@ -201,12 +210,18 @@ namespace Azom.UI
         public bool CanOpenDevice => SimHubInstanceId.HasValue;
         public bool HasDetail => Detail.Length != 0;
         public bool HasMessages => Messages.Count != 0;
+        public bool IsChild => Depth > 0;
+        // DeviceStatusRowTemplate's connector column: each level's text sits 16 px
+        // right of its parent's, and the column ends 4 px short of it (the child
+        // row's left padding), so the stem 12 px in from its end meets the parent's text.
+        public double IndentWidth => Depth == 0 ? 0 : 6 + 16 * Depth;
 
         /// <summary>The row's plugin tab exists and is showing.</summary>
         public bool CanOpenSettings { get; set; }
 
         public DeviceStatusRow(string key, string name, string detail, DeviceStatusState state, string stateText,
-            IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null)
+            IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null,
+            int depth = 0, bool isLastChild = false)
         {
             Key = key ?? "";
             Name = name ?? "";
@@ -217,12 +232,15 @@ namespace Azom.UI
             Identity = identity;
             Tab = tab;
             SimHubInstanceId = simHubInstanceId;
+            Depth = depth;
+            IsLastChild = isLastChild;
         }
 
         public static DeviceStatusSeverity SeverityOf(DeviceStatusState state)
         {
             switch (state)
             {
+                case DeviceStatusState.Connected:
                 case DeviceStatusState.Ready: return DeviceStatusSeverity.Ok;
                 case DeviceStatusState.Identifying: return DeviceStatusSeverity.Info;
                 case DeviceStatusState.Attention:
@@ -245,6 +263,8 @@ namespace Azom.UI
                   && Identity.Equals(other.Identity)
                   && Tab == other.Tab
                   && SimHubInstanceId == other.SimHubInstanceId
+                  && Depth == other.Depth
+                  && IsLastChild == other.IsLastChild
                   && CanOpenSettings == other.CanOpenSettings
                   && Messages.Count == other.Messages.Count))
                 return false;

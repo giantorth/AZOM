@@ -15,7 +15,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Yip!</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>GRRR!!</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>Bork!</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Snarf!</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Arf!</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>ARF!!</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Wuff!</value></data>
@@ -182,12 +181,6 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>Yap!</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>Woof!</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>WOOF!!</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>YOWL!!</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Wan!</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>YOWL!!</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Boof!</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Wan!</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Awoo!</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Yowl Bork!</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>WOOF!!</value></data>
@@ -834,7 +827,6 @@
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Yip Grr!</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Arf Woof!</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Bork!</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Awoo!</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Woof!</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Yowl!</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Bork!</value></data>
@@ -1152,4 +1144,7 @@ Woof?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Woof Arf!</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Yip Bark!</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} Bork Yip Wan Boof Grr!</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Boof {0}!</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Snarf Boof {0}!</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Wan Boof!</value></data>
 </root>

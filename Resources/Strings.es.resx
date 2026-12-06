@@ -14,7 +14,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Pedales</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Opciones</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Ayuda</value></data>
@@ -161,12 +160,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Nivel de activación</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Decaimiento de la vibración</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LEER DEL DISPOSITIVO</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>PEDALES</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Puerto de pedales</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>ACCESORIOS</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Puerto 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Puerto 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Puerto 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>AJUSTES</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Aplicar ajustes del perfil al iniciar</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRÍA DEL TABLERO</value></data>
@@ -842,7 +835,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Salida en vivo</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Duración del pulso</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Pedales</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Puerto 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Volante</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Panel</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Pedales</value></data>
@@ -1160,4 +1152,7 @@ Id: {2}</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Abrir dispositivo</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Abrir ajustes</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Los presets de {0} no se pueden importar aquí.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Puerto {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Puerto {0} del hub</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Puerto de pedales</value></data>
 </root>

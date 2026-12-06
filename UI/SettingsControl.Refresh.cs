@@ -62,7 +62,6 @@ namespace Azom.UI
                     RefreshPedalsTab();
                     RefreshHgpTab();
                     RefreshSgpTab();
-                    RefreshHubTab();
                     RefreshAb9Tab();
                     RefreshStalksTab();
                     RefreshMBoosterTab();
@@ -136,7 +135,7 @@ namespace Azom.UI
         private TabItem[] HideableTabs => new[]
         {
             BaseTab, BaseLfeTab, HandbrakeTab, PedalsTab, Ab9Tab,
-            HgpTab, SgpTab, MBoosterTab, PedalHapticsTab, HubTab, StalksTab,
+            HgpTab, SgpTab, MBoosterTab, PedalHapticsTab, StalksTab,
         };
 
         private void ApplyShowAllTabs()

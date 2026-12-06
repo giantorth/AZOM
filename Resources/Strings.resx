@@ -16,7 +16,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Pedals</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Options</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Help</value></data>
@@ -184,12 +183,6 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>Delete Effect</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>Custom Effect</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>READ FROM DEVICE</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>PEDALS</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Pedals Port</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>ACCESSORIES</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Port 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Port 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Port 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>SETTINGS</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Apply profile settings on launch</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD TELEMETRY</value></data>
@@ -844,7 +837,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Live Output</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Pulse length</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Pedals</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Port 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Wheel</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Pedals</value></data>
@@ -1162,4 +1154,7 @@ Continue?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Open Device</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Open Settings</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} presets can't be imported here.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Port {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Hub port {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Pedal port</value></data>
 </root>

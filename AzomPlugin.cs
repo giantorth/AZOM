@@ -740,7 +740,8 @@ namespace Azom
         internal bool IsHgpShifterDetected => DetectionState.HgpDetected;
         internal bool IsSgpShifterDetected => DetectionState.SgpDetected;
         internal bool IsHubDetected => DetectionState.HubDetected;
-        internal bool IsPedalsOnHub => _connectionCoordinator?.PedalsOnHub == true;
+        /// <summary>The primary pipe is a Universal Hub's (hub-only rig, or after a base→hub migration).</summary>
+        internal bool PrimaryBoundToHub => _connectionCoordinator?.PrimaryBoundToHub == true;
         internal bool IsAb9Detected => DetectionState.Ab9Detected;
         internal bool IsFcsDetected => DetectionState.FcsDetected;
 

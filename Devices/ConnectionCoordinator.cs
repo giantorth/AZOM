@@ -102,20 +102,6 @@ namespace Azom.Devices
             && (MozaUsbIds.IsHubPid(_connection.DiscoveredPid)
                 || (_connection.DiscoveredPid == null && _connection.HubProbeSucceeded));
 
-        /// <summary>Pedals answered on the hub's pipe — the dedicated hub
-        /// connection, or the primary when it is itself bound to the hub.</summary>
-        internal bool PedalsOnHub
-        {
-            get
-            {
-                if (!_detectionState.PedalsDetected) return false;
-                var owner = _detectionState.PedalsOwner;
-                if (owner == null) return false;
-                if (_hubManager != null && ReferenceEquals(owner, _hubManager.DeviceManager)) return true;
-                return PrimaryBoundToHub && ReferenceEquals(owner, _deviceManager);
-            }
-        }
-
         /// <summary>
         /// Save a lane's durable device identity beside its port name. Called on
         /// both the success and the stale-clear path of every lane: the connection
@@ -669,8 +655,8 @@ namespace Azom.Devices
                 && !PrimaryBoundToHub)
                 dm.ProbeWheelDetection();
             // hub-port2-loss is the hub-presence trigger (first 0xE4 reply sets
-            // HubDetected). Once detected, read the full set so every Hub-tab
-            // port indicator populates.
+            // HubDetected). Once detected, read the full set so the Status tab
+            // can label each occupied port.
             if (!_detectionState.HubDetected)
                 dm.ReadSetting("hub-port2-loss");
             else

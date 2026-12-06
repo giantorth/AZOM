@@ -176,54 +176,77 @@
             </Style>
 
             <!-- Status tab row (UI/DeviceStatus.cs DeviceStatusRow): name,
-                 connection/firmware line, problem text, actions, state. Open Settings
-                 switches to the device's plugin tab; Open Device goes to its page in
-                 SimHub's Devices list. -->
+                 connection/firmware line, problem text, actions, state. A child is
+                 indented under the device it's reached through, with a connector
+                 from the parent's text (geometry: DeviceStatusRow.IndentWidth).
+                 Open Settings switches to the device's plugin tab; Open Device goes
+                 to its page in SimHub's Devices list. -->
             <DataTemplate x:Key="DeviceStatusRowTemplate">
-                <Border Padding="10,10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Detail}" FontFamily="{StaticResource FontMono}" FontSize="12"
-                                       Foreground="{StaticResource TextFaintBrush}" Margin="0,2,0,0"
-                                       TextTrimming="CharacterEllipsis"
-                                       Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
-                            <ItemsControl ItemsSource="{Binding Messages}" Margin="0,4,0,0" Focusable="False"
-                                          Visibility="{Binding HasMessages, Converter={StaticResource BoolToVisibility}}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5"
-                                                   Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
-                            <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
-                                    Margin="0,0,8,0" VerticalAlignment="Center"
-                                    Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
-                            <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
-                                    Margin="0,0,8,0" VerticalAlignment="Center"
-                                    Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
-                            <Button Content="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
-                                    Margin="0,0,8,0" VerticalAlignment="Center"
-                                    Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
-                            <Button Content="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
-                                    Margin="0,0,8,0" VerticalAlignment="Center"
-                                    Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
-                            <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
-                                             Background="Transparent" BorderThickness="0" Padding="0"/>
-                        </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Width="{Binding IndentWidth}"
+                          Visibility="{Binding IsChild, Converter={StaticResource BoolToVisibility}}">
+                        <Rectangle x:Name="TreeStem" Width="1" HorizontalAlignment="Right" Margin="0,0,11,0"
+                                   Fill="{StaticResource BorderBrightBrush}"/>
+                        <Rectangle Width="12" Height="1" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                   Margin="0,20,0,0" Fill="{StaticResource BorderBrightBrush}"/>
                     </Grid>
-                </Border>
+                    <Border x:Name="RowBorder" Grid.Column="1" Padding="10,10"
+                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Detail}" FontFamily="{StaticResource FontMono}" FontSize="12"
+                                           Foreground="{StaticResource TextFaintBrush}" Margin="0,2,0,0"
+                                           TextTrimming="CharacterEllipsis"
+                                           Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
+                                <ItemsControl ItemsSource="{Binding Messages}" Margin="0,4,0,0" Focusable="False"
+                                              Visibility="{Binding HasMessages, Converter={StaticResource BoolToVisibility}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5"
+                                                       Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                                <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
+                                        Margin="0,0,8,0" VerticalAlignment="Center"
+                                        Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
+                                <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
+                                        Margin="0,0,8,0" VerticalAlignment="Center"
+                                        Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
+                                <Button Content="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
+                                        Margin="0,0,8,0" VerticalAlignment="Center"
+                                        Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
+                                <Button Content="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
+                                        Margin="0,0,8,0" VerticalAlignment="Center"
+                                        Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
+                                <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
+                                                 Background="Transparent" BorderThickness="0" Padding="0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding State}" Value="Offline">
                         <Setter TargetName="NameText" Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsChild}" Value="True">
+                        <Setter TargetName="RowBorder" Property="Padding" Value="4,10,10,10"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsLastChild}" Value="True">
+                        <Setter TargetName="TreeStem" Property="VerticalAlignment" Value="Top"/>
+                        <Setter TargetName="TreeStem" Property="Height" Value="21"/>
                     </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>
@@ -300,10 +323,12 @@
         <TabControl x:Name="MainTabs" Style="{StaticResource MozaTabControl}">
 
             <!-- ==================== STATUS TAB ==================== -->
-            <!-- Every detected MOZA device and what it still needs, plus the MOZA
-                 devices added in SimHub that aren't connected. Always shown; the
-                 default tab. Filled by SettingsControl.Status.cs. The header badge
-                 counts the rows needing attention (TabItem.Tag, null = none). -->
+            <!-- Every detected MOZA device and what it still needs, as a tree of
+                 what each is reached through (the Universal Hub's occupied ports
+                 included), plus the MOZA devices added in SimHub that aren't
+                 connected. Always shown; the default tab. Filled by
+                 SettingsControl.Status.cs. The header badge counts the rows needing
+                 attention (TabItem.Tag, null = none). -->
             <TabItem x:Name="StatusTab" Header="{x:Static res:Strings.TabHeader_Status}">
                 <TabItem.HeaderTemplate>
                     <DataTemplate>
@@ -2054,69 +2079,6 @@
                                     <TextBlock Grid.Column="2" x:Name="SgpBrightnessValue" MinWidth="24"
                                                TextAlignment="Right" VerticalAlignment="Center" Text="10"/>
                                 </Grid>
-                            </StackPanel>
-                        </ctrl:SectionCard>
-
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- ==================== HUB TAB ==================== -->
-            <TabItem x:Name="HubTab" Header="{x:Static res:Strings.TabHeader_Hub}" Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
-                    <StackPanel>
-
-                        <ctrl:SectionCard Title="{x:Static res:Strings.Section_UniversalHubPedals}"
-                                          Icon="{StaticResource IconPedals}">
-                            <StackPanel Orientation="Horizontal" Margin="0,4">
-                                <Ellipse x:Name="HubPedalDot" Width="10" Height="10" Fill="Gray"
-                                         VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                <TextBlock Text="{x:Static res:Strings.Label_PedalsPort}" Style="{StaticResource SliderLabel}"/>
-                                <TextBlock x:Name="HubPedalLabel" Text="—"
-                                           FontFamily="{StaticResource FontMono}"
-                                           Foreground="{StaticResource TextDimBrush}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ctrl:SectionCard>
-
-                        <ctrl:SectionCard Title="{x:Static res:Strings.Section_Accessories}" Icon="{StaticResource IconBolt}">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,4">
-                                    <Ellipse x:Name="HubPort1Dot" Width="10" Height="10" Fill="Gray"
-                                             VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                    <TextBlock Text="{x:Static res:Strings.Label_Port1}" Style="{StaticResource SliderLabel}"/>
-                                    <TextBlock x:Name="HubPort1Label" Text="—"
-                                               FontFamily="{StaticResource FontMono}"
-                                               Foreground="{StaticResource TextDimBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,4">
-                                    <Ellipse x:Name="HubPort2Dot" Width="10" Height="10" Fill="Gray"
-                                             VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                    <TextBlock Text="{x:Static res:Strings.Label_Port2}" Style="{StaticResource SliderLabel}"/>
-                                    <TextBlock x:Name="HubPort2Label" Text="—"
-                                               FontFamily="{StaticResource FontMono}"
-                                               Foreground="{StaticResource TextDimBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,4">
-                                    <Ellipse x:Name="HubPort3Dot" Width="10" Height="10" Fill="Gray"
-                                             VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                    <TextBlock Text="{x:Static res:Strings.Label_Port3}" Style="{StaticResource SliderLabel}"/>
-                                    <TextBlock x:Name="HubPort3Label" Text="—"
-                                               FontFamily="{StaticResource FontMono}"
-                                               Foreground="{StaticResource TextDimBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,4">
-                                    <Ellipse x:Name="HubPort4Dot" Width="10" Height="10" Fill="Gray"
-                                             VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                    <TextBlock Text="{x:Static res:Strings.Label_Port4}" Style="{StaticResource SliderLabel}"/>
-                                    <TextBlock x:Name="HubPort4Label" Text="—"
-                                               FontFamily="{StaticResource FontMono}"
-                                               Foreground="{StaticResource TextDimBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
                             </StackPanel>
                         </ctrl:SectionCard>
 

@@ -71,7 +71,6 @@ namespace Azom.Resources
         public static string TabHeader_Pedals => Get("TabHeader_Pedals");
         public static string TabHeader_Ab9Shifter => Get("TabHeader_Ab9Shifter");
         public static string TabHeader_MBooster => Get("TabHeader_MBooster");
-        public static string TabHeader_Hub => Get("TabHeader_Hub");
         public static string TabHeader_Options => Get("TabHeader_Options");
         public static string TabHeader_Help => Get("TabHeader_Help");
         public static string Status_Disconnected => Get("Status_Disconnected");
@@ -253,12 +252,6 @@ namespace Azom.Resources
         public static string Button_DeleteCustomEffect => Get("Button_DeleteCustomEffect");
         public static string DefaultName_CustomEffect => Get("DefaultName_CustomEffect");
         public static string Button_ReadFromDevice => Get("Button_ReadFromDevice");
-        public static string Section_UniversalHubPedals => Get("Section_UniversalHubPedals");
-        public static string Label_PedalsPort => Get("Label_PedalsPort");
-        public static string Section_Accessories => Get("Section_Accessories");
-        public static string Label_Port1 => Get("Label_Port1");
-        public static string Label_Port2 => Get("Label_Port2");
-        public static string Label_Port3 => Get("Label_Port3");
         public static string Section_Settings => Get("Section_Settings");
         public static string SliderLabel_ApplyProfileOnLaunch => Get("SliderLabel_ApplyProfileOnLaunch");
         public static string SliderLabel_KeepaliveTimeout => Get("SliderLabel_KeepaliveTimeout");
@@ -902,7 +895,6 @@ namespace Azom.Resources
         public static string Section_PedalHapticsOutput => Get("Section_PedalHapticsOutput");
         public static string SliderLabel_PulseLength => Get("SliderLabel_PulseLength");
         public static string Label_Pedals => Get("Label_Pedals");
-        public static string Label_Port4 => Get("Label_Port4");
         public static string HubDevice_Wheel => Get("HubDevice_Wheel");
         public static string HubDevice_Dashboard => Get("HubDevice_Dashboard");
         public static string HubDevice_Pedals => Get("HubDevice_Pedals");
@@ -1212,5 +1204,8 @@ namespace Azom.Resources
         public static string Button_OpenDevice => Get("Button_OpenDevice");
         public static string Button_OpenSettings => Get("Button_OpenSettings");
         public static string Import_Error_NotHere => Get("Import_Error_NotHere");
+        public static string DeviceStatus_HubPortFmt => Get("DeviceStatus_HubPortFmt");
+        public static string DeviceStatus_OnHubPortFmt => Get("DeviceStatus_OnHubPortFmt");
+        public static string DeviceStatus_HubPedalPort => Get("DeviceStatus_HubPedalPort");
     }
 }

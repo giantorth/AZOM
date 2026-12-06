@@ -9,7 +9,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Педали</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Хаб</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Параметры</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Справка</value></data>
@@ -156,12 +155,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Уровень срабатывания</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Затухание вибрации</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>ПРОЧИТАТЬ С УСТРОЙСТВА</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>ПЕДАЛИ</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Порт педалей</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>АКСЕССУАРЫ</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Порт 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Порт 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Порт 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>НАСТРОЙКИ</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Применять настройки профиля при запуске</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>ТЕЛЕМЕТРИЯ ПАНЕЛИ</value></data>
@@ -837,7 +830,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Текущий вывод</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Длительность импульса</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Педали</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Порт 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Руль</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Приборная панель</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Педали</value></data>
@@ -1155,4 +1147,7 @@ Id: {2}</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Открыть устройство</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Открыть настройки</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Пресеты {0} нельзя импортировать здесь.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Порт {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Порт хаба {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Порт педалей</value></data>
 </root>

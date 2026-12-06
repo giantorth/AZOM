@@ -9,7 +9,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>踏板</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>集线器</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>选项</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>帮助</value></data>
@@ -156,12 +155,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>触发输入电平</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>振动衰减</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>从设备读取</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>踏板</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>踏板端口</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>配件</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>端口 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>端口 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>端口 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>设置</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>启动时应用配置文件设置</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>仪表盘遥测</value></data>
@@ -837,7 +830,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>实时输出</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>脉冲长度</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>踏板</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>端口 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>方向盘</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>仪表盘</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>踏板</value></data>
@@ -1155,4 +1147,7 @@ Id: {2}</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>打开设备</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>打开设置</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>无法在此处导入 {0} 预设。</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>端口 {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>集线器端口 {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>踏板端口</value></data>
 </root>

@@ -14,7 +14,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Pedaler</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Alternativer</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Hjelp</value></data>
@@ -161,12 +160,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Utløsernivå</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Vibrasjonsavklinging</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LES FRA ENHET</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>PEDALER</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Pedalport</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>TILBEHØR</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Port 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Port 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Port 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>INNSTILLINGER</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Bruk profilinnstillinger ved start</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD-TELEMETRI</value></data>
@@ -842,7 +835,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Sanntidsutdata</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Pulslengde</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Pedaler</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Port 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Ratt</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Dashbord</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Pedaler</value></data>
@@ -1160,4 +1152,7 @@ Fortsette?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Åpne enhet</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Åpne innstillinger</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>{0}-forhåndsinnstillinger kan ikke importeres her.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Port {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Hubport {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Pedalport</value></data>
 </root>

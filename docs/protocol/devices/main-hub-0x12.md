@@ -176,11 +176,12 @@ disagree:
 - FirmwareManager says `0` = connected, `1` = not connected.
 - `rs21_parameter.db` gives the range `[1, 2]`.
 
-The plugin therefore shows the pedal row from pedal detection on the hub pipe,
-and logs the raw byte on change (`Hub pedal-port connect byte = …`) so a rig
-with hub pedals can settle the enum.
+The plugin therefore places pedals on the pedal port from pedal detection on
+the hub pipe (when no numbered port reports them), and logs the raw byte on
+change (`Hub pedal-port connect byte = …`) so a rig with hub pedals can settle
+the enum.
 
 Plugin wiring:
 - `DeviceProber.HubReadCommands` holds all twelve reads. They are polled every 5 s, by `PollHubPeripherals` on the dedicated hub pipe or by `PollStatusCore` on a hub-bound primary.
 - `hub-port2-loss` (cmd `03`) is the hub-presence trigger, since any `0xE4` reply proves the hub.
-- The Hub tab reads `MozaData.HubPortDevice` / `HubPortLoss`.
+- The Status tab reads `MozaData.HubPortDevice` / `HubPortLoss`: each occupied port labels the row of the device it reports (or gets its own row under the hub), empty ports are not shown (`DeviceStatusBuilder.AttachHubPorts`).

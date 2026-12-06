@@ -9,7 +9,6 @@
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Πεντάλ</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Επιλογές</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Βοήθεια</value></data>
@@ -156,12 +155,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Επίπεδο ενεργοποίησης</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Απόσβεση δόνησης</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>ΑΝΑΓΝΩΣΗ ΑΠΟ ΣΥΣΚΕΥΗ</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>ΠΕΝΤΆΛ</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Θύρα Πεντάλ</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>ΑΞΕΣΟΥΑΡ</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Θύρα 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Θύρα 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Θύρα 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>ΡΥΘΜΙΣΕΙΣ</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Εφαρμογή ρυθμίσεων προφίλ κατά την εκκίνηση</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>ΤΗΛΕΜΕΤΡΙΑ ΟΘΟΝΗΣ ΟΡΓΑΝΩΝ</value></data>
@@ -836,7 +829,6 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Ζωντανή έξοδος</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Διάρκεια παλμού</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Πεντάλ</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Θύρα 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Τιμόνι</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Ταμπλό</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Πεντάλ</value></data>
@@ -1154,4 +1146,7 @@ Id: {2}</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Άνοιγμα συσκευής</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Τα presets {0} δεν μπορούν να εισαχθούν εδώ.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Θύρα {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Θύρα {0} του hub</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Θύρα πεντάλ</value></data>
 </root>
