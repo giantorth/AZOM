@@ -24,7 +24,6 @@ namespace Azom.UI
         // just not opened yet.
         private static readonly TimeSpan PortSettling = TimeSpan.FromSeconds(8);
 
-        private const string Moza = "MOZA ";
         private const string Separator = " · ";
 
         private sealed class Draft
@@ -40,6 +39,8 @@ namespace Azom.UI
             public DeviceIdentity Identity;
             public DeviceStatusTab Tab;
             public Guid? SimHubInstance;
+            // Product render key when Identity doesn't name one.
+            public string? Art;
 
             // Topology. Pipe: the connection the plugin reaches the device on.
             // PortLabel: a device's own port when only its lane knows the name.
@@ -80,7 +81,8 @@ namespace Azom.UI
                 if (HubPort != null) parts.Add(HubPort);
                 parts.AddRange(DetailParts);
                 return new DeviceStatusRow(Key, Name, string.Join(Separator, parts), State, StateText(State),
-                    Messages.ToArray(), Identity, Tab, SimHubInstance, depth, isLastChild);
+                    Messages.ToArray(), Identity, Tab, SimHubInstance, depth, isLastChild,
+                    Art ?? DeviceThumbnails.KeyFor(Identity));
             }
         }
 
@@ -117,7 +119,7 @@ namespace Azom.UI
             {
                 string token = BaseModelInfo.ExtractToken(data.BaseModelName);
                 var r = new Draft(DeviceStatusKeys.Base,
-                        Moza + (token.Length != 0 ? BaseModelInfo.GetFriendlyName(token) : Strings.DeviceName_Wheelbase),
+                        token.Length != 0 ? BaseModelInfo.GetFriendlyName(token) : Strings.DeviceName_Wheelbase,
                         MozaDeviceCategory.Wheelbase)
                 {
                     Identity = new DeviceIdentity(DeviceIdentityKind.Base, token),
@@ -135,7 +137,7 @@ namespace Azom.UI
             {
                 // Its own pipe, or the primary on a hub-only rig.
                 var hub = plugin.HubConnection;
-                rows.Add(new Draft(DeviceStatusKeys.Hub, Moza + "Universal Hub", MozaDeviceCategory.Hub)
+                rows.Add(new Draft(DeviceStatusKeys.Hub, "Universal Hub", MozaDeviceCategory.Hub)
                 {
                     Pipe = hub?.IsConnected == true ? hub : plugin.PrimaryBoundToHub ? plugin.Connection : null,
                     Hosts = c => IsHubPipe(plugin, c),
@@ -146,9 +148,9 @@ namespace Azom.UI
             {
                 string model = d.LastKnownWheelModel ?? "";
                 var r = new Draft(DeviceStatusKeys.Wheel,
-                        Moza + (model.Length != 0
+                        model.Length != 0
                             ? WheelModelInfo.GetFriendlyName(WheelModelInfo.ExtractPrefix(model))
-                            : Strings.DeviceName_Wheel),
+                            : Strings.DeviceName_Wheel,
                         MozaDeviceCategory.Unknown)
                 {
                     Identity = new DeviceIdentity(DeviceIdentityKind.Wheel, model),
@@ -168,7 +170,7 @@ namespace Azom.UI
                 bool usb = plugin.DashboardUsbConnected;
                 bool cm1 = !usb && plugin.DashIsCm1;
                 rows.Add(new Draft(DeviceStatusKeys.Dash,
-                        cm1 ? DeviceDefinitionDeployer.DashCm1DeviceName : DeviceDefinitionDeployer.DashCm2DeviceName,
+                        WithoutBrand(cm1 ? DeviceDefinitionDeployer.DashCm1DeviceName : DeviceDefinitionDeployer.DashCm2DeviceName),
                         MozaDeviceCategory.Dashboard)
                 {
                     Identity = new DeviceIdentity(cm1 ? DeviceIdentityKind.DashCm1 : DeviceIdentityKind.DashCm2),
@@ -178,25 +180,45 @@ namespace Azom.UI
             }
 
             if (d.PedalsDetected)
-                rows.Add(new Draft(DeviceStatusKeys.Pedals, Moza + Strings.TabHeader_Pedals, MozaDeviceCategory.Pedals)
-                    { Tab = DeviceStatusTab.Pedals, Pipe = d.PedalsOwner?.Connection, BusId = MozaProtocol.DevicePedals });
+                rows.Add(new Draft(DeviceStatusKeys.Pedals, Strings.TabHeader_Pedals, MozaDeviceCategory.Pedals)
+                {
+                    Tab = DeviceStatusTab.Pedals,
+                    Pipe = d.PedalsOwner?.Connection,
+                    BusId = MozaProtocol.DevicePedals,
+                    Art = DeviceThumbnails.KeyForPedals(plugin.PedalsModelName),
+                });
 
             if (d.HandbrakeDetected)
-                rows.Add(new Draft(DeviceStatusKeys.Handbrake, Moza + Strings.TabHeader_Handbrake, MozaDeviceCategory.Handbrake)
-                    { Tab = DeviceStatusTab.Handbrake, Pipe = d.HandbrakeOwner?.Connection, BusId = MozaProtocol.DeviceHandbrake });
+                rows.Add(new Draft(DeviceStatusKeys.Handbrake, Strings.TabHeader_Handbrake, MozaDeviceCategory.Handbrake)
+                {
+                    Tab = DeviceStatusTab.Handbrake,
+                    Pipe = d.HandbrakeOwner?.Connection,
+                    BusId = MozaProtocol.DeviceHandbrake,
+                    Art = DeviceThumbnails.Handbrake,
+                });
 
             if (d.HgpDetected)
-                rows.Add(new Draft(DeviceStatusKeys.Hgp, Moza + Strings.TabHeader_ShifterHgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: false))
-                    { Tab = DeviceStatusTab.Hgp, Pipe = d.HgpOwner?.Connection, BusId = MozaProtocol.DeviceHPattern });
+                rows.Add(new Draft(DeviceStatusKeys.Hgp, Strings.TabHeader_ShifterHgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: false))
+                {
+                    Tab = DeviceStatusTab.Hgp,
+                    Pipe = d.HgpOwner?.Connection,
+                    BusId = MozaProtocol.DeviceHPattern,
+                    Art = DeviceThumbnails.ShifterHgp,
+                });
 
             if (d.SgpDetected)
-                rows.Add(new Draft(DeviceStatusKeys.Sgp, Moza + Strings.TabHeader_ShifterSgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: true))
-                    { Tab = DeviceStatusTab.Sgp, Pipe = d.SgpOwner?.Connection, BusId = MozaProtocol.DeviceHPattern });
+                rows.Add(new Draft(DeviceStatusKeys.Sgp, Strings.TabHeader_ShifterSgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: true))
+                {
+                    Tab = DeviceStatusTab.Sgp,
+                    Pipe = d.SgpOwner?.Connection,
+                    BusId = MozaProtocol.DeviceHPattern,
+                    Art = DeviceThumbnails.ShifterSgp,
+                });
 
             var ab9 = plugin.Ab9Manager?.Connection;
             if (d.Ab9Detected || ab9?.IsConnected == true)
             {
-                var r = new Draft(DeviceStatusKeys.Ab9, Moza + MozaUsbIds.ActiveShifterShortName(ab9?.DiscoveredPid),
+                var r = new Draft(DeviceStatusKeys.Ab9, MozaUsbIds.ActiveShifterShortName(ab9?.DiscoveredPid),
                         MozaDeviceCategory.Ab9)
                     { Tab = DeviceStatusTab.Ab9, Pipe = ab9 };
                 r.Detail(Firmware(data.Ab9FwVersionText));
@@ -204,7 +226,7 @@ namespace Azom.UI
             }
 
             if (data.IsStalksConnected)
-                rows.Add(new Draft(DeviceStatusKeys.Stalks, Moza + Strings.TabHeader_Stalks, MozaDeviceCategory.Stalks)
+                rows.Add(new Draft(DeviceStatusKeys.Stalks, Strings.TabHeader_Stalks, MozaDeviceCategory.Stalks)
                     { Tab = DeviceStatusTab.Stalks });
 
             var boosters = plugin.MBoosterRegistry?.Devices;
@@ -215,7 +237,7 @@ namespace Azom.UI
                 foreach (var c in boosters)
                 {
                     if (!c.Detected) continue;
-                    var r = new Draft(DeviceStatusKeys.MBooster, Moza + Strings.TabHeader_MBooster, MozaDeviceCategory.MBooster)
+                    var r = new Draft(DeviceStatusKeys.MBooster, Strings.TabHeader_MBooster, MozaDeviceCategory.MBooster)
                         { Identity = new DeviceIdentity(DeviceIdentityKind.MBooster), Tab = DeviceStatusTab.MBooster };
                     if (c.IsRouted) r.Pipe = c.Connection;
                     else r.PortLabel = c.PortName;
@@ -233,7 +255,7 @@ namespace Azom.UI
                 foreach (var c in haptics)
                 {
                     if (!c.Detected) continue;
-                    var r = new Draft(DeviceStatusKeys.PedalHaptics, Moza + Strings.TabHeader_PedalHaptics,
+                    var r = new Draft(DeviceStatusKeys.PedalHaptics, Strings.TabHeader_PedalHaptics,
                             MozaDeviceCategory.PedalHaptics)
                         { Identity = identity, Tab = DeviceStatusTab.PedalHaptics };
                     // A routed lane always rides the primary pipe.
@@ -250,12 +272,12 @@ namespace Azom.UI
             }
 
             if (d.FcsDetected)
-                rows.Add(new Draft(DeviceStatusKeys.Fcs, DeviceDefinitionDeployer.FcsDeviceName, MozaDeviceCategory.Fcs)
+                rows.Add(new Draft(DeviceStatusKeys.Fcs, WithoutBrand(DeviceDefinitionDeployer.FcsDeviceName), MozaDeviceCategory.Fcs)
                     { Identity = new DeviceIdentity(DeviceIdentityKind.Fcs), Pipe = d.FcsOwner?.Connection });
 
             // Presence, not connection: the lane only opens the port while motion runs.
             if (plugin.IsMotionPresent)
-                rows.Add(new Draft(DeviceStatusKeys.Motion, Moza + "Motion Controller", MozaDeviceCategory.Motion));
+                rows.Add(new Draft(DeviceStatusKeys.Motion, "Motion Controller", MozaDeviceCategory.Motion));
         }
 
         // ===== USB ports nothing accounts for =====
@@ -282,7 +304,7 @@ namespace Azom.UI
                 if (covered.Contains(coverKey)) continue;
 
                 var r = new Draft(DeviceStatusKeys.Port(p.PortName), PortDeviceName(p), p.Category, coverKey)
-                    .Detail(p.PortName);
+                    { Art = PortArt(p) }.Detail(p.PortName);
                 if (MozaSerialConnection.IsPortHeld(p.PortName) || settling)
                 {
                     r.Raise(DeviceStatusState.Identifying);
@@ -303,18 +325,35 @@ namespace Azom.UI
         {
             switch (p.Category)
             {
-                case MozaDeviceCategory.Wheelbase: return Moza + Strings.DeviceName_Wheelbase;
-                case MozaDeviceCategory.Pedals: return Moza + Strings.TabHeader_Pedals;
-                case MozaDeviceCategory.Handbrake: return Moza + Strings.TabHeader_Handbrake;
+                case MozaDeviceCategory.Wheelbase: return Strings.DeviceName_Wheelbase;
+                case MozaDeviceCategory.Pedals: return Strings.TabHeader_Pedals;
+                case MozaDeviceCategory.Handbrake: return Strings.TabHeader_Handbrake;
                 case MozaDeviceCategory.Shifter:
-                    return Moza + (MozaUsbIds.IsShifterSgpPid(p.Pid) ? Strings.TabHeader_ShifterSgp : Strings.TabHeader_ShifterHgp);
-                case MozaDeviceCategory.Hub: return Moza + "Universal Hub";
-                case MozaDeviceCategory.Dashboard: return DeviceDefinitionDeployer.DashCm2DeviceName;
-                case MozaDeviceCategory.Ab9: return Moza + MozaUsbIds.ActiveShifterShortName("0x" + p.Pid.ToString("X4"));
-                case MozaDeviceCategory.MBooster: return Moza + Strings.TabHeader_MBooster;
-                case MozaDeviceCategory.PedalHaptics: return Moza + Strings.TabHeader_PedalHaptics;
-                case MozaDeviceCategory.Fcs: return DeviceDefinitionDeployer.FcsDeviceName;
+                    return MozaUsbIds.IsShifterSgpPid(p.Pid) ? Strings.TabHeader_ShifterSgp : Strings.TabHeader_ShifterHgp;
+                case MozaDeviceCategory.Hub: return "Universal Hub";
+                case MozaDeviceCategory.Dashboard: return WithoutBrand(DeviceDefinitionDeployer.DashCm2DeviceName);
+                case MozaDeviceCategory.Ab9: return MozaUsbIds.ActiveShifterShortName("0x" + p.Pid.ToString("X4"));
+                case MozaDeviceCategory.MBooster: return Strings.TabHeader_MBooster;
+                case MozaDeviceCategory.PedalHaptics: return Strings.TabHeader_PedalHaptics;
+                case MozaDeviceCategory.Fcs: return WithoutBrand(DeviceDefinitionDeployer.FcsDeviceName);
                 default: return Strings.DeviceName_UnknownDevice;
+            }
+        }
+
+        // A USB-only dash is always a CM2. Pedals have no art here: only the model
+        // name they report picks theirs.
+        private static string? PortArt(in MozaPortDiscovery.PortInfo p)
+        {
+            switch (p.Category)
+            {
+                case MozaDeviceCategory.Handbrake: return DeviceThumbnails.Handbrake;
+                case MozaDeviceCategory.Shifter:
+                    return MozaUsbIds.IsShifterSgpPid(p.Pid) ? DeviceThumbnails.ShifterSgp : DeviceThumbnails.ShifterHgp;
+                case MozaDeviceCategory.Dashboard: return DeviceDefinitionDeployer.DashCm2ThumbnailKey;
+                case MozaDeviceCategory.MBooster: return DeviceDefinitionDeployer.MBoosterThumbnailKey;
+                case MozaDeviceCategory.PedalHaptics: return DeviceDefinitionDeployer.PedalHapticsThumbnailKey;
+                case MozaDeviceCategory.Fcs: return DeviceDefinitionDeployer.FcsThumbnailKey;
+                default: return null;
             }
         }
 
@@ -394,7 +433,13 @@ namespace Azom.UI
                     target.HubPort = label;
                 else
                     rows.Add(new Draft(DeviceStatusKeys.HubPort(i + 1), HubPortDeviceName(code), MozaDeviceCategory.Unknown)
-                        { Parent = hub, HubPort = label, State = DeviceStatusState.Connected });
+                    {
+                        Parent = hub,
+                        HubPort = label,
+                        State = DeviceStatusState.Connected,
+                        // HGP and SGP share an id; only the handbrake is one product.
+                        Art = busId == MozaProtocol.DeviceHandbrake ? DeviceThumbnails.Handbrake : null,
+                    });
             }
 
             // Pedals on the hub's pipe but no numbered port are on its pedal port,
@@ -416,14 +461,14 @@ namespace Azom.UI
         {
             switch (code + 0x10)
             {
-                case MozaProtocol.DeviceBase: return Moza + Strings.HubDevice_Wheelbase;
-                case MozaProtocol.DeviceDash: return Moza + Strings.HubDevice_Dashboard;
-                case MozaProtocol.DeviceWheel: return Moza + Strings.HubDevice_Wheel;
-                case MozaProtocol.DeviceEsWheel: return Moza + Strings.HubDevice_EsWheel;
-                case MozaProtocol.DevicePedals: return Moza + Strings.HubDevice_Pedals;
-                case MozaProtocol.DeviceHPattern: return Moza + Strings.HubDevice_Shifter;
-                case MozaProtocol.DeviceHandbrake: return Moza + Strings.HubDevice_Handbrake;
-                default: return Moza + string.Format(Strings.HubDevice_Unknown, code);
+                case MozaProtocol.DeviceBase: return Strings.HubDevice_Wheelbase;
+                case MozaProtocol.DeviceDash: return Strings.HubDevice_Dashboard;
+                case MozaProtocol.DeviceWheel: return Strings.HubDevice_Wheel;
+                case MozaProtocol.DeviceEsWheel: return Strings.HubDevice_EsWheel;
+                case MozaProtocol.DevicePedals: return Strings.HubDevice_Pedals;
+                case MozaProtocol.DeviceHPattern: return Strings.HubDevice_Shifter;
+                case MozaProtocol.DeviceHandbrake: return Strings.HubDevice_Handbrake;
+                default: return string.Format(Strings.HubDevice_Unknown, code);
             }
         }
 
@@ -577,10 +622,11 @@ namespace Azom.UI
                 if (claimed) continue;
 
                 result.Add(new DeviceStatusRow(
-                    "simhub:" + dev.InstanceId, dev.Name,
+                    "simhub:" + dev.InstanceId, WithoutBrand(dev.Name),
                     dev.Enabled ? "" : Strings.DeviceStatus_DisabledInSimHub,
                     DeviceStatusState.Offline, StateText(DeviceStatusState.Offline),
-                    Array.Empty<string>(), default, DeviceStatusTab.None, dev.InstanceId));
+                    Array.Empty<string>(), default, DeviceStatusTab.None, dev.InstanceId,
+                    thumbnailKey: DeviceThumbnails.KeyForTypeId(dev.TypeId)));
             }
             return result;
         }
@@ -625,6 +671,14 @@ namespace Azom.UI
         }
 
         // ===== Text =====
+
+        private const string Brand = "MOZA ";
+
+        // Every row is a MOZA device, so names drop the brand SimHub's device names carry.
+        private static string WithoutBrand(string name) =>
+            name.Length > Brand.Length && name.StartsWith(Brand, StringComparison.OrdinalIgnoreCase)
+                ? name.Substring(Brand.Length)
+                : name;
 
         private static string StateText(DeviceStatusState state)
         {

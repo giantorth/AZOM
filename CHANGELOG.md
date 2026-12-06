@@ -8,7 +8,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **Share dashboards as one file;** Export and Import on the Dashboard and Files tabs save and install a `.azomdash` with the dashboard, its images, previews and channel mappings, labelled with the displays it fits.
 - **Browse and publish shared dashboards;** Browse shared lists the reviewed community catalog filtered to the attached display, and Publish in the export dialog submits a dashboard for review.
-- **Status tab;** the new first tab lists each MOZA device with its state and what it still needs, adds missing devices to SimHub in one click, opens each device's SimHub page, and shows devices added in SimHub that aren't connected.
+- **Status tab;** the new first tab lists each MOZA device with its picture, state and what it still needs, adds missing devices to SimHub in one click, opens each device's SimHub page, and shows devices added in SimHub that aren't connected.
 
 ## Changed
 

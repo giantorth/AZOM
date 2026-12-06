@@ -1118,7 +1118,7 @@ Id: {2}</value></data>
   <data name="DeviceState_Error" xml:space="preserve"><value>错误</value></data>
   <data name="DeviceName_Wheelbase" xml:space="preserve"><value>底座</value></data>
   <data name="DeviceName_Wheel" xml:space="preserve"><value>方向盘</value></data>
-  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>MOZA 设备</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>未知设备</value></data>
   <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>经由底座</value></data>
   <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>经由集线器</value></data>
   <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>固件 {0}</value></data>

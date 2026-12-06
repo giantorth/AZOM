@@ -52,8 +52,8 @@ namespace Azom.Devices.Extensions
         // wheel) deploy via DeployFromResource and have no firmware model prefix,
         // so their art is keyed by an explicit thumbnail name. Extend as art
         // arrives for the others.
-        private const string DashCm2ThumbnailKey = "CM2";
-        private const string DashCm1ThumbnailKey = "CM1";
+        internal const string DashCm2ThumbnailKey = "CM2";
+        internal const string DashCm1ThumbnailKey = "CM1";
 
         // Device name → thumbnail key for the template-based definitions that ship
         // art. Drives RefreshDeployedSidecars' startup top-up; the per-detection
@@ -701,7 +701,7 @@ namespace Azom.Devices.Extensions
         /// applying it to another model's definition would paint that folder with the
         /// connected base's picture.
         /// </summary>
-        private static string BaseThumbnailKey(string prefix)
+        internal static string BaseThumbnailKey(string prefix)
         {
             foreach (var (p, ultraKey, preUltraKey) in BaseThumbnails)
             {
@@ -1130,36 +1130,45 @@ namespace Azom.Devices.Extensions
         {
             try
             {
-                if (string.IsNullOrEmpty(thumbnailKey))
+                var bytes = ReadThumbnail(thumbnailKey);
+                if (bytes == null)
                     return;
 
-                var assembly = Assembly.GetExecutingAssembly();
-                using (var stream = assembly.GetManifestResourceStream(ThumbnailResourcePrefix + thumbnailKey + ".png"))
-                {
-                    if (stream == null)
-                        return;
+                var thumbnailPath = Path.Combine(deviceDir, ThumbnailFileName);
+                if (File.Exists(thumbnailPath) && BytesEqual(File.ReadAllBytes(thumbnailPath), bytes))
+                    return;
 
-                    var bytes = new byte[stream.Length];
-                    int read = 0;
-                    while (read < bytes.Length)
-                    {
-                        int n = stream.Read(bytes, read, bytes.Length - read);
-                        if (n <= 0) break;
-                        read += n;
-                    }
-
-                    var thumbnailPath = Path.Combine(deviceDir, ThumbnailFileName);
-                    if (File.Exists(thumbnailPath) && BytesEqual(File.ReadAllBytes(thumbnailPath), bytes))
-                        return;
-
-                    Directory.CreateDirectory(deviceDir);
-                    AtomicFile.WriteAllBytes(thumbnailPath, bytes);
-                    MozaLog.Debug($"[AZOM] Wrote device thumbnail for {thumbnailKey}: {thumbnailPath}");
-                }
+                Directory.CreateDirectory(deviceDir);
+                AtomicFile.WriteAllBytes(thumbnailPath, bytes);
+                MozaLog.Debug($"[AZOM] Wrote device thumbnail for {thumbnailKey}: {thumbnailPath}");
             }
             catch (Exception ex)
             {
                 MozaLog.Warn($"[AZOM] Could not write device thumbnail for '{thumbnailKey}': {ex.Message}");
+            }
+        }
+
+        /// <summary>The embedded product render for <paramref name="thumbnailKey"/>, or null when none ships.</summary>
+        internal static byte[]? ReadThumbnail(string? thumbnailKey)
+        {
+            if (string.IsNullOrEmpty(thumbnailKey))
+                return null;
+
+            var assembly = Assembly.GetExecutingAssembly();
+            using (var stream = assembly.GetManifestResourceStream(ThumbnailResourcePrefix + thumbnailKey + ".png"))
+            {
+                if (stream == null)
+                    return null;
+
+                var bytes = new byte[stream.Length];
+                int read = 0;
+                while (read < bytes.Length)
+                {
+                    int n = stream.Read(bytes, read, bytes.Length - read);
+                    if (n <= 0) break;
+                    read += n;
+                }
+                return bytes;
             }
         }
 

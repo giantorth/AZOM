@@ -175,10 +175,11 @@
                 <Setter Property="AlternatingRowBackground" Value="{StaticResource BgCard2Brush}"/>
             </Style>
 
-            <!-- Status tab row (UI/DeviceStatus.cs DeviceStatusRow): name,
-                 connection/firmware line, problem text, actions, state. A child is
-                 indented under the device it's reached through, with a connector
-                 from the parent's text (geometry: DeviceStatusRow.IndentWidth).
+            <!-- Status tab row (UI/DeviceStatus.cs DeviceStatusRow): product
+                 render (slot kept empty when none ships), name, connection/firmware
+                 line, problem text, actions, state. A child is indented under the
+                 device it's reached through, with a connector from the middle of the
+                 parent's picture slot (geometry: DeviceStatusRow.IndentWidth).
                  Open Settings switches to the device's plugin tab; Open Device goes
                  to its page in SimHub's Devices list. -->
             <DataTemplate x:Key="DeviceStatusRowTemplate">
@@ -192,16 +193,20 @@
                         <Rectangle x:Name="TreeStem" Width="1" HorizontalAlignment="Right" Margin="0,0,11,0"
                                    Fill="{StaticResource BorderBrightBrush}"/>
                         <Rectangle Width="12" Height="1" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                   Margin="0,20,0,0" Fill="{StaticResource BorderBrightBrush}"/>
+                                   Margin="0,28,0,0" Fill="{StaticResource BorderBrightBrush}"/>
                     </Grid>
                     <Border x:Name="RowBorder" Grid.Column="1" Padding="10,10"
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
                         <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <Image x:Name="Picture" Grid.Column="0" Width="54" Height="36" Margin="0,0,10,0" VerticalAlignment="Top"
+                                   Source="{Binding Thumbnail}" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Detail}" FontFamily="{StaticResource FontMono}" FontSize="12"
@@ -218,7 +223,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
                                 <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
                                         Margin="0,0,8,0" VerticalAlignment="Center"
                                         Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
@@ -240,13 +245,14 @@
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding State}" Value="Offline">
                         <Setter TargetName="NameText" Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+                        <Setter TargetName="Picture" Property="Opacity" Value="0.5"/>
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsChild}" Value="True">
                         <Setter TargetName="RowBorder" Property="Padding" Value="4,10,10,10"/>
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsLastChild}" Value="True">
                         <Setter TargetName="TreeStem" Property="VerticalAlignment" Value="Top"/>
-                        <Setter TargetName="TreeStem" Property="Height" Value="21"/>
+                        <Setter TargetName="TreeStem" Property="Height" Value="29"/>
                     </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>

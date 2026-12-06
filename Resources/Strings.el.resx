@@ -1117,7 +1117,7 @@ Id: {2}</value></data>
   <data name="DeviceState_Error" xml:space="preserve"><value>Σφάλμα</value></data>
   <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Βάση</value></data>
   <data name="DeviceName_Wheel" xml:space="preserve"><value>Τιμόνι</value></data>
-  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Συσκευή MOZA</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Άγνωστη συσκευή</value></data>
   <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>μέσω της βάσης</value></data>
   <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>μέσω του hub</value></data>
   <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Υλικολογισμικό {0}</value></data>

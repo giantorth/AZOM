@@ -39,7 +39,7 @@ namespace Azom.Devices.Extensions
         };
 
         /// <summary>Product-render key under DeviceTemplates/Thumbnails, deployed as a thumbnail.png sidecar.</summary>
-        private const string PedalHapticsThumbnailKey = "S12";
+        internal const string PedalHapticsThumbnailKey = "S12";
 
         /// <summary>
         /// Content version of the generated pedal-haptics device.json. Bump when

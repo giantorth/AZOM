@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Windows.Media;
 using Azom.Devices;
 
 namespace Azom.UI
@@ -185,6 +186,10 @@ namespace Azom.UI
         public int Depth { get; }
         /// <summary>The last child of its parent (the tree connector stops at this row).</summary>
         public bool IsLastChild { get; }
+        /// <summary>Product render key (<see cref="DeviceThumbnails"/>); empty when none ships.</summary>
+        public string ThumbnailKey { get; }
+
+        public ImageSource? Thumbnail => DeviceThumbnails.Get(ThumbnailKey);
 
         public DeviceStatusSeverity Severity => SeverityOf(State);
 
@@ -211,17 +216,18 @@ namespace Azom.UI
         public bool HasDetail => Detail.Length != 0;
         public bool HasMessages => Messages.Count != 0;
         public bool IsChild => Depth > 0;
-        // DeviceStatusRowTemplate's connector column: each level's text sits 16 px
-        // right of its parent's, and the column ends 4 px short of it (the child
-        // row's left padding), so the stem 12 px in from its end meets the parent's text.
-        public double IndentWidth => Depth == 0 ? 0 : 6 + 16 * Depth;
+        // DeviceStatusRowTemplate's connector column: each level's picture slot
+        // (54 px) sits 43 px right of its parent's, and the column ends 4 px short
+        // of it (the child row's left padding), so the stem 12 px in from its end
+        // drops from the middle of the parent's slot.
+        public double IndentWidth => Depth == 0 ? 0 : 6 + 43 * Depth;
 
         /// <summary>The row's plugin tab exists and is showing.</summary>
         public bool CanOpenSettings { get; set; }
 
         public DeviceStatusRow(string key, string name, string detail, DeviceStatusState state, string stateText,
             IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null,
-            int depth = 0, bool isLastChild = false)
+            int depth = 0, bool isLastChild = false, string? thumbnailKey = null)
         {
             Key = key ?? "";
             Name = name ?? "";
@@ -234,6 +240,7 @@ namespace Azom.UI
             SimHubInstanceId = simHubInstanceId;
             Depth = depth;
             IsLastChild = isLastChild;
+            ThumbnailKey = thumbnailKey ?? "";
         }
 
         public static DeviceStatusSeverity SeverityOf(DeviceStatusState state)
@@ -265,6 +272,7 @@ namespace Azom.UI
                   && SimHubInstanceId == other.SimHubInstanceId
                   && Depth == other.Depth
                   && IsLastChild == other.IsLastChild
+                  && string.Equals(ThumbnailKey, other.ThumbnailKey, StringComparison.Ordinal)
                   && CanOpenSettings == other.CanOpenSettings
                   && Messages.Count == other.Messages.Count))
                 return false;

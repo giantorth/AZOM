@@ -1118,7 +1118,7 @@ Id: {2}</value></data>
   <data name="DeviceState_Error" xml:space="preserve"><value>Ошибка</value></data>
   <data name="DeviceName_Wheelbase" xml:space="preserve"><value>База</value></data>
   <data name="DeviceName_Wheel" xml:space="preserve"><value>Руль</value></data>
-  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Устройство MOZA</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Неизвестное устройство</value></data>
   <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>через базу</value></data>
   <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>через хаб</value></data>
   <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Прошивка {0}</value></data>

@@ -11,7 +11,7 @@ namespace Azom.Devices.Extensions
         internal const string MBoosterShakeItDeviceName = "MOZA mBooster Pedals";
 
         // Embedded art under DeviceTemplates/Thumbnails; EnsureThumbnail skips a missing key.
-        private const string MBoosterThumbnailKey = "mBooster";
+        internal const string MBoosterThumbnailKey = "mBooster";
 
         /// <summary>Content version of the generated mBooster device.json.</summary>
         private const int GeneratedMBoosterSchemaVersion = 1;

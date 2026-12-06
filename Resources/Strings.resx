@@ -1125,7 +1125,7 @@ Id: {2}</value></data>
   <data name="DeviceState_Error" xml:space="preserve"><value>Error</value></data>
   <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Wheelbase</value></data>
   <data name="DeviceName_Wheel" xml:space="preserve"><value>Wheel</value></data>
-  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>MOZA device</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Unknown device</value></data>
   <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>via wheelbase</value></data>
   <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>via hub</value></data>
   <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Firmware {0}</value></data>

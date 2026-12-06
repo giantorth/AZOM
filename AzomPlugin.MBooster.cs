@@ -759,6 +759,19 @@ namespace Azom
             }
         }
 
+        /// <summary>The model name the pedal device on the pedals' owning pipe gave
+        /// the routed-mBooster probe ("SRP", "mBooster", …); empty until it answers.</summary>
+        internal string PedalsModelName
+        {
+            get
+            {
+                var owner = DetectionState.PedalsOwner;
+                if (owner == null) return "";
+                lock (_routedMBoosterLock)
+                    return _routedMBoosterProbes.TryGetValue(owner, out var c) ? c?.ModelName ?? "" : "";
+            }
+        }
+
         /// <summary>Re-burst identity reads for probes that never got a model
         /// answer (frame lost / pipe busy at detect time). Runs from the 5 s
         /// reconnect timer; capped so silent non-mBooster pedals don't get

@@ -9,7 +9,7 @@ namespace Azom.Devices.Extensions
         internal const string FcsDeviceName = "MOZA Farming Control System";
         internal const int FcsButtonLedCount = 6;
         // Embedded art under DeviceTemplates/Thumbnails; EnsureThumbnail skips a missing key.
-        private const string FcsThumbnailKey = "FCS";
+        internal const string FcsThumbnailKey = "FCS";
 
         /// <summary>Write (or refresh) the FCS definition once the panel is detected.
         /// The PID is the FCS's own (it is its own USB device).</summary>

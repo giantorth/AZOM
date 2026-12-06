@@ -1118,7 +1118,7 @@ Id: {2}</value></data>
   <data name="DeviceState_Error" xml:space="preserve"><value>Lỗi</value></data>
   <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Đế vô lăng</value></data>
   <data name="DeviceName_Wheel" xml:space="preserve"><value>Vô lăng</value></data>
-  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Thiết bị MOZA</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Thiết bị không xác định</value></data>
   <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>qua đế vô lăng</value></data>
   <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>qua hub</value></data>
   <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Firmware {0}</value></data>
