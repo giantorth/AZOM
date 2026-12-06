@@ -73,7 +73,6 @@ namespace Azom.Resources
         public static string TabHeader_MBooster => Get("TabHeader_MBooster");
         public static string TabHeader_Hub => Get("TabHeader_Hub");
         public static string TabHeader_Options => Get("TabHeader_Options");
-        public static string TabHeader_Import => Get("TabHeader_Import");
         public static string TabHeader_Help => Get("TabHeader_Help");
         public static string Status_Disconnected => Get("Status_Disconnected");
         public static string Status_Connected => Get("Status_Connected");
@@ -1212,5 +1211,6 @@ namespace Azom.Resources
         public static string Dialog_MoveMBoosterSettingsToPlugin_Body => Get("Dialog_MoveMBoosterSettingsToPlugin_Body");
         public static string Button_OpenDevice => Get("Button_OpenDevice");
         public static string Button_OpenSettings => Get("Button_OpenSettings");
+        public static string Import_Error_NotHere => Get("Import_Error_NotHere");
     }
 }

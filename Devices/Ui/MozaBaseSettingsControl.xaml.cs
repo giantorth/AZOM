@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Azom.UI;
+using Azom.UI.Import;
 using Azom.Resources;
 using Azom.Settings;
 
@@ -47,6 +48,7 @@ namespace Azom.Devices.Ui
                 InitializeComponent();
                 ResolvePlugin();
             }
+            DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, DeviceProfileList);
 
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             _refreshTimer.Tick += OnRefreshTick;
@@ -99,6 +101,7 @@ namespace Azom.Devices.Ui
                 BaseAmbientNotDetectedPanel.Visibility = Visibility.Visible;
                 AmbientLedPanel.Visibility = Visibility.Collapsed;
                 BaseSettingsTab.Visibility = Visibility.Collapsed;
+                ImportPresetButton.Visibility = Visibility.Collapsed;
                 BaseSettingsHost.Content = null;
                 EnsureVisibleTabSelected();
                 return;
@@ -151,13 +154,15 @@ namespace Azom.Devices.Ui
 
         // The Base tab is the plugin pane's, moved here while Wheelbase LFE is
         // set to Device — only on the attached base's page, whose profile list
-        // holds its settings (BaseSettingsHome).
+        // holds its settings (BaseSettingsHome). Its preset import comes along.
         private void RefreshBaseSettingsTab(AzomPlugin plugin)
         {
             var page = PageGuid;
             bool show = plugin.WheelbaseLfeRoutedToShakeIt
                 && page.HasValue && page == plugin.DeviceProfiles?.CurrentBasePageGuid;
-            BaseSettingsTab.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            var vis = show ? Visibility.Visible : Visibility.Collapsed;
+            BaseSettingsTab.Visibility = vis;
+            if (ImportPresetButton.Visibility != vis) ImportPresetButton.Visibility = vis;
             EnsureVisibleTabSelected();
             EnsureBaseSettingsContent(plugin);
         }
@@ -517,6 +522,9 @@ namespace Azom.Devices.Ui
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-sleep-timeout", val);
             _plugin.SaveSettings();
         }
+
+        private void ImportPresetButton_Click(object sender, RoutedEventArgs e)
+            => PitHouseImportDialog.Open(ImportPresetButton, PresetImportKinds.Motor);
 
         private void ShowColorPicker(byte[] target, string command, Action<int> persistPacked, Border swatch)
         {

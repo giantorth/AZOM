@@ -61,8 +61,17 @@
             <TabControl x:Name="BaseTabs" Style="{StaticResource MozaHeaderTabControl}" Margin="0,4,0,0"
                         SelectionChanged="BaseTabs_SelectionChanged">
             <ctrl:TabStrip.TrailingContent>
-                <!-- This wheelbase's own LED profile list (bound in code-behind). -->
+                <!-- This wheelbase's own profile list (bound in code-behind), with the
+                     Motor preset import while it holds the Base tab's settings, centred
+                     on the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
                 <StackPanel x:Name="DeviceProfileRow" Orientation="Horizontal" Visibility="Collapsed">
+                    <Button x:Name="ImportPresetButton"
+                            Style="{StaticResource MozaIconButton}"
+                            Content="{StaticResource IconImport}"
+                            ToolTip="{x:Static res:Strings.Import_DialogTitle}"
+                            VerticalAlignment="Top" Margin="0,0,8,0"
+                            Visibility="Collapsed"
+                            Click="ImportPresetButton_Click"/>
                     <profilescommon:ProfileList x:Name="DeviceProfileList" VerticalAlignment="Center"/>
                 </StackPanel>
             </ctrl:TabStrip.TrailingContent>

@@ -12,7 +12,6 @@
   <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Επιλογές</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Εισαγωγή</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Βοήθεια</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Αποσυνδεδεμένο</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ΑΝΑΝΕΩΣΗ</value></data>
@@ -1154,4 +1153,5 @@ Id: {2}</value></data>
 Συνέχεια;</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Άνοιγμα συσκευής</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>Τα presets {0} δεν μπορούν να εισαχθούν εδώ.</value></data>
 </root>

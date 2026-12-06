@@ -12,7 +12,6 @@
   <data name="TabHeader_Hub" xml:space="preserve"><value>허브</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>옵션</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>가져오기</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>도움말</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>연결 안 됨</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>새로 고침</value></data>
@@ -1154,4 +1153,5 @@ Id: {2}</value></data>
 계속하시겠습니까?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>장치 열기</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>설정 열기</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} 프리셋은 여기에서 가져올 수 없습니다.</value></data>
 </root>

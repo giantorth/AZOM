@@ -17,6 +17,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Device warnings on the plugin page moved to the Status tab;** one line above the tabs counts the devices needing attention.
 - **Wheelbase settings move to the wheelbase's device page when Wheelbase LFE is set to Device;** its tab is now Configuration, with Base and LEDs tabs, and each profile's wheelbase settings move into that page's profiles (and back when switched back).
 - **mBooster settings move to the mBooster device page when the mBooster source is set to Device;** its tab is now Configuration, and each profile's mBooster settings move into that page's profiles (and back when switched back).
+- **PitHouse preset import is an icon beside the profile selector, replacing the Import tab;** the wheelbase and mBooster device pages import into their own profiles while they hold those settings.
 
 ## Fixed
 

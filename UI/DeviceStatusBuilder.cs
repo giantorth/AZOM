@@ -209,8 +209,7 @@ namespace Azom.UI
                     { Identity = new DeviceIdentity(DeviceIdentityKind.Fcs) }.Detail(PortOf(d.FcsOwner?.Connection)));
 
             // Presence, not connection: the lane only opens the port while motion runs.
-            var motion = plugin.MotionController;
-            if (motion != null && (motion.IsPresent || motion.IsConnected))
+            if (plugin.IsMotionPresent)
                 rows.Add(new Draft(DeviceStatusKeys.Motion, Moza + "Motion Controller", MozaDeviceCategory.Motion));
         }
 

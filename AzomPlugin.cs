@@ -759,9 +759,7 @@ namespace Azom
                     || _mboosterRegistry?.AnyReady == true
                     || _pedalHapticsRegistry?.AnyReady == true)
                     return true;
-                // The motion lane only holds its port while in use; idle presence is USB enumeration.
-                var motion = _motionController;
-                return motion != null && (motion.IsConnected || motion.IsPresent);
+                return IsMotionPresent;
             }
         }
 

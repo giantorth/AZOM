@@ -17,7 +17,6 @@
   <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Alternativer</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Importer</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Hjelp</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Frakoblet</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>OPPDATER</value></data>
@@ -1160,4 +1159,5 @@ Fortsette?</value></data>
 Fortsette?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Åpne enhet</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Åpne innstillinger</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>{0}-forhåndsinnstillinger kan ikke importeres her.</value></data>
 </root>

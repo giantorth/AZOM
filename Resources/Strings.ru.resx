@@ -12,7 +12,6 @@
   <data name="TabHeader_Hub" xml:space="preserve"><value>Хаб</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Параметры</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Импорт</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Справка</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Отключено</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ОБНОВИТЬ</value></data>
@@ -1155,4 +1154,5 @@ Id: {2}</value></data>
 Продолжить?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Открыть устройство</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Открыть настройки</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>Пресеты {0} нельзя импортировать здесь.</value></data>
 </root>

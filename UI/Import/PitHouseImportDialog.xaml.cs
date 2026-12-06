@@ -11,18 +11,45 @@ using Azom.Devices.MBooster;
 namespace Azom.UI.Import
 {
     /// <summary>
-    /// Embeddable version of the PitHouse preset import wizard. Hosts the same
-    /// two-phase picker → confirm state machine the old
-    /// <c>PitHouseImportDialog</c> Window did, but lives inline inside the
-    /// settings "Import" tab. The host (<see cref="SettingsControl"/>) calls
-    /// <see cref="Initialize"/> with the plugin instance after its own
-    /// InitializeComponent, and subscribes to <see cref="ApplyRequested"/> to
-    /// run the existing apply path when the user clicks Apply.
+    /// The preset kinds an import button offers — those whose settings live in the
+    /// profile list beside it.
     /// </summary>
-    public partial class PitHouseImportControl : UserControl
+    [Flags]
+    public enum PresetImportKinds
     {
-        private AzomPlugin? _plugin;
+        None = 0,
+        /// <summary>Motor presets → the profile holding the Base tab's settings.</summary>
+        Motor = 1,
+        /// <summary>Pedals presets → the mBooster settings.</summary>
+        MBooster = 2,
+        /// <summary>Pedals presets → the CRP/CRP2/SRP calibration on the main profile.</summary>
+        CrpPedals = 4,
+        /// <summary>Motion Manager presets → the main profile's Motion Effects.</summary>
+        Motion = 8,
+    }
+
+    /// <summary>
+    /// The PitHouse / Motion Manager preset import wizard: a picker → confirm state
+    /// machine, opened by the import button beside a profile selector (the plugin
+    /// pane's, or the wheelbase / mBooster device page's) with the kinds that
+    /// selector's profiles hold. Apply writes the plan into the current profile,
+    /// pushes it to hardware and returns to the picker, so several presets (one per
+    /// pedal) can be imported in one go.
+    /// </summary>
+    public partial class PitHouseImportDialog : Window
+    {
+        private readonly PresetImportKinds _kinds;
         private string? _customPathOverride;
+
+        // How the loaded preset maps; picks the confirm header's profile.
+        private enum Route { Motor, MBooster, CrpPedals, Motion }
+        private Route _route;
+
+        // The plugin instance the plan was built against and the file it came from.
+        // A game switch replaces the plugin, leaving the plan's diffs pointing at the
+        // old instance's profiles, so Apply rebuilds from the file instead.
+        private AzomPlugin? _planPlugin;
+        private string? _presetPath;
 
         // Pedals path only: the attached pedals the preset can be applied to,
         // snapshotted when the preset is loaded so a device arriving mid-confirm
@@ -31,44 +58,57 @@ namespace Azom.UI.Import
         private bool _suppressTargetChange;
 
         // Selected preset + built plan, populated when Next is clicked.
-        public PitHousePreset? SelectedPreset { get; private set; }
-        public ImportPlan? Plan { get; private set; }
+        private PitHousePreset? SelectedPreset { get; set; }
+        private ImportPlan? Plan { get; set; }
 
         /// <summary>
-        /// Raised when the user clicks Apply on a valid <see cref="ImportPlan"/>.
-        /// The host routes this to its ApplyImportPlan(ImportPlan) which mutates
-        /// the active profile, pushes to hardware, and refreshes the UI.
+        /// Open the wizard for <paramref name="kinds"/> over the window holding
+        /// <paramref name="opener"/>. Modal; returns once the user closes it.
         /// </summary>
-        public event Action<ImportPlan>? ApplyRequested;
-
-        // Parameterless ctor required for XAML instantiation. Does NOT touch
-        // _plugin — the host calls Initialize once the plugin is available.
-        public PitHouseImportControl()
+        public static void Open(FrameworkElement opener, PresetImportKinds kinds)
         {
+            if (kinds == PresetImportKinds.None) return;
+            var owner = Window.GetWindow(opener);
+            try
+            {
+                var dialog = new PitHouseImportDialog(kinds) { Owner = owner };
+                HostBackdrop.Attach(dialog, opener, "preset import");
+                dialog.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM/Import] dialog: {ex.Message}");
+                if (owner != null)
+                    MessageBox.Show(owner, ex.Message, Strings.Import_DialogTitle,
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                else
+                    MessageBox.Show(ex.Message, Strings.Import_DialogTitle,
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private PitHouseImportDialog(PresetImportKinds kinds)
+        {
+            _kinds = kinds;
             InitializeComponent();
+            _customPathOverride = AzomPlugin.Instance?.Settings?.PitHousePresetsPathOverride;
+            ShowOfferedCategories();
+            Loaded += (s, e) => RefreshLists();
         }
 
-        /// <summary>
-        /// Wires up the plugin reference and populates the preset lists. Safe to
-        /// call right after the host's InitializeComponent — the visual tree is
-        /// already built by then.
-        /// </summary>
-        public void Initialize(AzomPlugin plugin)
-        {
-            _plugin = plugin ?? throw new ArgumentNullException(nameof(plugin));
-            _customPathOverride = plugin.Settings?.PitHousePresetsPathOverride;
-            // Scan on first Loaded, not here: SimHub constructs the settings pane
-            // on every game switch, and the scan reads + parses every preset file.
-            Loaded += OnFirstLoaded;
-        }
+        private bool Offers(PresetImportKinds kind) => (_kinds & kind) != 0;
+        private bool OffersMotor => Offers(PresetImportKinds.Motor);
+        private bool OffersPedals => Offers(PresetImportKinds.MBooster | PresetImportKinds.CrpPedals);
 
-        private bool _listsLoaded;
-
-        private void OnFirstLoaded(object sender, RoutedEventArgs e)
+        // Only the lists this button imports; Motion Manager presets aren't in the
+        // PitHouse folder, so a Motion-only wizard is just Browse.
+        private void ShowOfferedCategories()
         {
-            if (_listsLoaded) return;
-            _listsLoaded = true;
-            RefreshLists();
+            MotorTab.Visibility = OffersMotor ? Visibility.Visible : Visibility.Collapsed;
+            PedalsTab.Visibility = OffersPedals ? Visibility.Visible : Visibility.Collapsed;
+            FolderStrip.Visibility = OffersMotor || OffersPedals ? Visibility.Visible : Visibility.Collapsed;
+            // A collapsed TabItem still shows its content while selected.
+            CategoryTabs.SelectedItem = OffersMotor ? MotorTab : OffersPedals ? PedalsTab : BrowseTab;
         }
 
         // ------------------------------------------------------------
@@ -80,6 +120,9 @@ namespace Azom.UI.Import
 
         private async void RefreshLists()
         {
+            bool motor = OffersMotor, pedals = OffersPedals;
+            if (!motor && !pedals) return;
+
             var root = PitHouseFolderScanner.ResolvePresetsRoot(_customPathOverride);
             if (root == null)
             {
@@ -94,13 +137,15 @@ namespace Azom.UI.Import
             FolderHintText.Text = root;
 
             int gen = ++_refreshGeneration;
-            List<PitHouseFolderScanner.PresetHeader> motors, pedals;
+            List<PitHouseFolderScanner.PresetHeader> motors, pedalPresets;
             try
             {
                 // File reads + JSON/zip parsing per preset — off the dispatcher.
-                (motors, pedals) = await System.Threading.Tasks.Task.Run(() =>
-                    (PitHouseFolderScanner.ListCategory(root, PitHouseFolderScanner.Category.Motor),
-                     PitHouseFolderScanner.ListCategory(root, PitHouseFolderScanner.Category.Pedals)));
+                (motors, pedalPresets) = await System.Threading.Tasks.Task.Run(() =>
+                    (motor ? PitHouseFolderScanner.ListCategory(root, PitHouseFolderScanner.Category.Motor)
+                           : new List<PitHouseFolderScanner.PresetHeader>(),
+                     pedals ? PitHouseFolderScanner.ListCategory(root, PitHouseFolderScanner.Category.Pedals)
+                            : new List<PitHouseFolderScanner.PresetHeader>()));
             }
             catch (Exception ex)
             {
@@ -110,9 +155,9 @@ namespace Azom.UI.Import
             if (gen != _refreshGeneration) return;
 
             MotorList.ItemsSource = motors;
-            PedalsList.ItemsSource = pedals;
+            PedalsList.ItemsSource = pedalPresets;
             MotorEmptyText.Visibility = motors.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            PedalsEmptyText.Visibility = pedals.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            PedalsEmptyText.Visibility = pedalPresets.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void SetFolderButton_Click(object sender, RoutedEventArgs e)
@@ -131,10 +176,11 @@ namespace Azom.UI.Import
 
                 string picked = fbd.SelectedPath ?? "";
                 _customPathOverride = picked;
-                if (_plugin?.Settings != null)
+                var plugin = AzomPlugin.Instance;
+                if (plugin?.Settings != null)
                 {
-                    _plugin.Settings.PitHousePresetsPathOverride = picked;
-                    try { _plugin.SaveSettings(); } catch { /* persistence is best-effort */ }
+                    plugin.Settings.PitHousePresetsPathOverride = picked;
+                    try { plugin.SaveSettings(); } catch { /* persistence is best-effort */ }
                 }
                 RefreshLists();
             }
@@ -180,7 +226,7 @@ namespace Azom.UI.Import
                 Filter = Strings.FileFilter_PitHousePreset,
                 Title = Strings.Import_DialogTitle,
             };
-            if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
+            if (dlg.ShowDialog(this) != true) return;
 
             LoadPresetAndConfirm(dlg.FileName);
         }
@@ -192,99 +238,120 @@ namespace Azom.UI.Import
             LoadPresetAndConfirm(header.Path);
         }
 
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
         // ------------------------------------------------------------
         //  Confirm phase
         // ------------------------------------------------------------
 
-        private void LoadPresetAndConfirm(string path)
+        private void ShowError(string message)
+            => MessageBox.Show(this, message, Strings.Import_DialogTitle,
+                   MessageBoxButton.OK, MessageBoxImage.Error);
+
+        /// <summary>Read the preset, build its plan and show the confirm phase.
+        /// False (after telling the user why) when there is nothing to confirm.</summary>
+        private bool LoadPresetAndConfirm(string path)
         {
             var (preset, error) = PitHousePresetReader.Read(path);
             if (preset == null)
             {
-                System.Windows.MessageBox.Show(
-                    Window.GetWindow(this), error, Strings.Import_DialogTitle,
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
+                ShowError(error);
+                return false;
             }
+
+            // Null only while a game switch reloads the plugin.
+            var plugin = AzomPlugin.Instance;
+            if (plugin == null)
+            {
+                ShowError(Strings.Import_NoActiveProfile);
+                return false;
+            }
+            var profile = plugin.Settings?.ProfileStore?.CurrentProfile;
 
             if (string.Equals(preset.DeviceType, "Motor", StringComparison.OrdinalIgnoreCase))
             {
-                var profile = _plugin?.Settings?.ProfileStore?.CurrentProfile;
+                if (!OffersMotor)
+                {
+                    ShowError(string.Format(Strings.Import_Error_NotHere, preset.DeviceType));
+                    return false;
+                }
                 // Null while the Base tab's settings sit on a wheelbase that
                 // hasn't identified yet.
-                var baseTab = _plugin?.BaseTabProfile;
+                var baseTab = plugin.BaseTabProfile;
                 if (profile == null || baseTab == null)
                 {
-                    System.Windows.MessageBox.Show(Window.GetWindow(this),
-                        Strings.Import_NoActiveProfile,
-                        Strings.Import_DialogTitle,
-                        MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    ShowError(Strings.Import_NoActiveProfile);
+                    return false;
                 }
-                SelectedPreset = preset;
-                Plan = PitHouseMotorMapper.BuildPlan(preset, profile, baseTab, _plugin?.ActiveBaseProfile);
+                _route = Route.Motor;
                 _pedalControllers = Array.Empty<MBoosterDeviceController>();
+                Plan = PitHouseMotorMapper.BuildPlan(preset,
+                    plugin.WheelbaseLfeRoutedToShakeIt ? null : profile, baseTab, plugin.ActiveBaseProfile);
                 PopulatePedalTargets(null);
             }
             else if (string.Equals(preset.DeviceType, "Pedals", StringComparison.OrdinalIgnoreCase))
             {
-                if (RoutesToCrpPedals(preset))
+                bool toCrp = Offers(PresetImportKinds.CrpPedals) && RoutesToCrpPedals(plugin, preset);
+                if (!toCrp && !Offers(PresetImportKinds.MBooster))
+                {
+                    ShowError(string.Format(Strings.Import_Error_NotHere,
+                        NamesMBooster(preset) ? "mBooster" : preset.DeviceType));
+                    return false;
+                }
+                if (toCrp)
                 {
                     // CRP/CRP2/SRP: calibration lives on the profile, and the one
                     // device carries all three pedals — no target to pick.
-                    var pedalProfile = _plugin?.Settings?.ProfileStore?.CurrentProfile;
-                    if (pedalProfile == null)
+                    if (profile == null)
                     {
-                        System.Windows.MessageBox.Show(Window.GetWindow(this),
-                            Strings.Import_NoActiveProfile,
-                            Strings.Import_DialogTitle,
-                            MessageBoxButton.OK, MessageBoxImage.Error);
-                        return;
+                        ShowError(Strings.Import_NoActiveProfile);
+                        return false;
                     }
-                    SelectedPreset = preset;
+                    _route = Route.CrpPedals;
                     _pedalControllers = Array.Empty<MBoosterDeviceController>();
-                    Plan = PitHouseCrpPedalsMapper.BuildPlan(preset, pedalProfile);
-                    PopulatePedalTargets(Plan);
+                    Plan = PitHouseCrpPedalsMapper.BuildPlan(preset, profile);
                 }
                 else
                 {
-                    SelectedPreset = preset;
-                    _pedalControllers = _plugin?.MBoosterRegistry?.Devices
+                    _route = Route.MBooster;
+                    _pedalControllers = plugin.MBoosterRegistry?.Devices
                                         ?? (IReadOnlyList<MBoosterDeviceController>)Array.Empty<MBoosterDeviceController>();
                     // First build with no override so the mapper picks the pedal
                     // carrying the preset's subject role; the combo then preselects
                     // whatever it resolved to.
                     Plan = PitHousePedalsMapper.BuildPlan(preset, _pedalControllers);
-                    PopulatePedalTargets(Plan);
                 }
+                PopulatePedalTargets(Plan);
             }
             else if (string.Equals(preset.DeviceType, PitHousePresetReader.MotionDeviceType, StringComparison.OrdinalIgnoreCase))
             {
-                var profile = _plugin?.Settings?.ProfileStore?.CurrentProfile;
+                if (!Offers(PresetImportKinds.Motion))
+                {
+                    ShowError(string.Format(Strings.Import_Error_NotHere, "Motion Manager"));
+                    return false;
+                }
                 if (profile == null)
                 {
-                    System.Windows.MessageBox.Show(Window.GetWindow(this),
-                        Strings.Import_NoActiveProfile,
-                        Strings.Import_DialogTitle,
-                        MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
+                    ShowError(Strings.Import_NoActiveProfile);
+                    return false;
                 }
-                SelectedPreset = preset;
-                Plan = PitHouseMotionMapper.BuildPlan(preset, profile);
+                _route = Route.Motion;
                 _pedalControllers = Array.Empty<MBoosterDeviceController>();
+                Plan = PitHouseMotionMapper.BuildPlan(preset, profile);
                 PopulatePedalTargets(null);
             }
             else
             {
-                System.Windows.MessageBox.Show(Window.GetWindow(this),
-                    string.Format(Strings.Import_Error_UnsupportedType, preset.DeviceType),
-                    Strings.Import_DialogTitle,
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
+                ShowError(string.Format(Strings.Import_Error_UnsupportedType, preset.DeviceType));
+                return false;
             }
 
+            SelectedPreset = preset;
+            _planPlugin = plugin;
+            _presetPath = path;
             LogPlan(preset, Plan);
             ShowConfirmPanel();
+            return true;
         }
 
         /// <summary>
@@ -303,19 +370,22 @@ namespace Azom.UI.Import
         /// the passive surface. No CRP-family pedals detected either → stay on the
         /// mBooster path so its "no mBooster pedal attached" note is what shows.</para>
         /// </summary>
-        private bool RoutesToCrpPedals(PitHousePreset preset)
+        private static bool RoutesToCrpPedals(AzomPlugin plugin, PitHousePreset preset)
         {
-            if (_plugin?.IsPedalsDetected != true) return false;
-            if (_plugin?.MBoosterRegistry?.Devices.Count > 0) return false;
+            if (!plugin.IsPedalsDetected) return false;
+            if (plugin.MBoosterRegistry?.Devices.Count > 0) return false;
+            return !NamesMBooster(preset);
+        }
+
+        private static bool NamesMBooster(PitHousePreset preset)
+        {
             var devs = preset.Devices;
-            if (devs != null)
-            {
-                foreach (var d in devs)
-                    if (!string.IsNullOrEmpty(d)
-                        && d.IndexOf("mBooster", StringComparison.OrdinalIgnoreCase) >= 0)
-                        return false;
-            }
-            return true;
+            if (devs == null) return false;
+            foreach (var d in devs)
+                if (!string.IsNullOrEmpty(d)
+                    && d.IndexOf("mBooster", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            return false;
         }
 
         private static void LogPlan(PitHousePreset preset, ImportPlan plan)
@@ -386,11 +456,16 @@ namespace Azom.UI.Import
         {
             if (SelectedPreset == null || Plan == null) return;
 
-            // A Motor preset lands in the profile holding the Base tab's settings,
-            // which may be the wheelbase's own rather than the main one.
-            bool motor = string.Equals(SelectedPreset.DeviceType, "Motor", StringComparison.OrdinalIgnoreCase);
-            string profileName = (motor ? _plugin?.BaseTabProfile?.Name : _plugin?.Settings?.ProfileStore?.CurrentProfile?.Name)
-                                 ?? "(unknown)";
+            // The profile the plan writes: a Motor preset lands in the one holding
+            // the Base tab's settings and an mBooster preset in the one holding the
+            // mBooster settings — either may be a device page's rather than the main.
+            var plugin = _planPlugin;
+            string profileName = (_route switch
+            {
+                Route.Motor => plugin?.BaseTabProfile?.Name,
+                Route.MBooster => plugin?.MBoosterSettingsHome?.Profile?.Name,
+                _ => plugin?.Settings?.ProfileStore?.CurrentProfile?.Name,
+            }) ?? "(unknown)";
 
             // Header card key/value rows.
             ConfirmPresetText.Text = SelectedPreset.Name;
@@ -473,6 +548,8 @@ namespace Azom.UI.Import
         {
             SelectedPreset = null;
             Plan = null;
+            _planPlugin = null;
+            _presetPath = null;
             _pedalControllers = Array.Empty<MBoosterDeviceController>();
             PopulatePedalTargets(null);
             ConfirmPanel.Visibility = Visibility.Collapsed;
@@ -487,12 +564,20 @@ namespace Azom.UI.Import
 
         private void Apply_Click(object sender, RoutedEventArgs e)
         {
-            if (Plan == null) return;
+            if (Plan == null || SelectedPreset == null) return;
 
-            string applied = SelectedPreset?.Name ?? "";
+            var plugin = AzomPlugin.Instance;
+            if (plugin == null || !ReferenceEquals(plugin, _planPlugin))
+            {
+                // Rebuilt against the live instance and shown again, so the user
+                // confirms the diff that will actually be written.
+                string? path = _presetPath;
+                if (path == null || !LoadPresetAndConfirm(path)) Back_Click(sender, e);
+                return;
+            }
 
-            // Hand the plan to the host, which runs the mutate/push/refresh path.
-            ApplyRequested?.Invoke(Plan);
+            string applied = SelectedPreset.Name;
+            ApplyPlan(plugin, Plan);
 
             // Return to the picker phase and surface a confirmation caption.
             // Back_Click clears SelectedPreset/Plan and resets the footer, so
@@ -500,6 +585,67 @@ namespace Azom.UI.Import
             Back_Click(sender, e);
             RefreshLists();
             FooterStatusText.Text = string.Format(Strings.Import_Footer_Applied, applied);
+        }
+
+        /// <summary>
+        /// Write <paramref name="plan"/> into the profiles its diffs point at, then
+        /// push to live hardware and save.
+        /// </summary>
+        private static void ApplyPlan(AzomPlugin plugin, ImportPlan plan)
+        {
+            // 1) Mutate the profiles + mBooster settings via the per-diff closures.
+            //    Apply errors on individual rows shouldn't abort the rest — log
+            //    and continue.
+            foreach (var diff in plan.Diffs)
+            {
+                if (!diff.Changed) continue;
+                try { diff.Apply(); }
+                catch (Exception ex)
+                {
+                    MozaLog.Warn($"[AZOM/Import] apply '{diff.Label}': {ex.Message}");
+                }
+            }
+
+            // 2) Push base / wheel / pedal / handbrake / dash / ambient / ab9 /
+            //    motion settings to live hardware. ApplyProfile routes through
+            //    HardwareApplier.ApplyProfileHardware (per-subsystem detection-gated
+            //    writes, the Base tab's settings and mBooster from wherever they
+            //    live) and then PersistSettings — so this single call handles both
+            //    the hardware push and the save. It also counts as a deliberate
+            //    apply, so the writes go out with "Apply profile settings on
+            //    launch" off.
+            var profile = plugin.Settings?.ProfileStore?.CurrentProfile;
+            if (profile != null)
+            {
+                try { plugin.ApplyProfile(profile); }
+                catch (Exception ex)
+                {
+                    MozaLog.Warn($"[AZOM/Import] ApplyProfile: {ex.Message}");
+                }
+            }
+
+            // 3) Push each touched mBooster explicitly as a user-requested write so
+            //    newly-imported calibration reaches the device without waiting for
+            //    a reconnect edge.
+            foreach (var controller in plan.TouchedMBoosters)
+            {
+                if (controller == null) continue;
+                try
+                {
+                    var settings = controller.CurrentSettings;
+                    if (settings != null)
+                        plugin.HardwareApplier.ApplyMBoosterToHardware(controller, settings, userRequested: true);
+                }
+                catch (Exception ex)
+                {
+                    MozaLog.Warn($"[AZOM/Import] ApplyMBoosterToHardware: {ex.Message}");
+                }
+            }
+
+            // 4) The mBooster panel seeds once per (profile, pedal, settings
+            //    object); an import edits that same object in place, so drop the
+            //    seed explicitly. Every other surface repaints on its own tick.
+            if (plan.TouchedMBoosters.Count > 0) MBoosterSettingsPanel.InvalidateSeeds();
         }
     }
 }

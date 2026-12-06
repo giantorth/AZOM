@@ -29,6 +29,16 @@ namespace Azom
 
         internal MozaMotionController? MotionController => _motionController;
 
+        /// <summary>An HMA150 is attached. The lane only holds its port while in use; idle presence is USB enumeration.</summary>
+        internal bool IsMotionPresent
+        {
+            get
+            {
+                var motion = _motionController;
+                return motion != null && (motion.IsConnected || motion.IsPresent);
+            }
+        }
+
         /// <summary>
         /// The lane for callers that outlive a plugin instance (the SimHub Motion output and its
         /// panel): the current instance's, or the kept one while SimHub is between instances.

@@ -75,8 +75,10 @@ namespace Azom.UI
                     // runs after them. Turning it back off needs no undo here —
                     // those same assignments re-collapse on the next tick.
                     ApplyShowAllTabs();
-                    // After the tab visibility above: rows link only to shown tabs.
+                    // After the tab visibility above: rows link only to shown tabs,
+                    // and the import button offers only what they hold.
                     RefreshStatusTab();
+                    RefreshImportPresetButton();
                 }
                 // Outside the suppressor: a switch re-enters via SelectionChanged.
                 EnsureVisibleTabSelected();

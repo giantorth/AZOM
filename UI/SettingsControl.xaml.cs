@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Azom.Devices;
+using Azom.Devices.Ui;
 using Azom.Resources;
 using Azom.Telemetry;
 using Azom.Telemetry.Dashboard;
@@ -75,18 +76,11 @@ namespace Azom.UI
             }
 
             InitProfilesTab();
+            DeviceProfileSelector.FlattenMargin(ProfileListControl);
+            DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, ProfileListControl);
             InitRedesignControls();
             InitSdkCard();
             InitLanguageCombo();
-
-            // Inline PitHouse import wizard (Import tab). Instantiated here
-            // rather than as a named XAML element because a generated typed
-            // field of Azom.UI.Import.* collides with the AzomPlugin
-            // class name. Hand it the plugin and route Apply to ApplyImportPlan.
-            var importControl = new UI.Import.PitHouseImportControl();
-            importControl.Initialize(_plugin);
-            importControl.ApplyRequested += ApplyImportPlan;
-            ImportTab.Content = importControl;
 
             // Host the shared banner control (instantiated here — a generated
             // typed field of Azom.UI.* collides with the AzomPlugin class

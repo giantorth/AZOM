@@ -18,7 +18,6 @@
   <data name="TabHeader_Hub" xml:space="preserve"><value>Snarf!</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Arf!</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>ARF!!</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Boof!</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Wuff!</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Bark!</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>GRRR!!</value></data>
@@ -1152,4 +1151,5 @@ Woof?</value></data>
 Woof?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Woof Arf!</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Yip Bark!</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} Bork Yip Wan Boof Grr!</value></data>
 </root>

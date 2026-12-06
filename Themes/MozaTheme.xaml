@@ -304,6 +304,22 @@
         <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
     </Style>
 
+    <!-- Square icon-only button. Content is a stroked MozaIcons Geometry, drawn in
+         the button's Foreground so it follows the hover/disabled colours. -->
+    <Style x:Key="MozaIconButton" TargetType="Button" BasedOn="{StaticResource MozaButton}">
+        <Setter Property="Padding" Value="7"/>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Path Data="{Binding}" Width="14" Height="14" Stretch="Uniform"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.5" Fill="{x:Null}"
+                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ============================================================ -->
     <!-- Slider — bar-fill style with cyan thumb + value pill          -->
     <!-- (No value pill in the template — the parent row supplies it.) -->

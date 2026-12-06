@@ -1,12 +1,16 @@
-<UserControl x:Class="Azom.UI.Import.PitHouseImportControl"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ctrl="clr-namespace:MozaControls"
-             xmlns:res="clr-namespace:Azom.Resources"
-             TextElement.Foreground="{DynamicResource TextBrush}"
-             TextElement.FontFamily="{DynamicResource FontUi}"
-             TextElement.FontSize="13">
-    <UserControl.Resources>
+<Window x:Class="Azom.UI.Import.PitHouseImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:MozaControls"
+        xmlns:res="clr-namespace:Azom.Resources"
+        Title="{x:Static res:Strings.Import_DialogTitle}"
+        Width="760" Height="600" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Background="{DynamicResource SurfaceOpaqueBrush}"
+        TextElement.Foreground="{DynamicResource TextBrush}"
+        TextElement.FontFamily="{DynamicResource FontUi}"
+        TextElement.FontSize="13">
+    <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
@@ -15,12 +19,12 @@
             <Style TargetType="Button" BasedOn="{StaticResource MozaButton}"/>
             <Style TargetType="ScrollBar" BasedOn="{StaticResource MozaScrollBar}"/>
         </ResourceDictionary>
-    </UserControl.Resources>
+    </Window.Resources>
 
     <!-- Two explicit rows: body (Star) / footer (Auto). The Star body row
          propagates a finite vertical constraint down to every child, so the
          diff-list ScrollViewer in the confirm phase actually gets a height.
-         Do NOT wrap this control in an outer ScrollViewer — that breaks the
+         Do NOT wrap the body in an outer ScrollViewer — that breaks the
          star-row constraint chain. -->
     <Grid>
         <Grid.RowDefinitions>
@@ -38,8 +42,9 @@
                     <RowDefinition Height="*"/>     <!-- tabs -->
                 </Grid.RowDefinitions>
 
-                <!-- Folder source + Set folder button -->
-                <Border Grid.Row="0"
+                <!-- Folder source + Set folder button. Hidden when neither
+                     PitHouse list is offered (Motion Manager presets: Browse only). -->
+                <Border Grid.Row="0" x:Name="FolderStrip"
                         Background="{StaticResource BgPanelBrush}"
                         BorderBrush="{StaticResource BorderBrush}"
                         BorderThickness="1"
@@ -73,7 +78,8 @@
                     </Grid>
                 </Border>
 
-                <!-- Category tabs: Motor / Pedals / Browse -->
+                <!-- Category tabs: Motor / Pedals / Browse. Only the kinds the
+                     opening button imports are shown. -->
                 <TabControl Grid.Row="1"
                             x:Name="CategoryTabs"
                             Style="{StaticResource MozaTabControl}"
@@ -134,7 +140,8 @@
                                        Visibility="Collapsed"/>
                         </Grid>
                     </TabItem>
-                    <TabItem Header="{x:Static res:Strings.Import_Tab_Browse}">
+                    <TabItem x:Name="BrowseTab"
+                             Header="{x:Static res:Strings.Import_Tab_Browse}">
                         <StackPanel Margin="6,16,0,0">
                             <TextBlock Text="{x:Static res:Strings.Import_BrowseDescription}"
                                        Foreground="{StaticResource TextBrush}"
@@ -421,6 +428,10 @@
                            Foreground="{StaticResource TextFaintBrush}"
                            VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="CloseButton"
+                            Content="{x:Static res:Strings.Button_Close}"
+                            MinWidth="88" Margin="0,0,8,0" IsCancel="True"
+                            Click="Close_Click"/>
                     <Button x:Name="BackButton"
                             Content="{x:Static res:Strings.Import_BackButton}"
                             Width="88" Margin="0,0,8,0"
@@ -441,4 +452,4 @@
             </Grid>
         </Border>
     </Grid>
-</UserControl>
+</Window>

@@ -3,13 +3,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Azom.UI;
+using Azom.UI.Import;
 
 namespace Azom.Devices.Ui
 {
     /// <summary>
     /// The mBooster device page's Configuration tab: the plugin pane's mBooster
     /// tab, here while the vibration source is Device, with this page's own
-    /// profile list once it holds the mBooster settings (MBoosterSettingsHome).
+    /// profile list and Pedals preset import once it holds the mBooster settings
+    /// (MBoosterSettingsHome).
     /// </summary>
     public partial class MozaMBoosterSettingsControl : UserControl
     {
@@ -19,6 +21,7 @@ namespace Azom.Devices.Ui
         public MozaMBoosterSettingsControl()
         {
             InitializeComponent();
+            DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, DeviceProfileList);
             _plugin = AzomPlugin.Instance;
 
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -67,6 +70,9 @@ namespace Azom.Devices.Ui
             // Same gate as the pane's tab: a unit is connected, or Show all tabs.
             bool show = routed
                 && (plugin!.MBoosterRegistry?.Devices.Count > 0 || plugin.Settings?.ShowAllTabs == true);
+            // Inside the profile row, so it only shows while this page's list holds the settings.
+            var importVis = show ? Visibility.Visible : Visibility.Collapsed;
+            if (ImportPresetButton.Visibility != importVis) ImportPresetButton.Visibility = importVis;
             if (MBoosterSettingsHost.Content is MBoosterSettingsPanel built
                 && (!show || !ReferenceEquals(built.Plugin, plugin)))
                 // Dropped while hidden (a collapsed panel stays loaded and keeps
@@ -75,5 +81,8 @@ namespace Azom.Devices.Ui
             if (show && MBoosterSettingsHost.Content == null)
                 MBoosterSettingsHost.Content = new MBoosterSettingsPanel(plugin!, hostScrolls: true);
         }
+
+        private void ImportPresetButton_Click(object sender, RoutedEventArgs e)
+            => PitHouseImportDialog.Open(ImportPresetButton, PresetImportKinds.MBooster);
     }
 }

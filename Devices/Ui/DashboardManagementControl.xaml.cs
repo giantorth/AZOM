@@ -1735,19 +1735,6 @@ namespace Azom.Devices.Ui
             tb?.SelectAll();
         }
 
-        private static T? FindDescendant<T>(DependencyObject root, string name) where T : FrameworkElement
-        {
-            int count = VisualTreeHelper.GetChildrenCount(root);
-            for (int i = 0; i < count; i++)
-            {
-                var child = VisualTreeHelper.GetChild(root, i);
-                if (child is T fe && fe.Name == name) return fe;
-                var nested = FindDescendant<T>(child, name);
-                if (nested != null) return nested;
-            }
-            return null;
-        }
-
         // Subscribed once per row by PopulateChannelMappingList. Auto-saves the
         // mapping (debounced 500ms inside SaveSettings) AND live-rewires the
         // active profile's channel — no telemetry restart needed because the

@@ -12,7 +12,6 @@
   <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Optionen</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Importieren</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Hilfe</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Getrennt</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>AKTUALISIEREN</value></data>
@@ -1155,4 +1154,5 @@ Fortfahren?</value></data>
 Fortfahren?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Gerät öffnen</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Einstellungen öffnen</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>{0}-Presets können hier nicht importiert werden.</value></data>
 </root>

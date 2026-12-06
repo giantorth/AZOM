@@ -270,12 +270,19 @@
                                   Unchecked="ConnectionToggle_Changed"
                                   VerticalAlignment="Center"/>
 
-                <!-- Right-aligned profile selector. Preset import now lives in
-                     its own "Import" tab, so the top bar carries just the
-                     active-profile dropdown here. -->
+                <!-- Right-aligned profile selector, with the preset import for
+                     what these profiles hold (SettingsControl.ImportProfile.cs),
+                     centred on the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center">
+                    <Button x:Name="ImportPresetButton"
+                            Style="{StaticResource MozaIconButton}"
+                            Content="{StaticResource IconImport}"
+                            ToolTip="{x:Static res:Strings.Import_DialogTitle}"
+                            VerticalAlignment="Top" Margin="0,0,8,0"
+                            Visibility="Collapsed"
+                            Click="ImportPresetButton_Click"/>
                     <profilescommon:ProfileList x:Name="ProfileListControl"
                                                 VerticalAlignment="Center"/>
                 </StackPanel>
@@ -2301,14 +2308,6 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-
-            <!-- ==================== IMPORT TAB ==================== -->
-            <!-- Content is the PitHouseImportControl, instantiated in code-behind
-                 and assigned to ImportTab.Content. Done in code rather than as a
-                 named XAML element because a generated typed field of
-                 Azom.UI.Import.* collides with the AzomPlugin class name. -->
-            <TabItem x:Name="ImportTab" Header="{x:Static res:Strings.TabHeader_Import}"/>
-
 
             <TabItem x:Name="OptionsTab" Header="{x:Static res:Strings.TabHeader_Options}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">

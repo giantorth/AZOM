@@ -161,6 +161,22 @@ namespace Azom.UI
             }
         }
 
+        /// <summary>Depth-first visual-tree search for the first <typeparamref name="T"/>
+        /// under <paramref name="root"/>, matching <paramref name="name"/> when given.</summary>
+        public static T? FindDescendant<T>(System.Windows.DependencyObject root, string? name = null)
+            where T : System.Windows.FrameworkElement
+        {
+            int count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+            for (int i = 0; i < count; i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                if (child is T fe && (name == null || fe.Name == name)) return fe;
+                var nested = FindDescendant<T>(child, name);
+                if (nested != null) return nested;
+            }
+            return null;
+        }
+
         /// <summary>
         /// Case-insensitive comparer that orders embedded digit runs by VALUE,
         /// so "Rally V2" sorts before "Rally V10" instead of after it. Dashboard

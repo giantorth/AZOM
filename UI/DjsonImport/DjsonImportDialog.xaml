@@ -19,7 +19,7 @@
             <Style TargetType="Button" BasedOn="{StaticResource MozaButton}"/>
             <!-- Without this the report pane's scrollbars render as stock light-grey
                  Windows chrome against the dark theme. Same registration
-                 PitHouseImportControl uses. -->
+                 PitHouseImportDialog uses. -->
             <Style TargetType="ScrollBar" BasedOn="{StaticResource MozaScrollBar}"/>
             <Style TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>

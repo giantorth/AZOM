@@ -71,6 +71,9 @@
     <!-- Pencil/edit icon for inline-edit affordances (e.g. channel-mapping row). -->
     <Geometry x:Key="IconEdit">M4,20 L4,16 L14,6 L18,10 L8,20 Z M14,6 L17,3 A1.4,1.4 0 0 1 19,3 L21,5 A1.4,1.4 0 0 1 21,7 L18,10</Geometry>
 
+    <!-- Arrow into a tray: preset import, beside the profile selectors. -->
+    <Geometry x:Key="IconImport">M12,3 V15 M7,10 L12,15 L17,10 M4,15 V19 A2,2 0 0 0 6,21 H18 A2,2 0 0 0 20,19 V15</Geometry>
+
     <!-- Filled transport glyphs and stroked chevrons. -->
     <Geometry x:Key="IconPlay">M7,4 L20,12 L7,20 Z</Geometry>
     <Geometry x:Key="IconStop">M6,6 H18 V18 H6 Z</Geometry>

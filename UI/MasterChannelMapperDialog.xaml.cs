@@ -369,22 +369,9 @@ namespace Azom.UI
             if (ChannelList == null) return;
             var container = ChannelList.ItemContainerGenerator.ContainerFromItem(row) as FrameworkElement;
             if (container == null) return;
-            var tb = FindDescendant<TextBox>(container, "EditFilterBox");
+            var tb = UiHelpers.FindDescendant<TextBox>(container, "EditFilterBox");
             tb?.Focus();
             tb?.SelectAll();
-        }
-
-        private static T? FindDescendant<T>(DependencyObject root, string name) where T : FrameworkElement
-        {
-            int count = VisualTreeHelper.GetChildrenCount(root);
-            for (int i = 0; i < count; i++)
-            {
-                var child = VisualTreeHelper.GetChild(root, i);
-                if (child is T fe && fe.Name == name) return fe;
-                var nested = FindDescendant<T>(child, name);
-                if (nested != null) return nested;
-            }
-            return null;
         }
     }
 }

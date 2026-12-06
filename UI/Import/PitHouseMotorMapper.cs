@@ -9,24 +9,26 @@ namespace Azom.UI.Import
 {
     /// <summary>
     /// Maps a PitHouse Motor preset's <c>deviceParams</c> onto the profile holding
-    /// the Base tab's settings (LFE effects onto the active <see cref="MozaProfile"/>). Field set + transforms ported from
+    /// the Base tab's settings (LFE effects onto the active <see cref="MozaProfile"/>
+    /// while the plugin renders them). Field set + transforms ported from
     /// <c>foxblat/foxblat/pithouse_converter.py</c> (GPL-3.0). Plugin-specific
     /// transforms (Limit stored as degrees/2; Equalizer identity) verified
     /// against <c>Hardware/HardwareApplier.cs</c> and <c>MozaData.cs</c>.
     /// </summary>
     public static class PitHouseMotorMapper
     {
-        /// <param name="profile">The active main profile (LFE effects).</param>
+        /// <param name="lfeProfile">The active main profile, for the LFE effects; null
+        /// while Wheelbase LFE is set to Device (SimHub renders them), which skips them.</param>
         /// <param name="baseTab">The profile holding the Base tab's settings
         /// (<see cref="AzomPlugin.BaseTabProfile"/>): the main profile, or the
         /// attached wheelbase's while those live on its device page.</param>
         /// <param name="baseProfile">The attached wheelbase's ambient-LED profile (its
         /// own device store); null skips the ambient fields.</param>
-        public static ImportPlan BuildPlan(PitHousePreset preset, MozaProfile profile,
+        public static ImportPlan BuildPlan(PitHousePreset preset, MozaProfile? lfeProfile,
             IBaseTabFields baseTab, MozaBaseDeviceProfile? baseProfile)
         {
             var plan = new ImportPlan();
-            if (preset == null || profile == null || baseTab == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
+            if (preset == null || baseTab == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
 
             var dp = preset.DeviceParams;
 
@@ -131,17 +133,29 @@ namespace Azom.UI.Import
             // Engine / ABS / complex-gearshift vibration — each a switch + freq
             // (Hz) + amp (%). Maps onto BaseLfeSettings; frequencies are clamped
             // to the plugin's per-effect slider range on import.
-            AddLfeSwitch(plan, dp, "engineVibrationSwitch", "Engine Vibration", profile, e => e.Engine);
-            AddLfeInt(plan, dp, "engineVibrationFreq", "Engine Vib Frequency", " Hz", 60, 100, profile, e => e.Engine, isFreq: true);
-            AddLfeInt(plan, dp, "engineVibrationAmp",  "Engine Vib Intensity", "%",  0, 100, profile, e => e.Engine, isFreq: false);
+            var profile = lfeProfile;
+            if (profile != null)
+            {
+                AddLfeSwitch(plan, dp, "engineVibrationSwitch", "Engine Vibration", profile, e => e.Engine);
+                AddLfeInt(plan, dp, "engineVibrationFreq", "Engine Vib Frequency", " Hz", 60, 100, profile, e => e.Engine, isFreq: true);
+                AddLfeInt(plan, dp, "engineVibrationAmp",  "Engine Vib Intensity", "%",  0, 100, profile, e => e.Engine, isFreq: false);
 
-            AddLfeSwitch(plan, dp, "absVibrationSwitch", "ABS Vibration", profile, e => e.Abs);
-            AddLfeInt(plan, dp, "absVibrationFreq", "ABS Vib Frequency", " Hz", 5, 30, profile, e => e.Abs, isFreq: true);
-            AddLfeInt(plan, dp, "absVibrationAmp",  "ABS Vib Intensity", "%",  0, 100, profile, e => e.Abs, isFreq: false);
+                AddLfeSwitch(plan, dp, "absVibrationSwitch", "ABS Vibration", profile, e => e.Abs);
+                AddLfeInt(plan, dp, "absVibrationFreq", "ABS Vib Frequency", " Hz", 5, 30, profile, e => e.Abs, isFreq: true);
+                AddLfeInt(plan, dp, "absVibrationAmp",  "ABS Vib Intensity", "%",  0, 100, profile, e => e.Abs, isFreq: false);
 
-            AddLfeSwitch(plan, dp, "gearShiftVibrationSwitch", "Gearshift Vibration (complex)", profile, e => e.Gearshift);
-            AddLfeInt(plan, dp, "gearShiftVibrationFreq", "Gearshift Vib Frequency", " Hz", 20, 100, profile, e => e.Gearshift, isFreq: true);
-            AddLfeInt(plan, dp, "gearShiftVibrationAmp",  "Gearshift Vib Intensity", "%",  0, 100, profile, e => e.Gearshift, isFreq: false);
+                AddLfeSwitch(plan, dp, "gearShiftVibrationSwitch", "Gearshift Vibration (complex)", profile, e => e.Gearshift);
+                AddLfeInt(plan, dp, "gearShiftVibrationFreq", "Gearshift Vib Frequency", " Hz", 20, 100, profile, e => e.Gearshift, isFreq: true);
+                AddLfeInt(plan, dp, "gearShiftVibrationAmp",  "Gearshift Vib Intensity", "%",  0, 100, profile, e => e.Gearshift, isFreq: false);
+            }
+            else
+            {
+                foreach (var k in new[] {
+                    "engineVibrationSwitch", "engineVibrationFreq", "engineVibrationAmp",
+                    "absVibrationSwitch", "absVibrationFreq", "absVibrationAmp",
+                    "gearShiftVibrationSwitch", "gearShiftVibrationFreq", "gearShiftVibrationAmp" })
+                    AddSkipped(plan, dp, k, "Wheelbase LFE is set to Device");
+            }
 
             // ----- Wheelbase ambient LED ring -----
             // Newer Motor presets bundle the wheelbase ambient-light ring config

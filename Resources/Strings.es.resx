@@ -17,7 +17,6 @@
   <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Opciones</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Importar</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Ayuda</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Desconectado</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ACTUALIZAR</value></data>
@@ -1160,4 +1159,5 @@ Id: {2}</value></data>
 ¿Continuar?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Abrir dispositivo</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Abrir ajustes</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>Los presets de {0} no se pueden importar aquí.</value></data>
 </root>
