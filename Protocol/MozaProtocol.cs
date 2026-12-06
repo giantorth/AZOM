@@ -20,9 +20,10 @@ namespace Azom.Protocol
         // Third wheel-identity device id (0x15). docs/how-to-query-device-type.md
         // probes the model-name group (0x07) at 0x15, 0x17 and 0x18 — three wheel
         // device types; the matching device replies with the 22-byte model-name
-        // frame. 0x15 is already a wheel-detection candidate (WheelIdCandidates)
-        // and a PitHouse keepalive target; the physical model reporting at 0x15
-        // is unconfirmed.
+        // frame. 0x15 is a wheel-detection candidate (WheelIdCandidates) and a
+        // PitHouse keepalive target. The original CS (fw 1.2.6.5) on an R21 V2
+        // answers and logs here (81MY0VMA, MCU UID matched against Pit House's
+        // device info); other rims at 0x15 are unconfirmed.
         public const byte DeviceWheel15 = 21; // 0x15
         public const byte DeviceWheel = 23;
         // ES (old-protocol) steering wheel: a module of the wheelbase MCU,
@@ -55,6 +56,8 @@ namespace Azom.Protocol
         // Wheel device id 0x17 (DeviceWheel = 23) with nibbles swapped, as it
         // appears in response frames at data[1].
         public const byte WheelDeviceIdSwapped = 0x71;
+        // Wheel device id 0x15 (DeviceWheel15) with nibbles swapped (data[1]).
+        public const byte Wheel15DeviceIdSwapped = 0x51;
         // Dash device id 0x14 (DeviceDash = 20) with nibbles swapped (data[1]).
         public const byte DashDeviceIdSwapped = 0x41;
 

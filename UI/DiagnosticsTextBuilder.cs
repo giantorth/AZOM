@@ -632,7 +632,8 @@ namespace Azom.UI
         public static string BuildWheelIdentity(MozaData d, Devices.DeviceDetectionState? detection = null, bool maskIds = false)
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"Model:          {Blank(d.WheelModelName)}");
+            sb.AppendLine($"Model:          {Blank(d.WheelModelName)}" +
+                (detection?.WheelModelFromUidCache == true ? "  (remembered for this MCU UID; model-name unanswered)" : ""));
             sb.AppendLine($"FW (sw):        {Blank(d.WheelSwVersion)}");
             sb.AppendLine($"FW (numeric):   {d.WheelFwVersionText}  ({d.WheelFwVersionProbeRetries} re-probe round(s))");
             sb.AppendLine($"HW version:     {Blank(d.WheelHwVersion)}");
@@ -1279,23 +1280,33 @@ namespace Azom.UI
             return sb.ToString().TrimEnd();
         }
 
-        /// <summary>Render the most recent unsolicited firmware-debug frames
+        /// <summary>Render the most recent unsolicited firmware-debug log lines
         /// (raw wire group 0x0E, subtype 0x05). These are ASCII log lines the
         /// wheel-bus firmware emits during normal operation — parameter
         /// writes, init traces, occasional warnings — captured by
         /// <see cref="FirmwareDebugLog"/> for visibility. Empty by default
         /// because nothing else in the plugin acts on these; when present
         /// they're useful for understanding what the firmware is doing
-        /// across init / dashboard switches / setting writes.</summary>
+        /// across init / dashboard switches / setting writes. Error codes the
+        /// devices keep reporting (subtype 0x03) are summarised above them.</summary>
         public static string BuildFirmwareDebug(AzomPlugin plugin)
         {
             var log = plugin.FirmwareDebugLogForDiagnostics;
             var entries = log.Snapshot();
-            if (entries.Length == 0)
-                return $"(no firmware-debug frames captured; total received={log.TotalReceived})";
+            var errorCodes = log.ErrorCodeSnapshot();
+            if (entries.Length == 0 && errorCodes.Length == 0)
+                return $"(no firmware-debug lines captured; frames received={log.TotalReceived})";
 
             var sb = new StringBuilder();
-            sb.AppendLine($"Recent frames: {entries.Length} shown / {log.TotalReceived} total received");
+            if (errorCodes.Length > 0)
+            {
+                sb.AppendLine("Error codes reported (subtype 0x03):");
+                foreach (var ec in errorCodes)
+                    sb.AppendLine(
+                        $"  [{ec.SourceName,-9}] code {ec.Code,3}  x{ec.Count}  " +
+                        $"{ec.FirstUtc.ToLocalTime():HH:mm:ss}–{ec.LastUtc.ToLocalTime():HH:mm:ss}");
+            }
+            sb.AppendLine($"Recent lines: {entries.Length} kept / {log.TotalReceived} frames received");
             // Param-store fault line: ≥5 failures = the wedge signature (a healthy
             // wheel logs none; one-off lines during init are below the threshold).
             var (wf, rf, firstUtc, lastUtc) = log.ParamFaultSnapshot();
@@ -1315,13 +1326,7 @@ namespace Azom.UI
                 // Local-time stamp keeps the format consistent with the rest
                 // of the diagnostics tab (manifest already shows UTC).
                 string ts = e.TimestampUtc.ToLocalTime().ToString("HH:mm:ss.fff");
-                // Empty lines are continuation fragments (the firmware
-                // sometimes splits a single log line across two 0x0E
-                // frames); skip rendering them to keep the section readable
-                // — they're still in the bundle's moza-log.txt for full
-                // forensic context.
-                if (e.Text.Length == 0) continue;
-                sb.AppendLine($"  {ts} [{e.SourceName,-7}] {e.Text}");
+                sb.AppendLine($"  {ts} [{e.SourceName,-9}] {e.Text}");
             }
             return sb.ToString().TrimEnd();
         }

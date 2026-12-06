@@ -197,6 +197,14 @@ namespace Azom.Settings
         // Connection enabled (persisted toggle)
         public bool ConnectionEnabled { get; set; } = true;
 
+        // Last model name each new-protocol wheel reported, keyed by a hash of its
+        // MCU UID (never the raw UID — this file goes into diagnostics bundles).
+        // Lets DeviceProber identify a wheel whose firmware still answers the UID
+        // but not the model name, e.g. the original CS after its Table 8 fault.
+        // Replaced, not mutated, so a concurrent save serialises a stable copy.
+        public Dictionary<string, string> KnownWheelModels { get; set; }
+            = new Dictionary<string, string>(StringComparer.Ordinal);
+
         // Last-known physical pedal connectivity per mBooster lane, indexed
         // [throttle, brake, clutch] and keyed like the per-profile device
         // settings ("mbooster:<serial>" once interrogated, transport instance
