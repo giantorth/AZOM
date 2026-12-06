@@ -40,3 +40,15 @@ this plugin has never actually emitted, on the channel implicated in the storm.
 The base/pedal `0x0E` polls are unaffected; the plugin keeps the base alive via its group-`0x40` `StatusPollCommands`.
 
 Short-form host poll also sent ~1 Hz to device 0x13: 3-byte payload `00 01 XX` with 16-bit BE countdown counter starting at 0x013A (314). Base echoes back + 4 unknown bytes.
+
+### Unsolicited error-code reports (`0E [dev] 03 …`, device → host)
+
+While a device has an active error it re-sends `0E [dev] 03 [code hi] [code lo] 00 01` every 1–2 s, unprompted (raw group `0x0E`, no reply bit), alongside the one-off `[ERRO]diag_svr_event.c:86 error_code N occurs` log line. Byte 3 was `00` in every capture, so whether the code is 16-bit or byte 4 alone is open; the trailing `00 01` is undecoded.
+
+| Source | Code | Meaning | Evidence |
+|---|---|---|---|
+| wheel (`0x71` / `0x51`) | 30 (`1E`) | Table 8 param-store overwrite on the original CS | 1RHCD7NJ (`0x71`, R9), 81MY0VMA (`0x51`, R21 V2, every ~1.6 s for the whole capture); Pit House labels it an error unsupported in CS |
+| wheel (`0x71`) | 51 (`33`) | paddle calibration rejected | 1TYJZ6T7 (W17) |
+| main (`0x21`) | 40 / 41 / 42 (`28`–`2A`) | throttle / brake / clutch angle sensor not connected (the base's virtual pedal) | 81MY0VMA, all three every ~1.9 s; the same codes and meanings in Pit House's controller-error log for that R21. Benign |
+
+Plugin: `FirmwareDebugLog.RecordFrame` counts them per source and code for the Diagnostics "Error codes reported" list; a report from the locked wheel also counts as wheel liveness (see [`../devices/wheel-0x17.md`](../devices/wheel-0x17.md) § Legacy "CS").

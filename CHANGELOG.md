@@ -7,12 +7,17 @@ All notable changes to the AZOM plugin are documented here.
 ## Added
 
 - **Ready for upgrade to AZOM 2.0** adds support for retiring this plugin when 2.0 is released.
+- **Diagnostics list firmware error codes;** the codes the base and wheel keep reporting, with counts and times.
 
 ## Fixed
 
 ### Dashboards
 
 - **Wheel dashboard comes back after the PC wakes from sleep;** it stayed blank until telemetry was toggled off and on.
+
+### Wheelbase and wheel
+
+- **Original CS wheel no longer drops out of SimHub every 20 seconds;** once its firmware stopped answering, it was lost and re-detected in a loop.
 
 ## [1.7.7]
 

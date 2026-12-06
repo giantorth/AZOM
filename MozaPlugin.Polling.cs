@@ -500,8 +500,8 @@ namespace MozaPlugin
                 // Parameter" storm. On the matching R9 + bare-"CS" rig PitHouse
                 // never sends 0e→0x17 (verified cs v2(1).pcapng — it polls 0x0E
                 // only on the base, 0e12/0e13). Liveness is driven by the 0x00
-                // presence ACK (OnPresenceProbeAck → MarkWheelAlive) plus the
-                // wheel's continuous unsolicited 0x0e logs.
+                // presence ACK (wheel on 0x17) plus the locked wheel's continuous
+                // unsolicited 0x0E frames (0x71, or 0x51 for a wheel on 0x15).
                 _deviceManager.SendPresenceProbe(MozaProtocol.DeviceWheel);
 
                 // 1-byte 0x43 keepalive — sent to new-protocol wheels regardless of

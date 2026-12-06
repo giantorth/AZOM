@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MozaPlugin.Protocol;
 
 namespace MozaPlugin.Diagnostics
 {
@@ -13,7 +14,7 @@ namespace MozaPlugin.Diagnostics
     /// plugin ignores them, but they carry useful firmware-side visibility
     /// (parameter writes, init traces, occasional warnings) so we capture the
     /// most recent into a small ring buffer for the Diagnostics tab and bundle
-    /// export.
+    /// export. Subtype-0x03 error-code reports are counted per code alongside.
     ///
     /// Thread safety: a single shared lock guards all mutations. Writers run
     /// on the serial-read thread (one append per inbound 0x0E frame); the UI
@@ -58,10 +59,34 @@ namespace MozaPlugin.Diagnostics
         private DateTime _firstParamFailUtc;
         private DateTime _lastParamFailUtc;
 
+        /// <summary>One error code a device keeps reporting (subtype-0x03 frames).</summary>
+        public readonly struct ErrorCodeReport
+        {
+            public readonly string SourceName;
+            public readonly int Code;
+            public readonly long Count;
+            public readonly DateTime FirstUtc;
+            public readonly DateTime LastUtc;
+
+            public ErrorCodeReport(string sourceName, int code, long count, DateTime firstUtc, DateTime lastUtc)
+            {
+                SourceName = sourceName;
+                Code = code;
+                Count = count;
+                FirstUtc = firstUtc;
+                LastUtc = lastUtc;
+            }
+        }
+
+        // Kept apart from the ring: an active error is re-sent about once a second
+        // per code, which would push the log lines out.
+        private readonly Dictionary<(string Source, int Code), ErrorCodeReport> _errorCodes =
+            new Dictionary<(string Source, int Code), ErrorCodeReport>();
+
         /// <summary>
         /// Record a firmware-debug frame. <paramref name="rawDeviceId"/> is the
         /// nibble-swapped device byte from the wire (0x21 main bridge,
-        /// 0x71 wheel, 0xB1 display) — passed in raw form so the source label
+        /// 0x71 / 0x51 wheel, 0xB1 display) — passed in raw form so the source label
         /// can be derived locally and the caller doesn't need to know the swap.
         /// Empty text is recorded too (continuation frames split mid-string)
         /// so the ordering between adjacent fragments is preserved.
@@ -78,12 +103,12 @@ namespace MozaPlugin.Diagnostics
                 while (_entries.Count > MaxEntries)
                     _entries.RemoveFirst();
                 _totalReceived++;
-                // Wheel (0x71) param-store failures. The write-fail line is split
+                // Wheel param-store failures. The write-fail line is split
                 // across two frames at a point that moves with the digit count
                 // ("…Failed to Wri" + "te", "…Failed to Wr" + "ite"), so match its
                 // "Table Id N, ParamAddr M:" prefix — read-fail and "Written" lines
                 // never carry "ParamAddr".
-                if (rawDeviceId == 0x71 && text != null)
+                if (IsWheelSource(rawDeviceId) && text != null)
                 {
                     bool w = text.Contains("ParamAddr");
                     bool r = !w && text.Contains("Failed to Read Parameter");
@@ -100,14 +125,24 @@ namespace MozaPlugin.Diagnostics
         }
 
         /// <summary>
-        /// Record an inbound <c>[0x0E][dev][0x05][ascii…]</c> frame (dispatch layout,
-        /// framing stripped) and return its text, or null when the frame isn't a
-        /// subtype-0x05 log line. <paramref name="sourceName"/> overrides the label
-        /// derived from the device byte (a standalone device's 0x21 isn't the base).
+        /// Record an inbound group-0x0E frame (dispatch layout, framing stripped):
+        /// a <c>[0x0E][dev][0x05][ascii…]</c> log line, whose text is returned, or a
+        /// <c>[0x0E][dev][0x03][code hi][code lo]…</c> error-code report, counted per
+        /// code. Returns null for anything but a log line. <paramref name="sourceName"/>
+        /// overrides the label derived from the device byte (a standalone device's
+        /// 0x21 isn't the base).
         /// </summary>
         public string? RecordFrame(byte[] data, string? sourceName = null)
         {
-            if (data == null || data.Length < 4 || data[0] != 0x0E || data[2] != 0x05)
+            if (data == null || data.Length < 4 || data[0] != 0x0E)
+                return null;
+            if (data[2] == 0x03)
+            {
+                if (data.Length >= 5)
+                    RecordErrorCode(sourceName ?? SourceNameFor(data[1]), (data[3] << 8) | data[4]);
+                return null;
+            }
+            if (data[2] != 0x05)
                 return null;
             string text;
             try
@@ -123,6 +158,31 @@ namespace MozaPlugin.Diagnostics
             }
             Record(data[1], text, sourceName);
             return text;
+        }
+
+        private void RecordErrorCode(string source, int code)
+        {
+            var now = DateTime.UtcNow;
+            lock (_gate)
+            {
+                var key = (source, code);
+                _errorCodes[key] = _errorCodes.TryGetValue(key, out var prev)
+                    ? new ErrorCodeReport(source, code, prev.Count + 1, prev.FirstUtc, now)
+                    : new ErrorCodeReport(source, code, 1, now, now);
+            }
+        }
+
+        /// <summary>Error codes reported since the connection opened, one entry per
+        /// (source, code), in first-seen order.</summary>
+        public ErrorCodeReport[] ErrorCodeSnapshot()
+        {
+            lock (_gate)
+            {
+                var arr = new ErrorCodeReport[_errorCodes.Count];
+                _errorCodes.Values.CopyTo(arr, 0);
+                Array.Sort(arr, (a, b) => a.FirstUtc.CompareTo(b.FirstUtc));
+                return arr;
+            }
         }
 
         /// <summary>Wheel param-store fault summary: (write-fail count, read-fail
@@ -198,23 +258,32 @@ namespace MozaPlugin.Diagnostics
                 _firstParamFailUtc = default;
                 _lastParamFailUtc = default;
                 _recentParamFails.Clear();
+                _errorCodes.Clear();
             }
         }
+
+        // Either wheel id's log channel. Only one rim is attached at a time, so
+        // a fault from either is the wheel's.
+        private static bool IsWheelSource(byte rawDeviceId)
+            => rawDeviceId == MozaProtocol.WheelDeviceIdSwapped
+            || rawDeviceId == MozaProtocol.Wheel15DeviceIdSwapped;
 
         /// <summary>Map the raw (nibble-swapped) wire device byte to a
         /// human-readable source label for diagnostics. Unknown devices fall
         /// back to a hex display so unmapped firmware sources are still
         /// distinguishable in the log.</summary>
-        private static string SourceNameFor(byte rawDeviceId)
+        internal static string SourceNameFor(byte rawDeviceId)
         {
             // Wire device byte = swap(actual device id).
             // 0x21 ↔ 0x12 = main bridge
-            // 0x71 ↔ 0x17 = wheel
+            // 0x71 ↔ 0x17, 0x51 ↔ 0x15 = wheel
             // 0xB1 ↔ 0x1B = display sub-device
             switch (rawDeviceId)
             {
                 case 0x21: return "main";
-                case 0x71: return "wheel";
+                case MozaProtocol.WheelDeviceIdSwapped:
+                case MozaProtocol.Wheel15DeviceIdSwapped:
+                    return "wheel";
                 case 0xB1: return "display";
                 default:   return $"dev=0x{rawDeviceId:X2}";
             }

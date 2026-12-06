@@ -1277,15 +1277,25 @@ namespace MozaPlugin.UI
         /// <see cref="FirmwareDebugLog"/> for visibility. Empty by default
         /// because nothing else in the plugin acts on these; when present
         /// they're useful for understanding what the firmware is doing
-        /// across init / dashboard switches / setting writes.</summary>
+        /// across init / dashboard switches / setting writes. Error codes the
+        /// devices keep reporting (subtype 0x03) are summarised above them.</summary>
         public static string BuildFirmwareDebug(MozaPlugin plugin)
         {
             var log = plugin.FirmwareDebugLogForDiagnostics;
             var entries = log.Snapshot();
-            if (entries.Length == 0)
+            var errorCodes = log.ErrorCodeSnapshot();
+            if (entries.Length == 0 && errorCodes.Length == 0)
                 return $"(no firmware-debug frames captured; total received={log.TotalReceived})";
 
             var sb = new StringBuilder();
+            if (errorCodes.Length > 0)
+            {
+                sb.AppendLine("Error codes reported (subtype 0x03):");
+                foreach (var ec in errorCodes)
+                    sb.AppendLine(
+                        $"  [{ec.SourceName,-7}] code {ec.Code,3}  x{ec.Count}  " +
+                        $"{ec.FirstUtc.ToLocalTime():HH:mm:ss}–{ec.LastUtc.ToLocalTime():HH:mm:ss}");
+            }
             sb.AppendLine($"Recent frames: {entries.Length} shown / {log.TotalReceived} total received");
             // Param-store fault line: ≥5 failures = the wedge signature (a healthy
             // wheel logs none; one-off lines during init are below the threshold).

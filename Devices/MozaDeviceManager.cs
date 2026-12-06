@@ -97,16 +97,27 @@ namespace MozaPlugin.Devices
             }
         }
 
-        /// <summary>Unconditional "the wheel is present" mark, independent of the
-        /// locked wheel id. For evidence that identifies the wheel by itself —
-        /// e.g. an unsolicited firmware-debug log on the wheel's log channel
-        /// (dev 0x71) — where routing through <see cref="MarkWheelResponse"/>'s
-        /// id match would wrongly drop it for a wheel locked on 21/19 instead of
-        /// 23. Keeps the hot-swap poll-miss watchdog from re-detecting a wheel
-        /// that is demonstrably alive but has stopped answering a specific poll.</summary>
+        /// <summary>Unconditional "the wheel is present" mark, for evidence the
+        /// caller has already tied to the wheel — e.g. an unsolicited firmware-debug
+        /// frame from <see cref="IsLockedWheelRawId"/>. Keeps the hot-swap poll-miss
+        /// watchdog from re-detecting a wheel that is demonstrably alive but has
+        /// stopped answering a specific poll.</summary>
         public void MarkWheelAlive()
         {
             _wheelRespondedSinceLastPoll = true;
+        }
+
+        /// <summary>True when a frame's raw (nibble-swapped) device byte is the locked
+        /// new-protocol wheel: <c>0x71</c> for a wheel on 0x17, <c>0x51</c> for one on
+        /// 0x15. Before a lock the 0x17 default applies. False for a wheel locked on the
+        /// base id 0x13, whose byte the base's own frames carry (the base's replies keep
+        /// that lock alive anyway). Matching the lock, not either wheel id, stops a rim
+        /// swapped onto the other id from keeping a stale lock alive.</summary>
+        public bool IsLockedWheelRawId(byte rawDeviceId)
+        {
+            byte id = _wheelDeviceId;
+            return (id == MozaProtocol.DeviceWheel || id == MozaProtocol.DeviceWheel15)
+                && rawDeviceId == MozaProtocol.SwapNibbles(id);
         }
 
         public void ResetWheelResponseFlag()
