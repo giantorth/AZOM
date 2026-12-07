@@ -26,6 +26,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
 - **Channel mappings are saved to the dashboard the wheel shows;** a pick made while the previous switch was still finishing no longer leaves the selection, and later mapping edits, on a different dashboard.
+- **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is now detected at startup.
 
 ## [1.7.8]
 

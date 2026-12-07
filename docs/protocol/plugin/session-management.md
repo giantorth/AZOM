@@ -10,7 +10,7 @@ for the open frame layout.
 
 | Session | Symbol / use | Open behavior |
 |---------|--------------|---------------|
-| `0x01` | Management — wheel identity, log push, channel catalog binary | Plugin opens with `type=0x81`; waits up to **500 ms** for `fc:00` ACK before proceeding |
+| `0x01` | Management — wheel identity, log push, channel catalog binary | Plugin opens with `type=0x81`; waits up to **500 ms** for `fc:00` ACK (from when the frame is written, not queued) before proceeding |
 | `0x02` | Telemetry — `FlagByte`, tier definition + FF-prefixed settings push | Same as 0x01; opens in same USB write |
 | `0x03` | Aux — tile-server channel | Plugin opens it, then sends an empty tile-server state blob (12-byte envelope + zlib, chunked) once per connect via `SendTileServerState()`. Host→wheel only — the wheel never pushes back, but the plugin ACKs any unsolicited data |
 

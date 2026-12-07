@@ -411,14 +411,14 @@ namespace Azom.Telemetry
                     // 0x03 cycle flickered/rebooted the screen). 0x03 stays open from
                     // the initial cold-start open; the catalog doesn't ride it.
                     _catalogParser.ClearBuffer();
-                    try { _sessionLife.TryCloseSession(0x01, 300); } catch { }
-                    try { _sessionLife.TryCloseSession(0x02, 300); } catch { }
+                    try { _sessionLife.TryCloseSession(0x01, 300, cancel); } catch { }
+                    try { _sessionLife.TryCloseSession(0x02, 300, cancel); } catch { }
                     try { System.Threading.Thread.Sleep(250); } catch { }
                     if (cancel.IsCancellationRequested
                         || _state == TelemetryState.Idle || !_connection.IsConnected) return;
-                    _sessionLife.TryOpenSession(0x01, 500);
+                    _sessionLife.TryOpenSession(0x01, 500, cancel);
                     if (_state == TelemetryState.Idle || !_connection.IsConnected) return;
-                    _sessionLife.TryOpenSession(0x02, 500);
+                    _sessionLife.TryOpenSession(0x02, 500, cancel);
                 }
                 MozaLog.Debug(
                     $"[AZOM] Pre-init catalog wait: {totalWaited}ms — tier-def session resolved to " +
