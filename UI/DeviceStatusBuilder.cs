@@ -562,7 +562,7 @@ namespace Azom.UI
                 case MozaProtocol.DeviceEsWheel: return Strings.HubDevice_EsWheel;
                 case MozaProtocol.DevicePedals: return Strings.HubDevice_Pedals;
                 case MozaProtocol.DeviceHPattern: return Strings.HubDevice_Shifter;
-                case MozaProtocol.DeviceHandbrake: return Strings.HubDevice_Handbrake;
+                case MozaProtocol.DeviceHandbrake: return Strings.TabHeader_Handbrake;
                 default: return string.Format(Strings.HubDevice_Unknown, code);
             }
         }

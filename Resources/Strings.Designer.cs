@@ -899,7 +899,6 @@ namespace Azom.Resources
         public static string HubDevice_Dashboard => Get("HubDevice_Dashboard");
         public static string HubDevice_Pedals => Get("HubDevice_Pedals");
         public static string HubDevice_Shifter => Get("HubDevice_Shifter");
-        public static string HubDevice_Handbrake => Get("HubDevice_Handbrake");
         public static string HubDevice_EsWheel => Get("HubDevice_EsWheel");
         public static string HubDevice_Wheelbase => Get("HubDevice_Wheelbase");
         public static string HubDevice_Unknown => Get("HubDevice_Unknown");
