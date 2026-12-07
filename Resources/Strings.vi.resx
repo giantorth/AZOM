@@ -1150,4 +1150,5 @@ Tiếp tục?</value></data>
   <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Cổng {0}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Cổng hub {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Cổng bàn đạp</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Bàn đạp thụ động</value></data>
 </root>

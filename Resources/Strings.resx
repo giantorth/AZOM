@@ -1157,4 +1157,5 @@ Continue?</value></data>
   <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Port {0}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Hub port {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Pedal port</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Passive pedal</value></data>
 </root>

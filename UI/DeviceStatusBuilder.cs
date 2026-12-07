@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Azom.Devices;
 using Azom.Devices.Extensions;
+using Azom.Devices.MBooster;
 using Azom.Protocol;
 using Azom.Resources;
 
@@ -243,20 +244,27 @@ namespace Azom.UI
                 foreach (var c in boosters)
                 {
                     if (!c.Detected) continue;
+                    var units = c.ChainUnits();
+                    var settings = c.CurrentSettings;
                     var r = new Draft(DeviceStatusKeys.MBooster, Strings.TabHeader_MBooster, MozaDeviceCategory.MBooster)
                     {
                         Identity = new DeviceIdentity(DeviceIdentityKind.MBooster),
                         Tab = DeviceStatusTab.MBooster,
                         TrafficPipe = c.Connection,
-                        // Routed: the pedal id plus each chained unit proven on that bus.
-                        TrafficIds = c.MotorIds,
                     };
                     if (c.IsRouted) r.Pipe = c.Connection;
                     else r.PortLabel = c.PortName;
+                    r.Detail(PedalRoleName(c, units[0].axis, settings));
                     if (detected > 1)
-                        r.Detail(AzomPlugin.ScreenId(Devices.MBooster.MBoosterDeviceController.ShortIdentity(c.Identity)));
+                        r.Detail(AzomPlugin.ScreenId(MBoosterDeviceController.ShortIdentity(c.Identity)));
                     if (!c.IsConnected) r.Raise(DeviceStatusState.NotConnected);
                     rows.Add(r);
+                    // Routed: the pedal id plus each chained unit proven on that
+                    // bus; a chained unit's own id is its row's.
+                    var ids = new List<byte>(c.MotorIds);
+                    if (c.IsConnected)
+                        AddMBoosterPedals(plugin.MBoosterRegistry!, c, units, settings, r, ids, rows);
+                    r.TrafficIds = ids.ToArray();
                 }
             }
 
@@ -295,6 +303,74 @@ namespace Azom.UI
             if (plugin.IsMotionPresent)
                 rows.Add(new Draft(DeviceStatusKeys.Motion, "Motion Controller", MozaDeviceCategory.Motion)
                     { TrafficPipe = plugin.MotionController?.Connection });
+        }
+
+        // The pedals behind a lane's host, under its row in pedal order: units
+        // chained to it, and passive pedals wired into it. A chained unit the
+        // host heartbeat reaches but that hasn't answered, or that answers but
+        // holds no pedal yet, can't be configured: Identifying.
+        private static void AddMBoosterPedals(MozaMBoosterRegistry registry, MBoosterDeviceController c,
+            List<(byte dev, int axis, string? serial, string? model, bool answered)> units,
+            MBoosterDeviceSettings? settings, Draft host, List<byte> hostIds, List<Draft> rows)
+        {
+            var pedals = new List<(int axis, Draft row)>();
+            for (int i = 1; i < units.Count; i++)
+            {
+                var u = units[i];
+                var r = new Draft(DeviceStatusKeys.MBoosterPedal(c.Identity, u.axis >= 0 ? "ax" + u.axis : "0x" + u.dev.ToString("x2")),
+                        Strings.TabHeader_MBooster, MozaDeviceCategory.MBooster)
+                {
+                    Tab = DeviceStatusTab.MBooster,
+                    Parent = host,
+                    Art = DeviceDefinitionDeployer.MBoosterThumbnailKey,
+                };
+                r.Detail(PedalRoleName(c, u.axis, settings));
+                if (u.dev != 0)
+                {
+                    r.TrafficPipe = c.Connection;
+                    r.TrafficIds = new[] { u.dev };
+                    hostIds.Remove(u.dev);
+                }
+                if (u.dev == 0 || !u.answered || u.axis < 0) r.Raise(DeviceStatusState.Identifying);
+                pedals.Add((u.axis, r));
+            }
+
+            // Placement types, as the tabs use: last session's until live ones land.
+            var types = c.TabAxisTypes;
+            if (types != null)
+                foreach (int a in c.ConnectedAxisIndices())
+                {
+                    if (a >= types.Length || types[a] != 2) continue;
+                    var r = new Draft(DeviceStatusKeys.MBoosterPedal(c.Identity, "passive" + a),
+                            Strings.DeviceName_PassivePedal, MozaDeviceCategory.MBooster)
+                    {
+                        Tab = registry.IsPedalsTabPassive(c, a) ? DeviceStatusTab.Pedals : DeviceStatusTab.MBooster,
+                        Parent = host,
+                        Art = DeviceThumbnails.PassivePedal,
+                    };
+                    r.Detail(PedalRoleName(c, a, settings));
+                    pedals.Add((a, r));
+                }
+
+            // Unplaced units last; ties keep build order.
+            for (int i = 1; i < pedals.Count; i++)
+                for (int j = i; j > 0 && PedalOrder(pedals[j].axis) < PedalOrder(pedals[j - 1].axis); j--)
+                    (pedals[j], pedals[j - 1]) = (pedals[j - 1], pedals[j]);
+            foreach (var p in pedals) rows.Add(p.row);
+        }
+
+        private static int PedalOrder(int axis) => axis < 0 ? int.MaxValue : axis;
+
+        private static string? PedalRoleName(MBoosterDeviceController c, int axis, MBoosterDeviceSettings? settings)
+        {
+            if (axis < 0) return null;
+            switch (c.AxisRole(axis, settings))
+            {
+                case MBoosterRole.Throttle: return Strings.Option_Throttle;
+                case MBoosterRole.Brake: return Strings.Option_Brake;
+                case MBoosterRole.Clutch: return Strings.Option_Clutch;
+                default: return null;
+            }
         }
 
         // ===== USB ports nothing accounts for =====

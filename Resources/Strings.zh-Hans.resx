@@ -1150,4 +1150,5 @@ Id: {2}</value></data>
   <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>端口 {0}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>集线器端口 {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>踏板端口</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>无源踏板</value></data>
 </root>

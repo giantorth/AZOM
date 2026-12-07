@@ -206,8 +206,12 @@ out of the chain branch and fell into the host arm, so both units' Travel /
 feel-curve read-backs appeared 74 ms apart under the host's name (and would have
 fed the host's fingerprint); and the chained unit's `model-name` / `serial-a` /
 `serial-b` answers were logged as hex and discarded. Both are booked per unit
-now; the diagnostics dump prints `units=[0x12 host serial=…, 0x1d
-chained(answers) serial=…]` and each pedal's `host`/`remote` locality.
+now; the diagnostics dump prints `units=[0x12 host ax1 serial=…, 0x1d
+chained(answers) ax0 serial=…]` (`axN`: the pedal the unit holds; `—`: a
+chained pedal the heartbeat names that no answering unit holds yet) and each
+pedal's `host`/`remote` locality. The Status tab lists the same units
+(`ChainUnits`), each chained one under its host's row beside the host's
+passive pedals.
 
 **Follow-up, same rig on that build (01MCT5T0, 2026-09-16).** Routing held
 (`ax0 Throttle/active/remote → 0x1d`, `ax1 Brake/active/host → 0x12`; the

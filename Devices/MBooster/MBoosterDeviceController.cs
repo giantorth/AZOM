@@ -2997,12 +2997,21 @@ namespace Azom.Devices.MBooster
             return list;
         }
 
-        /// <summary>Every unit on this lane for the diagnostics dump: the host
-        /// first, then each chained id that answered or identified itself.
-        /// Serial is null until both halves are in.</summary>
-        public List<(byte dev, string? serial, string? model, bool answered)> ChainUnits()
+        /// <summary>Every unit on this lane: the host first, then each chained id
+        /// that answered or identified itself, then each pedal the host
+        /// heartbeat reaches over the chain link that no such unit holds yet
+        /// (dev 0). Axis is the pedal the unit holds, -1 until placed. Serial is
+        /// null until both halves are in.</summary>
+        public List<(byte dev, int axis, string? serial, string? model, bool answered)> ChainUnits()
         {
-            var list = new List<(byte, string?, string?, bool)> { (HostDeviceId, Serial, ModelName, Detected) };
+            var map = _roleToDevice;
+            int hostAxis = AxisOnUnit(map, HostDeviceId);
+            // A lone motor pedal is the host's own before any map exists.
+            var types = _axisTypes;
+            if (hostAxis < 0 && types != null && ActiveAxisCount == 1)
+                hostAxis = Array.IndexOf(types, (byte)1);
+            var list = new List<(byte, int, string?, string?, bool)> { (HostDeviceId, hostAxis, Serial, ModelName, Detected) };
+            var placed = new HashSet<int> { hostAxis };
             var ids = new SortedSet<byte>(AnsweredChainIds());
             lock (_unitIdentity) foreach (var d in _unitIdentity.Keys) ids.Add(d);
             foreach (var dev in ids)
@@ -3012,9 +3021,26 @@ namespace Azom.Devices.MBooster
                 lock (_unitIdentity)
                     if (_unitIdentity.TryGetValue(dev, out var p)) { a = p[0]; b = p[1]; model = p[2]; }
                 string? serial = !string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b) ? a + b : null;
-                list.Add((dev, serial, model, DeviceHasAnswered(dev)));
+                int axis = AxisOnUnit(map, dev);
+                placed.Add(axis);
+                list.Add((dev, axis, serial, model, DeviceHasAnswered(dev)));
             }
+            var loc = _roleLocality;
+            var connected = _connectedAxes;
+            if (loc != null)
+                for (int axis = 0; axis < loc.Length; axis++)
+                    if (loc[axis] == LocalityRemote && !placed.Contains(axis)
+                        && (connected == null || (axis < connected.Length && connected[axis])))
+                        list.Add((0, axis, null, null, false));
             return list;
+        }
+
+        private static int AxisOnUnit(Dictionary<int, byte>? map, byte dev)
+        {
+            if (map != null)
+                foreach (var kv in map)
+                    if (kv.Value == dev) return kv.Key;
+            return -1;
         }
 
         /// <summary>Chained mBooster ids this ROUTED lane has proven and may

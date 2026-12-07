@@ -1155,4 +1155,5 @@ Fortsette?</value></data>
   <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Port {0}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Hubport {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Pedalport</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Passiv pedal</value></data>
 </root>

@@ -1147,4 +1147,5 @@ Woof?</value></data>
   <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Boof {0}!</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Snarf Boof {0}!</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Wan Boof!</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Yowl Bork!</value></data>
 </root>

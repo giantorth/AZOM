@@ -1207,5 +1207,6 @@ namespace Azom.Resources
         public static string DeviceStatus_HubPortFmt => Get("DeviceStatus_HubPortFmt");
         public static string DeviceStatus_OnHubPortFmt => Get("DeviceStatus_OnHubPortFmt");
         public static string DeviceStatus_HubPedalPort => Get("DeviceStatus_HubPedalPort");
+        public static string DeviceName_PassivePedal => Get("DeviceName_PassivePedal");
     }
 }

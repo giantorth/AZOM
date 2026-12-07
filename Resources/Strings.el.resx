@@ -1149,4 +1149,5 @@ Id: {2}</value></data>
   <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Θύρα {0}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Θύρα {0} του hub</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Θύρα πεντάλ</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Παθητικό πεντάλ</value></data>
 </root>

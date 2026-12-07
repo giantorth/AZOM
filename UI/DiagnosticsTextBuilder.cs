@@ -509,10 +509,12 @@ namespace Azom.UI
                 $"  deviceReportedMaxThreshold={FmtKg(d.DeviceReportedMaxThresholdKg)}");
             // Every unit on the lane with the identity it reported — host and
             // each chained id — so a genuine chain shows two distinct serials
-            // and which chained ids ever answered.
+            // and which chained ids ever answered. "—": a chained pedal the
+            // heartbeat names that no answering unit holds yet.
             var units = new System.Collections.Generic.List<string>();
             foreach (var u in d.ChainUnits())
-                units.Add($"0x{u.dev:x2} {(u.dev == d.HostDeviceId ? "host" : u.answered ? "chained(answers)" : "chained(silent)")}" +
+                units.Add($"{(u.dev == 0 ? "—" : $"0x{u.dev:x2}")} {(u.dev == d.HostDeviceId ? "host" : u.answered ? "chained(answers)" : "chained(silent)")}" +
+                          $"{(u.axis >= 0 ? $" ax{u.axis}" : "")}" +
                           $" serial={(string.IsNullOrEmpty(u.serial) ? "—" : Redact(u.serial!, maskIds))} model={(string.IsNullOrEmpty(u.model) ? "—" : u.model)}");
             sb.AppendLine($"        units=[{string.Join(", ", units)}]");
             foreach (int a in d.ConnectedAxisIndices())

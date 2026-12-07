@@ -23,6 +23,8 @@ namespace Azom.UI
         public const string Handbrake = "HBP";
         public const string ShifterHgp = "HGP";
         public const string ShifterSgp = "SGP";
+        // A passive pedal wired into an mBooster.
+        public const string PassivePedal = "CRP2";
 
         private static readonly Dictionary<string, ImageSource?> Cache =
             new Dictionary<string, ImageSource?>(StringComparer.Ordinal);

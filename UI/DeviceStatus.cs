@@ -29,6 +29,9 @@ namespace Azom.UI
 
         /// <summary>A Universal Hub port (1-based) whose device has no row of its own.</summary>
         public static string HubPort(int port) => "hubport:" + port;
+
+        /// <summary>A chained unit or passive pedal behind the host of mBooster lane <paramref name="lane"/>.</summary>
+        public static string MBoosterPedal(string lane, string pedal) => "mbooster-pedal:" + lane + ":" + pedal;
     }
 
     /// <summary>Row state in rising priority: the highest condition on a row wins.</summary>

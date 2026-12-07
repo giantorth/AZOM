@@ -1150,4 +1150,5 @@ Fortfahren?</value></data>
   <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Anschluss {0}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Hub-Anschluss {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Pedalanschluss</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Passives Pedal</value></data>
 </root>
