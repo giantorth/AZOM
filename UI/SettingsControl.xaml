@@ -178,11 +178,13 @@
 
             <!-- Status tab row (UI/DeviceStatus.cs DeviceStatusRow): product
                  render (slot kept empty when none ships), name, connection/firmware
-                 line, problem text, actions, state. A child is indented under the
-                 device it's reached through, with a connector from the middle of the
-                 parent's picture slot (geometry: DeviceStatusRow.IndentWidth).
-                 Open Settings switches to the device's plugin tab; Open Device goes
-                 to its page in SimHub's Devices list. -->
+                 line, live traffic, actions, state, and problem text beneath. A child
+                 is indented under the device it's reached through, with a connector
+                 from the middle of the parent's picture slot (geometry:
+                 DeviceStatusRow.IndentWidth). The actions column is one shared size
+                 across the list, so the fixed-width traffic graphs line up. Open
+                 Settings switches to the device's plugin tab; Open Device goes to its
+                 page in SimHub's Devices list. -->
             <DataTemplate x:Key="DeviceStatusRowTemplate">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -202,18 +204,69 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <Image x:Name="Picture" Grid.Column="0" Width="54" Height="36" Margin="0,0,10,0" VerticalAlignment="Top"
                                    Source="{Binding Thumbnail}" Stretch="Uniform"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
-                                           TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Detail}" FontFamily="{StaticResource FontMono}" FontSize="12"
-                                           Foreground="{StaticResource TextFaintBrush}" Margin="0,2,0,0"
-                                           TextTrimming="CharacterEllipsis"
-                                           Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
+                            <StackPanel Grid.Column="1">
+                                <Grid MinHeight="36">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="StatusRowActions"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Detail}" FontFamily="{StaticResource FontMono}" FontSize="12"
+                                                   Foreground="{StaticResource TextFaintBrush}" Margin="0,2,0,0"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
+                                    </StackPanel>
+                                    <!-- Traffic to and from the device on its pipe over the last
+                                         minute (DeviceStatusTraffic): inbound cyan, outbound amber,
+                                         on a log scale of the serial link's byte cap, then the
+                                         outbound rate, refreshed once a second. Fixed widths
+                                         against the shared actions column: every graph is the
+                                         same length and starts at the same x. -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0"
+                                                DataContext="{Binding Traffic}"
+                                                Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <ctrl:BandwidthSparkline Width="240" Height="36" MinHeight="0"
+                                                                 InSamples="{Binding In}" OutSamples="{Binding Out}"
+                                                                 InBrush="{StaticResource CyanBrush}"
+                                                                 OutBrush="{StaticResource AmberBrush}"
+                                                                 InFillBrush="{StaticResource BwInAreaBrush}"
+                                                                 OutFillBrush="{StaticResource BwOutAreaBrush}"
+                                                                 LineThickness="2.5" MaxValue="1"/>
+                                        <TextBlock Text="{Binding OutText}" Width="72" Margin="8,0,0,0"
+                                                   VerticalAlignment="Center" TextAlignment="Right"
+                                                   FontFamily="{StaticResource FontMono}" FontSize="12"
+                                                   Foreground="{StaticResource AmberBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right"
+                                                Margin="12,0,0,0">
+                                        <StackPanel.Resources>
+                                            <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
+                                        </StackPanel.Resources>
+                                        <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
+                                                Margin="0,0,8,0" VerticalAlignment="Center"
+                                                Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
+                                        <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
+                                                Margin="0,0,8,0" VerticalAlignment="Center"
+                                                Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
+                                        <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconOptions}"
+                                                ToolTip="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
+                                                Margin="0,0,6,0" VerticalAlignment="Center"
+                                                Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
+                                        <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconUsb}"
+                                                ToolTip="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
+                                                Margin="0,0,8,0" VerticalAlignment="Center"
+                                                Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
+                                        <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
+                                                         Background="Transparent" BorderThickness="0" Padding="0"/>
+                                    </StackPanel>
+                                </Grid>
                                 <ItemsControl ItemsSource="{Binding Messages}" Margin="0,4,0,0" Focusable="False"
                                               Visibility="{Binding HasMessages, Converter={StaticResource BoolToVisibility}}">
                                     <ItemsControl.ItemTemplate>
@@ -223,27 +276,6 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
-                                <StackPanel.Resources>
-                                    <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
-                                </StackPanel.Resources>
-                                <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
-                                        Margin="0,0,8,0" VerticalAlignment="Center"
-                                        Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
-                                <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
-                                        Margin="0,0,8,0" VerticalAlignment="Center"
-                                        Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
-                                <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconOptions}"
-                                        ToolTip="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
-                                        Margin="0,0,6,0" VerticalAlignment="Center"
-                                        Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
-                                <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconUsb}"
-                                        ToolTip="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
-                                        Margin="0,0,8,0" VerticalAlignment="Center"
-                                        Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
-                                <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
-                                                 Background="Transparent" BorderThickness="0" Padding="0"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -378,7 +410,7 @@
                             <StackPanel>
                                 <TextBlock x:Name="StatusEmptyText" Text="{x:Static res:Strings.Status_NoDevicesDetected}"
                                            Style="{StaticResource MutedHintText}" Visibility="Collapsed"/>
-                                <ItemsControl x:Name="StatusDeviceList" Focusable="False"
+                                <ItemsControl x:Name="StatusDeviceList" Focusable="False" Grid.IsSharedSizeScope="True"
                                               ItemTemplate="{StaticResource DeviceStatusRowTemplate}"/>
                             </StackPanel>
                         </ctrl:SectionCard>

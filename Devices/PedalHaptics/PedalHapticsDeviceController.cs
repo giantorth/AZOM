@@ -116,6 +116,9 @@ namespace Azom.Devices.PedalHaptics
 
         public bool IsConnected => _connection.IsConnected;
 
+        /// <summary>The pipe this lane talks on: its own CDC port, or the owner's for a routed lane.</summary>
+        public MozaSerialConnection Connection => _connection;
+
         /// <summary>Probe for pedals relayed on this unit's pipe. No-op on a routed lane.</summary>
         public void PollRelayedPedals() => _relayedPedals?.Poll();
 

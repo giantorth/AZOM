@@ -413,19 +413,19 @@
 
                         <Path Data="{Binding ThirdLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"
                               Stroke="{TemplateBinding ThirdBrush}"
-                              StrokeThickness="1.5"
+                              StrokeThickness="{TemplateBinding LineThickness}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               Fill="{x:Null}"/>
                         <Path Data="{Binding OutLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"
                               Stroke="{TemplateBinding OutBrush}"
-                              StrokeThickness="1.5"
+                              StrokeThickness="{TemplateBinding LineThickness}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               Fill="{x:Null}"/>
                         <Path Data="{Binding InLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"
                               Stroke="{TemplateBinding InBrush}"
-                              StrokeThickness="1.5"
+                              StrokeThickness="{TemplateBinding LineThickness}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               Fill="{x:Null}"/>

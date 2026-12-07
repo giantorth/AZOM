@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows.Media;
 using Azom.Devices;
 
@@ -165,10 +166,68 @@ namespace Azom.UI
     }
 
     /// <summary>
+    /// A row's live traffic on the pipe it's reached through. Not part of row
+    /// equality: the host copies each tick's values into the bound rows' holders,
+    /// so changing rates redraw the graph without re-rendering the list.
+    /// </summary>
+    internal sealed class DeviceStatusTraffic : INotifyPropertyChanged
+    {
+        private static readonly double[] NoSamples = new double[0];
+
+        // 115200 baud 8N1 = 10 bits per byte.
+        private static readonly double LogLinkCap = Math.Log(1 + Azom.Protocol.MozaProtocol.BaudRate / 10.0);
+
+        /// <summary>The device's pipe is open; otherwise there's no graph.</summary>
+        public bool IsActive { get; private set; }
+        /// <summary>Oldest first, as a 0..1 share of the link's byte cap on a log
+        /// scale: a few bytes a second of polling still shows, and the busiest
+        /// device still reads highest.</summary>
+        public double[] In { get; private set; } = NoSamples;
+        public double[] Out { get; private set; } = NoSamples;
+        /// <summary>Outbound rate over the last second.</summary>
+        public string OutText { get; private set; } = "";
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public DeviceStatusTraffic() { }
+
+        /// <param name="inBytesPerSec">Bytes/s, oldest first.</param>
+        public DeviceStatusTraffic(double[] inBytesPerSec, double[] outBytesPerSec, double outLastSecond)
+        {
+            IsActive = true;
+            In = ToLogShare(inBytesPerSec);
+            Out = ToLogShare(outBytesPerSec);
+            OutText = BandwidthHistory.FormatRate(outLastSecond);
+        }
+
+        private static double[] ToLogShare(double[] bytesPerSec)
+        {
+            var share = new double[bytesPerSec.Length];
+            for (int i = 0; i < share.Length; i++)
+                share[i] = Math.Log(1 + Math.Max(0, bytesPerSec[i])) / LogLinkCap;
+            return share;
+        }
+
+        /// <param name="counter">Also take <see cref="OutText"/>; the host passes it once a second.</param>
+        public void CopyFrom(DeviceStatusTraffic other, bool counter)
+        {
+            bool activityChanged = IsActive != other.IsActive;
+            if (activityChanged) { IsActive = other.IsActive; Raise(nameof(IsActive)); }
+            if (!ReferenceEquals(In, other.In)) { In = other.In; Raise(nameof(In)); }
+            if (!ReferenceEquals(Out, other.Out)) { Out = other.Out; Raise(nameof(Out)); }
+            // A row coming back shows a fresh figure, not the one it went idle with.
+            if ((counter || activityChanged) && OutText != other.OutText) { OutText = other.OutText; Raise(nameof(OutText)); }
+        }
+
+        private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    /// <summary>
     /// One line of the Status tab, in tree order: a device's children follow it,
     /// one <see cref="Depth"/> deeper. Immutable apart from <see cref="CanOpenSettings"/>,
-    /// which the host sets from its tab visibility before diffing; equality
-    /// covers every field so an unchanged list skips the re-render.
+    /// which the host sets from its tab visibility before diffing, and
+    /// <see cref="Traffic"/>, which it updates in place; equality covers every
+    /// other field so an unchanged list skips the re-render.
     /// </summary>
     internal sealed class DeviceStatusRow : IEquatable<DeviceStatusRow>
     {
@@ -190,6 +249,9 @@ namespace Azom.UI
         public string ThumbnailKey { get; }
 
         public ImageSource? Thumbnail => DeviceThumbnails.Get(ThumbnailKey);
+
+        /// <summary>This row's own holder, never shared, so copying into it touches one row.</summary>
+        public DeviceStatusTraffic Traffic { get; }
 
         public DeviceStatusSeverity Severity => SeverityOf(State);
 
@@ -227,7 +289,7 @@ namespace Azom.UI
 
         public DeviceStatusRow(string key, string name, string detail, DeviceStatusState state, string stateText,
             IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null,
-            int depth = 0, bool isLastChild = false, string? thumbnailKey = null)
+            int depth = 0, bool isLastChild = false, string? thumbnailKey = null, DeviceStatusTraffic? traffic = null)
         {
             Key = key ?? "";
             Name = name ?? "";
@@ -241,6 +303,7 @@ namespace Azom.UI
             Depth = depth;
             IsLastChild = isLastChild;
             ThumbnailKey = thumbnailKey ?? "";
+            Traffic = traffic ?? new DeviceStatusTraffic();
         }
 
         public static DeviceStatusSeverity SeverityOf(DeviceStatusState state)

@@ -121,6 +121,16 @@
         <GradientStop Color="{StaticResource AmberColor}" Offset="0"/>
         <GradientStop Color="#00FFB84D" Offset="1"/>
     </LinearGradientBrush>
+    <!-- Status-row traffic graph fills: stay tinted to the baseline so a
+         row-sized graph reads as solid areas, not lines. -->
+    <LinearGradientBrush x:Key="BwInAreaBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#9900E5FF" Offset="0"/>
+        <GradientStop Color="#3300E5FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BwOutAreaBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#99FFB84D" Offset="0"/>
+        <GradientStop Color="#33FFB84D" Offset="1"/>
+    </LinearGradientBrush>
     <!-- Third-series fill (blue) — mBooster pedal-trace graph's Clutch line. -->
     <LinearGradientBrush x:Key="BwThirdFillBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource BlueColor}" Offset="0"/>

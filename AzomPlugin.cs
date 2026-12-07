@@ -195,6 +195,13 @@ namespace Azom
             new UI.BandwidthHistory(TempHistorySamples);
         internal UI.BandwidthHistory BandwidthHistory => _bandwidthHistory;
 
+        // Per-device traffic for the Status-tab row graphs, on the same timer:
+        // 120 × 0.5 s = 1 min, as many points as a row-sized graph resolves.
+        private const int DeviceTrafficSamples = 120;
+        private readonly UI.DeviceTrafficHistory _deviceTrafficHistory =
+            new UI.DeviceTrafficHistory(DeviceTrafficSamples, TempHistoryIntervalMs);
+        internal UI.DeviceTrafficHistory DeviceTrafficHistory => _deviceTrafficHistory;
+
         // Live-torque history for the Base-tab graph, and the sole feed for the
         // AzomPlugin.CurrentTorque* / MaxTorque properties. Sampled on a background
         // timer, NOT on the WPF dispatcher: the per-sample work (a wire read plus

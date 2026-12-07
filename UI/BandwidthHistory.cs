@@ -87,6 +87,13 @@ namespace Azom.UI
             }
         }
 
+        public static string FormatRate(double bytesPerSec)
+        {
+            if (bytesPerSec < 1024) return $"{bytesPerSec:F0} B/s";
+            if (bytesPerSec < 1024 * 1024) return $"{bytesPerSec / 1024:F1} KB/s";
+            return $"{bytesPerSec / (1024.0 * 1024):F2} MB/s";
+        }
+
         public sealed class Snapshot
         {
             public Snapshot(double[] inSamples, double[] outSamples, bool hasRate,

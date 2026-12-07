@@ -27,7 +27,7 @@ namespace Azom.UI
             // Capacity readout mirrors the graph's saturation ceiling so the
             // label and the chart's full-scale line agree.
             if (BandwidthGraphViz.MaxValue > 0)
-                BandwidthCapacityText.Text = FormatBytesPerSec(BandwidthGraphViz.MaxValue);
+                BandwidthCapacityText.Text = BandwidthHistory.FormatRate(BandwidthGraphViz.MaxValue);
             RefreshLiveDisplays();
         }
 
@@ -133,11 +133,11 @@ namespace Azom.UI
             BandwidthGraphViz.OutSamples = snap.Out;
             if (!snap.HasRate) return;
 
-            BandwidthInValueText.Text = FormatBytesPerSec(snap.InRate);
-            BandwidthOutValueText.Text = FormatBytesPerSec(snap.OutRate);
+            BandwidthInValueText.Text = BandwidthHistory.FormatRate(snap.InRate);
+            BandwidthOutValueText.Text = BandwidthHistory.FormatRate(snap.OutRate);
             // Inline "max NN" suffix once any traffic has been seen.
-            BandwidthInPeakText.Text  = snap.PeakIn  > 0 ? $"max {FormatBytesPerSec(snap.PeakIn)}"  : "";
-            BandwidthOutPeakText.Text = snap.PeakOut > 0 ? $"max {FormatBytesPerSec(snap.PeakOut)}" : "";
+            BandwidthInPeakText.Text  = snap.PeakIn  > 0 ? $"max {BandwidthHistory.FormatRate(snap.PeakIn)}"  : "";
+            BandwidthOutPeakText.Text = snap.PeakOut > 0 ? $"max {BandwidthHistory.FormatRate(snap.PeakOut)}" : "";
         }
 
         // One geometry rebuild per refresh tick — the same as the temperature
@@ -179,13 +179,6 @@ namespace Azom.UI
             // decimal where there is one.
             string scaleNm = scale == Math.Floor(scale) ? $"{scale:F0}" : $"{scale:F1}";
             TorqueScaleText.Text = rated > 0 ? $"{scaleNm} Nm" : $"{scaleNm} Nm (auto)";
-        }
-
-        private static string FormatBytesPerSec(double bps)
-        {
-            if (bps < 1024) return $"{bps:F0} B/s";
-            if (bps < 1024 * 1024) return $"{bps / 1024:F1} KB/s";
-            return $"{bps / (1024.0 * 1024):F2} MB/s";
         }
 
         // ===== Graph selector (Bandwidth | Torque) =====

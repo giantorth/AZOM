@@ -657,13 +657,14 @@ namespace Azom
                 _pollTimer.AutoReset = true;
                 _pollTimer.Start();
 
-                // Base-tab temperature- and bandwidth-graph history sampler — runs
-                // for the plugin's whole life so the graphs show their full window
-                // the moment the settings panel opens. Reads the temps that the 5 s
-                // _pollTimer refreshes; UI-independent by design.
+                // Base-tab temperature- and bandwidth-graph and Status-tab traffic
+                // history sampler — runs for the plugin's whole life so the graphs
+                // show their full window the moment the settings panel opens. Reads
+                // the temps that the 5 s _pollTimer refreshes; UI-independent by design.
                 _tempHistoryTimer = new Timer(TempHistoryIntervalMs);
                 _tempHistoryTimer.Elapsed += SampleTemperatureHistory;
                 _tempHistoryTimer.Elapsed += SampleBandwidthHistory;
+                _tempHistoryTimer.Elapsed += SampleDeviceTrafficHistory;
                 _tempHistoryTimer.AutoReset = true;
                 _tempHistoryTimer.Start();
 

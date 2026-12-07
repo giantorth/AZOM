@@ -610,6 +610,9 @@ namespace Azom.Protocol
         /// </summary>
         public string CaptureLabel { get; set; } = "wheelbase";
 
+        /// <summary>Wire bytes this pipe carried per bus id (Status-tab traffic graphs).</summary>
+        internal BusTrafficCounters Traffic { get; } = new BusTrafficCounters();
+
         /// <summary>
         /// USB Product ID from device enumeration (the Windows registry, or sysfs
         /// under Wine/Proton). Null only when neither source saw the device and it
@@ -1983,6 +1986,7 @@ namespace Azom.Protocol
                                 $"[AZOM] WIRE sess=0x{sess:X2} type=0x{type:X2} seq={seqWire} " +
                                 $"totalLen={data.Length} payload={bodyLen}B first8={first8}");
                         }
+                        Traffic.AddRx(MozaProtocol.SwapNibbles(data[1]), wirePos - frameStart);
                         // Capture stays on the read thread so wire-trace
                         // timestamps remain reception times, not dispatch times.
                         SerialTrafficCapture.Instance.RecordRx(CaptureLabel, data);
@@ -2358,6 +2362,8 @@ namespace Azom.Protocol
                 port.Write(stuffBuf, 0, len);
                 Interlocked.Add(ref _txWireBytes, len);
                 Interlocked.Exchange(ref _consecutiveIoErrors, 0);
+                // msg is the whole frame: 7E len group device ...
+                if (msg.Length > 3) Traffic.AddTx(msg[3], len);
                 SerialTrafficCapture.Instance.RecordTx(CaptureLabel, msg);
                 _budget.Record(len);
                 return len;
@@ -2947,6 +2953,7 @@ namespace Azom.Protocol
         {
             _shutdownRequested = true;
             Disconnect();
+            Traffic.Retire();
             // After Disconnect has joined the dispatch thread; the enqueue and
             // wait paths both tolerate ObjectDisposedException regardless.
             try { _rxSignal.Dispose(); } catch { }

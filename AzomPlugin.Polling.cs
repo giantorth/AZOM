@@ -226,6 +226,14 @@ namespace Azom
             catch (Exception ex) { MozaLog.Warn($"[AZOM] Bandwidth-history sample failed: {ex.Message}"); }
         }
 
+        // Background feed for the Status-tab per-device traffic graphs, on _tempHistoryTimer.
+        private void SampleDeviceTrafficHistory(object sender, ElapsedEventArgs e)
+        {
+            if (IsShuttingDown) return;
+            try { _deviceTrafficHistory.Sample(); }
+            catch (Exception ex) { MozaLog.Warn($"[AZOM] Device-traffic sample failed: {ex.Message}"); }
+        }
+
         // Background feed for live torque: the Base-tab graph's history ring and
         // the whole AzomPlugin.CurrentTorque* / MaxTorque family. Ungated — the
         // properties are read by dashboards with the settings panel shut, and one

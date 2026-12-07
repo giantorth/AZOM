@@ -31,6 +31,8 @@ namespace Azom.UI
         private IReadOnlyList<DeviceStatusRow>? _statusDevices;
         private IReadOnlyList<DeviceStatusRow>? _statusOffline;
         private StatusTabBadge? _statusBadge;
+        // Row traffic counters change once a second: every other 500 ms refresh.
+        private readonly IntervalGate _statusCounterGate = new IntervalGate(900);
 
         // The badge every tick; the lists only while the tab is shown. Runs after
         // the per-tab refreshes, which settle the tab visibility CanOpenSettings reads.
@@ -39,7 +41,7 @@ namespace Azom.UI
             var now = DateTime.UtcNow;
             bool shown = StatusTab.IsSelected;
             var report = DeviceStatusBuilder.Build(_plugin, now, StatusHintBuilder.Build(_plugin, now),
-                includeSimHubDevices: shown);
+                includeSimHubDevices: shown, includeTraffic: shown);
 
             var badge = report.AttentionCount > 0 ? new StatusTabBadge(report.AttentionCount, report.HasError) : null;
             if (!Equals(badge, _statusBadge))
@@ -51,10 +53,16 @@ namespace Azom.UI
             if (!shown) return;
 
             foreach (var row in report.Devices) row.CanOpenSettings = IsTabShown(TabFor(row.Tab));
+            bool counter = _statusCounterGate.TryPass();
             if (!DeviceStatusRow.ListEquals(_statusDevices, report.Devices))
             {
                 StatusDeviceList.ItemsSource = report.Devices;
                 _statusDevices = report.Devices;
+            }
+            else
+            {
+                for (int i = 0; i < report.Devices.Count; i++)
+                    _statusDevices![i].Traffic.CopyFrom(report.Devices[i].Traffic, counter);
             }
             if (!DeviceStatusRow.ListEquals(_statusOffline, report.Offline))
             {
