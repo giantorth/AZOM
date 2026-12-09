@@ -372,6 +372,11 @@ namespace MozaPlugin
                 && TryPrimableWheelCfgKey(r.Name, out var primeKey))
                 _hardwareApplier.PrimeWheelCfgFromDevice(primeKey, r.IntValue, r.Name);
 
+            // Original CS RPM colours: readback feeds the colour reconcile.
+            if (r.Name != null && r.ArrayValue != null && !r.IsWriteEcho
+                && r.Name.StartsWith("wheel-rpm-color", StringComparison.Ordinal))
+                _hardwareApplier.PrimeWheelRpmColorFromDevice(r.Name, r.ArrayValue);
+
             // Extended LED group presence: any response from a group proves it exists.
             if (r.Name != null)
             {
@@ -402,9 +407,10 @@ namespace MozaPlugin
             switch (deviceId)
             {
                 case MozaProtocol.DeviceWheel:
-                    // Presence ACK from 0x17 — the active liveness heartbeat that
-                    // replaced the per-tick model-name read. Id-matched, so a rim at
-                    // 0x17 can't keep a stale 0x15 lock alive after a swap.
+                case MozaProtocol.DeviceWheel15:
+                    // Presence ACK from the locked wheel — the active liveness
+                    // heartbeat that replaced the per-tick model-name read. Id-matched,
+                    // so a rim on the other id can't keep a stale lock alive after a swap.
                     _deviceManager.MarkWheelResponse(deviceId);
                     break;
                 case MozaProtocol.DeviceDash:

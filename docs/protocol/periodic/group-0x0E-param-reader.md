@@ -1,6 +1,6 @@
 ## Other periodic commands
 
-### Group 0x0E parameter table reader / debug console (host → devices 0x12/0x13/0x17, ~9 Hz)
+### Group 0x0E parameter table reader / debug console (host → devices 0x12/0x13/0x15/0x17, ~9 Hz)
 
 Pithouse sends 158 per session. Host reads EEPROM parameters sequentially and receives firmware debug log output.
 
@@ -26,11 +26,11 @@ Debug log entries confirm `0x40/1E` channel config commands write to EEPROM. Dia
 
 > The MOZA Motion Controller (motion platform, separate USB device PID `0x2000`) is the heaviest user of this group seen so far: it narrates every mode change, port map, error and fault dump as `cmd=05` ASCII lines from the controller *and* from each actuator, and Motion Manager sweeps `00 00 [idx]` registers on all of them at ~1 Hz. Same frame shapes as here; catalog in [`../motion/firmware-log-0x0E.md`](../motion/firmware-log-0x0E.md).
 
-Starts ~1s after session opens. Per-device targeting is **setup-dependent**: on the R5 `extreme_dogging` capture Pithouse polls base (0x12), wheel (0x17, 68 frames) and pedals (0x13); on the R9 + bare-"CS" capture (`cs v2(1).pcapng`) it polls `0x0E` **only on the base** (`0e12`/`0e13`) and sends **zero** `0e17` to the wheel.
+Starts ~1s after session opens. Per-device targeting is **setup-dependent**: on the R5 `extreme_dogging` capture Pithouse polls base (0x12), wheel (0x17, 68 frames) and pedals (0x13); on the R9 + bare-"CS" capture (`cs v2(1).pcapng`) it polls `0x0E` **only on the base** (`0e12`/`0e13`) and sends **zero** `0e17` to the wheel. On the R21 V2 + bare "CS" (herve069, CS at `0x15`) it does poll the wheel: two passes over `00 00 01`–`00 00 14`, `00 01 2c`–`00 01 40`, `00 01 90`–`00 01 91` and `00 0f a0`–`00 0f ba` (70 reads), all answered with no read failures logged. The values are not all unset: 19 `FFFFFFFF`, 26 `00008000`, zeros, and small numbers in the `00 0f ..` block, five of which changed between passes (`0f a1`, `0f a3`, `0f ab`, `0f ad`, `0f ae`).
 
 **Wheel poll removed from the plugin (do not re-add to 0x17).** The plugin briefly sent a fixed wheel param poll `7E 03 0E 17 00 00 01` every ~5 s, added as a presumed keepalive. It was removed because:
 - The response is always the unset sentinel — `8E 71 00 00 01 FF FF FF FF` (index 01 → value `0xFFFFFFFF`); the bare-"CS" rim has these param tables unprovisioned, so no useful data ever comes back. (Pithouse on R5 sweeps indices 01..06+, all `FF FF FF FF`.)
-- Pithouse does **not** poll the wheel's param manager on the matching R9 rig, so it isn't load-bearing there.
+- Pithouse does **not** poll the wheel's param manager on the matching R9 rig, so it isn't load-bearing there. (On the R21 V2 rig it does, without failures; the plugin still doesn't.)
 - Group `0x0E` is the param-manager channel (`param_manage.c`) — the same code that emits the legacy-"CS" `Table 8: Failed to Read Parameter` storm (see [`../devices/wheel-0x17.md`](../devices/wheel-0x17.md)); poking it on the wheel is at best pointless and at worst implicated in that storm.
 
 **A second, accidental `0x0E` emitter also existed and is now gone.** Twelve slots of

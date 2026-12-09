@@ -20,6 +20,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Original CS wheel no longer drops out of SimHub every 20 seconds;** once its firmware stopped answering, it was lost and re-detected in a loop.
 - **Original CS wheel is recognised after a SimHub restart even when its firmware has faulted;** it was missing from Devices and Control Mapper until the base was power-cycled.
 - **AZOM backs off the original CS while its firmware is faulted;** it stops writing settings and re-reading identity until the wheel reconnects.
+- **AZOM talks to the original CS like Pit House does;** it reads identity once, rewrites only the RPM colours that differ, and stops probing empty wheel IDs.
 
 ### Diagnostics
 
