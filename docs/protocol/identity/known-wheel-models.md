@@ -14,6 +14,7 @@ the full identity probe order.
 | `W17` | CS Pro | 16 RPM LEDs (single series), 8 button LEDs, no flag LEDs, 4 knobs | n/a | physical hardware inspection |
 | `FSR` | FSR **V1** display wheel (box "FSR1") | integrated display; 10 RPM LEDs, 10 light-up buttons (group `0x3F` live telemetry observed) | not captured | `usb-capture/fsr1/FSR1 with game.pcapng` |
 | `RS Leather # W00` | RS V2 | 10 RPM LEDs, 10 button LEDs (owner-confirmed), no flag LEDs, screenless | not captured | live serial capture, user diagnostics bundle 2026-07-30 (VPV9RA4Z) |
+| `CS` | original CS (predecessor of CS V2) | 10 RPM LEDs only | not captured | Pit House device info in the Pit House report sent with 81MY0VMA: hw `RS21-D01-HW SM-CU-V03`, sw `RS21-D01-MC SW`, fw 1.2.6.5. On that R21 V2 it answers at **`0x15`**, not `0x17` (see [`../devices/wheel-0x17.md`](../devices/wheel-0x17.md) § Legacy "CS") |
 | `Display` | Display sub-device (inside VGS-class wheels) | n/a | `01 02 00 00` | wrapped 0x43 probe; see [`display-sub-device.md`](display-sub-device.md) |
 
 Full identity reply for the `FSR` wheel (USB capture `usb-capture/fsr1/FSR1 with game.pcapng`,
@@ -116,7 +117,8 @@ or dev-type (which are shared across the base MCU's modules `0x12/0x13/0x18/0x19
 
 The base does **not** echo-answer arbitrary ids: `0x14/0x15/0x16/0x17/0x1A/0x1C`
 and out-of-range ids (`0x22/0x44/0x55/0x99/0xAA`) are all silent. Only the
-real modules above respond.
+real modules above respond. (On this R5. On an R21 V2, `0x15` is where an
+original `CS` rim answers.)
 
 **Plugin handling.** The plugin probes `0x18` via the dedicated `es-wheel-*`
 identity commands (device type `es-wheel`, parser hint maps the swapped id

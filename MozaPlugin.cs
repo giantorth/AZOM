@@ -493,7 +493,8 @@ namespace MozaPlugin
 
         public PluginManager PluginManager { set => _pluginManager = value; }
         public ImageSource? PictureIcon => NavIcon.Value;
-        public string LeftMenuTitle => "AZOM";
+        // Tells the two menu entries apart while AZOM 2.0 runs alongside.
+        public string LeftMenuTitle => _dormant ? "AZOM 1.x" : "AZOM";
 
         // Wheel-with-screen nav icon. Cyan tint for SimHub's dark nav.
         private static readonly Lazy<ImageSource> NavIcon = new Lazy<ImageSource>(BuildNavIcon);
@@ -911,6 +912,8 @@ namespace MozaPlugin
 
         public System.Windows.Controls.Control GetWPFSettingsControl(PluginManager pluginManager)
         {
+            if (_dormant) return CreateDormantControl();
+
             // The WPF UI thread predates plugin Init, so the CurrentUICulture
             // we assigned in Init lives on a different thread. Re-apply it here
             // (we are on the UI thread) so that {x:Static res:Strings.X} bindings

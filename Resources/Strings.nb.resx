@@ -1008,4 +1008,10 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Full fading</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Oppdateringsfrekvens (s)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Skaler effekter</value></data>
+  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 kjører</value></data>
+  <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Start SimHub på nytt for å fullføre byttet av AZOM-versjon.</value></data>
+  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0 (AzomPlugin.dll) er installert, men slått av i SimHub.</value></data>
+  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Bytt til 2.0</value></data>
+  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Fjern 2.0</value></data>
+  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 er allerede installert</value></data>
 </root>

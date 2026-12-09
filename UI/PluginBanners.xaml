@@ -19,6 +19,42 @@
          SimHub device page. The host supplies the outer horizontal margin. -->
     <StackPanel>
 
+        <!-- 0. AZOM 2.0 (AzomPlugin.dll) is installed but not running, or a switch
+             between it and this plugin needs a SimHub restart. Driven by
+             PluginBanners.xaml.cs (Integration/SuccessorPlugin.cs). -->
+        <Border x:Name="SuccessorBanner"
+                Visibility="Collapsed" Margin="0,8,0,0"
+                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+                Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock x:Name="SuccessorBannerText"
+                               FontFamily="{StaticResource FontUi}" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource CyanBrush}"
+                               TextWrapping="Wrap"/>
+                    <TextBlock x:Name="SuccessorBannerErrorText"
+                               Style="{StaticResource MutedHintText}"
+                               TextWrapping="Wrap" Visibility="Collapsed" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button x:Name="SuccessorSwitchButton"
+                            Content="{x:Static res:Strings.Button_SwitchToAzom2}"
+                            Click="SuccessorSwitch_Click" Margin="0,0,8,0"/>
+                    <Button x:Name="SuccessorRemoveButton"
+                            Content="{x:Static res:Strings.Button_RemoveAzom2}"
+                            Click="SuccessorRemove_Click"/>
+                    <Button x:Name="SuccessorRestartButton"
+                            Content="{x:Static res:Strings.Button_RestartSimHub}"
+                            Click="SuccessorRestart_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
         <!-- 1. Status-hint banners (port-locked, restart-required,
              profile-not-added, telemetry parked/degraded). -->
         <ItemsControl x:Name="HintList" KeyboardNavigation.TabNavigation="None">

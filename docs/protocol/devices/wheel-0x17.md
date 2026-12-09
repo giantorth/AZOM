@@ -1,6 +1,6 @@
 ## Steering Wheel (Device `0x17` / 23)
 
-This covers all Moza steering wheels, including models with integrated display screens (e.g. formula-style wheels that show speed, gear, lap time). Live game telemetry (group `0x43`) is sent here by Pithouse — confirmed by USB capture. Wheels with integrated displays use that data to drive the screen internally. See [`../telemetry/`](../telemetry/) for the full topology and telemetry analysis.
+This covers all Moza steering wheels, including models with integrated display screens (e.g. formula-style wheels that show speed, gear, lap time). Exception: the original bare `CS` on an R21 V2 answers at `0x15` (frames carry `0x51`); see the legacy-CS section. Live game telemetry (group `0x43`) is sent here by Pithouse — confirmed by USB capture. Wheels with integrated displays use that data to drive the screen internally. See [`../telemetry/`](../telemetry/) for the full topology and telemetry analysis.
 
 ### Identity Queries (read-only)
 
@@ -472,11 +472,12 @@ table:
 ```
 
 These arrive on the firmware-debug channel (wire group `0x0E`, subtype `0x05`,
-dev `0x71`). The sweep wedges the param subsystem: identity readback dies, the
-wheel stops answering presence polls, and the plugin drops into a ~20 s re-detect
-("dogging") loop. Users report this as the wheel "crashing".
+dev `0x71`, or `0x51` for a CS at `0x15`, below). The sweep wedges the param
+subsystem: identity readback dies, the wheel stops answering presence polls, and
+the plugin drops into a ~20 s re-detect ("dogging") loop. Users report this as the
+wheel "crashing".
 
-**Plugin-caused, not inherent firmware self-validation.** The same wheel
+**On the R5, plugin-caused.** The same wheel
 (`wheel_wnfw`) on the same R5 base, driven by **MOZA Pit House**
 (`extreme_dogging.pcapng`), emits **zero** `Failed to Read/Write Parameter`
 lines — Pit House validates only param Tables 3/4/11/12 and never pokes Table 8.
@@ -501,13 +502,119 @@ are **not** the fault signal.)
   sweep about 30 s later. But FJJK8BX7 persisted Params 34–42 the same way at
   10:26:14, and no loop followed through 10:31. Unresolved.
 
+**Pit House alone triggers it on an R21 V2 (81MY0VMA, 2026-12-06).** A bare `CS`
+(fw 1.2.6.5, hw `RS21-D01-HW SM-CU-V03`, sw `RS21-D01-MC SW`) on an R21 V2 (base fw
+1.2.11.8, later 1.2.10.13) over the wireless quick release (base log: `nrf
+successfully paired`, `Reconnect the Wnfw Wheel!`). This rim answers at device
+**`0x15`** and logs as **`0x51`**; `0x17` stays silent. The match rests on the MCU
+UID: the plugin's `0x15` reply and Pit House's device info end in the same digits.
+The reporter also sent a Pit House bug report whose device logs were recorded
+while Pit House held the port:
+
+- The `Table 8: Failed to Read Parameter` sweep appears on 12 days from 2026-09-26
+  to 2026-11-30, 17 episodes lasting from about a minute to 80 min (53 172 lines on
+  2026-09-27). Each starts mid-table (param 4–120). On 2026-11-30 the wheel's own
+  logs run right up to it, so that one began mid-session, not before a port open.
+- About half end in the 1RHCD7NJ error-30 sequence. On 2026-11-30: `Table Id 8,
+  ParamAddr 11: Failed to Write` ~100 times in 3 s, a `diag_svr_event.c` error line,
+  then ParamAddr 13/14. Afterwards four write failures for ParamAddr 11–14 recur
+  every few to ~25 minutes. The heartbeat shows `AdaptiveMode:1` and the `Calib0/1` range
+  drifting (2366 → 2380 → 2368), so the writer may be the wheel's own paddle
+  auto-calibration (unconfirmed).
+- Pit House's controller-error log has error 30 for the CS since 2026-09-04,
+  labelled as an error unsupported in CS that needs a Pit House update.
+- 2026-11-27, Assetto Corsa Rally: the sweep started ~22 min into driving (15:03)
+  and ran to 16:18. For exactly that window Pit House's handshake timeouts for the
+  wheel rose from ~4/min to ~10/min, then fell to ~3/min. Pit House kept the wheel
+  connected; the reporter's description was LEDs not matching the game while the
+  buttons kept working.
+
+The plugin bundle opened onto a wheel already in this state: `0e 51 03 00 1e 00 01`
+(error 30) from the first frame, every ~1.6 s for the whole capture. The wheel
+answered `0x40` reads, `0x02`, `0x06` (MCU UID) and `0x11`, but never model-name,
+sw, hw, serial, `0x04`, `0x05` or `0x09`. The reporter says Pit House can't detect
+the wheel in that state either until the base is power-cycled. On this rim the
+fault is the firmware's; the plugin has to ride it out (liveness and storm guard
+below), not avoid it. ZKHHTA9M (same rig, plugin with the liveness fix) opened the
+same way: error 30 from the first second and 11 min of unanswered model-name reads.
+The plugin held the lock but could never name the wheel, so SimHub and Control
+Mapper showed no CS (fixed by the UID cache below).
+
+**Onset with the plugin attached (V0SM548S, same rig).** After a base power cycle
+the wheel booted healthy (`ParamTableValidate: Found Table Id 8 Successfully`,
+model `CS` at 16:51:55). The plugin's connect-time RPM-colour writes landed
+(`Table 8, Param 33…41 Written`). From then on the host sent the wheel only the
+1-byte `0x43` keepalive every 5 s and a model-name read every 10 s, all answered. At
+16:53:59, 2 min after the colour writes, the sweep started at Param 60 and ran about
+three passes (368 lines in 35 s). Model-name went unanswered from then on. At
+16:54:34 the wheel's log stopped mid-line. 4 s later the base logged
+`daemon_wheel.c:427 steer_connected 0`, 7 s after that it re-paired the NRF link
+(`Reconnect the Wnfw Wheel!`), and the wheel booted again and answered as `CS`. No
+error 30 this time. The capture can't tell a wheel reset from the user re-seating
+the rim. This rim's log arrives in 24-byte chunks with `\n` ending each line, so a
+`Failed to Read Parameter` line spans three frames. The storm guard matched single
+frames until 1.7.8 and never fired on this wheel.
+
+**Pit House on the same rig, healthy (herve069, 2026-12-08).** Pit House held the
+port for ~85 s with no game running; no sweep, no error 30. What it sends the CS at
+`0x15`:
+
+- Presence `00` (~2/s) and `43 00` (~1/s). `0x17` gets the same two frames and never
+  answers. No wheel reads go to `0x17`, and no group-`0x40` reads to `0x13`.
+- Identity once per connect.
+- The ten RPM colours at connect (`40 15 1f 00 ff NN`, 18 reads over two passes). The
+  CS answers each with its stored value (`c0 51 1f 00 ff NN rr gg bb`). A colour is
+  written only on a user edit (`3f 15 1f 00 ff 09 …` → `Table 8, Param 42 Written`).
+- Settings reads at connect, then every ~2 s for two ~10 s stretches, all answered:
+  `1e`, `1c`, `22 01`, `21`, `24 ff 01`, `0d`, `20`, `1d`, `1b 00 ff`, `05`, `0b`, plus
+  `13` (`ff ff ff ff`) and `0c`. The sleep-light reads return real values (`20 00`,
+  `21 00 00`, `22 01 13 88`, `24 ff 01 ff 56 f7 fc`), so this firmware (1.2.6.5) has
+  those params although the plugin's `CS` entry sets `HasSleepLight` false.
+- Seven writes at connect, interleaved with those reads. Each carries the value the
+  wheel reports, and each is still logged as a Table 8 write (table below), so this
+  firmware doesn't skip a same-value write.
+- Group `0x0E` param reads to `0x15` (70 indices, two passes), all answered with no
+  read failures (see
+  [`../periodic/group-0x0E-param-reader.md`](../periodic/group-0x0E-param-reader.md)).
+- Never `40 18` (rpm-value1), `40 03` (paddles mode), `40 09` (clutch point), or an
+  LED frame while no game runs.
+
+The base was already reporting error 148 and main errors 40–42 before Pit House
+opened the port.
+
+**What the plugin sends this rim (`WheelModelInfo.LegacyParamStore`).**
+
+- Presence and keepalive go to the locked id. A presence ACK from `0x15` counts as
+  liveness.
+- Detection asks only telemetry-mode (`40 1c`) on `0x15`/`0x17` for the first 2 s;
+  rpm-value1 and model-name follow only if nothing has locked by then. A rim that
+  attaches after that window still gets one of each.
+- Identity is read once per connect (per plugin instance, so a reload still re-reads
+  it). No paddles-mode or clutch-point reads.
+- The RPM colours are read when the model resolves. The apply writes a colour only
+  where the readback differs, through the readback reconcile the shifter and FCS use.
+  A CS that answers no colour read gets no colour writes. User edits write through.
+- No reads to other wheel ids while locked on `0x15`/`0x17`. Only an ES lock (`0x13`)
+  still probes them.
+- The LED keepalive keeps running with no game: SimHub idle effects are the user's
+  choice.
+- Still unlike Pit House: no `0x0E` param reads, no sleep-light reads or writes, no
+  repeated settings reads.
+
 **CS Table 8 layout.** On this firmware Table 8 plays the role Table 2 has on
-newer rims. From the param-write echoes in those two bundles:
+newer rims. From the param-write echoes in those bundles and herve069:
 
 | Param | Meaning | Evidence |
 |---|---|---|
 | 5 | `paddles-mode` | `3f 17 03 0N` → `Table 8, Param 5 Written` (W17: Table 2 Param 5). The echo printed `Written: 1` for wire values 3, 2 and 1 alike. |
+| 7 | `paddle-adaptive-mode` (`0b`) | `3f 15 0b 01` → `Written: 1` (herve069; the heartbeat's `AdaptiveMode`). Paired with Param 28 by value: their two echoes arrived in the opposite order to the writes. |
 | 11–14 | probably the four paddle-calibration values (`Calib0`/`Calib1` Max/Min) | Right after a Pit House paddle calibration (1RHCD7NJ, already in progress before the plugin's first wheel frame): `Table Id 8, ParamAddr 11: Failed to Write` ×17 at ~18 ms, `[ERRO]param_manage.c:321 Table 8 Param 11 overrewrite`, `[ERRO]diag_svr_event.c:86 error_code 30 occurs`, then one failure each for ParamAddr 12/13/14. Error 30 was then re-reported as `0e 71 03 00 1e 00 01` (0x1E = 30) once a second for 46 s until the base re-enumerated. The new calibration still survived the next wheel reboot (`Calib0[Max:3632 Min:3071]` at the 10:39:36 heartbeat). |
+| 20 | `telemetry-idle-effect` (`1d 00`) | `3f 15 1d 00 02` → `Written: 2` (herve069) |
+| 21 | `telemetry-mode` (`1c 00`) | `3f 15 1c 00 01` → `Written: 5`, not the wire value (herve069) |
+| 22 | `rpm-brightness` (`1b 00 ff`) | `3f 15 1b 00 ff 50` → `Written: 80` (herve069) |
+| 24 | `telemetry-idle-interval` (`1e 00`) | `3f 15 1e 00 02 0b b8` → `Written: 3000` (herve069) |
+| 28 | `idle-timeout` (`21`) | `3f 15 21 00 00` → `Written: 0` (herve069) |
+| 32 | `idle-color` (`24 ff 01 ff`) | `3f 15 24 ff 01 ff 56 f7 fc` → `Written: 5699580` (`0x56F7FC`, herve069) |
 | 33–42 | RPM LED colours 0–9 | `3f 17 1f 00 ff 0N rr gg bb` → `Table 8, Param 33+N Written: <rgb>` |
 
 **Default calibration = paddles stuck pressed (FJJK8BX7).** The heartbeat showed
@@ -531,18 +638,47 @@ calibration fixes it (see `paddles-calibration`).
   exists. A genuinely new wheel earns these reads by being added to
   `KnownModels`, not by speculative probing.
 - The idle keepalives in `PollStatus` — group `0x00` presence poll and the 1-byte
-  group `0x43` keepalive — are PitHouse-parity and stay on. The group `0x0E`
+  group `0x43` keepalive, both to the locked wheel id — are PitHouse-parity and stay
+  on. The group `0x0E`
   **param poll to the wheel was removed**: PitHouse does not poll the wheel's
-  param manager on the matching R9 rig (it polls `0x0E` only on the base), the
+  param manager on the matching R9 rig (it polls `0x0E` only on the base; on the
+  R21 V2 rig it does, herve069), the
   response was always the unset sentinel `FF FF FF FF`, and `0x0E` is the
   `param_manage.c` channel that emits this storm — see
   [`../periodic/group-0x0E-param-reader.md`](../periodic/group-0x0E-param-reader.md).
 
 **Runtime self-protection (implemented 2026-08-10).** `FirmwareDebugLog.ParamStormActive` counts param failures
-(`Failed to Read Parameter` lines, plus write failures matched on `ParamAddr`) in a trailing 10 s window; ≥ 3 marks a storm (and logs a
+(`Failed to Read Parameter` lines, plus write failures matched on `ParamAddr`) from either wheel log channel (`0x71` / `0x51`) in a trailing 10 s window; ≥ 3 marks a storm (and logs a
 one-time SimHub warning so it's on record even if the user never opens the pane).
-While a storm is active the plugin skips the heavy LED-capability read batch on
+Matching runs on whole lines: chunks are joined per source up to their `\n` (see
+[`../periodic/group-0x0E-param-reader.md`](../periodic/group-0x0E-param-reader.md)).
+While a storm is active the plugin skips the heavy model-dependent read batch on
 re-detect (so it stops feeding the dogging loop) and the AZOM pane raises a header
 banner whose "Enable Serial Capture" button jumps the user to the serial-capture
 section so they can grab the traffic for us. The keepalives above are
 intentionally exempt.
+
+**Held writes.** While the store is failing (`FirmwareDebugLog.WheelParamStoreFaulted`:
+a storm, or error 30 re-reported within the last 10 s) `ApplyWheelToHardware` writes
+no persistent wheel settings, colour arrays included, since on this rim they are
+Table 8 Params 33–42. Held values aren't cached, so the apply after the wheel
+re-detects writes whatever differs. User edits still write through.
+
+**Identifying a faulted wheel (UID cache).** A faulted CS answers `0x06` (MCU UID)
+but not model-name. `MozaPluginSettings.KnownWheelModels` maps a truncated SHA-256 of
+each new-protocol wheel's UID to the model it last reported (never the raw UID; the
+settings file goes into bundles). When model-name is still unanswered 5 s after
+detection and the UID is known, `DeviceProber.TryRestoreWheelModelFromUid` resolves
+the wheel as that model through the normal first-sight path. The fallback sends
+nothing itself, and the profile apply it triggers is held while error 30 lasts. A
+live reply to the detect-time read (retried for up to 60 s; the CS's identity isn't
+re-read after that) confirms the model, or triggers the normal hot-swap reset if it
+differs. Diagnostics mark a remembered model. Whether a faulted CS takes LED frames
+is unconfirmed.
+
+**Liveness through the fault.** Every group-`0x0E` frame from the locked wheel's own
+channel (`0x71` on `0x17`, `0x51` on `0x15`), log line or error-code report, resets the
+poll-miss watchdog (`MozaDeviceManager.IsLockedWheelRawId`). A wheel whose identity
+reads have died stays detected while it keeps logging; only a real rim/link drop,
+which silences the channel, trips the re-detect (three silent 5 s polls). In 81MY0VMA the longest gap
+between `0x51` frames was 1.7 s (3.4 s counting log lines alone).

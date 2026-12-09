@@ -493,16 +493,17 @@ namespace MozaPlugin
                 _deviceManager.ResetWheelResponseFlag();
 
                 // Active wheel maintenance. The 0x00 presence poll and the 1-byte
-                // 0x43 keepalive (below) replicate PitHouse's idle footprint to
-                // 0x17. The group-0x0E param poll is deliberately NOT sent: group
+                // 0x43 keepalive (below) replicate PitHouse's idle footprint to the
+                // locked wheel (0x17, or 0x15 for the original CS on an R21 V2 —
+                // herve069). The group-0x0E param poll is deliberately NOT sent: group
                 // 0x0E is the param-manager channel (param_manage.c) itself, and
                 // poking it on the wheel provokes the Table-8 "Failed to Read
                 // Parameter" storm. On the matching R9 + bare-"CS" rig PitHouse
                 // never sends 0e→0x17 (verified cs v2(1).pcapng — it polls 0x0E
                 // only on the base, 0e12/0e13). Liveness is driven by the 0x00
-                // presence ACK (OnPresenceProbeAck → MarkWheelAlive) plus the
-                // wheel's continuous unsolicited 0x0e logs.
-                _deviceManager.SendPresenceProbe(MozaProtocol.DeviceWheel);
+                // presence ACK plus the locked wheel's continuous unsolicited 0x0E
+                // frames (0x71, or 0x51 for a wheel on 0x15).
+                _deviceManager.SendPresenceProbe(_deviceManager.WheelPresenceProbeId);
 
                 // 1-byte 0x43 keepalive — sent to new-protocol wheels regardless of
                 // display capability. PitHouse sends this exact frame to the
@@ -536,6 +537,12 @@ namespace MozaPlugin
                     MozaLog.Info("[AZOM] Wheel param-store storm cleared — resuming identity rechecks.");
                 }
 
+                // Model still unresolved past the first tick: a wheel that answers its
+                // MCU UID but not the model name (faulted original CS) takes the model
+                // it last reported; see TryRestoreWheelModelFromUid.
+                if (DetectionState.NewWheelDetected && WheelModelInfo == null)
+                    _deviceProber?.TryRestoreWheelModelFromUid();
+
                 // wheel-model-name recheck: triggers initial identity resolution
                 // and hot-swap model-change detection. Every tick while unresolved
                 // (fast identity, as before); once resolved the presence ACK is the
@@ -551,7 +558,13 @@ namespace MozaPlugin
                 // continuous unsolicited 0x0E logs; a genuine unplug still trips the
                 // miss watchdog, and a rim swap re-resolves identity on re-detect.
                 bool fsr1IdentitySettled = IsFsr1DisplayWheel && WheelModelInfo != null;
-                if (!paramStorm && !fsr1IdentitySettled
+                // Original CS: once per connect, like Pit House (herve069). Settled
+                // once this instance has issued the wheel's reads, so a plugin reload
+                // still gets the one reply that triggers RereadWheelAfterReload.
+                bool legacyCsIdentitySettled = DetectionState.NewWheelDetected
+                    && WheelModelInfo?.LegacyParamStore == true
+                    && _deviceProber?.WheelReadsIssued == true;
+                if (!paramStorm && !fsr1IdentitySettled && !legacyCsIdentitySettled
                     && (WheelModelInfo == null
                         || ++_wheelModelRecheckTick >= WheelModelRecheckInterval))
                 {
