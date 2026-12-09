@@ -255,7 +255,7 @@ What the plugin sends in full control mode (`MotionGameFeed.PoseFrame`, `MozaMot
 
 | Part | Rule |
 |------|------|
-| f0 / f1 | the pose angle × 0.9 (game mode turns about 0.75 of an angle into tilt; 0.75 felt tamer than the game mode build from the seat); with *Max performance* the true angle, each held only to the angle that moves an actuator 65 mm |
+| f0 / f1 | the pose angle 1:1, so SimHub's pose, which VR motion compensation reads, is what the platform does (until the VR MC race fix the angle was × 0.9, game mode turning about 0.75 of an angle into tilt; strength is now set in the SimHub profile); with *Max performance* each held only to the angle that moves an actuator 65 mm |
 | Travel | `PoseLimiter`, on the travel the platform is meant to end up with: pitch and roll are each eased off towards Max Available Stroke × 50 mm (where the controller puts one axis in game mode), then \|heave\| + pitch travel + roll travel, the furthest any actuator moves, is held to stroke × 62 mm (game mode's own maximum, above) by scaling the whole pose back. The angles sent are 70 · atanh(travel / 70), which undoes the controller's soft limit on a mode 11 angle, so up to about 72 mm can be asked of one actuator for 62 mm meant. Not with max performance, which leaves it all to the controller |
 | Speed, acceleration | each axis, as the actuator travel it causes, moves at no more than 210 mm/s and changes speed by no more than 1080 mm/s². A frame that arrives late counts as 0.05 s at most, so a stall is not caught up in one step (10.5 mm at most per frame). Not with max performance |
 | f6 | 25.5 · atanh(mm / 25.5), mm held within ±0.9 · 25.5, which undoes the soft limit: the platform sits where the profile's heave asks up to about 23 mm |

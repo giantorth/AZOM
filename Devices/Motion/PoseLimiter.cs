@@ -28,14 +28,6 @@ namespace MozaPlugin.Devices.Motion
         public const double FullTravelMm = 62.0;
 
         /// <summary>
-        /// Share of a pose angle tilted by without Max performance. Game mode at Pitch / Roll 100 % (bench: a 1° step
-        /// moves an actuator 6.7 mm on a 1029 mm rig, where 1° is 8.98 mm). Full control follows angles
-        /// 1:1 and game mode gives about 0.75 of it; without Max performance the pose is scaled to 0.9,
-        /// a little above game mode, as tuned from the seat (0.75 felt tamer than the game mode build).
-        /// </summary>
-        public const double DefaultTiltShare = 0.9;
-
-        /// <summary>
         /// Caps without Max performance, as actuator travel. Chosen from recorded laps (13 Nov 2026): a
         /// lap at full profile gains asked for an 84 mm swing on one axis within 0.3 s and the rig
         /// hopped; these hold the largest such swing to about 56 mm, close to the largest driven without a

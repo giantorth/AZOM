@@ -2144,8 +2144,10 @@ catches a type-load mismatch once and disables the integration rather than the p
 ### Motion compensation with the HMA150
 
 SimHub's VR motion compensation (`SixDofsMotionCompensation.Update`) builds the seat pose from
-the primary `GeometryResult`, and `MotionDevice.Update` calls it **after** `Output.Update` on the
-same result: geometry → output → MC. `Geometry6DOFsBypass` gives the MC nothing about the rig:
+the primary `GeometryResult` and writes it as six doubles to `Local\motionRigPose`, which
+OpenXR-MotionCompensation reads. `MotionDevice.Update` calls it on the motion thread right after
+`Output.Update` hands the same result over, but before any output's worker has run on it (below).
+`Geometry6DOFsBypass` gives the MC nothing about the rig:
 
 - `Update` hard-codes `MotionCompensationRotationCenter = (0, 0, 0)` and sets
   `MotionCompensationHasPrimaryYaw`; its settings hold only per-axis capacities (no length, width,
@@ -2169,8 +2171,38 @@ actuators retracted.
 
 The HMA150 keeps the bypass (switching to the 4-corner geometry would add its 50°/s angular spike
 limiter and stroke down-scaling to the pose, and change the Manual control slider ranges). Instead
-`MozaHma150Output.UpdateInternal`, after
-streaming, calls `Hma150MotionCompensation.Apply`:
+the plugin writes the pivot (and the driven pose) into the result itself, **on the motion thread,
+right before the MC reads it**.
+
+**Why not from the output.** `MotionDevice.Update` (9.13.11) builds a new `CompositeGeometryResult`
+every tick (`GeometryAggregator.UpdateCore`; the bypass sets a new `RotationCenter (0, 0, 0)` each
+time), calls `Output.Update(result)` and then `IMotionCompensation.Update(…, result, …)` straight
+away. `Output` is the `ControllersAggregatorOutput`, whose `UpdateInternal` only hands the result to
+each sub-output's `OutputWorker` (`SetState`); `MozaHma150Output.UpdateInternal` runs later on that
+worker thread. Up to 9.13.5 the worker slept `RefreshRateMs` between frames, so writes from the
+output almost never reached the MC. 9.13.6 added `ControllerFramePacing`: with
+`MotionPluginSettings.SynchronizeMotionControllers` (UI *Synchronize motion controllers*, on by
+default) `SetState` → `NotifyFrame` wakes the worker as the frame is handed over, so the worker's
+writes and the MC's reads of the same result raced. The MC reads `MotionState` once and
+`MotionCompensationRotationCenter` three times (sway, surge, heave), so it got SimHub's pose or the
+driven one, the seat pivot or the rig's, or a mix, frame by frame: the view jumped in cycles while
+motion ran (fine with motion off, where no output runs).
+
+**How.** `Hma150MotionCompensationHook` wraps the entries of `MotionDevice.MotionCompensations`
+(private `IMotionCompensation[]`, one element: `OpenXRMC`; read by `Update`,
+`UpdateTransitionToZero` and `EnsureInactive` only, while the UI uses the `OpenXRMC` property).
+`IMotionCompensation` is internal, so the wrapper is generated at run time
+(`InterfaceProxyBuilder`: a dynamic assembly with `IgnoresAccessChecksToAttribute` for
+`SimHub.Plugins.Motion`, as `DispatchProxy` does; checked on .NET Framework 4.8 x86 against
+9.13.11). Every member forwards; `Update` calls `Hma150MotionCompensationGate.Before` (→
+`MozaHma150Output.ApplyMotionCompensation` → `Hma150MotionCompensation.Apply`), then SimHub's MC,
+then `After` in a finally, which puts SimHub's own `MotionState` back for SimHub's other readers.
+The output attaches on its first update per device and detaches on stop and dispose. A missing
+field or a refused proxy is logged once and nothing is applied (the MC then uses SimHub's pose and
+the seat pivot, steadily). `tests/simhub-interface` checks the field and the single
+`Update(…, CompositeGeometryResult, …)`.
+
+**What `Apply` writes:**
 
 - **Pivot**, from the controller's front-to-rear actuator spacing (the panel's rig length, read
   back from `0x1F/08`; `MozaMotionController.RigLengthReadMm`) and the output settings
@@ -2180,14 +2212,17 @@ streaming, calls `Hma150MotionCompensation.Apply`:
   the centre position). Not written until the spacing has been read and both seat values are set.
   One `RotationCenter` is reused until a value changes.
 - **Driven pose (pose source, full control mode; `McUseDrivenPose`, on by default):** `MotionState`
-  is replaced by a copy with the pitch, roll and heave the controller is driven to
+  is replaced by a `DrivenMotionState` copy with the pitch, roll and heave the controller is driven to
   (`MozaMotionController.TryGetDrivenPose`, published each full control tick from
   `PoseLimiter.IntendedPitchMm / IntendedRollMm / HeaveMm`, at most 200 ms old), and yaw, surge and
   sway zeroed (the platform has none). The tilt is `asin(travel / (spacing / 2))` on the
-  controller's stored spacing, which the panel's rig length and width set to the real one. SimHub
-  can hand a result back to the output (Manual control, Hop-in), so streaming reads SimHub's own
-  state through `Hma150MotionCompensation.SimHubState`, never the copy. The game telemetry source
-  (game mode) leaves SimHub's pose: the controller's own cueing there is not modelled.
+  controller's stored spacing, which the panel's rig length and width set to the real one. The copy
+  carries SimHub's own state, and the output's worker, which may read the result at any moment,
+  streams through `Hma150MotionCompensation.SimHubState`, never the copy. The pose source tilts by
+  SimHub's angles 1:1 (no tilt share since the race fix), so the driven pose differs from SimHub's
+  only where the limiter or the controller's soft limits hold the pose back; it updates at the
+  lane's 33 Hz, SimHub's pose at the motion thread's rate. The game telemetry source (game mode)
+  leaves SimHub's pose: the controller's own cueing there is not modelled.
 
 The geometry tab of the MC monitor stays empty: it is drawn from the geometry's 3D view.
 

@@ -184,7 +184,7 @@ namespace MozaPlugin.Devices.Motion
         public static MotionTelemetryFrame PoseFrame(double pitchDegrees, double rollDegrees, double heaveMm,
             MotionTelemetryFrame? game, double crestPush, double tiltScale)
         {
-            // tiltScale: share of the pose angle to tilt by (1 = the true angle; PoseLimiter.DefaultTiltShare without Max performance).
+            // tiltScale: share of the pose angle to tilt by (1 = the true angle, what the HMA150 output sends).
             // ±30° only keeps the numbers sane; the lane's travel limit is the real bound.
             double scale = Math.Max(0.0, Math.Min(1.0, Finite(tiltScale)));
             double pitch = Math.Max(-30.0, Math.Min(30.0, Finite(pitchDegrees) * scale));
