@@ -54,10 +54,11 @@ namespace Azom.Devices
         internal static readonly string[] NewWheelCoreReadCommands = new[]
         {
             "wheel-telemetry-mode",
-            // Input modes — paddles/clutch/stick exist on every new-protocol wheel.
-            // Knob input modes (wheel-knob-mode, wheel-knob-signal-modeN) are
-            // deferred to BuildNewWheelLedReadCommands: they go only to models we
-            // have positively identified, so the param-fragile rims never see them.
+            // Stick mode exists on every new-protocol wheel. Paddle mode + clutch
+            // point wait for the model (NewWheelInputReadCommands); knob input modes
+            // (wheel-knob-mode, wheel-knob-signal-modeN) are deferred to
+            // BuildNewWheelLedReadCommands: they go only to models we have
+            // positively identified, so the param-fragile rims never see them.
             //
             // Sleep-light reads (wheel-idle-mode/timeout/speed/color) are
             // deliberately NOT here. This list is issued at first wheel-detect,
@@ -69,7 +70,15 @@ namespace Azom.Devices
             // a loop). The idle reads are deferred to
             // BuildNewWheelLedReadCommands, gated on WheelModelInfo.HasSleepLight,
             // once the model is known.
-            "wheel-paddles-mode", "wheel-clutch-point", "wheel-stick-mode",
+            "wheel-stick-mode",
+        };
+
+        /// <summary>Paddle mode + clutch point, read once the model is known. Not on the
+        /// original CS (<see cref="WheelModelInfo.LegacyParamStore"/>): Pit House never
+        /// reads them there (herve069).</summary>
+        internal static readonly string[] NewWheelInputReadCommands = new[]
+        {
+            "wheel-paddles-mode", "wheel-clutch-point",
         };
 
         /// <summary>
@@ -100,17 +109,15 @@ namespace Azom.Devices
             // pickers from the wheel's stored values on a fresh profile.
             if (isFsr1) return System.Array.Empty<string>();
 
-            // Bare RPM-only rims (the legacy "CS": RPM LEDs, no buttons / knobs /
-            // flags / sleep light) have essentially no readable LED settings, and
-            // every group-param read we issue is for a new-protocol param this old
-            // firmware doesn't implement — which storms its Table 8 param manager
-            // ("Failed to Read Parameter" sweep → dead identity → re-detect loop).
-            // PitHouse never reads these from this wheel. We drive its RPM LEDs by
-            // writing colours directly; nothing needs reading back. Read nothing.
-            if (info.RpmLedCount > 0 && info.ButtonLedCount == 0 && info.KnobCount == 0
-                && !info.HasFlagLeds && !info.HasSleepLight)
+            // Original CS: only the RPM colours, which Pit House reads at connect
+            // (herve069). They feed the colour reconcile, so a colour the wheel
+            // already holds is never re-written to its Table 8 store.
+            if (info.LegacyParamStore)
             {
-                return System.Array.Empty<string>();
+                var colors = new string[info.RpmLedCount];
+                for (int i = 0; i < colors.Length; i++)
+                    colors[i] = $"wheel-rpm-color{i + 1}";
+                return colors;
             }
 
             // Sleep-light (idle breathing) settings — read only on wheels that
@@ -169,8 +176,8 @@ namespace Azom.Devices
             // rotary encoders with no configurable knob LEDs (KnobCount == 0) — gating
             // these on it hid the signal-mode selector on every one of them. Issued for
             // any POSITIVELY IDENTIFIED model; the two early returns above already keep
-            // the param-fragile rims out (FSR V1 reads nothing, and so does the bare
-            // "CS" shape), and an unidentified model stays out for the same reason the
+            // the param-fragile rims out (FSR V1 reads nothing, the original CS only its
+            // RPM colours), and an unidentified model stays out for the same reason the
             // extended LED-group probes below do.
             //
             // A catalogued WheelModelInfo.KnobEncoderCount is authoritative and bounds
@@ -228,6 +235,18 @@ namespace Azom.Devices
             }
 
             return cmds.ToArray();
+        }
+
+        /// <summary>Everything read once the model is known: <see cref="NewWheelInputReadCommands"/>
+        /// (skipped on the original CS) followed by <see cref="BuildNewWheelLedReadCommands"/>.</summary>
+        internal static string[] BuildNewWheelModelReadCommands(WheelModelInfo? info, bool isFsr1 = false)
+        {
+            var led = BuildNewWheelLedReadCommands(info, isFsr1);
+            if (info?.LegacyParamStore == true) return led;
+            var all = new string[NewWheelInputReadCommands.Length + led.Length];
+            NewWheelInputReadCommands.CopyTo(all, 0);
+            led.CopyTo(all, NewWheelInputReadCommands.Length);
+            return all;
         }
 
         internal static readonly string[] OldWheelSettingsReadCommands = new[]
@@ -342,7 +361,9 @@ namespace Azom.Devices
         // Set once this instance has issued the wheel's detect-time read cascade.
         // Per instance like MozaData, so a persistent-wire reload starts it false
         // while LastKnownWheelModel rides the bag — see RereadWheelAfterReload.
-        private bool _wheelReadsIssued;
+        // Read by the poll tick (once-per-connect identity on the original CS).
+        private volatile bool _wheelReadsIssued;
+        internal bool WheelReadsIssued => _wheelReadsIssued;
         // Last logged hub pedal-port byte (-1 = none yet).
         private int _lastHubPedalPortRaw = -1;
 
@@ -741,7 +762,7 @@ namespace Azom.Devices
                 }
                 _deviceManager.ReadSettingsPaced(NewWheelCoreReadCommands);
                 _deviceManager.ReadSettingsPaced(
-                    BuildNewWheelLedReadCommands(_plugin.WheelModelInfo, fsr1));
+                    BuildNewWheelModelReadCommands(_plugin.WheelModelInfo, fsr1));
             }
             MozaLog.Debug("[AZOM] Wheel rode a persistent-wire reload — re-reading identity, settings and LED state");
         }
@@ -787,8 +808,11 @@ namespace Azom.Devices
             // sub-device responds.
             if (info.HasDisplay != false)
                 _deviceManager.SendDisplayProbe();
+            // Before the reads and the apply below, so the original CS's colours
+            // are written only where its readback differs.
+            _plugin.HardwareApplier.ResetWheelRpmColorReconcile(info);
             // Now that WheelModelInfo is resolved, send the
-            // LED-group-filtered reads. Skipping reads for LEDs
+            // model-filtered reads. Skipping reads for LEDs
             // the wheel doesn't have keeps PendingResponseTracker
             // from churning on inevitable timeouts. Suppressed while
             // the wheel's param manager is storming — this batch is
@@ -796,10 +820,10 @@ namespace Azom.Devices
             // feeding it into a failing param store is the documented
             // wedge path (wheel-0x17.md § Table 8 storm).
             if (_plugin.FirmwareDebugLogForDiagnostics.ParamStormActive)
-                MozaLog.Warn("[AZOM] Skipping wheel LED-capability read batch — param-store storm active.");
+                MozaLog.Warn("[AZOM] Skipping wheel settings read batch — param-store storm active.");
             else
                 _deviceManager.ReadSettingsPaced(
-                    BuildNewWheelLedReadCommands(info, _plugin.IsFsr1DisplayWheel));
+                    BuildNewWheelModelReadCommands(info, _plugin.IsFsr1DisplayWheel));
             if (DeviceDefinitionDeployer.DeployForModel(currentModel, _connection.DiscoveredPid))
                 _plugin.DeviceDefinitionDeployed = true;
 

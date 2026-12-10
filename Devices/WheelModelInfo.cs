@@ -229,6 +229,14 @@ namespace Azom.Devices
         public bool UsesLegacyRpmTelemetry { get; }
 
         /// <summary>
+        /// The original "CS": its settings live in the legacy Table 8 param store, which
+        /// can sweep itself into a read-fail storm (wheel-0x17.md § Legacy "CS"). It gets
+        /// only what Pit House sends it: identity read once per connect, no paddle-mode or
+        /// clutch-point reads, and RPM colours read back and written only where they differ.
+        /// </summary>
+        public bool LegacyParamStore { get; }
+
+        /// <summary>
         /// Returns the Group 3 start index for the given knob (0-based).
         /// E.g. CS Pro knob 2 → 12 (skip knob 0's 12 LEDs).
         /// </summary>
@@ -356,7 +364,7 @@ namespace Azom.Devices
             // hasSleepLight=false: pushing wheel-idle-mode/timeout/speed/color at
             // this wheel triggers a Table 8 read-fail storm in its firmware that
             // makes it intermittently unresponsive.
-            ("CS",      "CS",         new WheelModelInfo(10, 0,  false, null, 0, hasDisplay: false, hasSleepLight: false, usesLegacyRpmTelemetry: true, knobEncoderCount: 0)),
+            ("CS",      "CS",         new WheelModelInfo(10, 0,  false, null, 0, hasDisplay: false, hasSleepLight: false, usesLegacyRpmTelemetry: true, knobEncoderCount: 0, legacyParamStore: true)),
             // ESX wheel — the entry rim's ESX variant; same old-protocol topology
             // (wheelbase module at internal id 0x18) and the same capabilities as
             // the ES. Per docs/how-to-query-device-type.md the firmware reports
@@ -383,8 +391,9 @@ namespace Azom.Devices
             ("ES",      "ES",         new WheelModelInfo(10, 0,  false, null, 0, hasDisplay: false, hasSleepLight: false, knobEncoderCount: 0)),
         };
 
-        public WheelModelInfo(int rpmLedCount, int buttonLedCount, bool hasFlagLeds, int[]? buttonLedMap, int knobCount = 0, int[]? knobRingLeds = null, bool? hasDisplay = null, int browSegmentSize = 0, bool hasSleepLight = true, int maxLedFps = 0, bool usesLegacyRpmTelemetry = false, int[]? knobSignalModeOrder = null, bool supportsDisplayRotation = false, int knobEncoderCount = -1, bool supportsMultiDial = false, int[]? multiDialKnobs = null, string[]? multiDialThumbWheels = null, (int Left, int Right)[]? multiDialFixedPairs = null, int[]? knobRingRotation = null)
+        public WheelModelInfo(int rpmLedCount, int buttonLedCount, bool hasFlagLeds, int[]? buttonLedMap, int knobCount = 0, int[]? knobRingLeds = null, bool? hasDisplay = null, int browSegmentSize = 0, bool hasSleepLight = true, int maxLedFps = 0, bool usesLegacyRpmTelemetry = false, int[]? knobSignalModeOrder = null, bool supportsDisplayRotation = false, int knobEncoderCount = -1, bool supportsMultiDial = false, int[]? multiDialKnobs = null, string[]? multiDialThumbWheels = null, (int Left, int Right)[]? multiDialFixedPairs = null, int[]? knobRingRotation = null, bool legacyParamStore = false)
         {
+            LegacyParamStore = legacyParamStore;
             KnobRingRotation = knobRingRotation;
             MultiDialKnobs = multiDialKnobs;
             MultiDialThumbWheels = multiDialThumbWheels;

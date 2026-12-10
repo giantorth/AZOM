@@ -159,6 +159,8 @@ namespace Azom
             _connectionCoordinator?.ResetHubWheelMigrationState();
             if (DetectionState.NewWheelDetected || DetectionState.OldWheelDetected || DetectionState.DashDetected)
                 ResetWheelDetection("Serial disconnect — resetting wheel detection");
+            else
+                _deviceManager.ResetWheelDetection();   // restarts the staged wheel probe
             // UNGATED, unlike the wheel reset above: an earlier rim reset may have
             // already cleared the wheel/dash flags, and the base state would then
             // survive a real disconnect with nothing left to re-probe it.

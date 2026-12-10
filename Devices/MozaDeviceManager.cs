@@ -67,6 +67,7 @@ namespace Azom.Devices
             _wheelDetected = false;
             _wheelDeviceId = MozaProtocol.DeviceWheel;
             _wheelRespondedSinceLastPoll = false;
+            Interlocked.Exchange(ref _wheelProbeStartTicks, 0);
         }
 
         public void MarkWheelResponse(byte deviceId)
@@ -308,6 +309,11 @@ namespace Azom.Devices
             SendRawProbe(0x00, deviceId, null);
         }
 
+        /// <summary>Presence-poll target for the locked wheel: its own id on 0x15,
+        /// otherwise 0x17 (an ES lock on the base id included).</summary>
+        public byte WheelPresenceProbeId =>
+            _wheelDeviceId == MozaProtocol.DeviceWheel15 ? MozaProtocol.DeviceWheel15 : MozaProtocol.DeviceWheel;
+
         /// <summary>
         /// Group-0x43 1-byte keepalive to the locked wheel
         /// (<c>7e 01 43 &lt;wheelDeviceId&gt; 00 chk</c>), the ~1 Hz keepalive
@@ -342,6 +348,12 @@ namespace Azom.Devices
                 new byte[] { 0x00, 0x00, 0x01 });
         }
 
+        // First detection probe since the last reset (UTC ticks, 0 = none yet).
+        // Interlocked: the connect thread and the poll timer both probe.
+        private long _wheelProbeStartTicks;
+        // How long the first probes ask only telemetry-mode on the new-protocol ids.
+        private static readonly long WheelProbeFullAfterTicks = TimeSpan.FromSeconds(2).Ticks;
+
         /// <summary>
         /// Send detection probes for all candidate wheel IDs simultaneously.
         /// Much faster than cycling through IDs one at a time (~2s vs ~12s worst case).
@@ -350,11 +362,23 @@ namespace Azom.Devices
         {
             if (_wheelDetected) return;
 
+            // For the first ~2 s the new-protocol ids get telemetry-mode only, which
+            // every healthy new-protocol wheel answers. rpm-value1 and model-name follow
+            // if nothing has locked by then, in the same order as before, so a
+            // legacy-firmware rim still classifies old-protocol (its rpm-value1 reply
+            // lands before its model name). The original CS never answers rpm-value1
+            // and Pit House sends it neither (herve069).
+            long now = DateTime.UtcNow.Ticks;
+            long start = Interlocked.CompareExchange(ref _wheelProbeStartTicks, now, 0);
+            bool full = start != 0 && now - start >= WheelProbeFullAfterTicks;
+
             foreach (var id in WheelIdCandidates)
             {
                 ReadSettingForDevice("wheel-telemetry-mode", id);
-                ReadSettingForDevice("wheel-rpm-value1", id);
+                if (full || id == MozaProtocol.DeviceBase)
+                    ReadSettingForDevice("wheel-rpm-value1", id);
             }
+            if (!full) return;
 
             // docs/how-to-query-device-type.md's canonical probe: the model-name
             // group (0x07). Catches a new-protocol wheel that answers the identity
@@ -366,13 +390,15 @@ namespace Azom.Devices
         }
 
         /// <summary>
-        /// Probe wheel IDs OTHER than the currently locked one.
-        /// Used for hot-swap detection: if a new wheel attaches on a different ID
-        /// (e.g., new-protocol wheel after ES wheel was on ID 19), it'll respond.
+        /// Probe wheel IDs OTHER than the currently locked one, for hot-swap
+        /// detection. Only an ES lock (base id 0x13) needs it: the base keeps
+        /// answering there after the rim comes off, so the poll-miss watchdog never
+        /// fires. A wheel locked on 0x15/0x17 goes silent when removed and the
+        /// watchdog re-detects; Pit House sends no reads to the empty ids (herve069).
         /// </summary>
         public void ProbeOtherWheelIds()
         {
-            if (!_wheelDetected) return;
+            if (!_wheelDetected || _wheelDeviceId != MozaProtocol.DeviceBase) return;
 
             foreach (var id in WheelIdCandidates)
             {
