@@ -172,7 +172,7 @@ namespace MozaPlugin.Devices.Motion
 
         /// <summary>
         /// A SimHub Motion pose for the controller's full control mode (mode 11), which follows the
-        /// frame as positions: f0/f1 are the platform's angles 1:1 (the pose's × <paramref name="tiltScale"/>)
+        /// frame as positions: f0/f1 are the platform's angles, the pose's 1:1,
         /// and f6 carries the wanted heave in mm, with <paramref name="crestPush"/> taken off as a drop
         /// in mm (a full push being <see cref="PoseCrestDropMm"/>). The lane applies its travel, speed
         /// and acceleration limits and the inverse of the controller's heave soft limit before sending
@@ -182,13 +182,11 @@ namespace MozaPlugin.Devices.Motion
         /// and its roll +GameData roll (MotionPlugin), so both flip to match <see cref="Update"/>.
         /// </summary>
         public static MotionTelemetryFrame PoseFrame(double pitchDegrees, double rollDegrees, double heaveMm,
-            MotionTelemetryFrame? game, double crestPush, double tiltScale)
+            MotionTelemetryFrame? game, double crestPush)
         {
-            // tiltScale: share of the pose angle to tilt by (1 = the true angle; PoseLimiter.DefaultTiltShare without Max performance).
             // ±30° only keeps the numbers sane; the lane's travel limit is the real bound.
-            double scale = Math.Max(0.0, Math.Min(1.0, Finite(tiltScale)));
-            double pitch = Math.Max(-30.0, Math.Min(30.0, Finite(pitchDegrees) * scale));
-            double roll = Math.Max(-30.0, Math.Min(30.0, Finite(rollDegrees) * scale));
+            double pitch = Math.Max(-30.0, Math.Min(30.0, Finite(pitchDegrees)));
+            double roll = Math.Max(-30.0, Math.Min(30.0, Finite(rollDegrees)));
             var f = new MotionTelemetryFrame();
             f.Fields[0] = (float)(-pitch * DegToRad);
             f.Fields[1] = (float)(-roll * DegToRad);

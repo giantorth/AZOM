@@ -920,10 +920,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>VR-Bewegungskompensation</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>Vordere Aktuatoren bis Sitzmitte (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Sitzfläche über dem Boden, Plattform geparkt (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Die Winkel kompensieren, auf die die Plattform gefahren wird</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Drehpunkt vom Sitz aus: {0:0} mm nach vorne, {1:0} mm nach unten</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Maximale Leistung</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Maximale Leistung folgt den vollen Winkeln von SimHub ohne Geschwindigkeitsbegrenzung. Bei SimHub-Einstellungen am oder nahe am Maximum wird Ihr Rig wahrscheinlich hüpfen oder verrutschen. Benutzung auf eigene Gefahr.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Maximale Leistung hebt die Begrenzung von Hub und Geschwindigkeit auf. Bei SimHub-Einstellungen am oder nahe am Maximum wird Ihr Rig wahrscheinlich hüpfen oder verrutschen. Benutzung auf eigene Gefahr.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Drehpunkt vom Sitz aus: {0:0} mm nach hinten, {1:0} mm nach unten</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Suche nach FCS...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>ACHSEN LIVE</value></data>

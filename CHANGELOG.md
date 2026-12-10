@@ -9,6 +9,16 @@ All notable changes to the AZOM plugin are documented here.
 - **Ready for upgrade to AZOM 2.0** adds support for retiring this plugin when 2.0 is released.
 - **Diagnostics list firmware error codes;** the codes the base and wheel keep reporting, with counts and times.
 
+## Changed
+
+### HMA150 motion platform
+
+- **HMA150 tilts by SimHub's pose 1:1;** it tilted 90 % of SimHub's angles and eased large ones off further, so set the strength in the SimHub profile.
+- **HMA150 SimHub Motion setups get axis limits at the platform's reach;** pitch, roll and heave, set once per setup from the rig size and Max Available Stroke, then yours to change.
+- **HMA150 SimHub Motion platform has the HMA150's capacities;** 8° pitch, 14° roll and 75 mm heave, with no yaw, surge or sway effects offered.
+- **HMA150 Max performance only lifts the travel and speed caps;** the angles are 1:1 either way.
+- **HMA150 VR motion compensation follows SimHub's pose;** the platform now tilts as that pose, so the "Compensate the angles the platform is driven to" option is gone.
+
 ## Fixed
 
 ### Dashboards
@@ -25,6 +35,10 @@ All notable changes to the AZOM plugin are documented here.
 ### Diagnostics
 
 - **Firmware log lines show whole and name the right device;** they were split into fragments, and the handbrake was labelled as a display.
+
+### HMA150 motion platform
+
+- **HMA150 VR motion compensation no longer jumps while motion runs;** with SimHub 9.13.6 and later.
 
 ## [1.7.7]
 

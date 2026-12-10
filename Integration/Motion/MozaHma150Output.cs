@@ -77,10 +77,10 @@ namespace MozaPlugin.Integration.Motion
         private bool _maxPerformance;
 
         /// <summary>
-        /// Pose source only, off by default. Off: the pose is kept inside game mode's behaviour (tilt
-        /// scaled to what game mode gives, every actuator within game mode's travel, speed and
-        /// acceleration capped). On: the pose's true angles with no speed or acceleration cap, which
-        /// can make the rig hop or shift.
+        /// Pose source only, off by default. Either way the platform tilts by SimHub's angles 1:1. Off:
+        /// every actuator within game mode's travel, speed and acceleration capped. On: only each
+        /// angle's own bound, no combined travel, speed or acceleration cap, which can make the rig hop
+        /// or shift.
         /// </summary>
         public bool MaxPerformance
         {
@@ -126,7 +126,6 @@ namespace MozaPlugin.Integration.Motion
         }
 
         private double _mcSeatFromFrontMm, _mcSeatHeightMm;
-        private bool _mcUseDrivenPose = true;
 
         /// <summary>
         /// VR motion compensation (mm, 0 = not set): distance from the front actuators' line back to the
@@ -140,22 +139,6 @@ namespace MozaPlugin.Integration.Motion
 
         /// <summary>VR MC measurement range (mm); anything below the minimum is stored as 0, not set.</summary>
         public const double McMinMm = 1.0, McMaxMm = 5000.0;
-
-        /// <summary>
-        /// VR MC, on by default, pose source only: give SimHub's motion compensation the pitch, roll and
-        /// heave the controller is driven to instead of SimHub's pose (they differ by the tilt share, the
-        /// limiter and the controller's own soft limits). Game telemetry always leaves SimHub's pose as it is.
-        /// </summary>
-        public bool McUseDrivenPose
-        {
-            get => _mcUseDrivenPose;
-            set
-            {
-                if (_mcUseDrivenPose == value) return;
-                _mcUseDrivenPose = value;
-                Output?.ApplySettings();
-            }
-        }
 
         private void SetMm(ref double field, double value)
         {
@@ -184,8 +167,8 @@ namespace MozaPlugin.Integration.Motion
     /// <summary>
     /// SimHub Motion output for the MOZA HMA150 platform. Not in SimHub's hard-coded
     /// controller list; reached through the presets the plugin deploys (resolved by
-    /// <c>TypeName</c> from this assembly). Pairs with the 6DOF pose-bypass geometry, which
-    /// has no corner channels to map.
+    /// <c>TypeName</c> from this assembly). Pairs with the HMA150's pose-bypass geometry
+    /// (<see cref="MozaHma150Geometry"/>), which has no corner channels to map.
     ///
     /// By default it streams SimHub Motion's pose, which the controller's full control mode follows
     /// as positions (<see cref="MotionGameFeed.PoseFrame"/>); with
@@ -305,6 +288,7 @@ namespace MozaPlugin.Integration.Motion
 
         public override void StopInternal()
         {
+            Hma150MotionCompensation.Withdraw(this);
             var lane = Lane;
             lane?.SetManualWanted(false);
             lane?.Disengage();
@@ -318,21 +302,17 @@ namespace MozaPlugin.Integration.Motion
 
         protected override void UpdateInternal(CompositeGeometryResult geometryResult, MozaHma150OutputSettings currentSettings)
         {
-            var lane = Lane;
-            Stream(lane, geometryResult, currentSettings);
-            // SimHub's VR motion compensation reads this same result right after this call.
-            _motionCompensation.Apply(geometryResult, currentSettings, lane);
+            // For the VR motion compensation pivot the geometry writes (MozaHma150BypassGeometry).
+            Hma150MotionCompensation.Publish(this, currentSettings);
+            Stream(Lane, geometryResult, currentSettings);
         }
-
-        private readonly Hma150MotionCompensation _motionCompensation = new Hma150MotionCompensation();
 
         private void Stream(MozaMotionController? lane, CompositeGeometryResult geometryResult, MozaHma150OutputSettings currentSettings)
         {
             PollManualControl(lane);
             if (!CheckLane(lane)) return;
             var primary = geometryResult?.PrimaryGeometryResult;
-            // SimHub's own state, not the driven pose a previous update put in a result SimHub reuses.
-            var simHubState = _motionCompensation.SimHubState(primary);
+            var simHubState = primary?.MotionState;
             if (lane!.ManualDriven)
             {
                 // Manual control's Show corners is in the corner axes only.
@@ -362,10 +342,9 @@ namespace MozaPlugin.Integration.Motion
                     // on the track reads as "light" and held the full drop for 10 s (capture 13 Nov 2026).
                     if (game != null)
                         crestPush *= Math.Max(0.0, Math.Min(1.0, (Math.Abs(game.Fields[7]) - 5.0) / 10.0));
-                    // Max performance: the pose's true angles. Otherwise the share game mode turns into tilt.
-                    double tiltScale = currentSettings.MaxPerformance ? 1.0 : PoseLimiter.DefaultTiltShare;
+                    // SimHub's angles 1:1, as VR motion compensation reads them; strength is set in the SimHub profile.
                     // Until the lane has entered full control mode it drops this frame (IsPosition) and streams neutral.
-                    lane!.PostFrame(MotionGameFeed.PoseFrame(pitch, roll, heave, game, crestPush, tiltScale));
+                    lane!.PostFrame(MotionGameFeed.PoseFrame(pitch, roll, heave, game, crestPush));
                 }
                 return;
             }
@@ -466,6 +445,7 @@ namespace MozaPlugin.Integration.Motion
 
         public override void Dispose()
         {
+            Hma150MotionCompensation.Withdraw(this);
             if (Interlocked.Exchange(ref _counted, 0) == 1)
                 Lane?.Release();
             base.Dispose();

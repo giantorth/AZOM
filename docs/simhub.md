@@ -2085,8 +2085,9 @@ over serial (115200, 100 Hz) for VR motion compensation; it is not an output.
 ### Implementing a pose output (the HMA150)
 
 `Integration/Motion/MozaHma150Output` is a `MotionOutputBase<OutputSettingsBase-derived>` paired
-with `GenericGeometry6DOFsBypass` (SimHub's manual: the bypass is for "controllers performing their
-own kinematics"). What the decompile requires of such an output:
+with a 6DOFs Bypass (SimHub's manual: the bypass is for "controllers performing their own
+kinematics"), the plugin's `MozaHma150Geometry` (§ Motion compensation with the HMA150). What the
+decompile requires of such an output:
 
 - **`Start` must return quickly.** `MotionDevice.StartOutput` calls `Output.Start()` on the motion
   update thread, the aggregator's `StartInternal` waits on every child (`Task.WaitAll`), and
@@ -2153,8 +2154,10 @@ catches a type-load mismatch once and disables the integration rather than the p
 ### Motion compensation with the HMA150
 
 SimHub's VR motion compensation (`SixDofsMotionCompensation.Update`) builds the seat pose from
-the primary `GeometryResult`, and `MotionDevice.Update` calls it **after** `Output.Update` on the
-same result: geometry → output → MC. `Geometry6DOFsBypass` gives the MC nothing about the rig:
+the primary `GeometryResult` and writes it as six doubles to `Local\motionRigPose`, which
+OpenXR-MotionCompensation reads. `MotionDevice.Update` calls it on the motion thread right after
+`Output.Update` hands the same result over, but before any output's worker has run on it (below).
+`Geometry6DOFsBypass` gives the MC nothing about the rig:
 
 - `Update` hard-codes `MotionCompensationRotationCenter = (0, 0, 0)` and sets
   `MotionCompensationHasPrimaryYaw`; its settings hold only per-axis capacities (no length, width,
@@ -2176,27 +2179,94 @@ behind the front actuators, `Sway = COR right offset`, `Heave = ActuatorsStroke 
 offset`, and its "Seat height" (`SeatToPivotHeightMm`) is the seat above the floor with the
 actuators retracted.
 
-The HMA150 keeps the bypass (switching to the 4-corner geometry would add its 50°/s angular spike
-limiter and stroke down-scaling to the pose, and change the Manual control slider ranges). Instead
-`MozaHma150Output.UpdateInternal`, after
-streaming, calls `Hma150MotionCompensation.Apply`:
+The HMA150 keeps the bypass's behaviour (switching to the 4-corner geometry would add its 50°/s
+angular spike limiter and stroke down-scaling to the pose, and change the Manual control slider
+ranges) but runs, at run time only, as the plugin's own subclass of it: `MozaHma150Geometry`, a
+`GenericCompositeGeometry` over `MozaHma150BypassGeometry : Geometry6DOFsBypass`.
+`GeometryAggregator.UpdateCore` runs it on the motion thread before `Output.Update` and the MC, so
+what the geometry writes is what both read:
 
-- **Pivot**, from the controller's front-to-rear actuator spacing (the panel's rig length, read
-  back from `0x1F/08`; `MozaMotionController.RigLengthReadMm`) and the output settings
-  `McSeatFromFrontMm`, `McSeatHeightMm` (the panel's *VR motion compensation* section, saved
-  together by its Apply button), in the 4-corner convention: `Surge = seat-from-front − length / 2`,
+- **Pivot** (`Hma150MotionCompensation.Pivot`), from the controller's front-to-rear actuator spacing
+  (the panel's rig length, read back from `0x1F/08`; `MozaMotionController.RigLengthReadMm`) and the
+  output settings `McSeatFromFrontMm`, `McSeatHeightMm` (the panel's *VR motion compensation*
+  section, saved together by its Apply button), which the running output publishes on every update
+  and withdraws on stop. In the 4-corner convention: `Surge = seat-from-front − length / 2`,
   `Sway = 0`, `Heave = seat height + 80 mm` (the controller logs −80 mm per actuator parked and 0 at
-  the centre position). Not written until the spacing has been read and both seat values are set.
-  One `RotationCenter` is reused until a value changes.
-- **Driven pose (pose source, full control mode; `McUseDrivenPose`, on by default):** `MotionState`
-  is replaced by a copy with the pitch, roll and heave the controller is driven to
-  (`MozaMotionController.TryGetDrivenPose`, published each full control tick from
-  `PoseLimiter.IntendedPitchMm / IntendedRollMm / HeaveMm`, at most 200 ms old), and yaw, surge and
-  sway zeroed (the platform has none). The tilt is `asin(travel / (spacing / 2))` on the
-  controller's stored spacing, which the panel's rig length and width set to the real one. SimHub
-  can hand a result back to the output (Manual control, Hop-in), so streaming reads SimHub's own
-  state through `Hma150MotionCompensation.SimHubState`, never the copy. The game telemetry source
-  (game mode) leaves SimHub's pose: the controller's own cueing there is not modelled.
+  the centre position). The bypass's (0, 0, 0) stays until the spacing has been read and both seat
+  values are set. One `RotationCenter` is reused until a value changes.
+- **No yaw, surge or sway.** `GetInputMotionAxis` leaves them out, so they are not in the geometry's
+  `AxisCapabilities` and SimHub offers no effect that outputs them, as for its 3 DOF geometries;
+  `Update` resets them in `MotionState` and `FinalMotionState`, as `Geometry3Dof4Linear` does, for
+  anything else that puts them in the pose. Pitch, roll and heave stay SimHub's: the MC estimates
+  from them at the motion thread's rate, and the pose source streams the same angles 1:1. Where the
+  plugin's limits hold the platform back (`PoseLimiter`'s 62 mm sum of the three, 210 mm/s and
+  1080 mm/s² without *Max performance*; the controller's soft limits past the axis limits below)
+  the MC runs ahead of the platform; SimHub's MC
+  filters can model that per axis (`FilterItem.ActuatorLag`: max velocity and acceleration, exported
+  as `MotionCompensationComponent.<code>.SpeedLimiter*`). Corner haptics, the crest drop and the
+  tick-over pulse are not in `MotionState` and are not compensated. The game telemetry source (game
+  mode) gets the same; the controller's own cueing there is not modelled.
+- **Capacities** at the platform's limits (MOZA: pitch ±8.53°, roll ±14.04°, heave ±75 mm; 8°, 14°
+  and 75 mm, yaw, sway and surge 0), which set the Manual control slider ranges and what SimHub's
+  platform-adjusted profiles scale to. The constructor sets them for a new or reset geometry; the
+  hardware preset spells them out, because `Geometry6DOFsBypassSettings.Deserializing` sets every
+  capacity to NaN and `Deserialized` gives a missing one 20° / 200 mm (or its axis limit).
+- **Axis limits** at the platform's reach, so SimHub's pose is what the platform does on each axis.
+  `Geometry6DOFsBypassSettings.AxisLimitingSettings` (`AxisLimitingSettingsV2`: pitch −/+, roll,
+  yaw, heave −/+, sway, surge −/+, each off at 50 by default) is the first thing the bypass's
+  `Update` runs the pose through, so the outputs, the MC and the pose readout all get the limited
+  pose. An entry that is on passes an axis up to about 71 % of its limit unchanged (its peak plus
+  0.04 against a knee at 75 %); above that, `ActiveDownScaler` follows the axis's peak (instant
+  attack, slow release) and scales the axis so the peak ends on a soft knee at the limit. A limit
+  also caps the axis range (`GetMotionAxisMaxValue` = min(capacity, limit): Manual control sliders,
+  capabilities); effects output degrees and mm, so it bounds the summed pose without scaling them.
+  A change while running is eased in (`EffectiveLimit` moves at 5 units/s).
+  `MotionIntegration.PresetAxisLimits` turns pitch, roll and heave on once per setup
+  (`MozaPluginSettings.MotionAxisLimitsPresetSetups`), at `MozaMotionController.TryAxisReach` (the
+  rig size and Max Available Stroke read from the controller; game-stream-0x22.md § Full control);
+  an entry already on is kept, and afterwards they are the user's.
+
+**Why not from the output.** `MotionDevice.Update` (9.13.11) builds a new `CompositeGeometryResult`
+every tick (`GeometryAggregator.UpdateCore`; the bypass sets a new `RotationCenter (0, 0, 0)` each
+time), calls `Output.Update(result)` and then `IMotionCompensation.Update(…, result, …)` straight
+away. `Output` is the `ControllersAggregatorOutput`, whose `UpdateInternal` only hands the result to
+each sub-output's `OutputWorker` (`SetState`); `MozaHma150Output.UpdateInternal` runs later on that
+worker thread. Up to 9.13.5 the worker slept `RefreshRateMs` between frames, so writes from the
+output almost never reached the MC. 9.13.6 added `ControllerFramePacing`: with
+`MotionPluginSettings.SynchronizeMotionControllers` (UI *Synchronize motion controllers*, on by
+default) `SetState` → `NotifyFrame` wakes the worker as the frame is handed over, so the worker's
+writes and the MC's reads of the same result raced. The MC reads `MotionState` once and
+`MotionCompensationRotationCenter` three times (sway, surge, heave), so it got the plugin's values
+or SimHub's, the seat pivot or the rig's, or a mix, frame by frame: the view jumped in cycles while
+motion ran (fine with motion off, where no output runs).
+
+**Never on disk.** SimHub reads geometries through `AbstractConverter<ICompositeGeometry>`, which,
+unlike the outputs' `AbstractConverterAllowNull`, throws on a `TypeName` it cannot resolve. That
+fails the whole `MotionPluginSettings` file, `FromJsonFileWithVersionning` then fails on every
+backup too (they name the same type) and SimHub starts Motion from `MotionPluginSettings.CreateNew()`:
+every setup and profile gone if AZOM were missing (uninstalled, not loaded, quarantined). So both
+HMA150 types carry `[JsonConverter(typeof(StockBypassJsonWriter))]`, which writes them as the stock
+`GenericGeometry6DOFsBypass` / `Geometry6DOFsBypass` (same JSON, stock `TypeName`s); reading is left
+to Newtonsoft, so SimHub's exact-type `JsonClone` (`CompositeGeometry.ResetItem`) still builds the
+HMA150 types from their constructors. Cloning a setup copies the stock bypass. The hardware preset
+(`MotionPresetDeployer`) names the stock types too, with the platform's limits as capacities, as
+SimHub reads preset files with no error handling.
+
+**Putting it in place.** `MotionIntegration.MigrateGeometry`, on every reconnect tick while the
+controller is present, swaps it in for an active setup whose geometry is exactly
+`GenericGeometry6DOFsBypass` and that has an enabled HMA150 output: only while the setup is disabled
+and its output stopped (a new geometry starts its axis limiting afresh; AZOM sets HMA150 setups'
+start mode to Off, so that is how SimHub launches), on the UI thread through
+`MotionDevice.SetGeometry`, as SimHub's own picker does, then `MotionPlugin.SaveSettings`. The copy
+goes through JSON with the two `TypeName`s swapped (`MotionIntegration.ToHma150Geometry`), so the
+settings, review state and add-on axes come across as SimHub saves and loads them; capacities above
+the platform's limits are held to them, smaller ones kept, yaw, sway and surge 0. A setup enabled
+at launch (start mode set back to Last or Always on) keeps the stock bypass until motion is next
+off. SimHub's geometry picker preselects the current geometry by exact type against its own list
+(`AccessoriesModel.SetCurrentGeometry`), so with the HMA150 geometry it opens on *Select your
+platform geometry*; picking *6DOFs Bypass* there puts the stock geometry back until the next tick
+with motion off. Plugin geometries resolve like plugin outputs (`MetadataCache` reads base types
+from the metadata of every DLL in SimHub's folder, generic bases included).
 
 The geometry tab of the MC monitor stays empty: it is drawn from the geometry's 3D view.
 
