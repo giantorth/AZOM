@@ -605,7 +605,8 @@ namespace Azom.Settings
     /// <summary>
     /// A named profile snapshot of all Moza device configuration.
     /// Extends SimHub's ProfileBase for native per-game profile switching.
-    /// All integer settings use -1 as sentinel for "not included in this profile".
+    /// All integer settings use -1 as sentinel for "not included in this profile", except
+    /// <see cref="SgpBrightness"/>, which is never unset (<see cref="BrightnessMax"/>).
     /// Colors are stored as packed ints (R &lt;&lt; 16 | G &lt;&lt; 8 | B) for clean JSON serialization.
     /// </summary>
     public class MozaProfile : ProfileBase<MozaProfile, MozaProfileStore>, IProfile, IProfile<MozaProfile, MozaProfileStore>,
@@ -748,7 +749,8 @@ namespace Azom.Settings
         public int SgpDirection { get; set; } = -1;
         public int SgpPaddleSync { get; set; } = -1;
         public int SgpHidMode { get; set; } = -1;
-        public int SgpBrightness { get; set; } = -1;  // SGP LED brightness 0-10
+        private int _sgpBrightness = BrightnessMax.Sgp;
+        public int SgpBrightness { get => _sgpBrightness; set => _sgpBrightness = BrightnessMax.Fill(value, BrightnessMax.Sgp); }  // 0-10, -1 reads as full
         public int SgpLed1Index { get; set; } = -1;   // SGP LED S1 palette index 0-7
         public int SgpLed2Index { get; set; } = -1;   // SGP LED S2 palette index 0-7
 
@@ -1095,7 +1097,8 @@ namespace Azom.Settings
             HgpHidMode = data.ShifterHgp.HidMode;
             SgpDirection = data.ShifterSgp.Direction; SgpPaddleSync = data.ShifterSgp.PaddleSync;
             SgpHidMode = data.ShifterSgp.HidMode;
-            SgpBrightness = data.ShifterSgp.Brightness;
+            // Not read yet (-1) would land as full, overwriting the saved value.
+            if (data.ShifterSgp.Brightness >= 0) SgpBrightness = data.ShifterSgp.Brightness;
             SgpLed1Index = data.ShifterSgp.Led1Index; SgpLed2Index = data.ShifterSgp.Led2Index;
 
             // NOTE: AB9 fields are written directly by their UI handlers. Wheel /

@@ -54,65 +54,88 @@ namespace Azom
         /// frame pacing). Null when the manager isn't up; dispose to release.</summary>
         internal IDisposable? AcquireTimerResolutionHold() => _responsiveness?.AcquireTimerResolution();
 
-        // ES/ESX firmware RPM brightness register (0x14 0x00) is a small field, not a
-        // 0..100 percentage: sweeping SimHub's 0..100 master made the bar ramp+wrap
-        // ~3.3 times (issue #113 follow-up), so its period is ~30 counts. Scale the
-        // master into 0..EsBrightnessMax, kept just under the ~30 wrap point so a
-        // full slider lands at near-full brightness without tipping into a wrap.
-        private const int EsBrightnessMax = 29;
-        // SimHub's LED master brightness can churn at startup (day/night brightness-mode
-        // settling as the profile loads); writing each transient to the EEPROM register
-        // flickered the bar. Commit a value only after it has held steady this many
-        // 250 ms ticks (~0.75 s) — absorbs the startup churn and a slider drag alike,
-        // while still landing on the final value since this timer always ticks.
-        private const int EsBrightnessSettleTicks = 3;
+        // SimHub's LED brightness can churn at startup (day/night brightness-mode settling
+        // as the profile loads), and a slider drag passes through every value on the way;
+        // writing each to the flash-backed registers flickered the LEDs and wore the
+        // param store. Commit a value only after it has held steady this many 250 ms
+        // ticks (~0.75 s) — absorbs both, while still landing on the final value since
+        // this timer always ticks.
+        private const int WheelLedBrightnessSettleTicks = 3;
 
         /// <summary>
-        /// Write the ES/ESX master LED brightness, ticked from the steady 250 ms poll
-        /// timer. Old-protocol wheels dim ONLY via the legacy firmware brightness
-        /// register (<c>wheel-old-rpm-brightness</c>, <c>0x14 0x00</c>) — their live RPM
-        /// path sends only an on/off bitmask, so per-frame colour scaling can't dim
-        /// them. The LED thread publishes the live 0..100 slider value into
-        /// <see cref="WheelLedMasterBrightnessRaw"/>; we scale it into the firmware's
-        /// small brightness range and write it whenever the scaled value changes. This
-        /// runs here (not on Display()/DataUpdate) because both go quiet at idle, which
-        /// otherwise lagged the applied value a whole gesture behind the slider. The
-        /// 250 ms tick naturally caps a drag to ~4 writes/sec — no separate debounce
-        /// needed. Direct device-manager write — thread-safe, and deliberately NOT via
-        /// HardwareApplier's data-thread-only cfg cache.
+        /// Write SimHub's wheel LED brightness to the firmware registers, ticked from the
+        /// steady 250 ms poll timer. The active wheel's LED driver publishes the live
+        /// per-zone values (<see cref="WheelLedBrightnessRpm"/> and siblings); each zone
+        /// is settled here and handed to
+        /// <see cref="HardwareApplier.ApplyWheelLedZoneBrightness"/>. This runs here, not
+        /// on Display()/DataUpdate, because both go quiet at idle (#113): the value would
+        /// then lag a whole gesture behind the slider, or never be applied at a connect
+        /// with no game running. A zone's first value since the wheel (re)connected, a
+        /// profile apply (<see cref="RearmWheelLedBrightness"/>) or a plugin reload is an
+        /// assertion, held back wherever an apply's write would be; later ones are slider
+        /// moves.
         /// </summary>
-        private void TickEsMasterBrightness()
+        private void TickWheelLedBrightness()
         {
-            if (!IsOldWheelDetected || !_connection.IsConnected) return;
-            int raw = WheelLedMasterBrightnessRaw;
-            if (raw < 0) return;
-            var model = WheelModelInfo;
-            if (model == null || model.RpmLedCount <= 0) return;
-
-            int wire = (int)Math.Round(raw * EsBrightnessMax / 100.0);
-            if (wire < 0) wire = 0; else if (wire > EsBrightnessMax) wire = EsBrightnessMax;
-
-            // Settle: require the scaled value to hold across several ticks before
-            // committing, so a startup transient can't flick the register through a
-            // burst of intermediate values.
-            if (wire != _esMasterBriCandidate)
+            int generation = Volatile.Read(ref s_wheelLedBriGeneration);
+            if (generation != _wheelLedBriGenerationSeen)
             {
-                _esMasterBriCandidate = wire;
-                _esMasterBriStableTicks = 0;
-                return;
+                _wheelLedBriGenerationSeen = generation;
+                for (int z = 0; z < _wheelLedBriApplied.Length; z++) _wheelLedBriApplied[z] = -1;
             }
-            if (_esMasterBriStableTicks < EsBrightnessSettleTicks)
-            {
-                _esMasterBriStableTicks++;
-                return;
-            }
-            if (wire == _esMasterBriApplied) return;
+            var conn = _connection;   // nulled by CleanupPartialInit
+            if (conn == null || !conn.IsConnected) return;
 
-            _esMasterBriApplied = wire;
-            // Keep MasterCompensated (LED thread) on the 0..100 master scale.
-            WheelLedMasterBrightness = raw;
-            _data.WheelESRpmBrightness = wire;
-            _deviceManager.WriteSetting("wheel-old-rpm-brightness", wire);
+            int rpm  = SettleWheelLedBrightness(0, WheelLedBrightnessRpm);
+            int btn  = SettleWheelLedBrightness(1, WheelLedBrightnessButtons);
+            int knob = SettleWheelLedBrightness(2, WheelLedBrightnessKnob);
+            if (rpm < 0 && btn < 0 && knob < 0) return;
+
+            var hw = _hardwareApplier;
+            if (hw == null) return;
+            bool aRpm = _wheelLedBriApplied[0] < 0, aBtn = _wheelLedBriApplied[1] < 0, aKnob = _wheelLedBriApplied[2] < 0;
+            if (!hw.ApplyWheelLedZoneBrightness(aRpm ? rpm : -1, aBtn ? btn : -1, aKnob ? knob : -1, assert: true))
+                return;   // wheel not identified yet — retry next tick
+            hw.ApplyWheelLedZoneBrightness(aRpm ? -1 : rpm, aBtn ? -1 : btn, aKnob ? -1 : knob, assert: false);
+
+            if (rpm >= 0) _wheelLedBriApplied[0] = rpm;
+            if (btn >= 0) _wheelLedBriApplied[1] = btn;
+            if (knob >= 0) _wheelLedBriApplied[2] = knob;
+        }
+
+        /// <summary>Zone <paramref name="zone"/>'s settled value when it differs from the
+        /// last one applied, else -1.</summary>
+        private int SettleWheelLedBrightness(int zone, int live)
+        {
+            if (live != _wheelLedBriCandidate[zone])
+            {
+                _wheelLedBriCandidate[zone] = live;
+                _wheelLedBriStableTicks[zone] = 0;
+                return -1;
+            }
+            if (live < 0) return -1;
+            if (_wheelLedBriStableTicks[zone] < WheelLedBrightnessSettleTicks)
+            {
+                _wheelLedBriStableTicks[zone]++;
+                return -1;
+            }
+            return live != _wheelLedBriApplied[zone] ? live : -1;
+        }
+
+        /// <summary>Have the poll timer re-assert SimHub's wheel LED brightness: a wheel
+        /// (re)detection, profile apply or newly answering LED group writes what differs.
+        /// Any thread.</summary>
+        internal void RearmWheelLedBrightness() => Interlocked.Increment(ref s_wheelLedBriGeneration);
+
+        /// <summary>The rim is gone: drop its LED brightness so the next one is set from
+        /// SimHub's values for its own device, not this one's.</summary>
+        private void ResetWheelLedBrightness()
+        {
+            WheelLedBrightnessRpm = WheelLedBrightnessButtons = WheelLedBrightnessKnob = -1;
+            WheelLedAppliedBrightnessRpm = WheelLedAppliedBrightnessButtons = WheelLedAppliedBrightnessKnob = -1;
+            // ES rims may never report a UID, which is what clears the cfg cache on a swap.
+            _hardwareApplier?.ForgetWheelCfg("wheel-old-rpm-brightness");
+            RearmWheelLedBrightness();
         }
 
         private void ReconnectTick()

@@ -34,12 +34,6 @@ namespace Azom.Devices.Extensions
         public int WheelSleepSpeedMs { get; set; } = -1;
         public int[]? WheelSleepColor { get; set; }
 
-        // Brightness (new wheels 0-100, ES wheels 0-15)
-        public int WheelRpmBrightness { get; set; } = -1;
-        public int WheelButtonsBrightness { get; set; } = -1;
-        public int WheelFlagsBrightness { get; set; } = -1;
-        public int WheelESRpmBrightness { get; set; } = -1;
-
         // ES/Old wheel
         public int WheelRpmIndicatorMode { get; set; } = -1;
         public int WheelRpmDisplayMode { get; set; } = -1;
@@ -64,7 +58,6 @@ namespace Azom.Devices.Extensions
         // R<<16|G<<8|B, -1 = slot never set (see WheelOverride).
         public int[]? WheelKnobPrimaryColors { get; set; }
         public int[]? WheelKnobRingColors { get; set; }
-        public int WheelKnobRingBrightness { get; set; } = -1;
         public bool? WheelKnobDefaultDuringTelemetry { get; set; }
         public int WheelKnobStaticTimeoutMs { get; set; } = -1;
 
@@ -114,10 +107,6 @@ namespace Azom.Devices.Extensions
             WheelSleepTimeoutMin = settings.WheelSleepTimeoutMin;
             WheelSleepSpeedMs = settings.WheelSleepSpeedMs;
             WheelSleepColor = settings.WheelSleepColor;
-            WheelRpmBrightness = settings.WheelRpmBrightness;
-            WheelButtonsBrightness = settings.WheelButtonsBrightness;
-            WheelFlagsBrightness = settings.WheelFlagsBrightness;
-            WheelESRpmBrightness = settings.WheelESRpmBrightness;
             WheelRpmIndicatorMode = settings.WheelRpmIndicatorMode;
             WheelRpmDisplayMode = settings.WheelRpmDisplayMode;
 
@@ -136,7 +125,6 @@ namespace Azom.Devices.Extensions
             // adopts and ApplyWheelToHardware writes to the wheel.
             WheelKnobPrimaryColors = null;
             WheelKnobRingColors = null;
-            WheelKnobRingBrightness = data.KnobRingBrightness;
             WheelKnobDefaultDuringTelemetry = data.WheelKnobDefaultDuringTelemetry;
             WheelKnobStaticTimeoutMs = data.WheelKnobStaticTimeoutMs;
         }
@@ -279,7 +267,6 @@ namespace Azom.Devices.Extensions
             data.MirrorPackedColors(WheelESRpmColors, data.WheelESRpmColors);
             data.MirrorPackedColors(WheelKnobPrimaryColors, data.WheelKnobPrimaryColors);
             data.MirrorPackedColors(WheelKnobRingColors, data.KnobRingColors);
-            if (WheelKnobRingBrightness >= 0) data.KnobRingBrightness = WheelKnobRingBrightness;
             if (WheelKnobDefaultDuringTelemetry.HasValue)
                 data.WheelKnobDefaultDuringTelemetry = WheelKnobDefaultDuringTelemetry.Value;
             if (WheelKnobStaticTimeoutMs >= 0) data.WheelKnobStaticTimeoutMs = WheelKnobStaticTimeoutMs;
@@ -330,10 +317,7 @@ namespace Azom.Devices.Extensions
             // WheelTelemetryIdleSpeedMs / WheelButtonsIdleSpeedMs /
             // WheelKnobIdleSpeedMs are also no longer on the overlay (schema v9)
             // — handled into AzomPluginSettings.WheelIdleByPageGuid.
-            if (ov.WheelRpmBrightness      < 0 && WheelRpmBrightness      >= 0) ov.WheelRpmBrightness      = WheelRpmBrightness;
-            if (ov.WheelButtonsBrightness  < 0 && WheelButtonsBrightness  >= 0) ov.WheelButtonsBrightness  = WheelButtonsBrightness;
-            if (ov.WheelFlagsBrightness    < 0 && WheelFlagsBrightness    >= 0) ov.WheelFlagsBrightness    = WheelFlagsBrightness;
-            if (ov.WheelESRpmBrightness    < 0 && WheelESRpmBrightness    >= 0) ov.WheelESRpmBrightness    = WheelESRpmBrightness;
+            // LED brightness isn't on the profile: it follows SimHub's sliders.
             if (ov.WheelRpmIndicatorMode   < 0 && WheelRpmIndicatorMode   >= 0) ov.WheelRpmIndicatorMode   = WheelRpmIndicatorMode;
             if (ov.WheelRpmDisplayMode     < 0 && WheelRpmDisplayMode     >= 0) ov.WheelRpmDisplayMode     = WheelRpmDisplayMode;
             if (ov.WheelRpmColors       == null && WheelRpmColors          != null) ov.WheelRpmColors       = (int[])WheelRpmColors.Clone();
@@ -348,7 +332,6 @@ namespace Azom.Devices.Extensions
                 ov.WheelKnobPrimaryColors    = (int[])WheelKnobPrimaryColors.Clone();
             if (ov.WheelKnobRingColors       == null && WheelKnobRingColors       != null)
                 ov.WheelKnobRingColors       = (int[])WheelKnobRingColors.Clone();
-            if (ov.WheelKnobRingBrightness   < 0 && WheelKnobRingBrightness >= 0) ov.WheelKnobRingBrightness = WheelKnobRingBrightness;
             if (ov.WheelKnobDefaultDuringTelemetry == null && WheelKnobDefaultDuringTelemetry != null)
                 ov.WheelKnobDefaultDuringTelemetry = WheelKnobDefaultDuringTelemetry;
             if (ov.WheelKnobStaticTimeoutMs < 0 && WheelKnobStaticTimeoutMs >= 0)
@@ -392,10 +375,6 @@ namespace Azom.Devices.Extensions
                 WheelKnobIdleSpeedMs       = idle.KnobSpeedMs;
                 WheelKnobBreathColors      = idle.KnobBreathColors;
             }
-            WheelRpmBrightness      = ov.WheelRpmBrightness;
-            WheelButtonsBrightness  = ov.WheelButtonsBrightness;
-            WheelFlagsBrightness    = ov.WheelFlagsBrightness;
-            WheelESRpmBrightness    = ov.WheelESRpmBrightness;
             WheelRpmIndicatorMode   = ov.WheelRpmIndicatorMode;
             WheelRpmDisplayMode     = ov.WheelRpmDisplayMode;
             TelemetrySettingsPresent = true;
@@ -408,7 +387,6 @@ namespace Azom.Devices.Extensions
             WheelESRpmColors        = ov.WheelESRpmColors;
             WheelKnobPrimaryColors    = ov.WheelKnobPrimaryColors;
             WheelKnobRingColors       = ov.WheelKnobRingColors;
-            WheelKnobRingBrightness = ov.WheelKnobRingBrightness;
             WheelKnobDefaultDuringTelemetry = ov.WheelKnobDefaultDuringTelemetry;
             WheelKnobStaticTimeoutMs = ov.WheelKnobStaticTimeoutMs;
         }

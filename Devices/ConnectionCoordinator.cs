@@ -229,7 +229,7 @@ namespace Azom.Devices
 
             try
             {
-                if (rising) _plugin.HardwareApplier.ForgetDashFlagsBrightness();
+                if (rising) _plugin.HardwareApplier.ForgetWheelCfg("dash-flags-brightness");
                 _plugin.HardwareApplier.ApplyDashToHardware();
             }
             catch (Exception ex) { MozaLog.Debug($"[AZOM] Standalone dashboard profile apply skipped: {ex.Message}"); }

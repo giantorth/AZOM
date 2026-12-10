@@ -709,7 +709,7 @@ namespace Azom.Hardware
             bool reconcile = s_readbackCfg.Prime(model.ToString(), command, deviceValue);
             if (!reconcile) return;
             var profile = _plugin.Settings?.ProfileStore?.CurrentProfile;
-            if (profile != null) ApplyShifterCommand(model, profile, command);
+            if (profile != null && ProfileWritesAllowed) ApplyShifterCommand(model, profile, command);
         }
 
         // Resolve the pipe that owns pedals / handbrake. Pedals or a handbrake
@@ -826,38 +826,12 @@ namespace Azom.Hardware
             int sleepTimeout   = sleepBundle?.TimeoutMin ?? -1;
             int sleepSpeed     = sleepBundle?.SpeedMs ?? -1;
             int[]? sleepColor  = sleepBundle?.Color;
-            int rpmBri         = profile.WheelRpmBrightness;
-            int btnBri         = profile.WheelButtonsBrightness;
             int rpmInd         = profile.WheelRpmIndicatorMode;
             int rpmDisp        = profile.WheelRpmDisplayMode;
-            int esRpmBri       = profile.WheelESRpmBrightness;
             int paddles        = profile.WheelPaddlesMode;
             int clutchPoint    = profile.WheelClutchPoint;
             int knobMode       = profile.WheelKnobMode;
             int stickMode      = profile.WheelStickMode;
-            int knobRingBri    = profile.WheelKnobRingBrightness;
-
-            // Shared/master LED brightness override. Once the user has moved
-            // SimHub's master LED-brightness slider (WheelLedMasterBrightness >= 0),
-            // it is the authority for the wheel's firmware group brightness — the
-            // rpm/buttons/knob-ring values follow it equally, so a connect/profile
-            // re-apply asserts the master rather than reverting to the device-read
-            // profile value. -1 = user has not engaged the master; keep the
-            // per-group profile brightness untouched (unchanged legacy behaviour).
-            // ES (old-protocol) RPM brightness is a different command/range and is
-            // deliberately not overridden here. Live drags apply via the data-thread
-            // ApplyMasterWheelLedBrightness path, which shares the same cfg cache.
-            int ledMaster = _plugin.WheelLedMasterBrightness;
-            if (ledMaster >= 0) { rpmBri = ledMaster; btnBri = ledMaster; knobRingBri = ledMaster; }
-            // Per-zone "Brightness limiter and balance" sliders are more specific than the
-            // master, so a zone the user has actually moved wins over it (and over the
-            // profile value). -1 = zone never moved; keep whatever the two lines above left.
-            int zoneRpmBri  = _plugin.WheelLedBrightnessRpm;
-            int zoneBtnBri  = _plugin.WheelLedBrightnessButtons;
-            int zoneKnobBri = _plugin.WheelLedBrightnessKnob;
-            if (zoneRpmBri  >= 0) rpmBri      = zoneRpmBri;
-            if (zoneBtnBri  >= 0) btnBri      = zoneBtnBri;
-            if (zoneKnobBri >= 0) knobRingBri = zoneKnobBri;
 
             // _data mirror (UI binding).
             if (telemMode      >= 0) _data.WheelTelemetryMode      = telemMode;
@@ -888,9 +862,6 @@ namespace Azom.Hardware
                 _data.WheelIdleColor[1] = rgb[1];
                 _data.WheelIdleColor[2] = rgb[2];
             }
-            if (rpmBri    >= 0) _data.WheelRpmBrightness     = rpmBri;
-            if (btnBri    >= 0) _data.WheelButtonsBrightness = btnBri;
-            if (esRpmBri  >= 0) _data.WheelESRpmBrightness   = esRpmBri;
             if (rpmInd    >= 0) _data.WheelRpmIndicatorMode  = rpmInd;
             if (rpmDisp   >= 0) _data.WheelRpmDisplayMode    = rpmDisp;
             if (paddles   >= 0) _data.WheelPaddlesMode       = paddles;
@@ -958,7 +929,6 @@ namespace Azom.Hardware
             _data.MirrorPackedColors(esRpmColors, _data.WheelESRpmColors);
             _data.MirrorPackedColors(knobPrimaryColors, _data.WheelKnobPrimaryColors);
             _data.MirrorPackedColors(knobRingColors, _data.KnobRingColors);
-            if (knobRingBri >= 0) _data.KnobRingBrightness = knobRingBri;
             _data.WheelKnobDefaultDuringTelemetry = knobDefaultTelemetry;
             _data.WheelKnobStaticTimeoutMs = knobStaticTimeoutMs;
 
@@ -1173,8 +1143,6 @@ namespace Azom.Hardware
                     if (WheelCfgChangedForApply("wheel-idle-color", ((long)rgb[0] << 16) | ((long)rgb[1] << 8) | rgb[2]))
                         _deviceManager.WriteColor("wheel-idle-color", rgb[0], rgb[1], rgb[2]);
                 }
-                if (rpmBri   >= 0 && hasRpm && WheelCfgChangedForApply("wheel-rpm-brightness", rpmBri))     _deviceManager.WriteSetting("wheel-rpm-brightness", rpmBri);
-                if (btnBri   >= 0 && hasBtn && WheelCfgChangedForApply("wheel-buttons-brightness", btnBri)) _deviceManager.WriteSetting("wheel-buttons-brightness", btnBri);
                 // Meter flag brightness (dash-flags-brightness) is applied from
                 // DashFlagsBrightness in ApplyDashToHardware.
 
@@ -1194,14 +1162,7 @@ namespace Azom.Hardware
                         _deviceManager.WriteColor("wheel-idle-color", rgb[0], rgb[1], rgb[2]);
                 }
                 bool knobPriChg = WheelCfgChangedArr("wheel-knob-primary-color", knobPrimaryColors);
-                // Brightness keys on the REAL command name ("wheel-knob-brightness"), the
-                // one the readback and the zone/master paths use — a separate
-                // "wheel-knob-ring-brightness" key described the same 1B 03 FF register
-                // under a name no command owns, so the two writers could not dedupe
-                // against each other and the wheel's readback never primed it.
-                bool knobRingChg = WheelCfgChangedArr("wheel-knob-ring-color", knobRingColors)
-                                   | (knobRingBri >= 0
-                                      && WheelCfgDiffers("wheel-knob-brightness", knobRingBri));
+                bool knobRingChg = WheelCfgChangedArr("wheel-knob-ring-color", knobRingColors);
                 // Invalidate the live cache after each Apply pass so the next live tick
                 // re-sends instead of dedup'ing against a frame whose underlying wheel
                 // state we may have just rewritten. Live cache is volatile (no flash
@@ -1209,7 +1170,7 @@ namespace Azom.Hardware
                 MozaLedDeviceManager.InvalidateLiveCacheAny(
                     LedKind.Rpm | LedKind.Button | LedKind.Flag);
                 if (knobPriChg) WriteKnobColors(knobPrimaryColors);
-                if (knobRingChg) WriteKnobRingColors(knobRingColors, knobRingBri);
+                if (knobRingChg) WriteKnobRingColors(knobRingColors);
 
                 // Knobs whose Active colour the user hasn't saved (array null or slot
                 // unset) render from _data, so read the wheel's stored value back for
@@ -1230,13 +1191,16 @@ namespace Azom.Hardware
                 // cache identically or each would see the other's write as a change.
                 if (rpmInd   >= 0 && WheelCfgChangedForApply("wheel-rpm-indicator-mode", rpmInd + 1)) _deviceManager.WriteSetting("wheel-rpm-indicator-mode", rpmInd + 1);
                 if (rpmDisp  >= 0 && WheelCfgChangedForApply("wheel-set-rpm-display-mode", rpmDisp))   _deviceManager.WriteSetting("wheel-set-rpm-display-mode", rpmDisp);
-                if (esRpmBri >= 0 && WheelCfgChangedForApply("wheel-old-rpm-brightness", esRpmBri))    _deviceManager.WriteSetting("wheel-old-rpm-brightness", esRpmBri);
                 if (WheelCfgChangedArr("wheel-old-rpm-color", esRpmColors))
                 {
                     WriteColorArray(esRpmColors, "wheel-old-rpm-color", 10);
                     MozaLedDeviceManager.InvalidateLiveCacheAny(LedKind.Rpm);
                 }
             }
+
+            // LED brightness isn't profiled — it follows SimHub's sliders. Have the poll
+            // timer re-assert it, so a (re)detection or profile apply writes what differs.
+            _plugin.RearmWheelLedBrightness();
 
             ApplyDisplayRotation(profile, fromProfile: true);
         }
@@ -1285,16 +1249,15 @@ namespace Azom.Hardware
 
             // SimHub auto-creates per-game profiles with all-sentinel dash fields
             // and never seeds their baselines. Without seeding, the >=0 guards
-            // below skip every write — _data keeps its sentinel default and the
-            // wire push never fires, so the wheel display sits at whatever value
-            // happened to be on it. Seed sentinels from the global defaults here;
-            // the helper is idempotent (sentinel-only).
+            // below skip those writes and the dash keeps whatever it held. Seed
+            // sentinels from the global defaults here; the helper is idempotent
+            // (sentinel-only). Brightness is never a sentinel (BrightnessMax).
             if (_plugin.Settings != null)
                 profile.SeedBaselineFromFlatFields(_plugin.Settings);
 
-            if (profile.DashRpmBrightness     >= 0) _data.DashRpmBrightness     = profile.DashRpmBrightness;
-            if (profile.DashFlagsBrightness   >= 0) _data.DashFlagsBrightness   = profile.DashFlagsBrightness;
-            if (profile.DashDisplayBrightness >= 0) _data.DashDisplayBrightness = profile.DashDisplayBrightness;
+            _data.DashRpmBrightness     = profile.DashRpmBrightness;
+            _data.DashFlagsBrightness   = profile.DashFlagsBrightness;
+            _data.DashDisplayBrightness = profile.DashDisplayBrightness;
             if (profile.DashDisplayStandbyMin >= 0) _data.DashDisplayStandbyMin = profile.DashDisplayStandbyMin;
             if (profile.DashRpmIndicatorMode   >= 0) _data.DashRpmIndicatorMode   = profile.DashRpmIndicatorMode;
             if (profile.DashRpmDisplayMode     >= 0) _data.DashRpmDisplayMode     = profile.DashRpmDisplayMode;
@@ -1325,12 +1288,12 @@ namespace Azom.Hardware
             // stored colours) addresses CM2 meter registers a CM1 doesn't implement.
             bool isCm2 = _plugin.IsCm2Present && !_plugin.DashIsCm1;
 
-            if (profile.DashRpmBrightness   >= 0) _deviceManager.WriteSetting("dash-rpm-brightness", profile.DashRpmBrightness);
+            _deviceManager.WriteSetting("dash-rpm-brightness", profile.DashRpmBrightness);
             // Flash-backed: change-gated through the shared cfg cache, which the UI
             // writer records into too. Not WheelCfgChangedForApply — its FSR1
             // suppression guards the wheel's param store, not the dash's.
             SyncWheelCfgCache();
-            if (profile.DashFlagsBrightness >= 0 && WheelCfgChanged("dash-flags-brightness", profile.DashFlagsBrightness))
+            if (WheelCfgChanged("dash-flags-brightness", profile.DashFlagsBrightness))
                 _deviceManager.WriteSetting("dash-flags-brightness", profile.DashFlagsBrightness);
             // DECOUPLED: dash screen brightness + standby target the CM2's OWN sender
             // (the _cm2Sender drives the CM2 screen now — the main sender is wheel-only,
@@ -1339,7 +1302,7 @@ namespace Azom.Hardware
             // runs once a dash is detected, so ActiveCm2Sender is the right target;
             // fall back to the main sender only if no dedicated CM2 sender exists.
             var sender = _plugin.ActiveCm2Sender ?? _plugin.TelemetrySender;
-            if (profile.DashDisplayBrightness   >= 0) sender?.SendDashDisplayBrightness(profile.DashDisplayBrightness);
+            sender?.SendDashDisplayBrightness(profile.DashDisplayBrightness);
             if (profile.DashDisplayStandbyMin >= 0) sender?.SendDashDisplayStandbyMinutes(profile.DashDisplayStandbyMin);
 
             if (isCm2)
@@ -1361,8 +1324,7 @@ namespace Azom.Hardware
             // existing DashRpmBrightness slider as the source so the UI knob
             // does not double up; the legacy dash-rpm-brightness write above
             // is kept for compatibility.
-            if (profile.DashRpmBrightness >= 0)
-                WriteCm2Config("cm2-indicator-brightness", profile.DashRpmBrightness);
+            WriteCm2Config("cm2-indicator-brightness", profile.DashRpmBrightness);
 
             // STANDBY per-LED colors only (idle appearance, shown when no game
             // is running). rs21_parameter.db: SetIndicatorGroupStandbyModeColor
@@ -1451,7 +1413,7 @@ namespace Azom.Hardware
             if (_plugin.Settings != null)
                 profile.SeedBaselineFromFlatFields(_plugin.Settings);
 
-            if (profile.BaseAmbientBrightness     >= 0) _data.BaseAmbientBrightness     = profile.BaseAmbientBrightness;
+            _data.BaseAmbientBrightness = profile.BaseAmbientBrightness;
             if (profile.BaseAmbientStandbyMode    >= 0) _data.BaseAmbientStandbyMode    = profile.BaseAmbientStandbyMode;
             if (profile.BaseAmbientIndicatorState >= 0) _data.BaseAmbientIndicatorState = profile.BaseAmbientIndicatorState;
             if (profile.BaseAmbientSleepMode      >= 0) _data.BaseAmbientSleepMode      = profile.BaseAmbientSleepMode;
@@ -1468,7 +1430,7 @@ namespace Azom.Hardware
             SyncBaseCfgCache();
             // Brightness is percent: clamp so a profile written by an older build
             // (whose slider went to 255) cannot push an out-of-range value.
-            if (profile.BaseAmbientBrightness     >= 0) WriteBaseAmbientIfChanged("base-ambient-brightness", System.Math.Min(100, profile.BaseAmbientBrightness));
+            WriteBaseAmbientIfChanged("base-ambient-brightness", System.Math.Min(100, profile.BaseAmbientBrightness));
             WriteBaseAmbientIfChanged("base-ambient-standby-mode", profile.BaseAmbientStandbyMode);
             WriteBaseAmbientIfChanged("base-ambient-indicator-state", profile.BaseAmbientIndicatorState);
             WriteBaseAmbientIfChanged("base-ambient-sleep-mode", profile.BaseAmbientSleepMode);
@@ -1669,7 +1631,7 @@ namespace Azom.Hardware
                 case "shifter-direction":   v = hgp ? profile.HgpDirection  : profile.SgpDirection;  if (v < 0) return; d.Direction  = v; break;
                 case "shifter-paddle-sync": v = hgp ? profile.HgpPaddleSync : profile.SgpPaddleSync; if (v < 0) return; d.PaddleSync = v; break;
                 case "shifter-hid-mode":    v = hgp ? profile.HgpHidMode    : profile.SgpHidMode;    if (v < 0) return; d.HidMode    = v; break;
-                case "shifter-brightness":  if (hgp) return; v = profile.SgpBrightness;            if (v < 0) return; d.Brightness = v; break;
+                case "shifter-brightness":  if (hgp) return; v = profile.SgpBrightness;            d.Brightness = v; break;
                 default: return;
             }
             if (!detected || ShifterConnectPending(model, command)) return;
@@ -2156,12 +2118,12 @@ namespace Azom.Hardware
             _deviceManager.WriteSetting(command, value);
         }
 
-        /// <summary>Drop the cached dash-flags-brightness. The cfg cache is keyed on the
-        /// wheel's UID, so a dash (re)attach doesn't invalidate it; called on the
-        /// dash-detection rising edge so the attached dash gets the value written once.</summary>
-        internal void ForgetDashFlagsBrightness()
+        /// <summary>Drop one cfg-cache key so its next apply writes. The cache is keyed on
+        /// the wheel's UID, which a dash (re)attach doesn't change and a UID-less rim
+        /// never sets — so the dash-detection rising edge forgets dash-flags-brightness,
+        /// and a wheel loss the ES brightness, to have the attached device written once.</summary>
+        internal void ForgetWheelCfg(string key)
         {
-            const string key = "dash-flags-brightness";
             lock (s_wheelCfgCacheLock)
             {
                 s_wheelCfgCache.Remove(key);
@@ -2559,16 +2521,12 @@ namespace Azom.Hardware
         /// <summary>
         /// Push per-LED ring colors (cmd 0x1F 0x03 0x01). No-op unless the active
         /// wheel has KnobRingLeds and Group 3 is present. Unset (negative) slots are
-        /// skipped. Brightness &lt; 0 skips the brightness write.
+        /// skipped.
         /// </summary>
-        public void WriteKnobRingColors(int[]? packedColors, int brightness)
+        public void WriteKnobRingColors(int[]? packedColors)
         {
             var model = _plugin.WheelModelInfo;
             if (model?.KnobRingLeds == null || !_detectionState.IsWheelLedGroupPresent(3)) return;
-            // Change-gated like every other flash-backed write — this register is EEPROM
-            // and the colour re-push above can fire for a colour-only change.
-            if (brightness >= 0 && WheelCfgChangedForApply("wheel-knob-brightness", brightness))
-                _deviceManager.WriteSetting("wheel-knob-brightness", brightness);
             if (packedColors == null) return;
             int total = Math.Min(packedColors.Length, Math.Min(model.KnobRingLedTotal, MozaData.KnobRingLedMax));
             for (int i = 0; i < total; i++)
@@ -2581,75 +2539,49 @@ namespace Azom.Hardware
         }
 
         /// <summary>
-        /// Push SimHub's shared/master LED brightness (0..100) to the wheel's
-        /// firmware group brightness — the rpm (group 0), buttons (group 1) and
-        /// knob-ring (group 3) groups all receive the same value (cmd <c>1B [G] FF</c>).
-        /// Called from the data thread when the user moves the master slider (the
-        /// wheel LED driver publishes the settled value into
-        /// <see cref="AzomPlugin.WheelLedMasterBrightness"/>). Flag brightness lives
-        /// on the Meter sub-device and is out of the wheel LED-group scope. ES/ESX
-        /// (old-protocol) wheels are handled separately on the steady poll timer
-        /// (<see cref="AzomPlugin"/>) — their only dimmer is the legacy brightness
-        /// register and neither Display() nor DataUpdate ticks at idle, so they can't
-        /// ride this data-thread path (issue #113). Change-gated through the same
-        /// per-wheel cfg cache as <c>ApplyWheelToHardware</c>, so a value already on the
-        /// wheel is not re-flashed and this never fights the connect/profile write.
+        /// Push SimHub's per-zone LED brightness — master slider x the zone's "Brightness
+        /// limiter and balance" value (Telemetry Leds / Buttons / Encoders), 0..100 — to
+        /// each zone's own firmware register: rpm = group 0, buttons = group 1, knob rings =
+        /// group 3, cmd <c>1B [G] FF</c>; ES/ESX have only the RPM bar's
+        /// <c>wheel-old-rpm-brightness</c>. <c>-1</c> = leave that register alone. The
+        /// register is the only dimmer for a zone the firmware renders from its static
+        /// palette (Button / Knob LED mode = Static); live frames are also scaled in
+        /// <see cref="MozaLedDeviceManager"/>, which divides the register back out.
+        ///
+        /// Called from the poll timer (<c>AzomPlugin.TickWheelLedBrightness</c>) once a
+        /// value has settled. <paramref name="assert"/> = the zone's first value since the
+        /// wheel (re)connected, a profile apply or a plugin reload, not a slider move: held
+        /// back like every apply-time write — until profile writes are allowed, and on new
+        /// wheels while flash writes are suppressed (FSR1) or the param store is faulted.
+        /// Change-gated through the per-wheel cfg cache so a value already on the wheel is
+        /// not re-flashed. <see cref="AzomPlugin.WheelLedAppliedBrightnessRpm"/> and siblings
+        /// mirror what is now in each register; they stay -1 for a zone this wheel has no
+        /// writable register for. Returns false until the wheel is identified, so the
+        /// caller retries.
         /// </summary>
-        public void ApplyMasterWheelLedBrightness(int value)
+        public bool ApplyWheelLedZoneBrightness(int rpmValue, int buttonsValue, int knobValue, bool assert)
         {
-            if (value < 0) return;
-            if (!_detectionState.NewWheelDetected) return;
+            bool oldWheel = _detectionState.OldWheelDetected;
+            if (!oldWheel && !_detectionState.NewWheelDetected) return false;
             var model = _plugin.WheelModelInfo;   // null until identity resolves
-            if (model == null) return;
+            if (model == null) return false;
+            if (assert && (!ProfileWritesAllowed
+                           || (!oldWheel && (SuppressApplyFlashCfgWrites
+                                             || _plugin.FirmwareDebugLogForDiagnostics.WheelParamStoreFaulted))))
+                return true;
 
             SyncWheelCfgCache();
 
-            if (model.RpmLedCount > 0 && WheelCfgChanged("wheel-rpm-brightness", value))
+            if (oldWheel)
             {
-                _data.WheelRpmBrightness = value;
-                _deviceManager.WriteSetting("wheel-rpm-brightness", value);
+                if (rpmValue < 0 || model.RpmLedCount <= 0) return true;
+                int wire = BrightnessMax.ScaleToEsWheel(rpmValue);
+                _data.WheelESRpmBrightness = wire;
+                _plugin.WheelLedAppliedBrightnessRpm = rpmValue;
+                if (WheelCfgChanged("wheel-old-rpm-brightness", wire))
+                    _deviceManager.WriteSetting("wheel-old-rpm-brightness", wire);
+                return true;
             }
-            if (model.ButtonLedCount > 0 && WheelCfgChanged("wheel-buttons-brightness", value))
-            {
-                _data.WheelButtonsBrightness = value;
-                _deviceManager.WriteSetting("wheel-buttons-brightness", value);
-            }
-            if (model.KnobRingLeds != null && _detectionState.IsWheelLedGroupPresent(3)
-                    && WheelCfgChanged("wheel-knob-brightness", value))
-            {
-                _data.KnobRingBrightness = value;
-                _deviceManager.WriteSetting("wheel-knob-brightness", value);
-            }
-        }
-
-        /// <summary>
-        /// Push SimHub's PER-ZONE LED brightness ("Brightness limiter and balance": Telemetry
-        /// Leds / Buttons / Encoders) to each zone's own firmware register — rpm = group 0,
-        /// buttons = group 1, knob rings = group 3, cmd <c>1B [G] FF</c>. Each value already
-        /// carries the global master term (SimHub hands the driver
-        /// <c>global/100 × zone/100</c>), so the master slider still moves all three.
-        /// <c>-1</c> = the user has not moved that zone's slider; leave its register alone.
-        ///
-        /// This is what makes the per-zone sliders work for a zone the firmware renders from
-        /// its static palette (Button / Knob LED mode = Static). The live-frame RGB scaling
-        /// in <see cref="MozaLedDeviceManager"/> only reaches zones in SimHub mode, so
-        /// before this a Static zone had no reachable dimmer and its slider looked dead.
-        ///
-        /// Called from the data thread when the driver publishes a settled value, and
-        /// change-gated through the same per-wheel cfg cache as
-        /// <see cref="ApplyWheelToHardware"/> so a value already on the wheel is not
-        /// re-flashed. <see cref="AzomPlugin.WheelLedAppliedBrightnessRpm"/> and siblings
-        /// mirror what is now in each register so the driver can divide it back out of its
-        /// per-frame factor instead of dimming twice; they stay -1 for a zone this wheel has
-        /// no writable register for.
-        /// </summary>
-        public void ApplyWheelLedZoneBrightness(int rpmValue, int buttonsValue, int knobValue)
-        {
-            if (!_detectionState.NewWheelDetected) return;
-            var model = _plugin.WheelModelInfo;   // null until identity resolves
-            if (model == null) return;
-
-            SyncWheelCfgCache();
 
             if (rpmValue >= 0 && model.RpmLedCount > 0)
             {
@@ -2673,6 +2605,7 @@ namespace Azom.Hardware
                 if (WheelCfgChanged("wheel-knob-brightness", knobValue))
                     _deviceManager.WriteSetting("wheel-knob-brightness", knobValue);
             }
+            return true;
         }
 
         public static void UnpackPackedColor(int packed, byte[] dst)

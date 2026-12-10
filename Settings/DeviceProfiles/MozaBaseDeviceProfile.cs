@@ -9,7 +9,8 @@ namespace Azom.Settings
     /// store (<see cref="DeviceProfileRegistry.Bases"/>, keyed by the base page
     /// GUID): its ambient LEDs, plus the Base tab's settings while
     /// <see cref="BaseSettingsHome"/> keeps them here (otherwise on the main
-    /// <see cref="MozaProfile"/>). -1 / null = leave the base's stored value alone.
+    /// <see cref="MozaProfile"/>). -1 / null = leave the base's stored value alone,
+    /// except brightness, which is never unset (<see cref="BrightnessMax"/>).
     /// </summary>
     public class MozaBaseDeviceProfile
         : ProfileBase<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>,
@@ -19,7 +20,8 @@ namespace Azom.Settings
         [JsonIgnore]
         public override Control ProfileContentControl => null!;
 
-        public int BaseAmbientBrightness { get; set; } = -1;
+        private int _baseAmbientBrightness = BrightnessMax.Percent;
+        public int BaseAmbientBrightness { get => _baseAmbientBrightness; set => _baseAmbientBrightness = BrightnessMax.Fill(value, BrightnessMax.Percent); }
         public int BaseAmbientStandbyMode { get; set; } = -1;
         public int BaseAmbientIndicatorState { get; set; } = -1;
         public int BaseAmbientSleepMode { get; set; } = -1;
@@ -106,7 +108,6 @@ namespace Azom.Settings
         public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
         {
             if (settings == null) return;
-            if (BaseAmbientBrightness     < 0) BaseAmbientBrightness     = settings.BaseAmbientBrightness;
             if (BaseAmbientStandbyMode    < 0) BaseAmbientStandbyMode    = settings.BaseAmbientStandbyMode;
             if (BaseAmbientIndicatorState < 0) BaseAmbientIndicatorState = settings.BaseAmbientIndicatorState;
             if (BaseAmbientSleepMode      < 0) BaseAmbientSleepMode      = settings.BaseAmbientSleepMode;

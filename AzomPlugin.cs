@@ -248,48 +248,33 @@ namespace Azom
         internal SimHubPropertyResolver PropertyResolver => _propertyResolver;
         private HardwareApplier _hardwareApplier = null!;
         internal HardwareApplier HardwareApplier => _hardwareApplier;
-        // SimHub's shared/master LED-brightness slider (0..100), published by the
-        // active wheel LED driver from LedModuleSettings.GlobalBrightnessPreset. The
-        // driver reads it per-frame off SimHub's LED thread; DataUpdate applies it on
-        // the data thread. -1 until the user first moves the slider — the wheel's
-        // device-stored brightness is left untouched until then. Drives the firmware
-        // group brightness (rpm/buttons/knobs) equally via ApplyMasterWheelLedBrightness.
-        internal volatile int WheelLedMasterBrightness = -1;
-        private int _masterLedBrightnessApplied = -2; // DataUpdate-thread-local change gate
-        // Per-zone LED brightness (SimHub's "Brightness limiter and balance" panel:
-        // Telemetry Leds / Buttons / Encoders). SimHub hands Display() an EFFECTIVE
-        // factor per zone (globalMaster/100 x zoneBalance/100), so round(factor*100) is
-        // that zone's firmware value for cmd 1B [G] FF (G = 0 rpm, 1 buttons, 3 knob).
-        // The wheel LED driver publishes settled values here off the LED thread;
-        // DataUpdate applies them on the data thread via ApplyWheelLedZoneBrightness.
-        // -1 = the user has not moved that zone's slider, so the wheel's device-stored
-        // brightness is left untouched. Without this the per-zone sliders could only
-        // scale LIVE colour frames, so a zone rendering its static palette (Button /
-        // Knob LED mode = Static) had no reachable dimmer at all.
+        // Wheel LED brightness per zone, from SimHub: the master slider x the zone's
+        // "Brightness limiter and balance" value (Telemetry Leds / Buttons / Encoders),
+        // handed to Display() as one factor per zone, so round(factor*100) is that
+        // zone's firmware value for cmd 1B [G] FF (G = 0 rpm, 1 buttons, 3 knob; ES/ESX
+        // rpm only). The active wheel's LED driver publishes the LIVE values here; the
+        // poll timer settles and applies them (TickWheelLedBrightness). -1 = not observed
+        // since the wheel connected.
         internal volatile int WheelLedBrightnessRpm = -1;
         internal volatile int WheelLedBrightnessButtons = -1;
         internal volatile int WheelLedBrightnessKnob = -1;
         // Mirror of what the applier believes is actually in the zone's firmware
         // register (-1 = never written / zone not writable on this wheel). The LED
         // driver divides its per-frame factor by this so the firmware's dimming is not
-        // applied a second time in software. Written on the data thread by
-        // ApplyWheelLedZoneBrightness, read per-frame on the LED thread.
+        // applied a second time in software. Written by ApplyWheelLedZoneBrightness,
+        // read per-frame on the LED thread.
         internal volatile int WheelLedAppliedBrightnessRpm = -1;
         internal volatile int WheelLedAppliedBrightnessButtons = -1;
         internal volatile int WheelLedAppliedBrightnessKnob = -1;
-        private int _zoneLedBrightnessApplied0 = -2;  // DataUpdate-thread-local change gates
-        private int _zoneLedBrightnessApplied1 = -2;
-        private int _zoneLedBrightnessApplied3 = -2;
-        // Old-protocol (ES/ESX) master brightness: the LED thread publishes the LIVE
-        // slider value here (0..100, -1 until first moved); the steady 250 ms poll
-        // timer settle-detects + writes wheel-old-rpm-brightness. Old wheels can't use
-        // the DataUpdate path above — it goes quiet at idle (issue #113). Direct
-        // device-manager write on the timer, NOT via HardwareApplier's cfg cache
-        // (that dictionary is data-thread-only / unlocked).
-        internal volatile int WheelLedMasterBrightnessRaw = -1;
-        private int _esMasterBriApplied = -2;         // poll-timer-local change gate
-        private int _esMasterBriCandidate = int.MinValue; // value awaiting settle
-        private int _esMasterBriStableTicks;          // ticks the candidate has held
+        // Poll-timer-local settle state, per zone (rpm, buttons, knob): the value awaiting
+        // settle, the ticks it has held, and the last value handed to the applier (-1 =
+        // none yet, so the next one is an assertion rather than a slider move).
+        private readonly int[] _wheelLedBriCandidate = { int.MinValue, int.MinValue, int.MinValue };
+        private readonly int[] _wheelLedBriStableTicks = new int[3];
+        private readonly int[] _wheelLedBriApplied = { -1, -1, -1 };
+        // Bumped to have every instance's poll timer re-assert (RearmWheelLedBrightness).
+        private static int s_wheelLedBriGeneration;
+        private int _wheelLedBriGenerationSeen;
         private DeviceProber _deviceProber = null!;
         internal DeviceProber DeviceProber => _deviceProber;
         // Peripheral-enumeration prober for the dedicated hub pipe. Shares

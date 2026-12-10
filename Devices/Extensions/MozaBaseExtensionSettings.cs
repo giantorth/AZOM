@@ -46,7 +46,7 @@ namespace Azom.Devices.Extensions
             int Pick(int p, int s) => p >= 0 ? p : s;
             if (profile != null)
             {
-                BaseAmbientBrightness     = Pick(profile.BaseAmbientBrightness,     settings.BaseAmbientBrightness);
+                BaseAmbientBrightness     = profile.BaseAmbientBrightness;
                 BaseAmbientStandbyMode    = Pick(profile.BaseAmbientStandbyMode,    settings.BaseAmbientStandbyMode);
                 BaseAmbientIndicatorState = Pick(profile.BaseAmbientIndicatorState, settings.BaseAmbientIndicatorState);
                 BaseAmbientSleepMode      = Pick(profile.BaseAmbientSleepMode,      settings.BaseAmbientSleepMode);

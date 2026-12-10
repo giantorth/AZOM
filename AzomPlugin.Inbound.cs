@@ -387,7 +387,11 @@ namespace Azom
                 else if (r.Name.StartsWith("wheel-knob-",    StringComparison.Ordinal)) g = 3;
                 else if (r.Name.StartsWith("wheel-ambient-", StringComparison.Ordinal)) g = 4;
                 if (g >= 2 && g <= 4 && DetectionState.TrySetWheelLedGroupPresent(g))
+                {
                     MozaLog.Debug($"[AZOM] Wheel LED group {g} detected");
+                    // The knob ring's brightness register is writable only from here on.
+                    if (g == 3) RearmWheelLedBrightness();
+                }
             }
 
             _deviceManager.MarkWheelResponse(r.DeviceId);

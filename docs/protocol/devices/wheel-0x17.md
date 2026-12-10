@@ -412,8 +412,8 @@ count, not a 0–100 percentage. Observed empirically on ES/ESX hardware (issue 
 sweeping a host 0–100 value made the RPM bar ramp-and-wrap ~3.3 times, i.e. the field
 has a period of roughly 30 counts (0 = off, ~29 = full, values ≥ ~30 wrap). Exact
 maximum unconfirmed against a PitHouse capture (PitHouse's configurator surfaces this
-as a coarser 1–15 scale). The plugin therefore scales SimHub's 0–100 master brightness
-into `0..29` before writing (`EsBrightnessMax` in `AzomPlugin.cs`), kept just under the
+as a coarser 1–15 scale). The plugin therefore scales SimHub's 0–100 RPM-zone brightness (master slider × LEDs limiter)
+into `0..29` before writing (`BrightnessMax.EsWheel` in `Settings/DeviceProfiles/BrightnessMax.cs`), kept just under the
 wrap point so a full slider lands at near-full brightness. Unlike new-protocol wheels,
 old-protocol wheels have no per-frame colour scaling, so this register is the *only* way
 to dim their RPM LEDs.

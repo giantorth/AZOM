@@ -403,7 +403,7 @@ namespace Azom.Devices
         {
             if (_detectionState.DashDetected) return;
             _detectionState.DashDetected = true;
-            _plugin.HardwareApplier.ForgetDashFlagsBrightness();
+            _plugin.HardwareApplier.ForgetWheelCfg("dash-flags-brightness");
 
             // A dash reached through the primary pipe (base or hub) is the meter at
             // 0x14 (0x12 is the base main). PitHouse cm2.pcapng drives this CM2's

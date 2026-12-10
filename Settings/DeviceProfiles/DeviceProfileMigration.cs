@@ -260,13 +260,8 @@ namespace Azom.Settings
                 WheelTelemetryMode     = Eff(ov?.WheelTelemetryMode ?? -1, l.WheelTelemetryMode),
                 WheelKnobLedMode       = Eff(ov?.WheelKnobLedMode ?? -1, l.WheelKnobLedMode),
                 WheelButtonsLedMode    = Eff(ov?.WheelButtonsLedMode ?? -1, l.WheelButtonsLedMode),
-                WheelRpmBrightness     = Eff(ov?.WheelRpmBrightness ?? -1, l.WheelRpmBrightness),
-                WheelButtonsBrightness = Eff(ov?.WheelButtonsBrightness ?? -1, l.WheelButtonsBrightness),
-                WheelFlagsBrightness   = Eff(ov?.WheelFlagsBrightness ?? -1, l.WheelFlagsBrightness),
-                WheelESRpmBrightness   = Eff(ov?.WheelESRpmBrightness ?? -1, l.WheelESRpmBrightness),
                 WheelRpmIndicatorMode  = Eff(ov?.WheelRpmIndicatorMode ?? -1, l.WheelRpmIndicatorMode),
                 WheelRpmDisplayMode    = Eff(ov?.WheelRpmDisplayMode ?? -1, l.WheelRpmDisplayMode),
-                WheelKnobRingBrightness = Eff(ov?.WheelKnobRingBrightness ?? -1, l.WheelKnobRingBrightness),
 
                 // Inputs were overlay-only.
                 WheelPaddlesMode = ov?.WheelPaddlesMode ?? -1,

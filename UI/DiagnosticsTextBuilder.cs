@@ -713,12 +713,12 @@ namespace Azom.UI
             var present = new List<string>();
             for (int g = 2; g <= 4; g++) if ((mask & (1 << g)) != 0) present.Add(g.ToString(CultureInfo.InvariantCulture));
             sb.AppendLine($"Extended groups:0x{mask:X2}  present={JoinList(present)}  (2 single, 3 rotary, 4 ambient)");
-            sb.AppendLine($"Master slider:  {Bri(plugin.WheelLedMasterBrightness)}"
-                          + $"   ES raw: {Bri(plugin.WheelLedMasterBrightnessRaw)}");
-            // The wheel page's own profile is where the LED modes and per-zone brightness
-            // actually live. If it doesn't resolve, ApplyWheelToHardware sees -1 for all
-            // of them and writes nothing — indistinguishable, without this line, from a
-            // wheel that simply already matched.
+            sb.AppendLine($"ES rpm 14 00:   wheel={Bri(d.WheelESRpmBrightness)} "
+                          + $"cache/want={Cfg("wheel-old-rpm-brightness")}");
+            // The wheel page's own profile is where the LED modes actually live. If it
+            // doesn't resolve, ApplyWheelToHardware sees -1 for all of them and writes
+            // nothing — indistinguishable, without this line, from a wheel that simply
+            // already matched.
             var pageGuid = plugin.GetCurrentWheelPageGuid();
             var stored = plugin.ActiveWheelProfile;
             var overlay = plugin.ActiveWheelLedProfile;   // global LED tabs laid over
@@ -730,8 +730,6 @@ namespace Azom.UI
                           + (overlay != null
                              ? $"  want modes rpm={Bri(overlay.WheelTelemetryMode)} "
                                + $"btn={Bri(overlay.WheelButtonsLedMode)} knob={Bri(overlay.WheelKnobLedMode)}"
-                               + $"  want bri rpm={Bri(overlay.WheelRpmBrightness)} "
-                               + $"btn={Bri(overlay.WheelButtonsBrightness)} knob={Bri(overlay.WheelKnobRingBrightness)}"
                              : ""));
             // Per-encoder BUTTON/KNOB signal mode (0=Buttons, 1=Knob). Four views, because
             // they are known to disagree: the profile's wish (overlay), the wheel's own

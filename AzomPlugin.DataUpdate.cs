@@ -85,38 +85,6 @@ namespace Azom
             else
                 _motionFeed.Reset();
 
-            // Push SimHub's shared/master LED brightness to the wheel firmware group
-            // brightness (rpm/buttons/knobs) when the user moves the slider. The wheel
-            // LED driver publishes the settled value into WheelLedMasterBrightness off
-            // the LED thread; apply it here (change-gated) so the firmware write runs on
-            // the data thread and shares HardwareApplier's per-wheel cfg cache with the
-            // connect/profile brightness path (no fight, no redundant flash). NEW-protocol
-            // wheels only — ES/ESX (old-protocol) route through TickEsMasterBrightness on
-            // the steady poll timer, since this data thread goes quiet at idle (#113).
-            int masterLedBri = WheelLedMasterBrightness;
-            if (masterLedBri != _masterLedBrightnessApplied)
-            {
-                _masterLedBrightnessApplied = masterLedBri;
-                if (masterLedBri >= 0)
-                    _hardwareApplier?.ApplyMasterWheelLedBrightness(masterLedBri);
-            }
-
-            // Per-zone brightness (SimHub's "Brightness limiter and balance" sliders).
-            // Same data-thread + cfg-cache discipline as the master above, one register
-            // per zone so moving one balance slider writes only that zone.
-            int zoneRpmBri  = WheelLedBrightnessRpm;
-            int zoneBtnBri  = WheelLedBrightnessButtons;
-            int zoneKnobBri = WheelLedBrightnessKnob;
-            if (zoneRpmBri != _zoneLedBrightnessApplied0
-                || zoneBtnBri != _zoneLedBrightnessApplied1
-                || zoneKnobBri != _zoneLedBrightnessApplied3)
-            {
-                _zoneLedBrightnessApplied0 = zoneRpmBri;
-                _zoneLedBrightnessApplied1 = zoneBtnBri;
-                _zoneLedBrightnessApplied3 = zoneKnobBri;
-                _hardwareApplier?.ApplyWheelLedZoneBrightness(zoneRpmBri, zoneBtnBri, zoneKnobBri);
-            }
-
             // Hand the latest RPM, MaxRpm + engine-on flag to the AB9 engine-vib
             // worker. GameRunning stays true while paused or in menu, so we'd
             // keep streaming buzz frames the whole time the user is in the

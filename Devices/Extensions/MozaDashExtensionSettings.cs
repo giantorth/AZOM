@@ -39,12 +39,9 @@ namespace Azom.Devices.Extensions
 
             if (profile != null)
             {
-                if (profile.DashRpmBrightness     >= 0) DashRpmBrightness     = profile.DashRpmBrightness;
-                else                                    DashRpmBrightness     = settings.DashRpmBrightness;
-                if (profile.DashFlagsBrightness   >= 0) DashFlagsBrightness   = profile.DashFlagsBrightness;
-                else                                    DashFlagsBrightness   = settings.DashFlagsBrightness;
-                if (profile.DashDisplayBrightness >= 0) DashDisplayBrightness = profile.DashDisplayBrightness;
-                else                                    DashDisplayBrightness = settings.DashDisplayBrightness;
+                DashRpmBrightness     = profile.DashRpmBrightness;
+                DashFlagsBrightness   = profile.DashFlagsBrightness;
+                DashDisplayBrightness = profile.DashDisplayBrightness;
                 if (profile.DashDisplayStandbyMin >= 0) DashDisplayStandbyMin = profile.DashDisplayStandbyMin;
                 else                                    DashDisplayStandbyMin = settings.DashDisplayStandbyMin;
                 DashRpmColors      = profile.DashRpmColors      ?? MozaProfile.PackColors(data.DashRpmColors);

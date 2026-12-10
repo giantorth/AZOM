@@ -153,9 +153,7 @@ namespace Azom.Settings
 
             // Ensure at least one default profile exists. Seed its baselines
             // from the legacy AzomPluginSettings flat fields so pre-refactor
-            // users (whose JSON has no profile entries at all) get sane
-            // Seed the baseline so first-launch writes (e.g. DashDisplayBrightness)
-            // don't sit at the -1 sentinel and leave the display dark.
+            // users (whose JSON has no profile entries at all) keep their values.
             if (store.Profiles.Count == 0)
             {
                 var defaultProfile = new MozaProfile { Name = "Default" };

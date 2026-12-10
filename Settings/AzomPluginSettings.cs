@@ -138,15 +138,7 @@ namespace Azom.Settings
         private volatile int _wheelRpmDisplayMode = -1;
         public int WheelRpmDisplayMode { get => _wheelRpmDisplayMode; set => _wheelRpmDisplayMode = value; }
 
-        // Brightness settings (-1 = not yet saved; defaults: new wheel/dash=100, old wheel=15)
-        private volatile int _wheelRpmBrightness = 100;
-        public int WheelRpmBrightness { get => _wheelRpmBrightness; set => _wheelRpmBrightness = value; }
-        private volatile int _wheelButtonsBrightness = 100;
-        public int WheelButtonsBrightness { get => _wheelButtonsBrightness; set => _wheelButtonsBrightness = value; }
-        private volatile int _wheelFlagsBrightness = 100;
-        public int WheelFlagsBrightness { get => _wheelFlagsBrightness; set => _wheelFlagsBrightness = value; }
-        private volatile int _wheelESRpmBrightness = 15;
-        public int WheelESRpmBrightness { get => _wheelESRpmBrightness; set => _wheelESRpmBrightness = value; }
+        // Dash brightness defaults (wheel LED brightness follows SimHub's sliders).
         public int DashRpmBrightness { get; set; } = 100;
         public int DashFlagsBrightness { get; set; } = 100;
         // Wheel-integrated dashboard display brightness (0..100) and standby
