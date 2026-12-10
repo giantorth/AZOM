@@ -2,7 +2,12 @@
 
 All notable changes to the AZOM plugin are documented here.
 
-## [Unreleased]
+## [1.7.8]
+
+## Added
+
+- **Ready for upgrade to AZOM 2.0** adds support for retiring this plugin when 2.0 is released.
+- **Diagnostics list firmware error codes;** the codes the base and wheel keep reporting, with counts and times.
 
 ## Changed
 
@@ -15,6 +20,21 @@ All notable changes to the AZOM plugin are documented here.
 - **HMA150 VR motion compensation follows SimHub's pose;** the platform now tilts as that pose, so the "Compensate the angles the platform is driven to" option is gone.
 
 ## Fixed
+
+### Dashboards
+
+- **Wheel dashboard comes back after the PC wakes from sleep;** it stayed blank until telemetry was toggled off and on.
+
+### Wheelbase and wheel
+
+- **Original CS wheel no longer drops out of SimHub every 20 seconds;** once its firmware stopped answering, it was lost and re-detected in a loop.
+- **Original CS wheel is recognised after a SimHub restart even when its firmware has faulted;** it was missing from Devices and Control Mapper until the base was power-cycled.
+- **AZOM backs off the original CS while its firmware is faulted;** it stops writing settings and re-reading identity until the wheel reconnects.
+- **AZOM talks to the original CS like Pit House does;** it reads identity once, rewrites only the RPM colours that differ, and stops probing empty wheel IDs.
+
+### Diagnostics
+
+- **Firmware log lines show whole and name the right device;** they were split into fragments, and the handbrake was labelled as a display.
 
 ### HMA150 motion platform
 

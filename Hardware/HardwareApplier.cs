@@ -712,6 +712,80 @@ namespace MozaPlugin.Hardware
             if (profile != null) ApplyShifterCommand(model, profile, command);
         }
 
+        // ── Original CS RPM colours: write-on-change against the wheel's readback ──
+        // Each colour is a Table 8 flash param (33–42) on this rim. Pit House reads them
+        // at connect and writes only on a user edit (herve069), where the array gate
+        // wrote all ten on every SimHub start. Other wheels keep the array gate.
+        private const string WheelRpmColorTag = "wheel-rpm";
+        private const string WheelRpmColorPrefix = "wheel-rpm-color";
+
+        private static string WheelRpmColorCommand(int index) => WheelRpmColorPrefix + (index + 1);
+
+        private bool UsesRpmColorReconcile => _plugin.WheelModelInfo?.LegacyParamStore == true;
+
+        /// <summary>Wheel model resolved (first sight or hot-swap): forget the previous
+        /// wheel's colours and, on the original CS, arm the reconcile before its reads go out.</summary>
+        internal void ResetWheelRpmColorReconcile(WheelModelInfo info)
+        {
+            s_readbackCfg.Forget(WheelRpmColorTag);
+            if (!info.LegacyParamStore || info.RpmLedCount <= 0) return;
+            var cmds = new string[info.RpmLedCount];
+            for (int i = 0; i < cmds.Length; i++) cmds[i] = WheelRpmColorCommand(i);
+            s_readbackCfg.Arm(WheelRpmColorTag, cmds);
+        }
+
+        private void ApplyReconciledRpmColors(int[]? packed, int count)
+        {
+            if (packed == null) return;
+            int n = Math.Min(packed.Length, count);
+            for (int i = 0; i < n; i++) ApplyReconciledRpmColor(i, packed[i]);
+        }
+
+        /// <summary>Skip a colour whose readback is still due; write the rest only where
+        /// they differ from the wheel. Unset slots (&lt; 0) are left alone.</summary>
+        private void ApplyReconciledRpmColor(int index, int packed)
+        {
+            if (packed < 0) return;
+            string cmd = WheelRpmColorCommand(index);
+            if (s_readbackCfg.Pending(WheelRpmColorTag, cmd, () =>
+                    MozaLog.Info("[AZOM] Wheel has not answered any RPM colour read — holding back its " +
+                        "colour writes (colours that can't be read are not written blind); edits still apply")))
+                return;
+            if (!s_readbackCfg.Changed(WheelRpmColorTag, cmd, packed & 0xFFFFFF)) return;
+            var rgb = MozaProfile.UnpackColor(packed);
+            _deviceManager.WriteColor(cmd, rgb[0], rgb[1], rgb[2]);
+        }
+
+        /// <summary>RPM colour readback (serial dispatch thread). On the original CS: adopt
+        /// the wheel's value and, if this colour's connect reconcile is outstanding, write
+        /// the profile's colour iff it differs.</summary>
+        internal void PrimeWheelRpmColorFromDevice(string command, byte[] rgb)
+        {
+            if (rgb.Length < 3 || !UsesRpmColorReconcile) return;
+            long deviceValue = ((long)rgb[0] << 16) | ((long)rgb[1] << 8) | rgb[2];
+            if (!s_readbackCfg.Prime(WheelRpmColorTag, command, deviceValue)) return;
+            // Held like the apply while the store is failing; the apply after re-detect writes what differs.
+            if (!ProfileWritesAllowed || !_detectionState.NewWheelDetected
+                || _plugin.FirmwareDebugLogForDiagnostics.WheelParamStoreFaulted)
+                return;
+            if (!int.TryParse(command.Substring(WheelRpmColorPrefix.Length), out int n)) return;
+            var model = _plugin.WheelModelInfo;
+            var colors = _plugin.ActiveWheelLedProfile?.WheelRpmColors;
+            int index = n - 1;
+            if (model == null || colors == null || index < 0 || index >= model.RpmLedCount || index >= colors.Length)
+                return;
+            ApplyReconciledRpmColor(index, colors[index]);
+            MozaLedDeviceManager.InvalidateLiveCacheAny(LedKind.Rpm);
+        }
+
+        /// <summary>A user-initiated RPM colour write always goes out; record it and retire
+        /// any pending reconcile so the readback can't re-write it.</summary>
+        private void NoteRpmColorUserWrite(string command, byte r, byte g, byte b)
+        {
+            if (UsesRpmColorReconcile && command.StartsWith(WheelRpmColorPrefix, StringComparison.Ordinal))
+                s_readbackCfg.NoteUserWrite(WheelRpmColorTag, command, (r << 16) | (g << 8) | b);
+        }
+
         // Resolve the pipe that owns pedals / handbrake. Pedals or a handbrake
         // can be attached to the base OR to a dedicated Universal Hub pipe, so
         // settings reads and calibration writes must target whichever connection
@@ -993,7 +1067,16 @@ namespace MozaPlugin.Hardware
             // resolves identity within ~1-2 s and DeviceProber re-applies then; a wheel
             // we can't identify is left alone rather than poked with guessed config.
             var model = _plugin.WheelModelInfo;   // null until identity resolves
-            if (_detectionState.NewWheelDetected && model != null)
+            // Hold every persistent write — colour arrays included, which are flash
+            // too on the original CS (Table 8 Params 33–42) — while the wheel's param
+            // store is failing (storm, or error 30 still re-reported). Skipped writes
+            // aren't cached, so the apply after the wheel reboots and re-detects
+            // writes whatever actually differs. User edits still write through.
+            bool storeFaulted = _detectionState.NewWheelDetected && model != null
+                && _plugin.FirmwareDebugLogForDiagnostics.WheelParamStoreFaulted;
+            if (storeFaulted)
+                MozaLog.Info("[AZOM] Wheel parameter store is faulted — holding this apply's wheel settings until it re-detects");
+            if (_detectionState.NewWheelDetected && model != null && !storeFaulted)
             {
                 // Capability snapshot for the (now identified) active wheel.
                 int rpmCount = model.RpmLedCount;
@@ -1104,10 +1187,10 @@ namespace MozaPlugin.Hardware
                 // or per-WHEEL — pick only reaches the rim if we re-assert it.
                 // Without this a mode that landed on the wrong rim stayed there,
                 // since nothing ever rewrote the right one.
-                // No capability gate: DeviceProber.NewWheelCoreReadCommands already
-                // reads these from every new-protocol wheel model-blind ("paddles/
-                // clutch/stick exist on every new-protocol wheel"), and this block
-                // is new-protocol-gated. The cfg cache is keyed on the wheel's MCU
+                // No capability gate: paddles/clutch exist on every new-protocol wheel
+                // (DeviceProber.NewWheelInputReadCommands reads them on all but the
+                // original CS, where Pit House doesn't), and this block is
+                // new-protocol-gated. The cfg cache is keyed on the wheel's MCU
                 // UID (SyncWheelCfgCache), so each rim re-asserts its own value on
                 // attach instead of dedup'ing against the previous rim's write.
                 // Wire form is 1/2/3 while the overlay stores the 0/1/2 display
@@ -1169,7 +1252,9 @@ namespace MozaPlugin.Hardware
                 // Meter flag brightness (dash-flags-brightness) is applied from
                 // DashFlagsBrightness in ApplyDashToHardware.
 
-                if (WheelCfgChangedArr("wheel-rpm-color", rpmColors))
+                if (model.LegacyParamStore)
+                    ApplyReconciledRpmColors(rpmColors, rpmCount);
+                else if (WheelCfgChangedArr("wheel-rpm-color", rpmColors))
                     WriteColorArray(rpmColors, "wheel-rpm-color", rpmCount);
                 if (hasRpm && WheelCfgChangedArr("wheel-rpm-blink-color", rpmBlinkColors))
                     WriteColorArray(rpmBlinkColors, "wheel-rpm-blink-color", Math.Min(10, rpmCount));
@@ -2281,6 +2366,7 @@ namespace MozaPlugin.Hardware
                     () => _deviceManager.WriteColor(command, r, g, b));
                 return;
             }
+            NoteRpmColorUserWrite(command, r, g, b);
             _deviceManager.WriteColor(command, r, g, b);
         }
 
@@ -2332,6 +2418,7 @@ namespace MozaPlugin.Hardware
                 return;
             }
 
+            NoteRpmColorUserWrite(command, r, g, b);
             _deviceManager.WriteColor(command, r, g, b);
             MozaLedDeviceManager.InvalidateLiveCacheAny(kind);
         }
@@ -2373,7 +2460,9 @@ namespace MozaPlugin.Hardware
                     for (int i = 0; i < len; i++)
                     {
                         var rgb = src[i];
-                        _deviceManager.WriteColor($"wheel-rpm-color{i + 1}", rgb[0], rgb[1], rgb[2]);
+                        string cmd = WheelRpmColorCommand(i);
+                        NoteRpmColorUserWrite(cmd, rgb[0], rgb[1], rgb[2]);
+                        _deviceManager.WriteColor(cmd, rgb[0], rgb[1], rgb[2]);
                     }
                     MozaLedDeviceManager.InvalidateLiveCacheAny(LedKind.Rpm);
                     break;

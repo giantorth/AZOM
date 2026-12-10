@@ -36,6 +36,13 @@ namespace MozaPlugin
 
         public void Init(PluginManager pluginManager)
         {
+            if (Integration.SuccessorPlugin.IsDormant)
+            {
+                InitDormant(pluginManager);
+                return;
+            }
+            _dormant = false;
+
             // Register the AppDomain.ProcessExit hook on first Init in the
             // process so a clean SessionClose 0x01/0x02/0x03 reaches the
             // wheel on full SimHub exit even when End() takes the
@@ -111,8 +118,8 @@ namespace MozaPlugin
                 // restart, we land here with the NEW DLL loaded and the
                 // PREVIOUS DLL renamed to MozaPlugin.dll.old next to us;
                 // it's safe to delete because nothing holds a handle to it
-                // anymore. Also cleans up MozaPlugin.dll.new (interrupted
-                // install) and MozaPlugin.update.zip (interrupted download).
+                // anymore. Also cleans up MozaPlugin.dll.new / AzomPlugin.dll.new
+                // (interrupted install) and MozaPlugin.update.zip (interrupted download).
                 UpdateInstallService.CleanupLeftoverArtifacts(MozaLog.Debug);
 
                 // Set the UI culture BEFORE any WPF control is constructed —
