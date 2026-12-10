@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check a built MozaPlugin.dll for binary compatibility with one or more SimHub
+# Check a built AzomPlugin.dll for binary compatibility with one or more SimHub
 # builds. Wraps the C# checker next to this script (see Program.cs for what the
 # individual findings mean).
 #
@@ -9,7 +9,7 @@
 # BA63Driver.dll, SerialDash.dll, GameReaderCommon.dll and SimHub.Logging.dll —
 # a SimHub installation, or the repo's own libs/SimHub/.
 #
-#   tools/simhub-compat/simhub-compat bin/x86/Release/MozaPlugin.dll \
+#   tools/simhub-compat/simhub-compat bin/x86/Release/AzomPlugin.dll \
 #       libs/SimHub \
 #       "$HOME/Games/richard-burns-rally/drive_c/Program Files (x86)/SimHub"
 #

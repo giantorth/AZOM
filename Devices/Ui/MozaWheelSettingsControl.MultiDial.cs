@@ -4,11 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using MozaControls;
-using MozaPlugin.Hardware;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.Hardware;
+using Azom.Resources;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     // Inputs + Knobs tabs: multi-mode thumb dial. Picking MULTI-MODE on a knob's
     // signal-mode selector turns that knob into a position selector whose positions

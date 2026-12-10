@@ -29,10 +29,8 @@ WHEEL_OLDPROTO = "5e70f006-ba71-4987-9e88-840d650b12ef"
 EMPTY = "00000000-0000-0000-0000-000000000000"
 
 WHEEL_EFF = [  # overlay >= 0 wins, else the profile baseline
-    "WheelTelemetryMode", "WheelKnobLedMode", "WheelButtonsLedMode", "WheelRpmBrightness",
-    "WheelButtonsBrightness", "WheelFlagsBrightness", "WheelESRpmBrightness",
-    "WheelRpmIndicatorMode", "WheelRpmDisplayMode", "WheelKnobRingBrightness",
-    "WheelKnobStaticTimeoutMs",
+    "WheelTelemetryMode", "WheelKnobLedMode", "WheelButtonsLedMode",
+    "WheelRpmIndicatorMode", "WheelRpmDisplayMode", "WheelKnobStaticTimeoutMs",
 ]
 WHEEL_OVERLAY_ONLY = ["WheelPaddlesMode", "WheelClutchPoint", "WheelKnobMode", "WheelStickMode"]
 WHEEL_ARR = [  # overlay non-null wins, else baseline
@@ -52,6 +50,12 @@ BASE_FIELDS = [
     "BaseAmbientSleepColors", "BaseAmbientStandbyIntervals", "BaseAmbientSleepBreathInterval",
 ]
 STORE_LINKS = ["LastGameProfiles", "activeProfileId", "LastUsedProfile", "ProfileSwitchingMode"]
+# Device-profile brightness has no unset state: -1 reads as full (BrightnessMax.cs).
+# Wheel LED brightness is not migrated: it follows SimHub's sliders.
+BRIGHTNESS_FULL = {
+    "DashDisplayBrightness": 100, "DashRpmBrightness": 100, "DashFlagsBrightness": 100,
+    "BaseAmbientBrightness": 100,
+}
 IDENTITY = ["ProfileId", "Name", "GameCode"]
 
 
@@ -65,6 +69,13 @@ def lower_keys(d):
 
 def eff(ov, base, default):
     return ov if ov is not None and ov >= 0 else (base if base is not None else default)
+
+
+def fill_brightness(out):
+    for f, full in BRIGHTNESS_FULL.items():
+        if f in out and (out[f] is None or out[f] < 0):
+            out[f] = full
+    return out
 
 
 def to_wheel(p, guid):
@@ -86,7 +97,7 @@ def to_wheel(p, guid):
     out["TelemetryDashboardKey"] = p.get("TelemetryDashboardKey")
     out["ChannelMappings"] = lower_keys(p.get("TelemetryChannelMappings")).get(guid) or {}
     out["Fsr1Mappings"] = lower_keys(p.get("Fsr1DashboardMappings")).get(guid) or {}
-    return out
+    return fill_brightness(out)
 
 
 def to_dash(p, guid):
@@ -96,11 +107,11 @@ def to_dash(p, guid):
     if guid == CM2_PAGE:
         out["ChannelMappings"] = lower_keys(p.get("TelemetryChannelMappings")).get(guid) or {}
     out["Cm1Mappings"] = lower_keys(p.get("Cm1FieldMappings")).get(guid) or {}
-    return out
+    return fill_brightness(out)
 
 
 def to_base(p, _guid):
-    return {f: p.get(f) for f in BASE_FIELDS}
+    return fill_brightness({f: p.get(f) for f in BASE_FIELDS})
 
 
 def load_registry(simhub):
@@ -194,7 +205,11 @@ def main():
         return 2
     simhub = sys.argv[1]
     verbose = "--verbose" in sys.argv
-    path = os.path.join(simhub, "PluginsData", "Common", "MozaPlugin.MozaPluginSettings.json")
+    # AZOM 2.0's settings file, else 1.x's (Settings/LegacySettingsMigration.cs).
+    common = os.path.join(simhub, "PluginsData", "Common")
+    path = os.path.join(common, "AzomPlugin.Settings.json")
+    if not os.path.exists(path):
+        path = os.path.join(common, "MozaPlugin.MozaPluginSettings.json")
     with open(path, encoding="utf-8-sig") as fh:
         settings = json.load(fh)
     guid_to_prefix = load_registry(simhub)

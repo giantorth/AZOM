@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
+using Azom.Devices.Led;
+using Azom.Protocol;
+using Azom.Resources;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Writes SimHub device definitions (<c>device.json</c>) into
@@ -24,11 +24,11 @@ namespace MozaPlugin.Devices.Extensions
     /// </summary>
     internal static partial class DeviceDefinitionDeployer
     {
-        private const string DashCm2Resource = "MozaPlugin.Devices.DashCm2.device.json";
-        private const string DashCm1Resource = "MozaPlugin.Devices.DashCm1.device.json";
-        private const string DashCm2DeviceName = "MOZA CM2 Racing Dash";
+        private const string DashCm2Resource = "Azom.Devices.DashCm2.device.json";
+        private const string DashCm1Resource = "Azom.Devices.DashCm1.device.json";
+        internal const string DashCm2DeviceName = "MOZA CM2 Racing Dash";
         private const string DashCm2ProductName = "CM2 Racing Dash";
-        private const string DashCm1DeviceName = "MOZA CM1 Racing Dash";
+        internal const string DashCm1DeviceName = "MOZA CM1 Racing Dash";
         private const string DashCm1ProductName = "CM1 Racing Dash";
 
         // The single shared wheelbase definition wheelbases used before they got
@@ -46,14 +46,14 @@ namespace MozaPlugin.Devices.Extensions
         // field). Art is embedded keyed by firmware model prefix (generated wheels)
         // or by an explicit template key (dashes/base); see the csproj glob.
         private const string ThumbnailFileName = "thumbnail.png";
-        private const string ThumbnailResourcePrefix = "MozaPlugin.Devices.Thumbnails.";
+        private const string ThumbnailResourcePrefix = "Azom.Devices.Thumbnails.";
 
         // Template-based definitions (the CM1/CM2 dashes, base ambient, old-proto
         // wheel) deploy via DeployFromResource and have no firmware model prefix,
         // so their art is keyed by an explicit thumbnail name. Extend as art
         // arrives for the others.
-        private const string DashCm2ThumbnailKey = "CM2";
-        private const string DashCm1ThumbnailKey = "CM1";
+        internal const string DashCm2ThumbnailKey = "CM2";
+        internal const string DashCm1ThumbnailKey = "CM1";
 
         // Device name → thumbnail key for the template-based definitions that ship
         // art. Drives RefreshDeployedSidecars' startup top-up; the per-detection
@@ -106,6 +106,45 @@ namespace MozaPlugin.Devices.Extensions
         // generated body changes in a way that must re-deploy over a file whose
         // LED/haptics parameters are otherwise unchanged.
         private const int GeneratedBaseSchemaVersion = 1;
+
+        // DescriptorUniqueIds whose device.json was written or removed in this
+        // process. SimHub reads definitions only at startup, so each one waits on a
+        // restart. Static: a plugin reload doesn't restart SimHub. Copy-on-write.
+        private static volatile HashSet<string> s_changedThisSession =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object s_changedLock = new object();
+
+        private static void NoteChanged(string? descriptorId)
+        {
+            if (string.IsNullOrEmpty(descriptorId)) return;
+            lock (s_changedLock)
+            {
+                if (s_changedThisSession.Contains(descriptorId!)) return;
+                s_changedThisSession = new HashSet<string>(s_changedThisSession, StringComparer.OrdinalIgnoreCase)
+                    { descriptorId! };
+            }
+        }
+
+        // Before deleting a definition: its identity, for NoteChanged.
+        private static string? ReadDescriptorId(string deviceJsonPath)
+        {
+            try
+            {
+                return JObject.Parse(File.ReadAllText(deviceJsonPath)).SelectToken("DescriptorUniqueId")?.Value<string>();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>True when a definition matching <paramref name="matchesDeviceTypeId"/> changed since SimHub started.</summary>
+        internal static bool ChangedThisSession(Func<string, bool> matchesDeviceTypeId)
+        {
+            foreach (var id in s_changedThisSession)
+                if (matchesDeviceTypeId(id)) return true;
+            return false;
+        }
 
         /// <summary>
         /// Deploy a dynamically generated device definition for a new-protocol wheel.
@@ -189,14 +228,14 @@ namespace MozaPlugin.Devices.Extensions
             // for a model the user may not own — the live base-fw-version trigger
             // writes those. The connected base still gets its real haptics and
             // strip state.
-            var connectedBasePrefix = BaseModelInfo.ExtractPrefix(MozaPlugin.Instance?.Data?.BaseModelName);
+            var connectedBasePrefix = BaseModelInfo.ExtractPrefix(AzomPlugin.Instance?.Data?.BaseModelName);
             foreach (var (prefix, friendlyName, ledsPerStrip, _) in BaseModelInfo.KnownModels)
             {
                 bool isConnected = string.Equals(prefix, connectedBasePrefix, StringComparison.OrdinalIgnoreCase);
                 bool wantHaptics = isConnected && wheelbaseWantsHaptics;
                 bool hasLeds = isConnected
                     ? ResolveBaseLeds(prefix, "MOZA " + friendlyName,
-                        MozaPlugin.Instance?.IsBaseAmbientLedSupported ?? false)
+                        AzomPlugin.Instance?.IsBaseAmbientLedSupported ?? false)
                     : ledsPerStrip > 0;
                 if (!hasLeds && !wantHaptics)
                     continue;
@@ -394,6 +433,7 @@ namespace MozaPlugin.Devices.Extensions
                     return false;
 
                 Directory.Delete(deviceDir, recursive: true);
+                NoteChanged(MozaDeviceConstants.DashCm2Guid);
                 MozaLog.Info($"[AZOM] Removed speculative CM2 dash definition (this dash is a CM1; restart SimHub to drop the stale entry)");
                 return true;
             }
@@ -414,6 +454,7 @@ namespace MozaPlugin.Devices.Extensions
                     "DevicesDefinitions", "User", DashCm1DeviceName);
                 if (!Directory.Exists(deviceDir)) return false;
                 Directory.Delete(deviceDir, recursive: true);
+                NoteChanged(MozaDeviceConstants.DashCm1Guid);
                 MozaLog.Info("[AZOM] Removed CM1 dash definition (this dash is a CM2; restart SimHub to drop the stale entry)");
                 return true;
             }
@@ -548,6 +589,7 @@ namespace MozaPlugin.Devices.Extensions
                 Directory.CreateDirectory(deviceDir);
                 AtomicFile.WriteAllText(deviceJsonPath,
                     GenerateBaseDeviceJson(guid, BaseModelInfo.GetFriendlyName(prefix), ledCount, wantHaptics, pid));
+                NoteChanged(guid);
                 EnsureThumbnail(deviceDir, thumbnailKey);
                 EnsureLedDefaults(deviceDir);
 
@@ -659,7 +701,7 @@ namespace MozaPlugin.Devices.Extensions
         /// applying it to another model's definition would paint that folder with the
         /// connected base's picture.
         /// </summary>
-        private static string BaseThumbnailKey(string prefix)
+        internal static string BaseThumbnailKey(string prefix)
         {
             foreach (var (p, ultraKey, preUltraKey) in BaseThumbnails)
             {
@@ -688,7 +730,7 @@ namespace MozaPlugin.Devices.Extensions
             // Either spelling of the attached base counts: callers name a definition
             // by the catalog prefix (DeployAllKnown) or by the raw firmware token
             // (DeployForBaseModel), and both address the same unit.
-            var data = MozaPlugin.Instance?.Data;
+            var data = AzomPlugin.Instance?.Data;
             bool isAttached =
                 string.Equals(BaseModelInfo.ExtractPrefix(data?.BaseModelName), prefix, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(BaseModelInfo.ExtractToken(data?.BaseModelName), prefix, StringComparison.OrdinalIgnoreCase);
@@ -706,10 +748,13 @@ namespace MozaPlugin.Devices.Extensions
             {
                 var deviceDir = Path.Combine(
                     AppDomain.CurrentDomain.BaseDirectory, "DevicesDefinitions", "User", deviceName);
-                if (!File.Exists(Path.Combine(deviceDir, "device.json")))
+                var deviceJsonPath = Path.Combine(deviceDir, "device.json");
+                if (!File.Exists(deviceJsonPath))
                     return false;
 
+                var descriptorId = ReadDescriptorId(deviceJsonPath);
                 Directory.Delete(deviceDir, recursive: true);
+                NoteChanged(descriptorId);
                 MozaLog.Info($"[AZOM] Removed base device definition '{deviceName}' ({reason}; restart SimHub to drop the entry)");
                 return true;
             }
@@ -760,6 +805,7 @@ namespace MozaPlugin.Devices.Extensions
                 // thumbnail. A recursive delete that trips over a locked picture
                 // used to abort before removing anything.
                 File.Delete(deviceJsonPath);
+                NoteChanged(MozaDeviceConstants.BaseAmbientGuid);
             }
             catch (Exception ex)
             {
@@ -877,6 +923,7 @@ namespace MozaPlugin.Devices.Extensions
 
                 var json = GenerateWheelDeviceJson(guid, productName, rpmCount, hasFlagLeds, buttonCount, knobCount, browSegmentSize, pid);
                 AtomicFile.WriteAllText(deviceJsonPath, json);
+                NoteChanged(guid);
                 EnsureThumbnail(deviceDir, modelPrefix);
                 EnsureLedDefaults(deviceDir);
 
@@ -944,6 +991,7 @@ namespace MozaPlugin.Devices.Extensions
 
                     // device.json alone drops the duplicate; SimHub may hold thumbnail.png open.
                     File.Delete(jsonPath);
+                    NoteChanged(guid);
                 }
                 catch (Exception ex)
                 {
@@ -1082,36 +1130,45 @@ namespace MozaPlugin.Devices.Extensions
         {
             try
             {
-                if (string.IsNullOrEmpty(thumbnailKey))
+                var bytes = ReadThumbnail(thumbnailKey);
+                if (bytes == null)
                     return;
 
-                var assembly = Assembly.GetExecutingAssembly();
-                using (var stream = assembly.GetManifestResourceStream(ThumbnailResourcePrefix + thumbnailKey + ".png"))
-                {
-                    if (stream == null)
-                        return;
+                var thumbnailPath = Path.Combine(deviceDir, ThumbnailFileName);
+                if (File.Exists(thumbnailPath) && BytesEqual(File.ReadAllBytes(thumbnailPath), bytes))
+                    return;
 
-                    var bytes = new byte[stream.Length];
-                    int read = 0;
-                    while (read < bytes.Length)
-                    {
-                        int n = stream.Read(bytes, read, bytes.Length - read);
-                        if (n <= 0) break;
-                        read += n;
-                    }
-
-                    var thumbnailPath = Path.Combine(deviceDir, ThumbnailFileName);
-                    if (File.Exists(thumbnailPath) && BytesEqual(File.ReadAllBytes(thumbnailPath), bytes))
-                        return;
-
-                    Directory.CreateDirectory(deviceDir);
-                    AtomicFile.WriteAllBytes(thumbnailPath, bytes);
-                    MozaLog.Debug($"[AZOM] Wrote device thumbnail for {thumbnailKey}: {thumbnailPath}");
-                }
+                Directory.CreateDirectory(deviceDir);
+                AtomicFile.WriteAllBytes(thumbnailPath, bytes);
+                MozaLog.Debug($"[AZOM] Wrote device thumbnail for {thumbnailKey}: {thumbnailPath}");
             }
             catch (Exception ex)
             {
                 MozaLog.Warn($"[AZOM] Could not write device thumbnail for '{thumbnailKey}': {ex.Message}");
+            }
+        }
+
+        /// <summary>The embedded product render for <paramref name="thumbnailKey"/>, or null when none ships.</summary>
+        internal static byte[]? ReadThumbnail(string? thumbnailKey)
+        {
+            if (string.IsNullOrEmpty(thumbnailKey))
+                return null;
+
+            var assembly = Assembly.GetExecutingAssembly();
+            using (var stream = assembly.GetManifestResourceStream(ThumbnailResourcePrefix + thumbnailKey + ".png"))
+            {
+                if (stream == null)
+                    return null;
+
+                var bytes = new byte[stream.Length];
+                int read = 0;
+                while (read < bytes.Length)
+                {
+                    int n = stream.Read(bytes, read, bytes.Length - read);
+                    if (n <= 0) break;
+                    read += n;
+                }
+                return bytes;
             }
         }
 
@@ -1486,6 +1543,7 @@ namespace MozaPlugin.Devices.Extensions
                     }
 
                     AtomicFile.WriteAllText(deviceJsonPath, json);
+                    NoteChanged(expectedDescriptorId);
                 }
 
                 if (thumbnailKey != null)

@@ -5,12 +5,12 @@ using System.Linq;
 using System.Threading;
 using BA63Driver.Interfaces;
 using BA63Driver.Mapper;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 using SerialDash;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     /// <summary>
     /// Which sub-component of the wheel LED state is being invalidated. Used to tell
@@ -144,7 +144,7 @@ namespace MozaPlugin.Devices.Led
             {
                 if (!inst.IsConnected()) continue;
                 long now = DateTime.UtcNow.Ticks;
-                return (HoldSeconds(MozaPlugin.Instance),
+                return (HoldSeconds(AzomPlugin.Instance),
                         AgeSeconds(now, Interlocked.Read(ref inst._lastDisplayUtcTicks)),
                         AgeSeconds(now, Interlocked.Read(ref inst._rpmFedUtcTicks)),
                         AgeSeconds(now, Interlocked.Read(ref inst._btnFedUtcTicks)),
@@ -347,46 +347,11 @@ namespace MozaPlugin.Devices.Led
 
         private bool _wasConnected;
 
-        // The MozaPlugin instance this driver last saw. SimHub's game-switch plugin
-        // reload builds a new MozaPlugin, but this driver is owned by the device
+        // The AzomPlugin instance this driver last saw. SimHub's game-switch plugin
+        // reload builds a new AzomPlugin, but this driver is owned by the device
         // extension and survives — so a reload is invisible to _wasConnected.
-        private MozaPlugin? _lastPluginInstance;
+        private AzomPlugin? _lastPluginInstance;
 
-        // Shared/master LED-brightness tracking. SimHub's per-device master slider is
-        // LedModuleSettings.GlobalBrightnessPreset.Brightness (0..100) — the value the
-        // per-channel Display() factors are all scaled by. We publish settled changes
-        // to MozaPlugin.WheelLedMasterBrightness so the data thread can write the wheel
-        // firmware group brightness. The first observed value is a BASELINE (never
-        // written) so connecting doesn't overwrite the wheel's device-stored brightness
-        // with SimHub's default; only a subsequent change engages the firmware write.
-        // Changes are debounced so a slider drag doesn't spam flash-backed writes.
-        private bool _masterBriSeeded;
-        private int _masterBriBaseline = -1;
-        private bool _masterEngaged;
-        private int _masterBriRaw = -1;
-        private DateTime _masterBriRawUtc = DateTime.MinValue;
-        private int _masterBriPublished = -1;
-        private const double MasterBrightnessDebounceMs = 350.0;
-
-        // Per-zone firmware-brightness tracking, one slot per wheel LED group that has
-        // its own 1B [G] FF register: 0 = rpm (group 0), 1 = buttons (group 1),
-        // 2 = knob rings (group 3). The value comes from the EFFECTIVE factor SimHub
-        // hands Display() for that zone (globalMaster/100 x zoneBalance/100), so
-        // round(factor * 100) is the firmware percentage. Same discipline as the master
-        // tracker above — first observation is a baseline that is never written, a zone
-        // only engages once the user moves it off that baseline, and changes are
-        // debounced so a drag lands one flash write rather than one per tick.
-        private const int ZoneRpm = 0;
-        private const int ZoneButtons = 1;
-        private const int ZoneKnob = 2;
-        private const int ZoneCount = 3;
-        private readonly bool[] _zoneBriSeeded = new bool[ZoneCount];
-        private readonly int[] _zoneBriBaseline = { -1, -1, -1 };
-        private readonly bool[] _zoneEngaged = new bool[ZoneCount];
-        private readonly int[] _zoneBriRaw = { -1, -1, -1 };
-        private readonly DateTime[] _zoneBriRawUtc =
-            { DateTime.MinValue, DateTime.MinValue, DateTime.MinValue };
-        private readonly int[] _zoneBriPublished = { -1, -1, -1 };
         // Last-seen firmware LED mode per group, for the live-cache invalidation edge.
         private int _lastButtonsLedMode = int.MinValue;
         private int _lastKnobLedMode = int.MinValue;
@@ -405,7 +370,7 @@ namespace MozaPlugin.Devices.Led
         /// </summary>
         internal void UpdateConnectionState()
         {
-            // Plugin-reload edge. SimHub swaps in a new MozaPlugin on a game switch
+            // Plugin-reload edge. SimHub swaps in a new AzomPlugin on a game switch
             // while this driver (and its device extension) lives on, and the outgoing
             // End() blanked the wheel LEDs on the still-open wire via
             // HardwareApplier.ClearLedsOnHardware. Every cache below therefore
@@ -414,7 +379,7 @@ namespace MozaPlugin.Devices.Led
             // dropped, so _wasConnected sees no edge — key off plugin identity
             // instead and treat it exactly like a reconnect. Null (the window
             // between End() and Init()) is not an edge.
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null && !ReferenceEquals(plugin, _lastPluginInstance))
             {
                 if (_lastPluginInstance != null)
@@ -475,7 +440,7 @@ namespace MozaPlugin.Devices.Led
             _uploadPaused = false;
             _indicatorShown = -1;
             // The lane must not replay this state to whatever wheel attaches next.
-            var leds = MozaPlugin.Instance?.DeviceManager?.Leds;
+            var leds = AzomPlugin.Instance?.DeviceManager?.Leds;
             if (leds != null)
             {
                 leds.Drop(LedZone.WheelRpm);
@@ -484,7 +449,7 @@ namespace MozaPlugin.Devices.Led
             }
         }
 
-        public bool IsConnected() => IsModelConnected(MozaPlugin.Instance, ExpectedModelPrefix);
+        public bool IsConnected() => IsModelConnected(AzomPlugin.Instance, ExpectedModelPrefix);
 
         /// <summary>
         /// Detection-based connection verdict for a wheel device extension whose
@@ -495,7 +460,7 @@ namespace MozaPlugin.Devices.Led
         /// gate calls this directly so the tab reflects detection rather than the
         /// LED-injection lifecycle.
         /// </summary>
-        internal static bool IsModelConnected(MozaPlugin? p, string? expectedPrefix)
+        internal static bool IsModelConnected(AzomPlugin? p, string? expectedPrefix)
         {
             if (expectedPrefix == null)
                 return false;
@@ -538,18 +503,18 @@ namespace MozaPlugin.Devices.Led
         // read, so fall back to the MCU UID as the base does.
         public string GetSerialNumber()
         {
-            var d = MozaPlugin.Instance?.Data;
+            var d = AzomPlugin.Instance?.Data;
             if (d == null) return "";
             var serial = d.WheelSerialNumber;
-            if (!string.IsNullOrEmpty(serial)) return MozaPlugin.ScreenId(serial);
+            if (!string.IsNullOrEmpty(serial)) return AzomPlugin.ScreenId(serial);
             var uid = d.WheelMcuUid;
-            return uid == null || uid.Length == 0 ? "" : MozaPlugin.ScreenId(BitConverter.ToString(uid).Replace("-", ""));
+            return uid == null || uid.Length == 0 ? "" : AzomPlugin.ScreenId(BitConverter.ToString(uid).Replace("-", ""));
         }
 
         // Wheel and display MCUs run separate firmware; SimHub has one field for both.
         public string GetFirmwareVersion()
         {
-            var p = MozaPlugin.Instance;
+            var p = AzomPlugin.Instance;
             var d = p?.Data;
             if (p == null || d == null) return "";
             var wheel = d.WheelFwVersionText;
@@ -736,7 +701,7 @@ namespace MozaPlugin.Devices.Led
                     ledColors, buttonColors, encoderColors, matrixColors, rawColors, overrideColors,
                     rpmBrightness, buttonsBrightness, encodersBrightness, matrixBrightness);
 
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin == null || !plugin.Data.IsConnected)
                     return;
 
@@ -795,19 +760,13 @@ namespace MozaPlugin.Devices.Led
                 if (!isNewWheel && !isOldWheel)
                     return;
 
-                // Track SimHub's shared/master LED-brightness slider for this (active)
-                // wheel and publish settled changes to the firmware group brightness.
-                // Runs before the empty-channel / throttle early-returns below so a
-                // master change is caught even while the wheel sits idle.
-                TrackMasterBrightness(plugin);
-
-                // Same for the per-zone "Brightness limiter and balance" sliders — the
-                // effective factors already carry the master term, so each zone's
-                // firmware register gets master x balance. Also before the early-returns:
-                // a Static-mode zone sends no live frames at all, and its slider must
-                // still reach the register (that is the whole point of the zone push).
-                if (isNewWheel)
-                    TrackZoneBrightness(plugin, rpmBrightness, buttonsBrightness, encodersBrightness);
+                // SimHub's brightness for this (active) wheel, for the firmware registers:
+                // published live, settled and written by the poll timer
+                // (AzomPlugin.TickWheelLedBrightness). Before the empty-channel / throttle
+                // early-returns below: an idle wheel or a Static-mode zone sends no live
+                // frames, and its brightness must still reach the register. Old-protocol
+                // wheels have one register, for the RPM bar.
+                PublishZoneBrightness(plugin, isNewWheel, rpmBrightness, buttonsBrightness, encodersBrightness);
 
                 // A group's LED mode swaps ownership between the live pipeline (mode 1 =
                 // SimHub) and the firmware's static palette (0 = Off, 2 = Static). Drop the
@@ -948,15 +907,12 @@ namespace MozaPlugin.Devices.Led
                 }
 
                 // Per-frame brightness from SimHub's wheel LED-brightness slider.
-                // Scales the outgoing RGB rather than writing the wheel's stored
-                // firmware brightness — see ScaleColorsForBrightness for why.
                 // ZoneCompensated divides the firmware value back out once this zone's
-                // group brightness is tracking the slider, so the register — a hardware
+                // register holds SimHub's brightness, so the register — a hardware
                 // dimmer that also scales these live frames — isn't applied twice.
                 rpmColors = ScaleColorsForBrightness(
                     rpmColors,
-                    ZoneCompensated(rpmBrightness,
-                        plugin.WheelLedAppliedBrightnessRpm, plugin.WheelLedMasterBrightness));
+                    ZoneCompensated(rpmBrightness, plugin.WheelLedAppliedBrightnessRpm));
 
                 int indicator = isNewWheel && rpmN > 0 ? NegotiationIndicatorLevel(plugin) : -1;
 
@@ -1124,8 +1080,7 @@ namespace MozaPlugin.Devices.Led
                     // override so the static fallback colours dim too.
                     buttonColors = ScaleColorsForBrightness(
                         buttonColors,
-                        ZoneCompensated(buttonsBrightness,
-                            plugin.WheelLedAppliedBrightnessButtons, plugin.WheelLedMasterBrightness));
+                        ZoneCompensated(buttonsBrightness, plugin.WheelLedAppliedBrightnessButtons));
 
                     bool btnResend = Volatile.Read(ref _btnResend) != 0;
                     bool buttonsChanged = btnResend || !ColorsEqual(buttonColors, _lastButtons);
@@ -1198,8 +1153,7 @@ namespace MozaPlugin.Devices.Led
                     // Per-frame brightness (SimHub's encoders/knob LED-brightness slider).
                     knobColors = ScaleColorsForBrightness(
                         knobColors,
-                        ZoneCompensated(encodersBrightness,
-                            plugin.WheelLedAppliedBrightnessKnob, plugin.WheelLedMasterBrightness));
+                        ZoneCompensated(encodersBrightness, plugin.WheelLedAppliedBrightnessKnob));
 
                     int count = Math.Min(knobColors.Length, knobCount);
                     int knobBitmask = 0;
@@ -1324,25 +1278,12 @@ namespace MozaPlugin.Devices.Led
                     anySent = true;
                 }
 
-                // Two distinct "brightness" concepts apply to these channels:
-                //
-                //  1. The wheel's PERSISTENT firmware brightness setting
-                //     (wheel-rpm-brightness / wheel-buttons-brightness). This is
-                //     stored config — written via the plugin's UI sliders and
-                //     re-applied on connect through ApplyWheelToHardware /
-                //     WriteKnobRingColors. It is deliberately NOT driven per-frame:
-                //     SimHub passes 0 during scene transitions / no-game states /
-                //     plugin-disabled idles, and writing that into EEPROM left the
-                //     LEDs dark until SimHub recovered (the "randomly went to 0"
-                //     symptom that motivated removing the old per-frame setting write).
-                //
-                //  2. SimHub's per-frame LED-brightness sliders (rpmBrightness /
-                //     buttonsBrightness / encodersBrightness Display params). These
-                //     ARE honoured, but as RGB scaling on the outgoing colour frame
-                //     (applied at each channel's send site above via
-                //     ScaleColorsForBrightness) — the same approach the base-LED
-                //     pipeline uses. A transient 0 just sends a black frame; nothing
-                //     persists, so the stuck-dark bug can't recur.
+                // SimHub's brightness reaches these channels two ways: each zone's
+                // firmware register holds it (PublishZoneBrightness → poll timer), and the
+                // live frames are RGB-scaled at each send site above with that register
+                // divided back out (ZoneCompensated), so nothing is dimmed twice. The
+                // Display() factors are SimHub's brightness settings
+                // (LedModuleSettings.GetEffective*Brightness), not per-frame values.
 
                 if (anySent)
                 {
@@ -1388,9 +1329,9 @@ namespace MozaPlugin.Devices.Led
         /// </summary>
         internal void TickKeepalive()
         {
-            if (MozaPlugin.IsShuttingDown || _hostClosed) return;
+            if (AzomPlugin.IsShuttingDown || _hostClosed) return;
 
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.Data.IsConnected) return;
             // Model-match gate: only the extension whose ExpectedModelPrefix matches the
             // attached wheel may write. Without it every registered driver would re-feed.
@@ -1525,7 +1466,7 @@ namespace MozaPlugin.Devices.Led
 
         /// <summary>Level (0..255) of the negotiation pulse right now, or -1 when the
         /// initial catalog negotiation isn't running or the indicator is disabled.</summary>
-        private static int NegotiationIndicatorLevel(MozaPlugin plugin)
+        private static int NegotiationIndicatorLevel(AzomPlugin plugin)
         {
             if (plugin.Settings?.NegotiationLedEnabled == false) return -1;
             if (plugin.TelemetrySender?.WheelInInitialCatalogNegotiation != true) return -1;
@@ -1535,7 +1476,7 @@ namespace MozaPlugin.Devices.Led
 
         /// <summary>The RPM frame as sent: with <paramref name="level"/> &gt;= 0, a copy
         /// padded to <paramref name="rpmN"/> with the first LED replaced by the pulse.</summary>
-        private static Color[] WithIndicator(MozaPlugin plugin, Color[] rpm, int rpmN, int level)
+        private static Color[] WithIndicator(AzomPlugin plugin, Color[] rpm, int rpmN, int level)
         {
             if (level < 0) return rpm;
             var o = new Color[Math.Max(rpm.Length, rpmN)];
@@ -1560,7 +1501,7 @@ namespace MozaPlugin.Devices.Led
         /// (no game, SimHub idle), over the last live frame, and puts that frame back
         /// once negotiation ends. While Display() runs, it draws the pulse itself.
         /// </summary>
-        private void TickNegotiationIndicator(MozaPlugin plugin)
+        private void TickNegotiationIndicator(AzomPlugin plugin)
         {
             var modelInfo = plugin.WheelModelInfo;
             int rpmN = modelInfo?.RpmLedCount ?? 0;
@@ -1602,7 +1543,7 @@ namespace MozaPlugin.Devices.Led
                && (nowTicks - changedTicks) < holdSec * TimeSpan.TicksPerSecond;
 
         // Per-section keepalive hold in seconds: the Options slider, else the default.
-        private static int HoldSeconds(MozaPlugin? plugin)
+        private static int HoldSeconds(AzomPlugin? plugin)
             => plugin?.Settings?.WheelKeepaliveTimeoutSec ?? (int)KeepaliveHoldSeconds;
 
         // The RPM strip stays live for the whole game, else for the hold since its last change.
@@ -1617,7 +1558,7 @@ namespace MozaPlugin.Devices.Led
         /// the strip is handed back. The bare "CS" is left alone: its old-protocol bitmask
         /// would carry the held bits too. Caller holds <see cref="_emitLock"/>.
         /// </summary>
-        private int RpmWireActive(MozaPlugin plugin, int wireMask, bool contentLit, int slots, bool legacy)
+        private int RpmWireActive(AzomPlugin plugin, int wireMask, bool contentLit, int slots, bool legacy)
         {
             if (legacy) return wireMask;
             if (contentLit) _rpmOwned = true;
@@ -1632,7 +1573,7 @@ namespace MozaPlugin.Devices.Led
         /// <summary>The hold on a dark RPM strip ended: hand it back with <c>active=0</c>.
         /// Re-checked under <see cref="_emitLock"/>, since a lit frame may have landed
         /// meanwhile; a running negotiation pulse hands it back on its own end edge.</summary>
-        private void ReleaseRpmHold(MozaPlugin plugin)
+        private void ReleaseRpmHold(AzomPlugin plugin)
         {
             var leds = _lastLeds;
             if (!_rpmOwned || _indicatorShown >= 0 || AnyLit(leds)) return;
@@ -1658,7 +1599,7 @@ namespace MozaPlugin.Devices.Led
         /// snapshot, so a concurrent Display() re-assignment can't null it mid-call.
         /// <paramref name="bitmaskOnly"/> skips the colour writes (the frame buffer still
         /// holds them); <paramref name="esLapsed"/> repeats the ES wake pulse.</summary>
-        private void ResendRpmFlags(MozaPlugin plugin, Color[] leds, bool isNewWheel, bool isOldWheel,
+        private void ResendRpmFlags(AzomPlugin plugin, Color[] leds, bool isNewWheel, bool isOldWheel,
                                     bool bitmaskOnly, bool esLapsed)
         {
             var modelInfo = plugin.WheelModelInfo;
@@ -1696,7 +1637,7 @@ namespace MozaPlugin.Devices.Led
         }
 
         /// <summary>Re-feed the last button frame — colour + bitmask (new-protocol wheels).</summary>
-        private void ResendButtons(MozaPlugin plugin, Color[] buttons, bool bitmaskOnly)
+        private void ResendButtons(AzomPlugin plugin, Color[] buttons, bool bitmaskOnly)
         {
             var modelInfo = plugin.WheelModelInfo;
             if (modelInfo == null) return;
@@ -1710,7 +1651,7 @@ namespace MozaPlugin.Devices.Led
         /// <summary>The knob stream ended: hand the ring back to its stored colours (0/0,
         /// only if we own it) and clear the stream's ownership latch so the next stream
         /// claims only the knobs it lights. Caller holds <see cref="_emitLock"/>.</summary>
-        private void ReleaseKnobStream(MozaPlugin plugin, int knobCount)
+        private void ReleaseKnobStream(AzomPlugin plugin, int knobCount)
         {
             if (_lastKnobBitmask > 0)
             {
@@ -1725,7 +1666,7 @@ namespace MozaPlugin.Devices.Led
 
         /// <summary>Re-feed the last knob frame — colour + bitmask (active = window = owned knobs, so
         /// an owned knob's black "off" renders dark instead of reverting to EEPROM).</summary>
-        private void ResendKnobs(MozaPlugin plugin, Color[] knobs, WheelModelInfo modelInfo, bool bitmaskOnly)
+        private void ResendKnobs(AzomPlugin plugin, Color[] knobs, WheelModelInfo modelInfo, bool bitmaskOnly)
         {
             int count = Math.Min(knobs.Length, modelInfo.KnobCount);
             var layout = KnobLayout(plugin, count);
@@ -1736,7 +1677,7 @@ namespace MozaPlugin.Devices.Led
 
         /// <summary>ES rims enter telemetry mode on an all-on→off pulse of the old
         /// bitmask. Stamps the send clock so the lapse checks don't re-fire at once.</summary>
-        private void SendEsWake(MozaPlugin plugin)
+        private void SendEsWake(AzomPlugin plugin)
         {
             _ledsAwake = true;
             plugin.DeviceManager.WriteSetting("wheel-old-send-telemetry", 0x3FF);
@@ -1768,160 +1709,45 @@ namespace MozaPlugin.Devices.Led
         }
 
         /// <summary>
-        /// Observe SimHub's shared/master LED-brightness slider for this wheel and
-        /// publish settled changes to <see cref="MozaPlugin.WheelLedMasterBrightness"/>
-        /// so the data thread can push it to the firmware group brightness. The master
-        /// is <c>GlobalBrightnessPreset.Brightness</c> (0..100) — the value SimHub scales
-        /// every per-channel Display() factor by, distinct from the per-frame factors
-        /// (which transiently drop to 0 and must never reach EEPROM — see
-        /// <see cref="ScaleColorsForBrightness"/>). The first observation seeds a baseline
-        /// and is never written, so connecting leaves the wheel's device-stored brightness
-        /// alone; only a later change engages the firmware write. Debounced so a drag
-        /// doesn't spam flash writes. Full 0..100 is honoured (SimHub brightness-mode
-        /// automation that dims to 0 is written through as chosen).
+        /// Publish SimHub's live per-zone brightness to <see cref="AzomPlugin.WheelLedBrightnessRpm"/> /
+        /// <c>…Buttons</c> / <c>…Knob</c> for the poll timer to settle and write to each
+        /// zone's own firmware register (<c>1B [G] FF</c>, G = 0/1/3; ES/ESX the RPM bar's
+        /// only). The factors are SimHub's <c>LedModuleSettings.GetEffective*Brightness()</c>
+        /// — master slider x that zone's limiter, settings rather than per-frame values —
+        /// so <c>round(factor * 100)</c> is the firmware percentage and the master slider
+        /// moves every zone through the same path. A Static-mode zone renders its stored
+        /// palette, which only the register can dim.
         /// </summary>
-        private void TrackMasterBrightness(MozaPlugin plugin)
+        private static void PublishZoneBrightness(AzomPlugin plugin, bool newWheel,
+            double rpmFactor, double buttonsFactor, double encodersFactor)
         {
-            int cur;
-            try
-            {
-                var preset = LedModuleSettings?.GlobalBrightnessPreset;
-                if (preset == null) return;
-                cur = (int)Math.Round(preset.Brightness);
-            }
-            catch { return; }
-            if (cur < 0) cur = 0; else if (cur > 100) cur = 100;
-
-            if (!_masterBriSeeded)
-            {
-                // First sample = baseline; do not write (preserve device brightness).
-                _masterBriSeeded = true;
-                _masterBriBaseline = cur;
-                _masterBriRaw = cur;
-                _masterBriPublished = cur;
-                return;
-            }
-            // Stay silent until the user actually moves the slider off its baseline,
-            // so connecting never overwrites the wheel's device-stored brightness.
-            if (!_masterEngaged)
-            {
-                if (cur == _masterBriBaseline) return;
-                _masterEngaged = true;
-            }
-
-            // Old-protocol wheels (ES/ESX): dimming is possible ONLY via the firmware
-            // brightness register, and this Display() path fires in bursts at idle —
-            // too sparse to time a trailing-edge settle here (that lagged the applied
-            // value a whole gesture behind, issue #113). Publish the LIVE value; the
-            // steady 250 ms poll timer in MozaPlugin debounces and writes it, so it
-            // can't depend on Display()/DataUpdate cadence.
-            if (plugin.IsOldWheelDetected)
-            {
-                plugin.WheelLedMasterBrightnessRaw = cur;
-                return;
-            }
-
-            // New-protocol wheels: firmware group brightness is a secondary refinement
-            // (per-frame colour scaling already dims live), so the debounced settled
-            // publish on this thread is sufficient. DataUpdate applies it.
-            var now = DateTime.UtcNow;
-            if (cur != _masterBriRaw)
-            {
-                _masterBriRaw = cur;
-                _masterBriRawUtc = now;
-            }
-            if (cur != _masterBriPublished
-                && (now - _masterBriRawUtc).TotalMilliseconds >= MasterBrightnessDebounceMs)
-            {
-                _masterBriPublished = cur;
-                plugin.WheelLedMasterBrightness = cur;
-            }
+            if (ToPercent(rpmFactor, out int rpm)) plugin.WheelLedBrightnessRpm = rpm;
+            if (!newWheel) return;
+            if (ToPercent(buttonsFactor, out int btn)) plugin.WheelLedBrightnessButtons = btn;
+            if (ToPercent(encodersFactor, out int knob)) plugin.WheelLedBrightnessKnob = knob;
         }
 
-        /// <summary>
-        /// Observe SimHub's per-zone "Brightness limiter and balance" sliders and publish
-        /// settled changes to <see cref="MozaPlugin.WheelLedBrightnessRpm"/> /
-        /// <c>…Buttons</c> / <c>…Knob</c> so the data thread can write each zone's own
-        /// firmware register (<c>1B [G] FF</c>, G = 0/1/3). The factors arrive already
-        /// multiplied by the global master (<c>GetEffectiveButtonsBrightness()</c> etc.),
-        /// so <c>round(factor * 100)</c> is the firmware percentage for that zone and the
-        /// global slider keeps working through the same path.
-        ///
-        /// Why this exists: before it, the per-zone sliders were consumed ONLY as
-        /// per-frame RGB scaling of live colour frames, so a zone the firmware renders
-        /// from its static palette (Button / Knob LED mode = Static) had no reachable
-        /// dimmer at all — its slider looked dead while the live-driven RPM zone's worked.
-        ///
-        /// Discipline mirrors <see cref="TrackMasterBrightness"/>: the first observation
-        /// per zone is a BASELINE that is never written (connecting must not overwrite the
-        /// wheel's device-stored brightness), a zone stays silent until the user moves it
-        /// off that baseline, and publishes are debounced so a drag costs one flash write.
-        /// New-protocol wheels only — ES/ESX have a single legacy brightness register and
-        /// ride <see cref="MozaPlugin.WheelLedMasterBrightnessRaw"/> instead.
-        /// </summary>
-        private void TrackZoneBrightness(
-            MozaPlugin plugin, double rpmFactor, double buttonsFactor, double encodersFactor)
+        /// <summary>A SimHub 0..1 brightness factor as a 0..100 firmware percentage.</summary>
+        private static bool ToPercent(double factor, out int percent)
         {
-            if (TrackOneZone(ZoneRpm, rpmFactor, out int rpm)) plugin.WheelLedBrightnessRpm = rpm;
-            if (TrackOneZone(ZoneButtons, buttonsFactor, out int btn)) plugin.WheelLedBrightnessButtons = btn;
-            if (TrackOneZone(ZoneKnob, encodersFactor, out int knob)) plugin.WheelLedBrightnessKnob = knob;
-        }
-
-        /// <summary>True (with the value to publish) when this zone's settled brightness
-        /// changed. See <see cref="TrackZoneBrightness"/> for the baseline/engage rules.</summary>
-        private bool TrackOneZone(int zone, double factor, out int value)
-        {
-            value = -1;
+            percent = -1;
             if (double.IsNaN(factor) || double.IsInfinity(factor)) return false;
             int cur = (int)Math.Round(factor * 100.0);
-            if (cur < 0) cur = 0; else if (cur > 100) cur = 100;
-
-            if (!_zoneBriSeeded[zone])
-            {
-                _zoneBriSeeded[zone] = true;
-                _zoneBriBaseline[zone] = cur;
-                _zoneBriRaw[zone] = cur;
-                _zoneBriPublished[zone] = cur;
-                return false;
-            }
-            if (!_zoneEngaged[zone])
-            {
-                if (cur == _zoneBriBaseline[zone]) return false;
-                _zoneEngaged[zone] = true;
-            }
-
-            var now = DateTime.UtcNow;
-            if (cur != _zoneBriRaw[zone])
-            {
-                _zoneBriRaw[zone] = cur;
-                _zoneBriRawUtc[zone] = now;
-            }
-            if (cur == _zoneBriPublished[zone]
-                || (now - _zoneBriRawUtc[zone]).TotalMilliseconds < MasterBrightnessDebounceMs)
-                return false;
-
-            _zoneBriPublished[zone] = cur;
-            value = cur;
+            percent = cur < 0 ? 0 : cur > 100 ? 100 : cur;
             return true;
         }
 
         /// <summary>
         /// Per-frame factor for one zone with the firmware's own dimming divided back out.
-        /// Once <see cref="TrackZoneBrightness"/> has this zone's register tracking its
-        /// slider, the firmware applies that percentage to the live frame buffer AND the
-        /// static palette, so applying it in software too would dim twice.
-        /// <paramref name="zoneApplied"/> is what the applier actually wrote for THIS zone
-        /// (-1 = never written, or the zone has no writable register on this wheel); in
-        /// that case we fall back to <see cref="MasterCompensated"/> so the pre-feature
-        /// master-only behaviour is preserved. Result is clamped downstream in
-        /// <see cref="ScaleColorsForBrightness"/>.
+        /// Once this zone's register holds SimHub's brightness, the firmware applies it to
+        /// the live frame buffer AND the static palette, so applying it in software too
+        /// would dim twice. <paramref name="zoneApplied"/> is what the register holds
+        /// (-1 = not written, or the zone has no writable register on this wheel: the
+        /// software applies the whole factor; 0 = fully dark already). Result is clamped
+        /// downstream in <see cref="ScaleColorsForBrightness"/>.
         /// </summary>
-        private static double ZoneCompensated(double effectiveFactor, int zoneApplied, int master)
-        {
-            if (zoneApplied < 0) return MasterCompensated(effectiveFactor, master);
-            if (zoneApplied > 0) return effectiveFactor * 100.0 / zoneApplied;
-            return effectiveFactor;
-        }
+        private static double ZoneCompensated(double effectiveFactor, int zoneApplied) =>
+            zoneApplied > 0 ? effectiveFactor * 100.0 / zoneApplied : effectiveFactor;
 
         /// <summary>
         /// Does this group's firmware LED mode render the LIVE frame buffer? Modes are
@@ -1936,26 +1762,6 @@ namespace MozaPlugin.Devices.Led
         private static bool GroupRendersLiveFrames(int groupMode) => groupMode != 0 && groupMode != 2;
 
         /// <summary>
-        /// Compensate SimHub's per-frame LED-brightness factor for the wheel firmware
-        /// master control. SimHub hands us <c>effective = (globalMaster/100) ×
-        /// (perChannel/100)</c>. When the firmware group brightness is tracking the
-        /// master (<paramref name="master"/> >= 0 — the value we pushed via
-        /// <c>1B [G] FF</c>), the firmware already applies that master to these live
-        /// frames, so software must apply only the per-channel term — otherwise the
-        /// master dims the wheel twice. Dividing by the PUBLISHED master (not the live
-        /// global) keeps software and firmware referencing the same value, so the
-        /// hand-off across the debounce window is smooth. <paramref name="master"/> &lt; 0
-        /// (user hasn't engaged the master) or 0 (firmware already fully dark) → apply
-        /// the factor unchanged, matching the pre-feature behaviour. The result is
-        /// clamped downstream in <see cref="ScaleColorsForBrightness"/>.
-        /// </summary>
-        private static double MasterCompensated(double effectiveFactor, int master)
-        {
-            if (master > 0) return effectiveFactor * 100.0 / master;
-            return effectiveFactor;
-        }
-
-        /// <summary>
         /// Scale a per-frame colour array by SimHub's 0..1 LED-brightness factor
         /// (the wheel's SimHub LED-brightness sliders feed this via the
         /// rpmBrightness / buttonsBrightness / encodersBrightness Display params).
@@ -1964,11 +1770,9 @@ namespace MozaPlugin.Devices.Led
         /// new scaled array (SimHub's source array is never mutated).
         ///
         /// This is the per-frame RGB-scaling approach the base-LED pipeline uses
-        /// (MozaBaseLedDeviceManager.ProcessStrip). It deliberately does NOT touch
-        /// the wheel's persistent firmware brightness setting (wheel-rpm-brightness):
-        /// SimHub passes 0 during scene transitions / no-game states, and writing
-        /// that into EEPROM left the LEDs stuck dark until SimHub recovered. A
-        /// transient 0 here just produces a black frame.
+        /// (MozaBaseLedDeviceManager.ProcessStrip). The wheel's firmware brightness
+        /// register is written separately (<see cref="PublishZoneBrightness"/>); callers
+        /// pass the factor with it divided back out (<see cref="ZoneCompensated"/>).
         ///
         /// Because the scaled result feeds both the change-detection compare
         /// (ColorsEqual against the last scaled frame) and the bitmask, dragging
@@ -2034,7 +1838,7 @@ namespace MozaPlugin.Devices.Led
         /// are written — how PitHouse drives this group (KS Pro capture: 36 colour frames
         /// against 285 bitmasks), except a held all-dark frame (<see cref="RpmWireActive"/>).
         /// The bare "CS" keeps full-set colour writes plus the old-protocol bitmask.</summary>
-        internal static LedZoneLayout? RpmLayout(MozaPlugin plugin, int count, bool legacy)
+        internal static LedZoneLayout? RpmLayout(AzomPlugin plugin, int count, bool legacy)
             => legacy
                 ? plugin.DeviceManager.BuildLedLayout("wheel-telemetry-rpm-colors", IdentityIndex(count),
                     s_rpmLegacyMask, s_windowedAndOld, offViaMask: false, maskWithColors: false, sparseColors: false, lapseMs: OwnershipLapseMs)
@@ -2043,7 +1847,7 @@ namespace MozaPlugin.Devices.Led
 
         /// <summary>Button zone. A dark button still gets an explicit black: whether the
         /// active bit alone darkens one is uncaptured.</summary>
-        private static LedZoneLayout? ButtonLayout(MozaPlugin plugin, int count, int[]? map)
+        private static LedZoneLayout? ButtonLayout(AzomPlugin plugin, int count, int[]? map)
         {
             byte[] idx;
             if (map == null) idx = IdentityIndex(count);
@@ -2058,7 +1862,7 @@ namespace MozaPlugin.Devices.Led
 
         /// <summary>Knob zone: black carries "off", and the ring only re-renders on a
         /// bitmask write, so the mask follows every colour write.</summary>
-        private static LedZoneLayout? KnobLayout(MozaPlugin plugin, int count)
+        private static LedZoneLayout? KnobLayout(AzomPlugin plugin, int count)
             => plugin.DeviceManager.BuildLedLayout("wheel-telemetry-knob-colors", IdentityIndex(count),
                 s_knobMask, s_windowed, offViaMask: false, maskWithColors: true, sparseColors: true, lapseMs: OwnershipLapseMs);
 

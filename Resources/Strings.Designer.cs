@@ -1,22 +1,22 @@
 ﻿//------------------------------------------------------------------------------
-// Strongly-typed accessor over MozaPlugin.Resources.Strings. Each property
+// Strongly-typed accessor over Azom.Resources.Strings. Each property
 // returns the localized string for its key via a per-culture ResourceManager +
 // the ambient Thread.CurrentUICulture. Adding a new key: append a one-line
 // property below AND add matching <data name="..."/> entries to every
 // Strings.*.resx file. Adding a new culture: drop Strings.<lang>.resx in
 // Resources/, add a row to _byCulture below, add an EmbeddedResource entry in
-// MozaPlugin.csproj (WithCulture=false), and update LanguageResolver's
+// AzomPlugin.csproj (WithCulture=false), and update LanguageResolver's
 // SupportedCultures + DisplayNames.
 //------------------------------------------------------------------------------
 using System.Collections.Generic;
 using System.Globalization;
 using System.Resources;
 
-namespace MozaPlugin.Resources
+namespace Azom.Resources
 {
     /// <summary>
     /// Strongly-typed accessor for localized strings. All locales are embedded
-    /// inside the main MozaPlugin.dll (no per-culture satellite assemblies) so
+    /// inside the main AzomPlugin.dll (no per-culture satellite assemblies) so
     /// the plugin ships as a single file. Each row in <see cref="_byCulture"/>
     /// maps a BCP-47 tag to a <see cref="ResourceManager"/> reading one of the
     /// embedded <c>.resources</c> blobs; <see cref="Get"/> walks the current UI
@@ -27,23 +27,23 @@ namespace MozaPlugin.Resources
     {
         // Each ResourceManager wraps a single embedded .resources blob in the
         // main DLL. The baseName matches the ManifestResourceName set in
-        // MozaPlugin.csproj for each Strings.*.resx file.
+        // AzomPlugin.csproj for each Strings.*.resx file.
         private static readonly Dictionary<string, ResourceManager> _byCulture =
             new Dictionary<string, ResourceManager>(System.StringComparer.OrdinalIgnoreCase)
             {
-                { "",   new ResourceManager("MozaPlugin.Resources.Strings",    typeof(Strings).Assembly) },
-                { "de", new ResourceManager("MozaPlugin.Resources.Strings.de", typeof(Strings).Assembly) },
-                { "el", new ResourceManager("MozaPlugin.Resources.Strings.el", typeof(Strings).Assembly) },
-                { "es", new ResourceManager("MozaPlugin.Resources.Strings.es", typeof(Strings).Assembly) },
-                { "fr", new ResourceManager("MozaPlugin.Resources.Strings.fr", typeof(Strings).Assembly) },
-                { "it", new ResourceManager("MozaPlugin.Resources.Strings.it", typeof(Strings).Assembly) },
-                { "ko", new ResourceManager("MozaPlugin.Resources.Strings.ko", typeof(Strings).Assembly) },
-                { "nb", new ResourceManager("MozaPlugin.Resources.Strings.nb", typeof(Strings).Assembly) },
-                { "pt", new ResourceManager("MozaPlugin.Resources.Strings.pt", typeof(Strings).Assembly) },
-                { "ru", new ResourceManager("MozaPlugin.Resources.Strings.ru", typeof(Strings).Assembly) },
-                { "vi", new ResourceManager("MozaPlugin.Resources.Strings.vi", typeof(Strings).Assembly) },
-                { "zh-Hans", new ResourceManager("MozaPlugin.Resources.Strings.zh-Hans", typeof(Strings).Assembly) },
-                { "qps-ploc", new ResourceManager("MozaPlugin.Resources.Strings.qps-ploc", typeof(Strings).Assembly) },
+                { "",   new ResourceManager("Azom.Resources.Strings",    typeof(Strings).Assembly) },
+                { "de", new ResourceManager("Azom.Resources.Strings.de", typeof(Strings).Assembly) },
+                { "el", new ResourceManager("Azom.Resources.Strings.el", typeof(Strings).Assembly) },
+                { "es", new ResourceManager("Azom.Resources.Strings.es", typeof(Strings).Assembly) },
+                { "fr", new ResourceManager("Azom.Resources.Strings.fr", typeof(Strings).Assembly) },
+                { "it", new ResourceManager("Azom.Resources.Strings.it", typeof(Strings).Assembly) },
+                { "ko", new ResourceManager("Azom.Resources.Strings.ko", typeof(Strings).Assembly) },
+                { "nb", new ResourceManager("Azom.Resources.Strings.nb", typeof(Strings).Assembly) },
+                { "pt", new ResourceManager("Azom.Resources.Strings.pt", typeof(Strings).Assembly) },
+                { "ru", new ResourceManager("Azom.Resources.Strings.ru", typeof(Strings).Assembly) },
+                { "vi", new ResourceManager("Azom.Resources.Strings.vi", typeof(Strings).Assembly) },
+                { "zh-Hans", new ResourceManager("Azom.Resources.Strings.zh-Hans", typeof(Strings).Assembly) },
+                { "qps-ploc", new ResourceManager("Azom.Resources.Strings.qps-ploc", typeof(Strings).Assembly) },
             };
 
         private static string Get(string key)
@@ -71,9 +71,7 @@ namespace MozaPlugin.Resources
         public static string TabHeader_Pedals => Get("TabHeader_Pedals");
         public static string TabHeader_Ab9Shifter => Get("TabHeader_Ab9Shifter");
         public static string TabHeader_MBooster => Get("TabHeader_MBooster");
-        public static string TabHeader_Hub => Get("TabHeader_Hub");
         public static string TabHeader_Options => Get("TabHeader_Options");
-        public static string TabHeader_Import => Get("TabHeader_Import");
         public static string TabHeader_Help => Get("TabHeader_Help");
         public static string Status_Disconnected => Get("Status_Disconnected");
         public static string Status_Connected => Get("Status_Connected");
@@ -254,12 +252,6 @@ namespace MozaPlugin.Resources
         public static string Button_DeleteCustomEffect => Get("Button_DeleteCustomEffect");
         public static string DefaultName_CustomEffect => Get("DefaultName_CustomEffect");
         public static string Button_ReadFromDevice => Get("Button_ReadFromDevice");
-        public static string Section_UniversalHubPedals => Get("Section_UniversalHubPedals");
-        public static string Label_PedalsPort => Get("Label_PedalsPort");
-        public static string Section_Accessories => Get("Section_Accessories");
-        public static string Label_Port1 => Get("Label_Port1");
-        public static string Label_Port2 => Get("Label_Port2");
-        public static string Label_Port3 => Get("Label_Port3");
         public static string Section_Settings => Get("Section_Settings");
         public static string SliderLabel_ApplyProfileOnLaunch => Get("SliderLabel_ApplyProfileOnLaunch");
         public static string SliderLabel_KeepaliveTimeout => Get("SliderLabel_KeepaliveTimeout");
@@ -903,12 +895,10 @@ namespace MozaPlugin.Resources
         public static string Section_PedalHapticsOutput => Get("Section_PedalHapticsOutput");
         public static string SliderLabel_PulseLength => Get("SliderLabel_PulseLength");
         public static string Label_Pedals => Get("Label_Pedals");
-        public static string Label_Port4 => Get("Label_Port4");
         public static string HubDevice_Wheel => Get("HubDevice_Wheel");
         public static string HubDevice_Dashboard => Get("HubDevice_Dashboard");
         public static string HubDevice_Pedals => Get("HubDevice_Pedals");
         public static string HubDevice_Shifter => Get("HubDevice_Shifter");
-        public static string HubDevice_Handbrake => Get("HubDevice_Handbrake");
         public static string HubDevice_EsWheel => Get("HubDevice_EsWheel");
         public static string HubDevice_Wheelbase => Get("HubDevice_Wheelbase");
         public static string HubDevice_Unknown => Get("HubDevice_Unknown");
@@ -1068,11 +1058,153 @@ namespace MozaPlugin.Resources
         public static string Status_BrakeFadeFull => Get("Status_BrakeFadeFull");
         public static string SliderLabel_UpdateRateS => Get("SliderLabel_UpdateRateS");
         public static string Label_RescaleEffects => Get("Label_RescaleEffects");
-        public static string Banner_AzomSuccessorRunning_Title => Get("Banner_AzomSuccessorRunning_Title");
         public static string Banner_AzomSwitchRestart => Get("Banner_AzomSwitchRestart");
-        public static string Banner_AzomSuccessorInstalled => Get("Banner_AzomSuccessorInstalled");
-        public static string Button_SwitchToAzom2 => Get("Button_SwitchToAzom2");
-        public static string Button_RemoveAzom2 => Get("Button_RemoveAzom2");
-        public static string Status_InstallFailedSuccessorPresent => Get("Status_InstallFailedSuccessorPresent");
+        public static string Banner_AzomLegacyRunning_Title => Get("Banner_AzomLegacyRunning_Title");
+        public static string Button_ExportDashboard => Get("Button_ExportDashboard");
+        public static string Tooltip_ExportDashboard => Get("Tooltip_ExportDashboard");
+        public static string Button_ImportDashboard => Get("Button_ImportDashboard");
+        public static string Tooltip_ImportDashboard => Get("Tooltip_ImportDashboard");
+        public static string Button_ShareImport => Get("Button_ShareImport");
+        public static string Button_ShareSave => Get("Button_ShareSave");
+        public static string Check_ShareReplace => Get("Check_ShareReplace");
+        public static string Check_ShareRights => Get("Check_ShareRights");
+        public static string Check_ShareUploadNow => Get("Check_ShareUploadNow");
+        public static string DataGridHeader_ShareFrom => Get("DataGridHeader_ShareFrom");
+        public static string FileFilter_ShareBundle => Get("FileFilter_ShareBundle");
+        public static string Label_DashFolderShared => Get("Label_DashFolderShared");
+        public static string Label_ShareAuthor => Get("Label_ShareAuthor");
+        public static string Label_ShareContents => Get("Label_ShareContents");
+        public static string Label_ShareDescription => Get("Label_ShareDescription");
+        public static string Label_ShareMadeFor => Get("Label_ShareMadeFor");
+        public static string Label_ShareTags => Get("Label_ShareTags");
+        public static string Label_ShareYourDisplay => Get("Label_ShareYourDisplay");
+        public static string Share_AlsoFits => Get("Share_AlsoFits");
+        public static string Share_Contents => Get("Share_Contents");
+        public static string Share_DisplayAny => Get("Share_DisplayAny");
+        public static string Share_Err_BadEntry => Get("Share_Err_BadEntry");
+        public static string Share_Err_BadField => Get("Share_Err_BadField");
+        public static string Share_Err_BadLicense => Get("Share_Err_BadLicense");
+        public static string Share_Err_BadManifest => Get("Share_Err_BadManifest");
+        public static string Share_Err_BadMzdash => Get("Share_Err_BadMzdash");
+        public static string Share_Err_BadName => Get("Share_Err_BadName");
+        public static string Share_Err_ImageBad => Get("Share_Err_ImageBad");
+        public static string Share_Err_ImageExtra => Get("Share_Err_ImageExtra");
+        public static string Share_Err_ImageMissing => Get("Share_Err_ImageMissing");
+        public static string Share_Err_NewerFormat => Get("Share_Err_NewerFormat");
+        public static string Share_Err_NotBundle => Get("Share_Err_NotBundle");
+        public static string Share_Err_PreviewBad => Get("Share_Err_PreviewBad");
+        public static string Share_Err_TooLarge => Get("Share_Err_TooLarge");
+        public static string Share_Err_TooManyNodes => Get("Share_Err_TooManyNodes");
+        public static string Share_FitCompatible => Get("Share_FitCompatible");
+        public static string Share_FitExact => Get("Share_FitExact");
+        public static string Share_FitIncompatible => Get("Share_FitIncompatible");
+        public static string Share_FromDashboard => Get("Share_FromDashboard");
+        public static string Share_FromDefaults => Get("Share_FromDefaults");
+        public static string Share_MissingPlugins => Get("Share_MissingPlugins");
+        public static string Share_Reason_Character => Get("Share_Reason_Character");
+        public static string Share_Reason_Empty => Get("Share_Reason_Empty");
+        public static string Share_Reason_Function => Get("Share_Reason_Function");
+        public static string Share_Reason_Javascript => Get("Share_Reason_Javascript");
+        public static string Share_Reason_NotUsed => Get("Share_Reason_NotUsed");
+        public static string Share_Reason_TooLong => Get("Share_Reason_TooLong");
+        public static string Share_Warn_UnknownChannels => Get("Share_Warn_UnknownChannels");
+        public static string Status_ShareClashBlocked => Get("Status_ShareClashBlocked");
+        public static string Status_ShareClashDevice => Get("Status_ShareClashDevice");
+        public static string Status_ShareClashLibrary => Get("Status_ShareClashLibrary");
+        public static string Status_ShareImported => Get("Status_ShareImported");
+        public static string Status_ShareImportFailed => Get("Status_ShareImportFailed");
+        public static string Status_ShareNoMappingPage => Get("Status_ShareNoMappingPage");
+        public static string Status_ShareRendering => Get("Status_ShareRendering");
+        public static string Status_ShareSaved => Get("Status_ShareSaved");
+        public static string Status_ShareSaveFailed => Get("Status_ShareSaveFailed");
+        public static string Status_ShareUpdate => Get("Status_ShareUpdate");
+        public static string Title_ShareExport => Get("Title_ShareExport");
+        public static string Title_ShareImport => Get("Title_ShareImport");
+        public static string Status_DashboardSwitchNotSent => Get("Status_DashboardSwitchNotSent");
+        public static string Status_ShareNoLocalCopy => Get("Status_ShareNoLocalCopy");
+        public static string Button_BrowseDashboards => Get("Button_BrowseDashboards");
+        public static string Tooltip_BrowseDashboards => Get("Tooltip_BrowseDashboards");
+        public static string Title_ShareBrowse => Get("Title_ShareBrowse");
+        public static string Label_ShareSearch => Get("Label_ShareSearch");
+        public static string Check_ShareFitsDisplay => Get("Check_ShareFitsDisplay");
+        public static string Button_ShareInstall => Get("Button_ShareInstall");
+        public static string Button_ShareUpdate => Get("Button_ShareUpdate");
+        public static string Button_ShareReinstall => Get("Button_ShareReinstall");
+        public static string Button_ShareWithdraw => Get("Button_ShareWithdraw");
+        public static string Share_Installed => Get("Share_Installed");
+        public static string Share_UpdateAvailable => Get("Share_UpdateAvailable");
+        public static string Dialog_ShareWithdraw => Get("Dialog_ShareWithdraw");
+        public static string Status_ShareWithdrawn => Get("Status_ShareWithdrawn");
+        public static string Status_ShareWithdrawFailed => Get("Status_ShareWithdrawFailed");
+        public static string Section_ShareMySubmissions => Get("Section_ShareMySubmissions");
+        public static string Status_ShareCatalogLoading => Get("Status_ShareCatalogLoading");
+        public static string Status_ShareCatalogFailed => Get("Status_ShareCatalogFailed");
+        public static string Status_ShareCatalogStale => Get("Status_ShareCatalogStale");
+        public static string Status_ShareCatalogCount => Get("Status_ShareCatalogCount");
+        public static string Status_ShareDownloading => Get("Status_ShareDownloading");
+        public static string Status_ShareDownloadFailed => Get("Status_ShareDownloadFailed");
+        public static string Share_Net_Unreachable => Get("Share_Net_Unreachable");
+        public static string Share_Net_RateLimited => Get("Share_Net_RateLimited");
+        public static string Share_Net_Forbidden => Get("Share_Net_Forbidden");
+        public static string Share_Net_BadDownload => Get("Share_Net_BadDownload");
+        public static string Share_Net_Server => Get("Share_Net_Server");
+        public static string Share_State_Validating => Get("Share_State_Validating");
+        public static string Share_State_Review => Get("Share_State_Review");
+        public static string Share_State_Publishing => Get("Share_State_Publishing");
+        public static string Share_State_Published => Get("Share_State_Published");
+        public static string Share_State_Rejected => Get("Share_State_Rejected");
+        public static string Share_State_Failed => Get("Share_State_Failed");
+        public static string Share_PublishedVersion => Get("Share_PublishedVersion");
+        public static string Share_Dup_Published => Get("Share_Dup_Published");
+        public static string Share_Dup_Pending => Get("Share_Dup_Pending");
+        public static string Share_Dup_Factory => Get("Share_Dup_Factory");
+        public static string Share_Dup_Unchanged => Get("Share_Dup_Unchanged");
+        public static string Button_SharePublish => Get("Button_SharePublish");
+        public static string Tooltip_SharePublish => Get("Tooltip_SharePublish");
+        public static string Dialog_SharePublishNew => Get("Dialog_SharePublishNew");
+        public static string Dialog_SharePublishUpdate => Get("Dialog_SharePublishUpdate");
+        public static string Title_SharePublish => Get("Title_SharePublish");
+        public static string Status_SharePublishing => Get("Status_SharePublishing");
+        public static string Status_SharePublishFailed => Get("Status_SharePublishFailed");
+        public static string Status_SharePublished => Get("Status_SharePublished");
+        public static string TabHeader_Status => Get("TabHeader_Status");
+        public static string Section_StatusDevices => Get("Section_StatusDevices");
+        public static string Section_StatusOffline => Get("Section_StatusOffline");
+        public static string Status_NoDevicesDetected => Get("Status_NoDevicesDetected");
+        public static string DeviceState_Ready => Get("DeviceState_Ready");
+        public static string DeviceState_Identifying => Get("DeviceState_Identifying");
+        public static string DeviceState_NotConnected => Get("DeviceState_NotConnected");
+        public static string DeviceState_Offline => Get("DeviceState_Offline");
+        public static string DeviceState_RestartRequired => Get("DeviceState_RestartRequired");
+        public static string DeviceState_NotAdded => Get("DeviceState_NotAdded");
+        public static string DeviceState_Attention => Get("DeviceState_Attention");
+        public static string DeviceState_Error => Get("DeviceState_Error");
+        public static string DeviceName_Wheelbase => Get("DeviceName_Wheelbase");
+        public static string DeviceName_Wheel => Get("DeviceName_Wheel");
+        public static string DeviceName_UnknownDevice => Get("DeviceName_UnknownDevice");
+        public static string DeviceStatus_ViaBase => Get("DeviceStatus_ViaBase");
+        public static string DeviceStatus_ViaHub => Get("DeviceStatus_ViaHub");
+        public static string DeviceStatus_FirmwareFmt => Get("DeviceStatus_FirmwareFmt");
+        public static string DeviceStatus_RestartRequiredBody => Get("DeviceStatus_RestartRequiredBody");
+        public static string DeviceStatus_ConnectionOff => Get("DeviceStatus_ConnectionOff");
+        public static string DeviceStatus_Ab9DetectionOff => Get("DeviceStatus_Ab9DetectionOff");
+        public static string DeviceStatus_DisabledInSimHub => Get("DeviceStatus_DisabledInSimHub");
+        public static string Button_AddToSimHub => Get("Button_AddToSimHub");
+        public static string Button_ViewStatus => Get("Button_ViewStatus");
+        public static string Banner_DevicesNeedAttentionFmt => Get("Banner_DevicesNeedAttentionFmt");
+        public static string TabHeader_Configuration => Get("TabHeader_Configuration");
+        public static string Dialog_MoveWheelbaseSettings_Caption => Get("Dialog_MoveWheelbaseSettings_Caption");
+        public static string Dialog_MoveWheelbaseSettingsToDevice_Body => Get("Dialog_MoveWheelbaseSettingsToDevice_Body");
+        public static string Dialog_MoveWheelbaseSettingsToPlugin_Body => Get("Dialog_MoveWheelbaseSettingsToPlugin_Body");
+        public static string Dialog_MoveMBoosterSettings_Caption => Get("Dialog_MoveMBoosterSettings_Caption");
+        public static string Dialog_MoveMBoosterSettingsToDevice_Body => Get("Dialog_MoveMBoosterSettingsToDevice_Body");
+        public static string Dialog_MoveMBoosterSettingsToPlugin_Body => Get("Dialog_MoveMBoosterSettingsToPlugin_Body");
+        public static string Button_OpenDevice => Get("Button_OpenDevice");
+        public static string Button_OpenSettings => Get("Button_OpenSettings");
+        public static string Import_Error_NotHere => Get("Import_Error_NotHere");
+        public static string DeviceStatus_HubPortFmt => Get("DeviceStatus_HubPortFmt");
+        public static string DeviceStatus_OnHubPortFmt => Get("DeviceStatus_OnHubPortFmt");
+        public static string DeviceStatus_HubPedalPort => Get("DeviceStatus_HubPedalPort");
+        public static string DeviceName_PassivePedal => Get("DeviceName_PassivePedal");
     }
 }

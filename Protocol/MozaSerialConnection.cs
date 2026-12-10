@@ -6,11 +6,12 @@ using System.IO;
 using System.IO.Ports;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using HidSharp;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Latest-wins coalescing slot identifier; one slot per kind. Use Send() for
@@ -436,9 +437,11 @@ namespace MozaPlugin.Protocol
             // the telemetry pipeline's stop must not discard them (bundle TPEA51GB — a
             // sender start flushed the connect-time profile writes).
             public readonly bool DeviceCommand;
-            public OneShotFrame(byte[] frame, long seq, bool deviceCommand)
+            // SendTracked only: true once written to the port, false if discarded.
+            public readonly TaskCompletionSource<bool>? Written;
+            public OneShotFrame(byte[] frame, long seq, bool deviceCommand, TaskCompletionSource<bool>? written)
             {
-                Frame = frame; Seq = seq; DeviceCommand = deviceCommand;
+                Frame = frame; Seq = seq; DeviceCommand = deviceCommand; Written = written;
             }
         }
         // Stream lane: per-kind latest-wins slots, unpaced. SendStream overwrites pending values.
@@ -610,6 +613,9 @@ namespace MozaPlugin.Protocol
         /// </summary>
         public string CaptureLabel { get; set; } = "wheelbase";
 
+        /// <summary>Wire bytes this pipe carried per bus id (Status-tab traffic graphs).</summary>
+        internal BusTrafficCounters Traffic { get; } = new BusTrafficCounters();
+
         /// <summary>
         /// USB Product ID from device enumeration (the Windows registry, or sysfs
         /// under Wine/Proton). Null only when neither source saw the device and it
@@ -752,7 +758,7 @@ namespace MozaPlugin.Protocol
 
         /// <summary>
         /// Clear the classified-failure surface. Called from <see cref="TryOpen"/>
-        /// on success and from <see cref="MozaPlugin"/> when the user toggles
+        /// on success and from <see cref="AzomPlugin"/> when the user toggles
         /// the connection off (so a stale "port in use" banner doesn't linger
         /// after a deliberate disable).
         /// </summary>
@@ -1178,7 +1184,7 @@ namespace MozaPlugin.Protocol
             // attempt; the device-path fallback must not retry it.
             WineDevicePathMozaPort.WarmUpEndpoint(devicePath!);
             if (!string.IsNullOrEmpty(com)
-                && MozaPlugin.Instance?.Settings?.PreferComPortOnWine != false)
+                && AzomPlugin.Instance?.Settings?.PreferComPortOnWine != false)
             {
                 try
                 {
@@ -1216,7 +1222,7 @@ namespace MozaPlugin.Protocol
         {
             // Drain any stale messages from a previous connection.
             while (_priorityQueue.TryDequeue(out _)) { }
-            while (_oneShotQueue.TryDequeue(out _)) { }
+            DrainOneShotQueue();
             for (int k = 0; k < _streamSlots.Length; k++)
                 Interlocked.Exchange(ref _streamSlots[k], null);
             ClearTierOverflow(0, _tierOverflowLanes.Length);
@@ -1306,8 +1312,15 @@ namespace MozaPlugin.Protocol
             // The write lanes have no consumer until the next open; a Send that
             // slipped in before _running went false would otherwise sit here.
             while (_priorityQueue.TryDequeue(out _)) { }
-            while (_oneShotQueue.TryDequeue(out _)) { }
+            DrainOneShotQueue();
             Leds.Reset();
+        }
+
+        /// <summary>Drop every queued one-shot frame, failing any <see cref="SendTracked"/> waiter.</summary>
+        private void DrainOneShotQueue()
+        {
+            while (_oneShotQueue.TryDequeue(out var entry))
+                entry.Written?.TrySetResult(false);
         }
 
         private void DrainRxQueue()
@@ -1367,22 +1380,35 @@ namespace MozaPlugin.Protocol
             }
         }
 
-        public void Send(byte[] message)
-        {
-            // Nothing drains the lanes while the I/O threads are down (Disconnect);
-            // FinishOpen dropped anything queued in that window anyway.
-            if (message != null && _running)
-                _oneShotQueue.Enqueue(new OneShotFrame(message, Interlocked.Increment(ref _oneShotSeq), false));
-        }
+        public void Send(byte[] message) => EnqueueOneShot(message, false, null);
 
         /// <summary>
         /// <see cref="Send"/> for device settings commands (reads, writes, probes).
         /// Same paced FIFO, but kept by <see cref="FlushPendingWrites"/>.
         /// </summary>
-        public void SendDeviceCommand(byte[] message)
+        public void SendDeviceCommand(byte[] message) => EnqueueOneShot(message, true, null);
+
+        /// <summary>
+        /// <see cref="Send"/>, plus a task that completes true once the frame is
+        /// written to the port, or false if it is discarded (flush, disconnect,
+        /// reopen) or could not be queued. Lets a caller start a reply timeout at
+        /// wire time instead of enqueue time, without leaving the FIFO's ordering.
+        /// </summary>
+        public Task<bool> SendTracked(byte[] message)
         {
-            if (message != null && _running)
-                _oneShotQueue.Enqueue(new OneShotFrame(message, Interlocked.Increment(ref _oneShotSeq), true));
+            var written = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (!EnqueueOneShot(message, false, written))
+                written.TrySetResult(false);
+            return written.Task;
+        }
+
+        private bool EnqueueOneShot(byte[] message, bool deviceCommand, TaskCompletionSource<bool>? written)
+        {
+            // Nothing drains the lanes while the I/O threads are down (Disconnect);
+            // FinishOpen dropped anything queued in that window anyway.
+            if (message == null || !_running) return false;
+            _oneShotQueue.Enqueue(new OneShotFrame(message, Interlocked.Increment(ref _oneShotSeq), deviceCommand, written));
+            return true;
         }
 
         /// <summary>
@@ -1551,7 +1577,7 @@ namespace MozaPlugin.Protocol
             if (lastPort != null)
                 _activePorts.TryRemove(lastPort, out _);
             while (_priorityQueue.TryDequeue(out _)) { }
-            while (_oneShotQueue.TryDequeue(out _)) { }
+            DrainOneShotQueue();
             for (int k = 0; k < _streamSlots.Length; k++)
                 Interlocked.Exchange(ref _streamSlots[k], null);
             ClearTierOverflow(0, _tierOverflowLanes.Length);
@@ -1848,7 +1874,7 @@ namespace MozaPlugin.Protocol
                         // Rejecting these produced silent resyncs (no DROP log,
                         // since neither frameError nor cksumFail fired) at
                         // ~3/s steady-state, and the rest of the plugin never
-                        // got to see these frames — including `MozaPlugin
+                        // got to see these frames — including `AzomPlugin
                         // .OnMessageReceived`'s `data.Length == 2 && data[0]
                         // == 0x80` presence-probe ACK handler, which was
                         // unreachable in practice. Accept any non-negative LEN;
@@ -1983,6 +2009,7 @@ namespace MozaPlugin.Protocol
                                 $"[AZOM] WIRE sess=0x{sess:X2} type=0x{type:X2} seq={seqWire} " +
                                 $"totalLen={data.Length} payload={bodyLen}B first8={first8}");
                         }
+                        Traffic.AddRx(MozaProtocol.SwapNibbles(data[1]), wirePos - frameStart);
                         // Capture stays on the read thread so wire-trace
                         // timestamps remain reception times, not dispatch times.
                         SerialTrafficCapture.Instance.RecordRx(CaptureLabel, data);
@@ -2139,13 +2166,14 @@ namespace MozaPlugin.Protocol
                 if (lane == PacedLaneFifo)
                 {
                     if (gen == Volatile.Read(ref _ioGeneration)
-                        && TryDequeueOneShot(resendDeviceFrames, out var msg, out bool deviceCommand))
+                        && TryDequeueOneShot(resendDeviceFrames, out var msg, out bool deviceCommand, out var tracker))
                     {
                         pacedTurn = (lane + 1) % PacedLaneCount;
                         int stuffedSize = MozaProtocol.StuffedFrameSize(msg);
                         SleepForPacedGate(stuffedSize, lastWasOneShot, lastWriteTs, fourMsTicks, stopwatchFreq);
 
                         int written = WriteFrame(msg, ref stuffBuf, stuffedSize);
+                        tracker?.TrySetResult(written > 0);
                         if (written > 0)
                         {
                             if (deviceCommand)
@@ -2249,9 +2277,11 @@ namespace MozaPlugin.Protocol
 
         /// <summary>Next one-shot frame to write: device commands a DiscardOutBuffer ate
         /// first, then the FIFO, skipping frames FlushPendingWrites dropped.</summary>
-        private bool TryDequeueOneShot(Queue<byte[]> resend, out byte[] frame, out bool deviceCommand)
+        private bool TryDequeueOneShot(Queue<byte[]> resend, out byte[] frame, out bool deviceCommand,
+                                       out TaskCompletionSource<bool>? tracker)
         {
             deviceCommand = true;
+            tracker = null;
             if (resend.Count > 0)
             {
                 frame = resend.Dequeue();
@@ -2263,8 +2293,10 @@ namespace MozaPlugin.Protocol
                 {
                     frame = entry.Frame;
                     deviceCommand = entry.DeviceCommand;
+                    tracker = entry.Written;
                     return true;
                 }
+                entry.Written?.TrySetResult(false);
             }
             frame = null!;
             return false;
@@ -2358,6 +2390,8 @@ namespace MozaPlugin.Protocol
                 port.Write(stuffBuf, 0, len);
                 Interlocked.Add(ref _txWireBytes, len);
                 Interlocked.Exchange(ref _consecutiveIoErrors, 0);
+                // msg is the whole frame: 7E len group device ...
+                if (msg.Length > 3) Traffic.AddTx(msg[3], len);
                 SerialTrafficCapture.Instance.RecordTx(CaptureLabel, msg);
                 _budget.Record(len);
                 return len;
@@ -2947,6 +2981,7 @@ namespace MozaPlugin.Protocol
         {
             _shutdownRequested = true;
             Disconnect();
+            Traffic.Retire();
             // After Disconnect has joined the dispatch thread; the enqueue and
             // wait paths both tolerate ObjectDisposedException regardless.
             try { _rxSignal.Dispose(); } catch { }

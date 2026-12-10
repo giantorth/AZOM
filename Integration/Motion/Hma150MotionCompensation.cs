@@ -1,10 +1,10 @@
 using System;
-using MozaPlugin.Devices.Motion;
+using Azom.Devices.Motion;
 using SimHub.Plugins.Motion.Contracts;
 using SimHub.Plugins.Motion.Geometry;
 using SimHub.Plugins.Motion.Models;
 
-namespace MozaPlugin.Integration.Motion
+namespace Azom.Integration.Motion
 {
     /// <summary>
     /// What the HMA150 output tells SimHub's VR motion compensation, which runs on the same

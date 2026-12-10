@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Display
+namespace Azom.Telemetry.Display
 {
     /// <summary>
     /// Builds the group-<c>0x35</c> keyed value-stream frames for the CM1 base-bridged

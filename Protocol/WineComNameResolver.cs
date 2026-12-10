@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO.Ports;
 using System.Runtime.InteropServices;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Resolves the Windows COM name Wine has assigned to a Linux tty.

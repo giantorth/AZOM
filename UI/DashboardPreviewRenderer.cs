@@ -7,9 +7,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Renders dashboard preview PNGs with Studio's headless
@@ -31,7 +31,7 @@ namespace MozaPlugin.UI
 
         public static string CacheRoot => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MozaSimHubPlugin", "DashboardPreviews");
+            AzomPlugin.LocalDataFolder, "DashboardPreviews");
 
         // One Studio at a time: rapid dropdown changes queue rather than fan out.
         private static readonly SemaphoreSlim s_renderGate = new SemaphoreSlim(1, 1);

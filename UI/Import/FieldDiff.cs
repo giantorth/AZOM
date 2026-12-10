@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// One row in the import-confirmation diff. The <see cref="Apply"/>

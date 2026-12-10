@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Discovers a PitHouse Presets folder on disk and lists its presets

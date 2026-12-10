@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Pedals (bus dev <c>0x19</c>) reached through another device's own USB pipe —
@@ -38,7 +38,7 @@ namespace MozaPlugin.Devices
         public int PendingReads => _pending.PendingCount;
 
         public RelayedPedalsLane(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaSerialConnection connection,
             MozaData data,
             DeviceDetectionState detectionState,

@@ -3,22 +3,22 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimHub.Plugins;
 
-namespace MozaPlugin.UI.UpdateCheck
+namespace Azom.UI.UpdateCheck
 {
     /// <summary>
-    /// Schedules the startup update check. Extracted from MozaPlugin — see
-    /// MozaPlugin.Bootstrap.cs for the Init call site.
+    /// Schedules the startup update check. Extracted from AzomPlugin — see
+    /// AzomPlugin.Bootstrap.cs for the Init call site.
     /// </summary>
     internal sealed class UpdateCheckCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
         // Per-process dedupe so a SimHub game switch (which re-runs Init)
         // doesn't re-query GitHub. Static by design: it must outlive the
         // plugin instance, not the coordinator.
         private static bool s_started;
 
-        internal UpdateCheckCoordinator(MozaPlugin plugin)
+        internal UpdateCheckCoordinator(AzomPlugin plugin)
         {
             _plugin = plugin;
         }
@@ -111,7 +111,7 @@ namespace MozaPlugin.UI.UpdateCheck
                                 $"[UpdateCheck] {channelId} failed: {fetch.ErrorKind} {fetch.ErrorMessage}");
                         }
 
-                        try { _plugin.SaveCommonSettings("MozaPluginSettings", settings); }
+                        try { _plugin.SaveCommonSettings(AzomPlugin.SettingsKey, settings); }
                         catch { /* persistence is best-effort */ }
 
                         // Repaint the settings pane if it's open so a fresh

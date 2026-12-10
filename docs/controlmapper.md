@@ -100,7 +100,7 @@ the currently-attached wheel.
   identity, not their own — there is no serial way to read the wheel's model (see
   [`protocol/identity/known-wheel-models.md`](protocol/identity/known-wheel-models.md) § ES wheel
   identity caveat). The resolver short-circuits to the fixed variant `"ES"` whenever
-  `MozaPlugin.IsOldWheelDetected` is set, instead of leaking the base name (e.g.
+  `AzomPlugin.IsOldWheelDetected` is set, instead of leaking the base name (e.g.
   `"R5 Black # MOT-1"`) as the variant.
 - The variant computation lives in one canonical method, `MozaVariantProvider.ComputeCurrentVariant()`,
   shared by `GetVariant`, `Poll`, and `ControlMapperBridge`'s auto-create / detach paths.
@@ -183,8 +183,8 @@ string and `AquireController`'s per-variant gate dispatches input to the matchin
 
 ### Wiring
 
-- `MozaPlugin` holds an `Integration.ControlMapperBridge?` field, constructed in `Init` only when
-  `MozaPluginSettings.EnableControlMapperVariants` is true (hidden setting, default true, flippable
+- `AzomPlugin` holds an `Integration.ControlMapperBridge?` field, constructed in `Init` only when
+  `AzomPluginSettings.EnableControlMapperVariants` is true (hidden setting, default true, flippable
   via JSON file edit if a future SimHub assembly change breaks the reflection chain).
 - Registration tries immediately and retries up to ~50 ticks (~0.8 s at 60 Hz) in `DataUpdate`
   for slow `ControlMapperPlugin` load order; `Poll()` runs every `DataUpdate` tick (provider-list

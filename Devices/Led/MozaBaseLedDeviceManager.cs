@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     /// <summary>
     /// Wheel-base ambient LED strips (two physical strips on the base body). Strip
@@ -20,7 +20,7 @@ namespace MozaPlugin.Devices.Led
         // blanked by ClearWheelIdentity on rim swaps and transient reconnects, which
         // silently reverted this emitter to the 9-LED layout mid-session.
         protected override int LedsPerStrip
-            => MozaPlugin.Instance?.Data?.ResolvedAmbientLedsPerStrip
+            => AzomPlugin.Instance?.Data?.ResolvedAmbientLedsPerStrip
                ?? BaseModelInfo.DefaultLedsPerStrip;
 
         protected override int StripCount => 2;
@@ -28,9 +28,9 @@ namespace MozaPlugin.Devices.Led
         protected override LedZone StripZone(int strip)
             => strip == 0 ? LedZone.BaseStrip0 : LedZone.BaseStrip1;
 
-        protected override MozaDeviceManager? Pipe(MozaPlugin plugin) => plugin.DeviceManager;
+        protected override MozaDeviceManager? Pipe(AzomPlugin plugin) => plugin.DeviceManager;
 
-        protected override bool LaneReady(MozaPlugin plugin)
+        protected override bool LaneReady(AzomPlugin plugin)
             => plugin.Data.IsConnected && plugin.IsBaseAmbientLedSupported;
 
         /// <summary>
@@ -42,7 +42,7 @@ namespace MozaPlugin.Devices.Led
 
         public override bool IsConnected()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.IsBaseAmbientLedSupported) return false;
             if (ExpectedModelPrefix.Length == 0) return true;   // legacy shared definition
 
@@ -56,10 +56,10 @@ namespace MozaPlugin.Devices.Led
         // The base has no serial number as such; its MCU UID is the closest real
         // identity and distinguishes two bases.
         public override string GetSerialNumber()
-            => MozaPlugin.ScreenId(Haptics.MozaBaseConnectionManager.BaseSerialNumber());
+            => AzomPlugin.ScreenId(Haptics.MozaBaseConnectionManager.BaseSerialNumber());
 
         // The base's real firmware, as read at group 0x04 — not the driver's version.
-        public override string GetFirmwareVersion() => MozaPlugin.Instance?.Data?.BaseFwVersionText ?? "";
+        public override string GetFirmwareVersion() => AzomPlugin.Instance?.Data?.BaseFwVersionText ?? "";
 
         private static readonly string[] s_strip0Mask = { "base-ambient-send-rpm-strip0" };
         private static readonly string[] s_strip1Mask = { "base-ambient-send-rpm-strip1" };

@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     internal static class MozaDeviceConstants
     {
@@ -302,7 +302,10 @@ namespace MozaPlugin.Devices
         /// <summary>Display identities a bridged CM2 answers the group-0x43 model probe
         /// with (docs/protocol/devices/dash-0x14.md). Positive CM2 evidence for the
         /// CM1 discriminator.</summary>
-        private static readonly string[] Cm2DisplayModels = { "S09 Display" };
+        /// <summary>The CM2's display sub-device model name, which is also its
+        /// dashboard <c>productType</c>.</summary>
+        internal const string Cm2DisplayModel = "S09 Display";
+        private static readonly string[] Cm2DisplayModels = { Cm2DisplayModel };
 
         public static bool IsCm2DisplayModel(string? displayModelName)
         {
@@ -315,9 +318,13 @@ namespace MozaPlugin.Devices
 
         /// <summary>Returns true if the DeviceTypeID is a known dashboard device (standalone CM2 or base-bridged CM1).</summary>
         public static bool IsDashDevice(string deviceTypeId) =>
-            !string.IsNullOrEmpty(deviceTypeId)
-            && (Matches(deviceTypeId, DashCm2Guid)
-                || Matches(deviceTypeId, DashCm1Guid));
+            IsDashCm2Device(deviceTypeId) || IsDashCm1Device(deviceTypeId);
+
+        public static bool IsDashCm2Device(string deviceTypeId) =>
+            !string.IsNullOrEmpty(deviceTypeId) && Matches(deviceTypeId, DashCm2Guid);
+
+        public static bool IsDashCm1Device(string deviceTypeId) =>
+            !string.IsNullOrEmpty(deviceTypeId) && Matches(deviceTypeId, DashCm1Guid);
 
         /// <summary>Returns true if the DeviceTypeID is a wheelbase device — either a
         /// per-model definition or the legacy shared "MOZA Wheel Base" identity.</summary>
@@ -351,6 +358,15 @@ namespace MozaPlugin.Devices
 
         public static bool IsFcsDevice(string deviceTypeId) =>
             !string.IsNullOrEmpty(deviceTypeId) && Matches(deviceTypeId, FcsGuid);
+
+        /// <summary>True for every DeviceTypeID the extension filter attaches an AZOM extension to.</summary>
+        public static bool IsMozaDevice(string deviceTypeId) =>
+            GetWheelModelPrefix(deviceTypeId) != null
+            || IsDashDevice(deviceTypeId)
+            || IsPedalHapticsDevice(deviceTypeId)
+            || IsMBoosterShakeItDevice(deviceTypeId)
+            || IsBaseDevice(deviceTypeId)
+            || IsFcsDevice(deviceTypeId);
 
         /// <summary>Deterministic id of the default LED profile shipped for a device definition.</summary>
         public static Guid LedDefaultsProfileId(string descriptorId) =>

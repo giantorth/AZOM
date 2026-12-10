@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>A widget whose page is chosen by a bound selector, and what inlining
     /// every page as its own layer would add to the output.</summary>

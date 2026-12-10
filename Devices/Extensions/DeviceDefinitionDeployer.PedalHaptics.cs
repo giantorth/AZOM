@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device-definition deployment for the pedal-haptics unit. Split out
@@ -39,7 +39,7 @@ namespace MozaPlugin.Devices.Extensions
         };
 
         /// <summary>Product-render key under DeviceTemplates/Thumbnails, deployed as a thumbnail.png sidecar.</summary>
-        private const string PedalHapticsThumbnailKey = "S12";
+        internal const string PedalHapticsThumbnailKey = "S12";
 
         /// <summary>
         /// Content version of the generated pedal-haptics device.json. Bump when
@@ -93,7 +93,7 @@ namespace MozaPlugin.Devices.Extensions
             RemoveLegacyPedalHapticsDefinition();
 
             // Routed to the plugin's S12 tab: no SimHub device is wanted.
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null && !plugin.PedalHapticsRoutedToShakeIt) return (0, 0);
 
             string pid = wheelbasePid;

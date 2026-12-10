@@ -1,6 +1,6 @@
 using System.IO.Ports;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// <see cref="IMozaPort"/> backed by <see cref="System.IO.Ports.SerialPort"/>

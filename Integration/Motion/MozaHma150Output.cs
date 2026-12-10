@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Windows.Controls;
-using MozaPlugin.Devices.Motion;
-using MozaPlugin.Resources;
+using Azom.Devices.Motion;
+using Azom.Resources;
 using Newtonsoft.Json;
 using SimHub.Plugins.Motion.Contracts;
 using SimHub.Plugins.Motion.Geometry;
@@ -12,7 +12,7 @@ using SimHub.Plugins.Motion.Models;
 using SimHub.Plugins.Motion.Outputs;
 using Simhub.Plugins.Motion.Models;
 
-namespace MozaPlugin.Integration.Motion
+namespace Azom.Integration.Motion
 {
     /// <summary>What the output streams to the controller.</summary>
     public enum MozaHma150Source
@@ -236,7 +236,7 @@ namespace MozaPlugin.Integration.Motion
 
         public override Control SettingsControl => new MozaHma150SettingsControl(this);
 
-        private static MozaMotionController? Lane => MozaPlugin.SharedMotionController;
+        private static MozaMotionController? Lane => AzomPlugin.SharedMotionController;
 
         public override IEnumerable<string> GetReservedSerialPorts()
         {
@@ -347,7 +347,7 @@ namespace MozaPlugin.Integration.Motion
                 }
                 return;
             }
-            var feed = MozaPlugin.Instance?.MotionFeed;
+            var feed = AzomPlugin.Instance?.MotionFeed;
             var game = feed?.Latest(FeedMaxAgeMs);
             if (currentSettings?.Source == MozaHma150Source.SimHubPose)
             {
@@ -415,10 +415,10 @@ namespace MozaPlugin.Integration.Motion
             lane.SetMaxPerformance(Settings?.MaxPerformance == true);
             if (_manualPoll.IsRunning && _manualPoll.ElapsedMilliseconds < ManualPollMs) return;
             // Between plugin instances (SimHub game switch) there is nothing to ask: keep the last answer.
-            if (MozaPlugin.Instance == null) return;
+            if (AzomPlugin.Instance == null) return;
             _manualPoll.Restart();
             lane.SetManualWanted(Settings?.SlowManualControl != false
-                && MozaPlugin.Instance?.MotionManualControlActive == true);
+                && AzomPlugin.Instance?.MotionManualControlActive == true);
         }
 
         protected override void BeforeStartingIdle(CompositeGeometryResult geometryResult) => Lane?.SetIdle(true);

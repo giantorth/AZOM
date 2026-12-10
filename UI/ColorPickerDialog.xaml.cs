@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using MozaControls;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class ColorPickerDialog : Window
     {

@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using MozaPlugin.Devices;
+using Azom.Devices;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// Synthesises the MOZA-SDK device catalogue served at
@@ -105,7 +105,7 @@ namespace MozaPlugin.Sdk
         /// them on the wire: <c>appVersion</c>, <c>hardwareVersion</c>,
         /// <c>id</c>, <c>mcuUid</c>, <c>parentId</c>, <c>productName</c>,
         /// <c>productType</c>. Feed straight into
-        /// <c>MozaPlugin.Sdk.Cbor.CborWriter.WriteMap(...)</c> to produce a
+        /// <c>Azom.Sdk.Cbor.CborWriter.WriteMap(...)</c> to produce a
         /// byte-identical replay of the capture's manifest frames.
         /// </summary>
         public IReadOnlyList<KeyValuePair<string, object>> ToCborEntries(DeviceManifest m)

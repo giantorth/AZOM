@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using MozaPlugin.Telemetry.TestMode;
+using Azom.Telemetry.TestMode;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     public class ChannelDefinition
     {

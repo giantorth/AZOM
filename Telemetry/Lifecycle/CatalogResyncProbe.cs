@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Throttle state for the catalog re-sync probe: a host-side kind=4 emit

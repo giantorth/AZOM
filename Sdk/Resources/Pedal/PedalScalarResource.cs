@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Pedal
+namespace Azom.Sdk.Resources.Pedal
 {
     /// <summary>
     /// Shared scaffolding for Pedal scalar resources that follow the

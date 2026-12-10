@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     internal enum LinuxNodeKind { Tty, Hidraw }
 

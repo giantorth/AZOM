@@ -1,12 +1,12 @@
 using System;
-using MozaPlugin.Resources;
+using Azom.Resources;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Declarative table of every wheelbase setting reachable from a SimHub
     /// button binding, consumed by <see cref="SimHubRegistrar"/> to generate the
-    /// <c>AZOM.*</c> property delegates and step/toggle actions. One row per
+    /// <c>AzomPlugin.*</c> property delegates and step/toggle actions. One row per
     /// setting instead of one hand-written Step method each.
     ///
     /// Scales and ranges mirror the Base-tab slider handlers in
@@ -23,7 +23,7 @@ namespace MozaPlugin.Settings
         /// <summary>One steppable numeric wheelbase setting.</summary>
         internal sealed class NumericSetting
         {
-            public string Name = "";                     // AZOM.<Name>
+            public string Name = "";                     // AzomPlugin.<Name>
             public Func<MozaData, int> GetRaw = _ => 0;
             public Action<MozaData, int> SetRaw = (_, __) => { };
             public string[] Commands = Array.Empty<string>(); // order is load-bearing (Rotation)
@@ -40,7 +40,7 @@ namespace MozaPlugin.Settings
             /// <summary>Firmware capability gate. Null = always available.</summary>
             public Func<MozaData, bool>? Supported;
             /// <summary>Persistence outside the profile capture (raw value). Null = profile only.</summary>
-            public Action<MozaPlugin, int>? Commit;
+            public Action<AzomPlugin, int>? Commit;
             /// <summary>Localized label, as the Base tab shows it.</summary>
             public Func<string> Label = () => "";
             /// <summary>Display-unit suffix for the value ("%", "°", " kph", "").</summary>
@@ -54,7 +54,7 @@ namespace MozaPlugin.Settings
         /// <summary>One on/off wheelbase setting.</summary>
         internal sealed class ToggleSetting
         {
-            public string Name = "";                     // AZOM.<Name>{On,Off,Toggle}
+            public string Name = "";                     // AzomPlugin.<Name>{On,Off,Toggle}
             public Func<MozaData, int> Get = _ => 0;
             public Action<MozaData, int> Set = (_, __) => { };
             public string Command = "";
@@ -75,7 +75,7 @@ namespace MozaPlugin.Settings
         private static int To255(int display) => (int)Math.Round(display * 2.55);
 
         // Soft-limit stiffness: display 1-10 <-> raw 100-500 (affine, cf.
-        // SoftLimitStiffnessSlider_ValueChanged / RefreshBaseTab).
+        // BaseSettingsPanel.SoftLimitStiffnessSlider_ValueChanged / RefreshControls).
         private const double SoftLimitStep = 400.0 / 9.0;
         private static int FromSoftLimit(int raw) => (int)Math.Round((raw / SoftLimitStep) - 2.25 + 1.0);
         private static int ToSoftLimit(int display) => (int)Math.Round(display * SoftLimitStep - SoftLimitStep + 100.0);
@@ -306,7 +306,7 @@ namespace MozaPlugin.Settings
 
             // ── FFB equalizer (register order; see EqRegisterFrequencies) ────
             // Legacy firmware caps every band at 400 %; 10-band firmware raises
-            // 1-5 to 500 % and drops band 6 (100 Hz) to 100 % — cf. ApplyEqBandMode.
+            // 1-5 to 500 % and drops band 6 (100 Hz) to 100 % — cf. BaseSettingsPanel.ApplyEqBandMode.
             EqBand(1, d => d.Equalizer1, (d, v) => d.Equalizer1 = v),
             EqBand(2, d => d.Equalizer2, (d, v) => d.Equalizer2 = v),
             EqBand(3, d => d.Equalizer3, (d, v) => d.Equalizer3 = v),

@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// One wheel's per-game settings, in that wheel page's own profile store
@@ -13,7 +13,9 @@ namespace MozaPlugin.Settings
     ///
     /// Field names match the retired <see cref="WheelOverride"/> overlay, flattened:
     /// there is no profile-wide baseline any more. Every scalar uses -1 (or null for
-    /// arrays/strings) for "no opinion — leave the wheel's stored value alone".
+    /// arrays/strings) for "no opinion — leave the wheel's stored value alone", except
+    /// the screen brightness, which is never unset (<see cref="BrightnessMax"/>). LED
+    /// brightness isn't here: it follows SimHub's brightness slider and zone limits.
     /// </summary>
     public class MozaWheelProfile
         : ProfileBase<MozaWheelProfile, MozaWheelProfileStore>,
@@ -26,12 +28,6 @@ namespace MozaPlugin.Settings
         public int WheelTelemetryMode { get; set; } = -1;
         public int WheelKnobLedMode { get; set; } = -1;
         public int WheelButtonsLedMode { get; set; } = -1;
-
-        // Brightness
-        public int WheelRpmBrightness { get; set; } = -1;
-        public int WheelButtonsBrightness { get; set; } = -1;
-        public int WheelFlagsBrightness { get; set; } = -1;
-        public int WheelESRpmBrightness { get; set; } = -1;
 
         // ES wheel
         public int WheelRpmIndicatorMode { get; set; } = -1;
@@ -54,14 +50,14 @@ namespace MozaPlugin.Settings
         public int[]? WheelESRpmColors { get; set; }
         public int[]? WheelKnobPrimaryColors { get; set; }
         public int[]? WheelKnobRingColors { get; set; }
-        public int WheelKnobRingBrightness { get; set; } = -1;
         // null = off.
         public bool? WheelKnobDefaultDuringTelemetry { get; set; }
         // Knob static-hold restore timeout (ms). -1 = unset (applies as 0 = off).
         public int WheelKnobStaticTimeoutMs { get; set; } = -1;
 
-        // Wheel screen
-        public int DashDisplayBrightness { get; set; } = -1;
+        // Wheel screen (-1 reads as full)
+        private int _dashDisplayBrightness = BrightnessMax.Percent;
+        public int DashDisplayBrightness { get => _dashDisplayBrightness; set => _dashDisplayBrightness = BrightnessMax.Fill(value, BrightnessMax.Percent); }
         public int DashDisplayStandbyMin { get; set; } = -1;
         // VGS display rotation (0=off, 1=smooth, 2=immediate).
         public int DashDisplayRotation { get; set; } = -1;
@@ -86,10 +82,6 @@ namespace MozaPlugin.Settings
             WheelTelemetryMode = p.WheelTelemetryMode;
             WheelKnobLedMode = p.WheelKnobLedMode;
             WheelButtonsLedMode = p.WheelButtonsLedMode;
-            WheelRpmBrightness = p.WheelRpmBrightness;
-            WheelButtonsBrightness = p.WheelButtonsBrightness;
-            WheelFlagsBrightness = p.WheelFlagsBrightness;
-            WheelESRpmBrightness = p.WheelESRpmBrightness;
             WheelRpmIndicatorMode = p.WheelRpmIndicatorMode;
             WheelRpmDisplayMode = p.WheelRpmDisplayMode;
             WheelPaddlesMode = p.WheelPaddlesMode;
@@ -107,7 +99,6 @@ namespace MozaPlugin.Settings
             WheelESRpmColors = DeviceProfileCopy.Arr(p.WheelESRpmColors);
             WheelKnobPrimaryColors = DeviceProfileCopy.Arr(p.WheelKnobPrimaryColors);
             WheelKnobRingColors = DeviceProfileCopy.Arr(p.WheelKnobRingColors);
-            WheelKnobRingBrightness = p.WheelKnobRingBrightness;
             WheelKnobDefaultDuringTelemetry = p.WheelKnobDefaultDuringTelemetry;
             WheelKnobStaticTimeoutMs = p.WheelKnobStaticTimeoutMs;
             DashDisplayBrightness = p.DashDisplayBrightness;
@@ -120,12 +111,11 @@ namespace MozaPlugin.Settings
             Fsr1Mappings = DeviceProfileCopy.Fsr1(p.Fsr1Mappings);
         }
 
-        /// <summary>Fill the wheel-screen sentinels from the plugin-wide defaults, so a
-        /// profile SimHub creates (all sentinel) still has a display brightness to show.</summary>
-        public void SeedBaselineFromFlatFields(MozaPluginSettings settings)
+        /// <summary>Fill the wheel-screen sentinels (standby, rotation) from the
+        /// plugin-wide defaults; SimHub creates per-game profiles all-sentinel.</summary>
+        public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
         {
             if (settings == null) return;
-            if (DashDisplayBrightness < 0) DashDisplayBrightness = settings.DashDisplayBrightness;
             if (DashDisplayStandbyMin < 0) DashDisplayStandbyMin = settings.DashDisplayStandbyMin;
             if (DashDisplayRotation   < 0) DashDisplayRotation   = settings.DashDisplayRotation;
         }

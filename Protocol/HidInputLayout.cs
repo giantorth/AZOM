@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>One input value (axis) as described by <c>HidP_GetValueCaps</c>.</summary>
     internal readonly struct HidValueField

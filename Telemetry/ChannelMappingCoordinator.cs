@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Settings;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// Per-channel SimHub-property overrides and the master channel defaults.
-    /// Extracted from MozaPlugin.
+    /// Extracted from AzomPlugin.
     ///
     /// <para>Resolution order, highest first: per-dashboard override (device profile ×
     /// page × dashboard × channel) → the active channel-defaults profile →
@@ -25,9 +25,9 @@ namespace MozaPlugin.Telemetry
     /// </summary>
     internal sealed class ChannelMappingCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
-        internal ChannelMappingCoordinator(MozaPlugin plugin)
+        internal ChannelMappingCoordinator(AzomPlugin plugin)
         {
             _plugin = plugin;
         }
@@ -193,7 +193,7 @@ namespace MozaPlugin.Telemetry
             // Live-rewire the matching channel on the target sender's profile so the
             // next frame uses the new property. No tier-def restart. A CM2 write for a
             // dashboard the CM2 isn't showing (DjsonImport) must not touch its live channels.
-            if (pageGuid != MozaPlugin.Cm2PageGuid
+            if (pageGuid != AzomPlugin.Cm2PageGuid
                 || string.Equals(dashKey, _plugin.Cm2MappingDashKey, StringComparison.OrdinalIgnoreCase))
                 UpdateActive(channelUrl, trimmed, sender);
 
@@ -258,15 +258,15 @@ namespace MozaPlugin.Telemetry
                 Action<Dictionary<string, Dictionary<string, string>>> set) { Get = get; Set = set; }
         }
 
-        /// <summary>The CM2 dash store's current profile for <see cref="MozaPlugin.Cm2PageGuid"/>,
+        /// <summary>The CM2 dash store's current profile for <see cref="AzomPlugin.Cm2PageGuid"/>,
         /// else the wheel store's (the attached wheel when <paramref name="pageGuid"/> is null).</summary>
         private MappingStore? MappingOwner(Guid? pageGuid)
         {
             var dp = _plugin.DeviceProfiles;
             if (dp == null) return null;
-            if (pageGuid == MozaPlugin.Cm2PageGuid)
+            if (pageGuid == AzomPlugin.Cm2PageGuid)
             {
-                var dash = dp.DashProfileFor(MozaPlugin.Cm2PageGuid);
+                var dash = dp.DashProfileFor(AzomPlugin.Cm2PageGuid);
                 return dash == null ? null : new MappingStore(() => dash.ChannelMappings, d => dash.ChannelMappings = d);
             }
             var wheel = pageGuid.HasValue
@@ -278,6 +278,97 @@ namespace MozaPlugin.Telemetry
         /// <summary>Read-only view of a page's mappings (see <see cref="MappingOwner"/>).</summary>
         internal Dictionary<string, Dictionary<string, string>>? MappingsFor(Guid? pageGuid)
             => MappingOwner(pageGuid)?.Get();
+
+        /// <summary>Every profile in a page's store: the CM2 dash store for
+        /// <see cref="AzomPlugin.Cm2PageGuid"/>, else that wheel page's store. Empty when
+        /// the store can't be built (off the UI thread before it exists).</summary>
+        private IEnumerable<MappingStore> AllMappingOwners(Guid pageGuid)
+        {
+            var dp = _plugin.DeviceProfiles;
+            if (dp == null) yield break;
+            if (pageGuid == AzomPlugin.Cm2PageGuid)
+            {
+                var store = dp.DashStore(pageGuid, seed: true);
+                if (store == null) yield break;
+                foreach (var p in store.Profiles)
+                    if (p != null)
+                        yield return new MappingStore(() => p.ChannelMappings, d => p.ChannelMappings = d);
+                yield break;
+            }
+            var wheels = dp.WheelStore(pageGuid, seed: true);
+            if (wheels == null) yield break;
+            foreach (var p in wheels.Profiles)
+                if (p != null)
+                    yield return new MappingStore(() => p.ChannelMappings, d => p.ChannelMappings = d);
+        }
+
+        /// <summary>
+        /// Install one dashboard's channel mappings under <paramref name="dashKey"/> in
+        /// EVERY profile of a page's store — the dashboard on the device is the same
+        /// for every game, so its mappings must be too.
+        ///
+        /// <para><paramref name="previous"/> null: a fresh install, and whatever the
+        /// bucket held belonged to a different dashboard of the same name, so it is
+        /// replaced outright. Non-null: what an earlier import of this dashboard wrote,
+        /// for a 3-way merge — a channel whose value still equals the earlier import
+        /// takes the new value (or goes, if the new bundle dropped it); one the user
+        /// edited or added since keeps the user's value.</para>
+        ///
+        /// <para>COW like <see cref="Set"/>. Returns the number of profiles written.</para>
+        /// </summary>
+        internal int ImportDashboardMappings(Guid pageGuid, string dashKey,
+            IReadOnlyDictionary<string, string> mappings, IReadOnlyDictionary<string, string>? previous)
+        {
+            if (string.IsNullOrEmpty(dashKey) || mappings == null) return 0;
+            int written = 0;
+            foreach (var owner in AllMappingOwners(pageGuid))
+            {
+                var oldMiddle = owner.Get();
+                var newMiddle = oldMiddle != null
+                    ? new Dictionary<string, Dictionary<string, string>>(oldMiddle, StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+                newMiddle.TryGetValue(dashKey, out var oldInner);
+                var inner = MergeImported(oldInner, mappings, previous);
+                if (inner.Count > 0) newMiddle[dashKey] = inner;
+                else newMiddle.Remove(dashKey);
+                owner.Set(newMiddle);
+                written++;
+            }
+            if (written == 0) return 0;
+            ReResolveAll();
+            _plugin.SaveSettings();
+            return written;
+        }
+
+        private static Dictionary<string, string> MergeImported(Dictionary<string, string>? current,
+            IReadOnlyDictionary<string, string> incoming, IReadOnlyDictionary<string, string>? previous)
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (previous == null || current == null)
+            {
+                foreach (var kv in incoming)
+                    if (!string.IsNullOrWhiteSpace(kv.Value)) result[kv.Key] = kv.Value.Trim();
+                return result;
+            }
+            var prev = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in previous) prev[kv.Key] = kv.Value;
+            // Keep what the user owns: entries they added, and entries they changed
+            // away from what was imported.
+            foreach (var kv in current)
+            {
+                bool untouched = prev.TryGetValue(kv.Key, out var was)
+                    && string.Equals(was?.Trim(), kv.Value?.Trim(), StringComparison.Ordinal);
+                if (!untouched) result[kv.Key] = kv.Value!;
+            }
+            foreach (var kv in incoming)
+            {
+                if (string.IsNullOrWhiteSpace(kv.Value) || result.ContainsKey(kv.Key)) continue;
+                // Imported before and reset to default since: the user's choice stands.
+                if (prev.ContainsKey(kv.Key) && !current.ContainsKey(kv.Key)) continue;
+                result[kv.Key] = kv.Value.Trim();
+            }
+            return result;
+        }
 
         /// <summary>
         /// Rewrite legacy <c>wheel:&lt;id&gt;</c> mapping keys on the attached wheel's

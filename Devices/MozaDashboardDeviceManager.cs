@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Owns a dedicated <see cref="MozaSerialConnection"/> for a standalone-USB
@@ -10,7 +10,7 @@ namespace MozaPlugin.Devices
     /// shared wheelbase connection would otherwise claim the base port and leave
     /// the CM2's port unopened. The telemetry sender is repointed at this
     /// connection while a standalone CM2 is present (see
-    /// <see cref="MozaPlugin.DashboardUsbConnected"/>).
+    /// <see cref="AzomPlugin.DashboardUsbConnected"/>).
     /// </summary>
     public class MozaDashboardDeviceManager : IDisposable
     {

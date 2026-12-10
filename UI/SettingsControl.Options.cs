@@ -8,22 +8,22 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.UI;
+using Azom.Devices;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.UI;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = MozaPlugin.Diagnostics.CaptureRedactor;
-using MozaPlugin.Settings;
-using MozaPlugin.Devices.Extensions;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
+using Azom.Settings;
+using Azom.Devices.Extensions;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {
@@ -34,18 +34,6 @@ namespace MozaPlugin.UI
         {
             if (_suppressEvents) return;
             _plugin.SetConnectionEnabled(ConnectionToggle.IsChecked == true);
-        }
-
-        private void SoftRebootButton_Click(object sender, RoutedEventArgs e)
-        {
-            var result = MessageBox.Show(
-                Strings.Dialog_RestartWheelbase_Body,
-                Strings.Dialog_RestartWheelbase_Caption,
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-            if (result != MessageBoxResult.Yes)
-                return;
-            _plugin.HardwareApplier.WriteIfBaseConnected("main-soft-reboot", 1);
         }
 
         // ===== Options tab =====
@@ -94,7 +82,7 @@ namespace MozaPlugin.UI
                     if (item is TabItem t && t.Name == name) return t;
                 }
             }
-            return BaseTab;
+            return StatusTab;
         }
 
         // Takes effect the next time the pane is built; doesn't switch tabs now.
@@ -256,8 +244,29 @@ namespace MozaPlugin.UI
                 : WheelbaseLfeSource.PluginTab;
             if (chosen == _plugin.Settings.WheelbaseLfeSource) return;
 
-            _plugin.Settings.WheelbaseLfeSource = chosen;
+            // The Base tab follows the source, and its per-profile settings with it.
+            bool toDevice = chosen == WheelbaseLfeSource.ShakeIt;
+            var home = _plugin.BaseSettingsHome;
+            if (home != null && home.WillMove(toDevice))
+            {
+                var answer = MessageBox.Show(
+                    toDevice ? Strings.Dialog_MoveWheelbaseSettingsToDevice_Body
+                             : Strings.Dialog_MoveWheelbaseSettingsToPlugin_Body,
+                    Strings.Dialog_MoveWheelbaseSettings_Caption,
+                    MessageBoxButton.OKCancel,
+                    MessageBoxImage.Information);
+                if (answer != MessageBoxResult.OK)
+                {
+                    using (_suppressor.Begin()) SyncWheelbaseLfeSourceCombo();
+                    return;
+                }
+            }
+
+            // Capture into where the settings live now, then flip and move them.
             _plugin.SaveSettings();
+            _plugin.Settings.WheelbaseLfeSource = chosen;
+            home?.Settle();
+            _plugin.PersistSettings();
 
             // The choice IS the HapticsFeature block, so the definition has to be
             // rewritten and SimHub restarted before it takes effect.
@@ -364,11 +373,31 @@ namespace MozaPlugin.UI
             if (idx < 0) return;
 
             var source = idx == 1 ? MBoosterHapticsSource.ShakeIt : MBoosterHapticsSource.PluginTab;
+            if (source == _plugin.Settings.MBoosterHapticsSource) return;
+
+            // The mBooster tab follows the source, and its per-profile settings with it.
+            bool toDevice = source == MBoosterHapticsSource.ShakeIt;
+            var home = _plugin.MBoosterSettingsHome;
+            if (home != null && home.WillMove(toDevice))
+            {
+                var answer = MessageBox.Show(
+                    toDevice ? Strings.Dialog_MoveMBoosterSettingsToDevice_Body
+                             : Strings.Dialog_MoveMBoosterSettingsToPlugin_Body,
+                    Strings.Dialog_MoveMBoosterSettings_Caption,
+                    MessageBoxButton.OKCancel,
+                    MessageBoxImage.Information);
+                if (answer != MessageBoxResult.OK)
+                {
+                    using (_suppressor.Begin()) SyncMBoosterSourceCombo();
+                    return;
+                }
+            }
+
             if (_plugin.SetMBoosterHapticsSource(source))
                 _mboosterRestartPending = true;
+            home?.Settle();
             UpdateMBoosterSourceStatus();
-            StopMBoosterPedalTests();
-            ApplyMBoosterEffectSourceVisibility();
+            MBoosterPanel?.OnVibrationSourceChanged();
         }
 
         private void ClearAllSettingsButton_Click(object sender, RoutedEventArgs e)
@@ -393,8 +422,7 @@ namespace MozaPlugin.UI
             {
                 if (_plugin.ApplyMBoosterHapticsSource())
                     _mboosterRestartPending = true;
-                StopMBoosterPedalTests();
-                ApplyMBoosterEffectSourceVisibility();
+                MBoosterPanel?.OnVibrationSourceChanged();
             }
 
             using (_suppressor.Begin())
@@ -464,5 +492,45 @@ namespace MozaPlugin.UI
             _plugin.RestartTelemetry();
         }
 
+        // ------- Language picker (Options tab) -------
+        // null Culture = "Auto" row; otherwise a BCP-47 tag the user picked
+        // explicitly. Display is the language's own name so a user who can't
+        // read the current UI can still find theirs.
+        private sealed class LanguageOption
+        {
+            public string? Culture { get; set; }
+            public string Display { get; set; } = "";
+            public override string ToString() => Display;
+        }
+
+        private void InitLanguageCombo()
+        {
+            using (_suppressor.Begin())
+            {
+                var items = new List<LanguageOption>
+                {
+                    new LanguageOption { Culture = null, Display = "Auto" },
+                };
+                foreach (var code in LanguageResolver.SupportedCultures)
+                {
+                    var display = LanguageResolver.DisplayNames.TryGetValue(code, out var name) ? name : code;
+                    items.Add(new LanguageOption { Culture = code, Display = display });
+                }
+                LanguageCombo.ItemsSource = items;
+
+                var current = _plugin.Settings.PreferredLanguage;
+                LanguageCombo.SelectedItem = items.Find(i =>
+                    string.Equals(i.Culture ?? "", current ?? "", StringComparison.OrdinalIgnoreCase))
+                    ?? items[0];
+            }
+        }
+
+        private void LanguageCombo_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvents) return;
+            if (LanguageCombo.SelectedItem is not LanguageOption opt) return;
+            _plugin.Settings.PreferredLanguage = opt.Culture; // null = Auto
+            _plugin.SaveSettings();
+        }
     }
 }

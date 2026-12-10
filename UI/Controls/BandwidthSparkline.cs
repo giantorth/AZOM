@@ -90,6 +90,12 @@ namespace MozaControls
                 new FrameworkPropertyMetadata(null));
         public Brush? ThirdFillBrush { get => (Brush?)GetValue(ThirdFillBrushProperty); set => SetValue(ThirdFillBrushProperty, value); }
 
+        public static readonly DependencyProperty LineThicknessProperty =
+            DependencyProperty.Register(nameof(LineThickness), typeof(double), typeof(BandwidthSparkline),
+                new FrameworkPropertyMetadata(1.5, FrameworkPropertyMetadataOptions.AffectsRender));
+        /// <summary>Stroke width of every series line.</summary>
+        public double LineThickness { get => (double)GetValue(LineThicknessProperty); set => SetValue(LineThicknessProperty, value); }
+
         /// <summary>Fixed maximum used for vertical scaling. When > 0 both series
         /// render relative to this ceiling (e.g. the serial port's byte-rate cap)
         /// so quiet traffic stays small instead of being auto-stretched. When 0

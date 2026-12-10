@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Per-base-model facts, resolved from the firmware model-name string read at
@@ -32,7 +32,7 @@ namespace MozaPlugin.Devices
         /// "unknown", which falls through to <see cref="DefaultLedsPerStrip"/>.
         ///
         /// <c>RatedNm</c> is the model's stock peak torque, scaling the Base-tab torque
-        /// graph and reported as <c>AZOM.TorqueLimit</c> via
+        /// graph and reported as <c>AzomPlugin.TorqueLimit</c> via
         /// <see cref="MozaData.BaseRatedNm"/>, which adds the torque boost. <c>0</c> means "not
         /// established" — an unrecognised model — and the graph falls back to
         /// auto-scaling. It is a double because the rating is not always the model

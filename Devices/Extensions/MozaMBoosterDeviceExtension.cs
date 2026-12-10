@@ -1,13 +1,16 @@
 using System;
+using System.Linq;
 using System.Windows.Controls;
 using GameReaderCommon;
 using Newtonsoft.Json.Linq;
 using SimHub.Plugins;
+using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
-using MozaPlugin.Devices.Haptics;
-using MozaPlugin.Devices.Led;
+using Azom.Devices.Haptics;
+using Azom.Devices.Led;
+using Azom.Resources;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device extension for the mBooster pedals' ShakeIt device. Two jobs, as
@@ -15,19 +18,23 @@ namespace MozaPlugin.Devices.Extensions
     /// pedal leaves nothing to assign):
     ///
     /// <list type="number">
-    /// <item>Swap our connection manager in for SimHub's
-    /// <c>StandardProtocolConnectionDevice</c> one — the composite's only
-    /// primary, so the device is inert unless it reports Connected.</item>
+    /// <item>Take over SimHub's <c>StandardProtocolConnectionDevice</c> and drop
+    /// it: its manager is what hands ShakeIt's output to the plugin, and its
+    /// Connection tab offers nothing (the Configuration tab shows the units).
+    /// It was the composite's only primary, so dropping it also means nothing
+    /// can hold the device inert.</item>
     /// <item>Keep <see cref="Integration.MozaMBoosterChannelsProvider"/>
     /// installed; a profile switch stamps the stock provider back.</item>
     /// </list>
+    /// Its Configuration tab hosts the plugin's mBooster settings while the
+    /// vibration source is Device (<see cref="Ui.MozaMBoosterSettingsControl"/>).
     /// </summary>
     internal class MozaMBoosterDeviceExtension : DeviceExtension
     {
         private const int ProviderInstallEveryNFrames = 60;
         private int _providerInstallTick = ProviderInstallEveryNFrames;
 
-        private bool _driverInjected;
+        // Set once a connection sub-device was found and the takeover tried.
         private bool _connectionSwapAttempted;
         private bool _registeredActive;
 
@@ -36,72 +43,53 @@ namespace MozaPlugin.Devices.Extensions
         private MozaHapticsConnectionManager? _connectionManager;
         private object? _originalConnectionManager;
 
-        public override string ExtentionTabTitle => "MOZA mBooster";
+        public override string ExtentionTabTitle => Strings.TabHeader_Configuration;
 
         public override void Init(PluginManager pluginManager)
         {
             if (!_registeredActive)
             {
-                MozaPlugin.MBoosterDeviceExtensionStarted();
+                AzomPlugin.MBoosterDeviceExtensionStarted();
                 _registeredActive = true;
             }
 
-            // Injection is deferred to DataUpdate() — running it here would beat
-            // SimHub's own sub-device setup.
             TryInstallProvider();
+            TakeOverConnectionSubDevice();
+
+            // The page is live: the mBooster settings can move onto it (no-op
+            // unless the source is Device).
+            AzomPlugin.Instance?.MBoosterSettingsHome?.Settle();
         }
 
-        private void InjectDrivers()
+        /// <summary>See <see cref="LedDriverInjection.TakeOverConnectionDevice"/>.
+        /// Retried from DataUpdate for a composite that wasn't finished at Init.</summary>
+        private void TakeOverConnectionSubDevice()
         {
-            if (_driverInjected) return;
-
-            bool sawConnection = false;
-            try
-            {
-                foreach (var instance in LinkedDevice.GetInstances())
-                {
-                    if (!sawConnection && IsConnectionDevice(instance))
-                    {
-                        sawConnection = true;
-                        if (!_connectionSwapAttempted)
-                            InjectConnectionManager(instance);
-                    }
-                }
-
-                if (sawConnection) _driverInjected = true;
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[AZOM] mBooster driver injection deferred: {ex.Message}");
-            }
-        }
-
-        private static bool IsConnectionDevice(object instance) =>
-            string.Equals(instance?.GetType().FullName,
-                "SimHub.Plugins.OutputPlugins.CommonDevices.Devices.StandardProtocolConnectionDevice",
-                StringComparison.Ordinal);
-
-        private void InjectConnectionManager(object instance)
-        {
-            _connectionSwapAttempted = true;
-
+            if (_connectionSwapAttempted) return;
             // The manager binds 9.12-era SimHub/BA63 members.
             if (!MozaMBoosterHapticsBridge.IsSupported) return;
-
             try
             {
-                var manager = (MozaHapticsConnectionManager)MozaMBoosterHapticsBridge.CreateConnectionManager();
-                var previous = LedDriverInjection.SwapConnectionManager(instance, manager);
-                if (previous == null) return;
+                if (!(LinkedDevice is CompositeDeviceInstance composite)
+                    || !composite.Devices.Any(d => LedDriverInjection.IsConnectionDevice(d)))
+                    return;
+                _connectionSwapAttempted = true;
 
-                _connectionDevice = instance;
+                var manager = (MozaHapticsConnectionManager)MozaMBoosterHapticsBridge.CreateConnectionManager();
+                var (device, previous) = LedDriverInjection.TakeOverConnectionDevice(LinkedDevice, manager);
+                if (device == null)
+                {
+                    MozaLog.Warn("[AZOM] Could not take over the mBooster connection manager");
+                    return;
+                }
+                _connectionDevice = device;
                 _connectionManager = manager;
                 _originalConnectionManager = previous;
-                MozaLog.Info("[AZOM] Took over the mBooster device's connection manager");
+                MozaLog.Info("[AZOM] Took over the mBooster device's connection manager and removed its Connection tab");
             }
             catch (Exception ex)
             {
-                MozaLog.Warn($"[AZOM] Could not take over the mBooster connection manager: {ex.Message}");
+                MozaLog.Warn($"[AZOM] Could not take over the mBooster connection sub-device: {ex.Message}");
             }
         }
 
@@ -140,10 +128,7 @@ namespace MozaPlugin.Devices.Extensions
 
         public override void DataUpdate(PluginManager pluginManager, ref GameData data)
         {
-            if (!_driverInjected)
-                InjectDrivers();
-
-            _connectionManager?.UpdateConnectionState();
+            TakeOverConnectionSubDevice();
 
             if (++_providerInstallTick >= ProviderInstallEveryNFrames)
             {
@@ -161,23 +146,23 @@ namespace MozaPlugin.Devices.Extensions
             _originalConnectionManager = null;
             _connectionSwapAttempted = false;
             _motorsDevice = null;
-            _driverInjected = false;
 
             if (_registeredActive)
             {
-                MozaPlugin.MBoosterDeviceExtensionEnded();
+                AzomPlugin.MBoosterDeviceExtensionEnded();
                 _registeredActive = false;
             }
         }
 
-        // Every knob lives in ShakeIt.
+        // The effects live in ShakeIt; the rest is the plugin's mBooster tab,
+        // shown here (CreateSettingControl) while the source is Device.
         public override void LoadDefaultSettings() => TryInstallProvider();
 
         public override JToken GetSettings() => new JObject();
 
         public override void SetSettings(JToken settings, bool isDefault) => TryInstallProvider();
 
-        public override Control CreateSettingControl() => null!;
+        public override Control CreateSettingControl() => new Ui.MozaMBoosterSettingsControl();
 
         public override System.Collections.Generic.IEnumerable<DynamicButtonAction> GetDynamicButtonActions()
         {

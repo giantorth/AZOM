@@ -5,14 +5,12 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHeader_Base" xml:space="preserve"><value>基座</value></data>
-  <data name="TabHeader_Handbrake" xml:space="preserve"><value>手刹</value></data>
+  <data name="TabHeader_Handbrake" xml:space="preserve"><value>HBP</value></data>
   <data name="TabHeader_Pedals" xml:space="preserve"><value>踏板</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>集线器</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>选项</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>导入</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>帮助</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>刷新</value></data>
@@ -157,12 +155,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>触发输入电平</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>振动衰减</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>从设备读取</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>踏板</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>踏板端口</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>配件</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>端口 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>端口 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>端口 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>设置</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>启动时应用配置文件设置</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>仪表盘遥测</value></data>
@@ -838,12 +830,10 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>实时输出</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>脉冲长度</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>踏板</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>端口 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>方向盘</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>仪表盘</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>踏板</value></data>
   <data name="HubDevice_Shifter" xml:space="preserve"><value>换挡器</value></data>
-  <data name="HubDevice_Handbrake" xml:space="preserve"><value>手刹</value></data>
   <data name="HubDevice_EsWheel" xml:space="preserve"><value>ES 方向盘</value></data>
   <data name="HubDevice_Wheelbase" xml:space="preserve"><value>方向盘基座</value></data>
   <data name="HubDevice_Unknown" xml:space="preserve"><value>设备 0x{0:X2}</value></data>
@@ -1003,10 +993,160 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>完全衰减</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>更新间隔 (秒)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>重新缩放效果</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 正在运行</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>请重启 SimHub 以完成 AZOM 版本切换。</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0（AzomPlugin.dll）已安装，但在 SimHub 中处于关闭状态。</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>切换到 2.0</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>移除 2.0</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 已安装</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x 正在运行</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>导出仪表板…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>将所选仪表板及其图片和通道映射保存为一个 .azomdash 文件</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>导入仪表板…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>安装 .azomdash 仪表板及其通道映射</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>导入</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>保存…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>替换</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>此仪表板由我制作，或我有权分享；任何人在注明作者的前提下均可使用和修改</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>导入后上传到设备</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>来源</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM 仪表板 (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>已导入</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>作者</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>内容</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>描述</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>适用于</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>标签</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>您的显示屏</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>也适用于 {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} 个元素 · {1} 张图片 · {2} 张预览</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>任意 {0} 显示屏</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>包中有意外文件：{0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}过长或包含不允许的字符。</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>不支持的许可：{0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>包信息已损坏。</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>仪表板文件已损坏或不是仪表板。</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>名称：最多 64 个字母、数字、空格、- 或 _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>图片已损坏或格式不受支持：{0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>仪表板未使用的图片：{0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>未找到图片：{0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>由较新版本的 AZOM 创建（包格式 {0}）。请更新 AZOM 后再导入。</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>不是有效的 AZOM 仪表板文件。</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>预览 {0} 不是可用的 PNG。</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>文件或其中内容超出共享仪表板允许的大小。</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} 个元素；共享仪表板最多允许 {1} 个。</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>尺寸和形状相同</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>专为此显示屏制作</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>尺寸或形状不同</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>此仪表板</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>通道默认值</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>此 SimHub 中没有：{0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>包含不允许的字符</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>为空</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>共享映射中不能使用 {0}()</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>共享映射中不能使用 JavaScript</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>仪表板未使用此通道</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>超过 {0} 个字符</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>AZOM 不提供数据的通道：{0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>您的自定义文件夹中已有同名仪表板。请换一个名称。</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>设备上已有同名仪表板。</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>您的库中已有同名仪表板。</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>已导入 {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>导入失败：{0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>请连接方向盘以安装此仪表板的通道映射。</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>正在生成预览…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>已保存 {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>无法保存：{0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>更新于 {0} 导入的副本；您修改过的映射会保留。</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>导出仪表板</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>导入仪表板</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>未切换：上一次仪表板切换尚未完成。</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>此电脑上没有“{0}”的副本可导出。</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>浏览共享…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>查找并安装其他车手分享的仪表板</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>共享仪表板</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>搜索</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>适合 {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>安装</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>更新</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>重新安装</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>撤回</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>已安装</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>已安装 v{0}，可用 v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>要从共享目录中移除“{0}”吗？已安装的副本会保留。</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>已撤回 {0}；几分钟内会从目录中移除。</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>无法撤回：{0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>我的提交</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>正在加载目录…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>无法加载目录：{0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>无法更新 — 显示上次下载的目录。</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>正在下载 {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>下载失败：{0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>无法连接共享服务</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>请求过多，请稍后再试</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>此电脑不是该仪表板的所有者</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>收到的数据已损坏</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>服务错误 {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>检查中</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>等待审核</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>发布中</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>已发布</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>已拒绝</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>服务问题</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>版本 {0} 已上线</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>目录中已存在。</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>已在等待审核。</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>与 MOZA 出厂仪表板相同。</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>与已发布的版本相同。</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>发布…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>提交到共享目录；审核后显示</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>要将“{0}”提交到共享目录吗？通过审核后会显示在目录中。</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>要将“{0}”作为您共享仪表板的新版本提交吗？通过审核后将替换当前版本。</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>发布仪表板</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>正在提交…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>无法提交：{0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>已提交审核。</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>设备</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>离线设备</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>未检测到 MOZA 设备。</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>就绪</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>识别中</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>离线</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>需要重启</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>未添加</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>需要注意</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>错误</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>底座</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>方向盘</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>未知设备</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>经由底座</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>经由集线器</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>固件 {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>SimHub 设备定义已更改。请重启 SimHub 以加载。</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>插件连接已关闭。</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>已在“选项”中关闭 AB9 检测。</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>已在 SimHub 中禁用</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>添加到 SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>查看状态</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>需要注意的设备：{0}</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>配置</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>移动基座设置</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>基座选项卡将移至 SimHub 中该基座的设备页面，每个配置文件中的基座设置将移入该基座自己的配置文件。
+
+是否继续？</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>基座选项卡将移回此插件，基座的配置文件会将基座设置交还给主配置文件。
+
+是否继续？</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>移动 mBooster 设置</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>mBooster 选项卡将移至 SimHub 中的 mBooster 设备页面，每个配置文件中的 mBooster 设置将移入该设备自己的配置文件。
+
+是否继续？</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>mBooster 选项卡将移回此插件，mBooster 设备的配置文件会将 mBooster 设置交还给主配置文件。
+
+是否继续？</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>打开设备</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>打开设置</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>无法在此处导入 {0} 预设。</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>端口 {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>集线器端口 {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>踏板端口</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>无源踏板</value></data>
 </root>

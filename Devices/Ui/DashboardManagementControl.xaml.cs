@@ -9,18 +9,19 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using MozaControls;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.UI;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.UI;
+using Azom.UI.DashboardShare;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using static MozaPlugin.Devices.Ui.WheelUiHelpers;
-using MozaPlugin.Settings;
+using static Azom.UI.UiHelpers;
+using static Azom.Devices.Ui.WheelUiHelpers;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// Shared dashboard-management surface (dash selection + channel mapping +
@@ -29,10 +30,10 @@ namespace MozaPlugin.Devices.Ui
     /// </summary>
     public partial class DashboardManagementControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private MozaDeviceManager? _device;
         private MozaData? _data;
-        private MozaPluginSettings? _settings;
+        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
 
@@ -40,7 +41,7 @@ namespace MozaPlugin.Devices.Ui
         // separately from _plugin so re-resolving (after a plugin reload while
         // the control is reused, or when ResolvePlugin first sees a non-null
         // Instance) re-subscribes to the new instance and detaches the old.
-        private MozaPlugin? _dashEventSubscribedPlugin;
+        private AzomPlugin? _dashEventSubscribedPlugin;
 
         private readonly DispatcherTimer _refreshTimer;
 
@@ -172,7 +173,7 @@ namespace MozaPlugin.Devices.Ui
 
         private bool ResolvePlugin(bool subscribe = true)
         {
-            _plugin = MozaPlugin.Instance;
+            _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
             _device = _plugin.DeviceManager;
             _data = _plugin.Data;
@@ -202,17 +203,91 @@ namespace MozaPlugin.Devices.Ui
         }
 
         /// <summary>When true this control configures the CM2 dash pipeline
-        /// (<see cref="MozaPlugin.Cm2Sender"/>, keyed under the CM2 device GUID),
+        /// (<see cref="AzomPlugin.Cm2Sender"/>, keyed under the CM2 device GUID),
         /// not the wheel. Set by the CM2 device page. Default false = wheel.</summary>
         internal bool IsCm2Target { get; set; }
 
         /// <summary>The telemetry sender this control configures (wheel or CM2).</summary>
-        private global::MozaPlugin.Telemetry.TelemetrySender? ActiveSender =>
+        private global::Azom.Telemetry.TelemetrySender? ActiveSender =>
             _plugin == null ? null : (IsCm2Target ? _plugin.ActiveCm2Sender : _plugin.TelemetrySender);
 
         /// <summary>True when this (CM2) page's dash is a confirmed CM1 (group-0x35) —
         /// it's driven by the Cm1DisplayDriver with a flat field set, not tier-def.</summary>
         private bool IsCm1 => IsCm2Target && (_plugin?.DashIsCm1 ?? false);
+
+        /// <summary>The hosting wheel page's own store, set by that page; null on the
+        /// generic pages, which follow the attached wheel.</summary>
+        internal Func<Guid?>? WheelPageGuid { get; set; }
+
+        // ── Dashboard sharing (.azomdash) ───────────────────────────────
+
+        private void ExportDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            string? name = TelemetryProfileList.SelectedItem?.ToString();
+            if (string.IsNullOrEmpty(name) || name == "(none)")
+            {
+                ShareStatusText.Text = Strings.Status_PickMzdashFirst;
+                return;
+            }
+            ShareExportSource? source;
+            try
+            {
+                // The wheel-less fallback list names a loaded custom file this way.
+                string path = _plugin.ActiveTelemetryMzdashPath;
+                source = name!.StartsWith("[Custom:", StringComparison.Ordinal)
+                    ? (System.IO.File.Exists(path) ? ShareExporter.FromFile(path) : null)
+                    : ShareActions.SourceForDeviceDashboard(_plugin, ActiveSender?.WheelState, name);
+            }
+            catch (Exception ex)
+            {
+                ShareStatusText.Text = string.Format(Strings.Dialog_ReadMzdashFailed, ex.Message);
+                return;
+            }
+            if (source == null)
+            {
+                ShareStatusText.Text = string.Format(Strings.Status_ShareNoLocalCopy, name);
+                return;
+            }
+            ShareStatusText.Text = "";
+            ShareActions.Export(this, _plugin, source,
+                ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target);
+        }
+
+        private void ImportDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            var ts = ActiveSender;
+            var outcome = ShareActions.Import(this, _plugin,
+                ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target, ts);
+            if (outcome == null) return;
+            if (outcome.InstalledName == null)
+            {
+                ShareStatusText.Text = outcome.Error ?? "";
+                return;
+            }
+            ShowShareInstalled(ts, outcome.InstalledName, outcome.UploadRequested);
+        }
+
+        private void BrowseDashboards_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            var ts = ActiveSender;
+            ShareActions.Browse(this, _plugin, ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target, ts,
+                (name, upload) => ShowShareInstalled(ts, name, upload));
+        }
+
+        private void ShowShareInstalled(TelemetrySender? ts, string name, bool uploadRequested)
+        {
+            string text = string.Format(Strings.Status_ShareImported, name);
+            if (uploadRequested && ts != null && _plugin != null)
+            {
+                bool? queued = ShareActions.Upload(_plugin, ts, name);
+                if (queued == true) text = string.Format(Strings.Upload_Queued, name);
+                else if (queued == false) text = Strings.Upload_NotStarted;
+            }
+            ShareStatusText.Text = text;
+        }
 
         private void RefreshDashboardManagement()
         {
@@ -404,15 +479,16 @@ namespace MozaPlugin.Devices.Ui
             {
                 using (_suppressor.Begin())
                 {
-                    TelemetryProfileList.Items.Clear();
-                    int min = global::MozaPlugin.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex;
-                    int max = global::MozaPlugin.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex;
+                    int min = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex;
+                    int max = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex;
+                    var pages = new List<string>();
                     for (int i = min; i <= max; i++)
-                        TelemetryProfileList.Items.Add($"Dashboard {i}");
+                        pages.Add($"Dashboard {i}");
+                    SetListItems(pages);
                     // The stored pick, not an idle page showing.
                     int active = _plugin.GetStoredCm1Index();
                     int idx = active - min;
-                    TelemetryProfileList.SelectedIndex = (idx >= 0 && idx < TelemetryProfileList.Items.Count) ? idx : 0;
+                    SetListSelection((idx >= 0 && idx < TelemetryProfileList.Items.Count) ? idx : 0);
                     _lastPopulatedWheelSlot = -1;
                     _lastPopulatedCm1Index = active;
                 }
@@ -430,15 +506,16 @@ namespace MozaPlugin.Devices.Ui
                 // (auto-followed via OnFsr1ActiveIndexChanged).
                 using (_suppressor.Begin())
                 {
-                    TelemetryProfileList.Items.Clear();
-                    int max = global::MozaPlugin.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex;
+                    int max = global::Azom.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex;
+                    var pages = new List<string>();
                     for (int i = 0; i <= max; i++)
-                        TelemetryProfileList.Items.Add($"Dashboard {i + 1}");
+                        pages.Add($"Dashboard {i + 1}");
+                    SetListItems(pages);
                     // The stored pick, not an idle page showing.
                     int active = (_plugin.IdleDashboards?.Fsr1OverrideIndex ?? -1) >= 0
                         ? _plugin.GetStoredFsr1Index()
                         : _plugin.GetActiveFsr1Index();
-                    TelemetryProfileList.SelectedIndex = (active >= 0 && active <= max) ? active : 0;
+                    SetListSelection((active >= 0 && active <= max) ? active : 0);
                     _lastPopulatedWheelSlot = -1;
                 }
                 return;
@@ -446,33 +523,33 @@ namespace MozaPlugin.Devices.Ui
 
             using (_suppressor.Begin())
             {
-                TelemetryProfileList.Items.Clear();
-
                 // Source dashboards from the target's OWN sender state (wheel sender
                 // for the wheel page, CM2 sender for the CM2 page).
                 var sender = ActiveSender;
                 var state = sender?.WheelState;
+                var names = new List<string>();
                 if (state != null && state.ConfigJsonList.Count > 0)
                 {
                     // Device-reported dashboards in configJsonList order.
                     // Dropdown index = configJsonList slot used by the switch command.
                     foreach (var name in state.ConfigJsonList)
-                        TelemetryProfileList.Items.Add(name);
+                        names.Add(name);
                 }
                 else if (!IsCm2Target)
                 {
                     // Wheel-only fallback: cached dashboard names (state not up yet).
-                    TelemetryProfileList.Items.Add("(none)");
+                    names.Add("(none)");
                     if (_plugin.DashCache != null)
                     {
                         foreach (var name in _plugin.DashCache.CachedNames)
-                            TelemetryProfileList.Items.Add(name);
+                            names.Add(name);
                     }
                     if (!string.IsNullOrEmpty(_plugin.ActiveTelemetryMzdashPath))
-                        TelemetryProfileList.Items.Add(
+                        names.Add(
                             "[Custom: " + System.IO.Path.GetFileName(
                                 _plugin.ActiveTelemetryMzdashPath) + "]");
                 }
+                SetListItems(names);
 
                 // Selection preference: the device-reported slot once it matches the
                 // latest switch (ours echoed, or the device's own — the wheel lane
@@ -510,6 +587,7 @@ namespace MozaPlugin.Devices.Ui
                     : reportedName;
                 if (string.IsNullOrEmpty(selectedName) && !idleShowing)
                     selectedName = savedName;
+                int target = -1;
                 if (!string.IsNullOrEmpty(selectedName))
                 {
                     for (int i = 0; i < TelemetryProfileList.Items.Count; i++)
@@ -521,19 +599,46 @@ namespace MozaPlugin.Devices.Ui
                         // leave the combo stuck on the prior selection.
                         if (string.Equals(TelemetryProfileList.Items[i]?.ToString(), selectedName, StringComparison.OrdinalIgnoreCase))
                         {
-                            TelemetryProfileList.SelectedIndex = i;
+                            target = i;
                             break;
                         }
                     }
                 }
-                if (TelemetryProfileList.SelectedIndex < 0 && TelemetryProfileList.Items.Count > 0 && !idleShowing)
-                    TelemetryProfileList.SelectedIndex = 0;
+                if (target < 0 && TelemetryProfileList.Items.Count > 0 && !idleShowing)
+                    target = 0;
+                SetListSelection(target);
 
                 // Snapshot the wheel-reported slot we just populated against,
                 // so RefreshTelemetryStatus only triggers a repopulate when
                 // the wheel reports a new slot rather than on every tick.
                 _lastPopulatedWheelSlot = sender?.WheelReportedSlot ?? -1;
             }
+        }
+
+        /// <summary>
+        /// Replace the list's rows only when the names differ. A rebuild regenerates
+        /// every row under the pointer, and this runs synchronously inside a click's
+        /// own switch (the switch raises DashboardSelectionChanged) — with the button
+        /// still held, a different row landing under the pointer can be drag-selected,
+        /// a second switch the user never made.
+        /// </summary>
+        private void SetListItems(IReadOnlyList<string> names)
+        {
+            var items = TelemetryProfileList.Items;
+            bool same = items.Count == names.Count;
+            for (int i = 0; same && i < names.Count; i++)
+                same = string.Equals(items[i]?.ToString(), names[i], StringComparison.Ordinal);
+            if (same) return;
+            items.Clear();
+            foreach (var n in names) items.Add(n);
+        }
+
+        /// <summary>Select <paramref name="index"/> (-1 = none) without touching an
+        /// unchanged selection.</summary>
+        private void SetListSelection(int index)
+        {
+            if (TelemetryProfileList.SelectedIndex != index)
+                TelemetryProfileList.SelectedIndex = index;
         }
 
         /// <summary>
@@ -694,10 +799,10 @@ namespace MozaPlugin.Devices.Ui
                 DashboardTelemetryCard.Subtitle = fsr1Running ? "Connected" : "Connecting to wheel…";
             else if (phase == PipelinePhase.Parked)
                 DashboardTelemetryCard.Subtitle = (active?.Recovery?.ParkIsDegraded ?? false)
-                    ? global::MozaPlugin.Resources.Strings.Status_DegradedScreenless
-                    : global::MozaPlugin.Resources.Strings.Status_TelemetryParked;
+                    ? global::Azom.Resources.Strings.Status_DegradedScreenless
+                    : global::Azom.Resources.Strings.Status_TelemetryParked;
             else if (phase == PipelinePhase.Recovery)
-                DashboardTelemetryCard.Subtitle = global::MozaPlugin.Resources.Strings.Status_Recovering;
+                DashboardTelemetryCard.Subtitle = global::Azom.Resources.Strings.Status_Recovering;
             else if (active != null && !active.IsActive)
                 DashboardTelemetryCard.Subtitle = inCooldown
                     ? "Switching dashboard… (post-emit silence)"
@@ -722,10 +827,13 @@ namespace MozaPlugin.Devices.Ui
                 _testIconShowsStop = testMode;
                 TelemetryTestIcon.Data = (Geometry)FindResource(testMode ? "IconStop" : "IconPlay");
                 TelemetryTestText.Text = testMode
-                    ? global::MozaPlugin.Resources.Strings.Button_StopTest
-                    : global::MozaPlugin.Resources.Strings.Button_SendTestPattern;
+                    ? global::Azom.Resources.Strings.Button_StopTest
+                    : global::Azom.Resources.Strings.Button_SendTestPattern;
             }
             TelemetryProfileList.IsEnabled = selectorReady;
+
+            // FSR1 and CM1 pages are built in: nothing to export, nothing an import could upload.
+            SharePanel.Visibility = (fsr1 || IsCm1) ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 
             // Single-byte probe diagnostic: FSR1-only, live whenever its driver runs.
             bool probeOn = _plugin?.Fsr1Probe.Active ?? false;
@@ -758,7 +866,7 @@ namespace MozaPlugin.Devices.Ui
         // page, else the attached wheel. -1 = none saved.
         private int SavedDisplayBrightness() =>
             IsCm2Target
-                ? _plugin?.DeviceProfiles?.DashProfileFor(MozaPlugin.Cm2PageGuid)?.DashDisplayBrightness ?? -1
+                ? _plugin?.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm2PageGuid)?.DashDisplayBrightness ?? -1
                 : _plugin?.ActiveWheelProfile?.DashDisplayBrightness ?? -1;
 
         private void WheelDisplayBrightnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -767,7 +875,7 @@ namespace MozaPlugin.Devices.Ui
             int val = (int)Math.Round(e.NewValue);
             WheelDisplayBrightnessValue.Text = $"{val}";
             _data!.DashDisplayBrightness = val;
-            if (IsCm2Target) _plugin.UpdateDashProfile(MozaPlugin.Cm2PageGuid, p => p.DashDisplayBrightness = val);
+            if (IsCm2Target) _plugin.UpdateDashProfile(AzomPlugin.Cm2PageGuid, p => p.DashDisplayBrightness = val);
             else _plugin.UpdateActiveWheelProfile(p => p.DashDisplayBrightness = val);
             // Defer wire write + persist until slider settles — avoids flooding
             // the sess=0x02 retransmit queue with intermediate values.
@@ -791,7 +899,7 @@ namespace MozaPlugin.Devices.Ui
             // so we don't clobber the wheel's existing brightness with 0.
             if (val < 0)
             {
-                global::MozaPlugin.MozaLog.Debug(
+                global::Azom.MozaLog.Debug(
                     "[AZOM] DisplayBrightnessDebounce_Tick: skipping wire push — _data is sentinel");
                 return;
             }
@@ -815,7 +923,7 @@ namespace MozaPlugin.Devices.Ui
             if (item?.Tag is not string tagStr) return;
             if (!int.TryParse(tagStr, out int minutes)) return;
             _data!.DashDisplayStandbyMin = minutes;
-            if (IsCm2Target) _plugin.UpdateDashProfile(MozaPlugin.Cm2PageGuid, p => p.DashDisplayStandbyMin = minutes);
+            if (IsCm2Target) _plugin.UpdateDashProfile(AzomPlugin.Cm2PageGuid, p => p.DashDisplayStandbyMin = minutes);
             else _plugin.UpdateActiveWheelProfile(p => p.DashDisplayStandbyMin = minutes);
             // ActiveSender: on the CM2 device page this targets the _cm2Sender (decoupled).
             ActiveSender?.SendDashDisplayStandbyMinutes(minutes);
@@ -847,8 +955,8 @@ namespace MozaPlugin.Devices.Ui
         private (Guid? Page, bool ByIndex) IdleTarget()
         {
             if (_plugin == null) return (null, false);
-            if (IsCm1) return (MozaPlugin.Cm1PageGuid, true);
-            if (IsCm2Target) return (MozaPlugin.Cm2PageGuid, false);
+            if (IsCm1) return (AzomPlugin.Cm1PageGuid, true);
+            if (IsCm2Target) return (AzomPlugin.Cm2PageGuid, false);
             return (_plugin.GetCurrentWheelPageGuid(), _plugin.IsFsr1DisplayWheel);
         }
 
@@ -864,10 +972,10 @@ namespace MozaPlugin.Devices.Ui
             if (page.HasValue && byIndex)
             {
                 bool cm1 = IsCm1;
-                int min = cm1 ? global::MozaPlugin.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex : 0;
+                int min = cm1 ? global::Azom.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex : 0;
                 int max = cm1
-                    ? global::MozaPlugin.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex
-                    : global::MozaPlugin.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex;
+                    ? global::Azom.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex
+                    : global::Azom.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex;
                 for (int i = min; i <= max; i++)
                     items.Add((i, $"Dashboard {(cm1 ? i : i + 1)}"));
                 int saved = idle.IdleIndex(page.Value);
@@ -1014,9 +1122,9 @@ namespace MozaPlugin.Devices.Ui
             // because the wheel may itself be an FSR1 (this is the dash page).
             if (IsCm1)
             {
-                int min = global::MozaPlugin.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex;
+                int min = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex;
                 int page = idx + min;
-                if (idx >= 0 && page <= global::MozaPlugin.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex)
+                if (idx >= 0 && page <= global::Azom.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex)
                 {
                     _plugin.SetActiveCm1Index(page, sendToWheel: true);
                     PopulateChannelMappingList();
@@ -1029,7 +1137,7 @@ namespace MozaPlugin.Devices.Ui
             // (index = combo position). The wheel switches its displayed page.
             if (!IsCm2Target && _plugin.IsFsr1DisplayWheel)
             {
-                if (idx >= 0 && idx <= global::MozaPlugin.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex)
+                if (idx >= 0 && idx <= global::Azom.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex)
                 {
                     _plugin.SetActiveFsr1Index(idx, sendToWheel: true);
                     TelemetryMappingStatus.Text = $"Switched to Dashboard {idx + 1}";
@@ -1073,16 +1181,20 @@ namespace MozaPlugin.Devices.Ui
             if (active != null && state != null && state.ConfigJsonList.Count > 0
                 && idx >= 0 && idx < state.ConfigJsonList.Count)
             {
-                // OnDashboardSwitched(slot) routes through SwitchToProfile so the
-                // EnableHotRenegotiation feature flag is honoured and FF kind=4 is
-                // emitted from a single place.
-                _plugin.ActiveTelemetryProfileName = selected;
-                _plugin.ActiveTelemetryMzdashPath = "";
-                _plugin.SaveSettings();
-
-                _plugin.OnDashboardSwitched((uint)idx);
-
-                    PopulateChannelMappingList();
+                // Routes through SwitchToProfile so the EnableHotRenegotiation flag is
+                // honoured and FF kind=4 is emitted from a single place. The pick is
+                // only kept if the switch goes out; otherwise the list goes back to
+                // what the wheel shows.
+                if (!_plugin.SwitchWheelDashboardTo((uint)idx, selected))
+                {
+                    PopulateDashboardCombo();
+                    TelemetryMappingStatus.Text = global::Azom.Resources.Strings.Status_DashboardSwitchNotSent;
+                    return;
+                }
+                // The status tick re-enables the list once the switch settles; until
+                // then a second pick could only be suppressed.
+                TelemetryProfileList.IsEnabled = false;
+                PopulateChannelMappingList();
                 return;
             }
 
@@ -1451,7 +1563,7 @@ namespace MozaPlugin.Devices.Ui
             foreach (var row in _channelRows)
                 _plugin.ChannelMapping.UpdateActive(row.Url, "", resetSender);
             if (IsCm2Target)
-                _plugin.ChannelMapping.ClearCurrentDashboard(MozaPlugin.Cm2PageGuid, _plugin.Cm2MappingDashKey);
+                _plugin.ChannelMapping.ClearCurrentDashboard(AzomPlugin.Cm2PageGuid, _plugin.Cm2MappingDashKey);
             else
                 _plugin.ChannelMapping.ClearCurrentDashboard();
             PopulateChannelMappingList();
@@ -1623,19 +1735,6 @@ namespace MozaPlugin.Devices.Ui
             tb?.SelectAll();
         }
 
-        private static T? FindDescendant<T>(DependencyObject root, string name) where T : FrameworkElement
-        {
-            int count = VisualTreeHelper.GetChildrenCount(root);
-            for (int i = 0; i < count; i++)
-            {
-                var child = VisualTreeHelper.GetChild(root, i);
-                if (child is T fe && fe.Name == name) return fe;
-                var nested = FindDescendant<T>(child, name);
-                if (nested != null) return nested;
-            }
-            return null;
-        }
-
         // Subscribed once per row by PopulateChannelMappingList. Auto-saves the
         // mapping (debounced 500ms inside SaveSettings) AND live-rewires the
         // active profile's channel — no telemetry restart needed because the
@@ -1676,7 +1775,7 @@ namespace MozaPlugin.Devices.Ui
             if (string.IsNullOrEmpty(row.Url)) return;
             if (IsCm2Target)
                 _plugin.ChannelMapping.Set(row.Url, row.SimHubProperty,
-                    MozaPlugin.Cm2PageGuid, _plugin.Cm2MappingDashKey, _plugin.ActiveCm2Sender);
+                    AzomPlugin.Cm2PageGuid, _plugin.Cm2MappingDashKey, _plugin.ActiveCm2Sender);
             else
                 _plugin.ChannelMapping.Set(row.Url, row.SimHubProperty);
             TelemetryMappingStatus.Text = $"Saved at {DateTime.Now:HH:mm:ss}";

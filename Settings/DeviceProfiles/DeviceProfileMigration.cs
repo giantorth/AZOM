@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.Extensions;
+using Azom.Devices;
+using Azom.Devices.Extensions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Splits the device-page settings off the main <see cref="MozaProfile"/> store
@@ -20,7 +20,7 @@ namespace MozaPlugin.Settings
     ///
     /// <para>The legacy fields stay serialized on <see cref="MozaProfile"/> (a
     /// downgraded build still reads them) but nothing at runtime reads them again.
-    /// A trimmed snapshot of them (<see cref="MozaPluginSettings.LegacyDeviceProfileSnapshot"/>)
+    /// A trimmed snapshot of them (<see cref="AzomPluginSettings.LegacyDeviceProfileSnapshot"/>)
     /// seeds any device first seen after the split, so it gets the profiles it would
     /// have had before.</para>
     /// </summary>
@@ -63,19 +63,36 @@ namespace MozaPlugin.Settings
         // MozaProfile's own properties. Any other key on a serialized profile is
         // SimHub's ProfileBase state (ProfileId, Name, GameCode, CarChoice, ...) and
         // is carried to the device profile verbatim.
-        private static readonly HashSet<string> MozaProfileOwnNames = new HashSet<string>(
-            typeof(MozaProfile).GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        private static readonly HashSet<string> MozaProfileOwnNames = OwnPropertyNames(typeof(MozaProfile));
+
+        private static HashSet<string> OwnPropertyNames(Type type) => new HashSet<string>(
+            type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Select(p => p.Name),
             StringComparer.Ordinal);
 
         private static JsonSerializer Serializer => JsonSerializer.CreateDefault();
 
         /// <summary>
+        /// A fresh <typeparamref name="TTo"/> carrying <paramref name="source"/>'s SimHub
+        /// profile identity and game binding (ProfileId, Name, GameCode, ...) and none
+        /// of its settings — the same carry-over the split does.
+        /// </summary>
+        internal static TTo NewWithIdentityOf<TFrom, TTo>(TFrom source) where TTo : class, new()
+        {
+            var ser = Serializer;
+            var own = OwnPropertyNames(typeof(TFrom));
+            var tj = JObject.FromObject(new TTo(), ser);
+            foreach (var prop in JObject.FromObject(source!, ser).Properties())
+                if (!own.Contains(prop.Name)) tj[prop.Name] = prop.Value.DeepClone();
+            return tj.ToObject<TTo>(ser) ?? new TTo();
+        }
+
+        /// <summary>
         /// One-shot split. Runs before the profile system initialises. Creates a store
         /// for every device the user's data or SimHub's device roster mentions; anything
         /// else is seeded from the snapshot when first seen.
         /// </summary>
-        internal static void Run(MozaPluginSettings settings)
+        internal static void Run(AzomPluginSettings settings)
         {
             if (settings == null || settings.DeviceProfilesSplit) return;
             settings.DeviceProfilesSplit = true;
@@ -119,13 +136,13 @@ namespace MozaPlugin.Settings
         /// CM2's own pick instead. Nothing ever wrote a CM2 pick to a profile before
         /// this, so no user choice is lost.
         /// </summary>
-        internal static void ResetCm2DashboardKeys(MozaPluginSettings settings)
+        internal static void ResetCm2DashboardKeys(AzomPluginSettings settings)
         {
             if (settings == null || settings.Cm2DashboardKeysReset) return;
             settings.Cm2DashboardKeysReset = true;
             var dashes = settings.DeviceProfiles?.Dashes;
             if (dashes == null
-                || !dashes.TryGetValue(global::MozaPlugin.MozaPlugin.Cm2PageGuid, out var store)
+                || !dashes.TryGetValue(global::Azom.AzomPlugin.Cm2PageGuid, out var store)
                 || store == null) return;
             int cleared = 0;
             foreach (var p in store.Profiles)
@@ -140,20 +157,20 @@ namespace MozaPlugin.Settings
 
         /// <summary>
         /// Move each CM2 profile's legacy single mapping bucket
-        /// (<see cref="global::MozaPlugin.MozaPlugin.Cm2LegacyDashKey"/>) under the dashboard
+        /// (<see cref="global::Azom.AzomPlugin.Cm2LegacyDashKey"/>) under the dashboard
         /// that profile resolves to — its own pick, else the plugin-wide
-        /// <see cref="MozaPluginSettings.Cm2SelectedDashboard"/>, the same fallback
-        /// <c>MozaPlugin.Cm2MappingDashKey</c> reads with. Pickless profiles keep the bucket
+        /// <see cref="AzomPluginSettings.Cm2SelectedDashboard"/>, the same fallback
+        /// <c>AzomPlugin.Cm2MappingDashKey</c> reads with. Pickless profiles keep the bucket
         /// until a pick exists. Entries already under the dashboard key win. Idempotent;
         /// copy-on-write (the tick threads walk these dicts). Returns true when anything moved.
         /// </summary>
-        internal static bool MigrateCm2MappingKeys(MozaPluginSettings settings)
+        internal static bool MigrateCm2MappingKeys(AzomPluginSettings settings)
         {
             var dashes = settings?.DeviceProfiles?.Dashes;
             if (dashes == null
-                || !dashes.TryGetValue(global::MozaPlugin.MozaPlugin.Cm2PageGuid, out var store)
+                || !dashes.TryGetValue(global::Azom.AzomPlugin.Cm2PageGuid, out var store)
                 || store == null) return false;
-            string legacyKey = global::MozaPlugin.MozaPlugin.Cm2LegacyDashKey;
+            string legacyKey = global::Azom.AzomPlugin.Cm2LegacyDashKey;
             string fallback = settings!.Cm2SelectedDashboard ?? "";
             int moved = 0;
             foreach (var p in store.Profiles)
@@ -182,6 +199,13 @@ namespace MozaPlugin.Settings
 
         internal static MozaDashProfileStore BuildDashStore(JObject? snapshot, Guid pageGuid) =>
             BuildStore<MozaDashProfileStore, MozaDashProfile>(snapshot, l => ToDash(l, pageGuid));
+
+        /// <summary>The mBooster page's store, born holding the main store's profile
+        /// identities and game-link state (no settings), so a game picks the same
+        /// profile on both lists when mBooster settings move over.</summary>
+        internal static MozaMBoosterDeviceProfileStore BuildMBoosterStore(MozaProfileStore? main) =>
+            BuildStore<MozaMBoosterDeviceProfileStore, MozaMBoosterDeviceProfile>(
+                main != null ? JObject.FromObject(main, Serializer) : null, _ => new MozaMBoosterDeviceProfile());
 
         private static TStore BuildStore<TStore, TProfile>(JObject? snapshot, Func<MozaProfile, TProfile> convert)
             where TStore : class, new()
@@ -236,13 +260,8 @@ namespace MozaPlugin.Settings
                 WheelTelemetryMode     = Eff(ov?.WheelTelemetryMode ?? -1, l.WheelTelemetryMode),
                 WheelKnobLedMode       = Eff(ov?.WheelKnobLedMode ?? -1, l.WheelKnobLedMode),
                 WheelButtonsLedMode    = Eff(ov?.WheelButtonsLedMode ?? -1, l.WheelButtonsLedMode),
-                WheelRpmBrightness     = Eff(ov?.WheelRpmBrightness ?? -1, l.WheelRpmBrightness),
-                WheelButtonsBrightness = Eff(ov?.WheelButtonsBrightness ?? -1, l.WheelButtonsBrightness),
-                WheelFlagsBrightness   = Eff(ov?.WheelFlagsBrightness ?? -1, l.WheelFlagsBrightness),
-                WheelESRpmBrightness   = Eff(ov?.WheelESRpmBrightness ?? -1, l.WheelESRpmBrightness),
                 WheelRpmIndicatorMode  = Eff(ov?.WheelRpmIndicatorMode ?? -1, l.WheelRpmIndicatorMode),
                 WheelRpmDisplayMode    = Eff(ov?.WheelRpmDisplayMode ?? -1, l.WheelRpmDisplayMode),
-                WheelKnobRingBrightness = Eff(ov?.WheelKnobRingBrightness ?? -1, l.WheelKnobRingBrightness),
 
                 // Inputs were overlay-only.
                 WheelPaddlesMode = ov?.WheelPaddlesMode ?? -1,
@@ -300,7 +319,7 @@ namespace MozaPlugin.Settings
             // TelemetryDashboardKey is deliberately NOT copied: the legacy key was
             // captured from the wheel's selection, never the CM2's. A CM2 profile with
             // no key takes the CM2's current pick (Cm2SelectedDashboard) on first apply.
-            if (pageGuid == global::MozaPlugin.MozaPlugin.Cm2PageGuid)
+            if (pageGuid == global::Azom.AzomPlugin.Cm2PageGuid)
             {
                 if (l.TelemetryChannelMappings != null
                     && l.TelemetryChannelMappings.TryGetValue(pageGuid, out var maps))
@@ -382,11 +401,11 @@ namespace MozaPlugin.Settings
             public readonly HashSet<Guid> Dashes = new HashSet<Guid>();
         }
 
-        private static Found Discover(MozaPluginSettings settings, List<MozaProfile> legacy)
+        private static Found Discover(AzomPluginSettings settings, List<MozaProfile> legacy)
         {
             var found = new Found();
-            var cm2 = global::MozaPlugin.MozaPlugin.Cm2PageGuid;
-            var cm1 = global::MozaPlugin.MozaPlugin.Cm1PageGuid;
+            var cm2 = global::Azom.AzomPlugin.Cm2PageGuid;
+            var cm1 = global::Azom.AzomPlugin.Cm1PageGuid;
 
             void AddWheel(Guid g)
             {

@@ -4,18 +4,19 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MozaPlugin.UI;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.UI;
+using Azom.UI.Import;
+using Azom.Resources;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     public partial class MozaBaseSettingsControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private MozaDeviceManager? _device;
         private MozaData? _data;
-        private MozaPluginSettings? _settings;
+        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
 
@@ -47,12 +48,19 @@ namespace MozaPlugin.Devices.Ui
                 InitializeComponent();
                 ResolvePlugin();
             }
+            DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, DeviceProfileList);
 
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             _refreshTimer.Tick += OnRefreshTick;
 
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
+
+            // Interaction counts as activity, so auto-standby never powers the
+            // base down mid-configuration (the plugin pane does the same).
+            PreviewMouseDown  += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
+            PreviewKeyDown    += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
+            PreviewMouseWheel += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
         }
 
         private void OnRefreshTick(object? sender, EventArgs e)
@@ -63,7 +71,10 @@ namespace MozaPlugin.Devices.Ui
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
+            if (_refreshTimer.IsEnabled) return;
+            _refreshTimer.Start();
+            // Settle the tabs before first paint rather than 500 ms later.
+            OnRefreshTick(this, EventArgs.Empty);
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -73,7 +84,7 @@ namespace MozaPlugin.Devices.Ui
 
         private bool ResolvePlugin()
         {
-            _plugin = MozaPlugin.Instance;
+            _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
             _device = _plugin.DeviceManager;
             _data = _plugin.Data;
@@ -88,7 +99,11 @@ namespace MozaPlugin.Devices.Ui
             if (!ResolvePlugin())
             {
                 BaseAmbientNotDetectedPanel.Visibility = Visibility.Visible;
-                BasePanel.Visibility = Visibility.Collapsed;
+                AmbientLedPanel.Visibility = Visibility.Collapsed;
+                BaseSettingsTab.Visibility = Visibility.Collapsed;
+                ImportPresetButton.Visibility = Visibility.Collapsed;
+                BaseSettingsHost.Content = null;
+                EnsureVisibleTabSelected();
                 return;
             }
 
@@ -97,6 +112,8 @@ namespace MozaPlugin.Devices.Ui
             var plugin = _plugin;
             var data = _data;
             if (plugin == null || data == null) return;
+
+            RefreshBaseSettingsTab(plugin);
 
             var pageGuid = PageGuid;
             DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList,
@@ -109,7 +126,7 @@ namespace MozaPlugin.Devices.Ui
             using (_suppressor.Begin())
             {
                 BaseAmbientNotDetectedPanel.Visibility = detected ? Visibility.Collapsed : Visibility.Visible;
-                BasePanel.Visibility = detected ? Visibility.Visible : Visibility.Collapsed;
+                AmbientLedPanel.Visibility = detected ? Visibility.Visible : Visibility.Collapsed;
 
                 if (detected)
                 {
@@ -131,6 +148,61 @@ namespace MozaPlugin.Devices.Ui
                     RefreshPerLedSwatches();
                 }
             }
+        }
+
+        // ===== Tabs =====
+
+        // The Base tab is the plugin pane's, moved here while Wheelbase LFE is
+        // set to Device — only on the attached base's page, whose profile list
+        // holds its settings (BaseSettingsHome). Its preset import comes along.
+        private void RefreshBaseSettingsTab(AzomPlugin plugin)
+        {
+            var page = PageGuid;
+            bool show = plugin.WheelbaseLfeRoutedToShakeIt
+                && page.HasValue && page == plugin.DeviceProfiles?.CurrentBasePageGuid;
+            var vis = show ? Visibility.Visible : Visibility.Collapsed;
+            BaseSettingsTab.Visibility = vis;
+            if (ImportPresetButton.Visibility != vis) ImportPresetButton.Visibility = vis;
+            EnsureVisibleTabSelected();
+            EnsureBaseSettingsContent(plugin);
+        }
+
+        // Built on first show: in Plugin-tab mode this tab never shows at all.
+        // Rebuilt after a game switch, which replaces the plugin instance while
+        // this page lives on.
+        private void EnsureBaseSettingsContent(AzomPlugin plugin)
+        {
+            if (BaseSettingsHost.Content is BaseSettingsPanel built && !ReferenceEquals(built.Plugin, plugin))
+                BaseSettingsHost.Content = null;
+            if (BaseSettingsHost.Content == null && BaseSettingsTab.Visibility == Visibility.Visible
+                && ReferenceEquals(BaseTabs.SelectedItem, BaseSettingsTab))
+                BaseSettingsHost.Content = new BaseSettingsPanel(plugin);
+        }
+
+        // The tab to land on whenever it's visible: Base until the user picks one.
+        private TabItem? _preferredTab;
+        private bool _autoTabSwitch;
+
+        // Inner selectors' SelectionChanged bubbles through BaseTabs too — ignore those.
+        private void BaseTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!ReferenceEquals(e.OriginalSource, BaseTabs)) return;
+            if (!_autoTabSwitch && IsLoaded && BaseTabs.SelectedItem is TabItem picked)
+                _preferredTab = picked;
+            if (_plugin != null) EnsureBaseSettingsContent(_plugin);
+        }
+
+        // A collapsed TabItem keeps showing its content while selected, so step
+        // off a tab that went away, and back to the preferred one once it returns.
+        private void EnsureVisibleTabSelected()
+        {
+            var preferred = _preferredTab ?? BaseSettingsTab;
+            TabItem target = preferred.Visibility == Visibility.Visible ? preferred : LedsTab;
+            if (ReferenceEquals(BaseTabs.SelectedItem, target)) return;
+
+            _autoTabSwitch = true;
+            try { BaseTabs.SelectedItem = target; }
+            finally { _autoTabSwitch = false; }
         }
 
         // Show only what the selected effects actually have. Standby modes 0
@@ -450,6 +522,9 @@ namespace MozaPlugin.Devices.Ui
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-sleep-timeout", val);
             _plugin.SaveSettings();
         }
+
+        private void ImportPresetButton_Click(object sender, RoutedEventArgs e)
+            => PitHouseImportDialog.Open(ImportPresetButton, PresetImportKinds.Motor);
 
         private void ShowColorPicker(byte[] target, string command, Action<int> persistPacked, Border swatch)
         {

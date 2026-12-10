@@ -6,16 +6,16 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MozaPlugin.Devices.Ui;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Devices.Ui;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry.Dashboard;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Master channel mapper — edits the DEFAULT mapping for every channel declared
@@ -43,7 +43,7 @@ namespace MozaPlugin.UI
     /// </summary>
     public partial class MasterChannelMapperDialog : Window
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
         // Master list (every eligible channel) + the filtered view bound to the
         // ItemsControl. Filtering swaps the observable collection's contents; the row
@@ -62,7 +62,7 @@ namespace MozaPlugin.UI
         // the ground truth for what colour SimHub paints behind the plugin page.
         private readonly DependencyObject? _backdropSource;
 
-        public MasterChannelMapperDialog(MozaPlugin plugin, DependencyObject? backdropSource = null)
+        public MasterChannelMapperDialog(AzomPlugin plugin, DependencyObject? backdropSource = null)
         {
             _plugin = plugin ?? throw new ArgumentNullException(nameof(plugin));
             _backdropSource = backdropSource;
@@ -88,9 +88,7 @@ namespace MozaPlugin.UI
             if (_profileStore != null)
                 _profileStore.ActiveProfileChanged += OnCurrentProfileChanged;
 
-            // Owner isn't assigned until after the ctor returns, so resolve the
-            // backdrop once the window is realized but before it first renders.
-            SourceInitialized += (_, __) => ApplyHostBackdrop();
+            HostBackdrop.Attach(this, _backdropSource, "master mapper");
             Closed += OnClosed;
         }
 
@@ -137,72 +135,6 @@ namespace MozaPlugin.UI
             _rows.Clear();
             BuildRows();
             ApplyFilter();
-        }
-
-        // ── Host backdrop ──────────────────────────────────────────────────
-
-        /// <summary>
-        /// Repaint the window with the opaque colour SimHub itself is painting behind
-        /// the plugin page.
-        ///
-        /// Every <c>Bg*</c> token in MozaTheme is a TRANSLUCENT overlay — it tints
-        /// whatever the host already drew. A Window is its own HWND with nothing
-        /// underneath, so those tokens composite against the system brush instead and
-        /// the window never matches. Hardcoding a hex only approximates one SimHub
-        /// theme and drifts when SimHub restyles (it ships AvalonDock/VS2013 theming),
-        /// so instead walk up from the control that opened us to the nearest ancestor
-        /// that actually paints something opaque and reuse that exact brush. The XAML's
-        /// SurfaceOpaqueBrush stays as the fallback for when nothing in the chain is
-        /// opaque.
-        /// </summary>
-        private void ApplyHostBackdrop()
-        {
-            try
-            {
-                var found = FindOpaqueBackground(_backdropSource) ?? FindOpaqueBackground(Owner);
-                if (found.HasValue)
-                {
-                    Background = found.Value.Brush;
-                    MozaLog.Debug(
-                        $"[AZOM] master mapper backdrop: {found.Value.Brush.Color} from {found.Value.Source}");
-                }
-                else
-                {
-                    MozaLog.Debug(
-                        "[AZOM] master mapper backdrop: no opaque ancestor found, "
-                        + "keeping the SurfaceOpaque theme fallback");
-                }
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn("[AZOM] master mapper backdrop resolve failed: " + ex.Message);
-            }
-        }
-
-        private static (SolidColorBrush Brush, string Source)? FindOpaqueBackground(DependencyObject? node)
-        {
-            // Bounded so a malformed tree can't spin; real depth is well under this.
-            for (int guard = 0; node != null && guard < 200; guard++)
-            {
-                Brush? b = node switch
-                {
-                    Control c => c.Background,
-                    Panel p => p.Background,
-                    Border bd => bd.Background,
-                    _ => null,
-                };
-                if (b is SolidColorBrush s && s.Color.A == 0xFF)
-                    return (s, node.GetType().Name);
-
-                // Visual-tree first; fall back to the logical parent for nodes the
-                // visual tree doesn't chain (and never call VisualTreeHelper on a
-                // non-Visual — it throws).
-                DependencyObject? parent = null;
-                if (node is Visual || node is System.Windows.Media.Media3D.Visual3D)
-                    parent = VisualTreeHelper.GetParent(node);
-                node = parent ?? LogicalTreeHelper.GetParent(node);
-            }
-            return null;
         }
 
         // ── Row construction ───────────────────────────────────────────────
@@ -437,22 +369,9 @@ namespace MozaPlugin.UI
             if (ChannelList == null) return;
             var container = ChannelList.ItemContainerGenerator.ContainerFromItem(row) as FrameworkElement;
             if (container == null) return;
-            var tb = FindDescendant<TextBox>(container, "EditFilterBox");
+            var tb = UiHelpers.FindDescendant<TextBox>(container, "EditFilterBox");
             tb?.Focus();
             tb?.SelectAll();
-        }
-
-        private static T? FindDescendant<T>(DependencyObject root, string name) where T : FrameworkElement
-        {
-            int count = VisualTreeHelper.GetChildrenCount(root);
-            for (int i = 0; i < count; i++)
-            {
-                var child = VisualTreeHelper.GetChild(root, i);
-                if (child is T fe && fe.Name == name) return fe;
-                var nested = FindDescendant<T>(child, name);
-                if (nested != null) return nested;
-            }
-            return null;
         }
     }
 }

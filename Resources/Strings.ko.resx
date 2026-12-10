@@ -5,14 +5,12 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHeader_Base" xml:space="preserve"><value>베이스</value></data>
-  <data name="TabHeader_Handbrake" xml:space="preserve"><value>핸드브레이크</value></data>
+  <data name="TabHeader_Handbrake" xml:space="preserve"><value>HBP</value></data>
   <data name="TabHeader_Pedals" xml:space="preserve"><value>페달</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>허브</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>옵션</value></data>
   <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>가져오기</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>도움말</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>연결 안 됨</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>새로 고침</value></data>
@@ -157,12 +155,6 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>트리거 입력 레벨</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>진동 감쇠</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>장치에서 읽기</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>페달</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>페달 포트</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>액세서리</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>포트 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>포트 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>포트 3</value></data>
   <data name="Section_Settings" xml:space="preserve"><value>설정</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>시작 시 프로필 설정 적용</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>대시보드 텔레메트리</value></data>
@@ -837,12 +829,10 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>실시간 출력</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>펄스 길이</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>페달</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>포트 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>스티어링 휠</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>대시보드</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>페달</value></data>
   <data name="HubDevice_Shifter" xml:space="preserve"><value>시프터</value></data>
-  <data name="HubDevice_Handbrake" xml:space="preserve"><value>핸드브레이크</value></data>
   <data name="HubDevice_EsWheel" xml:space="preserve"><value>ES 스티어링 휠</value></data>
   <data name="HubDevice_Wheelbase" xml:space="preserve"><value>휠베이스</value></data>
   <data name="HubDevice_Unknown" xml:space="preserve"><value>장치 0x{0:X2}</value></data>
@@ -1002,10 +992,160 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>최대 페이드</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>업데이트 주기 (초)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>효과 재조정</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 실행 중</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>AZOM 버전 전환을 마치려면 SimHub를 재시작하세요.</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0(AzomPlugin.dll)이 설치되어 있지만 SimHub에서 꺼져 있습니다.</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>2.0으로 전환</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>2.0 제거</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0이 이미 설치되어 있습니다</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x 실행 중</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>대시보드 내보내기…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>선택한 대시보드와 이미지, 채널 매핑을 하나의 .azomdash 파일로 저장합니다</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>대시보드 가져오기…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>.azomdash 대시보드와 채널 매핑을 설치합니다</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>가져오기</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>저장…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>덮어쓰기</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>이 대시보드를 직접 만들었거나 공유할 권한이 있으며, 누구나 제작자를 표시하면 사용하고 수정할 수 있습니다</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>가져온 후 장치에 업로드</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>출처</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM 대시보드 (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>가져온 항목</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>작성자</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>구성</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>설명</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>대상 장치</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>태그</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>내 디스플레이</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>{0}에도 맞음</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>요소 {0}개 · 이미지 {1}개 · 미리보기 {2}개</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>모든 {0} 디스플레이</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>번들에 예상치 못한 파일이 있습니다: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}이(가) 너무 길거나 허용되지 않는 문자가 있습니다.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>지원하지 않는 라이선스: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>번들 정보가 손상되었습니다.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>대시보드 파일이 손상되었거나 대시보드가 아닙니다.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>이름: 문자, 숫자, 공백, - 또는 _ 최대 64자</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>이미지가 손상되었거나 지원하지 않는 형식입니다: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>대시보드에서 사용하지 않는 이미지: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>이미지를 찾을 수 없습니다: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>최신 AZOM에서 만든 파일입니다(번들 형식 {0}). 가져오려면 AZOM을 업데이트하세요.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>올바른 AZOM 대시보드 파일이 아닙니다.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>미리보기 {0}은(는) 사용할 수 있는 PNG가 아닙니다.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>파일 또는 그 안의 항목이 공유 대시보드 허용 크기를 넘습니다.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>요소 {0}개: 공유 대시보드는 최대 {1}개까지 가능합니다.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>크기와 모양이 같음</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>이 디스플레이용</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>크기나 모양이 다름</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>이 대시보드</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>채널 기본값</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>이 SimHub에 없음: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>허용되지 않는 문자가 있음</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>비어 있음</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>공유 매핑에서는 {0}()을(를) 쓸 수 없음</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>공유 매핑에서는 JavaScript를 쓸 수 없음</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>대시보드가 이 채널을 쓰지 않음</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>{0}자 초과</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>AZOM이 공급하지 않는 채널: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>사용자 지정 폴더에 같은 이름의 대시보드가 있습니다. 다른 이름을 선택하세요.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>장치에 같은 이름의 대시보드가 있습니다.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>라이브러리에 같은 이름의 대시보드가 있습니다.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} 가져옴</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>가져오기 실패: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>이 대시보드의 채널 매핑을 설치하려면 휠을 연결하세요.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>미리보기 생성 중…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>저장됨: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>저장할 수 없음: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>{0}에 가져온 사본을 업데이트합니다. 변경한 매핑은 유지됩니다.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>대시보드 내보내기</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>대시보드 가져오기</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>전환되지 않음: 이전 대시보드 전환이 아직 끝나지 않았습니다.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>내보낼 "{0}"의 사본이 이 PC에 없습니다.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>공유 대시보드…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>다른 드라이버가 공유한 대시보드를 찾아 설치합니다</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>공유 대시보드</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>검색</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>{0}에 맞음</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>설치</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>업데이트</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>다시 설치</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>게시 철회</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>설치됨</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} 설치됨, v{1} 사용 가능</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>공유 카탈로그에서 "{0}"을(를) 제거할까요? 이미 설치된 사본은 그대로 남습니다.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} 철회됨. 몇 분 안에 카탈로그에서 사라집니다.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>철회 실패: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>내 제출</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>카탈로그를 불러오는 중…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>카탈로그를 불러오지 못했습니다: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>업데이트하지 못했습니다 — 마지막으로 받은 카탈로그를 표시합니다.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{1}개 중 {0}개</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>{0} 다운로드 중…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>다운로드 실패: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>공유 서비스에 연결할 수 없습니다</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>요청이 너무 많습니다. 나중에 다시 시도하세요</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>이 PC는 해당 대시보드의 소유자가 아닙니다</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>받은 데이터가 손상되었습니다</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>서비스 오류 {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>검사 중</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>검토 대기 중</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>게시 중</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>게시됨</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>거부됨</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>서비스 문제</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>버전 {0} 게시됨</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>이미 카탈로그에 있습니다.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>이미 검토를 기다리고 있습니다.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>MOZA 기본 대시보드와 같습니다.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>이미 게시된 버전과 같습니다.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>게시…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>공유 카탈로그에 제출합니다. 검토 후 표시됩니다</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>"{0}"을(를) 공유 카탈로그에 제출할까요? 검토를 통과하면 표시됩니다.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>"{0}"을(를) 공유 대시보드의 새 버전으로 제출할까요? 검토를 통과하면 현재 버전을 대체합니다.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>대시보드 게시</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>제출 중…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>제출 실패: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>검토를 위해 제출했습니다.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>상태</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>장치</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>오프라인 장치</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>감지된 MOZA 장치가 없습니다.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>준비됨</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>확인 중</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>연결 안 됨</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>오프라인</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>재시작 필요</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>추가 안 됨</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>확인 필요</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>오류</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>휠베이스</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>휠</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>알 수 없는 장치</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>휠베이스 경유</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>허브 경유</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>펌웨어 {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>SimHub 장치 정의가 변경되었습니다. 불러오려면 SimHub를 재시작하세요.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>플러그인 연결이 꺼져 있습니다.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>옵션에서 AB9 감지가 꺼져 있습니다.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>SimHub에서 비활성화됨</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>SimHub에 추가</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>상태 보기</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>확인이 필요한 장치: {0}</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>구성</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>베이스 설정 이동</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>베이스 탭이 SimHub의 휠베이스 장치 페이지로 이동하고, 각 프로필의 휠베이스 설정이 해당 휠베이스의 자체 프로필로 이동합니다.
+
+계속하시겠습니까?</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>베이스 탭이 이 플러그인으로 돌아오고, 휠베이스의 프로필이 휠베이스 설정을 기본 프로필로 되돌립니다.
+
+계속하시겠습니까?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>mBooster 설정 이동</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>mBooster 탭이 SimHub의 mBooster 장치 페이지로 이동하고, 각 프로필의 mBooster 설정이 해당 장치의 자체 프로필로 이동합니다.
+
+계속하시겠습니까?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>mBooster 탭이 이 플러그인으로 돌아오고, mBooster 장치의 프로필이 mBooster 설정을 기본 프로필로 되돌립니다.
+
+계속하시겠습니까?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>장치 열기</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>설정 열기</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} 프리셋은 여기에서 가져올 수 없습니다.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>포트 {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>허브 포트 {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>페달 포트</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>패시브 페달</value></data>
 </root>

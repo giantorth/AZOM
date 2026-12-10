@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>Element kinds the converter can emit. One per mzdash <c>type</c>
     /// observed in ground truth (<c>~/dashes</c>); nothing else renders on the wheel.</summary>

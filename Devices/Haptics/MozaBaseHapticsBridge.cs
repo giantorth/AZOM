@@ -12,9 +12,9 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.Device;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Device.MotorsWithFrequency;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
-using MozaPlugin.Integration;
+using Azom.Integration;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// The wheelbase side of a device definition that declares BOTH LedsFeature and
@@ -29,9 +29,11 @@ namespace MozaPlugin.Devices.Haptics
     /// dark unless the plugin makes that connection report connected.
     ///
     /// <see cref="MozaBaseConnectionManager"/> is what gets swapped in for it. Its
-    /// GetDriverInstance() also answers the motors extension's lazily-resolved
-    /// <see cref="IMotorsDriver"/>, so one swap covers both connection state and
-    /// value delivery — no HID report ever leaves SimHub.
+    /// GetDriverInstance() answers the motors extension's lazily-resolved
+    /// <see cref="IMotorsDriver"/>, so the values reach the plugin and no HID report
+    /// ever leaves SimHub. The extension then drops the connection sub-device
+    /// (LedDriverInjection.TakeOverConnectionDevice), which leaves no primary to
+    /// gate the LEDs at all.
     ///
     /// These types bind 9.12-era SimHub/BA63 members. They live in their own file
     /// and are only touched from inside a try/catch behind
@@ -339,18 +341,17 @@ namespace MozaPlugin.Devices.Haptics
     }
 
     /// <summary>
-    /// Stand-in for SimHub's StandardProtocolConnectionDevice manager. Reports the
-    /// wheelbase pipe's real state (which gates the LED sub-device), never touches
-    /// HID, and hands out the motors driver.
+    /// Stand-in for SimHub's StandardProtocolConnectionDevice manager: never touches
+    /// HID and hands out the motors driver. The extension drops the connection
+    /// sub-device once this is in, so nothing ticks it or reads its state.
     ///
-    /// Implements <see cref="IConnectableLedDeviceManager"/> deliberately: without
-    /// it, StandardProtocolConnectionDevice.DataUpdate calls Display() with six
-    /// empty colour arrays every tick.
+    /// Implements <see cref="IConnectableLedDeviceManager"/> deliberately: should
+    /// the sub-device stay, StandardProtocolConnectionDevice.DataUpdate would
+    /// otherwise call Display() with six empty colour arrays every tick.
     /// </summary>
     internal sealed class MozaBaseConnectionManager : ILedDeviceManager, IConnectableLedDeviceManager
     {
         private readonly MozaBaseMotorsDriver _motors = new MozaBaseMotorsDriver();
-        private bool _lastConnected;
 
         public LedModuleSettings? LedModuleSettings { get; set; }
         public LedDeviceState? LastState { get; private set; }
@@ -359,30 +360,18 @@ namespace MozaPlugin.Devices.Haptics
         public event EventHandler? BeforeDisplay;
         public event EventHandler? AfterDisplay;
         public event EventHandler? OnError;
-#pragma warning restore CS0067
         public event EventHandler? OnConnect;
         public event EventHandler? OnDisconnect;
+#pragma warning restore CS0067
 
-        // Base pipe state, NOT LFE readiness: this value gates the LED sub-device
-        // through PrimaryDeviceMissing, so an LFE-less base must still report
-        // connected or its ambient strip stops updating. The motors driver carries
-        // the narrower LFE gate.
+        // Base pipe state, NOT LFE readiness; the motors driver carries the
+        // narrower LFE gate.
         public bool IsConnected()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             return plugin != null
                 && plugin.DetectionState.BaseDetected
                 && plugin.DeviceManager?.IsConnected == true;
-        }
-
-        /// <summary>Raise SimHub's connect/disconnect events when the pipe state flips. Called from the device extension's DataUpdate.</summary>
-        public void UpdateConnectionState()
-        {
-            bool now = IsConnected();
-            if (now == _lastConnected) return;
-            _lastConnected = now;
-            if (now) OnConnect?.Invoke(this, EventArgs.Empty);
-            else OnDisconnect?.Invoke(this, EventArgs.Empty);
         }
 
         public void EnsureConnected() { }
@@ -396,8 +385,8 @@ namespace MozaPlugin.Devices.Haptics
             // injected driver does. Nothing to do.
         }
 
-        public string GetSerialNumber() => MozaPlugin.ScreenId(BaseSerialNumber());
-        public string GetFirmwareVersion() => MozaPlugin.Instance?.Data?.BaseFwVersionText ?? "";
+        public string GetSerialNumber() => AzomPlugin.ScreenId(BaseSerialNumber());
+        public string GetFirmwareVersion() => AzomPlugin.Instance?.Data?.BaseFwVersionText ?? "";
         public object GetDriverInstance() => _motors;
         public void Close() => _motors.Clear();
         public void ResetDetection() { }
@@ -407,7 +396,7 @@ namespace MozaPlugin.Devices.Haptics
         /// <summary>Hex MCU UID — the closest thing the base has to a serial number.</summary>
         internal static string BaseSerialNumber()
         {
-            var uid = MozaPlugin.Instance?.Data?.BaseMcuUid;
+            var uid = AzomPlugin.Instance?.Data?.BaseMcuUid;
             if (uid == null || uid.Length == 0) return "";
             return BitConverter.ToString(uid).Replace("-", "");
         }
@@ -425,14 +414,14 @@ namespace MozaPlugin.Devices.Haptics
         // Narrower than the connection manager's gate: this one drives the Haptics
         // section's connected state and the ShakeIt mixer's, and LFE genuinely
         // needs firmware >= 1.2.10.10.
-        public bool IsConnected => MozaPlugin.Instance?.IsBaseLfeHapticsReady == true;
+        public bool IsConnected => AzomPlugin.Instance?.IsBaseLfeHapticsReady == true;
 
-        public string SerialNumber => MozaPlugin.ScreenId(MozaBaseConnectionManager.BaseSerialNumber());
-        public string FirmwareVersion => MozaPlugin.Instance?.Data?.BaseFwVersionText ?? "";
+        public string SerialNumber => AzomPlugin.ScreenId(MozaBaseConnectionManager.BaseSerialNumber());
+        public string FirmwareVersion => AzomPlugin.Instance?.Data?.BaseFwVersionText ?? "";
 
         public bool SendMotors(MotorStates states, bool forceRefresh)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return false;
 
             var s = states?.States;
@@ -451,7 +440,7 @@ namespace MozaPlugin.Devices.Haptics
             return true;
         }
 
-        public void Clear() => MozaPlugin.Instance?.ClearShakeItLfeChannels();
+        public void Clear() => AzomPlugin.Instance?.ClearShakeItLfeChannels();
 
         public void Dispose() => Clear();
     }

@@ -1,4 +1,4 @@
-namespace MozaPlugin.Sdk.Resources.Motor
+namespace Azom.Sdk.Resources.Motor
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/motorMoveTo</c>.

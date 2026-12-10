@@ -4,11 +4,11 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Resources;
-using MozaPlugin.UI.BugReport;
+using Azom.Diagnostics;
+using Azom.Resources;
+using Azom.UI.BugReport;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl: the About-tab "Report a
     // problem" flow and the shared diagnostics-bundle assembly used by both the

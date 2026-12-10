@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Transport abstraction for the wheelbase serial link, so the read/write

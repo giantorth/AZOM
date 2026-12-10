@@ -39,7 +39,7 @@ def main():
     sess_evts = {}    # sid → [(t, dir, evt)]
 
     # Session lifecycle byte values. These come from
-    # MozaPlugin.Protocol.SessionPropertyPushBuilder + SerialFrameBuilder.
+    # Azom.Protocol.SessionPropertyPushBuilder + SerialFrameBuilder.
     SESS_TYPE = {
         0x14: 'prime',   0x1c: 'open',  0x81: 'devinit',
         0x90: 'close',   0x10: 'data',  0x16: 'data-ack', 0x40: 'data',

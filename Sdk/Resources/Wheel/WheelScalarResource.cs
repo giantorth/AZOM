@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Wheel
+namespace Azom.Sdk.Resources.Wheel
 {
     /// <summary>
     /// Shared scaffolding for Wheel scalar resources that follow the

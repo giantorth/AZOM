@@ -6,10 +6,10 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32;
 using Newtonsoft.Json;
-using MozaPlugin.Sdk;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Sdk;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Discovers and launches MOZA's standalone dashboard editor,

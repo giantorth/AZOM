@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Windows;
-using MozaPlugin.Devices;
+using Azom.Devices;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Runtime side of the per-device profile stores (<see cref="DeviceProfileRegistry"/>):
@@ -13,7 +13,7 @@ namespace MozaPlugin.Settings
     /// </summary>
     internal sealed class DeviceProfileCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly ProfileCoordinator _profiles;
         private readonly object _lock = new object();
 
@@ -26,7 +26,7 @@ namespace MozaPlugin.Settings
         // on every rim swap / transient reconnect while the base itself stays put.
         private Guid? _lastBasePageGuid;
 
-        internal DeviceProfileCoordinator(MozaPlugin plugin, ProfileCoordinator profiles)
+        internal DeviceProfileCoordinator(AzomPlugin plugin, ProfileCoordinator profiles)
         {
             _plugin = plugin;
             _profiles = profiles;
@@ -57,6 +57,8 @@ namespace MozaPlugin.Settings
             foreach (var kv in reg.Dashes) Wire(DeviceProfileKind.Dash, kv.Key, kv.Value);
             if (reg.Fcs != null)
                 foreach (var kv in reg.Fcs) Wire(DeviceProfileKind.Fcs, kv.Key, kv.Value);
+            if (reg.MBoosters != null)
+                foreach (var kv in reg.MBoosters) Wire(DeviceProfileKind.MBooster, kv.Key, kv.Value);
         }
 
         /// <summary>Detach every store subscription (teardown / ClearSettings).</summary>
@@ -120,6 +122,10 @@ namespace MozaPlugin.Settings
                     Wire<MozaFcsDeviceProfile, MozaFcsDeviceProfileStore>(kind, guid, f,
                         () => new MozaFcsDeviceProfile { Name = "Default" });
                     break;
+                case MozaMBoosterDeviceProfileStore m:
+                    Wire<MozaMBoosterDeviceProfile, MozaMBoosterDeviceProfileStore>(kind, guid, m,
+                        () => new MozaMBoosterDeviceProfile { Name = "Default" });
+                    break;
             }
         }
 
@@ -145,6 +151,13 @@ namespace MozaPlugin.Settings
 
         /// <summary>The FCS page's profile whether or not the device is attached (UI).</summary>
         internal MozaFcsDeviceProfile? FcsProfile(bool seed = true) => FcsStore(FcsPageGuid, seed)?.CurrentProfile;
+
+        /// <summary>The mBooster page (one for every unit).</summary>
+        internal static Guid MBoosterPageGuid => Guid.Parse(MozaDeviceConstants.MBoosterShakeItGuid);
+
+        internal MozaMBoosterDeviceProfileStore? MBoosterStore(bool seed) =>
+            GetOrSeed(DeviceProfileKind.MBooster, MBoosterPageGuid, seed, r => r.MBoosters, (r, d) => r.MBoosters = d,
+                () => DeviceProfileMigration.BuildMBoosterStore(_plugin.Settings.ProfileStore));
 
         internal MozaDashProfileStore? DashStore(Guid guid, bool seed) =>
             GetOrSeed(DeviceProfileKind.Dash, guid, seed, r => r.Dashes, (r, d) => r.Dashes = d,
@@ -200,7 +213,8 @@ namespace MozaPlugin.Settings
             }
             Wire(kind, guid, store);
             MozaLog.Info($"[AZOM] Created {kind} profile store for page {guid:N} "
-                         + (_plugin.Settings.LegacyDeviceProfileSnapshot != null ? "(cloned from the pre-split profiles)" : "(Default)"));
+                         + (kind == DeviceProfileKind.MBooster ? "(profiles cloned from the main list)"
+                            : _plugin.Settings.LegacyDeviceProfileSnapshot != null ? "(cloned from the pre-split profiles)" : "(Default)"));
             _plugin.PersistSettings();
             RaiseChanged();
             return store;
@@ -231,8 +245,8 @@ namespace MozaPlugin.Settings
             !string.IsNullOrEmpty(deviceTypeId)
             && (deviceTypeId!.Equals(MozaDeviceConstants.DashCm1Guid, StringComparison.OrdinalIgnoreCase)
                 || deviceTypeId.StartsWith(MozaDeviceConstants.DashCm1Guid + "_", StringComparison.OrdinalIgnoreCase))
-                ? MozaPlugin.Cm1PageGuid
-                : MozaPlugin.Cm2PageGuid;
+                ? AzomPlugin.Cm1PageGuid
+                : AzomPlugin.Cm2PageGuid;
 
         // ===== Active device resolution =====
 
@@ -255,7 +269,7 @@ namespace MozaPlugin.Settings
         /// discriminator says so, else CM2). Null when no dash is present.</summary>
         internal Guid? CurrentDashPageGuid =>
             _plugin.IsDashDetected
-                ? (_plugin.DashIsCm1 ? MozaPlugin.Cm1PageGuid : MozaPlugin.Cm2PageGuid)
+                ? (_plugin.DashIsCm1 ? AzomPlugin.Cm1PageGuid : AzomPlugin.Cm2PageGuid)
                 : (Guid?)null;
 
         internal MozaWheelProfile? ActiveWheelProfile
@@ -299,7 +313,7 @@ namespace MozaPlugin.Settings
             _plugin.ShouldDriveDashboard() ? ActiveWheelProfile : null;
 
         /// <summary>The CM2 page's current profile, which owns the CM2's dashboard pick.</summary>
-        internal MozaDashProfile? Cm2DashboardProfile => DashProfileFor(MozaPlugin.Cm2PageGuid);
+        internal MozaDashProfile? Cm2DashboardProfile => DashProfileFor(AzomPlugin.Cm2PageGuid);
 
         // ===== Wheel LED tabs: global vs per-profile =====
 
@@ -395,6 +409,7 @@ namespace MozaPlugin.Settings
                 DeviceProfileKind.Wheel => WheelStore(guid, false)?.CurrentProfile,
                 DeviceProfileKind.Base => BaseStore(guid, false)?.CurrentProfile,
                 DeviceProfileKind.Fcs => FcsStore(guid, false)?.CurrentProfile,
+                DeviceProfileKind.MBooster => MBoosterStore(false)?.CurrentProfile,
                 _ => DashStore(guid, false)?.CurrentProfile,
             };
             MozaLog.Info($"[AZOM] {kind} profile changed (page {guid:N}): "
@@ -424,15 +439,23 @@ namespace MozaPlugin.Settings
                     case DeviceProfileKind.Base:
                         if (CurrentBasePageGuid != guid) return;
                         _plugin.HardwareApplier.ApplyBaseAmbientToHardware();
+                        // The Base tab's settings ride this store too while they live here.
+                        if (_plugin.BaseTabProfile is MozaBaseDeviceProfile)
+                            _plugin.HardwareApplier.ApplyBaseToHardware();
                         break;
                     case DeviceProfileKind.Fcs:
                         if (!_plugin.DetectionState.FcsDetected) return;
                         _plugin.HardwareApplier.ApplyFcsToHardware();
                         break;
+                    case DeviceProfileKind.MBooster:
+                        // Only while the mBooster settings live here (MBoosterSettingsHome).
+                        if (_plugin.MBoosterSettingsHome?.OnDevice == true)
+                            _plugin.HardwareApplier.ApplyMBoosterToHardware();
+                        break;
                     case DeviceProfileKind.Dash:
                         if (CurrentDashPageGuid != guid) return;
                         _plugin.HardwareApplier.ApplyDashToHardware();
-                        if (guid == MozaPlugin.Cm2PageGuid)
+                        if (guid == AzomPlugin.Cm2PageGuid)
                             _profiles.ApplyCm2SavedDashboard(DashStore(guid, false)?.CurrentProfile);
                         _profiles.SyncTelemetryAfterApply();
                         break;
@@ -464,12 +487,15 @@ namespace MozaPlugin.Settings
             if (reg.Fcs != null)
                 foreach (var kv in reg.Fcs)
                     yield return $"fcs   FCS: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
+            if (reg.MBoosters != null)
+                foreach (var kv in reg.MBoosters)
+                    yield return $"mboo  mBooster: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
         }
 
         private static string Describe(Guid g)
         {
-            if (g == MozaPlugin.Cm2PageGuid) return "CM2";
-            if (g == MozaPlugin.Cm1PageGuid) return "CM1";
+            if (g == AzomPlugin.Cm2PageGuid) return "CM2";
+            if (g == AzomPlugin.Cm1PageGuid) return "CM1";
             var s = g.ToString();
             var wheel = MozaDeviceConstants.GetWheelModelPrefix(s);
             if (!string.IsNullOrEmpty(wheel)) return wheel!;

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Motion
+namespace Azom.Devices.Motion
 {
     /// <summary>Where the motion lane is in its connect / engage lifecycle.</summary>
     public enum MotionLanePhase

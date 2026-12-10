@@ -1,6 +1,6 @@
 using System.Threading;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>Positively-identified passive-shifter model. <c>Unknown</c> until a
     /// probe resolves it: the standalone-USB lane resolves it from the PID at connect
@@ -95,7 +95,7 @@ namespace MozaPlugin.Devices
 
         public volatile bool Group3ColorsRead;
         public volatile string LastKnownWheelModel = "";
-        // LastKnownWheelModel came from MozaPluginSettings.KnownWheelModels (the
+        // LastKnownWheelModel came from AzomPluginSettings.KnownWheelModels (the
         // wheel answered its MCU UID but never the model name), not a live reply.
         public volatile bool WheelModelFromUidCache;
         // Wheel bus address the prober locked (0 = never locked). MozaDeviceManager's

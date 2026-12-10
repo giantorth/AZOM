@@ -2,6 +2,37 @@
 
 All notable changes to the AZOM plugin are documented here.
 
+## [2.0.0]
+
+## Added
+
+- **Share dashboards as one file;** Export and Import on the Dashboard and Files tabs save and install a `.azomdash` with the dashboard, its images, previews and channel mappings, custom channels included, labelled with the displays it fits.
+- **Browse and publish shared dashboards;** Browse shared lists the reviewed community catalog filtered to the attached display, and Publish in the export dialog submits a dashboard for review.
+- **Status tab;** the new first tab lists each MOZA device with its picture, state, live bandwidth graph and what it still needs, adds missing devices to SimHub in one click, opens each device's SimHub page, and shows devices added in SimHub that aren't connected.
+
+## Changed
+
+- **The plugin is now `AzomPlugin.dll`;** it replaces `MozaPlugin.dll`, which it retires on first start, and imports the 1.x settings.
+- **Properties and actions are named `AzomPlugin.<Name>`;** the 1.x names `MozaPlugin.AZOM.<Name>` keep working, so existing mappings, dashboards and formulas need no changes.
+- **Device warnings on the plugin page moved to the Status tab;** one line above the tabs counts the devices needing attention.
+- **Wheelbase settings move to the wheelbase's device page when Wheelbase LFE is set to Device;** its tab is now Configuration, with Base and LEDs tabs, and each profile's wheelbase settings move into that page's profiles (and back when switched back).
+- **mBooster settings move to the mBooster device page when the mBooster source is set to Device;** its tab is now Configuration, and each profile's mBooster settings move into that page's profiles (and back when switched back).
+- **PitHouse preset import is an icon beside the profile selector, replacing the Import tab;** the wheelbase and mBooster device pages import into their own profiles while they hold those settings.
+- **The Hub tab is merged into the Status tab;** devices are listed as a tree under the wheelbase, hub, S12 or mBooster they connect through, with each occupied hub port and its link loss, and the chained and passive pedals behind each mBooster.
+
+## Fixed
+
+### Dashboards
+
+- **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
+- **Channel mappings are saved to the dashboard the wheel shows;** a pick made while the previous switch was still finishing no longer leaves the selection, and later mapping edits, on a different dashboard.
+- **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is now detected at startup.
+
+### Wheelbase, wheel and accessories
+
+- **Wheel LED brightness always follows SimHub's brightness slider and zone limits;** it is applied at connect and after a game switch, not only once the slider is moved.
+- **Dash, screen, wheelbase, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
+
 ## [1.7.8]
 
 ## Added

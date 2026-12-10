@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Motor
+namespace Azom.Sdk.Resources.Motor
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/LimitAngle</c>. This is

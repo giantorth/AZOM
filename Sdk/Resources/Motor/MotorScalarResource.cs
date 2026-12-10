@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Motor
+namespace Azom.Sdk.Resources.Motor
 {
     /// <summary>
     /// Shared scaffolding for Motor resources that follow the

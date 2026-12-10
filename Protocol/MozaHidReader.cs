@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using HidSharp;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>Per-device class for the HID reader's routing decision.</summary>
     internal enum MozaHidClass

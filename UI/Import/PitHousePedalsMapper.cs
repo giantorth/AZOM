@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// One pedal a Pedals preset can be imported into — a (controller, HID axis)
@@ -117,7 +117,7 @@ namespace MozaPlugin.UI.Import
                     ++shown;
                     var role = c.AxisRole(axis, s);
                     string pedalPart = multiplePedals
-                        ? $"{deviceLabel} — {string.Format(global::MozaPlugin.Resources.Strings.Label_PedalAxis, shown)}"
+                        ? $"{deviceLabel} — {string.Format(global::Azom.Resources.Strings.Label_PedalAxis, shown)}"
                         : deviceLabel;
                     bool passive = types != null && axis < types.Length && types[axis] == 2;
 
@@ -125,7 +125,7 @@ namespace MozaPlugin.UI.Import
                     // "Brake · ABS"; the pedal number disambiguates two pedals
                     // sharing a role.
                     string rowPrefix = RoleName(role);
-                    if (multiplePedals) rowPrefix += $" — {string.Format(global::MozaPlugin.Resources.Strings.Label_PedalAxis, shown)}";
+                    if (multiplePedals) rowPrefix += $" — {string.Format(global::Azom.Resources.Strings.Label_PedalAxis, shown)}";
 
                     targets.Add(new MBoosterImportTarget(
                         c, axis, role, $"{pedalPart} · {RoleName(role)}", rowPrefix, passive));

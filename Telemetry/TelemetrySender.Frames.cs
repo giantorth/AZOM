@@ -3,17 +3,17 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
-using MozaPlugin.Devices.Led;
+using Azom.Devices.Led;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -234,7 +234,7 @@ namespace MozaPlugin.Telemetry
         /// at ~1 Hz throughout the active phase; plugin currently sends
         /// each only once at preamble (SendChannelConfig line 3219-3220).
         /// Replies are captured raw in MozaData by the inbound filter at
-        /// MozaPlugin.cs:1280 — semantics not yet decoded, so the bytes
+        /// AzomPlugin.cs:1280 — semantics not yet decoded, so the bytes
         /// surface in Diagnostics for offline correlation.
         /// </summary>
         private void Send28xPoll()
@@ -296,7 +296,7 @@ namespace MozaPlugin.Telemetry
             //     zero of the intended twelve. Not repaired — group 0x0E is the
             //     param-manager channel, poking it on the wheel provokes the Table-8
             //     read-fail storm, and PitHouse never sends 0e→0x17 (see the block
-            //     comment in MozaPlugin.PollStatusCore). Repairing would START
+            //     comment in AzomPlugin.PollStatusCore). Repairing would START
             //     emitting traffic this plugin has never actually sent.
             //   · 0x40 dev 0x17 `29 00 00` — 82 sent, 0 answered, on every model.
             const int totalCycle = 63;

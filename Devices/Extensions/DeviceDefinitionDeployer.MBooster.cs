@@ -1,6 +1,6 @@
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device-definition deployment for the mBooster pedals' ShakeIt device: one
@@ -11,7 +11,7 @@ namespace MozaPlugin.Devices.Extensions
         internal const string MBoosterShakeItDeviceName = "MOZA mBooster Pedals";
 
         // Embedded art under DeviceTemplates/Thumbnails; EnsureThumbnail skips a missing key.
-        private const string MBoosterThumbnailKey = "mBooster";
+        internal const string MBoosterThumbnailKey = "mBooster";
 
         /// <summary>Content version of the generated mBooster device.json.</summary>
         private const int GeneratedMBoosterSchemaVersion = 1;
@@ -41,7 +41,7 @@ namespace MozaPlugin.Devices.Extensions
         /// </summary>
         private static (int Written, int Total) RedeployAllMBooster(string wheelbasePid)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.MBoosterRoutedToShakeIt || !plugin.IsMBoosterDetected) return (0, 0);
 
             string pid = plugin.MBoosterDetectionPid() ?? wheelbasePid;

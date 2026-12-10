@@ -1,6 +1,6 @@
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// FCS button-LED settings stored in SimHub device profiles (per game), via the

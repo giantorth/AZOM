@@ -8,21 +8,22 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.UI;
+using Azom.Devices;
+using Azom.Devices.Ui;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.UI;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = MozaPlugin.Diagnostics.CaptureRedactor;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {
@@ -31,32 +32,26 @@ namespace MozaPlugin.UI
         // builds but never shows isn't pinned.
         internal static SettingsControl? Instance { get; private set; }
 
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaDeviceManager _device;
         private readonly MozaData _data;
         private readonly DispatcherTimer _refreshTimer;
         private readonly DispatcherTimer _steeringAngleTimer;
-        // Rotation-limit readback: the slider floor (60°) sits below PitHouse's
-        // 90°, and firmware clamps silently — measured floor 60° on tested
-        // base, other firmware may differ. After the last slider tick re-read
-        // the stored value and log write vs. device truth. Two-phase one-shot:
-        // debounce → issue reads, then one more tick to log the settled reply.
-        private readonly DispatcherTimer _rotationReadbackTimer;
-        private bool _rotationReadbackLogPhase;
-        private int _rotationLastWrittenDeg;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
+        private readonly SliderValueEntry _sliderEntry;
 
         // Per-pedal Y-curve sliders, cached after InitializeComponent so
         // ApplyPedalCurvePreset can take one array instead of 5 args.
         private Slider[]? _throttleCurveSliders, _brakeCurveSliders, _clutchCurveSliders;
 
 
-        public SettingsControl(MozaPlugin plugin)
+        public SettingsControl(AzomPlugin plugin)
         {
             _plugin = plugin;
             _device = plugin.DeviceManager;
             _data = plugin.Data;
+            _sliderEntry = new SliderValueEntry(_suppressor);
 
             using (_suppressor.Begin())
             {
@@ -75,39 +70,29 @@ namespace MozaPlugin.UI
                 SyncPedalHapticsSourceCombo();
                 SyncWheelbaseLfeSourceCombo();
                 SyncMBoosterSourceCombo();
-                SyncAutoStandbyCombo();
                 int kaSec = plugin.Settings.WheelKeepaliveTimeoutSec;
                 KeepaliveTimeoutSlider.Value = Math.Max(KeepaliveTimeoutSlider.Minimum, Math.Min(KeepaliveTimeoutSlider.Maximum, kaSec));
                 KeepaliveTimeoutValue.Text = $"{kaSec} s";
-                // Gearshift coalescing controls (GearshiftVibrateOnNeutralCheck,
-                // GearshiftDebounceSlider) are profile-sourced — populated by
-                // RefreshBaseTab on every 500 ms tick so a profile switch with
-                // the panel open tracks the new game's values. See the comment
-                // in RefreshBaseTab for why the constructor copy was removed.
             }
 
             InitProfilesTab();
+            DeviceProfileSelector.FlattenMargin(ProfileListControl);
+            DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, ProfileListControl);
             InitRedesignControls();
             InitSdkCard();
             InitLanguageCombo();
 
-            // Inline PitHouse import wizard (Import tab). Instantiated here
-            // rather than as a named XAML element because a generated typed
-            // field of MozaPlugin.UI.Import.* collides with the MozaPlugin
-            // class name. Hand it the plugin and route Apply to ApplyImportPlan.
-            var importControl = new UI.Import.PitHouseImportControl();
-            importControl.Initialize(_plugin);
-            importControl.ApplyRequested += ApplyImportPlan;
-            ImportTab.Content = importControl;
-
             // Host the shared banner control (instantiated here — a generated
-            // typed field of MozaPlugin.UI.* collides with the MozaPlugin class
+            // typed field of Azom.UI.* collides with the AzomPlugin class
             // name). Wire its in-app navigation; device-page hosts leave these
-            // null and fall back to the external URL / a hidden Configure button.
+            // null and fall back to the external URL / a hidden Configure button
+            // / per-device banners.
             BannersHost.Content = new UI.PluginBanners
             {
                 OpenReleaseNotesInApp = OpenReleaseNotes,
                 ConfigureSdkInApp = NavigateToSdkSettings,
+                OpenStatusInApp = NavigateToStatus,
+                StatusInView = () => StatusTab.IsSelected,
             };
 
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -119,9 +104,6 @@ namespace MozaPlugin.UI
                 Interval = TimeSpan.FromMilliseconds(33)
             };
             _steeringAngleTimer.Tick += OnSteeringAngleTick;
-
-            _rotationReadbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-            _rotationReadbackTimer.Tick += OnRotationReadbackTick;
 
             Loaded   += OnLoadedStartTimers;
             Unloaded += OnUnloadedStopTimers;
@@ -150,25 +132,17 @@ namespace MozaPlugin.UI
             bool wasRunning = _refreshTimer.IsEnabled;
             if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
             if (!_steeringAngleTimer.IsEnabled) _steeringAngleTimer.Start();
-            if (_bandwidthTimer != null && !_bandwidthTimer.IsEnabled) _bandwidthTimer.Start();
-            // Card visibility only — the torque sampler is plugin-side and always on.
-            ApplyBaseGraphMode();
 
             // A genuine (re)load — not just a redundant Loaded firing while
             // everything's already running — means this control's timers were
             // stopped (OnUnloadedStopTimers) for however long it was off-screen
             // (navigated away to another plugin's page, or the settings window
-            // was closed). RefreshMBoosterTab never ran during that window, so
-            // if the active SimHub profile changed while this page was hidden,
-            // waiting for _refreshTimer's first post-reload tick would show up
-            // to 500ms of the PREVIOUS profile's mBooster values the instant the
-            // tab becomes visible again. Force one immediate, synchronous
-            // refresh instead of waiting for that first tick — it also settles
-            // tab visibility so the default tab is selected before first paint.
+            // was closed). Force one immediate, synchronous refresh instead of
+            // waiting up to 500 ms for the first tick — it also settles tab
+            // visibility so the default tab is selected before first paint.
             if (!wasRunning)
             {
-                RequestAllSettingsThrottled();
-                _mboosterUiSeeded = false;
+                RequestOptionsDeviceStateThrottled();
                 RefreshDisplay(this, EventArgs.Empty);
             }
         }
@@ -177,35 +151,17 @@ namespace MozaPlugin.UI
         {
             // Stop only — leave Tick handlers attached so a subsequent Loaded
             // re-Start picks up where it left off. Detaching here permanently
-            // killed the timers if the control was reloaded. The _bandwidthTimer
-            // MUST be stopped on Unload too: its Tick captures `this`, so a
-            // running DispatcherTimer roots the entire SettingsControl past
-            // panel-close. Across many open/close cycles this leaked one
-            // SettingsControl + _plugin/_data graph per cycle until process exit.
+            // killed the timers if the control was reloaded. The repeating timers
+            // MUST be stopped on Unload: a Tick captures `this`, so a running
+            // DispatcherTimer roots the entire SettingsControl past panel-close.
+            // Across many open/close cycles this leaked one SettingsControl +
+            // _plugin/_data graph per cycle until process exit.
             _refreshTimer.Stop();
             _steeringAngleTimer.Stop();
-            _rotationReadbackTimer.Stop();
-            _bandwidthTimer?.Stop();
-            // Calibration countdowns and the base-cal status timer are left to
-            // finish (a few seconds at most) so their stop write / status
-            // restore still happens.
-            // Detach from the mBooster calibration runner (which lives on the
-            // registry and outlives this panel): its ProgressChanged handler
-            // captures `this`, so staying subscribed would root the whole
-            // SettingsControl graph past panel-close. A run in flight keeps
-            // running — that's the point of it not living here — and
-            // re-subscribes on the next Loaded via EnsureMBoosterCalRunner.
-            if (_mboosterCalRunner != null)
-            {
-                _mboosterCalRunner.ProgressChanged -= OnMBoosterCalProgress;
-                _mboosterCalRunner = null;
-            }
-
+            // Calibration countdowns are left to finish (a few seconds at most)
+            // so their stop write / status restore still happens. The hosted
+            // Base and mBooster panels unload with this control and stop their own.
             UnsubscribeStalks();
-            // Closing the settings panel takes every mBooster Test toggle out
-            // of view — stop them so a forgotten toggle doesn't leave the
-            // pedal buzzing indefinitely with no UI left to turn it off.
-            StopMBoosterPedalTests();
             if (ReferenceEquals(Instance, this)) Instance = null;
         }
 

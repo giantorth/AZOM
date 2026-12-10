@@ -56,7 +56,9 @@ persistent-wire pattern):
 
 `TryCloseSession(session, 500ms)` waits up to 500 ms for the wheel's
 fc:00 close-ack before moving on; an ack timeout is non-fatal and the
-host proceeds to the open phase regardless. The wheel reliably acks
+host proceeds to the open phase regardless. The window (and
+`TryOpenSession`'s) starts when the frame is **written to the port**, not
+when it is queued — see the queued-close evidence below. The wheel reliably acks
 close frames for sessions it considers open and does not ack closes
 for sessions it considers closed — which makes the close-ack a stale-state
 detector: at a point where this host process has opened nothing yet, an
@@ -105,6 +107,24 @@ configJson state, no slot report. The manual telemetry off/on (close →
 sess=0x02 starting at seq=6 carrying the kind=7 identity blob, kind=5
 handshake response and type-04 slot record within 2 s of the open.
 
+Evidence (W18 bundle C2PFR74Y, SimHub start right after a plugin update) —
+**partial** staleness, plus a host queue that hid it:
+
+- Before the host sent any session frame the wheel was already pushing
+  keepalives on 0x01 (seq 0x1d) and 0x09 (seq 0xa9).
+- The host's closes sat 2.8–3.5 s in its paced send FIFO behind the
+  connect-time settings/LED burst, so every 500 ms window expired before the
+  frame was sent and the settle never ran. On the wire the wheel acked the
+  0x01 close (`fc 00 01 0e 00`) and the 0x09 close (`fc 00 09 4c 00`) ~8 ms
+  after each; 0x02/0x03 closes drew nothing.
+- The 0x01 close-ack landed inside the 0x01 open's window and was taken as
+  the open-ack. The real open-ack was the same `fc 00 01 0e 00`, and the
+  0x01/0x09 keepalives carried on (0x1e…0x21, 0xaa…0xae): both stale.
+- 0x02 opened **fresh** (`fc 00 02 02 00`, then seq 6 identity blob and
+  type-04 slot record). The display never logged `SERVERCONNECTED true`
+  and showed zeros for 90 min while the wheel acked every tier-def and
+  value frame.
+
 Wire tells for host implementations:
 
 - **Close acked while this host has opened nothing yet** ⇒ stale wheel
@@ -114,21 +134,28 @@ Wire tells for host implementations:
   post-silence close burst drew zero acks and engaged instantly.
 - **Keepalive seq continuity across a close/open cycle** is the definitive
   stale-instance indicator on a capture.
+- **Time close/open ack windows from the wire**, not from a host send
+  queue: a queued close that "times out" reads as a clean wheel, and its
+  late ack is indistinguishable from the next open-ack on that session.
 
 The plugin implements this as the stale-session settle in
 `SessionLifecycle.ProbeAndOpenSessions` (acked close → 11 s silent hold
-with inbound-chunk acks suppressed → re-close → open), plus a
+with inbound-chunk acks suppressed → re-close → open), with the close/open
+ack windows started at wire time (`SendAndAwaitWire` over
+`MozaSerialConnection.SendTracked`, which keeps FIFO order), plus a
 `DisplayWatchdog` verdict for the already-wedged signature (catalog
 present; sess=0x09 never device-inited across the retry budget; no
 configJson state; no slot ever reported) that escalates through the
-Stop → silence → Start recovery cycle.
+Stop → silence → Start recovery cycle. The watchdog signature does not
+cover partial staleness with a fresh 0x02 (a slot is reported), so the
+close-ack settle is the only guard there.
 
 ### Plugin-side gating: don't emit close frames at all if the dashboard
 pipeline never ran
 
 `CloseHostSessions()` (called from the plugin's `TelemetrySender.Stop()`
 to clean-close `0x01..0x03` on shutdown / reload) is additionally gated
-on `MozaPlugin.ShouldDriveDashboard()`. When the wheel is known to have
+on `AzomPlugin.ShouldDriveDashboard()`. When the wheel is known to have
 no display (`WheelModelInfo.HasDisplay == false` — `CS V2.1`, `KS`,
 `GS V2P`, `TSW`, `RS V2`, original `CS`), the host never opened sessions
 `0x01..0x03` in the first place, and emitting closes for them just adds

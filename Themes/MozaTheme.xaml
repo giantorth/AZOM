@@ -121,6 +121,16 @@
         <GradientStop Color="{StaticResource AmberColor}" Offset="0"/>
         <GradientStop Color="#00FFB84D" Offset="1"/>
     </LinearGradientBrush>
+    <!-- Status-row traffic graph fills: stay tinted to the baseline so a
+         row-sized graph reads as solid areas, not lines. -->
+    <LinearGradientBrush x:Key="BwInAreaBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#9900E5FF" Offset="0"/>
+        <GradientStop Color="#3300E5FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BwOutAreaBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#99FFB84D" Offset="0"/>
+        <GradientStop Color="#33FFB84D" Offset="1"/>
+    </LinearGradientBrush>
     <!-- Third-series fill (blue) — mBooster pedal-trace graph's Clutch line. -->
     <LinearGradientBrush x:Key="BwThirdFillBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource BlueColor}" Offset="0"/>
@@ -302,6 +312,25 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+    </Style>
+
+    <!-- Square icon-only button. Content is a stroked MozaIcons Geometry, drawn in
+         the button's Foreground so it follows the hover/disabled colours, at
+         IconButtonGlyphSize (override it in a container's Resources). -->
+    <sys:Double x:Key="IconButtonGlyphSize">14</sys:Double>
+    <Style x:Key="MozaIconButton" TargetType="Button" BasedOn="{StaticResource MozaButton}">
+        <Setter Property="Padding" Value="7"/>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Path Data="{Binding}" Stretch="Uniform"
+                          Width="{DynamicResource IconButtonGlyphSize}" Height="{DynamicResource IconButtonGlyphSize}"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.5" Fill="{x:Null}"
+                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- ============================================================ -->
@@ -1550,7 +1579,7 @@
     <!-- ============================================================ -->
     <!-- Read-only-looking value box that reveals editable chrome on
          hover/focus. Wire it to a slider with the SliderValueBox.Slider
-         attached behavior (clr-namespace MozaPlugin.UI) — focus strips the
+         attached behavior (clr-namespace Azom.UI) — focus strips the
          unit suffix, Enter/blur pushes the typed value back to the slider.
          The main settings page keeps its own copy of this key with a GotFocus
          EventSetter; this shared version relies on the attached behavior. -->

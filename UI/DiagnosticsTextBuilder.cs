@@ -4,13 +4,13 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Devices;
-using MozaPlugin.Protocol;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Devices.Motion;
-using MozaPlugin.Devices.Led;
+using Azom.Devices;
+using Azom.Protocol;
+using Azom.Devices.MBooster;
+using Azom.Devices.Motion;
+using Azom.Devices.Led;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>Pure-function text builders for the Diagnostics tab panels.</summary>
     internal static class DiagnosticsTextBuilder
@@ -113,12 +113,15 @@ namespace MozaPlugin.UI
         {
             var sb = new StringBuilder();
             sb.AppendLine($"Version:        {GetPluginVersion()}");
+            string? migrated = AzomPlugin.Instance?.Settings?.MigratedFromVersion;
+            if (!string.IsNullOrEmpty(migrated))
+                sb.AppendLine($"Migrated from:  {migrated}");
             sb.Append($"SimHub:         {GetSimHubVersion()}");
             return sb.ToString();
         }
 
         /// <summary>Main profile plus each device page's own store and its current pick.</summary>
-        public static string BuildProfiles(MozaPlugin plugin)
+        public static string BuildProfiles(AzomPlugin plugin)
         {
             var sb = new StringBuilder();
             var s = plugin?.Settings;
@@ -128,11 +131,17 @@ namespace MozaPlugin.UI
             if (dp != null)
                 foreach (var line in dp.DescribeStores())
                     sb.Append(Environment.NewLine + "Device:         " + line);
+            var home = plugin?.BaseSettingsHome;
+            if (home != null)
+                sb.Append(Environment.NewLine + "Base tab:       " + home.Describe());
+            var mboosterHome = plugin?.MBoosterSettingsHome;
+            if (mboosterHome != null)
+                sb.Append(Environment.NewLine + "mBooster:       " + mboosterHome.Describe());
             return sb.ToString();
         }
 
         /// <summary>Control Mapper variant-bridge state; see ControlMapperBridge.BuildDiagnostics.</summary>
-        public static string BuildControlMapper(MozaPlugin plugin)
+        public static string BuildControlMapper(AzomPlugin plugin)
         {
             var bridge = plugin?.ControlMapperBridge;
             if (bridge == null) return "(bridge disabled — EnableControlMapperVariants is false)";
@@ -140,7 +149,7 @@ namespace MozaPlugin.UI
             catch (Exception ex) { return $"(failed: {ex.Message})"; }
         }
 
-        public static string BuildUsbDetection(MozaPlugin plugin, bool maskIds = false)
+        public static string BuildUsbDetection(AzomPlugin plugin, bool maskIds = false)
         {
             var sb = new StringBuilder();
             var ports = MozaPortDiscovery.Instance.Enumerate();
@@ -301,7 +310,7 @@ namespace MozaPlugin.UI
         /// last inbound byte; the lane is polled every 5 s and the connection closes
         /// a port silent for 30 s, so a healthy lane never shows more than ~5 s.</para>
         /// </summary>
-        public static string BuildStandalonePeripherals(MozaPlugin plugin, MozaData data)
+        public static string BuildStandalonePeripherals(AzomPlugin plugin, MozaData data)
         {
             var lanes = plugin.PeripheralRegistry?.Snapshot();
             if (lanes == null || lanes.Count == 0)
@@ -348,7 +357,7 @@ namespace MozaPlugin.UI
             return sb.ToString().TrimEnd();
         }
 
-        public static string BuildMBoosterDevices(MozaPlugin plugin, MozaData data, bool maskIds = false)
+        public static string BuildMBoosterDevices(AzomPlugin plugin, MozaData data, bool maskIds = false)
         {
             var registry = plugin.MBoosterRegistry;
             if (registry == null || registry.Devices.Count == 0)
@@ -487,7 +496,7 @@ namespace MozaPlugin.UI
         /// host for everything (bundle KY3HK4QP shipped a full capture of the
         /// plugin writing to a phantom 0x1d, and neither of these lines existed
         /// to show it). The settings values live in MozaProfile, NOT in
-        /// MozaPluginSettings, so plugin-settings.json carries none of them —
+        /// AzomPluginSettings, so plugin-settings.json carries none of them —
         /// this is the only place a bundle records what the user configured.
         /// </summary>
         private static void AppendMBoosterPedalConfig(
@@ -500,10 +509,12 @@ namespace MozaPlugin.UI
                 $"  deviceReportedMaxThreshold={FmtKg(d.DeviceReportedMaxThresholdKg)}");
             // Every unit on the lane with the identity it reported — host and
             // each chained id — so a genuine chain shows two distinct serials
-            // and which chained ids ever answered.
+            // and which chained ids ever answered. "—": a chained pedal the
+            // heartbeat names that no answering unit holds yet.
             var units = new System.Collections.Generic.List<string>();
             foreach (var u in d.ChainUnits())
-                units.Add($"0x{u.dev:x2} {(u.dev == d.HostDeviceId ? "host" : u.answered ? "chained(answers)" : "chained(silent)")}" +
+                units.Add($"{(u.dev == 0 ? "—" : $"0x{u.dev:x2}")} {(u.dev == d.HostDeviceId ? "host" : u.answered ? "chained(answers)" : "chained(silent)")}" +
+                          $"{(u.axis >= 0 ? $" ax{u.axis}" : "")}" +
                           $" serial={(string.IsNullOrEmpty(u.serial) ? "—" : Redact(u.serial!, maskIds))} model={(string.IsNullOrEmpty(u.model) ? "—" : u.model)}");
             sb.AppendLine($"        units=[{string.Join(", ", units)}]");
             foreach (int a in d.ConnectedAxisIndices())
@@ -560,7 +571,7 @@ namespace MozaPlugin.UI
         /// <summary>Multi-Function Stalks state + the truck-sim button map. The map is
         /// what turns a "stalk behaves wrong in ETS2" report into a diagnosis, and the
         /// seen-index list shows which physical lever positions the device reports.</summary>
-        public static string BuildStalks(MozaPlugin plugin, MozaData d)
+        public static string BuildStalks(AzomPlugin plugin, MozaData d)
         {
             if (!d.IsStalksConnected && d.StalksButtonCount == 0)
                 return "(no MOZA Stalks detected — HID-only device, VID 0x346E PID 0x0024)";
@@ -654,7 +665,7 @@ namespace MozaPlugin.UI
         /// the two zones were in Static mode with their registers at 5 % and 10 % while the
         /// plugin's cache said 100. Every number needed for that verdict is here.
         /// </summary>
-        public static string BuildWheelLedZones(MozaPlugin plugin, MozaData d)
+        public static string BuildWheelLedZones(AzomPlugin plugin, MozaData d)
         {
             if (plugin == null || d == null) return "(no plugin instance)";
 
@@ -702,12 +713,12 @@ namespace MozaPlugin.UI
             var present = new List<string>();
             for (int g = 2; g <= 4; g++) if ((mask & (1 << g)) != 0) present.Add(g.ToString(CultureInfo.InvariantCulture));
             sb.AppendLine($"Extended groups:0x{mask:X2}  present={JoinList(present)}  (2 single, 3 rotary, 4 ambient)");
-            sb.AppendLine($"Master slider:  {Bri(plugin.WheelLedMasterBrightness)}"
-                          + $"   ES raw: {Bri(plugin.WheelLedMasterBrightnessRaw)}");
-            // The wheel page's own profile is where the LED modes and per-zone brightness
-            // actually live. If it doesn't resolve, ApplyWheelToHardware sees -1 for all
-            // of them and writes nothing — indistinguishable, without this line, from a
-            // wheel that simply already matched.
+            sb.AppendLine($"ES rpm 14 00:   wheel={Bri(d.WheelESRpmBrightness)} "
+                          + $"cache/want={Cfg("wheel-old-rpm-brightness")}");
+            // The wheel page's own profile is where the LED modes actually live. If it
+            // doesn't resolve, ApplyWheelToHardware sees -1 for all of them and writes
+            // nothing — indistinguishable, without this line, from a wheel that simply
+            // already matched.
             var pageGuid = plugin.GetCurrentWheelPageGuid();
             var stored = plugin.ActiveWheelProfile;
             var overlay = plugin.ActiveWheelLedProfile;   // global LED tabs laid over
@@ -719,8 +730,6 @@ namespace MozaPlugin.UI
                           + (overlay != null
                              ? $"  want modes rpm={Bri(overlay.WheelTelemetryMode)} "
                                + $"btn={Bri(overlay.WheelButtonsLedMode)} knob={Bri(overlay.WheelKnobLedMode)}"
-                               + $"  want bri rpm={Bri(overlay.WheelRpmBrightness)} "
-                               + $"btn={Bri(overlay.WheelButtonsBrightness)} knob={Bri(overlay.WheelKnobRingBrightness)}"
                              : ""));
             // Per-encoder BUTTON/KNOB signal mode (0=Buttons, 1=Knob). Four views, because
             // they are known to disagree: the profile's wish (overlay), the wheel's own
@@ -809,7 +818,7 @@ namespace MozaPlugin.UI
         /// what tells a SILENT base apart from a genuinely old one; both read
         /// "LFE: no", and only one of them is a bug.
         /// </summary>
-        public static string BuildBaseIdentity(MozaPlugin plugin, MozaData d, bool maskIds = false)
+        public static string BuildBaseIdentity(AzomPlugin plugin, MozaData d, bool maskIds = false)
         {
             // No base on the bus (standalone CM2 dash, hub-only rig, wheel-only
             // bench). Say so rather than printing a page of blanks — but keep the
@@ -861,7 +870,7 @@ namespace MozaPlugin.UI
         /// wire dev_id), the MAIN sender's target dev_id, and the dedicated _cm2Sender
         /// lane when one exists. Returns "(no MOZA serial connection)" when no Moza
         /// serial connection is open.</summary>
-        public static string BuildStandaloneDashboardState(MozaPlugin plugin)
+        public static string BuildStandaloneDashboardState(AzomPlugin plugin)
         {
             var conn = plugin?.Connection;
             if (conn == null) return "(no MOZA serial connection)";
@@ -1012,7 +1021,7 @@ namespace MozaPlugin.UI
             return sb.ToString();
         }
 
-        public static string BuildDashboardState(MozaPlugin plugin)
+        public static string BuildDashboardState(AzomPlugin plugin)
         {
             var state = plugin.WheelStateForDiagnostics;
             if (state == null) return "(no configJson state received yet)";
@@ -1052,7 +1061,7 @@ namespace MozaPlugin.UI
         /// Wheel's most-recent 28:00 / 28:01 reply bytes raw, with age in ms.
         /// Semantics not decoded — captured for offline correlation.
         /// </summary>
-        public static string Build28xRawLine(MozaPlugin plugin)
+        public static string Build28xRawLine(AzomPlugin plugin)
         {
             var d = plugin.Data;
             if (d == null) return "wheel 28:xx raw: (no data)";
@@ -1072,7 +1081,7 @@ namespace MozaPlugin.UI
             return $"wheel 28:xx raw: 28:00=[{b00}]  28:01=[{b01}]  age={age}";
         }
 
-        public static string BuildTileServer(MozaPlugin plugin)
+        public static string BuildTileServer(AzomPlugin plugin)
         {
             var tile = plugin.TileServerStateForDiagnostics;
             if (tile == null)
@@ -1090,7 +1099,7 @@ namespace MozaPlugin.UI
             return sb.ToString();
         }
 
-        public static string BuildSessionState(MozaPlugin plugin)
+        public static string BuildSessionState(AzomPlugin plugin)
         {
             var ts = plugin.TelemetrySender;
             if (ts == null && !plugin.TelemetryEnabledForDiagnostics)
@@ -1098,7 +1107,7 @@ namespace MozaPlugin.UI
             var sb = new StringBuilder();
             sb.AppendLine($"Enabled:            {plugin.TelemetryEnabledForDiagnostics}");
             sb.AppendLine($"FramesSent:         {plugin.FramesSentForDiagnostics}");
-            sb.AppendLine($"Phase:              {(ts?.Phase ?? global::MozaPlugin.Telemetry.PipelinePhase.Idle)}");
+            sb.AppendLine($"Phase:              {(ts?.Phase ?? global::Azom.Telemetry.PipelinePhase.Idle)}");
             var rec = ts?.Recovery;
             if (rec != null)
             {
@@ -1193,7 +1202,7 @@ namespace MozaPlugin.UI
             return sb.ToString();
         }
 
-        public static string BuildWheelCatalog(MozaPlugin plugin)
+        public static string BuildWheelCatalog(AzomPlugin plugin)
         {
             var sb = new StringBuilder();
             var pd = plugin.CatalogParserDiagnostics;
@@ -1252,7 +1261,7 @@ namespace MozaPlugin.UI
             return "(no channel catalog received from wheel yet)";
         }
 
-        public static string BuildSubscription(MozaPlugin plugin)
+        public static string BuildSubscription(AzomPlugin plugin)
         {
             var sub = plugin.SubscriptionForDiagnostics;
             if (sub == null) return "(no subscription sent yet)";
@@ -1280,7 +1289,7 @@ namespace MozaPlugin.UI
         /// they're useful for understanding what the firmware is doing
         /// across init / dashboard switches / setting writes. Error codes the
         /// devices keep reporting (subtype 0x03) are summarised above them.</summary>
-        public static string BuildFirmwareDebug(MozaPlugin plugin)
+        public static string BuildFirmwareDebug(AzomPlugin plugin)
         {
             var log = plugin.FirmwareDebugLogForDiagnostics;
             var entries = log.Snapshot();
@@ -1328,7 +1337,7 @@ namespace MozaPlugin.UI
         /// <see cref="BuildFirmwareDebug"/>, which shows the base/wheel MCU
         /// group-0x0E chatter. Lines carry their own device-side timestamp, so
         /// the host receive time is only shown to order them.</summary>
-        public static string BuildDeviceLog(MozaPlugin plugin, bool maskIds = false)
+        public static string BuildDeviceLog(AzomPlugin plugin, bool maskIds = false)
         {
             var log = plugin.DeviceLogForDiagnostics;
             var entries = log.Snapshot();
@@ -1369,7 +1378,7 @@ namespace MozaPlugin.UI
             return sb.ToString().TrimEnd();
         }
 
-        public static string BuildSubscriptionResponse(MozaPlugin plugin)
+        public static string BuildSubscriptionResponse(AzomPlugin plugin)
         {
             var chunks = plugin.SubscriptionResponseForDiagnostics;
             string ses = $"0x{plugin.SubscriptionResponseSessionForDiagnostics:X2}";
@@ -1412,7 +1421,7 @@ namespace MozaPlugin.UI
         /// S12 pedal vibration lanes, and for each USB unit whether a pedal set wired
         /// into it answered as dev 0x19 on its pipe and owns the pedal writes.
         /// </summary>
-        public static string BuildPedalHaptics(MozaPlugin plugin, MozaData data)
+        public static string BuildPedalHaptics(AzomPlugin plugin, MozaData data)
         {
             var devices = plugin.PedalHapticsRegistry?.Devices;
             if (devices == null || devices.Count == 0)
@@ -1444,7 +1453,7 @@ namespace MozaPlugin.UI
         /// MOZA Motion Controller lane (HMA150 platform): lifecycle phase, controller mode
         /// and flags, port map, setup values and the tail of the controller's own log.
         /// </summary>
-        public static string BuildMotionController(MozaPlugin plugin, bool maskIds = false)
+        public static string BuildMotionController(AzomPlugin plugin, bool maskIds = false)
         {
             var lane = plugin.MotionController;
             if (lane == null) return "(motion lane not created)";

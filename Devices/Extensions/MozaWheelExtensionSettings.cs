@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Wheel-specific settings stored in SimHub device profiles.
@@ -34,12 +34,6 @@ namespace MozaPlugin.Devices.Extensions
         public int WheelSleepSpeedMs { get; set; } = -1;
         public int[]? WheelSleepColor { get; set; }
 
-        // Brightness (new wheels 0-100, ES wheels 0-15)
-        public int WheelRpmBrightness { get; set; } = -1;
-        public int WheelButtonsBrightness { get; set; } = -1;
-        public int WheelFlagsBrightness { get; set; } = -1;
-        public int WheelESRpmBrightness { get; set; } = -1;
-
         // ES/Old wheel
         public int WheelRpmIndicatorMode { get; set; } = -1;
         public int WheelRpmDisplayMode { get; set; } = -1;
@@ -47,7 +41,7 @@ namespace MozaPlugin.Devices.Extensions
         // Dashboard telemetry (per-wheel-profile).
         // NOTE: TelemetryEnabled / TelemetryProfileName / TelemetryMzdashPath
         // intentionally NOT persisted here — they are global plugin settings on
-        // MozaPluginSettings. Persisting them per-wheel-profile caused stale
+        // AzomPluginSettings. Persisting them per-wheel-profile caused stale
         // extension JSON to clobber the freshly-loaded global value on startup
         // (e.g. user picks a .mzdash file, restart, path resets to empty).
         public bool TelemetrySettingsPresent { get; set; } = false;
@@ -64,7 +58,6 @@ namespace MozaPlugin.Devices.Extensions
         // R<<16|G<<8|B, -1 = slot never set (see WheelOverride).
         public int[]? WheelKnobPrimaryColors { get; set; }
         public int[]? WheelKnobRingColors { get; set; }
-        public int WheelKnobRingBrightness { get; set; } = -1;
         public bool? WheelKnobDefaultDuringTelemetry { get; set; }
         public int WheelKnobStaticTimeoutMs { get; set; } = -1;
 
@@ -73,7 +66,7 @@ namespace MozaPlugin.Devices.Extensions
         /// (this page's current wheel profile) and <paramref name="pageModelPrefix"/>
         /// are provided, capture from that profile instead of the flat-field path.
         /// </summary>
-        public void CaptureFromCurrent(MozaPluginSettings settings, MozaData data,
+        public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
             MozaWheelProfile? profile = null, string? pageModelPrefix = null)
         {
             if (!data.BaseSettingsRead) return;
@@ -83,7 +76,7 @@ namespace MozaPlugin.Devices.Extensions
             {
                 var ov = profile;
                 // Sleep-light + idle-effect/speed bundles are keyed by the same
-                // page GUID on the shared MozaPluginSettings dicts (per-wheel-page,
+                // page GUID on the shared AzomPluginSettings dicts (per-wheel-page,
                 // not per-game).
                 WheelSleepSettings? sleep = null;
                 if (settings.WheelSleepByPageGuid != null)
@@ -114,10 +107,6 @@ namespace MozaPlugin.Devices.Extensions
             WheelSleepTimeoutMin = settings.WheelSleepTimeoutMin;
             WheelSleepSpeedMs = settings.WheelSleepSpeedMs;
             WheelSleepColor = settings.WheelSleepColor;
-            WheelRpmBrightness = settings.WheelRpmBrightness;
-            WheelButtonsBrightness = settings.WheelButtonsBrightness;
-            WheelFlagsBrightness = settings.WheelFlagsBrightness;
-            WheelESRpmBrightness = settings.WheelESRpmBrightness;
             WheelRpmIndicatorMode = settings.WheelRpmIndicatorMode;
             WheelRpmDisplayMode = settings.WheelRpmDisplayMode;
 
@@ -136,7 +125,6 @@ namespace MozaPlugin.Devices.Extensions
             // adopts and ApplyWheelToHardware writes to the wheel.
             WheelKnobPrimaryColors = null;
             WheelKnobRingColors = null;
-            WheelKnobRingBrightness = data.KnobRingBrightness;
             WheelKnobDefaultDuringTelemetry = data.WheelKnobDefaultDuringTelemetry;
             WheelKnobStaticTimeoutMs = data.WheelKnobStaticTimeoutMs;
         }
@@ -147,7 +135,7 @@ namespace MozaPlugin.Devices.Extensions
         /// UI sees them immediately. Does NOT write to hardware — caller routes
         /// through <c>ApplyWheelToHardware</c> after this.
         /// </summary>
-        public void ApplyTo(MozaPluginSettings settings, MozaData data,
+        public void ApplyTo(AzomPluginSettings settings, MozaData data,
             MozaWheelProfile? profile = null, string? pageModelPrefix = null)
         {
             // Migration is one-shot. The plugin settings file (bundle + overlay)
@@ -159,7 +147,7 @@ namespace MozaPlugin.Devices.Extensions
             // win on restart whenever SimHub failed to call GetSettings before
             // shutdown.
             //
-            // Gate on MozaPluginSettings.WheelExtensionDrained — saved with the
+            // Gate on AzomPluginSettings.WheelExtensionDrained — saved with the
             // plugin's own debounce timer + End() flush, so it's reliable.
             // Affects every wheel device-extension instance (one per saved-on-
             // disk device GUID — the user can accumulate several): once the
@@ -177,7 +165,7 @@ namespace MozaPlugin.Devices.Extensions
                 MergeIntoProfile(profile);
 
                 // Sleep-light bundle is per-wheel-page (NOT per-game), so it
-                // lives on MozaPluginSettings.WheelSleepByPageGuid. The plugin
+                // lives on AzomPluginSettings.WheelSleepByPageGuid. The plugin
                 // settings file is loaded BEFORE this method is invoked, so the
                 // bundle already holds the user's most recent value at this
                 // point. The DTO can lag behind (SimHub only re-serializes the
@@ -279,7 +267,6 @@ namespace MozaPlugin.Devices.Extensions
             data.MirrorPackedColors(WheelESRpmColors, data.WheelESRpmColors);
             data.MirrorPackedColors(WheelKnobPrimaryColors, data.WheelKnobPrimaryColors);
             data.MirrorPackedColors(WheelKnobRingColors, data.KnobRingColors);
-            if (WheelKnobRingBrightness >= 0) data.KnobRingBrightness = WheelKnobRingBrightness;
             if (WheelKnobDefaultDuringTelemetry.HasValue)
                 data.WheelKnobDefaultDuringTelemetry = WheelKnobDefaultDuringTelemetry.Value;
             if (WheelKnobStaticTimeoutMs >= 0) data.WheelKnobStaticTimeoutMs = WheelKnobStaticTimeoutMs;
@@ -312,7 +299,7 @@ namespace MozaPlugin.Devices.Extensions
         /// Copy non-sentinel fields from this DTO into the given wheel profile.
         /// FILL-ONLY: a DTO value only writes into the profile when the profile
         /// field is still at its sentinel. The profile (in
-        /// MozaPluginSettings) is loaded before SetSettings fires, so the
+        /// AzomPluginSettings) is loaded before SetSettings fires, so the
         /// user's most recent value is already in place when this runs — and
         /// the device JSON can lag behind (SimHub doesn't always call
         /// GetSettings before shutdown). Unconditional overwrites here were
@@ -325,15 +312,12 @@ namespace MozaPlugin.Devices.Extensions
             if (ov.WheelKnobLedMode        < 0 && WheelKnobLedMode        >= 0) ov.WheelKnobLedMode        = WheelKnobLedMode;
             if (ov.WheelButtonsLedMode     < 0 && WheelButtonsLedMode     >= 0) ov.WheelButtonsLedMode     = WheelButtonsLedMode;
             // WheelSleep* are no longer on the overlay — handled by the
-            // ApplyTo caller into MozaPluginSettings.WheelSleepByPageGuid.
+            // ApplyTo caller into AzomPluginSettings.WheelSleepByPageGuid.
             // WheelIdleEffect / WheelButtonsIdleEffect / WheelKnobIdleEffect /
             // WheelTelemetryIdleSpeedMs / WheelButtonsIdleSpeedMs /
             // WheelKnobIdleSpeedMs are also no longer on the overlay (schema v9)
-            // — handled into MozaPluginSettings.WheelIdleByPageGuid.
-            if (ov.WheelRpmBrightness      < 0 && WheelRpmBrightness      >= 0) ov.WheelRpmBrightness      = WheelRpmBrightness;
-            if (ov.WheelButtonsBrightness  < 0 && WheelButtonsBrightness  >= 0) ov.WheelButtonsBrightness  = WheelButtonsBrightness;
-            if (ov.WheelFlagsBrightness    < 0 && WheelFlagsBrightness    >= 0) ov.WheelFlagsBrightness    = WheelFlagsBrightness;
-            if (ov.WheelESRpmBrightness    < 0 && WheelESRpmBrightness    >= 0) ov.WheelESRpmBrightness    = WheelESRpmBrightness;
+            // — handled into AzomPluginSettings.WheelIdleByPageGuid.
+            // LED brightness isn't on the profile: it follows SimHub's sliders.
             if (ov.WheelRpmIndicatorMode   < 0 && WheelRpmIndicatorMode   >= 0) ov.WheelRpmIndicatorMode   = WheelRpmIndicatorMode;
             if (ov.WheelRpmDisplayMode     < 0 && WheelRpmDisplayMode     >= 0) ov.WheelRpmDisplayMode     = WheelRpmDisplayMode;
             if (ov.WheelRpmColors       == null && WheelRpmColors          != null) ov.WheelRpmColors       = (int[])WheelRpmColors.Clone();
@@ -348,7 +332,6 @@ namespace MozaPlugin.Devices.Extensions
                 ov.WheelKnobPrimaryColors    = (int[])WheelKnobPrimaryColors.Clone();
             if (ov.WheelKnobRingColors       == null && WheelKnobRingColors       != null)
                 ov.WheelKnobRingColors       = (int[])WheelKnobRingColors.Clone();
-            if (ov.WheelKnobRingBrightness   < 0 && WheelKnobRingBrightness >= 0) ov.WheelKnobRingBrightness = WheelKnobRingBrightness;
             if (ov.WheelKnobDefaultDuringTelemetry == null && WheelKnobDefaultDuringTelemetry != null)
                 ov.WheelKnobDefaultDuringTelemetry = WheelKnobDefaultDuringTelemetry;
             if (ov.WheelKnobStaticTimeoutMs < 0 && WheelKnobStaticTimeoutMs >= 0)
@@ -371,7 +354,7 @@ namespace MozaPlugin.Devices.Extensions
             WheelKnobLedMode        = ov.WheelKnobLedMode;
             WheelButtonsLedMode     = ov.WheelButtonsLedMode;
             // WheelSleep* + WheelIdle*/Speed* now live on per-page dicts in
-            // MozaPluginSettings — populated here from the optional bundles
+            // AzomPluginSettings — populated here from the optional bundles
             // the caller looked up by the same page GUID. SimHub-side device
             // JSON still includes them so users with multiple wheels round-trip
             // correctly when they un-/re-install.
@@ -392,10 +375,6 @@ namespace MozaPlugin.Devices.Extensions
                 WheelKnobIdleSpeedMs       = idle.KnobSpeedMs;
                 WheelKnobBreathColors      = idle.KnobBreathColors;
             }
-            WheelRpmBrightness      = ov.WheelRpmBrightness;
-            WheelButtonsBrightness  = ov.WheelButtonsBrightness;
-            WheelFlagsBrightness    = ov.WheelFlagsBrightness;
-            WheelESRpmBrightness    = ov.WheelESRpmBrightness;
             WheelRpmIndicatorMode   = ov.WheelRpmIndicatorMode;
             WheelRpmDisplayMode     = ov.WheelRpmDisplayMode;
             TelemetrySettingsPresent = true;
@@ -408,7 +387,6 @@ namespace MozaPlugin.Devices.Extensions
             WheelESRpmColors        = ov.WheelESRpmColors;
             WheelKnobPrimaryColors    = ov.WheelKnobPrimaryColors;
             WheelKnobRingColors       = ov.WheelKnobRingColors;
-            WheelKnobRingBrightness = ov.WheelKnobRingBrightness;
             WheelKnobDefaultDuringTelemetry = ov.WheelKnobDefaultDuringTelemetry;
             WheelKnobStaticTimeoutMs = ov.WheelKnobStaticTimeoutMs;
         }

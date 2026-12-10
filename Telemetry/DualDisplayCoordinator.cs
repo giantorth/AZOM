@@ -1,9 +1,9 @@
 using System;
-using MozaPlugin.Devices;
-using MozaPlugin.Protocol;
-using MozaPlugin.Devices.Extensions;
+using Azom.Devices;
+using Azom.Protocol;
+using Azom.Devices.Extensions;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>Positive "this bridged dash is a CM2" evidence, OR-ed together per
     /// dash-presence cycle. A CM1 never advertises a tier-def catalog and does not
@@ -25,15 +25,15 @@ namespace MozaPlugin.Telemetry
     /// bus-bridged CM1 (group-0x35, no tier-def catalog) from a real CM2 and
     /// hands off to the CM1 driver, and owns the FSR1/CM1 driver start/stop
     /// gates. The sender/driver instances (<c>_cm2Sender</c>/<c>_cm1Driver</c>/
-    /// <c>_fsr1Driver</c>) stay on <see cref="MozaPlugin"/> (End() teardown +
+    /// <c>_fsr1Driver</c>) stay on <see cref="AzomPlugin"/> (End() teardown +
     /// diagnostics) and are reached via internal fields.
     /// </summary>
     internal sealed class DualDisplayCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly DeviceDetectionState _detectionState;
 
-        internal DualDisplayCoordinator(MozaPlugin plugin, DeviceDetectionState detectionState)
+        internal DualDisplayCoordinator(AzomPlugin plugin, DeviceDetectionState detectionState)
         {
             _plugin = plugin;
             _detectionState = detectionState;
@@ -231,7 +231,7 @@ namespace MozaPlugin.Telemetry
             cm2.EnableHotRenegotiation = _plugin.Settings?.EnableHotRenegotiation ?? true;
             // CM2 channel mappings live under the dash device GUID + the CM2's selected
             // dashboard, independent of the wheel, so the CM2's catalog-synth applies its own.
-            cm2.MappingPageGuid = MozaPlugin.Cm2PageGuid;
+            cm2.MappingPageGuid = AzomPlugin.Cm2PageGuid;
             cm2.MappingDashKeyProvider = _cm2MappingDashKey;
             // A bus-bridged dash of unknown type might be a CM1 (group-0x35) that never
             // advertises a tier-def catalog. Suppress the no-catalog engagement watchdog
@@ -327,7 +327,7 @@ namespace MozaPlugin.Telemetry
         /// <summary>
         /// PollStatus hook, once per CM2 (re)start, after the CM2 advertises its
         /// dashboard list. The active CM2 profile's saved pick
-        /// (<see cref="MozaPlugin.ActiveCm2DashboardName"/>) wins: one kind=4 switches to
+        /// (<see cref="AzomPlugin.ActiveCm2DashboardName"/>) wins: one kind=4 switches to
         /// it and binds it — the display latches value frames only after a host-initiated
         /// switch (DashboardBindingCoordinator's hostEverEngaged rule). Only when the
         /// profile has no pick on this CM2 is the boot slot adopted (saved to the
@@ -413,7 +413,7 @@ namespace MozaPlugin.Telemetry
         // timing from FramesSent>0 (which never happens) wedged the discriminator.
         private DateTime _discriminateSinceUtc = DateTime.MinValue;
         // Set when the dash answers OUR group-0x0E param-read probe with a 0x8E reply
-        // (MozaPlugin.OnMessageReceived → NoteDashParamReadAnswered). The SOLE basis
+        // (AzomPlugin.OnMessageReceived → NoteDashParamReadAnswered). The SOLE basis
         // for latching CM1.
         private volatile bool _dashParamReadAnswered;
         // UtcNow.Ticks of the last probe (Interlocked: 64-bit on a 32-bit host).

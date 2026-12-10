@@ -214,7 +214,7 @@ off:  0    1    2    3  4   5  6   7  8   9 10  11 12  13 14  15  16  17
   ```
   The wheel switches to that page and logs `Table 7, Param 6 Written: <index>`. **Verified 7/7** in `dashboard change through pithouse, connected to base` (no wheel HID activity in that capture; each `g32/81 <N>` write is followed ~20 ms later by the wheel adopting index `N`). PitHouse then re-pushes the `0x40` config sweep and streams the `0x42` record type that matches the new page. *(Earlier drafts of this page mislabeled group `0x32` as a read poll, and then guessed that emitting the `0x42` record type was the switch — both wrong. The `0x32/0x81` write is the selector; the `0x42` stream is just the per-page value data.)*
 - **Wheel-initiated** (button **combo**, no host command). A held modifier — **HID byte 21 bit `0x08`** — plus a direction tap — **HID byte 18 bit `0x01`/`0x04`** — on the 42-byte EP `0x83` input report. The wheel changes its own page in firmware (`0x01` = +1 wrap `18→0`, `0x04` = −1 wrap `0→18`) and reports the new index via the `0x0E` log below. The host sends **no** `g32/81` here — it follows by streaming the matching type. The structured `B8` wheel-input event used by standard display wheels (§ Group 0x43) is **absent** on this gen.
-- **Reading the active index (either path).** The wheel emits an *unsolicited* group-`0x0E` diagnostic log on every change: `[INFO]param_manage.c:340 Table 7, Param 6 Written: <N>`, `N` = absolute index `0..18`. (The `B2/81` ack carries the same value.) So a host can always recover the absolute active dashboard from the serial stream — no HID press-counting needed. **Wheel-initiated path verified** in `Manual dashboard change - Pithouse opened.pcapng`: 46 unsolicited `Table 7, Param 6 Written: N` lines (cmd `0x0E`, dev `0x71`) track a manual `0→18` cycle over 22 s with no host `g32/81`. The plugin follows these via `Fsr1Cm1MappingCoordinator.TryFollowFsr1DashboardLog` (`MozaPlugin.cs`, gated dev `0x71` + `IsFsr1DisplayWheel`).
+- **Reading the active index (either path).** The wheel emits an *unsolicited* group-`0x0E` diagnostic log on every change: `[INFO]param_manage.c:340 Table 7, Param 6 Written: <N>`, `N` = absolute index `0..18`. (The `B2/81` ack carries the same value.) So a host can always recover the absolute active dashboard from the serial stream — no HID press-counting needed. **Wheel-initiated path verified** in `Manual dashboard change - Pithouse opened.pcapng`: 46 unsolicited `Table 7, Param 6 Written: N` lines (cmd `0x0E`, dev `0x71`) track a manual `0→18` cycle over 22 s with no host `g32/81`. The plugin follows these via `Fsr1Cm1MappingCoordinator.TryFollowFsr1DashboardLog` (`AzomPlugin.cs`, gated dev `0x71` + `IsFsr1DisplayWheel`).
 
 `g32/81` is sent **only at switch time** — the single-dashboard gameplay run (`FSR1 with game`) contains zero `g32/81` frames; it just streams the active type. The 19 index positions map **many-to-one** onto the live record types (pages within a dashboard share a layout).
 
@@ -412,8 +412,8 @@ count, not a 0–100 percentage. Observed empirically on ES/ESX hardware (issue 
 sweeping a host 0–100 value made the RPM bar ramp-and-wrap ~3.3 times, i.e. the field
 has a period of roughly 30 counts (0 = off, ~29 = full, values ≥ ~30 wrap). Exact
 maximum unconfirmed against a PitHouse capture (PitHouse's configurator surfaces this
-as a coarser 1–15 scale). The plugin therefore scales SimHub's 0–100 master brightness
-into `0..29` before writing (`EsBrightnessMax` in `MozaPlugin.cs`), kept just under the
+as a coarser 1–15 scale). The plugin therefore scales SimHub's 0–100 RPM-zone brightness (master slider × LEDs limiter)
+into `0..29` before writing (`BrightnessMax.EsWheel` in `Settings/DeviceProfiles/BrightnessMax.cs`), kept just under the
 wrap point so a full slider lands at near-full brightness. Unlike new-protocol wheels,
 old-protocol wheels have no per-frame colour scaling, so this register is the *only* way
 to dim their RPM LEDs.
@@ -665,7 +665,7 @@ Table 8 Params 33–42. Held values aren't cached, so the apply after the wheel
 re-detects writes whatever differs. User edits still write through.
 
 **Identifying a faulted wheel (UID cache).** A faulted CS answers `0x06` (MCU UID)
-but not model-name. `MozaPluginSettings.KnownWheelModels` maps a truncated SHA-256 of
+but not model-name. `AzomPluginSettings.KnownWheelModels` maps a truncated SHA-256 of
 each new-protocol wheel's UID to the model it last reported (never the raw UID; the
 settings file goes into bundles). When model-name is still unanswered 5 s after
 detection and the UID is known, `DeviceProber.TryRestoreWheelModelFromUid` resolves

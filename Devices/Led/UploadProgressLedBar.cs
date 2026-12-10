@@ -1,9 +1,9 @@
 using System;
 using System.Drawing;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     /// <summary>
     /// Repurposes the wheel's RPM bar as a dashboard-upload progress meter, and
@@ -175,7 +175,7 @@ namespace MozaPlugin.Devices.Led
         /// and stands the bar down on the trailing edge. Safe to call from both
         /// senders' ticks — the pacing gates below dedupe.
         /// </summary>
-        internal static void Tick(MozaPlugin? plugin)
+        internal static void Tick(AzomPlugin? plugin)
         {
             if (plugin == null || !plugin.IsDashboardUploadInFlight)
             {
@@ -357,7 +357,7 @@ namespace MozaPlugin.Devices.Led
             // is a ONE-SHOT: repeatedly re-sending all-black would pin the
             // wheel in live-render mode and block its firmware sleep light,
             // which is why the live path sends it once and then goes quiet too.
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null && rpmN > 0 && plugin.Data.IsConnected)
             {
                 var layout = MozaLedDeviceManager.RpmLayout(plugin, rpmN, legacy: false);

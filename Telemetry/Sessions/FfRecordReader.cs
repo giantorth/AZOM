@@ -1,4 +1,4 @@
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Inbound counterpart to <see cref="SessionPropertyPushBuilder.WrapFfRecord"/>:
@@ -72,7 +72,7 @@ namespace MozaPlugin.Telemetry.Sessions
 
             uint wireCrc = ReadU32LE(buf, offset + 5);
             // CRC covers kindAndValue = the `size` bytes starting at the kind.
-            uint calcCrc = global::MozaPlugin.Telemetry.Frames.TierDefinitionBuilder
+            uint calcCrc = global::Azom.Telemetry.Frames.TierDefinitionBuilder
                 .Crc32(buf, offset + 9, (int)size);
             if (calcCrc != wireCrc) return false;
 
