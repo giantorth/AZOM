@@ -318,6 +318,33 @@ namespace MozaPlugin.Devices.Motion
             halfWidth = (float.IsNaN(w) || w < 100f ? 700f : w) / 2.0;
         }
 
+        /// <summary>
+        /// Tilt travel one axis reaches in full control at Max Available Stroke 1.0: where the controller's
+        /// soft limit holds pitch or roll alone (bench 13 Nov 2026: 7.2° of pitch asked gave 49.5 mm,
+        /// 10.6° of roll 51.0 mm).
+        /// </summary>
+        public const double AxisTravelMm = 50.0;
+
+        /// <summary>
+        /// How far the platform goes on each axis alone in full control, rounded down to 0.1: pitch and
+        /// roll as the angles (°) that move an actuator <see cref="AxisTravelMm"/> × Max Available Stroke
+        /// on this rig, heave (mm) as far as f6 is sent (unmeasured against Max Available Stroke). False
+        /// until the rig size and a Max Available Stroke above 0 have been read.
+        /// </summary>
+        public bool TryAxisReach(out double pitchDegrees, out double rollDegrees, out double heaveMm)
+        {
+            float l = Volatile.Read(ref _rigLength), w = Volatile.Read(ref _rigWidth), stroke = Volatile.Read(ref _maxStroke);
+            pitchDegrees = rollDegrees = heaveMm = 0.0;
+            if (float.IsNaN(l) || l < 100f || float.IsNaN(w) || w < 100f || float.IsNaN(stroke) || stroke <= 0f) return false;
+            double travel = AxisTravelMm * Math.Min(1f, stroke);
+            pitchDegrees = FloorTenth(Math.Asin(Math.Min(1.0, travel / (l / 2.0))) * 180.0 / Math.PI);
+            rollDegrees = FloorTenth(Math.Asin(Math.Min(1.0, travel / (w / 2.0))) * 180.0 / Math.PI);
+            heaveMm = FloorTenth(HeaveScaleMm * HeaveMaxShare);
+            return pitchDegrees > 0.0 && rollDegrees > 0.0;
+        }
+
+        private static double FloorTenth(double value) => Math.Floor(value * 10.0) / 10.0;
+
         /// <summary>Full control: multiplier on the engine vibration's frequency (1 = Motion Manager's 25–60 Hz).</summary>
         public void SetEngineVibrationPitch(float factor)
             => _enginePitch = float.IsNaN(factor) ? 1f : Math.Max(0.25f, Math.Min(4f, factor));
@@ -973,45 +1000,6 @@ namespace MozaPlugin.Devices.Motion
             f0 = (float)_poseLimiter.Pitch;
             f1 = (float)_poseLimiter.Roll;
             f6 = (float)PoseLimiter.Inverse(_poseLimiter.HeaveMm + tickMm, HeaveScaleMm, HeaveMaxShare);
-
-            // What the platform is expected to do, for SimHub's VR motion compensation. Heave as the
-            // controller levels it off (Inverse holds the ask within HeaveMaxShare); the tick-over
-            // pulse is a vibration, not a pose, so it is left out.
-            double heaveCap = HeaveScaleMm * HeaveMaxShare;
-            var driven = new MotionDrivenPose(_poseLimiter.IntendedPitchMm, _poseLimiter.IntendedRollMm,
-                Math.Max(-heaveCap, Math.Min(heaveCap, _poseLimiter.HeaveMm)), halfLength, halfWidth);
-            lock (_drivenPoseLock)
-            {
-                _drivenPose = driven;
-                _drivenPoseAtMs = now;
-            }
-        }
-
-        // Written by the lane tick, read by the output's worker thread; the lock only guards the copy.
-        private readonly object _drivenPoseLock = new object();
-        private MotionDrivenPose _drivenPose;
-        private long _drivenPoseAtMs = long.MinValue;
-
-        private void ClearDrivenPose()
-        {
-            lock (_drivenPoseLock) _drivenPoseAtMs = long.MinValue;
-        }
-
-        /// <summary>
-        /// Full control only: the pose last driven, if the lane streams full control and sent it within
-        /// <paramref name="maxAgeMs"/>; false otherwise (game mode, manual mode, not streaming).
-        /// </summary>
-        public bool TryGetDrivenPose(int maxAgeMs, out MotionDrivenPose pose)
-        {
-            pose = default;
-            if (!_fullControl || _phase != MotionLanePhase.Game) return false;
-            long at;
-            lock (_drivenPoseLock)
-            {
-                pose = _drivenPose;
-                at = _drivenPoseAtMs;
-            }
-            return at != long.MinValue && _clock.ElapsedMilliseconds - at <= maxAgeMs;
         }
 
         /// <summary>Front-to-rear actuator spacing as read from the controller (mm); null until read or below 100 mm.</summary>
@@ -1248,7 +1236,6 @@ namespace MozaPlugin.Devices.Motion
             var target = StreamMode;
             // Mode 3 on the way in levels the platform, so the limiter starts from a level pose.
             _poseLimiter.Reset();
-            ClearDrivenPose();
             Array.Clear(_poseSent, 0, 3);
             _poseLive = false;
             _maxPerformanceApplied = _maxPerformance;

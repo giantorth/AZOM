@@ -920,10 +920,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>Компенсация движения VR</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>От передних актуаторов до центра сиденья (мм)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Низ сиденья над полом, платформа запаркована (мм)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Компенсировать углы, в которые фактически выводится платформа</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Точка вращения от сиденья: {0:0} мм вперёд, {1:0} мм вниз</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Максимальная производительность</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Максимальная производительность следует полным углам SimHub без ограничения скорости. При настройках SimHub на максимуме или близко к нему ваш риг, скорее всего, будет подпрыгивать или смещаться. Используйте на свой страх и риск.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Максимальная производительность снимает ограничения хода и скорости. При настройках SimHub на максимуме или близко к нему ваш риг, скорее всего, будет подпрыгивать или смещаться. Используйте на свой страх и риск.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Точка вращения от сиденья: {0:0} мм назад, {1:0} мм вниз</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Поиск FCS...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>ОСИ В РЕАЛЬНОМ ВРЕМЕНИ</value></data>

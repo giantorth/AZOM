@@ -82,6 +82,13 @@ namespace MozaPlugin
                     _pluginManager, _settings.MotionStartModeDefaultedSetups))
                 ScheduleSave();
 
+            // The HMA150 geometry (VR MC pivot, platform limits) in place of a stock 6DOFs Bypass.
+            Integration.Motion.MotionIntegration.MigrateGeometry(_pluginManager);
+
+            // Once per setup: SimHub's pitch, roll and heave axis limits at the platform's reach.
+            Integration.Motion.MotionIntegration.PresetAxisLimits(
+                _pluginManager, _settings.MotionAxisLimitsPresetSetups, lane, ScheduleSave);
+
             if (!lane.IsConnected) return;
             bool dirty = false;
             string port = lane.LastPortName ?? "";

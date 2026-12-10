@@ -919,10 +919,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>VR 모션 보정</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>앞쪽 액추에이터에서 시트 중심까지 (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>플랫폼 주차 시 바닥에서 시트 하단까지 (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>플랫폼이 실제로 구동되는 각도를 보정</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>시트 기준 회전 중심: 앞으로 {0:0} mm, 아래로 {1:0} mm</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>최대 성능</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>최대 성능은 속도 제한 없이 SimHub의 전체 각도를 따릅니다. SimHub 설정이 최대이거나 최대에 가까우면 리그가 튀거나 밀릴 가능성이 높습니다. 사용에 따른 위험은 본인이 부담합니다.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>최대 성능은 이동 거리와 속도 제한을 해제합니다. SimHub 설정이 최대이거나 최대에 가까우면 리그가 튀거나 밀릴 가능성이 높습니다. 사용에 따른 위험은 본인이 부담합니다.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>시트 기준 회전 중심: 뒤로 {0:0} mm, 아래로 {1:0} mm</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>FCS 검색 중...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>실시간 축</value></data>

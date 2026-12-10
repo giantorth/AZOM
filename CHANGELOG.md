@@ -8,13 +8,17 @@ All notable changes to the AZOM plugin are documented here.
 
 ### HMA150 motion platform
 
-- **HMA150 SimHub Motion profile source tilts by SimHub's full angles;** it tilted 90 % of them, so SimHub's pose and VR motion compensation were 10 % ahead of the platform. Set the strength in the SimHub profile; travel, speed and acceleration stay capped unless Max performance is on.
+- **HMA150 tilts by SimHub's pose 1:1;** it tilted 90 % of SimHub's angles and eased large ones off further, so set the strength in the SimHub profile.
+- **HMA150 SimHub Motion setups get axis limits at the platform's reach;** pitch, roll and heave, set once per setup from the rig size and Max Available Stroke, then yours to change.
+- **HMA150 SimHub Motion platform has the HMA150's capacities;** 8° pitch, 14° roll and 75 mm heave, with no yaw, surge or sway effects offered.
+- **HMA150 Max performance only lifts the travel and speed caps;** the angles are 1:1 either way.
+- **HMA150 VR motion compensation follows SimHub's pose;** the platform now tilts as that pose, so the "Compensate the angles the platform is driven to" option is gone.
 
 ## Fixed
 
 ### HMA150 motion platform
 
-- **HMA150 VR motion compensation no longer jumps while motion runs;** since SimHub 9.13.6 the pivot and the driven pose reached SimHub's motion compensation on some frames and not others, so the view jumped in cycles in the headset and the VR MC monitor.
+- **HMA150 VR motion compensation no longer jumps while motion runs;** with SimHub 9.13.6 and later.
 
 ## [1.7.7]
 

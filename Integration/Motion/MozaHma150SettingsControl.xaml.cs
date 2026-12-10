@@ -195,12 +195,6 @@ namespace MozaPlugin.Integration.Motion
             ShowMm(McSeatFromFrontBox, settings?.McSeatFromFrontMm);
             ShowMm(McSeatHeightBox, settings?.McSeatHeightMm);
             McSeatFromFrontBox.IsEnabled = McSeatHeightBox.IsEnabled = McApply.IsEnabled = settings != null;
-            McDrivenPoseCheck.IsChecked = settings?.McUseDrivenPose ?? true;
-            McDrivenPoseCheck.Click += (_, __) =>
-            {
-                var s = _output?.Settings;
-                if (s != null) s.McUseDrivenPose = McDrivenPoseCheck.IsChecked == true;
-            };
             ShowMcPivot();
         }
 
@@ -288,7 +282,6 @@ namespace MozaPlugin.Integration.Motion
             MaxPerformanceCheck.IsEnabled = pose;
             // The warning's own colour ignores IsEnabled, so it is dimmed by hand.
             MaxPerformanceWarning.Opacity = pose ? 1.0 : 0.4;
-            McDrivenPoseCheck.IsEnabled = pose;
         }
 
         // ------------------------------------------------------------ motion effects

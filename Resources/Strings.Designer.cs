@@ -985,7 +985,6 @@ namespace MozaPlugin.Resources
         public static string Motion_Panel_VrMc => Get("Motion_Panel_VrMc");
         public static string Motion_Panel_VrMcSeatFromFront => Get("Motion_Panel_VrMcSeatFromFront");
         public static string Motion_Panel_VrMcSeatHeight => Get("Motion_Panel_VrMcSeatHeight");
-        public static string Motion_Panel_VrMcDrivenPose => Get("Motion_Panel_VrMcDrivenPose");
         public static string Motion_Panel_VrMcPivotFmt => Get("Motion_Panel_VrMcPivotFmt");
         public static string Motion_Panel_MaxPerformance => Get("Motion_Panel_MaxPerformance");
         public static string Motion_Panel_MaxPerformanceWarning => Get("Motion_Panel_MaxPerformanceWarning");

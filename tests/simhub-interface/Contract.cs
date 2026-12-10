@@ -53,7 +53,6 @@ namespace SimHubInterfaceTest
             TrackMap();
             AcRawData();
             PropertyNames();
-            MotionCompensation();
             Reconcile();
         }
 
@@ -372,31 +371,6 @@ namespace SimHubInterfaceTest
             var info = Field(raw, "StaticInfo", null, $"{raw?.Name}.StaticInfo (public field)");
             Field(info?.FieldType, "Track", typeof(string), "StaticInfo.Track (string field)");
             Field(info?.FieldType, "TrackConfiguration", typeof(string), "StaticInfo.TrackConfiguration (string field)");
-        }
-
-        // ── Integration/Motion/Hma150MotionCompensationHook.cs ──────────────────────
-        private void MotionCompensation()
-        {
-            const string A = "Motion MC";
-            var hook = PluginType("MozaPlugin.Integration.Motion.Hma150MotionCompensationHook");
-            string fieldName = Const(hook, "CompensationsField");
-            string updateName = Const(hook, "UpdateMethod");
-
-            var device = HostType("Simhub.Plugins.Motion.Settings.MotionDevice", "SimHub.Plugins.Motion");
-            var field = fieldName == null ? null : Try(() => device?.GetField(fieldName, NonPublicInstance));
-            var mc = field != null && field.FieldType.IsArray ? field.FieldType.GetElementType() : null;
-            Check(A, mc != null && mc.IsInterface,
-                $"MotionDevice.{fieldName} is a non-public instance array of an interface (the MC entries the hook wraps)",
-                device == null ? "MotionDevice unresolved" : field == null ? Nearest(device, fieldName) : $"declared {field.FieldType}",
-                fieldName);
-
-            // The hook's run-time wrapper runs the gate around the interface method that takes the result.
-            var result = HostType("SimHub.Plugins.Motion.Geometry.CompositeGeometryResult", "SimHub.Plugins.Motion");
-            var updates = mc?.GetMethods().Where(m => m.Name == updateName).ToList();
-            Check(A, updates != null && updates.Count == 1 && result != null
-                     && updates[0].GetParameters().Count(p => p.ParameterType == result) == 1,
-                $"{mc?.Name}.{updateName} is the single {updateName} and takes one CompositeGeometryResult",
-                updates == null ? "interface unresolved" : $"{updates.Count} {updateName} method(s)");
         }
 
         // ── Telemetry/SimHubPropertyResolver.cs ─────────────────────────────────────

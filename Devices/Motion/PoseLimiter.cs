@@ -7,10 +7,10 @@ namespace MozaPlugin.Devices.Motion
     /// pitch, roll and heave as sent. Game mode leaves travel and rates to the controller's own
     /// cueing; here the plugin asks for positions, so it bounds them itself:
     /// <list type="bullet">
-    /// <item>travel: pitch and roll are each eased off towards the travel the controller gives one axis
-    /// in game mode, and the furthest any actuator is then meant to move, |heave| + pitch travel + roll
-    /// travel (one corner always has all three the same way), is held to game mode's maximum by
-    /// scaling the whole pose back;</item>
+    /// <item>travel: the furthest any actuator is meant to move, |heave| + pitch travel + roll travel
+    /// (one corner always has all three the same way), is held to game mode's maximum by scaling the
+    /// whole pose back. Each axis on its own is left to SimHub's axis limits, which AZOM sets at the
+    /// controller's reach (<see cref="MozaMotionController.TryAxisReach"/>);</item>
     /// <item>speed and acceleration: each axis, measured as the actuator travel it causes, moves at
     /// no more than a set mm/s and changes speed by no more than a set mm/s².</item>
     /// </list>
@@ -49,19 +49,10 @@ namespace MozaPlugin.Devices.Motion
             Pitch = pitch; Roll = roll; HeaveMm = heaveMm;
             Array.Clear(_x, 0, 3);
             Array.Clear(_v, 0, 3);
-            IntendedPitchMm = IntendedRollMm = 0.0;
             _seeded = false;
         }
 
         private bool _seeded;
-
-        /// <summary>
-        /// Tilt travel one axis may cause at Max Available Stroke 1.0: where the controller's own
-        /// soft limit puts pitch or roll alone in game mode (bench: 49.5 mm at 20° of pitch, 48.0 mm
-        /// of roll). Each axis is eased off towards it on its own, as the controller does, so a
-        /// pinned pitch leaves roll and heave their full size.
-        /// </summary>
-        public const double AxisTravelMm = 50.0;
 
         /// <summary>
         /// The controller's soft limit on a mode 11 angle at Max Available Stroke 1.0, as actuator
@@ -96,9 +87,9 @@ namespace MozaPlugin.Devices.Motion
         /// the pose to send. <paramref name="strokeShare"/> is Max Available Stroke (0..1), which
         /// scales every travel figure as it does in the controller; <paramref name="dtSeconds"/> is
         /// the time since the last call (at most <see cref="MaxStepSeconds"/> is used). The limits act on the travel the platform is meant to end
-        /// up with: each of pitch and roll eased off towards <see cref="AxisTravelMm"/>, their sum
-        /// with heave held to <see cref="FullTravelMm"/>, then speed and acceleration; the angles
-        /// returned are those that give that travel through the controller's own soft limit.
+        /// up with: pitch and roll travel with heave held to <see cref="FullTravelMm"/>, then speed and
+        /// acceleration; the angles returned are those that give that travel through the controller's
+        /// own soft limit.
         /// </summary>
         public void Step(double pitch, double roll, double heaveMm, double dtSeconds,
             double halfLengthMm, double halfWidthMm, double strokeShare, double maxSpeedMmS, double maxAccelMmS2,
@@ -108,14 +99,14 @@ namespace MozaPlugin.Devices.Motion
             if (double.IsNaN(roll) || double.IsInfinity(roll)) roll = 0.0;
             if (double.IsNaN(heaveMm) || double.IsInfinity(heaveMm)) heaveMm = 0.0;
             double stroke = Math.Max(0.0, Math.Min(1.0, strokeShare));
-            double axis = AxisTravelMm * stroke, scale = ControllerTiltScaleMm * stroke;
+            double scale = ControllerTiltScaleMm * stroke;
             // reserveMm: travel kept free for something added to heave after the limiter (the engine tick-over pulse).
             double full = FullTravelMm * stroke;
             double travel = Math.Max(0.0, full - Math.Max(0.0, reserveMm));
 
             // Each axis as the actuator travel it is meant to cause, so one mm/s figure covers all three.
-            double tp = Forward(halfLengthMm * Math.Sin(pitch), axis);
-            double tr = Forward(halfWidthMm * Math.Sin(roll), axis);
+            double tp = halfLengthMm * Math.Sin(pitch);
+            double tr = halfWidthMm * Math.Sin(roll);
             double th = heaveMm;
             double worst = Math.Abs(tp) + Math.Abs(tr) + Math.Abs(th);
             if (worst > travel && worst > 0.0)
@@ -182,18 +173,10 @@ namespace MozaPlugin.Devices.Motion
                 for (int i = 0; i < 3; i++) { _x[i] *= k; _v[i] *= k; }
             }
 
-            IntendedPitchMm = _x[0]; IntendedRollMm = _x[1];
             Pitch = Math.Asin(Math.Max(-1.0, Math.Min(1.0, Inverse(_x[0], scale) / halfLengthMm)));
             Roll = Math.Asin(Math.Max(-1.0, Math.Min(1.0, Inverse(_x[1], scale) / halfWidthMm)));
             HeaveMm = _x[2];
         }
-
-        /// <summary>
-        /// Tilt travel (mm at an actuator) the last <see cref="Step"/> or <see cref="Follow"/> meant pitch
-        /// and roll to cause: what the controller is expected to drive, after its own soft limit.
-        /// </summary>
-        public double IntendedPitchMm { get; private set; }
-        public double IntendedRollMm { get; private set; }
 
         /// <summary>
         /// Max performance: the pose goes out as given, and the motion state follows it (position and
@@ -222,7 +205,6 @@ namespace MozaPlugin.Devices.Motion
                 _seeded = true;
             }
             _x[0] = x0; _x[1] = x1; _x[2] = heaveMm;
-            IntendedPitchMm = x0; IntendedRollMm = x1;
             Pitch = pitch; Roll = roll; HeaveMm = heaveMm;
         }
 
