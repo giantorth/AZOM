@@ -1042,7 +1042,6 @@ Id: {2}</value></data>
   <data name="Share_Reason_Javascript" xml:space="preserve"><value>không thể dùng JavaScript trong ánh xạ chia sẻ</value></data>
   <data name="Share_Reason_NotUsed" xml:space="preserve"><value>bảng điều khiển không dùng kênh này</value></data>
   <data name="Share_Reason_TooLong" xml:space="preserve"><value>dài hơn {0} ký tự</value></data>
-  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>không phải kênh AZOM cung cấp</value></data>
   <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Các kênh AZOM không cung cấp: {0}</value></data>
   <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Thư mục tùy chỉnh của bạn đã có bảng điều khiển trùng tên. Hãy chọn tên khác.</value></data>
   <data name="Status_ShareClashDevice" xml:space="preserve"><value>Thiết bị đã có bảng điều khiển trùng tên.</value></data>

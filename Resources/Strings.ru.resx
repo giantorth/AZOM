@@ -1042,7 +1042,6 @@ Id: {2}</value></data>
   <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript нельзя использовать в общем назначении</value></data>
   <data name="Share_Reason_NotUsed" xml:space="preserve"><value>панель не использует этот канал</value></data>
   <data name="Share_Reason_TooLong" xml:space="preserve"><value>длиннее {0} символов</value></data>
-  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>AZOM не передаёт этот канал</value></data>
   <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Каналы, которые AZOM не передаёт: {0}</value></data>
   <data name="Status_ShareClashBlocked" xml:space="preserve"><value>В вашей папке уже есть панель с таким именем. Выберите другое имя.</value></data>
   <data name="Status_ShareClashDevice" xml:space="preserve"><value>На устройстве есть панель с таким именем.</value></data>

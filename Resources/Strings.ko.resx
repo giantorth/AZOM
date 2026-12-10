@@ -1041,7 +1041,6 @@ Id: {2}</value></data>
   <data name="Share_Reason_Javascript" xml:space="preserve"><value>공유 매핑에서는 JavaScript를 쓸 수 없음</value></data>
   <data name="Share_Reason_NotUsed" xml:space="preserve"><value>대시보드가 이 채널을 쓰지 않음</value></data>
   <data name="Share_Reason_TooLong" xml:space="preserve"><value>{0}자 초과</value></data>
-  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>AZOM이 공급하는 채널이 아님</value></data>
   <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>AZOM이 공급하지 않는 채널: {0}</value></data>
   <data name="Status_ShareClashBlocked" xml:space="preserve"><value>사용자 지정 폴더에 같은 이름의 대시보드가 있습니다. 다른 이름을 선택하세요.</value></data>
   <data name="Status_ShareClashDevice" xml:space="preserve"><value>장치에 같은 이름의 대시보드가 있습니다.</value></data>

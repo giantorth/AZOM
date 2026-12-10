@@ -1042,7 +1042,6 @@ Id: {2}</value></data>
   <data name="Share_Reason_Javascript" xml:space="preserve"><value>共享映射中不能使用 JavaScript</value></data>
   <data name="Share_Reason_NotUsed" xml:space="preserve"><value>仪表板未使用此通道</value></data>
   <data name="Share_Reason_TooLong" xml:space="preserve"><value>超过 {0} 个字符</value></data>
-  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>不是 AZOM 提供数据的通道</value></data>
   <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>AZOM 不提供数据的通道：{0}</value></data>
   <data name="Status_ShareClashBlocked" xml:space="preserve"><value>您的自定义文件夹中已有同名仪表板。请换一个名称。</value></data>
   <data name="Status_ShareClashDevice" xml:space="preserve"><value>设备上已有同名仪表板。</value></data>

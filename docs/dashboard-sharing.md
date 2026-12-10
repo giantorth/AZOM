@@ -103,7 +103,8 @@ fit. The catalog index carries the same derived fields so Browse can filter on t
 profile → Telemetry.json. Keep the entries that differ from Telemetry.json's `simhub_property`.
 The export dialog lists them, and each can be unticked. Sending only the delta lets later
 Telemetry.json fixes still reach importers. The author's master defaults are included because
-the dashboard was tested with them.
+the dashboard was tested with them. A custom channel (a URL Telemetry.json doesn't declare) is
+exported when the dashboard maps it; channel defaults only cover Telemetry.json channels.
 
 **Import = per-dashboard overrides, never a channel-defaults profile.** Borrowed channels
 (djson conversions) repurpose catalog URLs. As master defaults they would leak into every other
@@ -165,10 +166,10 @@ import enforces it. Both run the same fixture corpus (good and bad bundles) so t
 | Archive | zip ≤ 10 MB; ≤ 40 MB actually inflated (not header-declared); ≤ 512 entries; only the paths above; no duplicates |
 | manifest | `format` 1 (higher = "update AZOM"); `name` ≤ 64 chars in `MzdashWriter.SafeName`'s charset, not a Windows reserved name; author ≤ 64 single-line, description ≤ 2000; ≤ 8 lower-case tags; license from an allowlist (export always writes `CC-BY-4.0`, the only one the catalog accepts) |
 | mzdash | UTF-8 JSON ≤ 8 MB; root `Window.qml` with id 0; ids unique integers 0–9999; a canvas; nodes ≤ `DjsonConverter.DefaultMaxNodes` (817, the largest proven; 8006 locked a wheel's firmware) |
-| Channels | a referenced URL missing from `Data/Telemetry.json` is a **warning** (firmware can know channels the plugin doesn't feed); URLs include unit variants such as `TyrePressureFL&kpa` and `TyreTempFrontLeft&unit=F`; the catalog fetches Telemetry.json from the plugin repo's `main` at validate time |
+| Channels | a referenced URL that is neither in `Data/Telemetry.json` nor mapped by the bundle is a **warning** (nothing feeds it until the importer maps it); URLs include unit variants such as `TyrePressureFL&kpa` and `TyreTempFrontLeft&unit=F`; the catalog fetches Telemetry.json from the plugin repo's `main` at validate time |
 | Images | referenced set == bundled set; `hex == MD5(bytes)`; content is PNG/JPEG/BMP/GIF |
 | Previews | PNG, numbered 1…n without gaps, ≤ 1 MB each, ≤ 2× canvas |
-| Mappings | keys are Telemetry.json channels the mzdash references; formula policy (≤ 1024 chars) |
+| Mappings | keys are channels the mzdash references, Telemetry.json or custom; formula policy (≤ 1024 chars) |
 
 For scale, the 29 wheel dashboards: 8–93 nodes, 20–390 KB mzdash; the largest converted one is
 652 nodes / 2.3 MB.

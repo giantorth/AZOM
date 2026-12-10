@@ -1107,7 +1107,6 @@ namespace Azom.Resources
         public static string Share_Reason_Javascript => Get("Share_Reason_Javascript");
         public static string Share_Reason_NotUsed => Get("Share_Reason_NotUsed");
         public static string Share_Reason_TooLong => Get("Share_Reason_TooLong");
-        public static string Share_Reason_UnknownChannel => Get("Share_Reason_UnknownChannel");
         public static string Share_Warn_UnknownChannels => Get("Share_Warn_UnknownChannels");
         public static string Status_ShareClashBlocked => Get("Status_ShareClashBlocked");
         public static string Status_ShareClashDevice => Get("Status_ShareClashDevice");

@@ -1049,7 +1049,6 @@ Id: {2}</value></data>
   <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript can't be used in a shared mapping</value></data>
   <data name="Share_Reason_NotUsed" xml:space="preserve"><value>the dashboard doesn't use this channel</value></data>
   <data name="Share_Reason_TooLong" xml:space="preserve"><value>longer than {0} characters</value></data>
-  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>not a channel AZOM feeds</value></data>
   <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Channels AZOM doesn't feed: {0}</value></data>
   <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Your custom folder has a dashboard with this name. Choose another name.</value></data>
   <data name="Status_ShareClashDevice" xml:space="preserve"><value>A dashboard with this name is on the device.</value></data>

@@ -118,27 +118,32 @@ namespace Azom.UI.DashboardShare
                 .GroupBy(c => c.Url, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.OrdinalIgnoreCase);
 
+            var store = plugin.DashProfileStore;
             foreach (var url in channels)
             {
-                var store = plugin.DashProfileStore;
-                if (!store.TryResolveDefaultBinding(url, out var catalogProp, out var catalogScale, includeProfileDefaults: false))
-                    continue;
-                if (DashboardProfileStore.IsInternalChannel(catalogProp)) continue;
-                store.TryResolveDefaultBinding(url, out var defaultProp, out var defaultScale);
-
                 string? own = bucket != null && bucket.TryGetValue(url, out var v) && !string.IsNullOrWhiteSpace(v)
                     ? v.Trim() : null;
-                string value = own ?? defaultProp.Trim();
-                // Any override runs at scale 1, so it differs from the catalog binding
-                // unless that is the same property at scale 1 too.
-                bool overridden = own != null
-                    || !string.Equals(defaultProp, catalogProp, StringComparison.Ordinal)
-                    || defaultScale != catalogScale;
-                if (!overridden) continue;
-                if (string.Equals(value, catalogProp, StringComparison.Ordinal) && catalogScale == 1.0) continue;
+                string value;
+                if (store.TryResolveDefaultBinding(url, out var catalogProp, out var catalogScale, includeProfileDefaults: false))
+                {
+                    if (DashboardProfileStore.IsInternalChannel(catalogProp)) continue;
+                    store.TryResolveDefaultBinding(url, out var defaultProp, out var defaultScale);
+                    value = own ?? defaultProp.Trim();
+                    // Any override runs at scale 1, so it differs from the catalog binding
+                    // unless that is the same property at scale 1 too.
+                    bool overridden = own != null
+                        || !string.Equals(defaultProp, catalogProp, StringComparison.Ordinal)
+                        || defaultScale != catalogScale;
+                    if (!overridden) continue;
+                    if (string.Equals(value, catalogProp, StringComparison.Ordinal) && catalogScale == 1.0) continue;
+                }
+                // Custom channel (not in Telemetry.json): only this dashboard's own
+                // mapping feeds it; channel defaults apply to Telemetry.json channels only.
+                else if (own != null) value = own;
+                else continue;
 
                 value = catalog.NormalizePropertyNames(value);
-                var why = ShareBundleFormat.CheckMapping(url, value, used, catalog, out string detail);
+                var why = ShareBundleFormat.CheckMapping(url, value, used, out string detail);
                 draft.Mappings.Add(new ShareMappingRow
                 {
                     Url = url,

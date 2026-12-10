@@ -12,7 +12,8 @@ namespace Azom.UI.DashboardShare
         /// <summary>Channel URLs an mzdash's text references.</summary>
         ICollection<string> ReferencedChannels(string mzdashText);
 
-        /// <summary>True when Telemetry.json declares the channel, i.e. the plugin can feed it.</summary>
+        /// <summary>True when Telemetry.json declares the channel, i.e. the plugin feeds it
+        /// without a mapping.</summary>
         bool IsKnownChannel(string url);
 
         /// <summary>Images an mzdash's text references, lower-case (hex, extension).</summary>

@@ -45,7 +45,6 @@ namespace Azom.UI.DashboardShare
         {
             switch (why)
             {
-                case MappingRejection.UnknownChannel: return Strings.Share_Reason_UnknownChannel;
                 case MappingRejection.NotUsed: return Strings.Share_Reason_NotUsed;
                 case MappingRejection.Empty: return Strings.Share_Reason_Empty;
                 case MappingRejection.TooLong: return string.Format(Strings.Share_Reason_TooLong, ShareFormulaPolicy.MaxLength);

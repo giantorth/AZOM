@@ -1047,7 +1047,6 @@ Id: {2}</value></data>
   <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript kan ikke brukes i en delt tilpasning</value></data>
   <data name="Share_Reason_NotUsed" xml:space="preserve"><value>dashbordet bruker ikke denne kanalen</value></data>
   <data name="Share_Reason_TooLong" xml:space="preserve"><value>lengre enn {0} tegn</value></data>
-  <data name="Share_Reason_UnknownChannel" xml:space="preserve"><value>ikke en kanal AZOM leverer</value></data>
   <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Kanaler AZOM ikke leverer: {0}</value></data>
   <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Den egendefinerte mappen din har et dashbord med dette navnet. Velg et annet navn.</value></data>
   <data name="Status_ShareClashDevice" xml:space="preserve"><value>Det finnes et dashbord med dette navnet på enheten.</value></data>

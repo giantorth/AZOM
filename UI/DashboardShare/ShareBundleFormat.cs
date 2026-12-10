@@ -299,25 +299,26 @@ namespace Azom.UI.DashboardShare
 
             var channels = catalog.ReferencedChannels(text).ToList();
             bundle.Channels = channels;
-            var unknown = channels.Where(u => !catalog.IsKnownChannel(u)).ToList();
+            // A custom channel the bundle maps is fed through that mapping.
+            var unknown = channels.Where(u => !catalog.IsKnownChannel(u) && !bundle.Manifest.Mappings.ContainsKey(u)).ToList();
             if (unknown.Count > 0)
                 problems.Add(new ShareProblem(ShareProblemCode.UnknownChannels, string.Join(", ", unknown)));
 
             var used = new HashSet<string>(channels, StringComparer.OrdinalIgnoreCase);
             foreach (var kv in bundle.Manifest.Mappings.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
             {
-                var why = CheckMapping(kv.Key, kv.Value, used, catalog, out string detail);
+                var why = CheckMapping(kv.Key, kv.Value, used, out string detail);
                 if (why != null) problems.Add(ShareProblem.Mapping(kv.Key, why.Value, detail));
             }
             return problems;
         }
 
-        /// <summary>Why one mapping can't be shared, or null when it can.</summary>
+        /// <summary>Why one mapping can't be shared, or null when it can. Any channel the
+        /// dashboard references may be mapped, Telemetry.json or custom.</summary>
         internal static MappingRejection? CheckMapping(string url, string value, ISet<string> usedChannels,
-            IShareCatalog catalog, out string detail)
+            out string detail)
         {
             detail = "";
-            if (!catalog.IsKnownChannel(url)) return MappingRejection.UnknownChannel;
             if (!usedChannels.Contains(url)) return MappingRejection.NotUsed;
             var check = ShareFormulaPolicy.Check(value);
             detail = check.Detail;

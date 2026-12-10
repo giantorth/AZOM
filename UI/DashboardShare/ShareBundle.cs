@@ -30,7 +30,6 @@ namespace Azom.UI.DashboardShare
 
     internal enum MappingRejection
     {
-        UnknownChannel,
         NotUsed,
         Empty,
         TooLong,
