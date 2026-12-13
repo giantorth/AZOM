@@ -52,6 +52,7 @@ namespace Azom.UI
 
             if (!shown) return;
 
+            RefreshFirmwareUpdateCard();
             foreach (var row in report.Devices) row.CanOpenSettings = IsTabShown(TabFor(row.Tab));
             bool counter = _statusCounterGate.TryPass();
             if (!DeviceStatusRow.ListEquals(_statusDevices, report.Devices))

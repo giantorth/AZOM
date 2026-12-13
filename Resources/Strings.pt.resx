@@ -1166,4 +1166,18 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>nº de série …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID do MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Não informa número de série; usa {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Atualizar firmware</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>O SimHub vai libertar todos os dispositivos MOZA e abrir a ferramenta de firmware da MOZA. Os dispositivos voltam a ligar-se quando a ferramenta for fechada. Continuar?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Ferramenta de firmware não encontrada — instale o MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Aguarde que o envio do painel termine.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Aguarde que a calibração do mBooster termine.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>A libertar os dispositivos…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>A aguardar o fecho de {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Ferramenta de firmware em execução — dispositivos libertados.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>A aguardar que o MOZA Device Service termine…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Não foi possível iniciar a ferramenta de firmware: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Atualização de firmware</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Libertado para a atualização de firmware.</value></data>
 </root>

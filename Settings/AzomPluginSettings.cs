@@ -189,6 +189,9 @@ namespace Azom.Settings
         // Connection enabled (persisted toggle)
         public bool ConnectionEnabled { get; set; } = true;
 
+        // FirmwareManager's -branch argument (docs/firmware-update.md): "release" or "beta".
+        public string FirmwareUpdateBranch { get; set; } = "release";
+
         // Last model name each new-protocol wheel reported, keyed by a hash of its
         // MCU UID (never the raw UID — this file goes into diagnostics bundles).
         // Lets DeviceProber identify a wheel whose firmware still answers the UID

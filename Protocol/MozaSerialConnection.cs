@@ -231,6 +231,25 @@ namespace Azom.Protocol
         public static bool IsPortHeld(string? portName) =>
             !string.IsNullOrEmpty(portName) && _activePorts.ContainsKey(portName!);
 
+        /// <summary>Ports held by a live connection in this process.</summary>
+        public static int LivePortCount => _activePorts.Count;
+
+        /// <summary>
+        /// Every serial handle this process still has, or is still opening or
+        /// closing on a worker: live connections, opens/closes past their wait,
+        /// abandoned probe threads, Wine warm-ups. Empty = nothing of ours is on a
+        /// port.
+        /// </summary>
+        public static string[] HandlesInFlight()
+        {
+            var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in _activePorts.Keys) names.Add(p);
+            foreach (var kv in s_portBusy) names.Add($"{kv.Key} ({kv.Value.What})");
+            foreach (var p in _probeInFlight.Keys) names.Add($"{p} (probe)");
+            foreach (var n in WineDevicePathMozaPort.WarmUpsInFlight()) names.Add($"{n} (warm-up)");
+            return names.ToArray();
+        }
+
         // PID filter for port discovery; null PID = probe-based (unknown).
         private readonly Func<string?, bool>? _pidFilter;
         private readonly MozaProbeTarget _probeTarget;
@@ -858,6 +877,8 @@ namespace Azom.Protocol
         {
             if (_shutdownRequested)
                 return false;
+            if (DeviceIoGate.IsHeld)
+                return false;
 
             // Tear down any stale threads/port from a previous dead session
             // (e.g. after sleep/resume killed the tty but handle stayed open).
@@ -1046,6 +1067,14 @@ namespace Azom.Protocol
                 var ex = error ?? new IOException("open returned no port");
                 RecordOpenFailure(a.PortName, ClassifyOpenFailure(ex), ex);
                 MozaLog.Error($"[AZOM] Failed to connect to {a.PortName}: {ex.Message}");
+                return false;
+            }
+            // The gate went up while this open was in flight.
+            if (DeviceIoGate.IsHeld)
+            {
+                MozaLog.Info($"[AZOM] {a.PortName}: device I/O held ({DeviceIoGate.Holds}) — closing the just-opened port");
+                ClosePortBounded(port, a.PortName);
+                ReleaseBusy(a.PortName, a.Busy);
                 return false;
             }
             try

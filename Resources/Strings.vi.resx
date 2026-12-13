@@ -1167,4 +1167,18 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>số sê-ri …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Không báo số sê-ri; dùng {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Cập nhật firmware</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Bản beta</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub sẽ giải phóng mọi thiết bị MOZA và mở công cụ firmware của MOZA. Thiết bị sẽ kết nối lại khi công cụ được đóng. Tiếp tục?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Không thấy công cụ firmware — hãy cài MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Hãy chờ tải lên bảng điều khiển xong.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Hãy chờ hiệu chỉnh mBooster xong.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Đang giải phóng thiết bị…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Đang chờ đóng {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Công cụ firmware đang chạy — đã giải phóng thiết bị.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Đang chờ MOZA Device Service thoát…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Không khởi động được công cụ firmware: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Cập nhật firmware</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Đã giải phóng để cập nhật firmware.</value></data>
 </root>

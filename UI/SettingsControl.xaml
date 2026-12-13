@@ -419,6 +419,23 @@
                             <ItemsControl x:Name="StatusOfflineList" Focusable="False"
                                           ItemTemplate="{StaticResource DeviceStatusRowTemplate}"/>
                         </ctrl:SectionCard>
+                        <!-- MOZA's FirmwareManager from the PitHouse install; every device is
+                             released while it runs (SettingsControl.FirmwareUpdate.cs,
+                             docs/firmware-update.md). -->
+                        <ctrl:SectionCard Title="{x:Static res:Strings.Section_StatusFirmware}" Icon="{StaticResource IconBolt}">
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button x:Name="FirmwareUpdateButton" Content="{x:Static res:Strings.Button_UpdateFirmware}"
+                                        Click="FirmwareUpdateButton_Click" MinWidth="120" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="FirmwareBranchCombo" MinWidth="110" Margin="10,0,0,0"
+                                          VerticalAlignment="Center"
+                                          SelectionChanged="FirmwareBranchCombo_SelectionChanged"/>
+                                <Button x:Name="FirmwareUpdateCancelButton" Content="{x:Static res:Strings.Button_Cancel}"
+                                        Click="FirmwareUpdateCancelButton_Click" Margin="10,0,0,0"
+                                        VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="FirmwareUpdateStatusText" Style="{StaticResource MutedHintText}"
+                                           VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </ctrl:SectionCard>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

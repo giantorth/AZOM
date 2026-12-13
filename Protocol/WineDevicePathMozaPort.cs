@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 
@@ -39,6 +40,9 @@ namespace Azom.Protocol
         // Unix nodes whose warm-up stty is still running (an abandoned timeout).
         private static readonly ConcurrentDictionary<string, byte> s_warmUpInFlight =
             new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
+
+        /// <summary>Unix nodes a native warm-up still has open.</summary>
+        internal static ICollection<string> WarmUpsInFlight() => s_warmUpInFlight.Keys;
 
         private readonly object _gate = new object();
         private IntPtr _handle = INVALID_HANDLE;

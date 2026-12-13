@@ -313,7 +313,7 @@ namespace Azom.Devices.MBooster
         /// </summary>
         public void Refresh()
         {
-            if (_isShuttingDown()) return;
+            if (_isShuttingDown() || DeviceIoGate.IsHeld) return;
 
             var ports = MozaPortDiscovery.Instance.EnumerateMatching(MozaUsbIds.IsMBoosterPid);
 
@@ -1386,6 +1386,47 @@ namespace Azom.Devices.MBooster
                 _byIdentity.TryGetValue(identity, out var c);
                 return c;
             }
+        }
+
+        /// <summary>
+        /// Close and drop every USB lane, the same as their ports vanishing. Not
+        /// terminal: the next <see cref="Refresh"/> rediscovers them. Routed lanes
+        /// stay — they hold no port, and their owner's pipe is closed separately.
+        /// </summary>
+        public void ReleaseUsbLanes()
+        {
+            List<MBoosterDeviceController> removed;
+            lock (_lock)
+            {
+                removed = _order.Where(c => !c.IsRouted).ToList();
+                if (removed.Count == 0) return;
+                foreach (var c in removed)
+                {
+                    _byIdentity.Remove(c.Identity);
+                    _order.Remove(c);
+                }
+                _orderSnapshot = _order.ToArray();
+                Volatile.Write(ref _controllerCount, _order.Count);
+                ClearHidPairingsLocked();
+            }
+            foreach (var c in removed)
+            {
+                MozaLog.Info($"[AZOM/mBooster] Released {MBoosterDeviceController.ShortIdentity(c.Identity)} on {c.PortName}");
+                try { c.Dispose(); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Dispose: {ex.Message}"); }
+                try { CalibrationRunnerOrNull?.OnDeviceRemoved(c); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] runner OnDeviceRemoved: {ex.Message}"); }
+            }
+        }
+
+        /// <summary>
+        /// Suspend or resume the effects of every routed lane. Suspending queues the
+        /// disable frames and restores Brake Fade, so nothing stays latched when the
+        /// owner's pipe is closed on purpose.
+        /// </summary>
+        public void SetRoutedEffectsSuspended(bool on)
+        {
+            MBoosterDeviceController[] routed;
+            lock (_lock) routed = _order.Where(c => c.IsRouted).ToArray();
+            foreach (var c in routed) c.SetEffectsSuspended(on);
         }
 
         public void Dispose()

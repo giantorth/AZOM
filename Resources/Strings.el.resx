@@ -1166,4 +1166,18 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>σειριακός …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID του MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Δεν αναφέρει σειριακό αριθμό· χρησιμοποιεί το {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Υλικολογισμικό</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Ενημέρωση υλικολογισμικού</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Δοκιμαστική</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>Το SimHub θα αποδεσμεύσει όλες τις συσκευές MOZA και θα ανοίξει το εργαλείο υλικολογισμικού της MOZA. Οι συσκευές επανασυνδέονται μόλις κλείσει το εργαλείο. Συνέχεια;</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Δεν βρέθηκε το εργαλείο υλικολογισμικού — εγκαταστήστε το MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Περιμένετε να ολοκληρωθεί η μεταφόρτωση της οθόνης.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Περιμένετε να ολοκληρωθεί η βαθμονόμηση του mBooster.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Αποδέσμευση συσκευών…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Αναμονή για κλείσιμο του {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Το εργαλείο υλικολογισμικού εκτελείται — οι συσκευές αποδεσμεύτηκαν.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Αναμονή για τερματισμό του MOZA Device Service…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Το εργαλείο υλικολογισμικού δεν ξεκίνησε: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Ενημέρωση υλικολογισμικού</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Αποδεσμεύτηκε για την ενημέρωση υλικολογισμικού.</value></data>
 </root>

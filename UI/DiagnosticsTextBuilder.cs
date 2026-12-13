@@ -288,6 +288,14 @@ namespace Azom.UI
                     (f.FromProbe ? " (probe of saved port)" : "") +
                     (f.Kind != ConnectionFailureKind.None && !string.IsNullOrEmpty(f.Message) ? $"  \"{f.Message}\"" : ""));
             }
+
+            // Device I/O gate (Connection toggle, firmware update mode).
+            var inFlight = MozaSerialConnection.HandlesInFlight();
+            var fw = plugin.FirmwareUpdate;
+            sb.AppendLine(
+                $"DeviceIo:       holds={DeviceIoGate.Holds} released={(plugin.DeviceIoReleased ? "yes" : "no")} " +
+                $"firmware={fw?.Phase.ToString() ?? "-"} handles={(inFlight.Length == 0 ? "-" : string.Join(", ", inFlight))}" +
+                (fw?.LastError is string fwErr ? $"  \"{fwErr}\"" : ""));
             return sb.ToString();
         }
 

@@ -949,50 +949,17 @@ namespace Azom
             });
         }
 
+        /// <summary>
+        /// Off releases every MOZA device and keeps them closed; on hands them back
+        /// to the hot-plug path (AzomPlugin.DeviceIo.cs). Runs in the background.
+        /// </summary>
         internal void SetConnectionEnabled(bool enabled)
         {
             _settings.ConnectionEnabled = enabled;
             SaveSettings();
-
-            if (enabled)
-            {
-                _reconnectTimer.Start();
-                // Manual re-enable re-arms the display-wedge recovery one-shot
-                // so a user who toggled Connection off then on after a wedge
-                // gets a fresh recovery attempt.
-                DisplayWedgeRecoveryFired = false;
-                // Re-arm base→hub migration: a user toggling Connection wants a
-                // clean re-evaluation of where the wheel actually is.
-                _connectionCoordinator?.ResetHubWheelMigrationState();
-                MozaLog.Info("[AZOM] Connection enabled");
-            }
-            else
-            {
-                _reconnectTimer.Stop();
-                _hardwareApplier.ClearLedsOnHardware();
-                _telemetrySender?.Stop();
-                _connection?.Disconnect();
-                // Deliberate disable — clear any classified failure so the UI
-                // doesn't keep showing a "port in use" banner after the user
-                // has intentionally turned the connection off.
-                _connection?.ResetFailureState();
-                // A manual Disconnect() raises no Disconnected event, so run the
-                // handlers each pipe's loss would have. The ports are already
-                // closed, so none of them reaches the wire.
-                OnSerialDisconnected();
-                _ab9Manager?.Disconnect();
-                _hubManager?.Disconnect();
-                OnHubDisconnected();
-                OnBaseDisconnected();
-                // Disable-only. After the disconnects (they join the dispatch
-                // threads), so no in-flight ACK can re-claim an owner.
-                _deviceProber?.ReleasePeripheralOwnership();
-                DetectionState.ClearPeripheralsOwnedBy(null);
-                // A rim reset keeps a standalone-USB dash; disabling drops it too.
-                DetectionState.DashDetected = false;
-                DetectionState.Ab9Detected = false;
-                MozaLog.Info("[AZOM] Connection disabled");
-            }
+            MozaLog.Info(enabled ? "[AZOM] Connection enabled" : "[AZOM] Connection disabled");
+            if (enabled) ReleaseDeviceIoHold(Protocol.DeviceIoHold.ConnectionDisabled);
+            else HoldDeviceIo(Protocol.DeviceIoHold.ConnectionDisabled);
         }
 
         public System.Windows.Controls.Control GetWPFSettingsControl(PluginManager pluginManager)

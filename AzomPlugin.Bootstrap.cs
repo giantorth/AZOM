@@ -90,6 +90,8 @@ namespace Azom
             {
                 _data = new MozaData();
                 _settings = LoadSettings(pluginManager);
+                // Before anything can open a device (docs/firmware-update.md).
+                InitDeviceIoGate();
                 LoadBitePointTravel();
                 _fsr1Cm1Mapping = new Fsr1Cm1MappingCoordinator(this);
                 _profileCoordinator = new ProfileCoordinator(this);
@@ -987,6 +989,8 @@ namespace Azom
                 _sdk = new Sdk.SdkLifecycleCoordinator(_data, _hardwareApplier);
                 _sdk.SetEmulationEnabled(_settings.SdkEmulationEnabled);
                 _sdk.SetUdpControlEnabled(_settings.UdpControlEnabled);
+
+                StartDeviceIoWatch();
             }
             catch (Exception ex)
             {

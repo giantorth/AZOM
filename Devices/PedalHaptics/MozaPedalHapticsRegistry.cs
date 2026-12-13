@@ -154,7 +154,7 @@ namespace Azom.Devices.PedalHaptics
         /// </summary>
         public void Refresh()
         {
-            if (_disposed) return;
+            if (_disposed || DeviceIoGate.IsHeld) return;
 
             _tick++;
             SyncUsbLanes();
@@ -339,23 +339,35 @@ namespace Azom.Devices.PedalHaptics
             System.Threading.Volatile.Write(ref _snapshot, next);
         }
 
+        /// <summary>
+        /// Close and drop every USB lane. Not terminal: the next
+        /// <see cref="Refresh"/> rediscovers them. Routed lanes stay — they hold
+        /// no port, and their owner's pipe is closed separately.
+        /// </summary>
+        public void ReleaseUsbLanes() => DropLanes(c => !c.IsRouted);
+
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
+            DropLanes(_ => true);
+        }
 
-            PedalHapticsDeviceController[] all;
+        private void DropLanes(Func<PedalHapticsDeviceController, bool> which)
+        {
+            List<PedalHapticsDeviceController> dropped;
             lock (_lock)
             {
-                all = _devices.Values.ToArray();
-                _devices.Clear();
-                System.Threading.Volatile.Write(ref _snapshot, Array.Empty<PedalHapticsDeviceController>());
+                dropped = _devices.Values.Where(which).ToList();
+                foreach (var key in _devices.Where(kv => which(kv.Value)).Select(kv => kv.Key).ToList())
+                    _devices.Remove(key);
+                RebuildSnapshotLocked();
             }
 
-            foreach (var c in all)
+            foreach (var c in dropped)
             {
                 c.DetectedRisingEdge -= OnControllerDetected;
-                try { c.Dispose(); } catch { /* shutting down */ }
+                try { c.Dispose(); } catch { /* port already gone */ }
             }
         }
     }

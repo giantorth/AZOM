@@ -1166,4 +1166,18 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>일련번호 …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU 고유 ID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>일련번호를 보고하지 않아 {0}을(를) 사용합니다.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>펌웨어</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>펌웨어 업데이트</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>베타</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub가 모든 MOZA 장치를 해제하고 MOZA 펌웨어 도구를 엽니다. 도구를 닫으면 장치가 다시 연결됩니다. 계속하시겠습니까?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>펌웨어 도구를 찾을 수 없음 — MOZA Pit House를 설치하세요.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>대시보드 업로드가 끝날 때까지 기다리세요.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>mBooster 보정이 끝날 때까지 기다리세요.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>장치 해제 중…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>{0} 닫히기를 기다리는 중…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>펌웨어 도구 실행 중 — 장치 해제됨.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>MOZA Device Service 종료 대기 중…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>펌웨어 도구를 시작하지 못함: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>펌웨어 업데이트</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>펌웨어 업데이트를 위해 해제됨.</value></data>
 </root>

@@ -116,6 +116,12 @@ namespace Azom.Protocol
             lock (_streamsLock) return _livePids.Values.Distinct().ToArray();
         }
 
+        /// <summary>MOZA HID streams currently open.</summary>
+        public int OpenStreamCount
+        {
+            get { lock (_streamsLock) return _liveStreams.Count; }
+        }
+
         private void TrackStream(HidStream stream, ushort pid)
         {
             lock (_streamsLock)
@@ -222,6 +228,17 @@ namespace Azom.Protocol
             var ignoredPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             while (!_stop)
             {
+                // Device I/O held: the wait below already closed every stream.
+                if (DeviceIoGate.IsHeld)
+                {
+                    _data.IsHidConnected = false;
+                    _data.IsStalksConnected = false;
+                    _data.IsAb9HidConnected = false;
+                    _data.Fcs.IsHidConnected = false;
+                    SleepInterruptible(500);
+                    continue;
+                }
+
                 var devices = FindMozaDevices(ignoredPaths);
                 _data.IsStalksConnected = devices.Any(d => d.Item3 == MozaHidClass.Stalks);
                 _data.IsAb9HidConnected = false;
@@ -245,6 +262,7 @@ namespace Azom.Protocol
                 {
                     var (device, usages, deviceClass, identity) = d;
                     string path = DevicePathOf(device);
+                    if (DeviceIoGate.IsHeld) return false;
                     if (!device.TryOpen(out HidStream stream))
                     {
                         failedOpens[path] = d;
@@ -312,7 +330,7 @@ namespace Azom.Protocol
                     // gone). Retry refused opens, then descriptor-walk only Moza
                     // HID paths that are neither open, ignored nor pending retry.
                     int sinceScanMs = 0;
-                    while (!_stop && threads.Count > 0 && threads.All(t => t.IsAlive))
+                    while (!_stop && !DeviceIoGate.IsHeld && threads.Count > 0 && threads.All(t => t.IsAlive))
                     {
                         SleepInterruptible(250);
                         sinceScanMs += 250;

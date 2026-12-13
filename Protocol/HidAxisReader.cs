@@ -154,6 +154,7 @@ namespace Azom.Protocol
         // Reads until the target changes, the device goes away, or Dispose.
         private void ReadUntilChanged(HidAxisSelection target)
         {
+            if (DeviceIoGate.BlocksVendor(target.VendorId)) return;
             string? path = HidAxisCatalog.Resolve(target);
             if (path == null) return;
             HidDevice? device = null;
@@ -190,6 +191,7 @@ namespace Azom.Protocol
                 {
                     lock (_lock)
                         if (_target == null || !_target.SameAxis(target)) return;
+                    if (DeviceIoGate.BlocksVendor(target.VendorId)) return;
                     int n;
                     try { n = stream.Read(buffer, 0, buffer.Length); }
                     catch (TimeoutException) { continue; }

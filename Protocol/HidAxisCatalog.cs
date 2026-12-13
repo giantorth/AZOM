@@ -102,6 +102,7 @@ namespace Azom.Protocol
                 if (path.Length == 0) continue;
                 try
                 {
+                    if (DeviceIoGate.BlocksVendor(dev.VendorID)) continue;
                     using (var layout = HidInputLayout.Open(path))
                     {
                         var axes = AxesOf(layout);
@@ -122,6 +123,7 @@ namespace Azom.Protocol
         /// present, else the first device with the same VID/PID carrying the axis.</summary>
         public static string? Resolve(HidAxisSelection sel)
         {
+            if (DeviceIoGate.BlocksVendor(sel.VendorId)) return null;
             IEnumerable<HidDevice> devices;
             try { devices = DeviceList.Local.GetHidDevices(sel.VendorId, sel.ProductId); }
             catch { return null; }

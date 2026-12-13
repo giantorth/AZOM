@@ -64,7 +64,7 @@ namespace Azom.Devices
         /// </summary>
         public void Refresh()
         {
-            if (_isShuttingDown()) return;
+            if (_isShuttingDown() || DeviceIoGate.IsHeld) return;
 
             var ports = MozaPortDiscovery.Instance.EnumerateMatching(IsSupportedPid);
 
@@ -181,7 +181,11 @@ namespace Azom.Devices
             }
         }
 
-        public void Dispose()
+        public void Dispose() => ReleaseAll();
+
+        /// <summary>Close and drop every lane. Not terminal: the next
+        /// <see cref="Refresh"/> rediscovers whatever is plugged in.</summary>
+        public void ReleaseAll()
         {
             List<StandalonePeripheralController> all;
             lock (_lock)

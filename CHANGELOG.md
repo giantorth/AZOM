@@ -10,6 +10,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Browse and publish shared dashboards;** Browse shared lists the reviewed community catalog filtered to the attached display, and Publish in the export dialog submits a dashboard for review.
 - **Status tab;** the new first tab lists each MOZA device with its picture, state, live bandwidth graph and what it still needs, adds missing devices to SimHub in one click, opens each device's SimHub page, and shows devices added in SimHub that aren't connected.
 - **Multiple wheels of the same model;** with the option on in Options › Wheels, each wheel is recognised by its serial number and gets its own SimHub device, LED effects, profiles and Control Mapper mappings, starting as a copy of the first one.
+- **Update firmware from the Status tab;** opens MOZA's firmware tool from the Pit House install on the stable or beta branch, with every MOZA device released until it closes, also when the tool is started some other way.
 
 ## Changed
 
@@ -20,6 +21,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster settings move to the mBooster device page when the mBooster source is set to Device;** its tab is now Configuration, and each profile's mBooster settings move into that page's profiles (and back when switched back).
 - **PitHouse preset import is an icon beside the profile selector, replacing the Import tab;** the wheelbase and mBooster device pages import into their own profiles while they hold those settings.
 - **The Hub tab is merged into the Status tab;** devices are listed as a tree under the wheelbase, hub, S12 or mBooster they connect through, with each occupied hub port and its link loss, and the chained and passive pedals behind each mBooster.
+- **Connection off releases every MOZA device;** the CM2 dash, HMA150, mBooster, S12, standalone pedals, handbrake, shifters, FCS and HID inputs are let go too, not only the wheelbase, AB9 and hub.
 
 ## Fixed
 

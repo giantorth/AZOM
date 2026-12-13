@@ -1167,4 +1167,18 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>n° de série …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Ne fournit pas de numéro de série ; utilise {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Mettre à jour le firmware</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Bêta</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub va libérer tous les périphériques MOZA et ouvrir l'outil de firmware de MOZA. Les périphériques se reconnectent une fois l'outil fermé. Continuer ?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Outil de firmware introuvable — installez MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Attendez la fin du téléversement du tableau de bord.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Attendez la fin du calibrage du mBooster.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Libération des périphériques…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Attente de la fermeture de {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Outil de firmware en cours d'exécution — périphériques libérés.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Attente de l'arrêt de MOZA Device Service…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Échec du lancement de l'outil de firmware : {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Mise à jour du firmware</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Libéré pour la mise à jour du firmware.</value></data>
 </root>

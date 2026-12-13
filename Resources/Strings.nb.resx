@@ -1172,4 +1172,18 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>serienr. …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU-UID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Rapporterer ikke serienummer; bruker {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Fastvare</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Oppdater fastvare</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub frigjør alle MOZA-enheter og åpner MOZAs fastvareverktøy. Enhetene kobles til igjen når verktøyet lukkes. Fortsette?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Fant ikke fastvareverktøyet — installer MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Vent til opplastingen av dashboardet er ferdig.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Vent til kalibreringen av mBooster er ferdig.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Frigjør enheter…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Venter på at {0} lukkes…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Fastvareverktøyet kjører — enhetene er frigjort.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Venter på at MOZA Device Service avslutter…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Fastvareverktøyet kunne ikke starte: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Fastvareoppdatering</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Frigjort for fastvareoppdateringen.</value></data>
 </root>

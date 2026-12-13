@@ -106,7 +106,11 @@ namespace Azom.UI
             if (ConnectionPill == null) return;
             bool active = _plugin.IsAnyHardwareDetected;
             ConnectionPill.IsConnected = active;
-            if (!active)
+            if (_plugin.FirmwareUpdate?.IsActive == true)
+            {
+                ConnectionPill.StatusText = global::Azom.Resources.Strings.Status_FirmwareUpdate;
+            }
+            else if (!active)
             {
                 ConnectionPill.StatusText = global::Azom.Resources.Strings.Status_Disconnected;
             }

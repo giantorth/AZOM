@@ -175,6 +175,8 @@ namespace Azom
 
         private void TeardownStopTimers()
         {
+            // Stops watching only; the firmware hold itself is static and outlives the reload.
+            Teardown("firmware update watch", () => { _firmwareUpdate?.Dispose(); _firmwareUpdate = null; });
             Teardown("save debounce timer stop", () => _profileCoordinator?.StopSaveDebounceTimer());
             Teardown("poll timer stop", () => _pollTimer?.Stop());
             Teardown("temp history timer stop", () => _tempHistoryTimer?.Stop());

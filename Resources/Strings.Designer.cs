@@ -1222,5 +1222,19 @@ namespace Azom.Resources
         public static string Label_WheelSerialFmt => Get("Label_WheelSerialFmt");
         public static string Label_WheelUidFmt => Get("Label_WheelUidFmt");
         public static string Status_WheelNoSerialFmt => Get("Status_WheelNoSerialFmt");
+        public static string Section_StatusFirmware => Get("Section_StatusFirmware");
+        public static string Button_UpdateFirmware => Get("Button_UpdateFirmware");
+        public static string FirmwareBranch_Beta => Get("FirmwareBranch_Beta");
+        public static string Dialog_UpdateFirmware_Body => Get("Dialog_UpdateFirmware_Body");
+        public static string FirmwareUpdate_NotInstalled => Get("FirmwareUpdate_NotInstalled");
+        public static string FirmwareUpdate_BusyUpload => Get("FirmwareUpdate_BusyUpload");
+        public static string FirmwareUpdate_BusyCalibration => Get("FirmwareUpdate_BusyCalibration");
+        public static string FirmwareUpdate_Releasing => Get("FirmwareUpdate_Releasing");
+        public static string FirmwareUpdate_WaitingForPortsFmt => Get("FirmwareUpdate_WaitingForPortsFmt");
+        public static string FirmwareUpdate_Running => Get("FirmwareUpdate_Running");
+        public static string FirmwareUpdate_WaitingForService => Get("FirmwareUpdate_WaitingForService");
+        public static string FirmwareUpdate_LaunchFailedFmt => Get("FirmwareUpdate_LaunchFailedFmt");
+        public static string Status_FirmwareUpdate => Get("Status_FirmwareUpdate");
+        public static string DeviceStatus_FirmwareUpdate => Get("DeviceStatus_FirmwareUpdate");
     }
 }

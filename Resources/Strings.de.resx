@@ -1167,4 +1167,18 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>Seriennr. …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU-UID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Meldet keine Seriennummer; nutzt {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Firmware aktualisieren</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub gibt alle MOZA-Geräte frei und öffnet das Firmware-Tool von MOZA. Die Geräte verbinden sich wieder, sobald das Tool geschlossen wird. Fortfahren?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Firmware-Tool nicht gefunden — MOZA Pit House installieren.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Warten, bis das Hochladen des Dashboards abgeschlossen ist.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Warten, bis die mBooster-Kalibrierung abgeschlossen ist.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Geräte werden freigegeben…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Warten auf das Schließen von {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Firmware-Tool läuft — Geräte freigegeben.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Warten auf das Beenden von MOZA Device Service…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Firmware-Tool konnte nicht starten: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Firmware-Update</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Für das Firmware-Update freigegeben.</value></data>
 </root>

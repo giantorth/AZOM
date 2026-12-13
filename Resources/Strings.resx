@@ -1174,4 +1174,18 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>serial …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU UID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Reports no serial number; uses {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Update firmware</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub will release every MOZA device and open MOZA's firmware tool. The devices reconnect once the tool is closed. Continue?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Firmware tool not found — install MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Wait for the dashboard upload to finish.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Wait for the mBooster calibration to finish.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Releasing devices…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Waiting for {0} to close…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Firmware tool running — devices released.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Waiting for MOZA Device Service to exit…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Firmware tool failed to start: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Firmware update</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Released for the firmware update.</value></data>
 </root>

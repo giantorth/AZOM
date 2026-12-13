@@ -1167,4 +1167,18 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>серийный …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Не сообщает серийный номер; использует {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Прошивка</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Обновить прошивку</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Бета</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub освободит все устройства MOZA и откроет утилиту прошивки MOZA. Устройства переподключатся после закрытия утилиты. Продолжить?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Утилита прошивки не найдена — установите MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Дождитесь окончания загрузки панели.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Дождитесь окончания калибровки mBooster.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Освобождение устройств…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Ожидание закрытия {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Утилита прошивки запущена — устройства освобождены.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Ожидание завершения MOZA Device Service…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Не удалось запустить утилиту прошивки: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Обновление прошивки</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Освобождено для обновления прошивки.</value></data>
 </root>

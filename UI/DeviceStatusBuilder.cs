@@ -420,7 +420,9 @@ namespace Azom.UI
                 else
                 {
                     r.Raise(DeviceStatusState.NotConnected);
-                    if (!plugin.ConnectionEnabled)
+                    if (DeviceIoGate.IsHeldFor(DeviceIoHold.FirmwareUpdate))
+                        r.Messages.Add(Strings.DeviceStatus_FirmwareUpdate);
+                    else if (!plugin.ConnectionEnabled)
                         r.Messages.Add(Strings.DeviceStatus_ConnectionOff);
                     else if (p.Category == MozaDeviceCategory.Ab9 && plugin.Settings?.Ab9DetectionEnabled == false)
                         r.Messages.Add(Strings.DeviceStatus_Ab9DetectionOff);

@@ -1167,4 +1167,18 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>序列号 …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU 唯一标识 …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>未报告序列号；使用 {0}。</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>固件</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>更新固件</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>测试版</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub 将释放所有 MOZA 设备并打开 MOZA 固件升级工具。关闭该工具后设备会重新连接。是否继续？</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>未找到固件升级工具 — 请安装 MOZA Pit House。</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>请等待仪表盘上传完成。</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>请等待 mBooster 校准完成。</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>正在释放设备…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>正在等待 {0} 关闭…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>固件升级工具正在运行 — 设备已释放。</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>正在等待 MOZA Device Service 退出…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>固件升级工具启动失败：{0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>固件更新中</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>已为固件更新释放。</value></data>
 </root>
