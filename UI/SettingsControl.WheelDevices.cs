@@ -46,6 +46,8 @@ namespace Azom.UI
             public string Identity = "";
             public string LastSeen = "";
             public bool Attached;
+            // Another rim of this model is on the same device; only then can "New device" split one off.
+            public bool Shared;
             public bool ForgetDeletes;
             public string DeviceName = "";
             public readonly List<(int Number, string Name)> Choices = new List<(int, string)>();
@@ -72,18 +74,18 @@ namespace Azom.UI
                     Attached = bindings!.IsAttached(b),
                     DeviceName = WheelDeviceText.DeviceName(names, b.Prefix, b.Number),
                 };
-                v.ForgetDeletes = b.Number > WheelDeviceRef.ModelDevice;
                 foreach (var other in rows)
                     if (other != null && !ReferenceEquals(other, b) && other.Number == b.Number
                         && string.Equals(other.Prefix, b.Prefix, StringComparison.OrdinalIgnoreCase))
-                        v.ForgetDeletes = false;
+                        v.Shared = true;
+                v.ForgetDeletes = b.Number > WheelDeviceRef.ModelDevice && !v.Shared;
                 foreach (var n in bindings.DeviceNumbersFor(b.Prefix))
                     v.Choices.Add((n, WheelDeviceText.DeviceName(names, b.Prefix, n)));
                 views.Add(v);
 
                 shown.Append('\n').Append(b.Prefix).Append('|').Append(b.IdentityKey).Append('|').Append(b.Number)
                      .Append('|').Append(v.Identity).Append('|').Append(v.LastSeen).Append('|').Append(v.Attached)
-                     .Append('|').Append(v.ForgetDeletes);
+                     .Append('|').Append(v.Shared).Append('|').Append(v.ForgetDeletes);
                 foreach (var c in v.Choices) shown.Append('|').Append(c.Number).Append('=').Append(c.Name);
             }
 
@@ -121,23 +123,32 @@ namespace Azom.UI
                 AddCell(grid, row, 0, Text(v.Model));
                 AddCell(grid, row, 1, Text(v.Identity));
 
-                var combo = new ComboBox { Width = 220, VerticalAlignment = VerticalAlignment.Center };
-                foreach (var (number, name) in v.Choices)
-                {
-                    var item = new ComboBoxItem { Content = name, Tag = number };
-                    combo.Items.Add(item);
-                    if (number == v.Binding.Number) combo.SelectedItem = item;
-                }
-                combo.Items.Add(new ComboBoxItem { Content = Strings.Option_NewWheelDevice, Tag = 0 });
                 var binding = v.Binding;
-                combo.SelectionChanged += (s, e) =>
+                // Choices always hold the rim's own device; with nothing else to pick, just name it.
+                if (v.Choices.Count > 1 || v.Shared)
                 {
-                    if (_suppressEvents) return;
-                    if (!(combo.SelectedItem is ComboBoxItem ci) || !(ci.Tag is int number)) return;
-                    _plugin.WheelDeviceBindings?.Link(binding, number);
-                    RefreshWheelDevicesList();
-                };
-                AddCell(grid, row, 2, combo);
+                    var combo = new ComboBox { Width = 220, VerticalAlignment = VerticalAlignment.Center };
+                    foreach (var (number, name) in v.Choices)
+                    {
+                        var item = new ComboBoxItem { Content = name, Tag = number };
+                        combo.Items.Add(item);
+                        if (number == binding.Number) combo.SelectedItem = item;
+                    }
+                    if (v.Shared)
+                        combo.Items.Add(new ComboBoxItem { Content = Strings.Option_NewWheelDevice, Tag = 0 });
+                    combo.SelectionChanged += (s, e) =>
+                    {
+                        if (_suppressEvents) return;
+                        if (!(combo.SelectedItem is ComboBoxItem ci) || !(ci.Tag is int number)) return;
+                        _plugin.WheelDeviceBindings?.Link(binding, number);
+                        RefreshWheelDevicesList();
+                    };
+                    AddCell(grid, row, 2, combo);
+                }
+                else
+                {
+                    AddCell(grid, row, 2, Text(v.DeviceName));
+                }
 
                 AddCell(grid, row, 3, Text(v.LastSeen));
                 if (v.Attached)
