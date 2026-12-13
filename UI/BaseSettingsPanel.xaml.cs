@@ -28,12 +28,9 @@ namespace Azom.UI
         private readonly DispatcherTimer _steeringAngleTimer;
         // Rotation-limit readback: the slider floor (60°) sits below PitHouse's
         // 90°, and firmware clamps silently — measured floor 60° on tested
-        // base, other firmware may differ. After the last slider tick re-read
-        // the stored value and log write vs. device truth. Two-phase one-shot:
-        // debounce → issue reads, then one more tick to log the settled reply.
+        // base, other firmware may differ. One-shot debounce: after the last
+        // slider tick, re-read the stored value.
         private readonly DispatcherTimer _rotationReadbackTimer;
-        private bool _rotationReadbackLogPhase;
-        private int _rotationLastWrittenDeg;
 
         // Reads go out from Loaded rather than the constructor: a host can build
         // this panel without ever showing it. Reparent Unload/Load bursts share one.

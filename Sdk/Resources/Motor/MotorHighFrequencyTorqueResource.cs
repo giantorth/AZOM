@@ -27,7 +27,7 @@ namespace Azom.Sdk.Resources.Motor
             if (!PayloadCodec.TryDecodeScalarFromLittleEndian(req.Payload, out int value))
                 return CoapResourceResponse.BadRequest("expected 4-byte LE int32");
 
-            _hardware.WriteIfBaseConnected("base-high-freq-torque", value);
+            _hardware.WriteOverrideIfBaseConnected("base-high-freq-torque", value);
             return CoapResourceResponse.Valid();
         }
 

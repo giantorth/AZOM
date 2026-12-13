@@ -67,7 +67,7 @@ namespace Azom.Sdk.Resources.Motor
             if (_writeAsFloat)
                 Hardware.WriteFloatIfBaseConnected(_commandName, value);
             else
-                Hardware.WriteIfBaseConnected(_commandName, value);
+                Hardware.WriteOverrideIfBaseConnected(_commandName, value);
 
             return CoapResourceResponse.Valid();
         }

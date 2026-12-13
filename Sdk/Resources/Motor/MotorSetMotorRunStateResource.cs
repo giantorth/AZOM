@@ -30,7 +30,7 @@ namespace Azom.Sdk.Resources.Motor
             if (!PayloadCodec.TryDecodeScalarFromLittleEndian(req.Payload, out int value))
                 return CoapResourceResponse.BadRequest("expected 4-byte LE int32");
 
-            _hardware.WriteIfBaseConnected("base-motor-run-state", value);
+            _hardware.WriteOverrideIfBaseConnected("base-motor-run-state", value);
 
             MozaLog.Debug($"[AZOM.Sdk] SetMotorRunState POST id={req.DeviceId} value={value}");
             return CoapResourceResponse.Valid();

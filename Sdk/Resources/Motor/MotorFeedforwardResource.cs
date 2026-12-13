@@ -33,7 +33,7 @@ namespace Azom.Sdk.Resources.Motor
             if (!PayloadCodec.TryDecodeScalarFromLittleEndian(req.Payload, out int value))
                 return CoapResourceResponse.BadRequest("expected 4-byte LE int32");
 
-            _hardware.WriteIfBaseConnected("base-feedforward", value);
+            _hardware.WriteOverrideIfBaseConnected("base-feedforward", value);
             return CoapResourceResponse.Valid();
         }
 

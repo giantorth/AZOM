@@ -40,7 +40,7 @@ namespace Azom.Sdk.Resources.Lifecycle
 
             try
             {
-                _hardware.WriteIfBaseConnected(CommandName, 1);
+                _hardware.WriteOverrideIfBaseConnected(CommandName, 1);
             }
             catch (Exception ex)
             {

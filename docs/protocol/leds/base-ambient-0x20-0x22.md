@@ -606,7 +606,7 @@ in [`MozaCommandDatabase`](../../../Protocol/MozaCommandDatabase.cs)
 [`MozaBaseLedDeviceManager`](../../../Devices/Led/MozaBaseLedDeviceManager.cs)
 as a virtual SimHub LED device; config and per-LED palette writes go through
 `HardwareApplier.ApplyBaseAmbientToHardware`. That apply is change-gated against
-the static per-base config cache (`s_baseCfgCache`, which survives the
+the static per-base config cache (`s_baseCfgApplied`, which survives the
 game-switch reload): a value is written only when it differs from what was last
 sent to the base, and recorded only once actually dispatched, so a write dropped
 on a dead wire is retried by the next apply. UI writes always go out and are

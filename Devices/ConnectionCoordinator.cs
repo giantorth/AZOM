@@ -793,6 +793,8 @@ namespace Azom.Devices
             _data.UpdateFromCommand(r.Name, r.IntValue);
             if (r.ArrayValue != null)
                 _data.UpdateFromArray(r.Name, r.ArrayValue);
+            if (!r.IsWriteEcho)
+                _plugin.HardwareApplier?.PrimeBaseCfgFromDevice(r.Name, r.IntValue);
             _baseDeviceProber.DetectDevices(r.Name, r.IntValue, r.DeviceId);
         }
 
@@ -806,7 +808,7 @@ namespace Azom.Devices
             _data.IsBaseConnected = false;
             _data.ClearBaseIdentity();
             _data.BaseSettingsRead = false;
-            Hardware.HardwareApplier.ForgetBaseAmbientCfg();
+            Hardware.HardwareApplier.OnBaseLost();
             var baseDm = _baseManager?.DeviceManager;
             if (baseDm != null && ReferenceEquals(_detectionState.BaseOwner, baseDm))
                 _detectionState.BaseOwner = null;

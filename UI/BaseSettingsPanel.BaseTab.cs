@@ -41,33 +41,17 @@ namespace Azom.UI
 
             // Restart the readback debounce so it fires once, after the last
             // tick of a drag.
-            _rotationLastWrittenDeg = deg;
-            _rotationReadbackLogPhase = false;
             _rotationReadbackTimer.Stop();
-            _rotationReadbackTimer.Interval = TimeSpan.FromMilliseconds(400);
             _rotationReadbackTimer.Start();
         }
 
+        // Ask the base what it actually stored. PrimeBaseCfgFromDevice re-asserts a
+        // clamp once, then logs it and settles _data (and the slider) on it.
         private void OnRotationReadbackTick(object? sender, EventArgs e)
         {
-            if (!_rotationReadbackLogPhase)
-            {
-                // Phase 1: ask the base what it actually stored. The replies
-                // land in _data.Limit/_data.MaxAngle and the refresh tick
-                // snaps the slider to device truth.
-                _plugin.HardwareApplier.ReadIfBaseConnected("base-limit");
-                _plugin.HardwareApplier.ReadIfBaseConnected("base-max-angle");
-                _rotationReadbackLogPhase = true;
-                _rotationReadbackTimer.Interval = TimeSpan.FromMilliseconds(500);
-                return;
-            }
-
             _rotationReadbackTimer.Stop();
-            int reportedDeg = _data.Limit * 2;
-            if (reportedDeg == _rotationLastWrittenDeg)
-                MozaLog.Debug($"[AZOM] Rotation readback: device kept {reportedDeg}°");
-            else
-                MozaLog.Info($"[AZOM] Rotation readback: wrote {_rotationLastWrittenDeg}°, device reports {reportedDeg}° (firmware clamp)");
+            _plugin.HardwareApplier.ReadIfBaseConnected("base-limit");
+            _plugin.HardwareApplier.ReadIfBaseConnected("base-max-angle");
         }
 
         private void FfbStrengthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

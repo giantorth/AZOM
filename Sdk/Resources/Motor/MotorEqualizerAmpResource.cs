@@ -78,7 +78,7 @@ namespace Azom.Sdk.Resources.Motor
             for (int i = 0; i < Bands.Length; i++)
             {
                 if (map.TryGetValue(Bands[i].Key, out int value))
-                    _hardware.WriteIfBaseConnected(Bands[i].Command, value);
+                    _hardware.WriteOverrideIfBaseConnected(Bands[i].Command, value);
             }
             return CoapResourceResponse.Valid();
         }

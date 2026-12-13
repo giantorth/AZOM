@@ -53,102 +53,32 @@ namespace Azom.Hardware
         // STATIC, like the base cache below and for the same reason: this applier is
         // rebuilt on every SimHub game-switch reload, and an empty cache would re-write
         // every wheel LED mode and static colour on each switch, over the live frames.
-        private static readonly System.Collections.Generic.Dictionary<string, long> s_wheelCfgCache
-            = new System.Collections.Generic.Dictionary<string, long>();
-        private static byte[] s_wheelCfgCacheUid = System.Array.Empty<byte>();
-        // Leaf lock guarding s_wheelCfgCache/s_wheelCfgCacheUid only. Three threads reach
-        // them — the detection/UI thread via ApplyWheelToHardware, the UI thread via the
-        // WriteIf* handlers, and the coalescing flush timer's ThreadPool callback. Every
-        // critical section is a dictionary get/set with no I/O and no nesting; device
-        // writes always happen after the lock is released.
-        private static readonly object s_wheelCfgCacheLock = new object();
-        // Guarded by s_wheelCfgCacheLock, all keyed like s_wheelCfgCache:
-        //  · LastWriteTicks — when we last actually issued a write, so a readback that
-        //    contradicts the cache can tell "the wheel really diverged" from "our write
-        //    is still in flight".
-        //  · Desired — the value we last INTENDED, recorded even when the change gate
-        //    suppressed the write, so a divergence can be re-asserted.
-        //  · ReassertCount — bounded so a register the wheel refuses to accept can't turn
-        //    the ~80 s parity-poll readback into an endless flash-write loop.
-        private static readonly System.Collections.Generic.Dictionary<string, long> s_wheelCfgLastWriteTicks
-            = new System.Collections.Generic.Dictionary<string, long>(System.StringComparer.Ordinal);
-        private static readonly System.Collections.Generic.Dictionary<string, long> s_wheelCfgDesired
-            = new System.Collections.Generic.Dictionary<string, long>(System.StringComparer.Ordinal);
-        private static readonly System.Collections.Generic.Dictionary<string, int> s_wheelCfgReassertCount
-            = new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.Ordinal);
-        private const double WheelCfgAdoptQuietMs = 1500.0;
-        private const int WheelCfgMaxReasserts = 3;
+        // Three threads reach it — the detection/UI thread via ApplyWheelToHardware, the
+        // UI thread via the WriteIf* handlers, and the coalescing flush timer's ThreadPool
+        // callback. Re-assert budget bounds the ~80 s parity-poll readback.
+        private static readonly DeviceCfgCache s_wheelCfg = new DeviceCfgCache(maxReasserts: 3);
 
-        private void SyncWheelCfgCache()
-        {
-            lock (s_wheelCfgCacheLock) SyncWheelCfgCacheLocked();
-        }
-
-        private void SyncWheelCfgCacheLocked()
-        {
-            var uid = _data.WheelMcuUid ?? System.Array.Empty<byte>();
-
-            // An UNKNOWN uid is not evidence of a different wheel. The uid arrives
-            // asynchronously (and on some rims — the FSR1 among them — never does), so
-            // treating empty→known or known→empty as a hot-swap would clear the cache
-            // mid-session and re-write every flash-backed setting the connect-time
-            // apply had already written. Only a change between two KNOWN uids is a
-            // genuine hot-swap. Adopt the uid the first time we learn it.
-            if (uid.Length == 0) return;
-            if (s_wheelCfgCacheUid.Length == 0) { s_wheelCfgCacheUid = (byte[])uid.Clone(); return; }
-
-            bool same = uid.Length == s_wheelCfgCacheUid.Length;
-            for (int i = 0; same && i < uid.Length; i++)
-                if (uid[i] != s_wheelCfgCacheUid[i]) same = false;
-            if (!same)
-            {
-                s_wheelCfgCache.Clear();
-                s_wheelCfgLastWriteTicks.Clear();
-                s_wheelCfgDesired.Clear();
-                s_wheelCfgReassertCount.Clear();
-                s_wheelCfgCacheUid = (byte[])uid.Clone();
-            }
-        }
+        // An unknown uid (arrives asynchronously; the FSR1 never reports one) keeps the
+        // cache — only a change between two known uids is a hot-swap.
+        private void SyncWheelCfgCache() => s_wheelCfg.SyncUid(_data.WheelMcuUid);
 
         /// <summary>True (and records the new value) iff this flash-backed setting
         /// differs from the last value written to the current wheel — i.e. an actual
-        /// change worth a flash write. Returns false to skip a redundant re-write.</summary>
-        private bool WheelCfgChanged(string key, long value)
-        {
-            lock (s_wheelCfgCacheLock)
-            {
-                // Record the intent even when the write is suppressed — that's what
-                // PrimeWheelCfgFromDevice re-asserts after adopting a contradicting readback.
-                s_wheelCfgDesired[key] = value;
-                if (s_wheelCfgCache.TryGetValue(key, out var prev) && prev == value) return false;
-                s_wheelCfgCache[key] = value;
-                s_wheelCfgLastWriteTicks[key] = System.DateTime.UtcNow.Ticks;
-                return true;
-            }
-        }
+        /// change worth a flash write. Returns false to skip a redundant re-write. The
+        /// intent is recorded either way: that's what PrimeWheelCfgFromDevice re-asserts
+        /// after adopting a contradicting readback.</summary>
+        private bool WheelCfgChanged(string key, long value) => s_wheelCfg.Changed(key, value);
 
         /// <summary>Diagnostics read-out: what the change gate believes is in the wheel's
         /// register for this key, and what we last intended to put there. Either is null
         /// when the key has never been seen.</summary>
-        internal (long? Cached, long? Desired) WheelCfgDiag(string key)
-        {
-            lock (s_wheelCfgCacheLock)
-            {
-                long? cached = s_wheelCfgCache.TryGetValue(key, out var c) ? c : (long?)null;
-                long? desired = s_wheelCfgDesired.TryGetValue(key, out var d) ? d : (long?)null;
-                return (cached, desired);
-            }
-        }
+        internal (long? Cached, long? Desired) WheelCfgDiag(string key) => s_wheelCfg.Diag(key);
 
         /// <summary>Peek the change gate WITHOUT recording — for "should I call the writer"
         /// decisions where the writer itself owns the gate (see
         /// <see cref="WriteKnobRingColors"/>). Recording here would consume the change and
         /// make the writer's own gate return false.</summary>
-        private bool WheelCfgDiffers(string key, long value)
-        {
-            lock (s_wheelCfgCacheLock)
-                return !(s_wheelCfgCache.TryGetValue(key, out var prev) && prev == value);
-        }
+        private bool WheelCfgDiffers(string key, long value) => s_wheelCfg.Differs(key, value);
 
         /// <summary>
         /// Prime the wheel write cache with a value the WHEEL ITSELF reported, so a
@@ -162,8 +92,8 @@ namespace Azom.Hardware
         /// corrective write forever. Bundle GY9RWKMR is exactly that: buttons/knob
         /// brightness sat at 5/10 while the cache said 100, and no brightness write went
         /// out again for the rest of the session. Adoption is skipped while our own write
-        /// is still in flight (<see cref="WheelCfgAdoptQuietMs"/>) and the re-assert is
-        /// capped (<see cref="WheelCfgMaxReasserts"/>) so a register the firmware refuses
+        /// is still in flight (<see cref="DeviceCfgCache.AdoptQuietMs"/>) and the re-assert is
+        /// capped (s_wheelCfg budget) so a register the firmware refuses
         /// can't turn the periodic readback into a flash-write loop.
         ///
         /// Why: these settings are flash-backed and the wheel persists them across
@@ -177,86 +107,54 @@ namespace Azom.Hardware
         /// </summary>
         internal void PrimeWheelCfgFromDevice(string key, long deviceValue, string readCommand)
         {
-            long desired = 0;
-            bool reassert = false;
-            double verifyInMs = -1;
-            lock (s_wheelCfgCacheLock)
+            var p = s_wheelCfg.Prime(key, deviceValue, _data.WheelMcuUid);
+            switch (p.Action)
             {
-                SyncWheelCfgCacheLocked();
-                if (!s_wheelCfgCache.TryGetValue(key, out var cached))
-                {
-                    s_wheelCfgCache[key] = deviceValue;
+                case CfgPrimeAction.Verify:
+                    // Don't fight a write that hasn't had time to land — but don't trust it
+                    // either: re-read once it should have, so a write that never reached the
+                    // wheel is caught (bundle TPEA51GB: the telemetry sender's start flushed the
+                    // connect apply's paddle-mode write, the only readback was queued before it,
+                    // and nothing re-read the register).
+                    ScheduleCfgVerify(key, readCommand, p.VerifyInMs, ReadWheelCfg);
                     return;
-                }
-                if (cached == deviceValue)
-                {
-                    // Converged — clear the retry budget so a genuinely new divergence
-                    // later gets its full allowance.
-                    s_wheelCfgReassertCount.Remove(key);
+                case CfgPrimeAction.Overridden:
+                case CfgPrimeAction.Refused:
+                    MozaLog.Debug($"[AZOM] wheel-cfg '{key}': wheel reports {deviceValue}, cache adopted it");
                     return;
-                }
-
-                // Don't fight a write that hasn't had time to land — but don't trust it
-                // either: re-read once it should have, so a write that never reached the
-                // wheel is caught (bundle TPEA51GB: the telemetry sender's start flushed the
-                // connect apply's paddle-mode write, the only readback was queued before it,
-                // and nothing re-read the register).
-                double sinceMs = s_wheelCfgLastWriteTicks.TryGetValue(key, out var lastWrite)
-                    ? (System.DateTime.UtcNow.Ticks - lastWrite) / (double)System.TimeSpan.TicksPerMillisecond
-                    : double.MaxValue;
-                if (sinceMs < WheelCfgAdoptQuietMs)
-                {
-                    verifyInMs = WheelCfgAdoptQuietMs - sinceMs + WheelCfgVerifySlackMs;
-                }
-                else
-                {
-                    s_wheelCfgCache[key] = deviceValue;
-                    s_wheelCfgReassertCount.TryGetValue(key, out int tries);
-                    if (tries < WheelCfgMaxReasserts
-                        && s_wheelCfgDesired.TryGetValue(key, out desired)
-                        && desired != deviceValue)
-                    {
-                        s_wheelCfgReassertCount[key] = tries + 1;
-                        reassert = true;
-                    }
-                }
+                case CfgPrimeAction.Reassert:
+                    break;
+                default:
+                    return;
             }
 
-            if (verifyInMs >= 0)
-            {
-                ScheduleWheelCfgVerify(key, readCommand, verifyInMs);
-                return;
-            }
-
-            if (!reassert)
-            {
-                MozaLog.Debug($"[AZOM] wheel-cfg '{key}': wheel reports {deviceValue}, cache adopted it");
-                return;
-            }
-
+            long value = p.Desired!.Value;
             MozaLog.Debug(
-                $"[AZOM] wheel-cfg '{key}': wheel reports {deviceValue} but {desired} was intended — re-asserting");
+                $"[AZOM] wheel-cfg '{key}': wheel reports {deviceValue} but {value} was intended — re-asserting");
             // This runs on the serial READ thread. Hop to the pool so the read thread's
             // ack path never touches the coalescing lock or the flush timer.
-            long value = desired;
             System.Threading.ThreadPool.QueueUserWorkItem(_ =>
             {
                 try { QueueWheelCfgWrite(key, value, () => _deviceManager.WriteSetting(key, (int)value)); }
                 catch (System.Exception ex) { MozaLog.Warn($"[AZOM] wheel-cfg re-assert '{key}': {ex.Message}"); }
             });
-            // Confirm the re-assert landed; a miss re-asserts again, up to WheelCfgMaxReasserts.
-            ScheduleWheelCfgVerify(key, readCommand,
-                WheelCfgFlushDelayMs + WheelCfgAdoptQuietMs + WheelCfgVerifySlackMs);
+            // Confirm the re-assert landed; a miss re-asserts again, up to the cache's budget.
+            ScheduleCfgVerify(key, readCommand,
+                WheelCfgFlushDelayMs + DeviceCfgCache.AdoptQuietMs + DeviceCfgCache.VerifySlackMs, ReadWheelCfg);
         }
 
-        private const double WheelCfgVerifySlackMs = 250.0;
-        // One pending verify read per cache key. Guarded by _pendingWheelCfgLock.
+        private void ReadWheelCfg(string readCommand) => _deviceManager.ReadSetting(readCommand);
+
+        // One pending verify read per cache key (wheel and base keys never collide).
+        // Guarded by _pendingWheelCfgLock.
         private readonly System.Collections.Generic.Dictionary<string, System.Threading.Timer> _wheelCfgVerifyTimers
             = new System.Collections.Generic.Dictionary<string, System.Threading.Timer>(System.StringComparer.Ordinal);
 
-        /// <summary>Re-read a wheel setting after <paramref name="delayMs"/>; its reply
-        /// comes back through <see cref="PrimeWheelCfgFromDevice"/>. Deduped per key.</summary>
-        private void ScheduleWheelCfgVerify(string key, string readCommand, double delayMs)
+        /// <summary>Re-read a setting after <paramref name="delayMs"/> via
+        /// <paramref name="read"/>; its reply comes back through the readback prime
+        /// (<see cref="PrimeWheelCfgFromDevice"/> / <see cref="PrimeBaseCfgFromDevice"/>).
+        /// Deduped per key.</summary>
+        private void ScheduleCfgVerify(string key, string readCommand, double delayMs, System.Action<string> read)
         {
             lock (_pendingWheelCfgLock)
             {
@@ -271,8 +169,8 @@ namespace Azom.Hardware
                         if (_wheelCfgShutdown) return;
                     }
                     timer?.Dispose();
-                    try { _deviceManager.ReadSetting(readCommand); }
-                    catch (System.Exception ex) { MozaLog.Warn($"[AZOM] wheel-cfg verify '{key}': {ex.Message}"); }
+                    try { read(readCommand); }
+                    catch (System.Exception ex) { MozaLog.Warn($"[AZOM] cfg verify '{key}': {ex.Message}"); }
                 }, null, System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
                 _wheelCfgVerifyTimers[key] = timer;
                 timer.Change((long)System.Math.Max(1.0, delayMs), System.Threading.Timeout.Infinite);
@@ -546,92 +444,213 @@ namespace Azom.Hardware
         // wire already keeps the wheel from re-negotiating across a reload; this
         // keeps the base from being re-flashed across one. A game switch still
         // applies the new profile's *changed* base values as minimal diffs.
-        private static readonly System.Collections.Generic.Dictionary<string, long> s_baseCfgCache
-            = new System.Collections.Generic.Dictionary<string, long>();
-        private static byte[] s_baseCfgCacheUid = System.Array.Empty<byte>();
-        // Leaf lock: ApplyBaseToHardware runs on the serial dispatch thread (base
-        // detection) and the UI/profile thread (ApplyProfileHardware) concurrently.
+        //
+        // Two caches, because SDK / external-tool writes (per-car steering lock, CoAP
+        // motor resources) are runtime overrides the profile doesn't hold:
+        //  · s_baseCfgApplied — the apply's change gate: the last PROFILE-BACKED value
+        //    pushed (apply, Base tab, button actions). A re-apply of an unchanged
+        //    profile leaves an override alone.
+        //  · s_baseCfgDevice — what the base holds: every write plus its readbacks,
+        //    which are ground truth (PrimeBaseCfgFromDevice). One re-assert per
+        //    divergence — a base write is a flash write.
+        // ApplyBaseToHardware runs on the serial dispatch thread (base detection) and
+        // the UI/profile thread (ApplyProfileHardware) concurrently, and readbacks
+        // re-assert from the read thread. Both caches share s_baseCfgLock; gate,
+        // enqueue and record happen under it so the caches see writes in wire order.
+        // Holders only touch the caches, _data and the send queue — never I/O or logging.
         private static readonly object s_baseCfgLock = new object();
+        private static readonly DeviceCfgCache s_baseCfgApplied =
+            new DeviceCfgCache(maxReasserts: 0, sharedLock: s_baseCfgLock);
+        private static readonly DeviceCfgCache s_baseCfgDevice =
+            new DeviceCfgCache(maxReasserts: 1, awaitIdentity: true, sharedLock: s_baseCfgLock);
 
         private void SyncBaseCfgCache()
         {
-            var uid = _data.BaseMcuUid ?? System.Array.Empty<byte>();
-            if (uid.Length == 0) return;   // unknown/blanked identity — keep cache
+            var uid = _data.BaseMcuUid;
             lock (s_baseCfgLock)
             {
-                // First non-empty identity on a fresh cache: adopt it without clearing
-                // so config written while the UID was still being read (cold start)
-                // isn't needlessly re-sent. Only a genuinely DIFFERENT base clears.
-                if (s_baseCfgCacheUid.Length == 0)
-                {
-                    s_baseCfgCacheUid = (byte[])uid.Clone();
-                    return;
-                }
-                bool same = uid.Length == s_baseCfgCacheUid.Length;
-                for (int i = 0; same && i < uid.Length; i++)
-                    if (uid[i] != s_baseCfgCacheUid[i]) same = false;
-                if (!same)
-                {
-                    s_baseCfgCache.Clear();
-                    s_baseCfgCacheUid = (byte[])uid.Clone();
-                }
+                s_baseCfgApplied.SyncUid(uid);
+                s_baseCfgDevice.SyncUid(uid);
             }
         }
 
-        /// <summary>True (and records the new value) iff this base setting differs
-        /// from the last value written to the current base — i.e. an actual change
-        /// worth a wire write. Returns false to skip a redundant re-write, which on
-        /// some bases bounces the motor mode and resets the base.</summary>
+        /// <summary>Apply-path gate: true (and records the write) iff the profile value
+        /// differs from the last profile-backed value pushed to this base. A key never
+        /// pushed is skipped when the base already holds the value — the base persists
+        /// its settings, so re-writing them each fresh session is pure parameter-store
+        /// wear (the full Table-5 "Written" burst on every connect). A skipped re-write
+        /// also avoids bouncing the motor mode on some bases.</summary>
         private bool BaseCfgChanged(string key, long value)
         {
             lock (s_baseCfgLock)
             {
-                if (s_baseCfgCache.TryGetValue(key, out var prev) && prev == value) return false;
-                s_baseCfgCache[key] = value;
+                if (!s_baseCfgApplied.Holds(key, out _) && s_baseCfgDevice.Holds(key, out var held) && held == value)
+                {
+                    s_baseCfgApplied.NoteWrite(key, value);
+                    s_baseCfgDevice.Changed(key, value);   // intent only — the base already holds it
+                    return false;
+                }
+                if (!s_baseCfgApplied.Changed(key, value)) return false;
+                s_baseCfgDevice.NoteWrite(key, value);
                 return true;
             }
         }
 
-        /// <summary>Prime the write cache with the base's READ-BACK value (add-only, never
-        /// overwrites a recorded write). With the cache primed, the first apply of a session
-        /// skips every param the base already holds — the base persists its settings, so a
-        /// fresh SimHub session re-writing an unchanged profile was pure parameter-store
-        /// wear (observed as the full Table-5 "Written" burst on every connect).</summary>
-        private void BaseCfgPrime(string key, long deviceValue)
+        /// <summary>Apply-path write: <see cref="BaseCfgChanged"/> and the send as one step.
+        /// True iff dispatched.</summary>
+        private bool WriteBaseIfChanged(string command, int value)
         {
             lock (s_baseCfgLock)
-            {
-                if (!s_baseCfgCache.ContainsKey(key)) s_baseCfgCache[key] = deviceValue;
-            }
+                return BaseCfgChanged(command, value) && WriteBaseSetting(command, value);
         }
 
-        /// <summary>Peek the base change gate without recording.</summary>
-        private static bool BaseCfgDiffers(string key, long value)
-        {
-            lock (s_baseCfgLock)
-                return !(s_baseCfgCache.TryGetValue(key, out var prev) && prev == value);
-        }
+        /// <summary>Peek the apply gate without recording.</summary>
+        private static bool BaseCfgDiffers(string key, long value) => s_baseCfgApplied.Differs(key, value);
 
-        /// <summary>Record a value that went out to the base.</summary>
+        /// <summary>Record a profile-backed value that went out to the base.</summary>
         private static void BaseCfgNoteWrite(string key, long value)
         {
-            lock (s_baseCfgLock) s_baseCfgCache[key] = value;
-        }
-
-        /// <summary>Drop the cached base-ambient values when the base itself is gone: the
-        /// ambient apply runs before the next base's UID is known, so a swapped-in base
-        /// would otherwise be skipped for values the old one held. Not called on reload.</summary>
-        internal static void ForgetBaseAmbientCfg()
-        {
             lock (s_baseCfgLock)
             {
-                System.Collections.Generic.List<string>? keys = null;
-                foreach (var k in s_baseCfgCache.Keys)
-                    if (k.StartsWith("base-ambient-", StringComparison.Ordinal))
-                        (keys ??= new System.Collections.Generic.List<string>()).Add(k);
-                if (keys != null)
-                    foreach (var k in keys) s_baseCfgCache.Remove(k);
+                s_baseCfgApplied.NoteWrite(key, value);
+                s_baseCfgDevice.NoteWrite(key, value);
             }
+        }
+
+        /// <summary>The base itself is gone (not called on reload). Drops the cached
+        /// base-ambient values — the ambient apply runs before the next base's UID is
+        /// known, so a swapped-in base would otherwise be skipped for values the old one
+        /// held — and returns every re-assert allowance the loss left unsettled.</summary>
+        internal static void OnBaseLost()
+        {
+            static bool Ambient(string k) => k.StartsWith("base-ambient-", StringComparison.Ordinal);
+            lock (s_baseCfgLock)
+            {
+                s_baseCfgApplied.ForgetWhere(Ambient);
+                s_baseCfgDevice.ForgetWhere(Ambient);
+                s_baseCfgDevice.ResetBudgets();
+            }
+        }
+
+        // The curve's X breakpoints aren't persisted by the base, so the apply gates the
+        // whole curve as one unit on a hash of every point.
+        private const string BaseCurveCacheKey = "base-ffb-curve";
+        private const string BaseCurveCommandPrefix = "base-ffb-curve-";
+
+        private long BaseCurveHash()
+        {
+            long h = unchecked((long)1469598103934665603UL);
+            h = Fnv(h, _data.FfbCurveX1);
+            h = Fnv(h, _data.FfbCurveX2);
+            h = Fnv(h, _data.FfbCurveX3);
+            h = Fnv(h, _data.FfbCurveX4);
+            h = Fnv(h, _data.FfbCurveY1);
+            h = Fnv(h, _data.FfbCurveY2);
+            h = Fnv(h, _data.FfbCurveY3);
+            h = Fnv(h, _data.FfbCurveY4);
+            h = Fnv(h, _data.FfbCurveY5);
+            return h;
+        }
+
+        // Base readbacks folded into s_baseCfgDevice: read command → cache key (the
+        // write command). Same raw encoding both ways. Curve X isn't persisted, so
+        // only Y is compared.
+        private static readonly System.Collections.Generic.Dictionary<string, string> s_primableBaseCfg =
+            BuildPrimableBaseCfg();
+
+        private static System.Collections.Generic.Dictionary<string, string> BuildPrimableBaseCfg()
+        {
+            var m = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["main-get-interpolation"] = "main-set-interpolation",
+                ["main-get-damper-gain"]   = "main-set-damper-gain",
+                ["main-get-friction-gain"] = "main-set-friction-gain",
+                ["main-get-inertia-gain"]  = "main-set-inertia-gain",
+                ["main-get-spring-gain"]   = "main-set-spring-gain",
+            };
+            foreach (var cmd in new[]
+            {
+                "base-limit", "base-max-angle", "base-ffb-strength", "base-torque", "base-speed",
+                "base-damper", "base-friction", "base-inertia", "base-spring",
+                "base-speed-damping", "base-speed-damping-point", "base-natural-inertia",
+                "base-soft-limit-stiffness", "base-soft-limit-strength", "base-soft-limit-retain",
+                "base-ffb-reverse", "base-protection", "base-temp-strategy",
+                "base-gearshift-vibration", "base-road-sensitivity", "base-ffb-style",
+                "base-ffb-curve-y1", "base-ffb-curve-y2", "base-ffb-curve-y3",
+                "base-ffb-curve-y4", "base-ffb-curve-y5",
+            })
+                m[cmd] = cmd;
+            for (int band = 1; band <= 10; band++)
+                m["base-equalizer" + band] = "base-equalizer" + band;
+            return m;
+        }
+
+        /// <summary>
+        /// Fold a base settings readback into the device cache. When it contradicts what
+        /// AZOM last wrote (another host, a base reset, a write that never landed), the
+        /// cache adopts it, the intended value is written once more, and _data is put
+        /// back to that value so the read-back can't reach the profile through
+        /// SaveSettings' capture (bundle 3DR4P17M) — also while the contradiction is
+        /// still being verified. A value the base keeps refusing (a firmware clamp) is
+        /// accepted after that one re-assert. Serial read thread.
+        /// </summary>
+        internal void PrimeBaseCfgFromDevice(string readCommand, int deviceValue)
+        {
+            if (deviceValue < 0 || !_detectionState.BaseDetected) return;
+            if (!s_primableBaseCfg.TryGetValue(readCommand, out var key)) return;
+            // While the high-speed damping overlay is active the register holds
+            // Damper + boost, and MozaData drops a stale boosted readback — neither is
+            // the user's value.
+            if (key == "base-damper" && (_data.DamperSpeedBoost > 0 || _data.Damper != deviceValue)) return;
+
+            CfgPrime p;
+            bool sent = false;
+            lock (s_baseCfgLock)
+            {
+                p = s_baseCfgDevice.Prime(key, deviceValue, _data.BaseMcuUid);
+                if ((p.Action == CfgPrimeAction.Verify || p.Action == CfgPrimeAction.Reassert) && p.Desired.HasValue)
+                    RestoreBaseIntent(readCommand, p.Desired.Value);
+                if (p.Action == CfgPrimeAction.Reassert)
+                {
+                    long desired = p.Desired!.Value;
+                    sent = WriteBaseSetting(key, (int)desired);
+                    if (sent) s_baseCfgDevice.NoteWrite(key, desired);
+                    else s_baseCfgDevice.ReassertDropped(key, desired);
+                }
+            }
+
+            switch (p.Action)
+            {
+                case CfgPrimeAction.Verify:
+                    // Our write may still be in flight or the base not yet identified —
+                    // re-read once it has landed.
+                    ScheduleCfgVerify(key, readCommand, p.VerifyInMs, ReadIfBaseConnected);
+                    return;
+                case CfgPrimeAction.Overridden:
+                    MozaLog.Debug($"[AZOM] base-cfg '{key}': base reports {deviceValue}, cache adopted it");
+                    return;
+                case CfgPrimeAction.Refused:
+                    MozaLog.Info($"[AZOM] base-cfg '{key}': base keeps {deviceValue} after re-asserting {p.Desired} — accepted");
+                    return;
+                case CfgPrimeAction.Reassert:
+                    break;
+                default:
+                    return;
+            }
+
+            MozaLog.Info(sent
+                ? $"[AZOM] base-cfg '{key}': base reports {deviceValue} but {p.Desired} was written — re-asserting"
+                : $"[AZOM] base-cfg '{key}': base reports {deviceValue} but {p.Desired} was written — re-assert not sent, retried on the next readback");
+            ScheduleCfgVerify(key, readCommand,
+                DeviceCfgCache.AdoptQuietMs + DeviceCfgCache.VerifySlackMs, ReadIfBaseConnected);
+        }
+
+        // Put the intended value back where the readback just landed.
+        private void RestoreBaseIntent(string readCommand, long value)
+        {
+            // MozaData's damper case filters boosted wire values; this is the user value.
+            if (readCommand == "base-damper") { _data.Damper = (int)value; return; }
+            _data.UpdateFromCommand(readCommand, (int)value);
         }
 
         // ── Shifter settings: write-on-change against the shifter's own readback ──
@@ -1526,7 +1545,7 @@ namespace Azom.Hardware
             ApplyBaseAmbientPalettes(profile);
         }
 
-        // Base-ambient writes record into s_baseCfgCache only once dispatched, so a
+        // Base-ambient writes are recorded only once dispatched, so a
         // write dropped on a dead wire is retried by the next apply. Negative = unset.
         private void WriteBaseAmbientIfChanged(string command, int value)
         {
@@ -1733,7 +1752,7 @@ namespace Azom.Hardware
 
             // Drop the per-base write cache if a different base is now attached
             // (keeps base config from being re-pushed on every wheel hot-attach —
-            // see s_baseCfgCache notes). Empty UID is treated as "same base".
+            // see s_baseCfgApplied notes). Empty UID is treated as "same base".
             SyncBaseCfgCache();
 
             // Debug-level — fires on every game switch / wheel-detect /
@@ -1875,10 +1894,6 @@ namespace Azom.Hardware
                 Func<int> dataGet,    Action<int> dataSet,
                 params string[] commands)
             {
-                // Device-read value (valid only once the settings read sweep populated
-                // _data) — captured BEFORE the mirror below overwrites it. Primes the
-                // write cache so an unchanged profile writes nothing (write-on-diff).
-                int deviceVal = _data.BaseSettingsRead ? dataGet() : -1;
                 int val = profileGet();
                 if (val < 0)
                 {
@@ -1894,11 +1909,7 @@ namespace Azom.Hardware
                 dataSet(val);
                 if (_detectionState.BaseDetected)
                     foreach (var cmd in commands)
-                    {
-                        if (deviceVal >= 0) BaseCfgPrime(cmd, deviceVal);
-                        if (BaseCfgChanged(cmd, val))
-                            WriteBaseSetting(cmd, val);
-                    }
+                        WriteBaseIfChanged(cmd, val);
             }
 
             // FFB Equalizer (sentinel = -1000): mirror always, write when live.
@@ -1908,8 +1919,8 @@ namespace Azom.Hardware
             {
                 if (val <= -1000) return;
                 setData(val);
-                if (_detectionState.BaseDetected && BaseCfgChanged(cmd, val))
-                    BaseManager.WriteSetting(cmd, val);
+                if (_detectionState.BaseDetected)
+                    WriteBaseIfChanged(cmd, val);
             }
             ApplyEq(profile.Equalizer1, v => _data.Equalizer1 = v, "base-equalizer1");
             ApplyEq(profile.Equalizer2, v => _data.Equalizer2 = v, "base-equalizer2");
@@ -1944,28 +1955,26 @@ namespace Azom.Hardware
             // point actually changed. Gate the whole curve as a unit (X + Y) on
             // the X+Y hash so an unchanged re-apply (e.g. a wheel hot-attach)
             // sends nothing — re-pushing it bounces the motor mode on some bases.
-            long curveHash = unchecked((long)1469598103934665603UL);
-            curveHash = Fnv(curveHash, _data.FfbCurveX1);
-            curveHash = Fnv(curveHash, _data.FfbCurveX2);
-            curveHash = Fnv(curveHash, _data.FfbCurveX3);
-            curveHash = Fnv(curveHash, _data.FfbCurveX4);
-            curveHash = Fnv(curveHash, _data.FfbCurveY1);
-            curveHash = Fnv(curveHash, _data.FfbCurveY2);
-            curveHash = Fnv(curveHash, _data.FfbCurveY3);
-            curveHash = Fnv(curveHash, _data.FfbCurveY4);
-            curveHash = Fnv(curveHash, _data.FfbCurveY5);
-            if (BaseCfgChanged("base-ffb-curve", curveHash))
+            lock (s_baseCfgLock)
             {
-                BaseManager.WriteSetting("base-ffb-curve-x1", _data.FfbCurveX1);
-                BaseManager.WriteSetting("base-ffb-curve-x2", _data.FfbCurveX2);
-                BaseManager.WriteSetting("base-ffb-curve-x3", _data.FfbCurveX3);
-                BaseManager.WriteSetting("base-ffb-curve-x4", _data.FfbCurveX4);
-                BaseManager.WriteSetting("base-ffb-curve-y1", _data.FfbCurveY1);
-                BaseManager.WriteSetting("base-ffb-curve-y2", _data.FfbCurveY2);
-                BaseManager.WriteSetting("base-ffb-curve-y3", _data.FfbCurveY3);
-                BaseManager.WriteSetting("base-ffb-curve-y4", _data.FfbCurveY4);
-                BaseManager.WriteSetting("base-ffb-curve-y5", _data.FfbCurveY5);
+                if (!BaseCfgChanged(BaseCurveCacheKey, BaseCurveHash())) return;
+                WriteBaseCurvePoint("base-ffb-curve-x1", _data.FfbCurveX1);
+                WriteBaseCurvePoint("base-ffb-curve-x2", _data.FfbCurveX2);
+                WriteBaseCurvePoint("base-ffb-curve-x3", _data.FfbCurveX3);
+                WriteBaseCurvePoint("base-ffb-curve-x4", _data.FfbCurveX4);
+                WriteBaseCurvePoint("base-ffb-curve-y1", _data.FfbCurveY1);
+                WriteBaseCurvePoint("base-ffb-curve-y2", _data.FfbCurveY2);
+                WriteBaseCurvePoint("base-ffb-curve-y3", _data.FfbCurveY3);
+                WriteBaseCurvePoint("base-ffb-curve-y4", _data.FfbCurveY4);
+                WriteBaseCurvePoint("base-ffb-curve-y5", _data.FfbCurveY5);
             }
+        }
+
+        // Tracked per point so each Y readback has something to be checked against.
+        // Caller holds s_baseCfgLock.
+        private void WriteBaseCurvePoint(string command, int value)
+        {
+            if (BaseManager.WriteSetting(command, value)) s_baseCfgDevice.NoteWrite(command, value);
         }
 
         /// <summary>
@@ -2198,16 +2207,7 @@ namespace Azom.Hardware
         /// the wheel's UID, which a dash (re)attach doesn't change and a UID-less rim
         /// never sets — so the dash-detection rising edge forgets dash-flags-brightness,
         /// and a wheel loss the ES brightness, to have the attached device written once.</summary>
-        internal void ForgetWheelCfg(string key)
-        {
-            lock (s_wheelCfgCacheLock)
-            {
-                s_wheelCfgCache.Remove(key);
-                s_wheelCfgLastWriteTicks.Remove(key);
-                s_wheelCfgDesired.Remove(key);
-                s_wheelCfgReassertCount.Remove(key);
-            }
-        }
+        internal void ForgetWheelCfg(string key) => s_wheelCfg.Forget(key);
 
         // The "base connected" gate uses the persisted DetectionState flag
         // (set on first base-mcu-temp echo and preserved across SimHub plugin
@@ -2215,20 +2215,45 @@ namespace Azom.Hardware
         // _data.IsBaseConnected, which is false after a hot-reload until the
         // first echo. _deviceManager.WriteSetting still bails
         // on a dead wire, so this is correct even mid-reconnect.
-        /// <summary>True iff the write was dispatched (base detected, wire up, known command).</summary>
-        public bool WriteIfBaseConnected(string command, int value)
+        /// <summary>Profile-backed write (Base tab, button actions — the caller saves the
+        /// value into the profile). True iff dispatched (base detected, wire up, known
+        /// command). Recorded in the apply gate, or a later switch to a profile holding
+        /// the previously applied value would skip the write (bundle 3DR4P17M).</summary>
+        public bool WriteIfBaseConnected(string command, int value) => WriteBaseTracked(command, value, profileBacked: true);
+
+        /// <summary>Runtime override from an SDK client or external tool (per-car
+        /// steering lock, CoAP motor resources): not in the profile, so it stays out of
+        /// the apply gate and a re-apply of the unchanged profile leaves it alone. Its
+        /// readback still matches the device cache, so it isn't re-asserted away.</summary>
+        public bool WriteOverrideIfBaseConnected(string command, int value) => WriteBaseTracked(command, value, profileBacked: false);
+
+        private bool WriteBaseTracked(string command, int value, bool profileBacked)
         {
-            if (value < 0) return false;
-            return _detectionState.BaseDetected && WriteBaseSetting(command, value);
+            if (value < 0 || !_detectionState.BaseDetected) return false;
+            lock (s_baseCfgLock)
+            {
+                if (!WriteBaseSetting(command, value)) return false;
+                SyncBaseCfgCache();
+                s_baseCfgDevice.NoteWrite(command, value);
+                if (profileBacked)
+                {
+                    s_baseCfgApplied.NoteWrite(command, value);
+                    // The UI sets _data before writing, so the hash is the curve now on the base.
+                    if (command.StartsWith(BaseCurveCommandPrefix, StringComparison.Ordinal))
+                        s_baseCfgApplied.NoteWrite(BaseCurveCacheKey, BaseCurveHash());
+                }
+            }
+            return true;
         }
+
         public void WriteFloatIfBaseConnected(string command, int value)
         {
             if (value < 0) return;
             if (_detectionState.BaseDetected) BaseManager.WriteFloat(command, value);
         }
         // Readback path for base settings the firmware may clamp (e.g. the
-        // rotation-limit floor probe): the reply lands in _data, so the UI
-        // shows what the base actually stored rather than what was written.
+        // rotation-limit floor probe): PrimeBaseCfgFromDevice re-asserts a clamp once,
+        // then _data (and the UI) settles on what the base kept.
         public void ReadIfBaseConnected(string command)
         {
             if (_detectionState.BaseDetected) BaseManager.ReadSetting(command);

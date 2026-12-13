@@ -378,6 +378,9 @@ namespace Azom
             if (r.Name != null && r.IntValue >= 0 && !r.IsWriteEcho
                 && TryPrimableWheelCfgKey(r.Name, out var primeKey))
                 _hardwareApplier.PrimeWheelCfgFromDevice(primeKey, r.IntValue, r.Name);
+            // Same for the base's settings — see HardwareApplier.PrimeBaseCfgFromDevice.
+            if (r.Name != null && !r.IsWriteEcho)
+                _hardwareApplier.PrimeBaseCfgFromDevice(r.Name, r.IntValue);
 
             // Original CS RPM colours: readback feeds the colour reconcile.
             if (r.Name != null && r.ArrayValue != null && !r.IsWriteEcho
