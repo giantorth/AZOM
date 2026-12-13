@@ -269,8 +269,13 @@ namespace Azom.UI
             home?.Settle();
             _plugin.PersistSettings();
 
+            // Otherwise the last ShakeIt values keep playing until they go stale.
+            _plugin.ClearShakeItLfeChannels();
+
             // The choice IS the HapticsFeature block, so the definition has to be
-            // rewritten and SimHub restarted before it takes effect.
+            // rewritten and SimHub restarted before it takes effect. The effects
+            // wait out the plugin tab in the device's own settings
+            // (MozaBaseDeviceExtension.BackUpHapticsFromSavedFile).
             if (DeviceDefinitionDeployer.DeployForBaseModel(
                     _plugin.Data?.BaseModelName,
                     _plugin.Connection?.DiscoveredPid,

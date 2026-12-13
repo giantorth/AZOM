@@ -58,6 +58,12 @@ namespace Azom.Devices.Extensions
         // only appears after the user restarts SimHub with the new definition.
         private bool _legacyImportSettled;
         private int _legacyImportTick;
+        // Haptics backup: the instance's saved file is read once, at load.
+        private bool _hapticsBackupChecked;
+        // That file held a Haptics section, so a Haptics sub-device loaded its own.
+        private bool _savedFileHadHaptics;
+        private bool _hapticsRestoreSettled;
+        private int _hapticsRestoreTick;
         // SimHub's motors (Haptics) sub-device, present only when the definition
         // declares HapticsFeature. Held so the channels-provider swap can be
         // re-asserted every tick.
@@ -291,6 +297,9 @@ namespace Azom.Devices.Extensions
                 // The Haptics section only exists once the user restarts SimHub with a
                 // definition carrying HapticsFeature. Keep waiting rather than settling.
                 if (legacy.Haptics != null && motors == null) return;
+                // The device's own backed-up effects go in first; the pristine check
+                // below then sees them.
+                if (motors != null && _settings.HapticsBackup != null) return;
 
                 if (motors != null && !MozaBaseHapticsBridge.IsProfilePristine(motors))
                 {
@@ -391,21 +400,7 @@ namespace Azom.Devices.Extensions
         private void ImportOnUiThread(DeviceInstance? motors, LedModuleDevice? leds, LegacyBaseScanResult legacy)
         {
             if (motors != null && legacy.Haptics != null)
-            {
-                try
-                {
-                    motors.SetSettings(legacy.Haptics, isDefault: false);
-                    // SetSettings rebuilds the hosted ShakeIt plugin wholesale, so
-                    // SimHub's stock channels provider is back on. Re-assert ours now
-                    // rather than waiting for the ~1 Hz tick.
-                    MozaBaseHapticsBridge.TryInstallChannelsProvider(motors);
-                    MozaLog.Info("[AZOM] Imported the pre-1.6 wheelbase LFE effects into this device's Haptics section");
-                }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[AZOM] Could not import the pre-1.6 wheelbase LFE effects: {ex.Message}");
-                }
-            }
+                LoadHapticsSettings(motors, legacy.Haptics, "the pre-1.6 wheelbase LFE effects");
 
             if (leds != null && legacy.Leds != null)
             {
@@ -419,6 +414,104 @@ namespace Azom.Devices.Extensions
                     MozaLog.Warn($"[AZOM] Could not import the pre-1.6 wheelbase ambient LED profile: {ex.Message}");
                 }
             }
+        }
+
+        /// <summary>
+        /// Hand a saved Haptics section to the Haptics sub-device. UI thread: its
+        /// SetSettings does a blocking Dispatcher.Invoke. True on success.
+        /// </summary>
+        private static bool LoadHapticsSettings(DeviceInstance motors, JToken haptics, string what)
+        {
+            try
+            {
+                motors.SetSettings(haptics, isDefault: false);
+                // SetSettings rebuilds the hosted ShakeIt plugin wholesale, so
+                // SimHub's stock channels provider is back on. Re-assert ours now
+                // rather than waiting for the ~1 Hz tick.
+                MozaBaseHapticsBridge.TryInstallChannelsProvider(motors);
+                MozaLog.Info($"[AZOM] Loaded {what} into this device's Haptics section");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM] Could not load {what}: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Keep the Haptics effects while the definition has no HapticsFeature
+        /// (Wheelbase LFE on the plugin tab). SimHub drops a missing section's
+        /// settings on its next save; this runs at load, before any save, while the
+        /// instance's file still holds them, so it catches every path that dropped
+        /// the section. They go into this extension's settings, which SimHub saves
+        /// with the device, until <see cref="TryRestoreHapticsBackup"/> hands them back.
+        /// </summary>
+        private void BackUpHapticsFromSavedFile(JToken? previousBackup)
+        {
+            // Reloaded settings without one keep the backup already held.
+            if (_settings.HapticsBackup == null)
+                _settings.HapticsBackup = previousBackup;
+            if (_hapticsBackupChecked) return;
+            _hapticsBackupChecked = true;
+
+            try
+            {
+                var saved = SimHubDeviceRoster.Read(LinkedDevice.InstanceId);
+                var haptics = SimHubDeviceRoster.Section(saved?["Settings"], "Haptics", "Profiles");
+                if (haptics == null) return;
+                _savedFileHadHaptics = true;
+                // Still declared: the sub-device loaded them itself.
+                if (FindMotorsDevice() != null) return;
+
+                _settings.HapticsBackup = haptics.DeepClone();
+                MozaLog.Info("[AZOM] Wheelbase definition has no Haptics section — "
+                           + "keeping its ShakeIt effects until Wheelbase LFE is set to Device again");
+            }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM] Could not back up the wheelbase Haptics effects: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Return the backed-up effects once the definition declares HapticsFeature
+        /// again. Only when the saved file had no Haptics section of its own, so the
+        /// sub-device started from defaults; otherwise the file is the newer copy and
+        /// the backup is dropped.
+        /// </summary>
+        private void TryRestoreHapticsBackup()
+        {
+            var backup = _settings.HapticsBackup;
+            if (backup == null)
+            {
+                _hapticsRestoreSettled = true;
+                return;
+            }
+            // Kept up to date by TryEarlyProviderInstall; null while the definition
+            // has no Haptics section, so the backup stays held.
+            if (!(_motorsDevice is DeviceInstance motors)) return;
+
+            if (_savedFileHadHaptics)
+            {
+                _hapticsRestoreSettled = true;
+                _settings.HapticsBackup = null;
+                MozaLog.Info("[AZOM] Wheelbase Haptics loaded its own saved effects — dropped the older backup");
+                return;
+            }
+
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher == null) return;   // no WPF yet; retry next pass
+
+            _hapticsRestoreSettled = true;
+            // The shipped-defaults pass rewrites every effect; it must not run over these.
+            _settings.LfeChannelDefaultsNormalized = true;
+            dispatcher.BeginInvoke((Action)(() =>
+            {
+                if (LoadHapticsSettings(motors, backup, "the backed-up wheelbase LFE effects")
+                    && ReferenceEquals(_settings.HapticsBackup, backup))
+                    _settings.HapticsBackup = null;
+            }));
         }
 
         /// <summary>
@@ -497,6 +590,8 @@ namespace Azom.Devices.Extensions
             // retry latch clears with the extension.
             _legacyImportSettled = false;
             _legacyImportTick = 0;
+            _hapticsRestoreSettled = false;
+            _hapticsRestoreTick = 0;
 
             _driverInjected = false;
         }
@@ -530,11 +625,19 @@ namespace Azom.Devices.Extensions
                 _legacyImportTick = 0;
                 TryImportLegacySettings();
             }
+
+            if (!_hapticsRestoreSettled && ++_hapticsRestoreTick >= ProviderInstallEveryNFrames)
+            {
+                _hapticsRestoreTick = 0;
+                TryRestoreHapticsBackup();
+            }
         }
 
         public override void LoadDefaultSettings()
         {
+            var previousBackup = _settings.HapticsBackup;
             _settings = new MozaBaseExtensionSettings();
+            BackUpHapticsFromSavedFile(previousBackup);
             TryEarlyProviderInstall();
 
             CaptureFromPlugin();
@@ -559,7 +662,9 @@ namespace Azom.Devices.Extensions
 
         public override void SetSettings(JToken settings, bool isDefault)
         {
+            var previousBackup = _settings.HapticsBackup;
             _settings = settings.ToObject<MozaBaseExtensionSettings>() ?? new MozaBaseExtensionSettings();
+            BackUpHapticsFromSavedFile(previousBackup);
             TryEarlyProviderInstall();
 
             if (!isDefault)

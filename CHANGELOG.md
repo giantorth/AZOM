@@ -36,6 +36,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Wheel LED brightness always follows SimHub's brightness slider and zone limits;** it is applied at connect and after a game switch, not only once the slider is moved.
 - **Dash, screen, wheelbase, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
 - **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a profile switch after a Base tab edit now writes the new profile's values, and a value the base reports differently is written again instead of being saved into the profile.
+- **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
 
 ## [1.7.8]
 

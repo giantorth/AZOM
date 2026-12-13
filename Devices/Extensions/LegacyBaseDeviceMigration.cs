@@ -99,7 +99,7 @@ namespace Azom.Devices.Extensions
 
                     if (Matches(typeId, LegacyShakeItDeviceTypeId))
                     {
-                        result.Haptics = Section(settings, "Haptics", "Profiles");
+                        result.Haptics = SimHubDeviceRoster.Section(settings, "Haptics", "Profiles");
                         if (result.Haptics != null && result.InstanceId.Length == 0)
                             result.InstanceId = folder;
                         continue;
@@ -113,11 +113,11 @@ namespace Azom.Devices.Extensions
                         {
                             // LedModuleDevice.SetSettings indexes "ledModuleSettings"
                             // unconditionally and throws KeyNotFoundException without it.
-                            result.Leds = Section(settings, "LEDS", "ledModuleSettings");
+                            result.Leds = SimHubDeviceRoster.Section(settings, "LEDS", "ledModuleSettings");
                             if (result.Leds != null && result.InstanceId.Length == 0)
                                 result.InstanceId = folder;
                         }
-                        else if (AnyEffectEnabled(Section(settings, "Haptics", "Profiles")))
+                        else if (AnyEffectEnabled(SimHubDeviceRoster.Section(settings, "Haptics", "Profiles")))
                         {
                             result.PerModelHapticsConfigured = true;
                         }
@@ -138,26 +138,6 @@ namespace Azom.Devices.Extensions
                 MozaLog.Warn($"[AZOM] Could not scan for pre-1.6 wheelbase devices: {ex.Message}");
             }
             return result;
-        }
-
-        /// <summary>
-        /// Pull one composite section out of a device's saved Settings node.
-        ///
-        /// CompositeDeviceInstance.GetSettings writes { "&lt;CompositeCode&gt;": … } per
-        /// sub-device, but a device added as a standalone root serialises its own
-        /// settings directly. Both shapes have existed for these devices, so probe for
-        /// the named child and fall back to the node itself — validated by
-        /// <paramref name="requiredChild"/> so a wrong-shaped blob is rejected rather
-        /// than handed to SetSettings.
-        /// </summary>
-        private static JToken? Section(JToken? settings, string compositeCode, string? requiredChild)
-        {
-            if (!(settings is JObject obj)) return null;
-
-            var section = obj[compositeCode] ?? settings;
-            if (!(section is JObject sectionObj) || !sectionObj.HasValues) return null;
-            if (requiredChild != null && sectionObj[requiredChild] == null) return null;
-            return section;
         }
 
         /// <summary>

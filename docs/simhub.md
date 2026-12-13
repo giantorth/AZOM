@@ -949,6 +949,8 @@ The folder survives orphaning: SimHub deletes it only when the user removes the 
 
 **An instance whose definition is gone becomes a hidden orphan** (`DevicesPlugin.LoadDevices`, 9.13.11). SimHub logs `Unknown device type: <DeviceTypeID> <DeviceTypeName>`, keeps the instance in `OrphansIndexInstances` and writes it back into `index.json` on every save, but doesn't list it. So the user can't see or remove it, and it loads again once the definition is back. A plugin that deletes one of its definitions should therefore only do so when no instance of it is left in the roster.
 
+**A feature block dropped from a definition takes its settings with it** (9.13.11). The instance still loads, but `CompositeDeviceInstance.GetSettings` serializes only the children that exist, so SimHub's next save writes `settings.json` without that `CompositeCode` — removing `HapticsFeature` deletes the whole ShakeIt effect tree. The file still has the section until that save, and a device extension's `SetSettings` runs during load, before it (`ConverterExtensions.ConvertToInstance`, 9.13.11: sub-device settings, then extension settings, then `Init`), so an extension can read the file there and carry the section in its own settings.
+
 **Device names.** SimHub's device Rename sets `DeviceInstance.CustomName`, saved as `"CustomName"` in the instance's `settings.json`. `MainDisplayName` (what SimHub shows) is `CustomName`, else `AutomaticName` (set by a few built-in device types), else the definition's name.
 
 ### Gotchas and Practical Notes

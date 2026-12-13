@@ -881,13 +881,12 @@ namespace Azom.UI
                 sb.AppendLine(
                     $"LFE haptics:    {(plugin.IsBaseLfeHapticsReady ? "ready" : "not ready")} " +
                     $"(worker={YesNo(p.Worker)} fw={YesNo(p.Firmware)} " +
-                    $"baseDetected={YesNo(p.BaseDetected)} pipe={YesNo(p.PipeConnected)})");
+                    $"baseDetected={YesNo(p.BaseDetected)} pipe={YesNo(p.PipeConnected)}) " +
+                    $"routed={(plugin.WheelbaseLfeRoutedToShakeIt ? "device" : "plugin tab")}");
                 // Cached on the UI thread — the getter enumerates SimHub's device
-                // collection and can't run from the bundle writer's thread. When it
-                // is deployed the plugin's own LFE tab hides, so a "where did my LFE
-                // tab go" report is answered by this line alone.
+                // collection and can't run from the bundle writer's thread.
                 bool? deployed = plugin.ShakeItLfeDeviceDeployedCached;
-                sb.Append($"ShakeIt device: {(deployed == null ? "unknown (settings pane never opened)" : deployed.Value ? "deployed (plugin LFE tab hidden)" : "not deployed")}");
+                sb.Append($"ShakeIt device: {(deployed == null ? "unknown (settings pane never opened)" : deployed.Value ? "deployed" : "not deployed")}");
             }
             return sb.ToString();
         }
