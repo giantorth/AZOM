@@ -283,15 +283,18 @@ namespace Azom.UI
                 // model-specific extension + friendly name in both cases. A generic
                 // model-less old wheel never gets here (its model is empty) and is
                 // covered by the shared old-proto device's own status path.
-                if (wheelDetected && !string.IsNullOrEmpty(model))
+                // The rim's own device: "MOZA CS Pro #2" for a second CS Pro. None
+                // while its device is pending (multiple wheels per model).
+                var attached = wheelDetected && !string.IsNullOrEmpty(model) ? plugin.GetCurrentWheelDevice() : null;
+                if (attached != null)
                 {
-                    bool active = plugin.IsModelSpecificExtensionActive(model);
+                    bool active = plugin.IsWheelDeviceExtensionActive(model, attached.Number);
                     var prefix = WheelModelInfo.ExtractPrefix(model);
                     string friendly = WheelModelInfo.GetFriendlyName(prefix);
 
                     if (!active)
                     {
-                        var wheelDeviceName = "MOZA " + friendly;
+                        var wheelDeviceName = Devices.Extensions.DeviceDefinitionDeployer.WheelDeviceName(friendly, attached.Number);
                         list.Add(new StatusHint(
                             StatusHintKind.ProfileNotAddedWheel,
                             string.Format(Strings.Banner_ProfileNotAdded_TitleFmt, wheelDeviceName),

@@ -131,6 +131,11 @@ namespace Azom.UI
             if (dp != null)
                 foreach (var line in dp.DescribeStores())
                     sb.Append(Environment.NewLine + "Device:         " + line);
+            sb.Append(Environment.NewLine + "Wheels/model:   " + (s?.MultipleWheelsPerModel == true ? "multiple" : "one device per model"));
+            var bindings = plugin?.WheelDeviceBindings;
+            if (bindings != null)
+                foreach (var line in bindings.Describe())
+                    sb.Append(Environment.NewLine + "Wheel device:   " + line);
             var home = plugin?.BaseSettingsHome;
             if (home != null)
                 sb.Append(Environment.NewLine + "Base tab:       " + home.Describe());
@@ -631,6 +636,19 @@ namespace Azom.UI
             return sb.ToString().TrimEnd();
         }
 
+        // What WheelIdentityResolver settled for this detection.
+        private static string WheelIdentityText(Devices.DeviceDetectionState detection, bool maskIds)
+        {
+            var key = detection.WheelIdentityKey;
+            if (key.Length == 0)
+                return detection.NewWheelDetected || detection.OldWheelDetected ? "pending" : "—";
+            if (key == Devices.WheelIdentity.None) return "none";
+            string kind = Devices.WheelIdentity.IsSerial(key) ? "serial" : "MCU UID";
+            var tail = detection.WheelIdentityTail;
+            if (tail.Length == 0) return kind + " (last seen with this MCU UID)";
+            return kind + " …" + (maskIds ? new string('*', tail.Length) : tail);
+        }
+
         public static string BuildWheelIdentity(MozaData d, Devices.DeviceDetectionState? detection = null, bool maskIds = false)
         {
             var sb = new StringBuilder();
@@ -646,6 +664,8 @@ namespace Azom.UI
             sb.AppendLine($"Device type:    {Hex(d.WheelDeviceType)}");
             sb.AppendLine($"Capabilities:   {Hex(d.WheelCapabilities)}");
             sb.AppendLine($"MCU UID:        {RedactBytes(d.WheelMcuUid, maskIds)}");
+            if (detection != null)
+                sb.AppendLine($"Wheel identity: {WheelIdentityText(detection, maskIds)}");
             sb.Append    ($"Identity-11:    {Hex(d.WheelIdentity11)}");
             if (detection?.NewWheelActingOldProtocol == true)
             {
@@ -724,6 +744,7 @@ namespace Azom.UI
             var overlay = plugin.ActiveWheelLedProfile;   // global LED tabs laid over
             var glob = plugin.DeviceProfiles?.WheelGlobalLed(pageGuid);
             sb.AppendLine($"Wheel page:     {(pageGuid.HasValue ? pageGuid.Value.ToString().Substring(0, 8) : "unresolved")}"
+                          + $"  device={plugin.GetCurrentWheelDevice()?.ToString() ?? "—"}"
                           + $"  profile={(stored != null ? stored.Name : "none")}"
                           + $"  global rpm={(glob?.RpmGlobal == true ? "on" : "off")} "
                           + $"btn={(glob?.ButtonsGlobal == true ? "on" : "off")} knob={(glob?.KnobsGlobal == true ? "on" : "off")}"

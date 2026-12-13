@@ -41,34 +41,34 @@ namespace Azom.Devices.Extensions
         private int _lastAppliedEncodersCount = -1;
 
         /// <summary>
-        /// Expected wheel model prefix resolved from the DeviceTypeID.
-        /// Null = unknown device (won't connect). Empty = generic (any wheel).
+        /// Wheel device resolved from the DeviceTypeID. Null = unknown device (won't
+        /// connect). Empty prefix = generic (any wheel).
         /// </summary>
-        private string? _expectedModelPrefix;
+        private WheelDeviceRef? _device;
 
         public override string ExtentionTabTitle => Strings.TabHeader_Configuration;
 
         public override void Init(PluginManager pluginManager)
         {
-            // Resolve which wheel model this device instance represents
+            // Resolve which wheel device this device instance represents
             var typeId = LinkedDevice.DeviceDescriptor.DeviceTypeID ?? "";
-            _expectedModelPrefix = MozaDeviceConstants.GetWheelModelPrefix(typeId);
+            _device = WheelDeviceRef.FromDeviceTypeId(typeId);
 
             MozaLog.Debug(
-                $"[AZOM] WheelDeviceExtension Init — DeviceTypeID={typeId}, modelPrefix={_expectedModelPrefix ?? "(null)"}");
+                $"[AZOM] WheelDeviceExtension Init — DeviceTypeID={typeId}, device={_device?.ToString() ?? "(null)"}");
 
             // Injection is deferred to DataUpdate() — calling it here would run before
             // LedModuleDevice.SetSettings(), causing a KeyNotFoundException in that call.
 
             AzomPlugin.DeviceExtensionActive = true;
-            if (_expectedModelPrefix != null && _expectedModelPrefix.Length > 0)
-                AzomPlugin.RegisterActiveModelPrefix(_expectedModelPrefix);
+            AzomPlugin.WheelDeviceExtensionStarted(_device);
 
-            // Report active only when the matching wheel model is connected
+            // Report active only when the attached wheel is this device (not while
+            // device 1 stands in for another of the model's devices).
             pluginManager.AttachDelegate(
                 LinkedDevice.DeviceDescriptor.Name + "_MozaWheelActive",
                 this.GetType(),
-                () => _ledDriver?.IsConnected() ?? false);
+                () => _ledDriver?.IsAttached() ?? false);
         }
 
         // Latched when the host has no DeviceDriver setter: DataUpdate retries the
@@ -101,7 +101,7 @@ namespace Azom.Devices.Extensions
                         }
 
                         _ledDriver = new MozaLedDeviceManager();
-                        _ledDriver.ExpectedModelPrefix = _expectedModelPrefix;
+                        _ledDriver.ExpectedDevice = _device;
                         _ledDriver.LedModuleSettings = lmd.ledModuleSettings;
 
                         {
@@ -141,8 +141,7 @@ namespace Azom.Devices.Extensions
                 this.GetType());
 
             AzomPlugin.DeviceExtensionActive = false;
-            if (_expectedModelPrefix != null)
-                AzomPlugin.UnregisterActiveModelPrefix(_expectedModelPrefix);
+            AzomPlugin.WheelDeviceExtensionEnded(_device);
             MozaLog.Debug("[AZOM] Device extension ended");
 
             // Restore SimHub's original driver, then drop ours from the static
@@ -206,10 +205,9 @@ namespace Azom.Devices.Extensions
         /// </summary>
         private WheelModelInfo? ResolveModelInfo()
         {
-            if (!string.IsNullOrEmpty(_expectedModelPrefix)
-                && _expectedModelPrefix != MozaDeviceConstants.OldProtocolMarker)
+            if (_device != null && _device.IsModelSpecific)
             {
-                var info = WheelModelInfo.FromModelName(_expectedModelPrefix!);
+                var info = WheelModelInfo.FromModelName(_device.Prefix);
                 // FromModelName returns Default for unrecognized prefixes —
                 // treat that as "no static match" and fall through to the
                 // plugin's runtime info so we still get a reasonable layout.
@@ -235,7 +233,7 @@ namespace Azom.Devices.Extensions
             MozaLog.Debug(
                 $"[AZOM] Set ButtonsCount={modelInfo.ButtonLedCount}, " +
                 $"EncodersCount={modelInfo.KnobCount} for " +
-                $"{(string.IsNullOrEmpty(_expectedModelPrefix) ? "(generic)" : _expectedModelPrefix)}");
+                $"{_device?.ToString() ?? "(generic)"}");
         }
 
         public override void LoadDefaultSettings()
@@ -257,9 +255,9 @@ namespace Azom.Devices.Extensions
             var settings = plugin?.Settings;
             if (plugin == null || settings == null) return;
             var dp = plugin.DeviceProfiles;
-            var g = dp?.WheelPageGuidFor(_expectedModelPrefix);
+            var g = dp?.WheelPageGuidFor(_device);
             var profile = g.HasValue ? dp!.WheelStore(g.Value, seed: false)?.CurrentProfile : null;
-            _settings.CaptureFromCurrent(settings, plugin.Data, profile, _expectedModelPrefix);
+            _settings.CaptureFromCurrent(settings, plugin.Data, profile, _device);
         }
 
         public override void SetSettings(JToken settings, bool isDefault)
@@ -270,13 +268,13 @@ namespace Azom.Devices.Extensions
             {
                 var plugin = AzomPlugin.Instance;
                 if (plugin != null)
-                    plugin.HardwareApplier.ApplyWheelExtensionSettings(_settings, _expectedModelPrefix);
+                    plugin.HardwareApplier.ApplyWheelExtensionSettings(_settings, _device);
             }
         }
 
         public override Control CreateSettingControl()
         {
-            return new MozaWheelSettingsControl { ExpectedModelPrefix = _expectedModelPrefix };
+            return new MozaWheelSettingsControl { WheelDevice = _device };
         }
 
         public override IEnumerable<DynamicButtonAction> GetDynamicButtonActions()

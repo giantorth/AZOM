@@ -147,25 +147,155 @@ namespace Azom.Devices.Extensions
         }
 
         /// <summary>
-        /// Deploy a dynamically generated device definition for a new-protocol wheel.
+        /// Deploy a dynamically generated device definition for a new-protocol wheel,
+        /// as device <paramref name="deviceNumber"/> of its model.
         /// Uses WheelModelInfo for button count (defaults for unknown models) and
-        /// deterministic GUIDs for device identity.
-        /// Called once when the wheel model name is first received from firmware.
+        /// deterministic GUIDs for device identity. Device 2+ first gets a copy of
+        /// device 1's LED effects (<see cref="CloneModelLedDefaults"/>).
+        /// Called once per wheel detection, once its device is known.
         /// </summary>
-        public static bool DeployForModel(string modelName, string? discoveredPid)
+        public static bool DeployForModel(string modelName, string? discoveredPid,
+            int deviceNumber = WheelDeviceRef.ModelDevice)
         {
             var prefix = WheelModelInfo.ExtractPrefix(modelName);
             var friendlyName = WheelModelInfo.GetFriendlyName(prefix);
-            var guid = MozaDeviceConstants.ResolveWheelGuid(prefix);
+            var guid = MozaDeviceConstants.ResolveWheelGuid(prefix, deviceNumber);
             var modelInfo = WheelModelInfo.FromModelName(modelName);
-            var deviceName = "MOZA " + friendlyName;
+            var deviceName = WheelDeviceName(friendlyName, deviceNumber);
+            if (deviceNumber > WheelDeviceRef.ModelDevice)
+                CloneModelLedDefaults(deviceName, prefix);
 
             return DeployGeneratedWheelDefinition(
-                deviceName, guid, friendlyName,
+                deviceName, guid, WheelProductName(friendlyName, deviceNumber),
                 modelInfo.RpmLedCount, modelInfo.HasFlagLeds,
                 modelInfo.ButtonLedCount, modelInfo.KnobCount,
                 modelInfo.BrowSegmentSize,
                 discoveredPid, prefix);
+        }
+
+        /// <summary>A wheel device's definition (and folder) name: "MOZA CS Pro" for
+        /// device 1, "MOZA CS Pro #2" for device 2.</summary>
+        internal static string WheelDeviceName(string friendlyName, int deviceNumber = WheelDeviceRef.ModelDevice) =>
+            "MOZA " + WheelProductName(friendlyName, deviceNumber);
+
+        private static string WheelProductName(string friendlyName, int deviceNumber) =>
+            deviceNumber > WheelDeviceRef.ModelDevice
+                ? friendlyName + " #" + deviceNumber.ToString(CultureInfo.InvariantCulture)
+                : friendlyName;
+
+        // Beside a defaults.json that CloneModelLedDefaults copied: EnsureLedDefaults
+        // leaves that file alone. Holds the source SimHub instance id.
+        private const string ClonedLedDefaultsMarker = "defaults.azom-copy";
+
+        /// <summary>
+        /// Device 2+ of a model starts with device 1's LED effects: copy device 1's saved
+        /// SimHub LED settings into this definition's defaults.json, which SimHub applies
+        /// when the user adds the device (docs/simhub.md § Default and built-in LED
+        /// profiles). Done once. With no device 1 instance to copy, the definition gets the
+        /// AZOM default effects like any other.
+        /// </summary>
+        private static void CloneModelLedDefaults(string deviceName, string prefix)
+        {
+            try
+            {
+                var deviceDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DevicesDefinitions", "User", deviceName);
+                if (File.Exists(Path.Combine(deviceDir, ClonedLedDefaultsMarker)))
+                    return;
+                var leds = ReadModelDeviceLeds(prefix, out var sourceInstance);
+                if (leds == null)
+                    return;
+
+                Directory.CreateDirectory(deviceDir);
+                var defaults = new JObject { ["Settings"] = new JObject { ["LEDS"] = leds } };
+                AtomicFile.WriteAllText(Path.Combine(deviceDir, LedDefaultProfiles.DefaultsFileName),
+                    defaults.ToString(Formatting.Indented));
+                AtomicFile.WriteAllText(Path.Combine(deviceDir, ClonedLedDefaultsMarker), sourceInstance);
+                MozaLog.Info($"[AZOM] '{deviceName}' starts with the LED effects of SimHub device {sourceInstance}");
+            }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM] Could not copy device 1's LED effects to '{deviceName}': {ex.Message}");
+            }
+        }
+
+        // Device 1 of the model's saved LED settings (a copy), from SimHub's instance folder.
+        private static JObject? ReadModelDeviceLeds(string prefix, out string instanceId)
+        {
+            instanceId = "";
+            foreach (var entry in SimHubDeviceRoster.Enumerate())
+            {
+                var device = WheelDeviceRef.FromDeviceTypeId(entry.DeviceTypeId);
+                if (device == null || !device.IsModelSpecific || device.Number != WheelDeviceRef.ModelDevice
+                    || !string.Equals(device.Prefix, prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                // A composite device keys its children by CompositeCode ("LEDS"); a
+                // device added standalone saves the LED module's settings directly.
+                var settings = entry.Document["Settings"] as JObject;
+                var leds = settings?["LEDS"] as JObject
+                           ?? (settings?["ledModuleSettings"] != null ? settings : null);
+                if (leds == null)
+                    continue;
+                instanceId = entry.InstanceId;
+                return (JObject)leds.DeepClone();
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Remove device <paramref name="deviceNumber"/>'s definition of a wheel model — a
+        /// forgotten wheel device — unless SimHub holds an instance of it. SimHub keeps an
+        /// instance whose definition is gone as a hidden orphan the user can't remove
+        /// (DevicesPlugin.LoadDevices → OrphansIndexInstances), so the definition stays
+        /// until they delete the device in SimHub. Returns true when it was removed.
+        /// </summary>
+        internal static bool RemoveWheelDeviceDefinition(string prefix, int deviceNumber)
+        {
+            if (deviceNumber <= WheelDeviceRef.ModelDevice) return false;
+            try
+            {
+                var device = WheelDeviceRef.ForModel(prefix, deviceNumber);
+                if (device == null) return false;
+                foreach (var entry in SimHubDeviceRoster.Enumerate())
+                    if (device.Equals(WheelDeviceRef.FromDeviceTypeId(entry.DeviceTypeId)))
+                    {
+                        MozaLog.Info($"[AZOM] Keeping the definition of wheel device {device}: SimHub still has it");
+                        return false;
+                    }
+
+                var userDefsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DevicesDefinitions", "User");
+                foreach (var (dir, found) in NumberedWheelDefinitions(userDefsDir))
+                {
+                    if (!device.Equals(found)) continue;
+                    Directory.Delete(dir, recursive: true);
+                    NoteChanged(device.DefinitionGuid.ToString());
+                    MozaLog.Info($"[AZOM] Removed the definition of wheel device {device} ('{Path.GetFileName(dir)}')");
+                    return true;
+                }
+                return false;
+            }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM] Could not remove the definition of wheel device {prefix} #{deviceNumber}: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>Device 2+ definitions on disk, by the identity in their device.json.</summary>
+        private static List<(string Dir, WheelDeviceRef Device)> NumberedWheelDefinitions(string userDefsDir)
+        {
+            var found = new List<(string, WheelDeviceRef)>();
+            if (!Directory.Exists(userDefsDir))
+                return found;
+            foreach (var dir in Directory.GetDirectories(userDefsDir))
+            {
+                var path = Path.Combine(dir, "device.json");
+                if (!File.Exists(path))
+                    continue;
+                var device = WheelDeviceRef.FromDeviceTypeId(ReadDescriptorId(path));
+                if (device != null && device.IsModelSpecific && device.Number > WheelDeviceRef.ModelDevice)
+                    found.Add((dir, device));
+            }
+            return found;
         }
 
         /// <summary>Outcome of <see cref="DeployAllKnown"/>: files written vs attempted.</summary>
@@ -205,7 +335,7 @@ namespace Azom.Devices.Extensions
 
             foreach (var (prefix, friendlyName, info) in WheelModelInfo.KnownModels)
             {
-                var deviceName = "MOZA " + friendlyName;
+                var deviceName = WheelDeviceName(friendlyName);
 
                 // Distinct prefixes can share a friendly name, hence a device
                 // directory ("GS V2P" and the bare "GS" are both "MOZA GS V2 Pro").
@@ -219,6 +349,21 @@ namespace Azom.Devices.Extensions
                         deviceName, ResolveIdentityFor(deviceName, prefix), friendlyName,
                         info.RpmLedCount, info.HasFlagLeds, info.ButtonLedCount, info.KnobCount,
                         info.BrowSegmentSize, wheelbasePid, prefix, force: true))
+                    written++;
+            }
+
+            // Device 2+ of a model: only where one was created, keeping its identity.
+            var userDefsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DevicesDefinitions", "User");
+            foreach (var (_, device) in NumberedWheelDefinitions(userDefsDir))
+            {
+                var friendlyName = WheelModelInfo.GetFriendlyName(device.Prefix);
+                var info = WheelModelInfo.FromModelName(device.Prefix);
+                total++;
+                if (DeployGeneratedWheelDefinition(
+                        WheelDeviceName(friendlyName, device.Number), device.DefinitionGuid.ToString(),
+                        WheelProductName(friendlyName, device.Number),
+                        info.RpmLedCount, info.HasFlagLeds, info.ButtonLedCount, info.KnobCount,
+                        info.BrowSegmentSize, wheelbasePid, device.Prefix, force: true))
                     written++;
             }
 
@@ -284,7 +429,7 @@ namespace Azom.Devices.Extensions
         /// A redeploy must refresh a definition's BODY without re-keying its IDENTITY.
         /// Two firmware variants can share a directory under different GUIDs ("GS V2P"
         /// and the bare "GS" are both "MOZA GS V2 Pro"), and only the connected wheel
-        /// says which is right — <see cref="MozaLedDeviceManager.IsModelConnected"/>
+        /// says which is right — <see cref="MozaLedDeviceManager.IsDeviceConnected"/>
         /// matches the wheel's reported model against the prefix the DEFINITION's GUID
         /// resolves to, so stamping "GS V2P" over a bare-"GS" user's file would leave
         /// their wheel's LEDs dark and orphan the SimHub device instance keyed to the
@@ -305,20 +450,21 @@ namespace Azom.Devices.Extensions
                 if (string.IsNullOrEmpty(existingGuid))
                     return fallback;
 
-                // Only honour a GUID that maps back to a model prefix landing in THIS
-                // directory; anything else (unregistered, generic, old-proto marker) is
-                // not an identity for this device and must not be carried forward.
-                var mapped = MozaDeviceConstants.GetWheelModelPrefix(existingGuid!);
-                if (string.IsNullOrEmpty(mapped))
+                // Only honour a GUID whose model AND device number land in THIS
+                // directory; anything else (unregistered, generic, old-proto marker,
+                // another device number) is not an identity for this device and must
+                // not be carried forward.
+                var mapped = WheelDeviceRef.FromDeviceTypeId(existingGuid);
+                if (mapped == null || !mapped.IsModelSpecific)
                     return fallback;
 
-                if (!string.Equals("MOZA " + WheelModelInfo.GetFriendlyName(mapped!), deviceName,
-                        StringComparison.Ordinal))
+                if (!string.Equals(WheelDeviceName(WheelModelInfo.GetFriendlyName(mapped.Prefix), mapped.Number),
+                        deviceName, StringComparison.Ordinal))
                     return fallback;
 
                 if (!string.Equals(existingGuid, fallback, StringComparison.OrdinalIgnoreCase))
                     MozaLog.Debug(
-                        $"[AZOM] Redeploy: keeping existing identity {existingGuid} (prefix={mapped}) " +
+                        $"[AZOM] Redeploy: keeping existing identity {existingGuid} (device={mapped}) " +
                         $"for '{deviceName}' rather than re-keying to {fallback} (prefix={prefix})");
                 return existingGuid!;
             }
@@ -884,7 +1030,7 @@ namespace Azom.Devices.Extensions
                             // redeploy with no wheel attached) stamped with the other
                             // variant's GUID. Without this the layout fields match and
                             // the wrong identity would stick, leaving the wheel's LEDs
-                            // dark (see MozaLedDeviceManager.IsModelConnected).
+                            // dark (see MozaLedDeviceManager.IsDeviceConnected).
                             || !string.Equals(existingDescriptorId, guid, StringComparison.OrdinalIgnoreCase)
                             // Host composite (base/hub) PID drifted: the rim moved hosts.
                             || !PidEquals(existingPid, pid)
@@ -1044,10 +1190,13 @@ namespace Azom.Devices.Extensions
 
                 foreach (var (prefix, friendlyName, _) in WheelModelInfo.KnownModels)
                 {
-                    var deviceDir = Path.Combine(userDefsDir, "MOZA " + friendlyName);
+                    var deviceDir = Path.Combine(userDefsDir, WheelDeviceName(friendlyName));
                     if (File.Exists(Path.Combine(deviceDir, "device.json")))
                         EnsureThumbnail(deviceDir, prefix);
                 }
+
+                foreach (var (deviceDir, device) in NumberedWheelDefinitions(userDefsDir))
+                    EnsureThumbnail(deviceDir, device.Prefix);
 
                 foreach (var (prefix, friendlyName, _, _) in BaseModelInfo.KnownModels)
                 {
@@ -1086,6 +1235,9 @@ namespace Azom.Devices.Extensions
             {
                 var deviceJsonPath = Path.Combine(deviceDir, "device.json");
                 if (!File.Exists(deviceJsonPath))
+                    return;
+                // Device 1's effects, copied for a device 2+ (CloneModelLedDefaults).
+                if (File.Exists(Path.Combine(deviceDir, ClonedLedDefaultsMarker)))
                     return;
 
                 var deviceJson = JObject.Parse(File.ReadAllText(deviceJsonPath));

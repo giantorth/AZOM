@@ -48,7 +48,8 @@ namespace Azom.Hardware
     ///    really diverged" from "our write is still in flight",
     ///  · a bounded re-assert count, so a register the device refuses can't turn
     ///    repeated readbacks into an endless flash-write loop.
-    /// Keyed by the device's MCU UID: only a change between two known UIDs clears it.
+    /// Keyed by the device's identity bytes (the base's MCU UID; the wheel's settled
+    /// WheelIdentity key): only a change between two known identities clears it.
     /// No I/O inside the lock. Caches built on a shared lock may be held by the caller
     /// across an enqueue-only send, so they record writes in wire order.
     /// </summary>

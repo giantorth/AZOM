@@ -58,12 +58,27 @@ namespace Azom.Integration
             // the wheelbase's identity, not their own — no serial way to read the
             // wheel's model. Treat any old-protocol wheel as the "ES" variant
             // (a fixed identity key, not localized — same as the friendly names).
-            if (plugin.IsOldWheelDetected) return "ES";
             string model = plugin.Data?.WheelModelName ?? string.Empty;
+            if (plugin.IsOldWheelDetected) return WithDeviceNumber("ES", plugin, model);
             if (string.IsNullOrEmpty(model)) return null;
             string prefix = WheelModelInfo.ExtractPrefix(model);
             if (string.IsNullOrEmpty(prefix)) return null;
-            return WheelModelInfo.GetFriendlyName(prefix);
+            return WithDeviceNumber(WheelModelInfo.GetFriendlyName(prefix), plugin, model);
+        }
+
+        // Device 2+ of a model (multiple wheels per model) is its own variant,
+        // "CS Pro #2", so each rim keeps its own button mappings; device 1 keeps
+        // the plain name and with it every existing mapping. Fixed, so a SimHub
+        // device rename never orphans mappings. No variant while the rim's device
+        // is pending, so it changes once, not via device 1's.
+        private static string? WithDeviceNumber(string variant, AzomPlugin plugin, string model)
+        {
+            if (string.IsNullOrEmpty(model)) return variant;
+            var device = plugin.GetCurrentWheelDevice();
+            if (device == null) return null;
+            return device.Number > WheelDeviceRef.ModelDevice
+                ? variant + " #" + device.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : variant;
         }
 
         /// <summary>

@@ -235,6 +235,7 @@ namespace Azom
                 DetectionState.DashDetected = true;
             WheelModelInfo = null;
             _data.ClearWheelIdentity();
+            _wheelIdentityResolver?.Reset();
             ResetWheelLedBrightness();
             // ClearWheelIdentity above blanks _data.Display* fields, but
             // TelemetrySender keeps its own _displayDetected / _displayModelName

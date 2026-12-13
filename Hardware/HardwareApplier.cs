@@ -47,20 +47,34 @@ namespace Azom.Hardware
         // start failing (firmware "Table 8: Failed to Read/Write Parameter"),
         // which kills the wheel's identity readback and bricks it. PitHouse
         // writes these once. So: only write a persistent setting when its value
-        // actually changed since the last write to THIS wheel. Keyed by MCU UID
-        // so a genuinely different wheel (hot-swap) re-writes its config once.
+        // actually changed since the last write to THIS wheel. Keyed by the wheel's
+        // settled identity (serial, else MCU UID, else "none" — Devices.WheelIdentity),
+        // so a genuinely different wheel (hot-swap) re-writes its config once, and two
+        // rims that share a UID (emulated ones can) don't share a gate.
         //
         // STATIC, like the base cache below and for the same reason: this applier is
         // rebuilt on every SimHub game-switch reload, and an empty cache would re-write
         // every wheel LED mode and static colour on each switch, over the live frames.
         // Three threads reach it — the detection/UI thread via ApplyWheelToHardware, the
         // UI thread via the WriteIf* handlers, and the coalescing flush timer's ThreadPool
-        // callback. Re-assert budget bounds the ~80 s parity-poll readback.
-        private static readonly DeviceCfgCache s_wheelCfg = new DeviceCfgCache(maxReasserts: 3);
+        // callback. Re-assert budget bounds the ~80 s parity-poll readback. Awaits identity:
+        // a readback that lands before this detection's identity settles must not
+        // re-assert the previous wheel's values — this wheel's own apply may still be
+        // waiting on its page.
+        private static readonly DeviceCfgCache s_wheelCfg = new DeviceCfgCache(maxReasserts: 3, awaitIdentity: true);
 
-        // An unknown uid (arrives asynchronously; the FSR1 never reports one) keeps the
-        // cache — only a change between two known uids is a hot-swap.
-        private void SyncWheelCfgCache() => s_wheelCfg.SyncUid(_data.WheelMcuUid);
+        // Empty while the identity is unsettled: unknown keeps the cache — only a change
+        // between two settled identities is a hot-swap.
+        private byte[] WheelCfgIdentity()
+        {
+            var key = _detectionState.WheelIdentityKey;
+            return key.Length == 0 ? Array.Empty<byte>() : System.Text.Encoding.UTF8.GetBytes(key);
+        }
+
+        private void SyncWheelCfgCache() => s_wheelCfg.SyncUid(WheelCfgIdentity());
+
+        /// <summary>The attached wheel's identity just settled (WheelIdentityResolver).</summary>
+        internal void OnWheelIdentitySettled() => SyncWheelCfgCache();
 
         /// <summary>True (and records the new value) iff this flash-backed setting
         /// differs from the last value written to the current wheel — i.e. an actual
@@ -107,7 +121,7 @@ namespace Azom.Hardware
         /// </summary>
         internal void PrimeWheelCfgFromDevice(string key, long deviceValue, string readCommand)
         {
-            var p = s_wheelCfg.Prime(key, deviceValue, _data.WheelMcuUid);
+            var p = s_wheelCfg.Prime(key, deviceValue, WheelCfgIdentity());
             switch (p.Action)
             {
                 case CfgPrimeAction.Verify:
@@ -2087,18 +2101,18 @@ namespace Azom.Hardware
         /// Apply wheel settings from the SimHub device extension profile system.
         /// Updates settings, _data, overlay, then writes through ApplyWheelToHardware.
         /// </summary>
-        public void ApplyWheelExtensionSettings(MozaWheelExtensionSettings extSettings, string? pageModelPrefix = null)
+        public void ApplyWheelExtensionSettings(MozaWheelExtensionSettings extSettings, WheelDeviceRef? device = null)
         {
-            MozaLog.Debug($"[AZOM] Applying wheel device extension settings (prefix={pageModelPrefix ?? "(null)"})");
+            MozaLog.Debug($"[AZOM] Applying wheel device extension settings (device={device?.ToString() ?? "(null)"})");
 
             var settings = _plugin.Settings;
             // The page's own wheel store, not whichever wheel is attached.
             MozaWheelProfile? profile = null;
             var dp = _plugin.DeviceProfiles;
-            var pageGuid = dp?.WheelPageGuidFor(pageModelPrefix);
+            var pageGuid = dp?.WheelPageGuidFor(device);
             if (pageGuid.HasValue)
                 profile = dp!.WheelStore(pageGuid.Value, seed: true)?.CurrentProfile;
-            extSettings.ApplyTo(settings!, _data, profile, pageModelPrefix);
+            extSettings.ApplyTo(settings!, _data, profile, device);
 
             // Hardware writes gated on model match — other-model extensions
             // must not poke the active wheel's hardware.

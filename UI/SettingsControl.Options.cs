@@ -142,6 +142,7 @@ namespace Azom.UI
             if (ForzaCompatCheck != null)
                 ForzaCompatCheck.IsChecked = _data.CompatMode == 1;
             UpdateWheelbaseLfeSourceStatus();
+            RefreshWheelDevicesList();
         }
 
         // Device-specific rows show only while their device is attached;
@@ -415,6 +416,8 @@ namespace Azom.UI
             bool wasShakeIt = _plugin.PedalHapticsRoutedToShakeIt;
             bool wasMBoosterShakeIt = _plugin.MBoosterRoutedToShakeIt;
             _plugin.ClearSettings();
+            // Multiple wheels per model is off again: the attached wheel is device 1.
+            _plugin.WheelDeviceBindings?.Reconcile();
             if ((_plugin.PedalHapticsCombined != wasCombined || _plugin.PedalHapticsRoutedToShakeIt != wasShakeIt)
                 && _plugin.ApplyPedalHapticsLayout())
                 _pedalHapticsRestartPending = true;
@@ -431,6 +434,7 @@ namespace Azom.UI
                 SyncDefaultTabCombo();
                 StreamerModeCheck.IsChecked = _plugin.Settings.StreamerMode;
                 ShowAllTabsCheck.IsChecked = _plugin.Settings.ShowAllTabs;
+                MultipleWheelsCheck.IsChecked = _plugin.Settings.MultipleWheelsPerModel;
                 Ab9DetectionCheck.IsChecked = _plugin.Settings.Ab9DetectionEnabled;
                 SyncPedalHapticsSourceCombo();
                 SyncWheelbaseLfeSourceCombo();

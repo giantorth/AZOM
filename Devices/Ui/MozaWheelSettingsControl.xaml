@@ -143,6 +143,8 @@
             <StackPanel x:Name="WheelNotDetectedPanel">
                 <TextBlock Text="{x:Static res:Strings.Status_SearchingForWheel}" Foreground="Gray" FontStyle="Italic" Margin="0,10"/>
             </StackPanel>
+            <!-- Which rim this is, while wheels of one model are told apart (set in RefreshWheel). -->
+            <TextBlock x:Name="WheelIdentityLine" Style="{StaticResource MutedHintText}" Visibility="Collapsed" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- Capability-driven tabs; the profile list rides on the right of the strip. -->

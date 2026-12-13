@@ -135,6 +135,40 @@ namespace Azom.Settings
             GetOrSeed(DeviceProfileKind.Wheel, guid, seed, r => r.Wheels, (r, d) => r.Wheels = d,
                 () => DeviceProfileMigration.BuildWheelStore(_plugin.Settings.LegacyDeviceProfileSnapshot, guid));
 
+        /// <summary>
+        /// Create <paramref name="to"/>'s wheel store as a copy of <paramref name="from"/>'s:
+        /// same profiles, ids and game links, so each game picks the same profile on both.
+        /// Keeps a store <paramref name="to"/> already has. UI thread.
+        /// </summary>
+        internal MozaWheelProfileStore? CloneWheelStore(Guid from, Guid to)
+        {
+            var source = WheelStore(from, seed: true);
+            if (source == null) return WheelStore(to, seed: true);
+            return GetOrSeed(DeviceProfileKind.Wheel, to, true, r => r.Wheels, (r, d) => r.Wheels = d,
+                () => DeviceProfileMigration.CloneStore(source), $"(copied from page {from:N})");
+        }
+
+        /// <summary>Drop a wheel page's store (a forgotten wheel device). UI thread.</summary>
+        internal void RemoveWheelStore(Guid guid)
+        {
+            Action? detach = null;
+            lock (_lock)
+            {
+                var reg = Registry;
+                if (reg.Wheels == null || !reg.Wheels.TryGetValue(guid, out var store)) return;
+                // COW: the save debounce serializes these dicts off-thread.
+                var next = new Dictionary<Guid, MozaWheelProfileStore>(reg.Wheels);
+                next.Remove(guid);
+                reg.Wheels = next;
+                if (store != null && _detachers.TryGetValue(store, out detach))
+                    _detachers.Remove(store);
+            }
+            try { detach?.Invoke(); } catch { }
+            MozaLog.Info($"[AZOM] Removed Wheel profile store for page {guid:N}");
+            _plugin.PersistSettings();
+            RaiseChanged();
+        }
+
         internal MozaBaseDeviceProfileStore? BaseStore(Guid guid, bool seed) =>
             GetOrSeed(DeviceProfileKind.Base, guid, seed, r => r.Bases, (r, d) => r.Bases = d,
                 () => DeviceProfileMigration.BuildBaseStore(_plugin.Settings.LegacyDeviceProfileSnapshot, guid));
@@ -173,7 +207,7 @@ namespace Azom.Settings
         private TStore? GetOrSeed<TStore>(DeviceProfileKind kind, Guid guid, bool seed,
             Func<DeviceProfileRegistry, Dictionary<Guid, TStore>?> get,
             Action<DeviceProfileRegistry, Dictionary<Guid, TStore>> set,
-            Func<TStore> build) where TStore : class
+            Func<TStore> build, string? origin = null) where TStore : class
         {
             var reg = Registry;
             var dict = get(reg);
@@ -193,7 +227,7 @@ namespace Azom.Settings
                 dispatcher.BeginInvoke(new Action(() =>
                 {
                     lock (_lock) { _pendingSeeds.Remove((kind, guid)); }
-                    if (GetOrSeed(kind, guid, true, get, set, build) != null)
+                    if (GetOrSeed(kind, guid, true, get, set, build, origin) != null)
                         ApplyDevice(kind, guid);
                 }));
                 return null;
@@ -213,8 +247,8 @@ namespace Azom.Settings
             }
             Wire(kind, guid, store);
             MozaLog.Info($"[AZOM] Created {kind} profile store for page {guid:N} "
-                         + (kind == DeviceProfileKind.MBooster ? "(profiles cloned from the main list)"
-                            : _plugin.Settings.LegacyDeviceProfileSnapshot != null ? "(cloned from the pre-split profiles)" : "(Default)"));
+                         + (origin ?? (kind == DeviceProfileKind.MBooster ? "(profiles cloned from the main list)"
+                            : _plugin.Settings.LegacyDeviceProfileSnapshot != null ? "(cloned from the pre-split profiles)" : "(Default)")));
             _plugin.PersistSettings();
             RaiseChanged();
             return store;
@@ -222,14 +256,12 @@ namespace Azom.Settings
 
         // ===== Page → store resolution =====
 
-        /// <summary>A wheel page's store GUID from its model prefix. The generic and
+        /// <summary>A wheel device's store GUID: its own definition's. The generic and
         /// old-protocol pages own no store: they follow the attached wheel.</summary>
-        internal Guid? WheelPageGuidFor(string? modelPrefix)
+        internal Guid? WheelPageGuidFor(WheelDeviceRef? device)
         {
-            if (modelPrefix == null) return null;
-            if (modelPrefix.Length == 0 || modelPrefix == MozaDeviceConstants.OldProtocolMarker)
-                return _plugin.GetCurrentWheelPageGuid();
-            return Guid.TryParse(MozaDeviceConstants.ResolveWheelGuid(modelPrefix), out var g) ? g : (Guid?)null;
+            if (device == null) return null;
+            return device.IsModelSpecific ? device.DefinitionGuid : _plugin.GetCurrentWheelPageGuid();
         }
 
         /// <summary>A wheelbase page's store GUID from its model prefix; the legacy
@@ -497,8 +529,8 @@ namespace Azom.Settings
             if (g == AzomPlugin.Cm2PageGuid) return "CM2";
             if (g == AzomPlugin.Cm1PageGuid) return "CM1";
             var s = g.ToString();
-            var wheel = MozaDeviceConstants.GetWheelModelPrefix(s);
-            if (!string.IsNullOrEmpty(wheel)) return wheel!;
+            var wheel = WheelDeviceRef.FromDeviceTypeId(s);
+            if (wheel != null && wheel.Prefix.Length != 0) return wheel.ToString();
             var b = MozaDeviceConstants.GetBaseModelPrefix(s);
             if (!string.IsNullOrEmpty(b)) return b!;
             return g.ToString("N").Substring(0, 8);

@@ -105,7 +105,14 @@ namespace Azom.UI
             if (includeTraffic) AttachTraffic(plugin, rows);
 
             var simHub = includeSimHubDevices ? TryReadSimHubDevices(plugin) : null;
-            if (simHub != null) LinkSimHubDevices(simHub, rows);
+            if (simHub != null)
+            {
+                LinkSimHubDevices(simHub, rows);
+                // With wheels of one model told apart, a wheel row goes by its device's
+                // SimHub name, which the user can rename there.
+                if (plugin.Settings?.MultipleWheelsPerModel == true)
+                    NameWheelBySimHubDevice(simHub, rows);
+            }
 
             var devices = Flatten(rows);
 
@@ -160,13 +167,21 @@ namespace Azom.UI
                             : Strings.DeviceName_Wheel,
                         MozaDeviceCategory.Unknown)
                 {
-                    Identity = new DeviceIdentity(DeviceIdentityKind.Wheel, model),
+                    Identity = new DeviceIdentity(DeviceIdentityKind.Wheel, model,
+                        deviceNumber: plugin.GetCurrentWheelDevice()?.Number ?? WheelDeviceRef.ModelDevice),
                     Pipe = plugin.Connection,
                     BusId = MozaProtocol.DeviceWheel,
                 };
                 r.Detail(Firmware(data.WheelFwVersionText));
                 // An old-protocol wheel may never report a model; that is final, not pending.
                 if (model.Length == 0 && d.NewWheelDetected) r.Raise(DeviceStatusState.Identifying);
+                if (plugin.Settings?.MultipleWheelsPerModel == true && model.Length != 0)
+                {
+                    r.Detail(WheelDeviceText.Attached(plugin));
+                    if (d.WheelIdentityKey == WheelIdentity.None)
+                        r.Messages.Add(string.Format(Strings.Status_WheelNoSerialFmt,
+                            DeviceDefinitionDeployer.WheelDeviceName(WheelModelInfo.GetFriendlyName(WheelModelInfo.ExtractPrefix(model)))));
+                }
                 rows.Add(r);
             }
 
@@ -752,6 +767,20 @@ namespace Azom.UI
                     pick = dev;
                 }
                 if (best >= 0) r.SimHubInstance = pick.InstanceId;
+            }
+        }
+
+        private static void NameWheelBySimHubDevice(List<SimHubDevice> devices, List<Draft> rows)
+        {
+            foreach (var r in rows)
+            {
+                if (r.Identity.Kind != DeviceIdentityKind.Wheel || !r.SimHubInstance.HasValue) continue;
+                foreach (var dev in devices)
+                    if (dev.InstanceId == r.SimHubInstance.Value && dev.Name.Length != 0)
+                    {
+                        r.Name = WithoutBrand(dev.Name);
+                        break;
+                    }
             }
         }
 

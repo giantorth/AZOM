@@ -1149,4 +1149,22 @@ Tiếp tục?</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Cổng hub {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Cổng bàn đạp</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Bàn đạp thụ động</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Vô lăng</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Nhiều vô lăng cùng mẫu</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Nhiều vô lăng cùng mẫu</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Mỗi vô lăng cùng mẫu có thiết bị SimHub riêng. Plugin nhận diện từng vô lăng bằng số sê-ri.
+
+Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của mẫu. Mỗi vô lăng khác bắt đầu với bản sao các cài đặt đó trên một thiết bị mới, bạn thêm thiết bị này vào SimHub sau khi khởi động lại.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Mẫu</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Số sê-ri</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Lần cuối</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>Thiết bị mới</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Quên</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Quên vô lăng</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Quên vô lăng này?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Quên vô lăng này? Cài đặt của {0} sẽ bị xóa.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>số sê-ri …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Không báo số sê-ri; dùng {0}.</value></data>
 </root>

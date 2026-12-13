@@ -40,9 +40,9 @@ namespace Azom.Devices.Led
     {
         // ===== Cross-instance LED driver registry =====
         //
-        // SimHub may instantiate multiple wheel device extensions (one per known wheel
-        // model the user has used); each owns its own MozaLedDeviceManager. Only one is
-        // ever "live" — the one whose ExpectedModelPrefix matches the currently
+        // SimHub may instantiate multiple wheel device extensions (one per wheel device
+        // the user has added); each owns its own MozaLedDeviceManager. Only one is
+        // ever "live" — the one whose ExpectedDevice matches the currently
         // connected wheel — but the static writers (HardwareApplier, UI handlers) need
         // to invalidate the *live* one's cache without knowing which instance that is.
         // The registry plus IsLiveAnywhere() / InvalidateLiveCacheAny() give them a
@@ -335,11 +335,11 @@ namespace Azom.Devices.Led
         private readonly object _emitLock = new object();
 
         /// <summary>
-        /// Expected wheel model prefix for this device instance.
-        /// Null = unknown (don't connect). Empty string = generic fallback (any wheel).
-        /// Specific prefix (e.g. "W17") = only connect when that model is detected.
+        /// Wheel device this driver serves. Null = unknown (don't connect). Generic
+        /// prefix = fallback (any wheel). Specific prefix (e.g. "W17") = only connect
+        /// when that model is detected and the wheel belongs to this device number.
         /// </summary>
-        public string? ExpectedModelPrefix { get; set; }
+        public WheelDeviceRef? ExpectedDevice { get; set; }
 
         public LedModuleSettings LedModuleSettings { get; set; } = null!;
 
@@ -449,24 +449,35 @@ namespace Azom.Devices.Led
             }
         }
 
-        public bool IsConnected() => IsModelConnected(AzomPlugin.Instance, ExpectedModelPrefix);
+        /// <summary>Drives the attached wheel's LEDs: its own device, or device 1 of its
+        /// model standing in (see <see cref="IsDeviceConnected"/>).</summary>
+        public bool IsConnected() => IsDeviceConnected(AzomPlugin.Instance, ExpectedDevice, standIn: true);
+
+        /// <summary>The attached wheel is this driver's own device (no stand-in).</summary>
+        internal bool IsAttached() => IsDeviceConnected(AzomPlugin.Instance, ExpectedDevice);
 
         /// <summary>
         /// Detection-based connection verdict for a wheel device extension whose
-        /// device-type resolved to <paramref name="expectedPrefix"/>. Reads only
+        /// device-type resolved to <paramref name="device"/>. Reads only
         /// plugin detection state (set at Init/probe), so it is valid even when no
         /// virtual LED driver has been injected yet (the injected driver is created
         /// lazily in the extension's DataUpdate). The settings-control connection
         /// gate calls this directly so the tab reflects detection rather than the
         /// LED-injection lifecycle.
+        /// <para><paramref name="standIn"/>: device 1 of the model also takes an
+        /// attached rim whose own device can't drive it yet — still pending, or added
+        /// to SimHub with no live extension (not added, or awaiting a restart). Same
+        /// model, same LED layout; the rim keeps the model's effects meanwhile.</para>
         /// </summary>
-        internal static bool IsModelConnected(AzomPlugin? p, string? expectedPrefix)
+        internal static bool IsDeviceConnected(AzomPlugin? p, WheelDeviceRef? device, bool standIn = false)
         {
-            if (expectedPrefix == null)
+            if (device == null)
                 return false;
 
             if (p == null)
                 return false;
+
+            var expectedPrefix = device.Prefix;
 
             // Generic old-protocol fallback device — matches an old wheel only
             // when it did NOT resolve a model-specific identity (a model-less
@@ -491,12 +502,18 @@ namespace Azom.Devices.Led
 
             // Specific model — match against the detected wheel's firmware model
             // name. Works for new-protocol (0x17) wheels and old-protocol ES
-            // (@ 0x18) alike.
+            // (@ 0x18) alike. Then the device number: the attached wheel's own device,
+            // or device 1 standing in.
             var modelName = p.Data.WheelModelName;
-            if (string.IsNullOrEmpty(modelName))
+            if (string.IsNullOrEmpty(modelName)
+                || !modelName.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
                 return false;
 
-            return modelName.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase);
+            var attached = p.GetCurrentWheelDevice();
+            if (attached != null && attached.Number == device.Number)
+                return true;
+            return standIn && device.Number == WheelDeviceRef.ModelDevice
+                && (attached == null || !p.IsWheelDeviceExtensionActive(modelName, attached.Number));
         }
 
         // Surfaced on the LEDs tab's connection status. ES wheels answer no serial
@@ -705,7 +722,7 @@ namespace Azom.Devices.Led
                 if (plugin == null || !plugin.Data.IsConnected)
                     return;
 
-                // Model-match gate: only the extension whose ExpectedModelPrefix
+                // Model-match gate: only the extension whose ExpectedDevice
                 // matches the currently-attached wheel writes to the hardware.
                 // The existing isNewWheel / isOldWheel check below only confirms
                 // SOME wheel is detected, not THIS extension's wheel — so without
@@ -1333,7 +1350,7 @@ namespace Azom.Devices.Led
 
             var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.Data.IsConnected) return;
-            // Model-match gate: only the extension whose ExpectedModelPrefix matches the
+            // Model-match gate: only the extension whose ExpectedDevice matches the
             // attached wheel may write. Without it every registered driver would re-feed.
             if (!IsConnected()) return;
 

@@ -1149,4 +1149,22 @@ Id: {2}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Порт хаба {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Порт педалей</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Пассивная педаль</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Рули</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Несколько рулей одной модели</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Несколько рулей одной модели</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Каждый руль одной модели получает своё устройство SimHub. Плагин определяет каждый руль по серийному номеру.
+
+Первый руль сохраняет текущее устройство и настройки модели. Остальные рули начинают с копии этих настроек на новом устройстве, которое нужно добавить в SimHub после перезапуска.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Модель</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Серийный номер</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Устройство</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Последний раз</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>Новое устройство</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Забыть</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Забыть руль</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Забыть этот руль?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Забыть этот руль? Настройки {0} будут удалены.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>серийный …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Не сообщает серийный номер; использует {0}.</value></data>
 </root>

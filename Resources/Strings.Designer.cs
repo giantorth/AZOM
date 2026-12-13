@@ -1206,5 +1206,21 @@ namespace Azom.Resources
         public static string DeviceStatus_OnHubPortFmt => Get("DeviceStatus_OnHubPortFmt");
         public static string DeviceStatus_HubPedalPort => Get("DeviceStatus_HubPedalPort");
         public static string DeviceName_PassivePedal => Get("DeviceName_PassivePedal");
+        public static string Section_WheelDevices => Get("Section_WheelDevices");
+        public static string SliderLabel_MultipleWheelsPerModel => Get("SliderLabel_MultipleWheelsPerModel");
+        public static string Dialog_MultipleWheels_Caption => Get("Dialog_MultipleWheels_Caption");
+        public static string Dialog_MultipleWheels_Body => Get("Dialog_MultipleWheels_Body");
+        public static string Header_WheelModel => Get("Header_WheelModel");
+        public static string Header_WheelIdentity => Get("Header_WheelIdentity");
+        public static string Header_WheelDevice => Get("Header_WheelDevice");
+        public static string Header_WheelLastSeen => Get("Header_WheelLastSeen");
+        public static string Option_NewWheelDevice => Get("Option_NewWheelDevice");
+        public static string Button_ForgetWheel => Get("Button_ForgetWheel");
+        public static string Dialog_ForgetWheel_Caption => Get("Dialog_ForgetWheel_Caption");
+        public static string Dialog_ForgetWheel_Body => Get("Dialog_ForgetWheel_Body");
+        public static string Dialog_ForgetWheelDevice_BodyFmt => Get("Dialog_ForgetWheelDevice_BodyFmt");
+        public static string Label_WheelSerialFmt => Get("Label_WheelSerialFmt");
+        public static string Label_WheelUidFmt => Get("Label_WheelUidFmt");
+        public static string Status_WheelNoSerialFmt => Get("Status_WheelNoSerialFmt");
     }
 }

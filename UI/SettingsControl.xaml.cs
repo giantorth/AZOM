@@ -66,6 +66,7 @@ namespace Azom.UI
                 MainTabs.SelectedItem = _preferredTab;
                 StreamerModeCheck.IsChecked = plugin.Settings.StreamerMode;
                 ShowAllTabsCheck.IsChecked = plugin.Settings.ShowAllTabs;
+                MultipleWheelsCheck.IsChecked = plugin.Settings.MultipleWheelsPerModel;
                 Ab9DetectionCheck.IsChecked = plugin.Settings.Ab9DetectionEnabled;
                 SyncPedalHapticsSourceCombo();
                 SyncWheelbaseLfeSourceCombo();

@@ -2715,6 +2715,25 @@
                             </ctrl:SectionCard>
                         </Grid>
 
+                        <!-- Wheels of one model each on their own device
+                             (docs/multi-wheel-same-model.md). The rim list is built in
+                             SettingsControl.WheelDevices.cs. -->
+                        <ctrl:SectionCard Margin="0,0,0,14"
+                                          Title="{x:Static res:Strings.Section_WheelDevices}" Icon="{StaticResource IconWheelSpin}">
+                            <StackPanel>
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_MultipleWheelsPerModel}" Style="{StaticResource SliderLabel}"/>
+                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="MultipleWheelsCheck" VerticalAlignment="Center"
+                                              Checked="MultipleWheelsCheck_Changed" Unchecked="MultipleWheelsCheck_Changed"/>
+                                </Grid>
+                                <Grid x:Name="WheelDevicesList" Margin="0,4,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </ctrl:SectionCard>
+
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

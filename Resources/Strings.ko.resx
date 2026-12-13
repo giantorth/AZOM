@@ -1148,4 +1148,22 @@ Id: {2}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>허브 포트 {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>페달 포트</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>패시브 페달</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>휠</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>같은 모델의 여러 휠</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>같은 모델의 여러 휠</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>같은 모델의 각 휠은 자체 SimHub 장치를 갖습니다. 플러그인은 일련번호로 각 휠을 식별합니다.
+
+첫 번째 휠은 모델의 현재 장치와 설정을 유지합니다. 나머지 휠은 이 설정의 복사본을 가진 새 장치로 시작하며, 다시 시작한 후 이 장치를 SimHub에 추가합니다.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>모델</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>일련번호</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>장치</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>마지막 확인</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>새 장치</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>삭제</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>휠 삭제</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>이 휠을 삭제할까요?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>이 휠을 삭제할까요? {0}의 설정이 삭제됩니다.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>일련번호 …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU 고유 ID …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>일련번호를 보고하지 않아 {0}을(를) 사용합니다.</value></data>
 </root>

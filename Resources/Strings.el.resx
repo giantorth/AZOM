@@ -1148,4 +1148,22 @@ Id: {2}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Θύρα {0} του hub</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Θύρα πεντάλ</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Παθητικό πεντάλ</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Τιμόνια</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Πολλά τιμόνια του ίδιου μοντέλου</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Πολλά τιμόνια του ίδιου μοντέλου</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Κάθε τιμόνι του ίδιου μοντέλου αποκτά δική του συσκευή στο SimHub. Το πρόσθετο αναγνωρίζει κάθε τιμόνι από τον σειριακό του αριθμό.
+
+Το πρώτο τιμόνι κρατά την τρέχουσα συσκευή και τις ρυθμίσεις του μοντέλου. Κάθε άλλο τιμόνι ξεκινά με αντίγραφο αυτών των ρυθμίσεων σε νέα συσκευή, την οποία προσθέτετε στο SimHub μετά από επανεκκίνηση.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Μοντέλο</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Σειριακός</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Τελευταία εμφάνιση</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>Νέα συσκευή</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Διαγραφή τιμονιού</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Διαγραφή αυτού του τιμονιού;</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Διαγραφή αυτού του τιμονιού; Οι ρυθμίσεις του {0} θα διαγραφούν.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>σειριακός …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID του MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Δεν αναφέρει σειριακό αριθμό· χρησιμοποιεί το {0}.</value></data>
 </root>

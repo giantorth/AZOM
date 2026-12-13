@@ -621,6 +621,17 @@ namespace Azom
                     // old wheel (0x18 silent); modern wheels skip this branch.
                     if (DetectionState.OldWheelDetected)
                         _deviceManager.ReadSetting("es-wheel-model-name");
+                    // A swap to another rim of the same model keeps the model name;
+                    // with wheels told apart by serial, re-read it so the resolver
+                    // catches the change. Only from a rim that answered both halves
+                    // this session: an unanswered read is a param-store miss.
+                    if (_settings?.MultipleWheelsPerModel == true
+                        && _data.WheelSerialComplete
+                        && WheelIdentity.IsSerial(DetectionState.WheelIdentityKey))
+                    {
+                        _deviceManager.ReadSetting("wheel-serial-a");
+                        _deviceManager.ReadSetting("wheel-serial-b");
+                    }
                 }
 
                 // Probe other wheel IDs for hot-swap detection.

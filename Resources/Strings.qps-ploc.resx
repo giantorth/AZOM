@@ -1146,4 +1146,22 @@ Woof?</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Snarf Boof {0}!</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Wan Boof!</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Yowl Bork!</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Yip yip!</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Yip yip yip, same Woof</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Yip yip yip, same Woof</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Woof Yip same Woof Grr own Bork-box. Snrf Arf Yip serial.
+
+First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Woof?</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Snrf</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Bork-box</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Sniff</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>New Bork-box!</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Bury!</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Bury Yip</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Bury Yip?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Bury Yip? {0} Grr gone!</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>snrf …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>Woof UID …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>No Snrf! Woof {0}.</value></data>
 </root>

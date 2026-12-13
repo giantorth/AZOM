@@ -1149,4 +1149,22 @@ Continuer ?</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Port {0} du hub</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Port des pédales</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Pédale passive</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Volants</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Plusieurs volants du même modèle</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Plusieurs volants du même modèle</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Chaque volant du même modèle obtient son propre périphérique SimHub. Le plugin identifie chaque volant par son numéro de série.
+
+Le premier volant conserve le périphérique et les réglages actuels du modèle. Chaque autre volant démarre avec une copie de ces réglages sur un nouveau périphérique, à ajouter dans SimHub après un redémarrage.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Modèle</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Série</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Périphérique</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Dernière fois</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>Nouveau périphérique</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Oublier</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Oublier le volant</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Oublier ce volant ?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Oublier ce volant ? Les réglages de {0} seront supprimés.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>n° de série …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Ne fournit pas de numéro de série ; utilise {0}.</value></data>
 </root>

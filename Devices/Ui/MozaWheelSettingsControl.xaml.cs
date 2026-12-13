@@ -34,13 +34,13 @@ namespace Azom.Devices.Ui
         private readonly DispatcherTimer _refreshTimer;
 
         /// <summary>
-        /// Wheel model prefix this control's device instance represents (resolved
-        /// from the device-type GUID by the extension). Drives the model-aware
-        /// connection check via <see cref="MozaLedDeviceManager.IsModelConnected"/>
-        /// — detection-based, so the tab reflects detection regardless of whether
-        /// the virtual LED driver has been injected yet. Null = unknown device.
+        /// Wheel device this control's device instance represents (resolved from the
+        /// device-type GUID by the extension). Drives the device-aware connection check
+        /// via <see cref="MozaLedDeviceManager.IsDeviceConnected"/> — detection-based,
+        /// so the tab reflects detection regardless of whether the virtual LED driver
+        /// has been injected yet. Null = unknown device.
         /// </summary>
-        internal string? ExpectedModelPrefix { get; set; }
+        internal WheelDeviceRef? WheelDevice { get; set; }
 
         // Color swatch references
         private readonly Border[] _wheelFlagColorSwatches = new Border[6];
@@ -56,8 +56,8 @@ namespace Azom.Devices.Ui
             using (_suppressor.Begin())
             {
                 InitializeComponent();
-                // Resolved per use: ExpectedModelPrefix is assigned after construction.
-                Func<Guid?> pageGuid = () => _plugin?.DeviceProfiles?.WheelPageGuidFor(ExpectedModelPrefix);
+                // Resolved per use: WheelDevice is assigned after construction.
+                Func<Guid?> pageGuid = () => _plugin?.DeviceProfiles?.WheelPageGuidFor(WheelDevice);
                 DashMgmtHost.Content = new DashboardManagementControl { WheelPageGuid = pageGuid };
                 DashFilesHost.Content = new DashboardFilesControl { WheelPageGuid = pageGuid };
 
@@ -572,7 +572,7 @@ skipReadByMode:
             if (!(sender is System.Windows.Controls.Primitives.ToggleButton toggle) || !(toggle.Tag is string tag)
                 || !Enum.TryParse(tag, out WheelLedGroup group)) return;
             var dp = _plugin.DeviceProfiles;
-            var pageGuid = dp?.WheelPageGuidFor(ExpectedModelPrefix);
+            var pageGuid = dp?.WheelPageGuidFor(WheelDevice);
             if (dp == null || !pageGuid.HasValue) return;
             dp.SetWheelLedGlobal(pageGuid.Value, group, toggle.IsChecked == true);
         }
@@ -674,17 +674,17 @@ skipReadByMode:
             // This wheel page's own store; the generic / old-protocol pages follow
             // the attached wheel (null until one identifies).
             var dp = _plugin!.DeviceProfiles;
-            var pageGuid = dp?.WheelPageGuidFor(ExpectedModelPrefix);
+            var pageGuid = dp?.WheelPageGuidFor(WheelDevice);
             DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList,
                 pageGuid.HasValue ? dp!.WheelStore(pageGuid.Value, seed: true) : null);
             SyncGlobalLedToggles(pageGuid);
 
-            // Model-aware connection check sourced from plugin detection state
+            // Device-aware connection check sourced from plugin detection state
             // (not the lazily-injected LED driver) so the tab reflects detection
             // even at the desktop before any DataUpdate injects the driver.
-            bool wheelConnected = MozaLedDeviceManager.IsModelConnected(_plugin, ExpectedModelPrefix);
+            bool wheelConnected = MozaLedDeviceManager.IsDeviceConnected(_plugin, WheelDevice);
 
-            bool isOldProtoDevice = ExpectedModelPrefix == MozaDeviceConstants.OldProtocolMarker;
+            bool isOldProtoDevice = WheelDevice?.Prefix == MozaDeviceConstants.OldProtocolMarker;
             // IsConnected() already matched this device to the connected wheel, so
             // the global flag tells us its protocol. Covers both the generic
             // old-proto marker device and a model-specific old wheel (ES @ 0x18).
@@ -706,6 +706,16 @@ skipReadByMode:
             {
                 bool anyWheel = newWheel || oldWheel;
                 WheelNotDetectedPanel.Visibility = anyWheel ? Visibility.Collapsed : Visibility.Visible;
+
+                string identityLine = anyWheel && WheelDevice?.IsModelSpecific == true
+                                      && _plugin!.Settings?.MultipleWheelsPerModel == true
+                    ? Azom.UI.WheelDeviceText.Attached(_plugin)
+                    : "";
+                if (WheelIdentityLine.Text != identityLine)
+                {
+                    WheelIdentityLine.Text = identityLine;
+                    WheelIdentityLine.Visibility = identityLine.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+                }
 
                 var modelInfoForTabs = newWheel ? _plugin?.WheelModelInfo : null;
                 // Tri-state display gate: known-display wheels (HasDisplay==true) show the

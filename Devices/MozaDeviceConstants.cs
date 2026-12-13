@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -13,8 +14,8 @@ namespace Azom.Devices
         /// <summary>
         /// DescriptorUniqueId GUIDs for the MOZA device definitions.
         /// These are permanent — changing them orphans existing user device instances.
-        /// Wheels and wheelbases are keyed per model through the registry below;
-        /// only the fixed-identity devices are constants here.
+        /// Wheels (per model and device number) and wheelbases (per model) are keyed
+        /// through the registry below; only the fixed-identity devices are constants here.
         /// </summary>
         public const string DashCm2Guid       = "6a2d9b0f-8b1e-4d32-9c18-1f5ec8a81025";
         // CM1 base-bridged dash (group-0x35, dev 0x14). Its own identity so it
@@ -50,6 +51,13 @@ namespace Azom.Devices
         /// and GetWheelModelPrefix would hand a base GUID to the wheel extension.
         /// </summary>
         private const string BaseKeyPrefix = "base:";
+
+        /// <summary>
+        /// Registry key namespace for wheel device numbers ≥ 2: "wheel#2:W17" is the
+        /// second W17 device. Its GUID is the UUID v5 of the key, so it is permanent
+        /// once shipped. Device 1 is the model's own key.
+        /// </summary>
+        private const string WheelDeviceKeyPrefix = "wheel#";
 
         /// <summary>Marker prefix returned by GetWheelModelPrefix for old-protocol devices.</summary>
         public const string OldProtocolMarker = "__old__";
@@ -96,8 +104,9 @@ namespace Azom.Devices
             new Guid("3f6c2a8e-9d41-4b7a-8e25-6a1d0c7f4b93");
 
         /// <summary>
-        /// Runtime registry mapping GUID → model prefix. Populated at startup from
-        /// backward-compat map + UUID v5 generation for all known models + persistent file.
+        /// Runtime registry mapping GUID → key (wheel model prefix, numbered wheel
+        /// device key, or base: key). Populated at startup from backward-compat map +
+        /// UUID v5 generation for all known models + persistent file.
         /// </summary>
         private static readonly Dictionary<string, string> GuidToPrefix =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -191,6 +200,40 @@ namespace Azom.Devices
             return guid;
         }
 
+        /// <summary>Device GUID for device <paramref name="deviceNumber"/> of a wheel model;
+        /// device 1 is <see cref="ResolveWheelGuid(string)"/>.</summary>
+        public static string ResolveWheelGuid(string modelPrefix, int deviceNumber) =>
+            ResolveWheelGuid(deviceNumber > WheelDeviceRef.ModelDevice
+                ? WheelDeviceKey(modelPrefix, deviceNumber)
+                : modelPrefix);
+
+        /// <summary>The GUID <see cref="ResolveWheelGuid(string, int)"/> registers for a
+        /// device number ≥ 2, without touching the registry.</summary>
+        internal static string NumberedWheelGuid(string modelPrefix, int deviceNumber) =>
+            GenerateUuidV5(WheelDeviceKey(modelPrefix, deviceNumber));
+
+        private static string WheelDeviceKey(string modelPrefix, int deviceNumber) =>
+            WheelDeviceKeyPrefix + deviceNumber.ToString(CultureInfo.InvariantCulture) + ":" + modelPrefix;
+
+        // A registry key's model prefix and device number. Anything that isn't a
+        // well-formed numbered key is a model prefix as-is.
+        private static void SplitWheelKey(string key, out string modelPrefix, out int deviceNumber)
+        {
+            modelPrefix = key;
+            deviceNumber = WheelDeviceRef.ModelDevice;
+            if (!key.StartsWith(WheelDeviceKeyPrefix, StringComparison.Ordinal)) return;
+            int start = WheelDeviceKeyPrefix.Length;
+            int colon = key.IndexOf(':', start);
+            if (colon <= start || colon == key.Length - 1) return;
+            var digits = key.Substring(start, colon - start);
+            if (!int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out int n)
+                || n <= WheelDeviceRef.ModelDevice
+                || digits != n.ToString(CultureInfo.InvariantCulture))
+                return;
+            modelPrefix = key.Substring(colon + 1);
+            deviceNumber = n;
+        }
+
         /// <summary>
         /// Publish a snapshot to be persisted, then either run the writer (if no
         /// other thread is currently writing) or hand off to whoever holds the
@@ -225,24 +268,43 @@ namespace Azom.Devices
         }
 
         /// <summary>
-        /// Resolve the expected wheel model prefix from a SimHub DeviceTypeID.
+        /// Resolve the expected wheel model prefix from a SimHub DeviceTypeID, for
+        /// every device number of the model.
         /// Returns null if the DeviceTypeID is not a known wheel device.
         /// Returns empty string for the generic new-protocol fallback.
         /// Returns a model prefix (e.g. "CSP") for model-specific devices.
         /// Returns <see cref="OldProtocolMarker"/> for old-protocol devices.
         /// </summary>
-        public static string? GetWheelModelPrefix(string deviceTypeId)
+        public static string? GetWheelModelPrefix(string deviceTypeId) =>
+            TryResolveWheelDevice(deviceTypeId, out var prefix, out _, out _) ? prefix : null;
+
+        /// <summary>
+        /// The wheel device a SimHub DeviceTypeID belongs to: its model prefix (as
+        /// <see cref="GetWheelModelPrefix"/>), device number and current DescriptorUniqueId.
+        /// </summary>
+        internal static bool TryResolveWheelDevice(string? deviceTypeId,
+            out string modelPrefix, out int deviceNumber, out string guid)
         {
+            modelPrefix = "";
+            deviceNumber = WheelDeviceRef.ModelDevice;
+            guid = "";
             if (string.IsNullOrEmpty(deviceTypeId))
-                return null;
+                return false;
 
             // Generic new-protocol fallback
-            if (Matches(deviceTypeId, WheelGenericGuid))
-                return "";
+            if (Matches(deviceTypeId!, WheelGenericGuid))
+            {
+                guid = WheelGenericGuid;
+                return true;
+            }
 
             // Old-protocol device
-            if (Matches(deviceTypeId, WheelOldProtoGuid))
-                return OldProtocolMarker;
+            if (Matches(deviceTypeId!, WheelOldProtoGuid))
+            {
+                modelPrefix = OldProtocolMarker;
+                guid = WheelOldProtoGuid;
+                return true;
+            }
 
             EnsureRegistry();
 
@@ -256,12 +318,18 @@ namespace Azom.Devices
                     // Wheelbase entries share this registry; they are not wheels.
                     if (kvp.Value.StartsWith(BaseKeyPrefix, StringComparison.Ordinal))
                         continue;
-                    if (Matches(deviceTypeId, kvp.Key))
-                        return kvp.Value;
+                    if (Matches(deviceTypeId!, kvp.Key))
+                    {
+                        SplitWheelKey(kvp.Value, out modelPrefix, out deviceNumber);
+                        // The key's current GUID, as ResolveWheelGuid returns it: a stale
+                        // file entry can still map an older GUID to the same key.
+                        guid = PrefixToGuid.TryGetValue(kvp.Value, out var current) ? current : kvp.Key;
+                        return true;
+                    }
                 }
             }
 
-            return null;
+            return false;
         }
 
         /// <summary>

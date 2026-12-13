@@ -92,15 +92,21 @@ namespace Azom.UI
         private readonly string? _model;
         // S12: the combined device is the active layout.
         public readonly bool Combined;
+        private readonly int _deviceNumber;
 
         /// <summary>Base: firmware model token. Wheel: firmware model name. Empty while unidentified (and for <c>default</c>).</summary>
         public string Model => _model ?? "";
 
-        public DeviceIdentity(DeviceIdentityKind kind, string? model = null, bool combined = false)
+        /// <summary>Wheel: which device of its model the wheel belongs to (1 for <c>default</c>).</summary>
+        public int DeviceNumber => _deviceNumber > WheelDeviceRef.ModelDevice ? _deviceNumber : WheelDeviceRef.ModelDevice;
+
+        public DeviceIdentity(DeviceIdentityKind kind, string? model = null, bool combined = false,
+            int deviceNumber = WheelDeviceRef.ModelDevice)
         {
             Kind = kind;
             _model = model;
             Combined = combined;
+            _deviceNumber = deviceNumber;
         }
 
         /// <summary>
@@ -124,15 +130,15 @@ namespace Azom.UI
                 }
                 case DeviceIdentityKind.Wheel:
                 {
-                    var p = MozaDeviceConstants.GetWheelModelPrefix(deviceTypeId);
-                    if (p == null) return false;
-                    if (p.Length == 0 || p == MozaDeviceConstants.OldProtocolMarker) return !forAdd;
-                    if (Model.Length == 0) return false;
+                    var device = WheelDeviceRef.FromDeviceTypeId(deviceTypeId);
+                    if (device == null) return false;
+                    if (!device.IsModelSpecific) return !forAdd;
+                    if (Model.Length == 0 || device.Number != DeviceNumber) return false;
                     // Same rule as AzomPlugin.IsModelSpecificExtensionActive; adding
                     // takes the one definition DeployForModel writes for this model.
                     return forAdd
-                        ? string.Equals(p, WheelModelInfo.ExtractPrefix(Model), StringComparison.OrdinalIgnoreCase)
-                        : Model.StartsWith(p, StringComparison.OrdinalIgnoreCase);
+                        ? string.Equals(device.Prefix, WheelModelInfo.ExtractPrefix(Model), StringComparison.OrdinalIgnoreCase)
+                        : Model.StartsWith(device.Prefix, StringComparison.OrdinalIgnoreCase);
                 }
                 case DeviceIdentityKind.DashCm1:
                     return MozaDeviceConstants.IsDashCm1Device(deviceTypeId);
@@ -155,7 +161,8 @@ namespace Azom.UI
         public bool Equals(DeviceIdentity other) =>
             Kind == other.Kind
             && string.Equals(Model, other.Model, StringComparison.Ordinal)
-            && Combined == other.Combined;
+            && Combined == other.Combined
+            && DeviceNumber == other.DeviceNumber;
 
         public override bool Equals(object? obj) => obj is DeviceIdentity o && Equals(o);
 
@@ -163,7 +170,7 @@ namespace Azom.UI
         {
             unchecked
             {
-                return ((int)Kind * 397) ^ Model.GetHashCode() ^ (Combined ? 1 : 0);
+                return ((int)Kind * 397) ^ Model.GetHashCode() ^ (Combined ? 1 : 0) ^ (DeviceNumber << 1);
             }
         }
     }

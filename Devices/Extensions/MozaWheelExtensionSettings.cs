@@ -63,16 +63,15 @@ namespace Azom.Devices.Extensions
 
         /// <summary>
         /// Capture current wheel state from the plugin. When <paramref name="profile"/>
-        /// (this page's current wheel profile) and <paramref name="pageModelPrefix"/>
+        /// (this page's current wheel profile) and a non-generic <paramref name="device"/>
         /// are provided, capture from that profile instead of the flat-field path.
         /// </summary>
-        public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
-            MozaWheelProfile? profile = null, string? pageModelPrefix = null)
+        internal void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
+            MozaWheelProfile? profile = null, WheelDeviceRef? device = null)
         {
             if (!data.BaseSettingsRead) return;
 
-            if (profile != null && !string.IsNullOrEmpty(pageModelPrefix)
-                && TryGetPageGuid(pageModelPrefix!, out var pageGuid))
+            if (profile != null && TryGetPageGuid(device, out var pageGuid))
             {
                 var ov = profile;
                 // Sleep-light + idle-effect/speed bundles are keyed by the same
@@ -135,8 +134,8 @@ namespace Azom.Devices.Extensions
         /// UI sees them immediately. Does NOT write to hardware — caller routes
         /// through <c>ApplyWheelToHardware</c> after this.
         /// </summary>
-        public void ApplyTo(AzomPluginSettings settings, MozaData data,
-            MozaWheelProfile? profile = null, string? pageModelPrefix = null)
+        internal void ApplyTo(AzomPluginSettings settings, MozaData data,
+            MozaWheelProfile? profile = null, WheelDeviceRef? device = null)
         {
             // Migration is one-shot. The plugin settings file (bundle + overlay)
             // is the authoritative source for the user's wheel-LED / sleep /
@@ -152,15 +151,14 @@ namespace Azom.Devices.Extensions
             // Affects every wheel device-extension instance (one per saved-on-
             // disk device GUID — the user can accumulate several): once the
             // first one runs the merge, the flag locks for all of them.
-            MozaLog.Info($"[AZOM] APPLYTO: prefix='{pageModelPrefix ?? "(null)"}' Drained={(settings?.WheelExtensionDrained == true)} dtoSleepTimeoutMin={WheelSleepTimeoutMin}");
+            MozaLog.Info($"[AZOM] APPLYTO: device='{device?.ToString() ?? "(null)"}' Drained={(settings?.WheelExtensionDrained == true)} dtoSleepTimeoutMin={WheelSleepTimeoutMin}");
             if (settings != null && settings.WheelExtensionDrained) return;
 
             // Write into this page's wheel profile. No-op when the profile or page
             // GUID can't be resolved (extension's SetSettings arrived before the
             // profile system initialized — the extension JSON on disk still has the
             // values, so they'll re-apply on next call).
-            if (profile != null && !string.IsNullOrEmpty(pageModelPrefix)
-                && TryGetPageGuid(pageModelPrefix!, out var pageGuid))
+            if (profile != null && TryGetPageGuid(device, out var pageGuid))
             {
                 MergeIntoProfile(profile);
 
@@ -278,21 +276,13 @@ namespace Azom.Devices.Extensions
         }
 
         /// <summary>
-        /// Resolve the SimHub page GUID from a wheel-model prefix (or empty for
-        /// the generic wheel page). Returns false for unknown / unresolvable
-        /// prefixes; callers should fall back to the legacy slot/flat path.
+        /// The device's own definition GUID, keying its per-page bundles. False for no
+        /// device and for the generic page; callers fall back to the flat path.
         /// </summary>
-        internal static bool TryGetPageGuid(string modelPrefix, out Guid guid)
+        private static bool TryGetPageGuid(WheelDeviceRef? device, out Guid guid)
         {
-            guid = Guid.Empty;
-            if (modelPrefix == null) return false;
-            // Empty prefix = generic wheel page
-            if (modelPrefix.Length == 0)
-                return Guid.TryParse(MozaDeviceConstants.WheelGenericGuid, out guid);
-            if (modelPrefix == MozaDeviceConstants.OldProtocolMarker)
-                return Guid.TryParse(MozaDeviceConstants.WheelOldProtoGuid, out guid);
-            var s = MozaDeviceConstants.ResolveWheelGuid(modelPrefix);
-            return Guid.TryParse(s, out guid);
+            guid = device?.DefinitionGuid ?? Guid.Empty;
+            return device != null && device.Prefix.Length != 0;
         }
 
         /// <summary>

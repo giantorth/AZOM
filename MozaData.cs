@@ -74,6 +74,13 @@ namespace Azom
         public byte[] DisplayIdentity11 = System.Array.Empty<byte>();
         private volatile string _serialPartA = "";
         private volatile string _serialPartB = "";
+        private volatile bool _serialPartAReceived;
+        private volatile bool _serialPartBReceived;
+
+        /// <summary>Both wheel-serial halves have answered since the last
+        /// <see cref="ClearWheelIdentity"/>, so <see cref="WheelSerialNumber"/> is the
+        /// whole serial (possibly empty) rather than half of one.</summary>
+        public bool WheelSerialComplete => _serialPartAReceived && _serialPartBReceived;
 
         /// <summary>
         /// Byte sequences that appear verbatim on the wire and identify this
@@ -1478,11 +1485,13 @@ namespace Azom
             {
                 _serialPartA = ParseNullTerminatedString(data);
                 WheelSerialNumber = _serialPartA + _serialPartB;
+                _serialPartAReceived = true;
             }
             else if (commandName == "wheel-serial-b")
             {
                 _serialPartB = ParseNullTerminatedString(data);
                 WheelSerialNumber = _serialPartA + _serialPartB;
+                _serialPartBReceived = true;
             }
             else if (commandName == "wheel-presence")
             {
@@ -1693,6 +1702,8 @@ namespace Azom
             Last28xReplyTickMs = 0;
             _serialPartA = "";
             _serialPartB = "";
+            _serialPartAReceived = false;
+            _serialPartBReceived = false;
         }
 
         /// <summary>

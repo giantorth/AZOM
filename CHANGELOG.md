@@ -9,6 +9,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Share dashboards as one file;** Export and Import on the Dashboard and Files tabs save and install a `.azomdash` with the dashboard, its images, previews and channel mappings, custom channels included, labelled with the displays it fits.
 - **Browse and publish shared dashboards;** Browse shared lists the reviewed community catalog filtered to the attached display, and Publish in the export dialog submits a dashboard for review.
 - **Status tab;** the new first tab lists each MOZA device with its picture, state, live bandwidth graph and what it still needs, adds missing devices to SimHub in one click, opens each device's SimHub page, and shows devices added in SimHub that aren't connected.
+- **Multiple wheels of the same model;** with the option on in Options › Wheels, each wheel is recognised by its serial number and gets its own SimHub device, LED effects, profiles and Control Mapper mappings, starting as a copy of the first one.
 
 ## Changed
 

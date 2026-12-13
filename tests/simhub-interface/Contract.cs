@@ -54,6 +54,7 @@ namespace SimHubInterfaceTest
             AcRawData();
             PropertyNames();
             Frozen();
+            WheelPages();
             Reconcile();
         }
 
@@ -451,6 +452,19 @@ namespace SimHubInterfaceTest
             })
                 ConstIs(A, "Azom.Devices.MozaDeviceConstants", name, value);
 
+            // Wheel devices 2, 3, … of one model: their GUIDs are derived, not listed.
+            object numbered = null;
+            string numberedErr = null;
+            try
+            {
+                numbered = PluginType("Azom.Devices.MozaDeviceConstants")?.GetMethod("NumberedWheelGuid", AnyStatic)
+                    ?.Invoke(null, new object[] { "W17", 2 });
+            }
+            catch (Exception e) { numberedErr = Runner.Describe(e); }
+            Check(A, numbered as string == "ed8bcf2b-be66-5ccc-82c3-363e4b02326c",
+                "MozaDeviceConstants.NumberedWheelGuid(\"W17\", 2) is ed8bcf2b-be66-5ccc-82c3-363e4b02326c",
+                numberedErr ?? (numbered == null ? "method not found" : $"is \"{numbered}\""));
+
             // Exported profile file types.
             foreach (var (type, ext) in new[]
             {
@@ -482,6 +496,44 @@ namespace SimHubInterfaceTest
                                                                  && a.ConstructorArguments.Count == 1
                                                                  && (a.ConstructorArguments[0].Value as string) == "AZOM"),
                 "the 1.x action names register under a type named MozaPlugin, [PluginName(\"AZOM\")]");
+        }
+
+        // ── Settings/WheelPageData.cs ────────────────────────────────────────────
+        // Not a SimHub contract: a new wheel device starts as a copy of the model's
+        // page (docs/multi-wheel-same-model.md), so a GUID-keyed settings dictionary
+        // that WheelPageData doesn't list would silently start empty on it.
+        private void WheelPages()
+        {
+            const string A = "WheelPages";
+            var settings = PluginType("Azom.Settings.AzomPluginSettings");
+            var data = PluginType("Azom.Settings.WheelPageData");
+            if (settings == null || data == null) return;
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var member in new[] { "ClonedNames", "ExcludedNames" })
+            {
+                IEnumerable<string> names = null;
+                string err = null;
+                try { names = data.GetProperty(member, AnyStatic)?.GetValue(null) as IEnumerable<string>; }
+                catch (Exception e) { err = Runner.Describe(e); }
+                if (names == null)
+                {
+                    _r.Add("FAIL", A, $"WheelPageData.{member} unreadable" + (err != null ? $" — {err}" : ""));
+                    return;
+                }
+                listed.UnionWith(names);
+            }
+            foreach (var p in settings.GetProperties(PublicInstance))
+            {
+                var t = p.PropertyType;
+                if (!t.IsGenericType || t.GetGenericTypeDefinition() != typeof(Dictionary<,>)
+                    || t.GetGenericArguments()[0] != typeof(Guid))
+                    continue;
+                Check(A, listed.Contains(p.Name),
+                    $"AzomPluginSettings.{p.Name} is copied into a new wheel device or excluded (WheelPageData)");
+            }
+            foreach (var name in listed)
+                Check(A, settings.GetProperty(name, PublicInstance) != null,
+                    $"WheelPageData lists AzomPluginSettings.{name}, which exists");
         }
 
         private void ConstIs(string area, string type, string name, string expected)

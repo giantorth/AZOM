@@ -200,6 +200,22 @@ namespace Azom.Settings
         internal static MozaDashProfileStore BuildDashStore(JObject? snapshot, Guid pageGuid) =>
             BuildStore<MozaDashProfileStore, MozaDashProfile>(snapshot, l => ToDash(l, pageGuid));
 
+        /// <summary>A deep copy of a device store: same profiles, ids and game links.</summary>
+        internal static TStore CloneStore<TStore>(TStore source) where TStore : class, new()
+        {
+            try
+            {
+                var ser = Serializer;
+                var copy = JObject.FromObject(source, ser).ToObject<TStore>(ser);
+                if (copy != null) return copy;
+            }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM] Device profile copy failed for {typeof(TStore).Name} — starting from Default: {ex.Message}");
+            }
+            return new TStore();
+        }
+
         /// <summary>The mBooster page's store, born holding the main store's profile
         /// identities and game-link state (no settings), so a game picks the same
         /// profile on both lists when mBooster settings move over.</summary>
@@ -447,10 +463,10 @@ namespace Azom.Settings
                 foreach (var entry in SimHubDeviceRoster.Enumerate())
                 {
                     var typeId = entry.DeviceTypeId;
-                    var wheelPrefix = MozaDeviceConstants.GetWheelModelPrefix(typeId);
-                    if (!string.IsNullOrEmpty(wheelPrefix) && wheelPrefix != MozaDeviceConstants.OldProtocolMarker)
+                    var wheel = WheelDeviceRef.FromDeviceTypeId(typeId);
+                    if (wheel != null && wheel.IsModelSpecific)
                     {
-                        if (Guid.TryParse(MozaDeviceConstants.ResolveWheelGuid(wheelPrefix!), out var wg)) AddWheel(wg);
+                        AddWheel(wheel.DefinitionGuid);
                         continue;
                     }
                     var basePrefix = MozaDeviceConstants.GetBaseModelPrefix(typeId);

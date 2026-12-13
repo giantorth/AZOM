@@ -197,6 +197,21 @@ namespace Azom.Settings
         public Dictionary<string, string> KnownWheelModels { get; set; }
             = new Dictionary<string, string>(StringComparer.Ordinal);
 
+        // Wheels of the same model each get their own device, told apart by serial
+        // (docs/multi-wheel-same-model.md). Off = every wheel of a model shares its device.
+        public bool MultipleWheelsPerModel { get; set; } = false;
+
+        // The serial identity (WheelIdentity key, a hash) each wheel last settled to,
+        // keyed like KnownWheelModels, so a wheel whose serial read fails still lands on
+        // its own device. Written only while MultipleWheelsPerModel is on. Replaced,
+        // not mutated.
+        public Dictionary<string, string> KnownWheelIdentities { get; set; }
+            = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        // Which device each wheel identity uses while MultipleWheelsPerModel is on
+        // (Devices.WheelDeviceBindings). Replaced, not mutated.
+        public List<WheelDeviceBinding> WheelDevices { get; set; } = new List<WheelDeviceBinding>();
+
         // Last-known physical pedal connectivity per mBooster lane, indexed
         // [throttle, brake, clutch] and keyed like the per-profile device
         // settings ("mbooster:<serial>" once interrogated, transport instance

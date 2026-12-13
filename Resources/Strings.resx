@@ -1156,4 +1156,22 @@ Continue?</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Hub port {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Pedal port</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Passive pedal</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Wheels</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Multiple wheels of the same model</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Multiple wheels of the same model</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Each wheel of the same model gets its own SimHub device. The plugin identifies each wheel by its serial number.
+
+The first wheel keeps the model's current device and settings. Each other wheel starts with a copy of those settings on a new device, which you add in SimHub after a restart.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Model</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Serial</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Last seen</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>New device</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Forget</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Forget wheel</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Forget this wheel?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Forget this wheel? The settings of {0} are deleted.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>serial …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU UID …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Reports no serial number; uses {0}.</value></data>
 </root>

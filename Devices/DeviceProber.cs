@@ -772,8 +772,9 @@ namespace Azom.Devices
         private readonly object _wheelResolveGate = new object();
 
         /// <summary>
-        /// First-sight resolution of a new-protocol wheel's model: LED layout,
-        /// device definition, profile apply, telemetry. Returns false (doing
+        /// First-sight resolution of a new-protocol wheel's model: LED layout and
+        /// model reads, then the page half (<see cref="TryCompleteWheelPage"/>:
+        /// device definition, profile apply, telemetry). Returns false (doing
         /// nothing) when the model is already resolved. Fed by a live model-name
         /// reply or by <see cref="TryRestoreWheelModelFromUid"/>.
         /// </summary>
@@ -796,6 +797,8 @@ namespace Azom.Devices
             MozaLog.Debug(
                 $"[AZOM] Wheel model: {currentModel} " +
                 $"(rpm={info!.RpmLedCount}, buttons={info.ButtonLedCount}, flags={info.HasFlagLeds}, knobs={info.KnobCount})");
+            if (_drivesTelemetry)
+                _plugin.WheelIdentityResolver?.OnModelResolved();
             // Display sub-device probe — deferred from the
             // initial wheel-detection site so we can skip it
             // entirely for known-no-display wheels. The probe
@@ -824,8 +827,59 @@ namespace Azom.Devices
             else
                 _deviceManager.ReadSettingsPaced(
                     BuildNewWheelModelReadCommands(info, _plugin.IsFsr1DisplayWheel));
-            if (DeviceDefinitionDeployer.DeployForModel(currentModel, _connection.DiscoveredPid))
+
+            TryCompleteWheelPage();
+            return true;
+        }
+
+        /// <summary>
+        /// The page half of first-sight wheel resolution — the device definition, the
+        /// profile apply and the telemetry start, all of which act on the wheel's page.
+        /// Runs once per detection, as soon as both the model and the page resolve:
+        /// inline at model resolution when the page already does (always, unless
+        /// multiple wheels per model is on), else once the wheel's identity settles or
+        /// its device is created (<see cref="RequestWheelPage"/>).
+        /// </summary>
+        internal void TryCompleteWheelPage()
+        {
+            if (_detectionState.WheelPageApplied) return;
+            if (!_detectionState.NewWheelDetected && !_detectionState.OldWheelDetected) return;
+            var model = _detectionState.LastKnownWheelModel;
+            if (string.IsNullOrEmpty(model) || _plugin.WheelModelInfo == null) return;
+            var device = _plugin.GetCurrentWheelDevice();
+            if (device == null || !_detectionState.TryMarkWheelPageApplied()) return;
+            _detectionState.WheelPageNumber = device.Number;
+            if (device.Number > WheelDeviceRef.ModelDevice)
+                MozaLog.Info($"[AZOM] Wheel {model} resolves to device {device.Number}");
+            CompleteWheelPage(model, device, oldProtocol: _detectionState.OldWheelDetected);
+        }
+
+        /// <summary><see cref="TryCompleteWheelPage"/> off the caller's thread: the
+        /// identity resolver's tick and the UI thread's device allocation call this.</summary>
+        internal void RequestWheelPage()
+        {
+            if (!_drivesTelemetry || _detectionState.WheelPageApplied) return;
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try { TryCompleteWheelPage(); }
+                catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel page completion failed: {ex}"); }
+            });
+        }
+
+        private void CompleteWheelPage(string currentModel, WheelDeviceRef device, bool oldProtocol)
+        {
+            if (DeviceDefinitionDeployer.DeployForModel(currentModel, _connection.DiscoveredPid, device.Number))
                 _plugin.DeviceDefinitionDeployed = true;
+            _plugin.WheelDeviceBindings?.NoteSeen(device.Prefix);
+
+            if (oldProtocol)
+            {
+                // ES: LED colours / brightness / indicator mode bind to the wheel's page.
+                var prof = _plugin.Settings?.ProfileStore?.CurrentProfile;
+                if (prof != null)
+                    _plugin.ApplyProfileOnConnect(prof);
+                return;
+            }
 
             // First-sight wheel detect — fire the FULL ApplyProfile,
             // not just ApplyWheelToHardware. The Init-time
@@ -874,7 +928,6 @@ namespace Azom.Devices
 
             // ShouldDriveDashboard now has real input — make the keep/skip decision.
             _plugin.StartTelemetryIfReady();
-            return true;
         }
 
         // A healthy wheel answers model-name within ~1 s of detection; wait at
@@ -896,7 +949,7 @@ namespace Azom.Devices
             if (!string.IsNullOrEmpty(_detectionState.LastKnownWheelModel)) return;
             long detectedTicks = _plugin.WheelDetectedUtcTicks;
             if (detectedTicks == 0 || DateTime.UtcNow.Ticks - detectedTicks < UidModelFallbackDelayTicks) return;
-            var key = WheelUidKey(_data.WheelMcuUid);
+            var key = WheelIdentity.UidHash(_data.WheelMcuUid);
             var known = _plugin.Settings?.KnownWheelModels;
             if (key == null || known == null || !known.TryGetValue(key, out var model)
                 || !IsValidWheelModelName(model))
@@ -910,7 +963,7 @@ namespace Azom.Devices
         private void RememberWheelModel(string model)
         {
             if (!_drivesTelemetry || !IsValidWheelModelName(model)) return;
-            var key = WheelUidKey(_data.WheelMcuUid);
+            var key = WheelIdentity.UidHash(_data.WheelMcuUid);
             var settings = _plugin.Settings;
             if (key == null || settings == null) return;
             var known = settings.KnownWheelModels;
@@ -922,20 +975,6 @@ namespace Azom.Devices
             settings.KnownWheelModels = next;
             _plugin.PersistSettings();
             MozaLog.Debug($"[AZOM] Remembered wheel model '{model}' for this MCU UID");
-        }
-
-        /// <summary>Settings key for a wheel MCU UID: a truncated SHA-256, so the raw
-        /// UID never lands in the settings file. Null when the UID is missing or
-        /// unprovisioned (all one byte, shared by many wheels).</summary>
-        private static string? WheelUidKey(byte[]? uid)
-        {
-            if (uid == null || uid.Length < 8) return null;
-            bool uniform = true;
-            for (int i = 1; i < uid.Length && uniform; i++)
-                uniform = uid[i] == uid[0];
-            if (uniform) return null;
-            using (var sha = System.Security.Cryptography.SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(uid), 0, 8).Replace("-", "").ToLowerInvariant();
         }
 
         /// <summary>
@@ -1051,8 +1090,18 @@ namespace Azom.Devices
                     if (!string.IsNullOrEmpty(model))
                         RememberWheelModel(model);
                 }
+                if (_drivesTelemetry && deviceId == _deviceManager.WheelDeviceId)
+                    _plugin.WheelIdentityResolver?.OnUidReply();
                 return;
             }
+            // The ES rim's own module (0x18), not the locked base id.
+            if (commandName == "es-wheel-mcu-uid" && _drivesTelemetry && _data.WheelMcuUid.Length > 0)
+                _plugin.WheelIdentityResolver?.OnUidReply();
+            // Before the value guard: a serial is ASCII, but nothing stops a rim
+            // reporting a first byte >= 0x80, which parses negative.
+            if ((commandName == "wheel-serial-a" || commandName == "wheel-serial-b")
+                && _drivesTelemetry && deviceId == _deviceManager.WheelDeviceId)
+                _plugin.WheelIdentityResolver?.OnSerialReply();
             if (commandName == "display-mcu-uid" && _data.DisplayMcuUid.Length > 0)
             {
                 MozaLog.Debug(
@@ -1353,7 +1402,11 @@ namespace Azom.Devices
                         if (ResolveNewWheelModel(currentModel))
                             RememberWheelModel(currentModel);
                         else
+                        {
                             RereadWheelAfterReload(deviceId, oldProtocol: false);
+                            // A reload that interrupted a pending page finishes it here.
+                            TryCompleteWheelPage();
+                        }
                     }
                     else
                     {
@@ -1400,18 +1453,16 @@ namespace Azom.Devices
                             MozaLog.Info(
                                 $"[AZOM] ES wheel model resolved: {esModel} " +
                                 $"(rpm={info!.RpmLedCount}, buttons={info.ButtonLedCount}, hw={_data.WheelHwVersion})");
-                            if (DeviceDefinitionDeployer.DeployForModel(esModel, _connection.DiscoveredPid))
-                                _plugin.DeviceDefinitionDeployed = true;
-                            // Re-apply the profile now that the wheel page-GUID
-                            // resolves — ES LED colours / brightness / indicator
-                            // mode bind to the right per-wheel page overlay.
-                            var prof = _plugin.Settings?.ProfileStore?.CurrentProfile;
-                            if (prof != null)
-                                _plugin.ApplyProfileOnConnect(prof);
+                            if (_drivesTelemetry)
+                                _plugin.WheelIdentityResolver?.OnModelResolved();
+                            // Definition + profile apply, once the page resolves.
+                            TryCompleteWheelPage();
                         }
                         else
                         {
                             RereadWheelAfterReload(_deviceManager.WheelDeviceId, oldProtocol: true);
+                            // A reload that interrupted a pending page finishes it here.
+                            TryCompleteWheelPage();
                         }
                     }
                     break;

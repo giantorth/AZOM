@@ -728,6 +728,9 @@ namespace Azom
                     // quiet) — see TickWheelLedBrightness (#113).
                     try { TickWheelLedBrightness(); }
                     catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel LED brightness tick failed: {ex.Message}"); }
+                    // Wheel identity settle deadline (WheelIdentityResolver).
+                    try { _wheelIdentityResolver?.Tick(); }
+                    catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel identity tick failed: {ex.Message}"); }
                     }
                     finally { System.Threading.Interlocked.Exchange(ref _retryTickInProgress, 0); }
                 };
@@ -792,6 +795,8 @@ namespace Azom
                 _gearshift = new GearshiftDetector(this, _data, _deviceManager, _ab9Manager, DetectionState);
                 _standby = new StandbyCoordinator(this, _data, DetectionState, _hidReader);
                 _highSpeedDamping = new HighSpeedDampingCoordinator(this, _data, DetectionState);
+                _wheelIdentityResolver = new WheelIdentityResolver(this, _data, DetectionState);
+                _wheelDeviceBindings = new WheelDeviceBindings(this, _data, DetectionState);
                 _deviceProber = new DeviceProber(this, _connection, _deviceManager, _data, DetectionState);
                 // Now that the hardware applier exists, do the initial standalone
                 // peripheral walk — surfaces a pedal set / handbrake attached

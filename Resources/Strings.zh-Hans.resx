@@ -1149,4 +1149,22 @@ Id: {2}</value></data>
   <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>集线器端口 {0}</value></data>
   <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>踏板端口</value></data>
   <data name="DeviceName_PassivePedal" xml:space="preserve"><value>无源踏板</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>方向盘</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>同型号多个方向盘</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>同型号多个方向盘</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>同型号的每个方向盘都有自己的 SimHub 设备。插件按序列号识别每个方向盘。
+
+第一个方向盘保留该型号当前的设备和设置。其他方向盘在新设备上以这些设置的副本开始，重启后请将该设备添加到 SimHub。</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>型号</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>序列号</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>设备</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>上次连接</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>新设备</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>忘记</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>忘记方向盘</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>忘记此方向盘？</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>忘记此方向盘？{0} 的设置将被删除。</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>序列号 …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU 唯一标识 …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>未报告序列号；使用 {0}。</value></data>
 </root>

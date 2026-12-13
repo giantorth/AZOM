@@ -516,6 +516,21 @@ Key fields:
 - `TypeName` — Hardware communication protocol. `"LedsStandardHIDProtocol"` sends LED colors over HID reports. For virtual devices with no real HID hardware, use a placeholder `Vid`/`Pid` (e.g. `0x9999`) that won't match any real device; the HID path then stays idle while the virtual `ILedDeviceManager` injection handles the LED pipeline.
 - `.shdp` files are installed via SimHub's device import UI (not copied to `StandardDevicesTemplatesUser/`).
 
+#### Instance limit
+
+How many instances of one definition the user can add is fixed by the descriptor ctor (`SimHub.Plugins.dll` 9.13.11, obfuscated `킒.킁`):
+
+```csharp
+bool flag = true;
+if (descriptorContent.NeedHardwareInterface)
+    flag &= HardwareInterface.HardwareInterface.CanHaveMultipleInstances();   // + GSI serial-number setting for "gsisimos"
+if (descriptorContent.ScreenFeature.IsEnabled)
+    flag &= ScreenFeature.ScreenDescriptor.CanHaveMultipleInstances();
+MaximumInstances = flag ? 99 : 1;
+```
+
+`LedsStandardHIDProtocol.CanHaveMultipleInstances()` returns `IsSerialNumberPickerEnabled`, so a HID definition without the serial picker allows one instance. The picker lists the HID devices matching the definition's VID/PID, so it only tells devices apart when each has its own HID device. A MOZA wheel rim has none: the HID device is the wheelbase's, the same for every rim. Two rims of one model therefore need two definitions (two `DescriptorUniqueId`s), not two instances of one — see [`multi-wheel-same-model.md`](multi-wheel-same-model.md).
+
 #### Device picture (`thumbnail.png`)
 
 The picture SimHub shows for a Device Builder profile is **not** a `device.json` field — it is a
@@ -931,6 +946,10 @@ Two consequences worth knowing:
 - **`LedModuleDevice.SetSettings` indexes `dictionary["ledModuleSettings"]` unconditionally** and throws `KeyNotFoundException` when it is absent. Validate a hand-supplied blob before handing it over.
 
 The folder survives orphaning: SimHub deletes it only when the user removes the device, so settings belonging to a `DeviceTypeID` that no longer resolves stay readable indefinitely. That is what makes a plugin-side migration off a retired device identity possible — see [`docs/DEVELOPMENT.md`](DEVELOPMENT.md#device-extensions-devices) § Migrating off the pre-1.6 wheelbase devices.
+
+**An instance whose definition is gone becomes a hidden orphan** (`DevicesPlugin.LoadDevices`, 9.13.11). SimHub logs `Unknown device type: <DeviceTypeID> <DeviceTypeName>`, keeps the instance in `OrphansIndexInstances` and writes it back into `index.json` on every save, but doesn't list it. So the user can't see or remove it, and it loads again once the definition is back. A plugin that deletes one of its definitions should therefore only do so when no instance of it is left in the roster.
+
+**Device names.** SimHub's device Rename sets `DeviceInstance.CustomName`, saved as `"CustomName"` in the instance's `settings.json`. `MainDisplayName` (what SimHub shows) is `CustomName`, else `AutomaticName` (set by a few built-in device types), else the definition's name.
 
 ### Gotchas and Practical Notes
 

@@ -277,6 +277,14 @@ namespace Azom
         private int _wheelLedBriGenerationSeen;
         private DeviceProber _deviceProber = null!;
         internal DeviceProber DeviceProber => _deviceProber;
+        // Settles the attached wheel's serial/UID identity. Constructed in Init next to
+        // _deviceProber; the retry tick and the prober null-guard.
+        private WheelIdentityResolver? _wheelIdentityResolver;
+        internal WheelIdentityResolver? WheelIdentityResolver => _wheelIdentityResolver;
+        // Which device number the attached wheel uses. Constructed with the resolver;
+        // GetCurrentWheelDevice falls back to device 1 before then.
+        private WheelDeviceBindings? _wheelDeviceBindings;
+        internal WheelDeviceBindings? WheelDeviceBindings => _wheelDeviceBindings;
         // Peripheral-enumeration prober for the dedicated hub pipe. Shares
         // _data + DetectionState with the primary prober; drivesTelemetry:false
         // so it never touches the singular TelemetrySender.
@@ -609,7 +617,7 @@ namespace Azom
         // Live wheelbase device extensions by model prefix ("" = the legacy shared
         // device, which follows the attached base), counted: the legacy and a
         // per-model device can both be live, and one ending must not report the
-        // other gone. Copy-on-write like s_activeModelPrefixes; writers lock.
+        // other gone. Copy-on-write like s_activeWheelDevices; writers lock.
         private static volatile Dictionary<string, int> s_activeBasePrefixes =
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private static readonly object s_activeBasePrefixesLock = new object();
@@ -681,42 +689,55 @@ namespace Azom
             => System.Threading.Interlocked.Decrement(ref s_mboosterDeviceExtensionsActive);
 
         /// <summary>
-        /// Model prefixes with an active device extension. Copy-on-write: reads see a
-        /// consistent snapshot; mutations (extension init/end only) allocate a new set.
+        /// Model-specific wheel devices with an active device extension. Copy-on-write:
+        /// reads see a consistent snapshot; mutations (extension init/end only) allocate
+        /// a new set. Writers lock, like the base set.
         /// </summary>
-        private static volatile HashSet<string> s_activeModelPrefixes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static volatile HashSet<WheelDeviceRef> s_activeWheelDevices = new HashSet<WheelDeviceRef>();
+        private static readonly object s_activeWheelDevicesLock = new object();
 
-        internal static void RegisterActiveModelPrefix(string prefix)
+        internal static void WheelDeviceExtensionStarted(WheelDeviceRef? device)
         {
-            if (!string.IsNullOrEmpty(prefix) && prefix != MozaDeviceConstants.OldProtocolMarker)
+            if (device == null || !device.IsModelSpecific) return;
+            lock (s_activeWheelDevicesLock)
             {
-                var newSet = new HashSet<string>(s_activeModelPrefixes, StringComparer.OrdinalIgnoreCase);
-                newSet.Add(prefix);
-                s_activeModelPrefixes = newSet;
+                var next = new HashSet<WheelDeviceRef>(s_activeWheelDevices) { device };
+                s_activeWheelDevices = next;
             }
         }
 
-        internal static void UnregisterActiveModelPrefix(string prefix)
+        internal static void WheelDeviceExtensionEnded(WheelDeviceRef? device)
         {
-            if (!string.IsNullOrEmpty(prefix))
+            if (device == null) return;
+            lock (s_activeWheelDevicesLock)
             {
-                var newSet = new HashSet<string>(s_activeModelPrefixes, StringComparer.OrdinalIgnoreCase);
-                newSet.Remove(prefix);
-                s_activeModelPrefixes = newSet;
+                var next = new HashSet<WheelDeviceRef>(s_activeWheelDevices);
+                next.Remove(device);
+                s_activeWheelDevices = next;
             }
         }
 
         /// <summary>
-        /// Returns true if a model-specific device extension is active for the given wheel model.
+        /// Returns true if a model-specific device extension (any device number) is
+        /// active for the given wheel model.
         /// </summary>
-        internal bool IsModelSpecificExtensionActive(string modelName)
+        internal bool IsModelSpecificExtensionActive(string modelName) =>
+            IsWheelDeviceExtensionActive(modelName, number: null);
+
+        /// <summary>
+        /// Returns true if device <paramref name="number"/> of the given wheel model
+        /// (null = any number) has an active device extension.
+        /// </summary>
+        internal bool IsWheelDeviceExtensionActive(string modelName, int? number)
         {
-            if (string.IsNullOrEmpty(modelName) || s_activeModelPrefixes.Count == 0)
+            var active = s_activeWheelDevices;
+            if (string.IsNullOrEmpty(modelName) || active.Count == 0)
                 return false;
 
-            foreach (var prefix in s_activeModelPrefixes)
+            foreach (var device in active)
             {
-                if (modelName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                if ((number == null || device.Number == number)
+                    && modelName.StartsWith(device.Prefix, StringComparison.OrdinalIgnoreCase))
                     return true;
             }
 

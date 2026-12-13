@@ -193,33 +193,48 @@ namespace Azom
         }
 
         /// <summary>
-        /// Resolve the wheel-page GUID for the currently-connected wheel, or null
-        /// if no wheel model is known yet (hardware not identified).
+        /// The wheel-page GUID for the currently-connected wheel, or null if no wheel
+        /// model is known yet (hardware not identified) or its device is pending.
         /// </summary>
-        internal Guid? GetCurrentWheelPageGuid()
+        internal Guid? GetCurrentWheelPageGuid() => GetCurrentWheelDevice()?.DefinitionGuid;
+
+        /// <summary>
+        /// The device the currently-connected wheel belongs to: its model, and the device
+        /// number <see cref="Devices.WheelDeviceBindings"/> gives it (always 1 unless
+        /// multiple wheels per model is on). Null if no wheel model is known yet, or
+        /// while the wheel's identity or device is pending.
+        /// </summary>
+        internal WheelDeviceRef? GetCurrentWheelDevice()
         {
             var modelName = _data?.WheelModelName;
             if (string.IsNullOrEmpty(modelName)) return null;
-            var c = _pageGuidCache;
-            if (c != null && string.Equals(c.Model, modelName, StringComparison.Ordinal)) return c.Guid;
-            var prefix = WheelModelInfo.ExtractPrefix(modelName!);
+            var c = _wheelDeviceCache;
+            var prefix = c != null && string.Equals(c.Model, modelName, StringComparison.Ordinal)
+                ? c.Device.Prefix
+                : WheelModelInfo.ExtractPrefix(modelName!);
             if (string.IsNullOrEmpty(prefix)) return null;
-            var guidStr = MozaDeviceConstants.ResolveWheelGuid(prefix);
-            if (!Guid.TryParse(guidStr, out var g)) return null;
-            _pageGuidCache = new PageGuidCache(modelName!, g);
-            return g;
+            var bindings = _wheelDeviceBindings;
+            var number = bindings != null ? bindings.AttachedNumber(prefix) : WheelDeviceRef.ModelDevice;
+            if (number == null) return null;
+            if (c != null && string.Equals(c.Model, modelName, StringComparison.Ordinal) && c.Device.Number == number)
+                return c.Device;
+            var device = WheelDeviceRef.ForModel(prefix, number.Value);
+            if (device == null) return null;
+            _wheelDeviceCache = new WheelDeviceCache(modelName!, device);
+            return device;
         }
 
-        // Memo of the last resolved (model name → page GUID): every per-page settings
-        // accessor and, on FSR1/CM1 wheels, the display tick resolve through here.
-        // Immutable snapshot swapped by reference; only a resolved GUID is cached.
-        private sealed class PageGuidCache
+        // Memo of the last resolved (model name → device): every per-page settings
+        // accessor, the wheel LED gate and, on FSR1/CM1 wheels, the display tick
+        // resolve through here. Immutable snapshot swapped by reference; only a
+        // resolved device is cached, and re-checked against the device number.
+        private sealed class WheelDeviceCache
         {
             public readonly string Model;
-            public readonly Guid Guid;
-            public PageGuidCache(string model, Guid guid) { Model = model; Guid = guid; }
+            public readonly WheelDeviceRef Device;
+            public WheelDeviceCache(string model, WheelDeviceRef device) { Model = model; Device = device; }
         }
-        private volatile PageGuidCache? _pageGuidCache;
+        private volatile WheelDeviceCache? _wheelDeviceCache;
 
         // ===== ProfileCoordinator / DeviceProfileCoordinator accessor shims =====
         // Device-page profiles live in Settings/DeviceProfileCoordinator.cs; the
