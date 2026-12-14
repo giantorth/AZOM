@@ -8,6 +8,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **Ready for upgrade to AZOM 2.0** adds support for retiring this plugin when 2.0 is released.
 - **Diagnostics list firmware error codes;** the codes the base and wheel keep reporting, with counts and times.
+- **HMA150 picture in SimHub Motion;** the output shows the actuator instead of a blank icon.
 
 ## Changed
 
@@ -39,6 +40,7 @@ All notable changes to the AZOM plugin are documented here.
 ### HMA150 motion platform
 
 - **HMA150 VR motion compensation no longer jumps while motion runs;** with SimHub 9.13.6 and later.
+- **HMA150 VR view no longer moves before the platform in Manual control;** pitch and roll follow the slow manual mode's ramp.
 
 ## [1.7.7]
 

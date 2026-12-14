@@ -14,6 +14,7 @@ namespace MozaPlugin.Devices.Motion
     /// <item>speed and acceleration: each axis, measured as the actuator travel it causes, moves at
     /// no more than a set mm/s and changes speed by no more than a set mm/s².</item>
     /// </list>
+    /// The lane also steps one at manual mode's slower rates as a model of where the platform is.
     /// Angles in radians, heave in mm. Not thread-safe: the lane's tick owns it.
     /// </summary>
     public sealed class PoseLimiter
@@ -43,6 +44,10 @@ namespace MozaPlugin.Devices.Motion
         public double Roll { get; private set; }
         public double HeaveMm { get; private set; }
 
+        /// <summary>Actuator travel (mm) from pitch and from roll after the last step, signs as the angles.</summary>
+        public double PitchTravelMm => _x[0];
+        public double RollTravelMm => _x[1];
+
         /// <summary>Forget the motion state and hold this pose (entering the mode: the platform is level).</summary>
         public void Reset(double pitch = 0.0, double roll = 0.0, double heaveMm = 0.0)
         {
@@ -61,7 +66,8 @@ namespace MozaPlugin.Devices.Motion
         /// </summary>
         public const double ControllerTiltScaleMm = 70.0;
 
-        private static double Forward(double asked, double s) => s > 0.0 ? s * Math.Tanh(asked / s) : asked;
+        /// <summary>A soft limit out = s·tanh(asked / s): what the controller makes of <paramref name="asked"/>.</summary>
+        public static double Forward(double asked, double s) => s > 0.0 ? s * Math.Tanh(asked / s) : asked;
 
         /// <summary>
         /// What to ask of a soft limit out = s·tanh(asked / s) to get <paramref name="wanted"/>:

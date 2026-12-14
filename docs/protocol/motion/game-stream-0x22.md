@@ -383,3 +383,13 @@ limit with a soft start and stop, about 25 mm/s of heave whatever the step (benc
 a +0.2 and a +0.5 step both read 7.1–7.2 mm after 0.38 s; +0.5 read 21.7 mm at 0.98 s and
 26.6 mm at 2.5 s; full scale ±1 is about ±56 mm), so mode 2 cannot carry a game's heave. Unlike game mode, a
 held heave setpoint stays put (game mode washes a steady shock offset out).
+
+The plugin models where mode 2 has the platform, for VR motion compensation
+([`../../simhub.md`](../../simhub.md) § Motion compensation with the HMA150): a `PoseLimiter`
+stepped every 10 ms towards the setpoints sent, at 24 mm/s and 140 mm/s² per axis, which gives
+7.2 mm at 0.38 s, 21.6 mm at 0.98 s and 26.8 mm at rest for the +0.5 heave step above. A
+setpoint s holds stroke · 70 · tanh(k · s / 70) mm, the soft limit of mode 11, with k = 65.7 mm
+for pitch and roll and 56.5 mm for heave, fitted to the 0.5 and 1.0 readings in the travel
+envelope above (pitch and roll within 1 mm up, 4–7 mm down at 1.0; heave at stroke 0.30 gives
+14.0 mm for the 13.36 logged). The pitch and roll ramp is assumed to be heave's; it has not
+been timed.

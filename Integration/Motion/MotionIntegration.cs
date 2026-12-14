@@ -151,7 +151,7 @@ namespace MozaPlugin.Integration.Motion
                     Newtonsoft.Json.Linq.JObject.FromObject(geometry)))
                 motion.SaveSettings();
             MozaLog.Info("[AZOM/Motion] HMA150 geometry in place of SimHub's 6DOFs Bypass "
-                + "(VR motion compensation pivot, platform limits as capacities, no yaw, surge or sway)");
+                + "(VR motion compensation pivot and platform tilt, platform limits as capacities, no yaw, surge or sway)");
         }
 
         private static volatile bool s_axisLimitsQueued, s_axisLimitsFailed;

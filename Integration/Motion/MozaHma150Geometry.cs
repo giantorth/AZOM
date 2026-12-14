@@ -34,6 +34,8 @@ namespace MozaPlugin.Integration.Motion
     /// axis limits are set once per setup at its reach (<see cref="MotionIntegration.PresetAxisLimits"/>).</item>
     /// <item>the MC pivot (<see cref="Hma150MotionCompensation"/>) in place of the bypass's (0, 0, 0) at
     /// the seat.</item>
+    /// <item>in manual mode, the pitch and roll the platform is expected to be at as SimHub's platform
+    /// sensor input (<see cref="HasHardwareMCReport"/>), so the MC waits for the slow ramp.</item>
     /// </list>
     /// See docs/simhub.md § Motion compensation with the HMA150.
     /// </summary>
@@ -96,6 +98,9 @@ namespace MozaPlugin.Integration.Motion
         private static bool IsPlatformAxis(MotionAxis axis)
             => axis != MotionAxis.YawDegrees && axis != MotionAxis.SurgeMm && axis != MotionAxis.SwayMm;
 
+        /// <summary>Shows the MC filters' platform sensor settings and the MC monitor's platform readout.</summary>
+        public override bool HasHardwareMCReport => true;
+
         public override IEnumerable<MotionAxis> GetInputMotionAxis(bool includeConversions = true, bool includeDirects = true)
         {
             foreach (var axis in base.GetInputMotionAxis(includeConversions, includeDirects))
@@ -110,6 +115,11 @@ namespace MozaPlugin.Integration.Motion
             Reset(result.FinalMotionState as MotionState);
             _pivot = Hma150MotionCompensation.Pivot(_pivot);
             if (_pivot != null) result.MotionCompensationRotationCenter = _pivot;
+            if (Hma150MotionCompensation.TryPlatformTilt(out double pitch, out double roll))
+            {
+                result.MotionCompensationExternalPitch = pitch;
+                result.MotionCompensationExternalRoll = roll;
+            }
             return result;
         }
 

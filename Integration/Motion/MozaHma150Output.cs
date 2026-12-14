@@ -213,7 +213,7 @@ namespace MozaPlugin.Integration.Motion
         public override string Name => DisplayNameText;
 
         [JsonIgnore]
-        public override string PreviewIcon => null!;
+        public override string PreviewIcon => "/MozaPlugin;component/Integration/Motion/HMA150.png";
 
         public override int RefreshRateMs => 10;
 

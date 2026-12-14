@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using SimHub.Plugins.Motion.Geometry;
 
@@ -12,7 +13,8 @@ namespace MozaPlugin.Integration.Motion
     /// retracted + the rise to the centre position. The MC places it at (sway, surge,
     /// −(<c>SeatToPivotHeightMm</c> + heave)) from the seat; the bypass's <c>SeatToPivotHeightMm</c> stays 0.
     /// The running output publishes its measurements (<see cref="Publish"/>); the geometry reads them on
-    /// SimHub's motion thread. See docs/simhub.md § Motion compensation with the HMA150.
+    /// SimHub's motion thread, with the platform's expected tilt in manual mode (<see cref="TryPlatformTilt"/>).
+    /// See docs/simhub.md § Motion compensation with the HMA150.
     /// </summary>
     internal static class Hma150MotionCompensation
     {
@@ -82,6 +84,21 @@ namespace MozaPlugin.Integration.Motion
             return last != null && last.Surge == surge && last.Sway == 0.0 && last.Heave == heave
                 ? last
                 : new RotationCenter { Surge = surge, Sway = 0.0, Heave = heave };
+        }
+
+        /// <summary>
+        /// Motion thread: in manual mode, pitch and roll (SimHub's pose signs, degrees) the platform is
+        /// expected to be at now; false otherwise.
+        /// </summary>
+        public static bool TryPlatformTilt(out double pitchDegrees, out double rollDegrees)
+        {
+            pitchDegrees = rollDegrees = 0.0;
+            var lane = MozaPlugin.SharedMotionController;
+            if (lane == null || !lane.TryManualPlatformTilt(out double pitch, out double roll)) return false;
+            // SimHub's +pitch lowers the front; manual mode's raises it.
+            pitchDegrees = -pitch * 180.0 / Math.PI;
+            rollDegrees = roll * 180.0 / Math.PI;
+            return true;
         }
     }
 }

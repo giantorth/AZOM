@@ -303,6 +303,33 @@ namespace MozaPlugin.Devices.Motion
         private const double MaxPerformanceAxisTravelMm = 65.0;
         private readonly PoseLimiter _poseLimiter = new PoseLimiter();
 
+        // Manual mode: where the platform is expected to be, for VR motion compensation. The controller
+        // ramps to a setpoint at about 24 mm/s after a soft start (bench 12 Nov 2026, heave steps); a
+        // setpoint of ±1 asks this much travel of its soft limit at Max Available Stroke 1.0 (bench 13 Nov
+        // 2026). docs/protocol/motion/game-stream-0x22.md § Manual Motion Test.
+        private const double ManualSpeedMmS = 24.0, ManualAccelMmS2 = 140.0;
+        private const double ManualTiltMmPerUnit = 65.7, ManualHeaveMmPerUnit = 56.5;
+        private const int ManualPlatformStepMs = 10;
+        private readonly PoseLimiter _manualPlatform = new PoseLimiter();
+        private long _manualPlatformAtMs = -1;   // lane tick only; -1 = not modelling
+        private readonly object _manualTiltGate = new object();
+        private bool _manualTiltValid;
+        private double _manualTiltPitch, _manualTiltRoll;
+
+        /// <summary>
+        /// Manual mode: the tilt the platform is expected to have now (rad, + = pitch up, roll right, as
+        /// the setpoints), modelled from the setpoints sent; false outside manual mode. Any thread.
+        /// </summary>
+        public bool TryManualPlatformTilt(out double pitch, out double roll)
+        {
+            lock (_manualTiltGate)
+            {
+                pitch = _manualTiltPitch;
+                roll = _manualTiltRoll;
+                return _manualTiltValid && _running;
+            }
+        }
+
         /// <summary>Max Available Stroke as read from the controller (0.9 until it is), which scales the full control travel limits.</summary>
         private double StrokeShare()
         {
@@ -659,6 +686,11 @@ namespace MozaPlugin.Devices.Motion
         private void Tick()
         {
             long now = _clock.ElapsedMilliseconds;
+            if (_manualPlatformAtMs >= 0 && !(_manualDriven && _phase == MotionLanePhase.ManualTest))
+            {
+                _manualPlatformAtMs = -1;
+                lock (_manualTiltGate) _manualTiltValid = false;
+            }
             bool connected = _connection.IsConnected;
             if (!connected)
             {
@@ -779,7 +811,54 @@ namespace MozaPlugin.Devices.Motion
             }
             if (_manualDriven && _sequence == null && ManualTestActive)
                 ManualSetpointTick(now);
+            if (_manualDriven && _phase == MotionLanePhase.ManualTest)
+                ManualPlatformTick(now);
         }
+
+        /// <summary>
+        /// Manual mode: step the expected platform pose towards the setpoints sent, at the controller's
+        /// ramp; level until mode 2 is active and while leaving it. Read by <see cref="TryManualPlatformTilt"/>.
+        /// </summary>
+        private void ManualPlatformTick(long now)
+        {
+            if (_manualPlatformAtMs < 0)
+            {
+                // Mode 3 levels the platform on the way in.
+                _manualPlatform.Reset();
+                _manualPlatformAtMs = now;
+                lock (_manualTiltGate)
+                {
+                    _manualTiltPitch = _manualTiltRoll = 0.0;
+                    _manualTiltValid = true;
+                }
+                return;
+            }
+            if (now - _manualPlatformAtMs < ManualPlatformStepMs) return;
+            double dt = (now - _manualPlatformAtMs) / 1000.0;
+            _manualPlatformAtMs = now;
+            RigHalves(out double halfLength, out double halfWidth);
+            double stroke = StrokeShare();
+            bool active = ManualTestActive;
+            double pitchMm = active ? ManualTravel(_manualSent[0], ManualTiltMmPerUnit, stroke) : 0.0;
+            double rollMm = active ? ManualTravel(_manualSent[1], ManualTiltMmPerUnit, stroke) : 0.0;
+            double heaveMm = active ? ManualTravel(_manualSent[2], ManualHeaveMmPerUnit, stroke) : 0.0;
+            _manualPlatform.Step(TiltAngle(pitchMm, halfLength), TiltAngle(rollMm, halfWidth), heaveMm, dt,
+                halfLength, halfWidth, stroke, ManualSpeedMmS, ManualAccelMmS2);
+            double pitch = TiltAngle(_manualPlatform.PitchTravelMm, halfLength);
+            double roll = TiltAngle(_manualPlatform.RollTravelMm, halfWidth);
+            lock (_manualTiltGate)
+            {
+                _manualTiltPitch = pitch;
+                _manualTiltRoll = roll;
+            }
+        }
+
+        /// <summary>Manual mode: actuator travel (mm) the controller holds for a setpoint, after its soft limit.</summary>
+        private static double ManualTravel(float setpoint, double mmPerUnit, double stroke)
+            => stroke * PoseLimiter.Forward(mmPerUnit * setpoint, PoseLimiter.ControllerTiltScaleMm);
+
+        private static double TiltAngle(double travelMm, double halfMm)
+            => Math.Asin(Math.Max(-1.0, Math.Min(1.0, travelMm / halfMm)));
 
         /// <summary>
         /// Manual mode: send each axis's target when it has moved, at most every 100 ms; SimHub idle

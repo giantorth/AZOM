@@ -1929,6 +1929,11 @@ public abstract class SerialOutputBase<TSettings> : MotionOutputBase<TSettings>
 // GenericSerialOutputV2 : SerialOutputBase<GenericSerialOutputSettingsV2> is the reference implementation.
 ```
 
+`PreviewIcon` is bound as an `Image.Source` (Stretch Uniform, HighQuality scaling) beside the
+output's name, so it takes a pack URI: the stock outputs give their brand logo
+(`/SimHub.Plugins.Motion;component/Ressources/BrandYawVR.png`), `MozaHma150Output` a WPF
+`Resource` in the plugin (`/MozaPlugin;component/Integration/Motion/HMA150.png`).
+
 Settings chain: `Simhub.Plugins.Motion.Models.OutputSettingsBase` →
 `ActuatorOrderingSettingsBase(bool allowParkPosition, int actuatorsCount = 8) : OutputSettingsBase,
 IActuatorOrderingSettings` → `GenericSerialOutputSettingsV2 : ActuatorOrderingSettingsBase,
@@ -2165,13 +2170,18 @@ OpenXR-MotionCompensation reads. `MotionDevice.Update` calls it on the motion th
 - `Has3DView = false` (the MC monitor's geometry tab stays empty) and `HasHardwareMCReport = false`.
 
 What the MC reads for the primary platform: `MotionState` pitch / roll / yaw / heave / surge / sway
-as the estimate; `MotionCompensationExternal{Pitch,Roll,Yaw}` blended in only when the filter's
-`EnablePlatformSensor` is set, a toggle the MC UI shows only when the geometry reports
-`HasHardwareMCReport` (Yaw VR); and the pivot
+as the estimate (`Smooth`: the filter's target smoothing and scale, then `ActuatorLag` if on);
+`MotionCompensationExternal{Pitch,Roll,Yaw}`, the platform sensor, mixed over the estimate by
+`PlatformFactor` (after its own `PlatformSmoothing` and `PlatformGain`) whenever the result carries
+a value and the filter's `EnablePlatformSensor` is on; and the pivot
 `CreateOptionnalCor(EnablePrimaryPlatformCor, xLateral = RC.Sway, yForward = RC.Surge,
 zUp = −(SeatToPivotHeightMm + RC.Heave))` from the seat. `EnablePrimaryPlatformCor` defaults to
 true; `SeatToPivotHeightMm` comes from the geometry's `MotionCompensationSettings` (0 for the bypass,
-which has no UI for it).
+which has no UI for it). The platform sensor exists for pitch, roll and yaw only (heave, surge and sway
+are `LinearFilterItem`s without one); `EnablePlatformSensor` defaults on and `PlatformFactor` to 100, so
+a value there replaces the estimate. `HasHardwareMCReport` (Yaw VR's geometry) only drives the UI:
+the filter's "Platform sensor data (YawVr)" rows and the MC monitor's readout of
+`LastGeometryResultUI.MotionCompensationExternal*`.
 
 `Geometry3Dof4Linear` ("3 DOFs / 4 corners") sets `Surge = COR front offset +
 MotionCompensationRearOffset`, where the seat sits `RigLength / 2 + MotionCompensationRearOffset`
@@ -2197,8 +2207,9 @@ what the geometry writes is what both read:
 - **No yaw, surge or sway.** `GetInputMotionAxis` leaves them out, so they are not in the geometry's
   `AxisCapabilities` and SimHub offers no effect that outputs them, as for its 3 DOF geometries;
   `Update` resets them in `MotionState` and `FinalMotionState`, as `Geometry3Dof4Linear` does, for
-  anything else that puts them in the pose. Pitch, roll and heave stay SimHub's: the MC estimates
-  from them at the motion thread's rate, and the pose source streams the same angles 1:1. Where the
+  anything else that puts them in the pose. Pitch, roll and heave stay SimHub's (pitch and roll
+  from the platform sensor in manual mode, below): the MC estimates from them at the motion
+  thread's rate, and the pose source streams the same angles 1:1. Where the
   plugin's limits hold the platform back (`PoseLimiter`'s 62 mm sum of the three, 210 mm/s and
   1080 mm/s² without *Max performance*; the controller's soft limits past the axis limits below)
   the MC runs ahead of the platform; SimHub's MC
@@ -2206,6 +2217,17 @@ what the geometry writes is what both read:
   as `MotionCompensationComponent.<code>.SpeedLimiter*`). Corner haptics, the crest drop and the
   tick-over pulse are not in `MotionState` and are not compensated. The game telemetry source (game
   mode) gets the same; the controller's own cueing there is not modelled.
+- **Platform tilt in manual mode** (`Hma150MotionCompensation.TryPlatformTilt`) as the platform
+  sensor's pitch and roll, with `HasHardwareMCReport = true` so SimHub shows its settings. With
+  Manual control or Hop-in on, the controller ramps to each setpoint at about 24 mm/s (a full
+  slider move takes about 2 s) while SimHub's pose moves at its own pace, so from `MotionState`
+  the view moved before the platform. `MozaMotionController` steps a `PoseLimiter` towards the
+  setpoints it has sent at that ramp, level while mode 2 is entered or left, and reports the
+  angles of its travel (`asin(travel / half spacing)`; the fit is in
+  [`protocol/motion/game-stream-0x22.md`](protocol/motion/game-stream-0x22.md) § Manual Motion
+  Test). At SimHub's defaults the MC follows them; the panel's platform mix, smoothing and gain
+  adjust it. Heave has no platform input and still leads. Outside manual mode nothing is
+  reported.
 - **Capacities** at the platform's limits (MOZA: pitch ±8.53°, roll ±14.04°, heave ±75 mm; 8°, 14°
   and 75 mm, yaw, sway and surge 0), which set the Manual control slider ranges and what SimHub's
   platform-adjusted profiles scale to. The constructor sets them for a new or reset geometry; the
