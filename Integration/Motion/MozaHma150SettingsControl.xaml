@@ -139,11 +139,6 @@
             <TextBox Style="{StaticResource NumberBox}" x:Name="McSeatHeightBox"/>
             <Button x:Name="McApply" Content="{x:Static res:Strings.Motion_Panel_Apply}" Click="McApply_Click"/>
         </StackPanel>
-        <StackPanel Style="{StaticResource Row}">
-            <TextBlock Style="{StaticResource Label}"/>
-            <CheckBox x:Name="McDrivenPoseCheck" VerticalAlignment="Center"
-                      Content="{x:Static res:Strings.Motion_Panel_VrMcDrivenPose}"/>
-        </StackPanel>
         <StackPanel Style="{StaticResource Row}" x:Name="McPivotRow" Visibility="Collapsed">
             <TextBlock Style="{StaticResource Label}"/>
             <TextBlock x:Name="McPivotValue" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="460" Opacity="0.7"/>

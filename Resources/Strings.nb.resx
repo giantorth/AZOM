@@ -925,10 +925,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>VR-bevegelseskompensasjon</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>Fremre aktuatorer til setets midtpunkt (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Setebunn over gulvet, plattform parkert (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Kompenser vinklene plattformen kjøres til</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Dreiepunkt fra setet: {0:0} mm fremover, {1:0} mm ned</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Maks ytelse</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Maks ytelse følger SimHubs fulle vinkler uten fartsgrense. Med SimHub-innstillingene på eller nær maksimum vil riggen din sannsynligvis hoppe eller flytte seg. Bruk på eget ansvar.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Maks ytelse fjerner grensene for vandring og fart. Med SimHub-innstillingene på eller nær maksimum vil riggen din sannsynligvis hoppe eller flytte seg. Bruk på eget ansvar.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Dreiepunkt fra setet: {0:0} mm bakover, {1:0} mm ned</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Søker etter FCS...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>AKSER LIVE</value></data>

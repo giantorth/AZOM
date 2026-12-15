@@ -923,10 +923,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>Compensazione del movimento VR</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>Attuatori anteriori al centro del sedile (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Base del sedile dal pavimento, piattaforma parcheggiata (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Compensa gli angoli a cui viene portata la piattaforma</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Perno dal sedile: {0:0} mm in avanti, {1:0} mm in basso</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Prestazioni massime</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Le prestazioni massime seguono gli angoli completi di SimHub senza limite di velocità. Con le impostazioni di SimHub al massimo o vicine al massimo, è probabile che il tuo rig salti o si sposti. Usalo a tuo rischio.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Le prestazioni massime rimuovono i limiti di corsa e di velocità. Con le impostazioni di SimHub al massimo o vicine al massimo, è probabile che il tuo rig salti o si sposti. Usalo a tuo rischio.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Perno dal sedile: {0:0} mm indietro, {1:0} mm in basso</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Ricerca FCS in corso...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>ASSI IN TEMPO REALE</value></data>

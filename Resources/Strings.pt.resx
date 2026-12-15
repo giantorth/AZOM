@@ -919,10 +919,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>Compensação de movimento VR</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>Atuadores dianteiros ao centro do banco (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Base do banco acima do chão, plataforma estacionada (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Compensar os ângulos para os quais a plataforma é levada</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Pivô a partir do banco: {0:0} mm para a frente, {1:0} mm para baixo</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Desempenho máximo</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>O desempenho máximo segue os ângulos completos do SimHub sem limite de velocidade. Com as definições do SimHub no máximo ou perto dele, é provável que o seu rig salte ou se desloque. Use por sua conta e risco.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>O desempenho máximo remove os limites de curso e de velocidade. Com as definições do SimHub no máximo ou perto dele, é provável que o seu rig salte ou se desloque. Use por sua conta e risco.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Pivô a partir do banco: {0:0} mm para trás, {1:0} mm para baixo</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Procurando FCS...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>EIXOS AO VIVO</value></data>
