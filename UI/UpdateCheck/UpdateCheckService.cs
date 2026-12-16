@@ -26,9 +26,9 @@ namespace MozaPlugin.UI.UpdateCheck
         public bool Success { get; }
         public string LatestVersion { get; }
         public string ReleaseUrl { get; }
-        // browser_download_url of the first MozaPlugin*.zip asset (empty if
-        // the release has no matching asset — happens for hand-cut tags).
-        // Used by the in-app installer to fetch the new DLL.
+        // browser_download_url of the release's plugin ZIP (see ExtractAssetUrl;
+        // empty if the release has no matching asset — happens for hand-cut
+        // tags). Used by the in-app installer to fetch the new DLL.
         public string AssetUrl { get; }
         public UpdateCheckErrorKind ErrorKind { get; }
         public string ErrorMessage { get; }
@@ -252,7 +252,7 @@ namespace MozaPlugin.UI.UpdateCheck
             return new ReleaseEntry(
                 version,
                 (string?)rel["html_url"] ?? "",
-                ExtractAssetUrl(rel),
+                ExtractAssetUrl(rel, version),
                 published);
         }
 
@@ -441,15 +441,19 @@ namespace MozaPlugin.UI.UpdateCheck
             }
         }
 
-        // Pull the browser_download_url for the first ZIP asset that looks
-        // like our plugin bundle. Both stable (`MozaPlugin_v1.5.1.zip`) and
-        // PR builds (`MozaPlugin_pr42_a1b2c3d.zip`) follow the
-        // `MozaPlugin*.zip` pattern, so a startswith+endswith match handles
-        // both. Returns "" if no matching asset is found — the caller treats
-        // absent asset URL as "in-app install unavailable, fall back to
-        // release-notes link".
-        internal static string ExtractAssetUrl(JObject json)
+        // Asset name prefixes: 1.x ships MozaPlugin*.zip, 2.0 AzomPlugin*.zip
+        // (stable `<prefix>_v1.5.1.zip`, PR builds `<prefix>_pr42_a1b2c3d.zip`).
+        private const string AssetPrefix = "MozaPlugin";
+        private const string SuccessorAssetPrefix = "AzomPlugin";
+
+        // Pull the browser_download_url of the release's plugin ZIP: an
+        // AzomPlugin*.zip if there is one, else a MozaPlugin*.zip — but never on
+        // a 2.x release, which would be this same DLL reinstalled in a loop.
+        // Returns "" if nothing matches — the caller treats absent asset URL as
+        // "in-app install unavailable, fall back to release-notes link".
+        internal static string ExtractAssetUrl(JObject json, string version)
         {
+            string legacy = "";
             try
             {
                 var assets = json["assets"] as JArray;
@@ -457,15 +461,33 @@ namespace MozaPlugin.UI.UpdateCheck
                 foreach (var asset in assets)
                 {
                     string assetName = (string?)asset["name"] ?? "";
-                    if (assetName.StartsWith("MozaPlugin", StringComparison.OrdinalIgnoreCase)
-                        && assetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return (string?)asset["browser_download_url"] ?? "";
-                    }
+                    if (!assetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                    string url = (string?)asset["browser_download_url"] ?? "";
+                    if (assetName.StartsWith(SuccessorAssetPrefix, StringComparison.OrdinalIgnoreCase))
+                        return url;
+                    if (legacy.Length == 0
+                        && assetName.StartsWith(AssetPrefix, StringComparison.OrdinalIgnoreCase))
+                        legacy = url;
                 }
             }
-            catch { /* malformed assets array — fall through to empty */ }
-            return "";
+            catch { /* malformed assets array — fall through to what was found */ }
+            if (legacy.Length == 0) return "";
+            ParseVersion(version ?? "", out int[] core, out _);
+            return core[0] >= 2 ? "" : legacy;
+        }
+
+        /// <summary>True when the asset is an AZOM 2.0 (AzomPlugin*.zip) bundle.</summary>
+        internal static bool IsSuccessorAssetUrl(string? url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+            try
+            {
+                string name = Uri.TryCreate(url, UriKind.Absolute, out var uri)
+                    ? System.IO.Path.GetFileName(Uri.UnescapeDataString(uri.AbsolutePath))
+                    : System.IO.Path.GetFileName(url);
+                return name.StartsWith(SuccessorAssetPrefix, StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
         }
 
         // Pulls "1.5.3-pr.42.a1b2c3d" out of a release named

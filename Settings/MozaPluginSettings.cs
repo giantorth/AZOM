@@ -197,6 +197,14 @@ namespace MozaPlugin.Settings
         // Connection enabled (persisted toggle)
         public bool ConnectionEnabled { get; set; } = true;
 
+        // Last model name each new-protocol wheel reported, keyed by a hash of its
+        // MCU UID (never the raw UID — this file goes into diagnostics bundles).
+        // Lets DeviceProber identify a wheel whose firmware still answers the UID
+        // but not the model name, e.g. the original CS after its Table 8 fault.
+        // Replaced, not mutated, so a concurrent save serialises a stable copy.
+        public Dictionary<string, string> KnownWheelModels { get; set; }
+            = new Dictionary<string, string>(StringComparer.Ordinal);
+
         // Last-known physical pedal connectivity per mBooster lane, indexed
         // [throttle, brake, clutch] and keyed like the per-profile device
         // settings ("mbooster:<serial>" once interrogated, transport instance
@@ -294,6 +302,10 @@ namespace MozaPlugin.Settings
         // switched from SimHub's default "Last" to "Off" for the HMA150. Recorded so it
         // happens once per setup: a user who sets it back to Last or Always on keeps it.
         public List<string> MotionStartModeDefaultedSetups { get; set; } = new List<string>();
+
+        // SimHub Motion setups (MotionDevice.DeviceId) whose pitch, roll and heave axis limits AZOM has
+        // set to the HMA150's reach. Once per setup: after that the limits are the user's.
+        public List<string> MotionAxisLimitsPresetSetups { get; set; } = new List<string>();
 
         // Active-shifter (AB9 / AB6) lane. Off = the plugin never opens the
         // shifter's port, and switching it off releases a port already held.

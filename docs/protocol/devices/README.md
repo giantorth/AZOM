@@ -20,7 +20,7 @@ All communication goes over a single COM serial interface. Device IDs are addres
 | main / hub | 18 | `0x12` | [`main-hub-0x12.md`](main-hub-0x12.md) | Base USB address; hub enumeration shares this ID. Identity bytes are byte-identical to dev `0x13` (see [`../identity/hub-base-cascade.md`](../identity/hub-base-cascade.md)) |
 | base | 19 | `0x13` | [`wheelbase-0x13.md`](wheelbase-0x13.md) | Wheelbase motor controller |
 | dash | 20 | `0x14` | [`dash-0x14.md`](dash-0x14.md) | Standalone Moza MDD display peripheral |
-| wheel | 21 | `0x15` | — | Secondary wheel address — observed in group `0x43` broadcasts, purpose unclear |
+| wheel | 21 | `0x15` | [`wheel-0x17.md`](wheel-0x17.md#legacy-cs-wheel--table-8-param-read-storm-firmware-fault-we-must-not-trigger) | Secondary wheel address. The original bare `CS` (fw 1.2.6.5) on an R21 V2 answers and logs here (`0x51`) with `0x17` silent (81MY0VMA). Also a Pit House `0x43` keepalive target |
 | wheel | 23 | `0x17` | [`wheel-0x17.md`](wheel-0x17.md) | Primary steering wheel address used by all standard (separate-MCU) models. Identity probes in [`../identity/`](../identity/). **Silent on ES wheels** — those answer at `0x18` |
 | ES wheel | 24 | `0x18` | — | ES (entry) wheel — a *module of the wheelbase MCU*, not a separate device. `0x17` is silent on ES; its real identity (model `ES`, hw `…SM-C`) is read at `0x18` and shares the base MCU UID + sw-version. See [`../identity/known-wheel-models.md`](../identity/known-wheel-models.md) § ES wheel identity |
 | pedals | 25 | `0x19` | [`pedals-0x19.md`](pedals-0x19.md) | Pedal set. On a base that integrates pedals (e.g. R5 + SR-P Lite) this is another base-MCU module (hw `…PM-C`, shared UID). Identity quirks in [`../identity/pedal-0x19.md`](../identity/pedal-0x19.md) |

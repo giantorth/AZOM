@@ -255,8 +255,8 @@ What the plugin sends in full control mode (`MotionGameFeed.PoseFrame`, `MozaMot
 
 | Part | Rule |
 |------|------|
-| f0 / f1 | the pose angle × 0.9 (game mode turns about 0.75 of an angle into tilt; 0.75 felt tamer than the game mode build from the seat); with *Max performance* the true angle, each held only to the angle that moves an actuator 65 mm |
-| Travel | `PoseLimiter`, on the travel the platform is meant to end up with: pitch and roll are each eased off towards Max Available Stroke × 50 mm (where the controller puts one axis in game mode), then \|heave\| + pitch travel + roll travel, the furthest any actuator moves, is held to stroke × 62 mm (game mode's own maximum, above) by scaling the whole pose back. The angles sent are 70 · atanh(travel / 70), which undoes the controller's soft limit on a mode 11 angle, so up to about 72 mm can be asked of one actuator for 62 mm meant. Not with max performance, which leaves it all to the controller |
+| f0 / f1 | the pose angle 1:1, so the platform tilts as SimHub's pose, which VR motion compensation reads (strength is set in the SimHub profile); with *Max performance* each held only to the angle that moves an actuator 65 mm |
+| Travel | Each axis on its own: SimHub's axis limits on the HMA150 setup, which AZOM turns on once per setup at the controller's reach (`MozaMotionController.TryAxisReach`: pitch and roll at the angles that move an actuator Max Available Stroke × 50 mm on the rig size read from the controller, where the controller holds one axis above; heave at 22.9 mm; rounded down to 0.1), so SimHub's pose is the platform's. Then `PoseLimiter`: \|heave\| + pitch travel + roll travel, the furthest any actuator moves, is held to stroke × 62 mm (game mode's own maximum, above) by scaling the whole pose back. The angles sent are 70 · atanh(travel / 70), which undoes the controller's soft limit on a mode 11 angle, so up to about 72 mm can be asked of one actuator for 62 mm meant. Not with max performance, which leaves the sum to the controller |
 | Speed, acceleration | each axis, as the actuator travel it causes, moves at no more than 210 mm/s and changes speed by no more than 1080 mm/s². A frame that arrives late counts as 0.05 s at most, so a stall is not caught up in one step (10.5 mm at most per frame). Not with max performance |
 | f6 | 25.5 · atanh(mm / 25.5), mm held within ±0.9 · 25.5, which undoes the soft limit: the platform sits where the profile's heave asks up to about 23 mm |
 | Crest strength | taken off as a drop in mm (strength 100 = up to 20 mm), none below 5 m/s and full from 15 m/s: a car being placed on track reads as "light" and held the drop for 10 s |
@@ -383,3 +383,13 @@ limit with a soft start and stop, about 25 mm/s of heave whatever the step (benc
 a +0.2 and a +0.5 step both read 7.1–7.2 mm after 0.38 s; +0.5 read 21.7 mm at 0.98 s and
 26.6 mm at 2.5 s; full scale ±1 is about ±56 mm), so mode 2 cannot carry a game's heave. Unlike game mode, a
 held heave setpoint stays put (game mode washes a steady shock offset out).
+
+The plugin models where mode 2 has the platform, for VR motion compensation
+([`../../simhub.md`](../../simhub.md) § Motion compensation with the HMA150): a `PoseLimiter`
+stepped every 10 ms towards the setpoints sent, at 24 mm/s and 140 mm/s² per axis, which gives
+7.2 mm at 0.38 s, 21.6 mm at 0.98 s and 26.8 mm at rest for the +0.5 heave step above. A
+setpoint s holds stroke · 70 · tanh(k · s / 70) mm, the soft limit of mode 11, with k = 65.7 mm
+for pitch and roll and 56.5 mm for heave, fitted to the 0.5 and 1.0 readings in the travel
+envelope above (pitch and roll within 1 mm up, 4–7 mm down at 1.0; heave at stroke 0.30 gives
+14.0 mm for the 13.36 logged). The pitch and roll ramp is assumed to be heave's; it has not
+been timed.

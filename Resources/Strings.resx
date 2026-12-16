@@ -927,10 +927,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>VR motion compensation</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>Front actuators to seat centre (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Seat bottom above floor, platform parked (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Compensate the angles the platform is driven to</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Pivot from the seat: {0:0} mm forward, {1:0} mm down</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Max performance</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Max performance follows SimHub's full angles with no limit on speed. Your rig is likely to hop or shift with SimHub's settings at or close to maximum. Use at your own risk.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Max performance removes the limits on travel and speed. Your rig is likely to hop or shift with SimHub's settings at or close to maximum. Use at your own risk.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Pivot from the seat: {0:0} mm behind, {1:0} mm down</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Searching for FCS...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>LIVE AXES</value></data>
@@ -1010,4 +1009,10 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Full fade</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Update Rate (s)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Rescale Effects</value></data>
+  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 is running</value></data>
+  <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Restart SimHub to finish switching AZOM versions.</value></data>
+  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0 (AzomPlugin.dll) is installed but turned off in SimHub.</value></data>
+  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Switch to 2.0</value></data>
+  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Remove 2.0</value></data>
+  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 is already installed</value></data>
 </root>

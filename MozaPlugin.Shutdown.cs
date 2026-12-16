@@ -31,6 +31,13 @@ namespace MozaPlugin
 
         public void End(PluginManager pluginManager)
         {
+            if (_dormant)
+            {
+                // Nothing to tear down and no settings to save: AZOM 2.0 owns them.
+                Integration.SuccessorPlugin.SeedActivationIfRequested();
+                return;
+            }
+
             IsShuttingDown = true;
             MozaLog.Info("[AZOM] Shutting down plugin");
 
@@ -146,6 +153,10 @@ namespace MozaPlugin
 
             // 8. Null Instance last so any straggler callback can still no-op via IsShuttingDown.
             Instance = null;
+
+            // 9. SimHub rewrote PluginsActivation.json just before ending plugins;
+            //    re-apply a pending switch to AZOM 2.0 on top of that write.
+            Integration.SuccessorPlugin.SeedActivationIfRequested();
         }
 
         // ===== Teardown steps shared by End() and CleanupPartialInit, in End()'s order =====
@@ -356,30 +367,36 @@ namespace MozaPlugin
         // + 100 ms drain sleep), well inside budget. Connection Dispose then
         // closes the serial port cleanly so the close frames actually leave
         // the OS write buffer before the FTDI handle goes away.
-        private static void OnAppDomainProcessExit(object? sender, EventArgs e)
+        private static void OnAppDomainProcessExit(object? sender, EventArgs e) => ReleasePersistentHardware();
+
+        // Releases what End() keeps alive across plugin reloads: motion lane, wire
+        // and SDK stub. Also run by a dormant Init (MozaPlugin.Successor.cs) when an
+        // earlier reload in this process was active.
+        private static void ReleasePersistentHardware()
         {
             // First: a motion platform kept running across End() must not stay up after SimHub.
             try { DisposePersistentMotionLane(); }
             catch { }
             try
             {
-                var ts = s_persistentTelemetrySender;
+                var ts = Interlocked.Exchange(ref s_persistentTelemetrySender, null);
                 if (ts != null && !ts.IsDisposedFlag)
                 {
                     try { ts.Stop(); }
                     catch (Exception ex)
                     {
-                        try { MozaLog.Warn($"[AZOM] ProcessExit Stop(): {ex.GetType().Name}: {ex.Message}"); } catch { }
+                        try { MozaLog.Warn($"[AZOM] Persistent sender Stop(): {ex.GetType().Name}: {ex.Message}"); } catch { }
                     }
                 }
             }
             catch { }
             try
             {
-                var conn = s_persistentConnection;
+                var conn = Interlocked.Exchange(ref s_persistentConnection, null);
                 conn?.Dispose();
             }
             catch { }
+            s_persistentDetectionState = null;
             // Stop the persistent CoAP stub on full process exit so its child
             // process (and the registry redirect) don't outlive SimHub.
             // TryStop bounds the call at 1.5 s — well inside the ~2 s

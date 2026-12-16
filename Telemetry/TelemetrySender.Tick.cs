@@ -33,6 +33,11 @@ namespace MozaPlugin.Telemetry
 
         private void OnTimerElapsedInner()
         {
+            // Measured before anything below emits into sessions a host sleep
+            // may have killed.
+            long nowUtc = DateTime.UtcNow.Ticks;
+            long prevTickUtc = Interlocked.Exchange(ref _lastTickUtcTicks, nowUtc);
+
             bool currentlyConnected = _connection.IsConnected;
             bool wasConnected = _lastTickSawConnected;
             _lastTickSawConnected = currentlyConnected;
@@ -49,6 +54,16 @@ namespace MozaPlugin.Telemetry
 
             if (_state == TelemetryState.Idle || !currentlyConnected)
                 return;
+
+            if (prevTickUtc != 0)
+            {
+                long gapMs = (nowUtc - prevTickUtc) / TimeSpan.TicksPerMillisecond;
+                if (gapMs >= Lifecycle.SilenceGate.StopReopenSilenceMs)
+                {
+                    RestartAfterHostSleep(gapMs);
+                    return;
+                }
+            }
 
             try
             {
@@ -175,6 +190,28 @@ namespace MozaPlugin.Telemetry
                     _consecutiveTickFailures = 0;
                 }
             }
+        }
+
+        // Start of the last tick that ran; 0 until the timer's first tick
+        // (StartTickTimer clears it).
+        private long _lastTickUtcTicks;
+        // One-shot: the next StartInner skips the Stop→reopen silence wait.
+        private int _skipSilenceGateOnce;
+
+        /// <summary>The host slept (or froze) at least the Stop→reopen silence
+        /// gate with sessions open. In every captured sleep the wheel dropped its
+        /// sessions while the port and its polls survived, so nothing else
+        /// noticed (docs/protocol/sessions/lifecycle.md § Host suspend/resume). Restart
+        /// warm without the gate's wait — the sleep already was that silence.
+        /// A session the wheel did keep acks its close, and ProbeAndOpenSessions'
+        /// stale-session settle holds the silence then.</summary>
+        private void RestartAfterHostSleep(long gapMs)
+        {
+            MozaLog.Info(
+                $"[AZOM] Host slept {gapMs / 1000}s (silence gate {Lifecycle.SilenceGate.StopReopenSilenceMs / 1000}s) " +
+                "with sessions open — restarting telemetry without the silence wait");
+            Interlocked.Exchange(ref _skipSilenceGateOnce, 1);
+            RestartForSwitch();
         }
 
         // ── Tick-phase helpers ──────────────────────────────────────────────

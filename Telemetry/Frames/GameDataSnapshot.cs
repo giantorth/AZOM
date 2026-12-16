@@ -8,30 +8,12 @@ using MozaPlugin.Telemetry.Dashboard;
 namespace MozaPlugin.Telemetry.Frames
 {
     /// <summary>
-    /// A flat snapshot of the game data fields used by the telemetry sender.
-    /// Decouples TelemetryFrameBuilder from the SimHub StatusDataBase API,
-    /// enabling test patterns and unit testing without live game data.
+    /// Per-frame track-map / radar state the telemetry sender computes from
+    /// StatusDataBase. Plain values come from SimHub properties instead
+    /// (ChannelDefinition.SimHubProperty, defaults in Data/Telemetry.json).
     /// </summary>
     public struct GameDataSnapshot
     {
-        public double SpeedKmh;
-        public double Rpms;
-        public double Gear;         // 0=R/N, 1=1st, 2=2nd, …
-        public double Throttle;     // 0.0–1.0 (converted from SimHub's 0–100)
-        public double Brake;        // 0.0–1.0 (converted from SimHub's 0–100)
-        public double BestLapTimeSeconds;
-        public double CurrentLapTimeSeconds;
-        public double LastLapTimeSeconds;
-        public double DeltaToSessionBest;
-        public double FuelPercent;  // 0–100
-        public double DrsEnabled;   // 0 or 1
-        public double ErsPercent;   // 0–100
-        public double TyreWearFrontLeft;
-        public double TyreWearFrontRight;
-        public double TyreWearRearLeft;
-        public double TyreWearRearRight;
-        public double CurrentLap;       // lap counter (1+)
-
         // Track-map (patch/Location*) per-car WORLD position (X, Y=elevation, Z).
         // Each entry feeds one 64-bit location_t slot, packed by
         // TelemetryFrameBuilder as PitHouse's fixed-point layout
@@ -74,36 +56,15 @@ namespace MozaPlugin.Telemetry.Frames
         // The wheel's outline for this track, when MOZA has one (TrackOutlines).
         public TrackOutline? Outline;
 
-        /// <summary>Populate from a live StatusDataBase instance. When
-        /// <paramref name="includeCarPositions"/> is false the per-car track-map /
-        /// radar arrays are NOT built — skips the reflection chain and the
-        /// per-opponent allocation/loop in <see cref="PopulateCarLocations"/>.
-        /// Callers pass false when no active channel consumes those arrays
-        /// (radar/track-map channels disabled), which is the shipped default.</summary>
+        /// <summary>Populate from a live StatusDataBase instance. Empty when
+        /// <paramref name="includeCarPositions"/> is false: callers pass false when
+        /// no active channel consumes the track-map / radar state (the shipped
+        /// default), skipping the reflection chain and per-opponent loop in
+        /// <see cref="PopulateCarLocations"/>.</summary>
         public static GameDataSnapshot FromStatusData(StatusDataBase? data, bool includeCarPositions = true)
         {
-            if (data == null) return default;
-            var snap = new GameDataSnapshot
-            {
-                SpeedKmh               = data.SpeedKmh,
-                Rpms                   = data.Rpms,
-                Gear                   = ParseGear(data.Gear),
-                Throttle               = data.Throttle / 100.0,  // SimHub 0–100 → float_001 expects 0.0–1.0
-                Brake                  = data.Brake    / 100.0,  // SimHub 0–100 → float_001 expects 0.0–1.0
-                BestLapTimeSeconds     = data.BestLapTime.TotalSeconds,
-                CurrentLapTimeSeconds  = data.CurrentLapTime.TotalSeconds,
-                LastLapTimeSeconds     = data.LastLapTime.TotalSeconds,
-                DeltaToSessionBest     = data.DeltaToSessionBest ?? 0.0,
-                FuelPercent            = data.FuelPercent,
-                DrsEnabled             = data.DRSEnabled != 0 ? 1.0 : 0.0,
-                ErsPercent             = data.ERSPercent,
-                TyreWearFrontLeft      = data.TyreWearFrontLeft,
-                TyreWearFrontRight     = data.TyreWearFrontRight,
-                TyreWearRearLeft       = data.TyreWearRearLeft,
-                TyreWearRearRight      = data.TyreWearRearRight,
-                CurrentLap             = data.CurrentLap,
-            };
-            if (includeCarPositions)
+            var snap = default(GameDataSnapshot);
+            if (data != null && includeCarPositions)
                 PopulateCarPositionsShared(data, ref snap);
             return snap;
         }
@@ -682,39 +643,7 @@ namespace MozaPlugin.Telemetry.Frames
             return scale;
         }
 
-        private static double ParseGear(string? gear)
-        {
-            if (gear == null || gear.Length == 0) return 0;
-            if (gear == "R") return -1.0; // int30: -1 encodes as raw=31 (5-bit two's complement)
-            if (gear == "N") return 0;
-            if (int.TryParse(gear, out int n)) return n;
-            return 0;
-        }
-
         public double GetField(SimHubField field)
-        {
-            switch (field)
-            {
-                case SimHubField.SpeedKmh:              return SpeedKmh;
-                case SimHubField.Rpms:                  return Rpms;
-                case SimHubField.Gear:                  return Gear;
-                case SimHubField.Throttle:              return Throttle;
-                case SimHubField.Brake:                 return Brake;
-                case SimHubField.BestLapTimeSeconds:    return BestLapTimeSeconds;
-                case SimHubField.CurrentLapTimeSeconds: return CurrentLapTimeSeconds;
-                case SimHubField.LastLapTimeSeconds:    return LastLapTimeSeconds;
-                case SimHubField.DeltaToSessionBest:    return DeltaToSessionBest;
-                case SimHubField.FuelPercent:           return FuelPercent;
-                case SimHubField.DrsEnabled:            return DrsEnabled;
-                case SimHubField.ErsPercent:            return ErsPercent;
-                case SimHubField.TyreWearFrontLeft:     return TyreWearFrontLeft;
-                case SimHubField.TyreWearFrontRight:    return TyreWearFrontRight;
-                case SimHubField.TyreWearRearLeft:      return TyreWearRearLeft;
-                case SimHubField.TyreWearRearRight:     return TyreWearRearRight;
-                case SimHubField.CurrentLap:            return CurrentLap;
-                case SimHubField.PlayerIndex:           return PlayerIndex;
-                default:                                return 0.0;
-            }
-        }
+            => field == SimHubField.PlayerIndex ? PlayerIndex : 0.0;
     }
 }

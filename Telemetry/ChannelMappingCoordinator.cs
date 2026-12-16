@@ -112,9 +112,8 @@ namespace MozaPlugin.Telemetry
         /// JSON property — see <c>DashboardProfileStore.ResolveDefaultBinding</c>). An
         /// EMPTY <paramref name="propertyPath"/> means revert-to-default and restores
         /// the channel's default binding, property AND scale, instead of blanking the
-        /// property — blanking dropped the channel onto the <c>SimHubField</c> snapshot
-        /// path in the wrong unit until the next profile build (ErsState → ErsPercent
-        /// 0-100 into a 4-bit field).</para>
+        /// property, which would leave the channel reading 0 until the next profile
+        /// build.</para>
         /// </summary>
         internal void UpdateActive(string channelUrl, string propertyPath, TelemetrySender? sender = null)
         {

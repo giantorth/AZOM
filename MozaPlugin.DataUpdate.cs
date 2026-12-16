@@ -33,7 +33,7 @@ namespace MozaPlugin
 
         public void DataUpdate(PluginManager pluginManager, ref GameData data)
         {
-            if (IsShuttingDown) return;
+            if (IsShuttingDown || _dormant) return;
             // Stamp the game-data feed for the auto-standby reconcile (see
             // StandbyCoordinator.Apply). Done first so a stale-instance early-out below
             // doesn't make the feed look quiet.

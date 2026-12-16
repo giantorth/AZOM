@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using MozaPlugin.Integration;
 using MozaPlugin.Resources;
 using MozaPlugin.UI.UpdateCheck;
 
@@ -79,6 +80,7 @@ namespace MozaPlugin.UI
 
         private void Refresh()
         {
+            RefreshSuccessorBanner();
             RefreshHints();
             // Skip the update repaint mid-install so it doesn't clobber the live
             // progress line (progress + completion are event-driven instead).
@@ -86,6 +88,62 @@ namespace MozaPlugin.UI
             RefreshSdkPrompt();
             RefreshLegacyLfeBanner();
             RefreshDashUpdateBanner();
+        }
+
+        // ===== 0. AZOM 2.0 coexistence =====
+
+        private void RefreshSuccessorBanner()
+        {
+            bool restart = SuccessorPlugin.RestartRequired;
+            // Offered only by the active plugin; a dormant one means 2.0 is already
+            // on. After an in-app install to 2.0 the update banner carries the restart.
+            bool offer = !restart && !SuccessorPlugin.ActivationRequested
+                && MozaPlugin.Instance != null
+                && SuccessorPlugin.IsInstalled && !SuccessorPlugin.IsDormant;
+            if (!restart && !offer)
+            {
+                SuccessorBanner.Visibility = Visibility.Collapsed;
+                return;
+            }
+            SuccessorBanner.Visibility = Visibility.Visible;
+            SuccessorBannerText.Text = restart
+                ? Strings.Banner_AzomSwitchRestart
+                : Strings.Banner_AzomSuccessorInstalled;
+            var offerVis = offer ? Visibility.Visible : Visibility.Collapsed;
+            SuccessorSwitchButton.Visibility = offerVis;
+            SuccessorRemoveButton.Visibility = offerVis;
+            SuccessorRestartButton.Visibility = restart ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void SuccessorSwitch_Click(object sender, RoutedEventArgs e)
+        {
+            SuccessorPlugin.RequestActivation();
+            SuccessorPlugin.MarkRestartRequired();
+            RestartFromSuccessorBanner();
+        }
+
+        private void SuccessorRemove_Click(object sender, RoutedEventArgs e)
+        {
+            if (SuccessorPlugin.Remove())
+            {
+                SuccessorBannerErrorText.Visibility = Visibility.Collapsed;
+                RestartFromSuccessorBanner();
+                return;
+            }
+            SuccessorBannerErrorText.Text = Strings.Status_InstallFailedWriteDenied;
+            SuccessorBannerErrorText.Visibility = Visibility.Visible;
+        }
+
+        private void SuccessorRestart_Click(object sender, RoutedEventArgs e) => RestartFromSuccessorBanner();
+
+        // Device pages can outlive a switch to dormant, so there may be no Instance.
+        private void RestartFromSuccessorBanner()
+        {
+            RefreshSuccessorBanner();
+            SuccessorRestartButton.IsEnabled = false;
+            var plugin = MozaPlugin.Instance;
+            bool ok = plugin != null ? plugin.RestartSimHub() : MozaPlugin.RequestSimHubRestart(null);
+            if (!ok) SuccessorRestartButton.IsEnabled = true;
         }
 
         // ===== 1. Status hints =====

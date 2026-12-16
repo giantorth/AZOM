@@ -95,7 +95,10 @@ namespace MozaPlugin.UI.UpdateCheck
                 && string.Equals(s.LastSkippedVersion, latest, StringComparison.Ordinal)) return;
 
             visible = true;
-            hasAsset = !string.IsNullOrEmpty(s.LastSeenAssetUrl);
+            // An installed-but-off 2.0 is offered by its own banner (PluginBanners).
+            hasAsset = !string.IsNullOrEmpty(s.LastSeenAssetUrl)
+                && !(UpdateCheckService.IsSuccessorAssetUrl(s.LastSeenAssetUrl)
+                     && Integration.SuccessorPlugin.IsInstalled);
             pendingRestart = IsInstallPending();
         }
 
@@ -150,6 +153,10 @@ namespace MozaPlugin.UI.UpdateCheck
             }
 
             InstallInProgress = false;
+            // AzomPlugin.dll is a new plugin to SimHub: enable it for the next
+            // start, or SimHub would hold it back behind its "New plugins" dialog.
+            if (result.Success && result.InstalledSuccessor)
+                Integration.SuccessorPlugin.RequestActivation();
             Completed?.Invoke(result);
 
             // Restart straight away to load the new DLL. If the exit request

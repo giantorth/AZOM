@@ -985,7 +985,6 @@ namespace MozaPlugin.Resources
         public static string Motion_Panel_VrMc => Get("Motion_Panel_VrMc");
         public static string Motion_Panel_VrMcSeatFromFront => Get("Motion_Panel_VrMcSeatFromFront");
         public static string Motion_Panel_VrMcSeatHeight => Get("Motion_Panel_VrMcSeatHeight");
-        public static string Motion_Panel_VrMcDrivenPose => Get("Motion_Panel_VrMcDrivenPose");
         public static string Motion_Panel_VrMcPivotFmt => Get("Motion_Panel_VrMcPivotFmt");
         public static string Motion_Panel_MaxPerformance => Get("Motion_Panel_MaxPerformance");
         public static string Motion_Panel_MaxPerformanceWarning => Get("Motion_Panel_MaxPerformanceWarning");
@@ -1068,5 +1067,11 @@ namespace MozaPlugin.Resources
         public static string Status_BrakeFadeFull => Get("Status_BrakeFadeFull");
         public static string SliderLabel_UpdateRateS => Get("SliderLabel_UpdateRateS");
         public static string Label_RescaleEffects => Get("Label_RescaleEffects");
+        public static string Banner_AzomSuccessorRunning_Title => Get("Banner_AzomSuccessorRunning_Title");
+        public static string Banner_AzomSwitchRestart => Get("Banner_AzomSwitchRestart");
+        public static string Banner_AzomSuccessorInstalled => Get("Banner_AzomSuccessorInstalled");
+        public static string Button_SwitchToAzom2 => Get("Button_SwitchToAzom2");
+        public static string Button_RemoveAzom2 => Get("Button_RemoveAzom2");
+        public static string Status_InstallFailedSuccessorPresent => Get("Status_InstallFailedSuccessorPresent");
     }
 }

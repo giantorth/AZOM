@@ -54,10 +54,11 @@ namespace MozaPlugin.Devices
         internal static readonly string[] NewWheelCoreReadCommands = new[]
         {
             "wheel-telemetry-mode",
-            // Input modes — paddles/clutch/stick exist on every new-protocol wheel.
-            // Knob input modes (wheel-knob-mode, wheel-knob-signal-modeN) are
-            // deferred to BuildNewWheelLedReadCommands: they go only to models we
-            // have positively identified, so the param-fragile rims never see them.
+            // Stick mode exists on every new-protocol wheel. Paddle mode + clutch
+            // point wait for the model (NewWheelInputReadCommands); knob input modes
+            // (wheel-knob-mode, wheel-knob-signal-modeN) are deferred to
+            // BuildNewWheelLedReadCommands: they go only to models we have
+            // positively identified, so the param-fragile rims never see them.
             //
             // Sleep-light reads (wheel-idle-mode/timeout/speed/color) are
             // deliberately NOT here. This list is issued at first wheel-detect,
@@ -69,7 +70,15 @@ namespace MozaPlugin.Devices
             // a loop). The idle reads are deferred to
             // BuildNewWheelLedReadCommands, gated on WheelModelInfo.HasSleepLight,
             // once the model is known.
-            "wheel-paddles-mode", "wheel-clutch-point", "wheel-stick-mode",
+            "wheel-stick-mode",
+        };
+
+        /// <summary>Paddle mode + clutch point, read once the model is known. Not on the
+        /// original CS (<see cref="WheelModelInfo.LegacyParamStore"/>): Pit House never
+        /// reads them there (herve069).</summary>
+        internal static readonly string[] NewWheelInputReadCommands = new[]
+        {
+            "wheel-paddles-mode", "wheel-clutch-point",
         };
 
         /// <summary>
@@ -100,17 +109,15 @@ namespace MozaPlugin.Devices
             // pickers from the wheel's stored values on a fresh profile.
             if (isFsr1) return System.Array.Empty<string>();
 
-            // Bare RPM-only rims (the legacy "CS": RPM LEDs, no buttons / knobs /
-            // flags / sleep light) have essentially no readable LED settings, and
-            // every group-param read we issue is for a new-protocol param this old
-            // firmware doesn't implement — which storms its Table 8 param manager
-            // ("Failed to Read Parameter" sweep → dead identity → re-detect loop).
-            // PitHouse never reads these from this wheel. We drive its RPM LEDs by
-            // writing colours directly; nothing needs reading back. Read nothing.
-            if (info.RpmLedCount > 0 && info.ButtonLedCount == 0 && info.KnobCount == 0
-                && !info.HasFlagLeds && !info.HasSleepLight)
+            // Original CS: only the RPM colours, which Pit House reads at connect
+            // (herve069). They feed the colour reconcile, so a colour the wheel
+            // already holds is never re-written to its Table 8 store.
+            if (info.LegacyParamStore)
             {
-                return System.Array.Empty<string>();
+                var colors = new string[info.RpmLedCount];
+                for (int i = 0; i < colors.Length; i++)
+                    colors[i] = $"wheel-rpm-color{i + 1}";
+                return colors;
             }
 
             // Sleep-light (idle breathing) settings — read only on wheels that
@@ -169,8 +176,8 @@ namespace MozaPlugin.Devices
             // rotary encoders with no configurable knob LEDs (KnobCount == 0) — gating
             // these on it hid the signal-mode selector on every one of them. Issued for
             // any POSITIVELY IDENTIFIED model; the two early returns above already keep
-            // the param-fragile rims out (FSR V1 reads nothing, and so does the bare
-            // "CS" shape), and an unidentified model stays out for the same reason the
+            // the param-fragile rims out (FSR V1 reads nothing, the original CS only its
+            // RPM colours), and an unidentified model stays out for the same reason the
             // extended LED-group probes below do.
             //
             // A catalogued WheelModelInfo.KnobEncoderCount is authoritative and bounds
@@ -228,6 +235,18 @@ namespace MozaPlugin.Devices
             }
 
             return cmds.ToArray();
+        }
+
+        /// <summary>Everything read once the model is known: <see cref="NewWheelInputReadCommands"/>
+        /// (skipped on the original CS) followed by <see cref="BuildNewWheelLedReadCommands"/>.</summary>
+        internal static string[] BuildNewWheelModelReadCommands(WheelModelInfo? info, bool isFsr1 = false)
+        {
+            var led = BuildNewWheelLedReadCommands(info, isFsr1);
+            if (info?.LegacyParamStore == true) return led;
+            var all = new string[NewWheelInputReadCommands.Length + led.Length];
+            NewWheelInputReadCommands.CopyTo(all, 0);
+            led.CopyTo(all, NewWheelInputReadCommands.Length);
+            return all;
         }
 
         internal static readonly string[] OldWheelSettingsReadCommands = new[]
@@ -342,7 +361,9 @@ namespace MozaPlugin.Devices
         // Set once this instance has issued the wheel's detect-time read cascade.
         // Per instance like MozaData, so a persistent-wire reload starts it false
         // while LastKnownWheelModel rides the bag — see RereadWheelAfterReload.
-        private bool _wheelReadsIssued;
+        // Read by the poll tick (once-per-connect identity on the original CS).
+        private volatile bool _wheelReadsIssued;
+        internal bool WheelReadsIssued => _wheelReadsIssued;
         // Last logged hub pedal-port byte (-1 = none yet).
         private int _lastHubPedalPortRaw = -1;
 
@@ -741,9 +762,180 @@ namespace MozaPlugin.Devices
                 }
                 _deviceManager.ReadSettingsPaced(NewWheelCoreReadCommands);
                 _deviceManager.ReadSettingsPaced(
-                    BuildNewWheelLedReadCommands(_plugin.WheelModelInfo, fsr1));
+                    BuildNewWheelModelReadCommands(_plugin.WheelModelInfo, fsr1));
             }
             MozaLog.Debug("[AZOM] Wheel rode a persistent-wire reload — re-reading identity, settings and LED state");
+        }
+
+        // Serialises the first-sight claim: the live model-name reply runs on the
+        // serial dispatch thread, the UID fallback on the PollStatus timer.
+        private readonly object _wheelResolveGate = new object();
+
+        /// <summary>
+        /// First-sight resolution of a new-protocol wheel's model: LED layout,
+        /// device definition, profile apply, telemetry. Returns false (doing
+        /// nothing) when the model is already resolved. Fed by a live model-name
+        /// reply or by <see cref="TryRestoreWheelModelFromUid"/>.
+        /// </summary>
+        private bool ResolveNewWheelModel(string currentModel, bool fromUidCache = false)
+        {
+            lock (_wheelResolveGate)
+            {
+                if (!string.IsNullOrEmpty(_detectionState.LastKnownWheelModel)) return false;
+                _wheelReadsIssued = true;
+                _detectionState.WheelModelFromUidCache = fromUidCache;
+                if (fromUidCache) _data.WheelModelName = currentModel;
+                _detectionState.LastKnownWheelModel = currentModel;
+            }
+            if (fromUidCache)
+                MozaLog.Info(
+                    $"[AZOM] Wheel on ID {_deviceManager.WheelDeviceId} answers its MCU UID but not its " +
+                    $"model name — identified as '{currentModel}', the model this wheel last reported");
+            _plugin.WheelModelInfo = WheelModelInfo.FromModelName(currentModel);
+            var info = _plugin.WheelModelInfo;
+            MozaLog.Debug(
+                $"[AZOM] Wheel model: {currentModel} " +
+                $"(rpm={info!.RpmLedCount}, buttons={info.ButtonLedCount}, flags={info.HasFlagLeds}, knobs={info.KnobCount})");
+            // Display sub-device probe — deferred from the
+            // initial wheel-detection site so we can skip it
+            // entirely for known-no-display wheels. The probe
+            // sends 11 frames on the dashboard session group
+            // (0x43 dev=0x17); screenless wheels appear to
+            // interpret those as dashboard-pipeline traffic and
+            // stop servicing settings reads. For unknown wheels
+            // (HasDisplay==null) the probe still runs so the UI
+            // can light the dashboard section when a display
+            // sub-device responds.
+            if (info.HasDisplay != false)
+                _deviceManager.SendDisplayProbe();
+            // Before the reads and the apply below, so the original CS's colours
+            // are written only where its readback differs.
+            _plugin.HardwareApplier.ResetWheelRpmColorReconcile(info);
+            // Now that WheelModelInfo is resolved, send the
+            // model-filtered reads. Skipping reads for LEDs
+            // the wheel doesn't have keeps PendingResponseTracker
+            // from churning on inevitable timeouts. Suppressed while
+            // the wheel's param manager is storming — this batch is
+            // the heaviest read burst we emit, and re-detect loops
+            // feeding it into a failing param store is the documented
+            // wedge path (wheel-0x17.md § Table 8 storm).
+            if (_plugin.FirmwareDebugLogForDiagnostics.ParamStormActive)
+                MozaLog.Warn("[AZOM] Skipping wheel settings read batch — param-store storm active.");
+            else
+                _deviceManager.ReadSettingsPaced(
+                    BuildNewWheelModelReadCommands(info, _plugin.IsFsr1DisplayWheel));
+            if (DeviceDefinitionDeployer.DeployForModel(currentModel, _connection.DiscoveredPid))
+                _plugin.DeviceDefinitionDeployed = true;
+
+            // First-sight wheel detect — fire the FULL ApplyProfile,
+            // not just ApplyWheelToHardware. The Init-time
+            // AutoApplyProfileOnLaunch call at MozaPlugin.InitProfileSystem
+            // fired when no wheel was detected yet, so all the
+            // per-section gates (NewWheelDetected, DashDetected, ...)
+            // were false and nothing wrote. Now that the wheel is
+            // up, re-run the full profile apply so colors / brightness
+            // / modes / dash / base etc. all land on hardware. The
+            // call is idempotent: Apply*ToHardware reads from the
+            // profile + overlay, not from device-modified _data
+            // state, so re-firing after the Init-time no-op pass
+            // produces the same writes regardless of how much of
+            // _data has been populated by intervening read responses.
+            var initialProfile = _plugin.Settings?.ProfileStore?.CurrentProfile;
+            if (initialProfile != null)
+                _plugin.ApplyProfileOnConnect(initialProfile);
+
+            // Auto-load the dashboard library (see
+            // MozaPlugin.DashboardLibraryFolders).
+            var ovFolder = _plugin.ActiveTelemetryMzdashFolder;
+            MozaLog.Debug("[AZOM] Loading dashboard library from: "
+                + string.Join(", ", _plugin.DashboardLibraryFolders(ovFolder)));
+            _plugin.ReloadDashboardLibrary(ovFolder);
+
+            try { _plugin.ApplyTelemetrySettings(); }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM] ApplyTelemetrySettings after wheel-model-name failed: {ex.Message}");
+            }
+
+            // Wheel hot-swap path: the saved profile's dashboard
+            // preference (TelemetryDashboardKey) needs to be
+            // re-asserted against the freshly-attached wheel.
+            // Without this the wheel sits on whatever slot it
+            // boots to (typically its persisted "last-used"
+            // dashboard, NOT the host's saved choice), so the
+            // host's tier-def emissions target one slot while
+            // the wheel renders another. ApplyProfile already
+            // does this on game-switch; queue the same retry
+            // path here so PollStatus's TickPendingDashboardRetry
+            // picks it up once configJson state arrives (~200 ms
+            // post-detect on healthy connect, can be later on
+            // hot-attach).
+            _plugin.RequestSavedDashboardReapply();
+
+            // ShouldDriveDashboard now has real input — make the keep/skip decision.
+            _plugin.StartTelemetryIfReady();
+            return true;
+        }
+
+        // A healthy wheel answers model-name within ~1 s of detection; wait at
+        // least a poll tick before falling back to the remembered model.
+        private static readonly long UidModelFallbackDelayTicks = TimeSpan.FromSeconds(5).Ticks;
+
+        /// <summary>
+        /// Identify a new-protocol wheel that answers its MCU UID but never its model
+        /// name — the original CS once its Table 8 fault has set in answers 0x06 but
+        /// not 0x07 until power-cycled (81MY0VMA / ZKHHTA9M) — from the model it last
+        /// reported (MozaPluginSettings.KnownWheelModels). Without it the
+        /// wheel stays unidentified: no device in SimHub or Control Mapper, no LEDs.
+        /// Called from the poll tick while the model is unresolved.
+        /// </summary>
+        internal void TryRestoreWheelModelFromUid()
+        {
+            if (!_drivesTelemetry) return;
+            if (!_detectionState.NewWheelDetected || _detectionState.OldWheelDetected) return;
+            if (!string.IsNullOrEmpty(_detectionState.LastKnownWheelModel)) return;
+            long detectedTicks = _plugin.WheelDetectedUtcTicks;
+            if (detectedTicks == 0 || DateTime.UtcNow.Ticks - detectedTicks < UidModelFallbackDelayTicks) return;
+            var key = WheelUidKey(_data.WheelMcuUid);
+            var known = _plugin.Settings?.KnownWheelModels;
+            if (key == null || known == null || !known.TryGetValue(key, out var model)
+                || !IsValidWheelModelName(model))
+                return;
+            ResolveNewWheelModel(model, fromUidCache: true);
+        }
+
+        /// <summary>Remember <paramref name="model"/> for the current wheel's MCU UID.
+        /// Both values are cleared together on every wheel reset, so when both are set
+        /// they belong to the same wheel.</summary>
+        private void RememberWheelModel(string model)
+        {
+            if (!_drivesTelemetry || !IsValidWheelModelName(model)) return;
+            var key = WheelUidKey(_data.WheelMcuUid);
+            var settings = _plugin.Settings;
+            if (key == null || settings == null) return;
+            var known = settings.KnownWheelModels;
+            if (known != null && known.TryGetValue(key, out var prev) && prev == model) return;
+            var next = known != null
+                ? new Dictionary<string, string>(known, StringComparer.Ordinal)
+                : new Dictionary<string, string>(StringComparer.Ordinal);
+            next[key] = model;
+            settings.KnownWheelModels = next;
+            _plugin.PersistSettings();
+            MozaLog.Debug($"[AZOM] Remembered wheel model '{model}' for this MCU UID");
+        }
+
+        /// <summary>Settings key for a wheel MCU UID: a truncated SHA-256, so the raw
+        /// UID never lands in the settings file. Null when the UID is missing or
+        /// unprovisioned (all one byte, shared by many wheels).</summary>
+        private static string? WheelUidKey(byte[]? uid)
+        {
+            if (uid == null || uid.Length < 8) return null;
+            bool uniform = true;
+            for (int i = 1; i < uid.Length && uniform; i++)
+                uniform = uid[i] == uid[0];
+            if (uniform) return null;
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(uid), 0, 8).Replace("-", "").ToLowerInvariant();
         }
 
         /// <summary>
@@ -850,6 +1042,15 @@ namespace MozaPlugin.Devices
                 MozaLog.Debug(
                     $"[AZOM] Wheel MCU UID ({_data.WheelMcuUid.Length}B): " +
                     MozaLog.RedactBytesHex(_data.WheelMcuUid));
+                // Model already resolved from a live reply before the UID landed.
+                if (_detectionState.NewWheelDetected && !_detectionState.OldWheelDetected
+                    && !_detectionState.WheelModelFromUidCache
+                    && deviceId == _deviceManager.WheelDeviceId)
+                {
+                    var model = _detectionState.LastKnownWheelModel;
+                    if (!string.IsNullOrEmpty(model))
+                        RememberWheelModel(model);
+                }
                 return;
             }
             if (commandName == "display-mcu-uid" && _data.DisplayMcuUid.Length > 0)
@@ -1144,96 +1345,15 @@ namespace MozaPlugin.Devices
                         if (DetectWheelModelHotSwap(currentModel))
                             break;
 
-                        // First-sight: resolve LED layout and deploy device defs.
-                        if (string.IsNullOrEmpty(_detectionState.LastKnownWheelModel))
-                        {
-                            _wheelReadsIssued = true;
-                            _detectionState.LastKnownWheelModel = currentModel;
-                            _plugin.WheelModelInfo = WheelModelInfo.FromModelName(currentModel);
-                            var info = _plugin.WheelModelInfo;
-                            MozaLog.Debug(
-                                $"[AZOM] Wheel model: {currentModel} " +
-                                $"(rpm={info!.RpmLedCount}, buttons={info.ButtonLedCount}, flags={info.HasFlagLeds}, knobs={info.KnobCount})");
-                            // Display sub-device probe — deferred from the
-                            // initial wheel-detection site so we can skip it
-                            // entirely for known-no-display wheels. The probe
-                            // sends 11 frames on the dashboard session group
-                            // (0x43 dev=0x17); screenless wheels appear to
-                            // interpret those as dashboard-pipeline traffic and
-                            // stop servicing settings reads. For unknown wheels
-                            // (HasDisplay==null) the probe still runs so the UI
-                            // can light the dashboard section when a display
-                            // sub-device responds.
-                            if (info.HasDisplay != false)
-                                _deviceManager.SendDisplayProbe();
-                            // Now that WheelModelInfo is resolved, send the
-                            // LED-group-filtered reads. Skipping reads for LEDs
-                            // the wheel doesn't have keeps PendingResponseTracker
-                            // from churning on inevitable timeouts. Suppressed while
-                            // the wheel's param manager is storming — this batch is
-                            // the heaviest read burst we emit, and re-detect loops
-                            // feeding it into a failing param store is the documented
-                            // wedge path (wheel-0x17.md § Table 8 storm).
-                            if (_plugin.FirmwareDebugLogForDiagnostics.ParamStormActive)
-                                MozaLog.Warn("[AZOM] Skipping wheel LED-capability read batch — param-store storm active.");
-                            else
-                                _deviceManager.ReadSettingsPaced(
-                                    BuildNewWheelLedReadCommands(info, _plugin.IsFsr1DisplayWheel));
-                            if (DeviceDefinitionDeployer.DeployForModel(currentModel, _connection.DiscoveredPid))
-                                _plugin.DeviceDefinitionDeployed = true;
+                        // A live reply confirms a model restored from the UID cache.
+                        if (_detectionState.WheelModelFromUidCache
+                            && _detectionState.LastKnownWheelModel == currentModel)
+                            _detectionState.WheelModelFromUidCache = false;
 
-                            // First-sight wheel detect — fire the FULL ApplyProfile,
-                            // not just ApplyWheelToHardware. The Init-time
-                            // AutoApplyProfileOnLaunch call at MozaPlugin.InitProfileSystem
-                            // fired when no wheel was detected yet, so all the
-                            // per-section gates (NewWheelDetected, DashDetected, ...)
-                            // were false and nothing wrote. Now that the wheel is
-                            // up, re-run the full profile apply so colors / brightness
-                            // / modes / dash / base etc. all land on hardware. The
-                            // call is idempotent: Apply*ToHardware reads from the
-                            // profile + overlay, not from device-modified _data
-                            // state, so re-firing after the Init-time no-op pass
-                            // produces the same writes regardless of how much of
-                            // _data has been populated by intervening read responses.
-                            var initialProfile = _plugin.Settings?.ProfileStore?.CurrentProfile;
-                            if (initialProfile != null)
-                                _plugin.ApplyProfileOnConnect(initialProfile);
-
-                            // Auto-load the dashboard library (see
-                            // MozaPlugin.DashboardLibraryFolders).
-                            var ovFolder = _plugin.ActiveTelemetryMzdashFolder;
-                            MozaLog.Debug("[AZOM] Loading dashboard library from: "
-                                + string.Join(", ", _plugin.DashboardLibraryFolders(ovFolder)));
-                            _plugin.ReloadDashboardLibrary(ovFolder);
-
-                            try { _plugin.ApplyTelemetrySettings(); }
-                            catch (Exception ex)
-                            {
-                                MozaLog.Warn($"[AZOM] ApplyTelemetrySettings after wheel-model-name failed: {ex.Message}");
-                            }
-
-                            // Wheel hot-swap path: the saved profile's dashboard
-                            // preference (TelemetryDashboardKey) needs to be
-                            // re-asserted against the freshly-attached wheel.
-                            // Without this the wheel sits on whatever slot it
-                            // boots to (typically its persisted "last-used"
-                            // dashboard, NOT the host's saved choice), so the
-                            // host's tier-def emissions target one slot while
-                            // the wheel renders another. ApplyProfile already
-                            // does this on game-switch; queue the same retry
-                            // path here so PollStatus's TickPendingDashboardRetry
-                            // picks it up once configJson state arrives (~200 ms
-                            // post-detect on healthy connect, can be later on
-                            // hot-attach).
-                            _plugin.RequestSavedDashboardReapply();
-
-                            // ShouldDriveDashboard now has real input — make the keep/skip decision.
-                            _plugin.StartTelemetryIfReady();
-                        }
+                        if (ResolveNewWheelModel(currentModel))
+                            RememberWheelModel(currentModel);
                         else
-                        {
                             RereadWheelAfterReload(deviceId, oldProtocol: false);
-                        }
                     }
                     else
                     {

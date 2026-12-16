@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using MozaPlugin.Devices;
@@ -44,35 +45,45 @@ namespace MozaPlugin.Integration.Motion
 }
 ";
 
-        // 6DOF pose bypass: the controller does its own kinematics.
-        private const string HardwarePresetConfig =
-@"{
-  ""Geometry"": {
+        // SimHub's stock 6DOFs Bypass (the controller does its own kinematics), so the file loads without
+        // AZOM; the plugin swaps in its HMA150 geometry at run time (MotionIntegration.MigrateGeometry). The
+        // platform's limits as capacities, spelled out: SimHub's bypass settings set any capacity a file
+        // leaves out to 20° / 200 mm.
+        private static readonly string HardwarePresetConfig = string.Format(CultureInfo.InvariantCulture,
+@"{{
+  ""Geometry"": {{
     ""Axis"": [],
     ""TypeName"": ""GenericGeometry6DOFsBypass"",
-    ""BaseGeometry"": {
-      ""Settings"": {},
+    ""BaseGeometry"": {{
+      ""Settings"": {{
+        ""PitchCapacity"": {0},
+        ""RollCapacity"": {1},
+        ""YawCapacity"": 0,
+        ""HeaveCapacity"": {2},
+        ""SwayCapacity"": 0,
+        ""SurgeCapacity"": 0
+      }},
       ""TypeName"": ""Geometry6DOFsBypass""
-    }
-  },
+    }}
+  }},
   ""SecondaryGeometry"": null,
-  ""Output"": {
+  ""Output"": {{
     ""AggregatedOutputs"": [
-      {
+      {{
         ""IsEnabled"": true,
-        ""Output"": {
+        ""Output"": {{
           ""CustomName"": null,
           ""ShowOriginalName"": true,
-          ""Settings"": {},
+          ""Settings"": {{}},
           ""TypeName"": ""MozaHma150Output""
-        }
-      }
+        }}
+      }}
     ],
     ""AutomaticOrigin"": null,
     ""TypeName"": ""ControllersAggregatorOutput""
-  }
-}
-";
+  }}
+}}
+", MozaHma150BypassGeometry.PitchLimitDegrees, MozaHma150BypassGeometry.RollLimitDegrees, MozaHma150BypassGeometry.HeaveLimitMm);
 
         /// <summary>Write both presets if missing or stale. Returns true when anything was written.</summary>
         public static bool Deploy()

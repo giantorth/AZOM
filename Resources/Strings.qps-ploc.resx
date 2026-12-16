@@ -917,10 +917,9 @@
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>Woof Arf Grr</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>Woof Arf Grr Bark (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Woof Arf Grr Bark Woof (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Woof bark grr arf woof bark</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Woof bark: {0:0} mm grr, {1:0} mm arf</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Woof bark</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Woof bark grr arf woof bark grr arf woof bark grr arf. Woof bark grr arf woof bark grr arf woof bark grr arf woof bark. Woof bark grr arf woof.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Woof bark grr arf woof bark grr arf woof. Woof bark grr arf woof bark grr arf woof bark grr arf woof bark. Woof bark grr arf woof.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Woof bark: {0:0} mm yip, {1:0} mm arf</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Sniff sniff… FCS?</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>WOOF WOOF!!</value></data>
@@ -1000,4 +999,10 @@
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Awoo!</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Yip Grrowl!</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Re-woof!</value></data>
+  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>Woof woof!</value></data>
+  <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Arf arf arf!</value></data>
+  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>Bark bark bark!</value></data>
+  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Yip!</value></data>
+  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Grr!</value></data>
+  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>Wuff wuff!</value></data>
 </root>

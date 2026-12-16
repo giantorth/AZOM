@@ -919,10 +919,9 @@ Id: {2}</value></data>
   <data name="Motion_Panel_VrMc" xml:space="preserve"><value>Αντιστάθμιση κίνησης VR</value></data>
   <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>Εμπρός ενεργοποιητές έως κέντρο καθίσματος (mm)</value></data>
   <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>Βάση καθίσματος από το δάπεδο, πλατφόρμα σε στάθμευση (mm)</value></data>
-  <data name="Motion_Panel_VrMcDrivenPose" xml:space="preserve"><value>Αντιστάθμιση των γωνιών στις οποίες οδηγείται η πλατφόρμα</value></data>
   <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>Σημείο περιστροφής από το κάθισμα: {0:0} mm εμπρός, {1:0} mm κάτω</value></data>
   <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>Μέγιστη απόδοση</value></data>
-  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Η μέγιστη απόδοση ακολουθεί τις πλήρεις γωνίες του SimHub χωρίς όριο ταχύτητας. Με τις ρυθμίσεις του SimHub στο μέγιστο ή κοντά σε αυτό, το rig σας είναι πιθανό να αναπηδήσει ή να μετακινηθεί. Χρήση με δική σας ευθύνη.</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>Η μέγιστη απόδοση καταργεί τα όρια διαδρομής και ταχύτητας. Με τις ρυθμίσεις του SimHub στο μέγιστο ή κοντά σε αυτό, το rig σας είναι πιθανό να αναπηδήσει ή να μετακινηθεί. Χρήση με δική σας ευθύνη.</value></data>
   <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>Σημείο περιστροφής από το κάθισμα: {0:0} mm πίσω, {1:0} mm κάτω</value></data>
   <data name="Status_SearchingForFcs" xml:space="preserve"><value>Αναζήτηση FCS...</value></data>
   <data name="Section_LiveAxes" xml:space="preserve"><value>ΑΞΟΝΕΣ ΖΩΝΤΑΝΑ</value></data>
@@ -1002,4 +1001,10 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Πλήρης εξασθένηση</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Ρυθμός Ενημέρωσης (s)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Επανακλιμάκωση εφέ</value></data>
+  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>Το AZOM 2.0 εκτελείται</value></data>
+  <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Επανεκκινήστε το SimHub για να ολοκληρωθεί η αλλαγή έκδοσης του AZOM.</value></data>
+  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>Το AZOM 2.0 (AzomPlugin.dll) είναι εγκατεστημένο αλλά απενεργοποιημένο στο SimHub.</value></data>
+  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Μετάβαση στο 2.0</value></data>
+  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Αφαίρεση του 2.0</value></data>
+  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>Το AZOM 2.0 είναι ήδη εγκατεστημένο</value></data>
 </root>

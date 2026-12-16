@@ -463,6 +463,9 @@ namespace MozaPlugin.UI
                 case InstallErrorKind.WriteFailed:
                     desc = Strings.Status_InstallFailedWriteDenied;
                     break;
+                case InstallErrorKind.SuccessorPresent:
+                    desc = Strings.Status_InstallFailedSuccessorPresent;
+                    break;
                 default:
                     desc = string.IsNullOrEmpty(detail) ? "unknown" : detail;
                     break;

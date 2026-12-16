@@ -21,8 +21,7 @@ namespace MozaPlugin.Telemetry.Dashboard
         public int BitWidth { get; set; }
 
         /// <summary>
-        /// How to read the value from SimHub GameData.
-        /// One of the SimHubProperty enum values defined in DashboardProfileStore.
+        /// A plugin-computed snapshot value (Telemetry.json <c>simhub_field</c>).
         /// Used as the fallback when <see cref="SimHubProperty"/> is empty.
         /// </summary>
         public SimHubField SimHubField { get; set; } = SimHubField.Zero;
@@ -133,28 +132,12 @@ namespace MozaPlugin.Telemetry.Dashboard
     }
 
     /// <summary>
-    /// Identifies which SimHub game data field supplies a channel's value.
+    /// A plugin-computed snapshot value for channels with no SimHub property
+    /// (see GameDataSnapshot.GetField).
     /// </summary>
     public enum SimHubField
     {
         Zero = 0,           // Unknown / unsupported — always send 0
-        SpeedKmh,
-        Rpms,
-        Gear,               // SimHub: -1=R, 0=N, 1+=forward gears
-        Throttle,           // 0–100
-        Brake,              // 0–100
-        BestLapTimeSeconds,
-        CurrentLapTimeSeconds,
-        LastLapTimeSeconds,
-        DeltaToSessionBest, // seconds (GAP)
-        FuelPercent,        // 0–100
-        DrsEnabled,         // bool
-        ErsPercent,         // 0–100
-        TyreWearFrontLeft,  // 0–100
-        TyreWearFrontRight,
-        TyreWearRearLeft,
-        TyreWearRearRight,
-        CurrentLap,         // lap counter (1+)
         PlayerIndex,        // index of the local car in the Opponents list (track-map highlight)
     }
 }
