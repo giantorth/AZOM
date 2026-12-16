@@ -132,7 +132,7 @@ namespace Azom.Devices.Led
         /// </summary>
         internal static (int HoldSec, double SrcQuietSec, double RpmFedSec, double BtnFedSec,
                          double KnobFedSec, int Skips, int KnobActiveMask, bool RpmOwned,
-                         bool HostClosed)? LiveKeepaliveSnapshot()
+                         bool BtnOwned, bool HostClosed)? LiveKeepaliveSnapshot()
         {
             MozaLedDeviceManager[] snapshot;
             lock (s_instancesLock)
@@ -152,6 +152,7 @@ namespace Azom.Devices.Led
                         Volatile.Read(ref inst._keepaliveSkips),
                         Volatile.Read(ref inst._lastKnobBitmask),
                         Volatile.Read(ref inst._rpmOwned),
+                        Volatile.Read(ref inst._btnOwned),
                         inst._hostClosed);
             }
             return null;
@@ -263,6 +264,8 @@ namespace Azom.Devices.Led
         // The RPM strip has lit since it was last handed back, so a dark frame is held
         // black rather than sent as active=0 (see RpmWireActive). Under _emitLock.
         private bool _rpmOwned;
+        // Same for the buttons, which hold every slot's bit (see ButtonWireActive).
+        private bool _btnOwned;
 
         // Set by InvalidateLiveCache when an out-of-band write repainted a section: the
         // next Display() frame for it goes out even if unchanged. The cached frame is
@@ -288,8 +291,8 @@ namespace Azom.Devices.Led
         //   • RPM / buttons — SimHub keeps sending them (black) after a halt, so "channel
         //     present" can't detect a halt. Engaged = currently lit, OR within the hold
         //     window since the content last CHANGED (_rpm/_btnChangedUtc). A steadily-
-        //     black section ages out and reverts. Until then an RPM strip that has lit
-        //     renders its "off" as held black (_rpmOwned).
+        //     black section ages out and reverts. Until then a section that has lit
+        //     renders its "off" as held black (_rpmOwned / _btnOwned).
         //   • Knobs — only knobs lit during the current stream are in the mask (their "off"
         //     renders dark), the rest show stored colours. SimHub STOPS the encoder channel
         //     when the knob effect halts, so engaged = the channel is still arriving
@@ -422,6 +425,7 @@ namespace Azom.Devices.Led
             _lastButtonBitmask = -1;
             _lastKnobBitmask = -1;
             _rpmOwned = false;
+            _btnOwned = false;
             _lastKnobRawColors = null;
             Interlocked.Exchange(ref _lastKnobColorChangeUtcTicks, 0L);
             _knobStaticHoldReleased = false;
@@ -640,6 +644,7 @@ namespace Azom.Devices.Led
                 _rpmOwned = false;
                 if (_lastButtons != null) _lastButtons = new Color[_lastButtons.Length];
                 if (_lastButtonBitmask >= 0) _lastButtonBitmask = 0;
+                _btnOwned = false;
                 _lastKnobs = null;
                 _lastKnobBitmask = -1;
             }
@@ -1112,13 +1117,16 @@ namespace Azom.Devices.Led
                         int buttonCount = Math.Min(buttonColors.Length, modelInfo.ButtonLedCount);
                         var buttonMap = modelInfo.ButtonLedMap;
 
-                        int buttonBitmask = 0;
+                        int buttonLit = 0, buttonSlots = 0;
                         for (int i = 0; i < buttonCount; i++)
                         {
-                            int protocolIndex = buttonMap != null ? buttonMap[i] : i;
+                            int bit = 1 << (buttonMap != null ? buttonMap[i] : i);
+                            buttonSlots |= bit;
                             if (buttonColors[i].R > 0 || buttonColors[i].G > 0 || buttonColors[i].B > 0)
-                                buttonBitmask |= (1 << protocolIndex);
+                                buttonLit |= bit;
                         }
+                        int buttonBitmask = ButtonWireActive(plugin, buttonLit, buttonSlots,
+                            modelInfo.ButtonLedsDimmingOnly);
 
                         // Bitmask window is the wheel's full button set for non-contiguous
                         // layouts (CS V2.1 → 0x034B; its firmware leaves buttons dark when
@@ -1329,7 +1337,7 @@ namespace Azom.Devices.Led
         /// feeding and the group reverts to its stored/idle render. So re-feed each
         /// section's last frame (colour + bitmask) at ~1 Hz while it's CURRENTLY LIT
         /// (hold the lit frame indefinitely) OR within the hold window since it last
-        /// CHANGED (render an "off" — owned knobs and a held RPM strip stay in active so
+        /// CHANGED (render an "off" — owned knobs and held RPM / buttons stay in active so
         /// they go dark — for the hold, then let it revert). Keying on content (lit /
         /// recent change) rather than "SimHub is sending the channel" is what lets a
         /// steadily-black section time out: after an effect halt SimHub keeps sending black RPM/buttons but
@@ -1396,16 +1404,20 @@ namespace Azom.Devices.Led
             bool gameActive = plugin.IsGameActive;
 
             bool rpmLit = leds != null && AnyLit(leds);
-            bool rpmHeld = RpmHeld(gameActive, kaNow, holdSec);
+            bool rpmHeld = SectionHeld(gameActive, kaNow, Interlocked.Read(ref _rpmChangedUtcTicks), holdSec);
             bool rpmDue = leds != null && (rpmHeld || rpmLit)
                 && DueAfter(kaNow, Interlocked.Read(ref _rpmFedUtcTicks), KeepaliveIntervalSeconds);
             // A strip held black (RpmWireActive) is handed back once its hold ends.
             bool rpmRelease = leds != null && !rpmLit && !rpmHeld && Volatile.Read(ref _rpmOwned);
             // Mode predicate here too: a group in Off/Static renders its stored palette
             // and discards live frames, so re-feeding them is pure wire traffic.
+            bool btnLit = buttons != null && AnyLit(buttons);
+            bool btnHeld = SectionHeld(gameActive, kaNow, Interlocked.Read(ref _btnChangedUtcTicks), holdSec);
             bool btnDue = isNewWheel && buttons != null && GroupRendersLiveFrames(btnLedMode)
-                && (gameActive || AnyLit(buttons) || WithinHold(kaNow, Interlocked.Read(ref _btnChangedUtcTicks), holdSec))
+                && (btnLit || btnHeld)
                 && DueAfter(kaNow, Interlocked.Read(ref _btnFedUtcTicks), KeepaliveIntervalSeconds);
+            // Buttons held black (ButtonWireActive) are handed back once their hold ends.
+            bool btnRelease = isNewWheel && buttons != null && !btnLit && !btnHeld && Volatile.Read(ref _btnOwned);
             // Knobs take neither the lit bypass nor the hold: effects punch through, so once
             // SimHub stops sending the encoders channel the ring is handed straight back to
             // its stored colours with an explicit 0/0. Display() does that itself when the
@@ -1419,7 +1431,7 @@ namespace Azom.Devices.Led
             bool knobRelease = knobLive && !gameActive && knobDriven != 0 && kaNow - knobDriven >= knobReleaseTicks;
             bool knobDue = knobLive && !knobRelease
                 && DueAfter(kaNow, Interlocked.Read(ref _knobFedUtcTicks), KeepaliveIntervalSeconds);
-            if (!rpmDue && !rpmRelease && !btnDue && !knobDue && !knobRelease) return;
+            if (!rpmDue && !rpmRelease && !btnDue && !btnRelease && !knobDue && !knobRelease) return;
 
             // TryEnter, never Enter: if Display() is mid-frame it is already feeding the
             // wire, so a skipped re-feed is redundant rather than lost. Blocking here
@@ -1453,7 +1465,11 @@ namespace Azom.Devices.Led
                     ResendRpmFlags(plugin, leds, isNewWheel, isOldWheel, bitmaskOnly, esLapsed);
                     NoteLiveSend();
                 }
-                if (btnDue && buttons != null)
+                if (btnRelease)
+                {
+                    ReleaseButtonHold(plugin);
+                }
+                else if (btnDue && buttons != null)
                 {
                     Interlocked.Exchange(ref _btnFedUtcTicks, kaNow);
                     Interlocked.Exchange(ref _lastSendUtcTicks, kaNow);
@@ -1563,9 +1579,9 @@ namespace Azom.Devices.Led
         private static int HoldSeconds(AzomPlugin? plugin)
             => plugin?.Settings?.WheelKeepaliveTimeoutSec ?? (int)KeepaliveHoldSeconds;
 
-        // The RPM strip stays live for the whole game, else for the hold since its last change.
-        private bool RpmHeld(bool gameActive, long nowTicks, int holdSec)
-            => gameActive || WithinHold(nowTicks, Interlocked.Read(ref _rpmChangedUtcTicks), holdSec);
+        // A section stays live for the whole game, else for the hold since its last change.
+        private static bool SectionHeld(bool gameActive, long nowTicks, long changedTicks, int holdSec)
+            => gameActive || WithinHold(nowTicks, changedTicks, holdSec);
 
         /// <summary>
         /// RPM active mask as sent. Once SimHub has lit the strip, an all-dark frame goes
@@ -1581,10 +1597,32 @@ namespace Azom.Devices.Led
             if (contentLit) _rpmOwned = true;
             if (wireMask != 0) return wireMask;
             if (_rpmOwned && slots > 0
-                && RpmHeld(plugin.IsGameActive, DateTime.UtcNow.Ticks, HoldSeconds(plugin)))
+                && SectionHeld(plugin.IsGameActive, DateTime.UtcNow.Ticks,
+                    Interlocked.Read(ref _rpmChangedUtcTicks), HoldSeconds(plugin)))
                 return (1 << slots) - 1;
             _rpmOwned = false;
             return 0;
+        }
+
+        /// <summary>
+        /// Button active mask as sent: every driven slot while the zone is owned, with a
+        /// dark button carried as black. PitHouse holds every button bit on every rim
+        /// captured (KS Pro <c>0x3FF</c>, VGS <c>0xFF</c>, CS V2.1 <c>0x34B</c>); a KS Pro fed
+        /// the lit subset didn't show a SimHub button wave (bug report N8K70Q3B). Past the hold a
+        /// dark frame goes out as <c>active=0</c>. Dimming-only buttons ignore the colour,
+        /// so they keep the lit subset. Caller holds <see cref="_emitLock"/>.
+        /// </summary>
+        private int ButtonWireActive(AzomPlugin plugin, int litMask, int slotMask, bool dimmingOnly)
+        {
+            if (dimmingOnly) return litMask;
+            if (litMask != 0) _btnOwned = true;
+            else if (!_btnOwned || !SectionHeld(plugin.IsGameActive, DateTime.UtcNow.Ticks,
+                         Interlocked.Read(ref _btnChangedUtcTicks), HoldSeconds(plugin)))
+            {
+                _btnOwned = false;
+                return 0;
+            }
+            return slotMask;
         }
 
         /// <summary>The hold on a dark RPM strip ended: hand it back with <c>active=0</c>.
@@ -1594,7 +1632,8 @@ namespace Azom.Devices.Led
         {
             var leds = _lastLeds;
             if (!_rpmOwned || _indicatorShown >= 0 || AnyLit(leds)) return;
-            if (leds != null && RpmHeld(plugin.IsGameActive, DateTime.UtcNow.Ticks, HoldSeconds(plugin)))
+            if (leds != null && SectionHeld(plugin.IsGameActive, DateTime.UtcNow.Ticks,
+                    Interlocked.Read(ref _rpmChangedUtcTicks), HoldSeconds(plugin)))
                 return;
             _rpmOwned = false;
             var modelInfo = plugin.WheelModelInfo;
@@ -1605,6 +1644,28 @@ namespace Azom.Devices.Led
             if (layout != null)
                 plugin.DeviceManager.Leds.PublishMaskOnly(LedZone.WheelRpm, layout, 0, (1 << rpmN) - 1);
             _lastRpmBitmask = 0;
+        }
+
+        /// <summary>The hold on dark buttons ended: hand them back with <c>active=0</c>.
+        /// Re-checked under <see cref="_emitLock"/>, since a lit frame may have landed
+        /// meanwhile.</summary>
+        private void ReleaseButtonHold(AzomPlugin plugin)
+        {
+            var buttons = _lastButtons;
+            if (!_btnOwned || AnyLit(buttons)) return;
+            if (buttons != null && SectionHeld(plugin.IsGameActive, DateTime.UtcNow.Ticks,
+                    Interlocked.Read(ref _btnChangedUtcTicks), HoldSeconds(plugin)))
+                return;
+            _btnOwned = false;
+            var modelInfo = plugin.WheelModelInfo;
+            if (buttons == null || modelInfo == null || _lastButtonBitmask <= 0) return;
+            // Same slot count as Display() and the keepalive, so the lane keeps its state.
+            var layout = ButtonLayout(plugin, Math.Min(buttons.Length, modelInfo.ButtonLedCount),
+                modelInfo.ButtonLedMap);
+            if (layout != null)
+                plugin.DeviceManager.Leds.PublishMaskOnly(LedZone.WheelButtons, layout, 0,
+                    modelInfo.ButtonWindowMask);
+            _lastButtonBitmask = 0;
         }
 
         // True once `seconds` have elapsed since a stamp. Never-fed (0 ticks) is due.
@@ -1862,8 +1923,8 @@ namespace Azom.Devices.Led
                 : plugin.DeviceManager.BuildLedLayout("wheel-telemetry-rpm-colors", IdentityIndex(count),
                     s_rpmMask, s_windowed, offViaMask: true, maskWithColors: false, sparseColors: true, lapseMs: OwnershipLapseMs);
 
-        /// <summary>Button zone. A dark button still gets an explicit black: whether the
-        /// active bit alone darkens one is uncaptured.</summary>
+        /// <summary>Button zone. A dark button goes out as black; its bit is
+        /// <see cref="ButtonWireActive"/>'s call.</summary>
         private static LedZoneLayout? ButtonLayout(AzomPlugin plugin, int count, int[]? map)
         {
             byte[] idx;
