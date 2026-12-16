@@ -219,7 +219,8 @@ Selects which LEDs are currently lit. The plugin emits the **8-byte
   in the chunk write. Buttons are the exception: every driven button while the
   zone is held (see [Plugin write path](#plugin-write-path)).
 
-Plugin sends the bitmask only when it changes, regardless of color-chunk cadence.
+Plugin sends the RPM bitmask only when it changes, regardless of color-chunk
+cadence; buttons and knobs get it after every colour write.
 
 ### Plugin write path
 
@@ -242,8 +243,8 @@ Per zone:
 |------|----------|---------------|---------|
 | RPM | bitmask only | changed LEDs that are lit | on change |
 | RPM, bare "CS" | black colour | whole set on any change | on change, plus `41 FD DE` |
-| Buttons | black colour, bit held | changed LEDs | on change |
-| Buttons, dimming-only (W11, W05) | bitmask | changed LEDs | on change |
+| Buttons | black colour, bit held | changed LEDs | after every colour write |
+| Buttons, dimming-only (W11, W05) | bitmask | changed LEDs | after every colour write |
 | Knobs | black colour | changed LEDs | after every colour write |
 | Base strips | black colour | whole strip on any change | on change |
 
@@ -255,12 +256,21 @@ updates.
 Buttons follow PitHouse too, which holds every button bit (table under the
 button active-LED bitmask above). Once SimHub has lit the buttons, every driven
 button stays in `active` for as long as the keepalive holds the zone, a dark one
-carried as black; the plugin sends `active=0` when the hold ends. With a lit-subset mask a KS Pro didn't show a SimHub button wave (bug
-report N8K70Q3B: 1–8 of 10 bits clear at any moment, colours streaming without
-gaps). What a cleared bit shows there is uncaptured; the RPM strip falling back to
-its idle effect on `active=0` (below) is the nearest precedent. The Revuelto and
-Mission R ignore button colour bytes (`WheelModelInfo.ButtonLedsDimmingOnly`), so
-their bitmask stays the lit subset.
+carried as black; the plugin sends `active=0` when the hold ends. With a lit-subset
+mask a KS Pro didn't show a SimHub button wave (bug report N8K70Q3B: 1–8 of 10
+bits clear at any moment, colours streaming without gaps). What a cleared bit
+shows there is uncaptured; the RPM strip falling back to its idle effect on
+`active=0` (below) is the nearest precedent. The Revuelto and Mission R ignore
+button colour bytes (`WheelModelInfo.ButtonLedsDimmingOnly`), so their bitmask
+stays the lit subset.
+
+The button mask also follows every colour write, as on the knob ring. Holding
+`0x3FF` alone left the same KS Pro without its SimHub button animation (bug
+report 5533SVY0): ~60–117 colour chunks/s against 53 mask writes in 40 s, all
+keepalive. That the KS Pro repaints its buttons only on a bitmask write is
+inferred from those two reports, not captured; the removed `AlwaysResendBitmask`
+option (1.6.0) was described as fixing "wheels that don't pick up new colors
+without a bitmask write".
 
 The exception is an all-dark RPM frame. On a KS with its RPM idle effect set to
 Breathing (bug report D6XPZWVK), the idle effect played in every gap between
