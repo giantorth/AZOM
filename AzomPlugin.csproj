@@ -171,6 +171,9 @@
     <EmbeddedResource Include="DeviceTemplates\Thumbnails\*.png">
       <LogicalName>Azom.Devices.Thumbnails.%(Filename).png</LogicalName>
     </EmbeddedResource>
+    <!-- SimHub Motion output picture (MozaHma150Output.PreviewIcon, a pack URI). Built with
+         tools/make-device-thumbnail. -->
+    <Resource Include="Integration\Motion\HMA150.png" />
     <!-- Factory dashboards shipped with MOZA wheel firmware. Copied verbatim
          from PitHouse `bin/dashes/<Name>/<Name>.mzdash`. Name underscores in
          filenames map back to spaces in dashboard display name (e.g.
