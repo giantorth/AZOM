@@ -6,10 +6,10 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.Device.MotorsWithFrequency;
 using SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Settings;
 using SimHub.Plugins.Devices;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Protocol;
+using Azom.Devices.MBooster;
+using Azom.Protocol;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
     /// ShakeIt Motors channels provider for the mBooster pedals device: one
@@ -37,7 +37,7 @@ namespace MozaPlugin.Integration
 
         public string DefaultSettingsKey => "MozaMBooster";
 
-        public bool IsConnected => MozaPlugin.Instance?.IsMBoosterShakeItActive == true;
+        public bool IsConnected => AzomPlugin.Instance?.IsMBoosterShakeItActive == true;
 
         public List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager) => _channels;
 
@@ -74,7 +74,7 @@ namespace MozaPlugin.Integration
 
         public void UpdateOutput(Dictionary<int, ChannelValue> values)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
 
             for (int role = 0; role < ChannelCount; role++)
@@ -89,7 +89,7 @@ namespace MozaPlugin.Integration
             }
         }
 
-        public void Stop() => MozaPlugin.Instance?.ClearShakeItMBooster();
+        public void Stop() => AzomPlugin.Instance?.ClearShakeItMBooster();
 
         public FrequencyRange HardwareFrequencyRange()
             => new FrequencyRange(MozaMBoosterProtocol.ShakeItMinFrequencyHz, MozaMBoosterProtocol.ShakeItMaxFrequencyHz);

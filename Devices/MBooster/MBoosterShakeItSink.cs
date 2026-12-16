@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Latest ShakeIt output per pedal role (0 throttle, 1 brake, 2 clutch),

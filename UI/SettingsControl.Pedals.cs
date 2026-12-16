@@ -8,36 +8,27 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
-using MozaPlugin.Telemetry;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.UI;
+using Azom.Devices;
+using Azom.Devices.MBooster;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.UI;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
-using static MozaPlugin.UI.UiHelpers;
-using SerialTrafficCapture = MozaPlugin.Diagnostics.SerialTrafficCapture;
-using CaptureRedactor = MozaPlugin.Diagnostics.CaptureRedactor;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     public partial class SettingsControl : UserControl
     {
 
         // ===== Pedals Tab =====
-
-        // Presets: [Y1, Y2, Y3, Y4, Y5]
-        private static readonly int[][] PedalCurvePresets =
-        {
-            new[] { 20, 40,  60,  80, 100 }, // Linear
-            new[] {  8, 24,  76,  92, 100 }, // S Curve
-            new[] {  6, 14,  28,  54, 100 }, // Exponential
-            new[] { 46, 72,  86,  94, 100 }, // Parabolic
-        };
 
         // Passive pedals an mBooster hosts (a CRP2 throttle/clutch behind an
         // active brake), indexed by role — see
@@ -145,9 +136,9 @@ namespace MozaPlugin.UI
         /// <summary>
         /// Role picker on a passive pedal's column — the only place its role can
         /// be changed, since the mBooster tab lists just the pedals it configures
-        /// (<see cref="MBoosterTabAxes"/>); Pit House puts it on the mechanical
+        /// (MBoosterSettingsPanel.MBoosterTabAxes); Pit House puts it on the mechanical
         /// pedal's page too. Same path as the mBooster tab's row combo
-        /// (<see cref="OnMBoosterDeviceRowRoleChanged"/>): on a USB lane a
+        /// (<see cref="MBoosterRoleChanges"/>): on a USB lane a
         /// hardware swap with the pedal holding the new role, the passive one
         /// written to its host channel register (Pit House: `24 12 23 00
         /// &lt;role&gt;`); on a routed lane the profile's role. The pedal moves
@@ -160,7 +151,7 @@ namespace MozaPlugin.UI
             var target = PassivePedalFor(pedal);
             int picked = combo.SelectedIndex;
             if (target == null || picked < 0 || picked > 2 || picked == PedalRoleIndex(pedal)) return;
-            OnMBoosterDeviceRowRoleChanged(target.Value.Controller.Identity, target.Value.Axis,
+            MBoosterRoleChanges.Apply(_plugin, target.Value.Controller.Identity, target.Value.Axis,
                 (MBoosterRole)(picked + 1));
         }
 
@@ -336,6 +327,89 @@ namespace MozaPlugin.UI
                 () => { if (c.TryCalibDeviceForAxis(axis, out byte dev)) c.SendIntWrite($"mbooster-{pedal}-cal-start", 1, dev); },
                 () => { if (c.TryCalibDeviceForAxis(axis, out byte dev)) c.SendIntWrite($"mbooster-{pedal}-cal-stop", 1, dev); });
         }
+
+        private void ApplyPedalCurvePreset(string pedal, int[] curve, int[] dataArray, Slider[] sliders)
+        {
+            var passive = PassivePedalFor(pedal);
+            using (_suppressor.Begin())
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    sliders[i].Value = curve[i];
+                    if (passive == null) dataArray[i] = curve[i];
+                }
+            }
+            if (passive != null)
+                WritePassiveCurve(pedal, passive.Value, sliders);
+            else
+                for (int i = 0; i < 5; i++)
+                    _plugin.HardwareApplier.WriteFloatIfPedalsDetected($"pedals-{pedal}-y{i + 1}", curve[i]);
+            _plugin.SaveSettings();
+        }
+
+        // Throttle presets
+        private void ThrottleCurvePreset_Linear(object s, RoutedEventArgs e)      => ApplyPedalCurvePreset("throttle", PedalCurvePresets[0], _data.PedalsThrottleCurve, _throttleCurveSliders!);
+        private void ThrottleCurvePreset_SCurve(object s, RoutedEventArgs e)      => ApplyPedalCurvePreset("throttle", PedalCurvePresets[1], _data.PedalsThrottleCurve, _throttleCurveSliders!);
+        private void ThrottleCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyPedalCurvePreset("throttle", PedalCurvePresets[2], _data.PedalsThrottleCurve, _throttleCurveSliders!);
+        private void ThrottleCurvePreset_Parabolic(object s, RoutedEventArgs e)   => ApplyPedalCurvePreset("throttle", PedalCurvePresets[3], _data.PedalsThrottleCurve, _throttleCurveSliders!);
+
+        // Brake presets
+        private void BrakeCurvePreset_Linear(object s, RoutedEventArgs e)      => ApplyPedalCurvePreset("brake", PedalCurvePresets[0], _data.PedalsBrakeCurve, _brakeCurveSliders!);
+        private void BrakeCurvePreset_SCurve(object s, RoutedEventArgs e)      => ApplyPedalCurvePreset("brake", PedalCurvePresets[1], _data.PedalsBrakeCurve, _brakeCurveSliders!);
+        private void BrakeCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyPedalCurvePreset("brake", PedalCurvePresets[2], _data.PedalsBrakeCurve, _brakeCurveSliders!);
+        private void BrakeCurvePreset_Parabolic(object s, RoutedEventArgs e)   => ApplyPedalCurvePreset("brake", PedalCurvePresets[3], _data.PedalsBrakeCurve, _brakeCurveSliders!);
+
+        // Clutch presets
+        private void ClutchCurvePreset_Linear(object s, RoutedEventArgs e)      => ApplyPedalCurvePreset("clutch", PedalCurvePresets[0], _data.PedalsClutchCurve, _clutchCurveSliders!);
+        private void ClutchCurvePreset_SCurve(object s, RoutedEventArgs e)      => ApplyPedalCurvePreset("clutch", PedalCurvePresets[1], _data.PedalsClutchCurve, _clutchCurveSliders!);
+        private void ClutchCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyPedalCurvePreset("clutch", PedalCurvePresets[2], _data.PedalsClutchCurve, _clutchCurveSliders!);
+        private void ClutchCurvePreset_Parabolic(object s, RoutedEventArgs e)   => ApplyPedalCurvePreset("clutch", PedalCurvePresets[3], _data.PedalsClutchCurve, _clutchCurveSliders!);
+
+        // Throttle direction + range + curve sliders
+        private void ThrottleDirCheck_Click(object sender, RoutedEventArgs e) => PedalDirClick("throttle", ThrottleDirCheck, v => { _data.PedalsThrottleDir = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-throttle-dir", v); });
+        private void ThrottleRange_RangeChanged(object s, EventArgs e) => PedalRangeChanged("throttle", ThrottleRange, ThrottleRangeText,
+            v => { _data.PedalsThrottleMin = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-throttle-min", v); },
+            v => { _data.PedalsThrottleMax = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-throttle-max", v); });
+        private void ThrottleY1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("throttle", e.NewValue, _throttleCurveSliders!, v => { _data.PedalsThrottleCurve[0] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-throttle-y1", v); });
+        private void ThrottleY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("throttle", e.NewValue, _throttleCurveSliders!, v => { _data.PedalsThrottleCurve[1] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-throttle-y2", v); });
+        private void ThrottleY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("throttle", e.NewValue, _throttleCurveSliders!, v => { _data.PedalsThrottleCurve[2] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-throttle-y3", v); });
+        private void ThrottleY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("throttle", e.NewValue, _throttleCurveSliders!, v => { _data.PedalsThrottleCurve[3] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-throttle-y4", v); });
+        private void ThrottleY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("throttle", e.NewValue, _throttleCurveSliders!, v => { _data.PedalsThrottleCurve[4] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-throttle-y5", v); });
+
+        // Throttle calibration
+        private void ThrottleCalStartButton_Click(object sender, RoutedEventArgs e) =>
+            StartPedalCalibration("throttle", ThrottleCalStartButton, ThrottleCalStatus);
+
+        // Brake direction + range + curve sliders
+        private void BrakeDirCheck_Click(object sender, RoutedEventArgs e) => PedalDirClick("brake", BrakeDirCheck, v => { _data.PedalsBrakeDir = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-brake-dir", v); });
+        private void BrakeAngleRatioSlider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) { if (_suppressEvents) return; int v = (int)Math.Round(e.NewValue); BrakeAngleRatioValue.Text = $"{v}%"; _data.PedalsBrakeAngleRatio = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-brake-angle-ratio", v); _plugin.SaveSettings(); }
+        private void BrakeRange_RangeChanged(object s, EventArgs e) => PedalRangeChanged("brake", BrakeRange, BrakeRangeText,
+            v => { _data.PedalsBrakeMin = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-brake-min", v); },
+            v => { _data.PedalsBrakeMax = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-brake-max", v); });
+        private void BrakeY1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("brake", e.NewValue, _brakeCurveSliders!, v => { _data.PedalsBrakeCurve[0] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-brake-y1", v); });
+        private void BrakeY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("brake", e.NewValue, _brakeCurveSliders!, v => { _data.PedalsBrakeCurve[1] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-brake-y2", v); });
+        private void BrakeY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("brake", e.NewValue, _brakeCurveSliders!, v => { _data.PedalsBrakeCurve[2] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-brake-y3", v); });
+        private void BrakeY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("brake", e.NewValue, _brakeCurveSliders!, v => { _data.PedalsBrakeCurve[3] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-brake-y4", v); });
+        private void BrakeY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("brake", e.NewValue, _brakeCurveSliders!, v => { _data.PedalsBrakeCurve[4] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-brake-y5", v); });
+
+        // Brake calibration
+        private void BrakeCalStartButton_Click(object sender, RoutedEventArgs e) =>
+            StartPedalCalibration("brake", BrakeCalStartButton, BrakeCalStatus);
+
+        // Clutch direction + range + curve sliders
+        private void ClutchDirCheck_Click(object sender, RoutedEventArgs e) => PedalDirClick("clutch", ClutchDirCheck, v => { _data.PedalsClutchDir = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-clutch-dir", v); });
+        private void ClutchRange_RangeChanged(object s, EventArgs e) => PedalRangeChanged("clutch", ClutchRange, ClutchRangeText,
+            v => { _data.PedalsClutchMin = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-clutch-min", v); },
+            v => { _data.PedalsClutchMax = v; _plugin.HardwareApplier.WriteIfPedalsDetected("pedals-clutch-max", v); });
+        private void ClutchY1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("clutch", e.NewValue, _clutchCurveSliders!, v => { _data.PedalsClutchCurve[0] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-clutch-y1", v); });
+        private void ClutchY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("clutch", e.NewValue, _clutchCurveSliders!, v => { _data.PedalsClutchCurve[1] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-clutch-y2", v); });
+        private void ClutchY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("clutch", e.NewValue, _clutchCurveSliders!, v => { _data.PedalsClutchCurve[2] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-clutch-y3", v); });
+        private void ClutchY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("clutch", e.NewValue, _clutchCurveSliders!, v => { _data.PedalsClutchCurve[3] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-clutch-y4", v); });
+        private void ClutchY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => PedalCurveChanged("clutch", e.NewValue, _clutchCurveSliders!, v => { _data.PedalsClutchCurve[4] = v; _plugin.HardwareApplier.WriteFloatIfPedalsDetected("pedals-clutch-y5", v); });
+
+        // Clutch calibration
+        private void ClutchCalStartButton_Click(object sender, RoutedEventArgs e) =>
+            StartPedalCalibration("clutch", ClutchCalStartButton, ClutchCalStatus);
 
     }
 }

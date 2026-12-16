@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// Static helpers shared by the per-wheel settings UI: brush caching for

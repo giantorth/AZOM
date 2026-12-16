@@ -4,9 +4,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using MozaPlugin.Resources;
+using Azom.Resources;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     /// <summary>
     /// Live "active buttons" line for a HID button array: 1-based indices pressed

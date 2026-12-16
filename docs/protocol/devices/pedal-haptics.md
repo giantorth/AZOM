@@ -233,12 +233,12 @@ card's band. Settings are per profile (`MozaProfile.PedalHaptics`).
   **one enable frame carrying the pulse as its duration** — the unit stops it
   by itself, so no disable follows (`PostBurst`). Engine (4) and Road Texture (8)
   don't time out on duration, so those stream for the pulse length instead.
-- **Road Texture** carries a position. Its default is `AZOM.RoadPosition`:
+- **Road Texture** carries a position. Its default is `AzomPlugin.RoadPosition`:
   vertical acceleration, high-passed and centred on 50, since SimHub has no
   generic suspension-travel channel. The scale assumes m/s² and is unverified
   against a live replay.
 - Default triggers use SimHub's `ABSActive` / `TCActive` / `Gear` / pedal
-  positions and the plugin's `AZOM.WheelLockup` / `AZOM.WheelSlip` (0/1, the
+  positions and the plugin's `AzomPlugin.WheelLockup` / `AzomPlugin.WheelSlip` (0/1, the
   same detection as the mBooster Lockup / Wheel Spin — see "Wheel lock / spin
   source" in [mbooster.md](mbooster.md); 0 when the game gives no source).
   Every card starts disabled.

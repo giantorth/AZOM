@@ -5,9 +5,9 @@ using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Per-track world→field transform for the track-map <c>patch/Location*</c>

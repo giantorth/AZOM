@@ -8,8 +8,8 @@ using System.Windows.Data;
 using GameReaderCommon;
 using GameReaderCommon.Enums;
 using GameReaderCommon.Feedback;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
+using Azom.Devices.MBooster;
+using Azom.Resources;
 using Newtonsoft.Json;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Calibration;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Effects;
@@ -19,7 +19,7 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.Filters;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Outputs.Audio;
 using SimHub.Plugins.UI;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
     /// ShakeIt port of the mBooster tab's Bite Point
@@ -121,7 +121,7 @@ namespace MozaPlugin.Integration
             if (_lastEvaluated != 0 && now - _lastEvaluated > StaleTicks) ResetState();
             _lastEvaluated = now;
 
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (!data.GameRunning || plugin == null || !plugin.TryGetBitePointClutchPosition(out double pos))
             {
                 ResetState();

@@ -1,4 +1,4 @@
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Decodes the AB9 / AB6 HID gear buttons (docs/protocol/devices/ab9-shifter.md

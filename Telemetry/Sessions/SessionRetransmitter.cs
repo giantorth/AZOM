@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Reliable-stream retransmit queue for SerialStream session-data chunks
@@ -231,12 +231,12 @@ namespace MozaPlugin.Telemetry.Sessions
             }
             if (warn)
             {
-                global::MozaPlugin.MozaLog.Warn(
+                global::Azom.MozaLog.Warn(
                     $"[AZOM] session 0x{session:X2} seq approaching u16 wrap: {seq} (queue={queueSize})");
             }
             if (evictWarn)
             {
-                global::MozaPlugin.MozaLog.Warn(
+                global::Azom.MozaLog.Warn(
                     $"[AZOM] retransmit queue over cap {MaxQueueSize}, evicted oldest " +
                     $"sess=0x{evictedSession:X2} seq={evictedSeq} (queue={evictedQueueSize})");
             }

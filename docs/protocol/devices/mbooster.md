@@ -192,7 +192,7 @@ re-apply) fires at the block end and whenever the map changes, not on the type
 lines: a role's `Loss Rate` lines FOLLOW its type line, so a verdict on the types
 alone can still mis-place the last one.
 
-Locality is persisted per lane (`MozaPluginSettings.MBoosterKnownChainRoles`,
+Locality is persisted per lane (`AzomPluginSettings.MBoosterKnownChainRoles`,
 host/remote per role — not device ids, the same unit is `0x12` on USB and `0x19`
 routed) and seeded into the next controller like `MBoosterKnownPedals`, so the
 connect-time apply and the effect workers address the right unit before the first
@@ -206,8 +206,12 @@ out of the chain branch and fell into the host arm, so both units' Travel /
 feel-curve read-backs appeared 74 ms apart under the host's name (and would have
 fed the host's fingerprint); and the chained unit's `model-name` / `serial-a` /
 `serial-b` answers were logged as hex and discarded. Both are booked per unit
-now; the diagnostics dump prints `units=[0x12 host serial=…, 0x1d
-chained(answers) serial=…]` and each pedal's `host`/`remote` locality.
+now; the diagnostics dump prints `units=[0x12 host ax1 serial=…, 0x1d
+chained(answers) ax0 serial=…]` (`axN`: the pedal the unit holds; `—`: a
+chained pedal the heartbeat names that no answering unit holds yet) and each
+pedal's `host`/`remote` locality. The Status tab lists the same units
+(`ChainUnits`), each chained one under its host's row beside the host's
+passive pedals.
 
 **Follow-up, same rig on that build (01MCT5T0, 2026-09-16).** Routing held
 (`ax0 Throttle/active/remote → 0x1d`, `ax1 Brake/active/host → 0x12`; the
@@ -341,7 +345,7 @@ while the types are unknown.
 
 **The verdict arrives long after the detection edge.** The type lines ride
 the once-a-minute heartbeat block, so the connect-time apply
-(`MozaPlugin.ApplyMBoosterToHardware`, fired from the detection rising
+(`AzomPlugin.ApplyMBoosterToHardware`, fired from the detection rising
 edge) runs before routing is known — ~37 s before, in KY3HK4QP — and
 addresses whatever the coarser fallback guessed. `MBoosterDeviceController`
 therefore raises `RoutingResolved` once the verdict settles and the plugin
@@ -487,7 +491,7 @@ above).
 The broadcast is only emitted about once a minute, so a freshly created
 controller (cold start, SimHub plugin restart) would otherwise run
 unprotected for up to that long. The plugin therefore persists each
-lane's last-known connectivity (`MozaPluginSettings.MBoosterKnownPedals`,
+lane's last-known connectivity (`AzomPluginSettings.MBoosterKnownPedals`,
 keyed like the per-device settings) and seeds new controllers from it —
 the live diagnostic still overrides on arrival. When live connectivity
 proves a role is assigned to an axis with no pedal while a wired axis
@@ -506,7 +510,7 @@ pedal for ~30 s after connect, then switched pedals under the user.
 Both tabs are also read-only until the lane's settings entry is final:
 its serial has resolved (re-keying the transport-keyed placeholder), or
 10 s have passed since detection without one
-(`MozaPlugin.IsMBoosterSettingsResolved`). An edit on the placeholder
+(`AzomPlugin.IsMBoosterSettingsResolved`). An edit on the placeholder
 only survives the re-key as a merge conflict.
 
 Role resolution, the position merge, the effect workers and the
@@ -847,7 +851,7 @@ flowing throughout, as Pit House's does.
 ## ShakeIt output
 
 Options › mBooster vibrations picks the source: the plugin's mBooster tab or
-SimHub ShakeIt (`MozaPluginSettings.MBoosterHapticsSource`, global, not per
+SimHub ShakeIt (`AzomPluginSettings.MBoosterHapticsSource`, global, not per
 profile). Exactly one drives the vibrations; G-Force and Brake Fade stay
 plugin-driven in both modes because ShakeIt has no equivalent for a travel
 offset or a calibration override.
@@ -924,7 +928,7 @@ Road Texture's Intensity by `EffectReferenceTravelMm ÷ span`, once per tick
 (`TravelGain`):
 
 - **Setting:** one global switch below Start / End of Travel
-  (`MozaPluginSettings.MBoosterRescaleEffects`), with the gain for the
+  (`AzomPluginSettings.MBoosterRescaleEffects`), with the gain for the
   slider's span beside it (`TravelSpanGain`). New installs get it on;
   existing settings files keep it off, so effects tuned before it existed keep
   their strength. Off means a gain of 1.
@@ -975,7 +979,7 @@ to `MBoosterUiConstants.EngineFreqMinHz`/`MaxHz` (60–200Hz), where
 `EngineRedlineFreqHz` is the constant frequency reached exactly at
 redline (`MBoosterEffectWorker.EngineRedlineFreqHz`, pinned to
 `EngineFreqMaxHz`) and `redline` is the game's reported `MaxRpm`
-(`MBoosterTelemetrySnapshot.MaxRpm`, threaded from `MozaPlugin
+(`MBoosterTelemetrySnapshot.MaxRpm`, threaded from `AzomPlugin
 .DataUpdate`), falling back to `EngineDefaultRedlineRpm` (8000, same
 convention as `Ab9EngineVibrationWorker.DefaultRedlineRpm` and
 `HardwareApplier`'s CM2 RPM-ramp fallback) when a game doesn't report
@@ -1192,7 +1196,7 @@ Chose the generic option instead: `StatusDataBase.AccelerationHeave`
 present across every SimHub-supported game, and bumps produce vertical
 acceleration whether or not a game exposes true suspension data. Added
 `MBoosterTelemetrySnapshot.SuspensionHeaveG` (sourced from
-`nd?.AccelerationHeave ?? 0.0` in `MozaPlugin.cs`'s `DataUpdate`, same
+`nd?.AccelerationHeave ?? 0.0` in `AzomPlugin.cs`'s `DataUpdate`, same
 fail-soft null-coalescing style as every other field on that snapshot)
 and a `RoadTextureHeaveScaleMaxG = 1.0` constant (1g vertical accel
 saturates roughness at 100%) in `MBoosterEffectWorker`. The activation
@@ -1441,7 +1445,7 @@ crash or force-quit mid-fade leaves the pedal faded across restarts and
 power cycles, and a later session would read the faded End of Travel / Max
 Threshold back as if it were the pedal's own setting. So every override is
 persisted the moment it is written, in the global (not per-profile)
-settings: `MozaPluginSettings.MBoosterBrakeFadeOverrides`, keyed like
+settings: `AzomPluginSettings.MBoosterBrakeFadeOverrides`, keyed like
 `MBoosterKnownPedals` (serial key and transport identity), one
 `MBoosterBrakeFadeOverride` per unit — the config device id, and for each
 register the value written and the value it replaced (-1 pair = not
@@ -1477,16 +1481,16 @@ and drops the record unwritten.
 **Telemetry**: `MBoosterTelemetrySnapshot.BrakeTempC`, from SimHub's
 `DataCorePlugin.GameData.BrakesTemperatureMax`
 (`StatusDataBase.BrakesTemperatureMax`, `MBoosterBrakeFade.SourceProperty`)
-in `MozaPlugin.DataUpdate`, unless the card's **Source** sets another
+in `AzomPlugin.DataUpdate`, unless the card's **Source** sets another
 (`MBoosterEffectSettings.BrakeFadeSourceFormula`, lane-wide; empty or the
 default property = the default). That's a SimHub property or formula
 (bare path, NCalc or `js:`, edited with Custom Effects' pencil/ƒₓ field —
 see "Custom Effects" below), evaluated by the worker each tick with the
 custom effects' haptics evaluator (`MBoosterBrakeFade.SourceTempC`) and by
-the card with `MozaPlugin.EvalHapticsFormula`. Its value is read in
+the card with `AzomPlugin.EvalHapticsFormula`. Its value is read in
 SimHub's temperature unit, like the default property, and the label says
 which; the snapshot's `BrakeTempUnit` falls back to the setting itself
-(`MozaPlugin.SimHubTemperatureUnit`) without game data. A raw game
+(`AzomPlugin.SimHubTemperatureUnit`) without game data. A raw game
 property in a fixed unit needs converting in the formula. Reflecting
 `GameReaderCommon.dll`:
 
@@ -1507,7 +1511,7 @@ property in a fixed unit needs converting in the formula. Reflecting
   override, else SimHub's global units), and `StatusData` takes
   `TemperatureUnit` from the same object. The card reads it without a
   game running as `PluginManager.GameManager.GameUnitSettings`
-  (`MozaPlugin.SimHubTemperatureUnit`), the path SimHub's own dash
+  (`AzomPlugin.SimHubTemperatureUnit`), the path SimHub's own dash
   "Temperature Unit" text uses.
 
 **Design**, in `MBoosterEffectWorker.UpdateBrakeFade` with the math in
@@ -1630,13 +1634,13 @@ already built for the telemetry channel-mapper, applied to
 delegate-backed `FormulaField`), so both get identical buttons:
 
 - **Pencil** → the simple inline editor: a filterable, virtualized list
-  of every live SimHub property name (`MozaPlugin.GetAllSimHubPropertyNames()`,
+  of every live SimHub property name (`AzomPlugin.GetAllSimHubPropertyNames()`,
   re-read on each open, as the game's properties change with the game).
   Picking one commits a bare property path. One inline editor is open at
   a time across all fields (`SettingsControl.FormulaFields`).
 - **ƒₓ** → SimHub's own `BindingEditor` dialog through
   `FormulaEditing.EditAsync`, opened against the shared `NCalcEngineBase`
-  (`MozaPlugin.ChannelFormulaEngine`) on the shown formula — full NCalc
+  (`AzomPlugin.ChannelFormulaEngine`) on the shown formula — full NCalc
   `[prop]` expressions or a `js:` JavaScript escape, exactly as in the
   dashboard/channel-mapper formula dialog. OK stores the result (a sole
   `[property]` unwrapped to a bare path), cancel leaves it.
@@ -1913,7 +1917,7 @@ USB; the previous lane key is now the chained `0x1e`'s serial
 (`chain-probe … mbooster-serial-a/-b`), so the lane started on a fresh entry.
 When the USB unit's key holds no real values and exactly one chained unit's
 serial keys a real entry, the plugin moves that entry to the lane
-(`MozaPlugin.AdoptChainMBoosterSettings`), per profile.
+(`AzomPlugin.AdoptChainMBoosterSettings`), per profile.
 
 **Duplicate roles are allowed.** Pit House, setting the host's Brake to
 Throttle while the chained unit was Throttle (2026-09-29), wrote only the host
@@ -2019,7 +2023,7 @@ latest-wins per (device, command) and flushed once the drag settles
 same shape `HardwareApplier.QueueWheelCfgWrite` uses for the wheel's own
 flash-backed writes). The resync rides *inside* the parked action so it can
 never be reordered ahead of the write it commits. The connect-time apply
-(`MozaPlugin.ApplyMBoosterToHardware`) fires immediately and is not parked.
+(`AzomPlugin.ApplyMBoosterToHardware`) fires immediately and is not parked.
 **Update (bug bundle 5VR5AQ8Y):** an isolated real Pit House capture of
 Max Threshold alone (`max-threshold-4-41-105-153-200.pcapng`) shows zero
 curve7 traffic — Pit House itself never sent the 462 frames the KY3HK4QP
@@ -2139,7 +2143,7 @@ sees, and AZOM uses it as reported.
   reached the device or the game — only AZOM's `MozaData` positions — and
   on a routed lane (positions mirrored in from the base) it was not even
   applied there: NPN9FR6W's brake curve held output at 0 to 18% and the
-  pedal still read 15% at 15%. `MozaPlugin.MigrateMBoosterOutputCurveToDevice`
+  pedal still read 15% at 15%. `AzomPlugin.MigrateMBoosterOutputCurveToDevice`
   (one-shot, `MBoosterOutputCurveMovedToDevice`) moves every saved curve
   onto the device model (`MozaMBoosterRegistry.MigrateLegacyOutputCurve`):
   the host curve shaped the device's already range-mapped output, so a
@@ -2377,7 +2381,7 @@ not known).
 
 **Units.** The calibration (`MBoosterClutchBitePointCalibrations`) is in the
 clutch source's units; the curve's X is the pedal's own travel. The source
-(`MozaPlugin.BitePointSource`) is the *mBooster pedal* while the plugin tab
+(`AzomPlugin.BitePointSource`) is the *mBooster pedal* while the plugin tab
 drives the vibrations and a connected, motorized pedal holds the Clutch role
 (the tab's Clutch Bite Point card has no picker); otherwise it is the ShakeIt
 editor's pick (`MBoosterBitePointSource`). AZOM places
@@ -2401,7 +2405,7 @@ bite point and the dot should sit on the peak, where the force peaks.
   game's speed-telemetry lag × release rate (the detector's own fit is
   self-consistent in the game's units, the HID reading is ahead of it).
 
-**Writes.** `MozaPlugin.ResolveMBoosterFeelCurve` picks the automatic curve
+**Writes.** `AzomPlugin.ResolveMBoosterFeelCurve` picks the automatic curve
 when it applies (on, active Clutch, bite point known in travel), else the
 stored `InputCurveY/X/EndY`, which are never overwritten. Every feel push
 goes through it: the UI's coalesced push, the Travel push, the connect and
@@ -2605,7 +2609,7 @@ rather than inventing a new wire concept: switching it off pushes raw 0
 immediately (`MBoosterNaturalFrictionEnable_Changed`) without touching
 the stored `NaturalFrictionPct`, and disables the slider so a drag can't
 implicitly re-enable it; switching back on restores whatever the slider
-currently shows. `MozaPlugin.ApplyMBoosterToHardware` mirrors the same
+currently shows. `AzomPlugin.ApplyMBoosterToHardware` mirrors the same
 zero-forcing on connect so a profile saved with friction switched off
 reconnects silent rather than restoring its last on-wire value.
 
@@ -2693,7 +2697,7 @@ toggle reproduces that exactly in software: switching it off sends the
 same `BuildSegmentedDampingFrame` with all six segment fields forced to
 `0%` (dividers untouched, since they're inert once every segment damps
 at 0%), both from the UI (`SettingsControl.PushSegmentedDamping`) and on
-connect (`MozaPlugin.ApplyMBoosterToHardware`). Switching it back on
+connect (`AzomPlugin.ApplyMBoosterToHardware`). Switching it back on
 resumes whatever divider/segment values were last stored (or factory
 defaults for a still-untouched profile).
 
@@ -3059,7 +3063,7 @@ Intensity ceiling.
 
 **Wheel lock / spin source.** `Devices/Haptics/HapticsTelemetrySignals.cs`
 `WheelSlipDetector`, run once per `DataUpdate` frame, feeds Lockup, Wheel
-Spin and the exported `AZOM.WheelLockup` / `AZOM.WheelSlip` (0/1). It picks
+Spin and the exported `AzomPlugin.WheelLockup` / `AzomPlugin.WheelSlip` (0/1). It picks
 a source from the game manager's `FeedbackCapabilities` (cached per manager,
 refreshed once a second), after SimHub's ShakeIt Wheels lock / slip effects
 (`WheelSlipEffect`) at default sensitivity:
@@ -3123,12 +3127,12 @@ underlying telemetry signal that triggered it is itself only true for
 one tick.
 
 **Detection** mirrors the wheelbase's own gear-shift feature
-(`MozaPlugin.CheckGearshiftEvent`, see "Effects card UI" above) almost
+(`AzomPlugin.CheckGearshiftEvent`, see "Effects card UI" above) almost
 exactly: a string-latch edge detector on SimHub's `Gear` telemetry
 (`string`, values `"R"`/`"N"`/`"1"`–`"N"`), with a warm-up guard (the
 first observed value is just recorded, never fires) so plugin/session
 startup doesn't produce a false shift event. Computed once, globally,
-in `MozaPlugin.DataUpdate` with its own independent latch
+in `AzomPlugin.DataUpdate` with its own independent latch
 (`_lastMBoosterGearString` — separate from the wheelbase's
 `_lastGearString` and the AB9 shifter's `_lastAb9GearString`, so none
 of the three interfere with each other), producing two new
@@ -3414,7 +3418,7 @@ section to the pedal carrying that role (`ImportPlan.IsCalibrationOnlyPreset`).
 
 Prefixed `<p>` = `throttle` / `brake` / `clutch`. Every effect field is
 host-rendered (see [Effect synthesis](#effect-synthesis)); the calibration
-rows reach the device through `MozaPlugin.ApplyMBoosterToHardware`.
+rows reach the device through `AzomPlugin.ApplyMBoosterToHardware`.
 
 | PitHouse key                                     | Plugin field                                            | Notes                                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -3611,9 +3615,9 @@ equivalent of `ImportPlan.TouchedMBoosters`.
 - 50 Hz effect worker — [`Devices/MBooster/MBoosterEffectWorker.cs`](../../../Devices/MBooster/MBoosterEffectWorker.cs)
 - Multi-device registry — [`Devices/MBooster/MozaMBoosterRegistry.cs`](../../../Devices/MBooster/MozaMBoosterRegistry.cs)
 - Calibration routines — [`Devices/MBooster/MBoosterCalibrationRunner.cs`](../../../Devices/MBooster/MBoosterCalibrationRunner.cs), UI in [`UI/SettingsControl.MBoosterCal.cs`](../../../UI/SettingsControl.MBoosterCal.cs)
-- Automatic bite point — [`MozaPlugin.MBoosterAutoBiteFeel.cs`](../../../MozaPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/SettingsControl.MBoosterAutoBite.cs`](../../../UI/SettingsControl.MBoosterAutoBite.cs)
+- Automatic bite point — [`AzomPlugin.MBoosterAutoBiteFeel.cs`](../../../AzomPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/SettingsControl.MBoosterAutoBite.cs`](../../../UI/SettingsControl.MBoosterAutoBite.cs)
 - Byte-exact frame expectations — [`tools/cmd-frame-mbooster-cal.txt`](../../../tools/cmd-frame-mbooster-cal.txt), checked with [`tools/cmd-frame`](../../../tools/cmd-frame) (`tools/cmd-frame --check tools/cmd-frame-mbooster-cal.txt`)
 - HID extension — [`Protocol/MozaHidReader.cs`](../../../Protocol/MozaHidReader.cs) (`MozaHidClass.MBooster` path)
 - Profile storage — [`Settings/MozaProfile.cs`](../../../Settings/MozaProfile.cs) (`MBoosterSettings` dict)
 - UI tab — [`UI/SettingsControl.xaml`](../../../UI/SettingsControl.xaml) (`MBoosterTab`) + handlers in `SettingsControl.xaml.cs` under "mBooster tab — multi-device"
-- PitHouse preset import — [`UI/Import/PitHousePedalsMapper.cs`](../../../UI/Import/PitHousePedalsMapper.cs) (mBooster) + [`UI/Import/PitHouseCrpPedalsMapper.cs`](../../../UI/Import/PitHouseCrpPedalsMapper.cs) (CRP/SRP) + wizard [`UI/Import/PitHouseImportControl.xaml.cs`](../../../UI/Import/PitHouseImportControl.xaml.cs)
+- PitHouse preset import — [`UI/Import/PitHousePedalsMapper.cs`](../../../UI/Import/PitHousePedalsMapper.cs) (mBooster) + [`UI/Import/PitHouseCrpPedalsMapper.cs`](../../../UI/Import/PitHouseCrpPedalsMapper.cs) (CRP/SRP) + wizard [`UI/Import/PitHouseImportDialog.xaml.cs`](../../../UI/Import/PitHouseImportDialog.xaml.cs)

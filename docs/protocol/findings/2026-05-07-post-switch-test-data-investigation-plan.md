@@ -299,7 +299,7 @@ is right; flagged here so they can be opened in the same plan:
   binding
 - `Telemetry/SessionRetransmitter.cs` — what exactly the 12-round blind
   retx loop does
-- `MozaPlugin.cs:1225` — `OnDashboardSwitched` and the profile-apply
+- `AzomPlugin.cs:1225` — `OnDashboardSwitched` and the profile-apply
   lambda passed in
 - `Telemetry/Sessions/SessionPropertyPushBuilder` — body format for FF kind=4 (and
   whether kinds 2/7/8/11 already have helpers we are not using)

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.PedalHaptics
+namespace Azom.Devices.PedalHaptics
 {
     /// <summary>
     /// The motor state for one S12 unit: three pedals, nine slots each.

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Builds and emits the tier-definition on the wheel's tier-def session.
@@ -30,7 +30,7 @@ namespace MozaPlugin.Telemetry.Frames
         private int _tierDefBlindSentRounds;
         private int _tierDefBlindLastTickCount;
         private static int TierDefBlindMaxRounds
-            => global::MozaPlugin.Telemetry.RetryBackoff.TierDefBlindMs.Length;
+            => global::Azom.Telemetry.RetryBackoff.TierDefBlindMs.Length;
 
         // Tier-def binding completeness (last emission). Channels whose URL
         // isn't in the wheel's catalog get chIndex=0 → wheel can't bind them.
@@ -637,7 +637,7 @@ namespace MozaPlugin.Telemetry.Frames
                 Interlocked.CompareExchange(ref _tierDefBlindFrames, null, frames);
                 return;
             }
-            var schedule = global::MozaPlugin.Telemetry.RetryBackoff.TierDefBlindMs;
+            var schedule = global::Azom.Telemetry.RetryBackoff.TierDefBlindMs;
             int gateMs = schedule[Math.Min(_tierDefBlindSentRounds, schedule.Length - 1)];
             if (Environment.TickCount - _tierDefBlindLastTickCount < gateMs) return;
 

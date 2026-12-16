@@ -91,6 +91,6 @@ longer used for switches.
   - `StartInner` enforces `MinSilenceAfterStopMs` gate
   - `RestartForSwitch` for dashboard-switch pipeline cycle
   - `TickRetryS09IfNotEstablished` for sess=0x09 establishment retry
-- `MozaPlugin.cs`
+- `AzomPlugin.cs`
   - `OnDashboardSwitched` calls `ApplyTelemetrySettings()` +
     `sender.RestartForSwitch()`

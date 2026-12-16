@@ -1,6 +1,6 @@
 using System.Threading;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>Positively-identified passive-shifter model. <c>Unknown</c> until a
     /// probe resolves it: the standalone-USB lane resolves it from the PID at connect
@@ -95,9 +95,30 @@ namespace MozaPlugin.Devices
 
         public volatile bool Group3ColorsRead;
         public volatile string LastKnownWheelModel = "";
-        // LastKnownWheelModel came from MozaPluginSettings.KnownWheelModels (the
+        // LastKnownWheelModel came from AzomPluginSettings.KnownWheelModels (the
         // wheel answered its MCU UID but never the model name), not a live reply.
         public volatile bool WheelModelFromUidCache;
+        // The attached wheel's WheelIdentity key, "" until WheelIdentityResolver
+        // settles it for this detection. Rides a persistent-wire reload, where
+        // MozaData starts blank. Tail first, key last: a reader that sees the key
+        // sees its tail.
+        public volatile string WheelIdentityKey = "";
+        // Display tail of the serial / UID the key came from ("" when neither).
+        public volatile string WheelIdentityTail = "";
+        // Set once the attached wheel's page work (definition, profile apply, telemetry)
+        // has run for this detection — see DeviceProber.TryCompleteWheelPage. Rides a
+        // reload so it runs once per detection, not once per plugin instance.
+        private int _wheelPageApplied;
+        public bool TryMarkWheelPageApplied() => Interlocked.CompareExchange(ref _wheelPageApplied, 1, 0) == 0;
+        public bool WheelPageApplied => Volatile.Read(ref _wheelPageApplied) != 0;
+        // The device number that page work ran for; a binding change that moves the
+        // attached wheel elsewhere re-detects it (WheelDeviceBindings.Reconcile).
+        private int _wheelPageNumber;
+        public int WheelPageNumber
+        {
+            get => Volatile.Read(ref _wheelPageNumber);
+            set => Volatile.Write(ref _wheelPageNumber, value);
+        }
         // Wheel bus address the prober locked (0 = never locked). MozaDeviceManager's
         // _wheelDeviceId is per-instance and defaults to 0x17, but the detected flags
         // above ride this bag across a persistent-wire plugin reload — so the id has
@@ -244,6 +265,10 @@ namespace MozaPlugin.Devices
             ResetWheelPollMisses();
             LastKnownWheelModel = "";
             WheelModelFromUidCache = false;
+            WheelIdentityKey = "";
+            WheelIdentityTail = "";
+            Interlocked.Exchange(ref _wheelPageApplied, 0);
+            WheelPageNumber = 0;
             LastKnownWheelDeviceId = 0;
             NewWheelActingOldProtocol = false;
             NewWheelActingOldModel = "";

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Mechanical layout the AB9 advertises to the host. Numeric value matches the

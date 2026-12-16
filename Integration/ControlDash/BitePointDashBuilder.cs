@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
+using Azom.Devices.MBooster;
+using Azom.Resources;
 using Newtonsoft.Json.Linq;
-using static MozaPlugin.Integration.ControlDash.DashItems;
+using static Azom.Integration.ControlDash.DashItems;
 
-namespace MozaPlugin.Integration.ControlDash
+namespace Azom.Integration.ControlDash
 {
     /// <summary>
-    /// Generates the clutch bite point overlays from the <c>AZOM.ClutchBitePoint*</c>
+    /// Generates the clutch bite point overlays from the <c>AzomPlugin.ClutchBitePoint*</c>
     /// properties, display only (click-through), labels in the current UI culture:
     /// "MOZA Clutch Bite Point" — the automatic calibration's state, the bite point
     /// and what it was learned for, the live clutch against the bite point, what a

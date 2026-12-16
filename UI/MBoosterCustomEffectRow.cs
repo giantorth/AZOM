@@ -1,8 +1,8 @@
 using System;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
+using Azom.Devices.MBooster;
+using Azom.Resources;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// UI-layer wrapper around one <see cref="MBoosterCustomEffect"/> for the

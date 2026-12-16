@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -81,7 +81,7 @@ namespace MozaPlugin.Telemetry
                 // the whole preamble, and a wheel with no bound dashboard
                 // uploads too. Internally paced and idempotent, so both
                 // senders ticking it is harmless.
-                Devices.Led.UploadProgressLedBar.Tick(MozaPlugin.Instance);
+                Devices.Led.UploadProgressLedBar.Tick(AzomPlugin.Instance);
 
                 // Preamble: ~1 second of heartbeats while the wheel acks our
                 // session opens and pushes its initial catalog + state. No
@@ -145,7 +145,7 @@ namespace MozaPlugin.Telemetry
                 // group-0x35 device that never advertises a tier-def catalog) must NOT
                 // trip the no-catalog engagement watchdog — it would burn restarts and
                 // spam tier-def opens while the CM1 discriminator decides. See
-                // MozaPlugin.TickCm1Discriminator.
+                // AzomPlugin.TickCm1Discriminator.
                 // Also held off while an upload is in flight: value frames are
                 // paused (above) and the wheel goes content-quiet while writing
                 // the bundle, so an engagement verdict here would restart the
@@ -305,7 +305,7 @@ namespace MozaPlugin.Telemetry
                     // ~19 s to stream), so the preamble hold must wait far longer than
                     // the ordinary 6 s or it cuts the catalog off and wedges.
                     int catalogWaitMs =
-                        (MozaPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false)
+                        (AzomPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false)
                             ? 30000 : PreambleSess01CatalogWaitMaxMs;
                     int catalogCap = Math.Max(_preambleTickTarget,
                         catalogWaitMs / Math.Max(1, _baseTickMs));

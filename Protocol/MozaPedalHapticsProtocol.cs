@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>Which pedal a vibration command addresses.</summary>
     public enum PedalHapticsPedal : byte

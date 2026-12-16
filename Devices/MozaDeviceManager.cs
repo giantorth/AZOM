@@ -1,10 +1,10 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Handles reading and writing settings to Moza devices.
@@ -18,10 +18,10 @@ namespace MozaPlugin.Devices
         // Retransmit tracker for tracked reads. EVERY pipe passes its own tracker
         // at construction: a read must be re-emitted on the connection it was sent
         // on, so the hub's reads never go out on the base port and vice versa. The
-        // primary passes MozaPlugin.PendingResponses (the same instance
+        // primary passes AzomPlugin.PendingResponses (the same instance
         // OnMessageReceived calls NoteResponse on, and the retry timer ticks).
         //
-        // Deliberately NOT resolved lazily through MozaPlugin.Instance. That static
+        // Deliberately NOT resolved lazily through AzomPlugin.Instance. That static
         // is published at the END of Init while the reconnect + poll timers are
         // started ~150 lines earlier, so a connect that lands before Init returns
         // reaches this class with Instance still null — and Track() is a silent
@@ -217,7 +217,7 @@ namespace MozaPlugin.Devices
         /// Responses arrive as 0xC3 / 0x71 frames and are decoded by
         /// <see cref="Protocol.MozaResponseParser.ParseDisplayIdentity"/> →
         /// <see cref="MozaData"/> (display-* command names). Runs at wheel
-        /// detect so <see cref="MozaPlugin.IsDisplayDetected"/> flips independent
+        /// detect so <see cref="AzomPlugin.IsDisplayDetected"/> flips independent
         /// of telemetry start — required because the UI gates the dashboard-telemetry
         /// section on detection, and the user can't pick a profile until that
         /// section is visible.
@@ -296,7 +296,7 @@ namespace MozaPlugin.Devices
         /// PitHouse-style empty presence probe: <c>7e 00 00 deviceId chk</c>. The
         /// device responds with <c>7e 00 80 (deviceId&lt;&lt;swap) chk</c> if
         /// alive. Cheap (single 5-byte frame) and NOT tracked by
-        /// <see cref="MozaPlugin.PendingResponses"/> — absent devices don't
+        /// <see cref="AzomPlugin.PendingResponses"/> — absent devices don't
         /// pile tracked retransmits on every PollStatus tick.
         ///
         /// Used for sub-device presence detection (dash / handbrake / pedals).
@@ -337,7 +337,7 @@ namespace MozaPlugin.Devices
         /// read to the dash (dev 0x14), <c>7E 03 0E 14 00 00 01 chk</c>. A CM1
         /// answers with a group-0x8E reply (<c>7E 07 8E 41 …</c>); a tier-def CM2
         /// does not. Cheap (8-byte frame); used by
-        /// <see cref="MozaPlugin.TickCm1Discriminator"/> as a fast positive CM1
+        /// <see cref="AzomPlugin.TickCm1Discriminator"/> as a fast positive CM1
         /// signal so we don't wait out the full no-catalog timeout. See
         /// docs/protocol/devices/dash-0x14.md § "Param-manager register reads".
         /// </summary>
@@ -743,7 +743,7 @@ namespace MozaPlugin.Devices
                 // stream. (A dedicated standalone pipe is handled by the override
                 // above.)
                 case "cm2-main":
-                    return MozaPlugin.Instance?.Cm2TargetDeviceId
+                    return AzomPlugin.Instance?.Cm2TargetDeviceId
                         ?? MozaProtocol.DeviceMain;
                 case "handbrake": return MozaProtocol.DeviceHandbrake;
                 // HGP/SGP share bus dev 0x1A. On a dedicated standalone pipe the

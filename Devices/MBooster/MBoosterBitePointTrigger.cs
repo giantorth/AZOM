@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>Which way the clutch must be moving through the bite point to fire the pulse.</summary>
     public enum MBoosterBitePointDirection

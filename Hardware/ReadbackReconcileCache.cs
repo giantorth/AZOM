@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Hardware
+namespace Azom.Hardware
 {
     /// <summary>
     /// Write-on-change against a device's own readback, for devices whose setting

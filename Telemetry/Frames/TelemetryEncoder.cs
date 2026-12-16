@@ -1,6 +1,6 @@
-using MozaPlugin.Telemetry.Frames;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Compression-aware scalar encode over <see cref="CompressionTable"/>, with a

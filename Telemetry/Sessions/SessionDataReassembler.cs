@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using System.IO.Compression;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Reassembles 7c:00 type=0x01 session data chunks into the underlying

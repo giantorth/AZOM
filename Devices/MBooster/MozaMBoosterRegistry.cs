@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Multi-device owner for Moza mBooster Pedals (PID <c>0x0008</c>).
@@ -313,7 +313,7 @@ namespace MozaPlugin.Devices.MBooster
         /// </summary>
         public void Refresh()
         {
-            if (_isShuttingDown()) return;
+            if (_isShuttingDown() || DeviceIoGate.IsHeld) return;
 
             var ports = MozaPortDiscovery.Instance.EnumerateMatching(MozaUsbIds.IsMBoosterPid);
 
@@ -495,7 +495,7 @@ namespace MozaPlugin.Devices.MBooster
         /// <summary>
         /// Register a ROUTED lane — an mBooster tunneled behind a wheelbase/hub
         /// pedal port (dev 0x19) rather than on its own USB pipe. The caller
-        /// (MozaPlugin) creates the controller against the owning pipe's shared
+        /// (AzomPlugin) creates the controller against the owning pipe's shared
         /// connection and only registers it once the model-name read has
         /// confirmed an actual mBooster. Wires the same events as USB discovery;
         /// identity/detection already latched during the pre-registration probe
@@ -620,7 +620,7 @@ namespace MozaPlugin.Devices.MBooster
 
         /// <summary>
         /// Fan-out the latest game telemetry to every controller's worker.
-        /// Called from <c>MozaPlugin.DataUpdate</c> once per SimHub tick.
+        /// Called from <c>AzomPlugin.DataUpdate</c> once per SimHub tick.
         /// </summary>
         public void OnDataUpdate(in MBoosterTelemetrySnapshot snap)
         {
@@ -756,7 +756,7 @@ namespace MozaPlugin.Devices.MBooster
         /// implicit (0,0) origin and a flat plateau past the last node — the
         /// shape the retired host-side output curve
         /// (<c>CurveX</c>/<c>CurveY</c>) had. Kept for resampling saved and
-        /// imported curves onto the device curve (see MozaPlugin's curve
+        /// imported curves onto the device curve (see AzomPlugin's curve
         /// migrations and PitHousePedalsMapper).
         /// </summary>
         internal static double EvaluateCurveArbitraryX(float[] xs, float[] ys, double x)
@@ -1386,6 +1386,47 @@ namespace MozaPlugin.Devices.MBooster
                 _byIdentity.TryGetValue(identity, out var c);
                 return c;
             }
+        }
+
+        /// <summary>
+        /// Close and drop every USB lane, the same as their ports vanishing. Not
+        /// terminal: the next <see cref="Refresh"/> rediscovers them. Routed lanes
+        /// stay — they hold no port, and their owner's pipe is closed separately.
+        /// </summary>
+        public void ReleaseUsbLanes()
+        {
+            List<MBoosterDeviceController> removed;
+            lock (_lock)
+            {
+                removed = _order.Where(c => !c.IsRouted).ToList();
+                if (removed.Count == 0) return;
+                foreach (var c in removed)
+                {
+                    _byIdentity.Remove(c.Identity);
+                    _order.Remove(c);
+                }
+                _orderSnapshot = _order.ToArray();
+                Volatile.Write(ref _controllerCount, _order.Count);
+                ClearHidPairingsLocked();
+            }
+            foreach (var c in removed)
+            {
+                MozaLog.Info($"[AZOM/mBooster] Released {MBoosterDeviceController.ShortIdentity(c.Identity)} on {c.PortName}");
+                try { c.Dispose(); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Dispose: {ex.Message}"); }
+                try { CalibrationRunnerOrNull?.OnDeviceRemoved(c); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] runner OnDeviceRemoved: {ex.Message}"); }
+            }
+        }
+
+        /// <summary>
+        /// Suspend or resume the effects of every routed lane. Suspending queues the
+        /// disable frames and restores Brake Fade, so nothing stays latched when the
+        /// owner's pipe is closed on purpose.
+        /// </summary>
+        public void SetRoutedEffectsSuspended(bool on)
+        {
+            MBoosterDeviceController[] routed;
+            lock (_lock) routed = _order.Where(c => c.IsRouted).ToArray();
+            foreach (var c in routed) c.SetEffectsSuspended(on);
         }
 
         public void Dispose()

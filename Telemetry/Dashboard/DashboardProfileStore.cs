@@ -6,11 +6,11 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using MozaPlugin.Telemetry.TestMode;
+using Azom.Telemetry.TestMode;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// Builds and stores multi-stream dashboard profiles from bundled data and .mzdash files.
@@ -32,8 +32,10 @@ namespace MozaPlugin.Telemetry.Dashboard
         // `v1/gameData/<name>` and nested `v1/gameData/<seg>/<seg>/...` so we
         // don't miss those channels (Telemetry.json's `v1/gameData/patch/*`
         // namespace would otherwise be truncated to `v1/gameData/patch`).
+        // '&' and '=' are part of unit-variant names (`TyrePressureFL&kpa`,
+        // `TyreTempFrontLeft&unit=F`); without them those read as the bare name.
         private static readonly Regex RawUrlRegex =
-            new Regex(@"v1/gameData/[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)*",
+            new Regex(@"v1/gameData/[A-Za-z0-9_&=]+(?:/[A-Za-z0-9_&=]+)*",
                 RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         /// <summary>URL suffix → SimHub field mapping.</summary>
@@ -46,7 +48,7 @@ namespace MozaPlugin.Telemetry.Dashboard
         // Layer 2 of the mapping resolution: per-dashboard override (device profile
         // ChannelMappings) > THIS > Telemetry.json simhub_property >
         // StringChannelDefaults. Static because TelemetrySender constructs a
-        // throwaway store when MozaPlugin.Instance is null — both must see the
+        // throwaway store when AzomPlugin.Instance is null — both must see the
         // same overrides. Copy-on-write: SetDefaultOverrides builds a fresh dict
         // and reference-swaps; readers snapshot the reference once.
         //
@@ -84,12 +86,12 @@ namespace MozaPlugin.Telemetry.Dashboard
         /// An override supplies the value in the channel's own wire unit; a formula
         /// (<c>[prop]*100</c>) converts when the source unit differs.</para></summary>
         private static (string property, double scale) ResolveDefaultBinding(
-            string url, TelemetryChannelInfo info)
+            string url, TelemetryChannelInfo info, bool includeProfileDefaults = true)
         {
             double jsonScale = info.SimHubPropertyScale == 0 ? 1.0 : info.SimHubPropertyScale;
             string json = info.SimHubProperty ?? "";
             if (IsInternalChannel(json)) return (json, jsonScale);
-            var ov = s_defaultOverrides;
+            var ov = includeProfileDefaults ? s_defaultOverrides : null;
             if (ov != null && !string.IsNullOrEmpty(url)
                 && ov.TryGetValue(url, out var p) && !string.IsNullOrWhiteSpace(p))
                 return (p.Trim(), 1.0);
@@ -98,14 +100,17 @@ namespace MozaPlugin.Telemetry.Dashboard
 
         /// <summary>The effective default binding for a channel URL, for callers that
         /// have no <c>TelemetryChannelInfo</c> (the UI's reset-to-default path). False
-        /// when the URL isn't declared in Telemetry.json.</summary>
-        internal bool TryResolveDefaultBinding(string url, out string property, out double scale)
+        /// when the URL isn't declared in Telemetry.json.
+        /// <paramref name="includeProfileDefaults"/> false skips the active
+        /// channel-defaults profile and returns Telemetry.json's own binding.</summary>
+        internal bool TryResolveDefaultBinding(string url, out string property, out double scale,
+            bool includeProfileDefaults = true)
         {
             property = "";
             scale = 1.0;
             if (string.IsNullOrEmpty(url)) return false;
             if (!GetTelemetryMap().TryGetValue(url, out var info)) return false;
-            (property, scale) = ResolveDefaultBinding(url, info);
+            (property, scale) = ResolveDefaultBinding(url, info, includeProfileDefaults);
             return true;
         }
 
@@ -632,7 +637,7 @@ namespace MozaPlugin.Telemetry.Dashboard
                     string content = reader.ReadToEnd();
 
                     string displayName = resourceName
-                        .Replace("MozaPlugin.Data.Dashes.", "")
+                        .Replace("Azom.Data.Dashes.", "")
                         .Replace(".mzdash", "")
                         .Replace("_", " ");
 
@@ -672,7 +677,8 @@ namespace MozaPlugin.Telemetry.Dashboard
             }
         }
 
-        internal MultiStreamProfile? ParseMzdashContent(string name, string content)
+        /// <summary>Every channel URL an mzdash's text references, in discovery order.</summary>
+        internal static HashSet<string> ReferencedChannelUrls(string content)
         {
             // Extract Telemetry.get() URLs (legacy format, e.g. F1 mzdash)
             var allUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -683,6 +689,12 @@ namespace MozaPlugin.Telemetry.Dashboard
             // no Telemetry.get() wrapper).
             foreach (Match m in RawUrlRegex.Matches(content))
                 allUrls.Add(m.Value);
+            return allUrls;
+        }
+
+        internal MultiStreamProfile? ParseMzdashContent(string name, string content)
+        {
+            var allUrls = ReferencedChannelUrls(content);
 
             if (allUrls.Count == 0)
                 return null;
@@ -1103,7 +1115,7 @@ namespace MozaPlugin.Telemetry.Dashboard
             try
             {
                 var assembly = Assembly.GetExecutingAssembly();
-                using var stream = assembly.GetManifestResourceStream("MozaPlugin.Data.Telemetry.json");
+                using var stream = assembly.GetManifestResourceStream("Azom.Data.Telemetry.json");
                 if (stream == null)
                 {
                     MozaLog.Warn("[AZOM] Telemetry.json embedded resource not found");

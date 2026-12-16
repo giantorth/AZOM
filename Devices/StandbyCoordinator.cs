@@ -1,13 +1,13 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Opt-in auto-standby: puts the wheelbase into Work Mode standby after an
     /// idle period with no game and no physical input, and wakes it the moment
-    /// either returns. Extracted from MozaPlugin.
+    /// either returns. Extracted from AzomPlugin.
     ///
     /// <para>Work Mode standby fully powers down the wheel/display, so it must
     /// only engage after a genuine idle period — never immediately, never on
@@ -15,7 +15,7 @@ namespace MozaPlugin.Devices
     /// </summary>
     internal sealed class StandbyCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly MozaData _data;
         private readonly DeviceDetectionState _detectionState;
         private readonly MozaHidReader _hidReader;
@@ -57,7 +57,7 @@ namespace MozaPlugin.Devices
         private int _steer = -1, _throttle, _brake, _clutch, _handbrake, _leftPaddle, _rightPaddle, _buttonHash;
 
         internal StandbyCoordinator(
-            MozaPlugin plugin,
+            AzomPlugin plugin,
             MozaData data,
             DeviceDetectionState detectionState,
             MozaHidReader hidReader)
@@ -153,7 +153,7 @@ namespace MozaPlugin.Devices
         /// </summary>
         internal void VerifyWorkMode()
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             string? info = null, warn = null;
             lock (_applyLock)
             {
@@ -216,9 +216,9 @@ namespace MozaPlugin.Devices
         }
 
         /// <summary>
-        /// With <see cref="MozaPluginSettings.AutoStandbyWhenNoGame"/> enabled, send
+        /// With <see cref="AzomPluginSettings.AutoStandbyWhenNoGame"/> enabled, send
         /// <c>main-set-work-mode</c>=1 (standby) once the wheel has been idle for
-        /// <see cref="MozaPluginSettings.AutoStandbyTimeoutMinutes"/> with no game
+        /// <see cref="AzomPluginSettings.AutoStandbyTimeoutMinutes"/> with no game
         /// and no activity, and =0 (active) the moment a game runs or the user
         /// interacts. Idempotent — writes only when the desired value changes —
         /// so it is safe to call every DataUpdate tick and from PollStatus.
@@ -228,7 +228,7 @@ namespace MozaPlugin.Devices
         /// </summary>
         internal void Apply()
         {
-            if (MozaPlugin.IsShuttingDown) return;
+            if (AzomPlugin.IsShuttingDown) return;
             string? logLine;
             lock (_applyLock)
                 logLine = ApplyLocked();

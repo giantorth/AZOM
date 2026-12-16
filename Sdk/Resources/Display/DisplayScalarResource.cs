@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Display
+namespace Azom.Sdk.Resources.Display
 {
     /// <summary>
     /// Shared scaffolding for standalone-Display scalar resources. Identical

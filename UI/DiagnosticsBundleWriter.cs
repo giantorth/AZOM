@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
-using MozaPlugin.Devices;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.UI.BugReport;
+using Azom.Devices;
+using Azom.Diagnostics;
+using Azom.UI.BugReport;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>Writes a diagnostics bundle ZIP — to disk (atomic tmp-rename) or to a byte[] for upload.</summary>
     internal static class DiagnosticsBundleWriter
@@ -20,7 +20,7 @@ namespace MozaPlugin.UI
             public string RollingCaptureText = string.Empty;
             public IReadOnlyList<SerialTrafficCapture.Entry>? StartupSnapshot;
             public IReadOnlyList<SerialTrafficCapture.Entry>? RollingSnapshot;
-            // Serialized MozaPluginSettings JSON (may be null if unavailable).
+            // Serialized AzomPluginSettings JSON (may be null if unavailable).
             public string? SettingsJson;
             // Wheel-display application log pulled over the session layer.
             // Empty when nothing has been pulled (or the pull is disabled).
@@ -109,7 +109,7 @@ namespace MozaPlugin.UI
             manifest.AppendLine("  serial-capture-rolling.txt – rolling last-N-minutes of traffic");
             manifest.AppendLine("  diagnostics.txt          – snapshot of the Diagnostics tab text");
             if (!string.IsNullOrEmpty(content.SettingsJson))
-                manifest.AppendLine("  plugin-settings.json     – serialized MozaPluginSettings");
+                manifest.AppendLine("  plugin-settings.json     – serialized AzomPluginSettings");
             manifest.AppendLine($"  moza-log.txt             – [AZOM] log lines from MozaLog ring buffer ({logEntryCount} entries)");
             if (content.DeviceLogText.Length != 0)
                 manifest.AppendLine("  device-display-log.txt   – wheel display's own application log (session FF kind=14 pull)");

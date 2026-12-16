@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -322,7 +322,7 @@ namespace MozaPlugin.Telemetry
         /// <summary>
         /// Dashboard key this sender looks its channel mappings up under, read at each
         /// resolve (null = the wheel's ChannelMappingCoordinator.GetActiveDashboardKeyCandidates).
-        /// A CM2 sender reads its current pick (<c>MozaPlugin.Cm2MappingDashKey</c>).
+        /// A CM2 sender reads its current pick (<c>AzomPlugin.Cm2MappingDashKey</c>).
         /// </summary>
         internal Func<string>? MappingDashKeyProvider;
 
@@ -346,7 +346,7 @@ namespace MozaPlugin.Telemetry
         /// When true, the no-catalog engagement watchdog is suppressed for this sender.
         /// Set while a base-bridged dash's type is undetermined: a CM1 (group-0x35) dash
         /// never advertises a tier-def catalog, so the watchdog would otherwise loop
-        /// restarts. <see cref="MozaPlugin.TickCm1Discriminator"/> clears it (or hands off
+        /// restarts. <see cref="AzomPlugin.TickCm1Discriminator"/> clears it (or hands off
         /// to the CM1 driver) once the type is known.
         /// </summary>
         public volatile bool SuppressDisplayWatchdog;

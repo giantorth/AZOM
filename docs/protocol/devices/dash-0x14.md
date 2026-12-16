@@ -78,7 +78,7 @@ bitmask  7E 0A   32 14 14 00 <active u32 LE> <window u32 LE> <csum> (~2.4 Hz)
   outside the window — driven by colour presence alone (no flag-lit capture on this
   firmware yet, so flag on/off semantics are unconfirmed).
 
-Plugin handling: `MozaPlugin.Cm2NewLedFirmware` (persisted) is set by
+Plugin handling: `AzomPlugin.Cm2NewLedFirmware` (persisted) is set by
 `DetectCm2LedFirmwareEra` from the heartbeat vocabulary (bidirectional, so a
 downgrade recovers). `MozaDashLedDeviceManager.DisplayNewEra` emits the group-`0x32`
 path via `cm2-live-colors` / `cm2-live-bitmask`; the legacy path is unchanged.

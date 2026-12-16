@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using SimHub.Plugins.Motion.Geometry;
 
-namespace MozaPlugin.Integration.Motion
+namespace Azom.Integration.Motion
 {
     /// <summary>
     /// The pivot SimHub's VR motion compensation needs for the HMA150, which <see cref="MozaHma150BypassGeometry"/>
@@ -78,7 +78,7 @@ namespace MozaPlugin.Integration.Motion
         public static RotationCenter? Pivot(RotationCenter? last)
         {
             var seat = Volatile.Read(ref s_seat);
-            if (seat == null || !TryPivot(MozaPlugin.SharedMotionController?.RigLengthReadMm, seat.FromFrontMm,
+            if (seat == null || !TryPivot(AzomPlugin.SharedMotionController?.RigLengthReadMm, seat.FromFrontMm,
                     seat.HeightMm, out double surge, out double heave))
                 return null;
             return last != null && last.Surge == surge && last.Sway == 0.0 && last.Heave == heave
@@ -93,7 +93,7 @@ namespace MozaPlugin.Integration.Motion
         public static bool TryPlatformTilt(out double pitchDegrees, out double rollDegrees)
         {
             pitchDegrees = rollDegrees = 0.0;
-            var lane = MozaPlugin.SharedMotionController;
+            var lane = AzomPlugin.SharedMotionController;
             if (lane == null || !lane.TryManualPlatformTilt(out double pitch, out double roll)) return false;
             // SimHub's +pitch lowers the front; manual mode's raises it.
             pitchDegrees = -pitch * 180.0 / Math.PI;

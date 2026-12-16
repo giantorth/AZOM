@@ -1,11 +1,11 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Routes inbound 0xC3 / device 0x71 chunks: fc:00 acks, 7c:00 device-init

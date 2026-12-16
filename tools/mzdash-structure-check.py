@@ -28,7 +28,7 @@ VALUE_BLOCKS = {'general', 'effect', 'borderStyle', 'text', 'textEffect', 'image
 # emitted Telemetry.get() does not match these, the wheel renders the widget but the
 # plugin never streams the channel, so it sits at its design-time value forever.
 TELEMETRY_GET_RE = re.compile(r'Telemetry\.get\(\\?["\'](v1/gameData/[^"\'\\]+)\\?["\']\)')
-RAW_URL_RE = re.compile(r'v1/gameData/[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)*')
+RAW_URL_RE = re.compile(r'v1/gameData/[A-Za-z0-9_&=]+(?:/[A-Za-z0-9_&=]+)*')
 
 # Dashboard canvases MOZA ships. From Dashboard Studio's own idealDeviceInfoMap plus the
 # sizes observed across PitHouse's 47 factory dashboards — 1449x720 appears in five of

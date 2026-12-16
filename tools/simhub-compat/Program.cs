@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
-// Binary-compatibility checker: does a built MozaPlugin.dll still load under a
+// Binary-compatibility checker: does a built AzomPlugin.dll still load under a
 // given SimHub build?
 //
 // Compiling against one SimHub version bakes that version's signatures into the

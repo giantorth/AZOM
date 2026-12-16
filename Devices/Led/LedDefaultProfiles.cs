@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.Resources;
+using Azom.Settings;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     internal enum LedDefaultsKind { Wheel, Dash, Base }
 

@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     // Turns a value TextBox into an editable, slider-bound entry box — the same
     // UX the main settings page wires up by hand, packaged as an attached

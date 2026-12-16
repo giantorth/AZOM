@@ -1,32 +1,32 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using MozaPlugin.Telemetry.Display;
-using MozaPlugin.Settings;
+using Azom.Telemetry.Display;
+using Azom.Settings;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// FSR V1 (group-0x42) and CM1 (group-0x35) dashboard field mappings plus
     /// the active dashboard/page index store for both display families. The
     /// FSR1's fixed-schema fields are keyed by record-type + field id per wheel
     /// page; the CM1's flat field set lives under its own dash GUID
-    /// (<see cref="MozaPlugin.Cm1PageGuid"/>). Both share the group-0x32/0x81
+    /// (<see cref="AzomPlugin.Cm1PageGuid"/>). Both share the group-0x32/0x81
     /// select command and the "Table 7, Param 6 Written: N" page-report log.
     /// Settings are read live via <c>_plugin.Settings</c> (the field is
     /// replaced by ClearSettings, so it must never be captured).
     /// </summary>
     internal sealed class Fsr1Cm1MappingCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
 
-        internal Fsr1Cm1MappingCoordinator(MozaPlugin plugin)
+        internal Fsr1Cm1MappingCoordinator(AzomPlugin plugin)
         {
             _plugin = plugin;
         }
 
         // ── FSR V1 (group-0x42) dashboard field mappings ────────────────────
-        // Mirror the channel-mapping helpers in MozaPlugin but for the FSR V1's
+        // Mirror the channel-mapping helpers in AzomPlugin but for the FSR V1's
         // fixed-schema dashboard fields (keyed by record-type + field id, value
         // carries scaling).
 
@@ -129,7 +129,7 @@ namespace MozaPlugin.Telemetry
         internal int GetActiveFsr1Index()
         {
             // While the byte probe is armed it pins the page so a mid-sweep page-report
-            // can't scramble stepping (see MozaPlugin.Fsr1Probe.FrozenIndex). The driver,
+            // can't scramble stepping (see AzomPlugin.Fsr1Probe.FrozenIndex). The driver,
             // probe target, channel UI, and label all read through here, so they stay in
             // agreement on the frozen page for the probe's lifetime.
             int frozen = _plugin.Fsr1Probe.FrozenIndex;
@@ -161,7 +161,7 @@ namespace MozaPlugin.Telemetry
         /// Set the active FSR1 dashboard index. <paramref name="sendToWheel"/> true
         /// (user/dropdown) queues the group-0x32/0x81 select command for the sender to
         /// emit; false (wheel self-switch, parsed from the Param 6 log) just records
-        /// it. Persists per-wheel and raises <see cref="MozaPlugin.Fsr1ActiveIndexChanged"/>.
+        /// it. Persists per-wheel and raises <see cref="AzomPlugin.Fsr1ActiveIndexChanged"/>.
         /// </summary>
         internal void SetActiveFsr1Index(int index, bool sendToWheel)
         {
@@ -280,7 +280,7 @@ namespace MozaPlugin.Telemetry
 
         /// <summary>The CM1 dash's current-profile field mappings (copy-on-write snapshot), or null.</summary>
         internal Dictionary<string, Fsr1FieldMapping>? GetActiveCm1Mappings()
-            => _plugin.DeviceProfiles?.DashProfileFor(MozaPlugin.Cm1PageGuid)?.Cm1Mappings;
+            => _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm1PageGuid)?.Cm1Mappings;
 
         /// <summary>Resolve one CM1 field's user mapping, or null to use the catalog default.</summary>
         internal Fsr1FieldMapping? GetCm1FieldMapping(string fieldId)
@@ -296,7 +296,7 @@ namespace MozaPlugin.Telemetry
         internal void SetCm1FieldMapping(string fieldId, string property, double? scale)
         {
             if (string.IsNullOrEmpty(fieldId)) return;
-            var profile = _plugin.DeviceProfiles?.DashProfileFor(MozaPlugin.Cm1PageGuid);
+            var profile = _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm1PageGuid);
             if (profile == null) return;
             // COW (see SetFsr1FieldMapping): the 50 ms CM1 driver tick reads these.
             var inner = profile.Cm1Mappings;
@@ -315,7 +315,7 @@ namespace MozaPlugin.Telemetry
         /// <summary>Clear ALL CM1 field mappings (reset-to-defaults).</summary>
         internal void ClearCm1Mappings()
         {
-            var profile = _plugin.DeviceProfiles?.DashProfileFor(MozaPlugin.Cm1PageGuid, seed: false);
+            var profile = _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm1PageGuid, seed: false);
             if (profile?.Cm1Mappings == null || profile.Cm1Mappings.Count == 0) return;
             profile.Cm1Mappings = new Dictionary<string, Fsr1FieldMapping>(StringComparer.OrdinalIgnoreCase);
             _plugin.SaveSettings();
@@ -338,7 +338,7 @@ namespace MozaPlugin.Telemetry
         internal int StoredCm1Index()
         {
             if (_plugin.Settings?.Cm1ActiveDashboardByGuid != null
-                && _plugin.Settings.Cm1ActiveDashboardByGuid.TryGetValue(MozaPlugin.Cm1PageGuid, out var i))
+                && _plugin.Settings.Cm1ActiveDashboardByGuid.TryGetValue(AzomPlugin.Cm1PageGuid, out var i))
                 return i;
             return Cm1DisplayEmitter.MinDashboardIndex;
         }
@@ -356,12 +356,12 @@ namespace MozaPlugin.Telemetry
             if (_plugin.Settings != null)
             {
                 var cur = _plugin.Settings.Cm1ActiveDashboardByGuid;
-                bool changed = cur == null || !cur.TryGetValue(MozaPlugin.Cm1PageGuid, out var prev) || prev != index;
+                bool changed = cur == null || !cur.TryGetValue(AzomPlugin.Cm1PageGuid, out var prev) || prev != index;
                 if (changed)
                 {
                     // COW, as for the FSR1 index above.
                     var next = cur == null ? new Dictionary<Guid, int>() : new Dictionary<Guid, int>(cur);
-                    next[MozaPlugin.Cm1PageGuid] = index;
+                    next[AzomPlugin.Cm1PageGuid] = index;
                     _plugin.Settings.Cm1ActiveDashboardByGuid = next;
                 }
                 if (changed && !sendToWheel) _plugin.SaveSettings();

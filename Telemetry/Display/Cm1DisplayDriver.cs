@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Timers;
-using MozaPlugin.Protocol;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry.TestMode;
+using Azom.Protocol;
+using Azom.Settings;
+using Azom.Telemetry.TestMode;
 
-namespace MozaPlugin.Telemetry.Display
+namespace Azom.Telemetry.Display
 {
     /// <summary>
     /// Standalone driver for the CM1 base-bridged dash (group-0x35 keyed value stream,
@@ -20,7 +20,7 @@ namespace MozaPlugin.Telemetry.Display
     /// <see cref="Cm1DashboardCatalog"/>. Each tick streams the full set as group-0x35
     /// records (one slot per 10-record chunk, latest-wins) plus a ~1 Hz session ping;
     /// handles host-initiated dashboard selects and follows wheel-side switches via the
-    /// <c>Table 7, Param 6 Written: N</c> log (parsed in MozaPlugin). See
+    /// <c>Table 7, Param 6 Written: N</c> log (parsed in AzomPlugin). See
     /// docs/protocol/devices/ (CM1 group-0x35).
     /// </summary>
     internal sealed class Cm1DisplayDriver : IDisposable
@@ -120,7 +120,7 @@ namespace MozaPlugin.Telemetry.Display
             if (!connected) { _lastConnected = false; return; }
             if (!_lastConnected) { _lastConnected = true; SendHandshake(); }
 
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             int oneHzEvery = Math.Max(1, (int)Math.Round(1000.0 / TickIntervalMs));
 
             // ~1 Hz session ping keeps the dash engaged (latest-wins on its own slot).

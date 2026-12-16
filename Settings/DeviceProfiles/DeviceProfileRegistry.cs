@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>Which kind of device page a profile store belongs to.</summary>
     public enum DeviceProfileKind
@@ -10,12 +10,13 @@ namespace MozaPlugin.Settings
         Base = 1,
         Dash = 2,
         Fcs = 3,
+        MBooster = 4,
     }
 
     /// <summary>
     /// Every device page's own profile store, keyed by the page GUID (wheel / base:
-    /// the model's registry GUID; dash: <c>MozaPlugin.Cm2PageGuid</c> /
-    /// <c>MozaPlugin.Cm1PageGuid</c>). Serialized inside <see cref="MozaPluginSettings"/>
+    /// the model's registry GUID; dash: <c>AzomPlugin.Cm2PageGuid</c> /
+    /// <c>AzomPlugin.Cm1PageGuid</c>). Serialized inside <see cref="AzomPluginSettings"/>
     /// so a migration and its sentinel land in one save.
     ///
     /// The dicts are copy-on-write: the save debounce serializes them off-thread, so
@@ -35,12 +36,26 @@ namespace MozaPlugin.Settings
 
         public Dictionary<Guid, MozaFcsDeviceProfileStore> Fcs { get; set; }
             = new Dictionary<Guid, MozaFcsDeviceProfileStore>();
+
+        public Dictionary<Guid, MozaMBoosterDeviceProfileStore> MBoosters { get; set; }
+            = new Dictionary<Guid, MozaMBoosterDeviceProfileStore>();
     }
 
     /// <summary>Deep-copy helpers shared by the device profiles and the migration.</summary>
     internal static class DeviceProfileCopy
     {
         internal static int[]? Arr(int[]? a) => a != null ? (int[])a.Clone() : null;
+
+        /// <summary>Per-unit mBooster settings, each entry cloned.</summary>
+        internal static Dictionary<string, Devices.MBooster.MBoosterDeviceSettings> MBooster(
+            Dictionary<string, Devices.MBooster.MBoosterDeviceSettings>? src)
+        {
+            var dst = new Dictionary<string, Devices.MBooster.MBoosterDeviceSettings>(StringComparer.OrdinalIgnoreCase);
+            if (src == null) return dst;
+            foreach (var kv in src)
+                if (kv.Value != null) dst[kv.Key] = kv.Value.Clone();
+            return dst;
+        }
 
         internal static Dictionary<string, Dictionary<string, string>> Mappings(
             Dictionary<string, Dictionary<string, string>>? src)

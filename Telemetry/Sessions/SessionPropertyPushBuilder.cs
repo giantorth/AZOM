@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Session-0x01 host→wheel property push records (ff-tagged format):
@@ -211,7 +211,7 @@ namespace MozaPlugin.Telemetry.Sessions
         internal static byte[] WrapFfRecord(byte[] kindAndValue)
         {
             int size = kindAndValue.Length;                 // 4 + sizeof(value)
-            uint innerCrc = global::MozaPlugin.Telemetry.Frames.TierDefinitionBuilder
+            uint innerCrc = global::Azom.Telemetry.Frames.TierDefinitionBuilder
                 .Crc32(kindAndValue, 0, size);
 
             var body = new byte[1 + 4 + 4 + size];

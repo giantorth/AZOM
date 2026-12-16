@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Handbrake
+namespace Azom.Sdk.Resources.Handbrake
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/HandbrakeNonLinear</c>.

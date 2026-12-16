@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Diagnostics
+namespace Azom.Diagnostics
 {
     /// <summary>
     /// Ring buffer of recent firmware-debug log lines (raw wire group 0x0E,
@@ -218,7 +218,7 @@ namespace MozaPlugin.Diagnostics
 
         // A storm is live traffic, not history: ≥StormThreshold failures inside the
         // trailing window. Used to suspend host reads the wheel evidently can't
-        // service (see MozaPlugin.PollStatusCore / DeviceProber) so we stop feeding
+        // service (see AzomPlugin.PollStatusCore / DeviceProber) so we stop feeding
         // the param manager while it is already failing.
         private const int StormThreshold = 3;
         private static readonly TimeSpan StormWindow = TimeSpan.FromSeconds(10);

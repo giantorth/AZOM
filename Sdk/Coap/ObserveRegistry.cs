@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 
-namespace MozaPlugin.Sdk.Coap
+namespace Azom.Sdk.Coap
 {
     /// <summary>
     /// Tracks CoAP Observe (RFC 7641) subscribers indexed by URI suffix. A

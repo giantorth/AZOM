@@ -73,6 +73,6 @@ answer get bits set in `DetectedDeviceMask`, and subsequent traffic is
 gated on detection (e.g. flag-LED writes wait for dash detection because
 flag LEDs live on the dash sub-device).
 
-See [`MozaPlugin.ProbeMozaDevice`](../../../MozaPlugin.cs) for the probe
+See [`AzomPlugin.ProbeMozaDevice`](../../../AzomPlugin.cs) for the probe
 flow and [`Devices/MozaDeviceConstants.cs`](../../../Devices/MozaDeviceConstants.cs)
 for the device-ID enumeration.

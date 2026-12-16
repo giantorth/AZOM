@@ -137,7 +137,7 @@ The plugin only reads the flag (`base-torque-boost`), every 5 s, and only on an
 R16 Ultra (hardware code `D12`), R21 Ultra (`D11`) or R25 that reports firmware ≥ 1.2.12.4.
 When it reads 1, `MozaData.BaseRatedNm` adds 2 Nm to the model's rating, which
 raises the Base-tab torque graph's scale, the top of the Base Torque Output
-slider (set in Nm; the wire value stays the %) and `AZOM.TorqueLimit`.
+slider (set in Nm; the wire value stays the %) and `AzomPlugin.TorqueLimit`.
 
 #### FFB effect equalizer — 10 bands (fw ≥ 1.2.10.10)
 
@@ -387,7 +387,7 @@ which returns the hardware model string (`RS21-D05-MC WB`), not a numeric versio
 >
 > The detect-time burst rides the `BaseAmbientProbed` latch and so fires exactly
 > once; in that bundle it was also *never retried*, because the read was tracked
-> against a `PendingResponseTracker` that `MozaPlugin.Instance` had not published
+> against a `PendingResponseTracker` that `AzomPlugin.Instance` had not published
 > yet (fixed by constructor injection in the same commit). Since a lost reply
 > costs the whole session — no LFE, no 10-band EQ, no "Wheelbase LFE haptics"
 > device — `PollStatusCore` now re-issues all three probes on its 5 s tick while

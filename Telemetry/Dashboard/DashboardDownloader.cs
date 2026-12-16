@@ -4,12 +4,12 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Diagnostics;
+using Azom.Protocol;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// Downloads dashboard mzdash files from the wheel via session 0x0B.

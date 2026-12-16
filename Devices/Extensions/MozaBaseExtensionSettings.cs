@@ -1,6 +1,8 @@
-using MozaPlugin.Settings;
+using Azom.Settings;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Wheel-base ambient LED settings stored in SimHub device profiles.
@@ -36,17 +38,26 @@ namespace MozaPlugin.Devices.Extensions
         public bool LegacyLfeImported { get; set; }
 
         /// <summary>
+        /// The device's ShakeIt Haptics section, held while its definition has no
+        /// HapticsFeature (Wheelbase LFE on the plugin tab) — SimHub drops a missing
+        /// section's settings on save. Null when there is nothing to hand back.
+        /// See MozaBaseDeviceExtension.BackUpHapticsFromSavedFile.
+        /// </summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public JToken? HapticsBackup { get; set; }
+
+        /// <summary>
         /// Capture current base ambient state from the plugin. When
         /// <paramref name="profile"/> is provided, prefer profile values over
         /// the flat-field fallback — the new R5 source of truth.
         /// </summary>
-        public void CaptureFromCurrent(MozaPluginSettings settings, MozaData data,
+        public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
             MozaBaseDeviceProfile? profile = null)
         {
             int Pick(int p, int s) => p >= 0 ? p : s;
             if (profile != null)
             {
-                BaseAmbientBrightness     = Pick(profile.BaseAmbientBrightness,     settings.BaseAmbientBrightness);
+                BaseAmbientBrightness     = profile.BaseAmbientBrightness;
                 BaseAmbientStandbyMode    = Pick(profile.BaseAmbientStandbyMode,    settings.BaseAmbientStandbyMode);
                 BaseAmbientIndicatorState = Pick(profile.BaseAmbientIndicatorState, settings.BaseAmbientIndicatorState);
                 BaseAmbientSleepMode      = Pick(profile.BaseAmbientSleepMode,      settings.BaseAmbientSleepMode);
@@ -72,7 +83,7 @@ namespace MozaPlugin.Devices.Extensions
         /// Does NOT write to hardware — caller routes through
         /// <c>ApplyBaseAmbientToHardware</c> after this.
         /// </summary>
-        public void ApplyTo(MozaPluginSettings settings, MozaData data, MozaBaseDeviceProfile? profile = null)
+        public void ApplyTo(AzomPluginSettings settings, MozaData data, MozaBaseDeviceProfile? profile = null)
         {
             if (BaseAmbientBrightness     >= 0) data.BaseAmbientBrightness     = BaseAmbientBrightness;
             if (BaseAmbientStandbyMode    >= 0) data.BaseAmbientStandbyMode    = BaseAmbientStandbyMode;

@@ -11,7 +11,8 @@ namespace MozaControls
     /// <summary>
     /// Rounded status pill: a coloured dot and a short state text. Uses the
     /// theme's brushes where present (plugin tab), else the same colours
-    /// (ShakeIt editor).
+    /// (ShakeIt editor). Set through <see cref="Show"/> or by binding
+    /// <see cref="Text"/> and <see cref="Tone"/>.
     /// </summary>
     public class StatusPill : Border
     {
@@ -42,10 +43,40 @@ namespace MozaControls
             Child = row;
         }
 
+        public static readonly DependencyProperty TextProperty =
+            DependencyProperty.Register(nameof(Text), typeof(string), typeof(StatusPill),
+                new PropertyMetadata("", OnLookChanged));
+
+        public string Text
+        {
+            get => (string)GetValue(TextProperty);
+            set => SetValue(TextProperty, value);
+        }
+
+        public static readonly DependencyProperty ToneProperty =
+            DependencyProperty.Register(nameof(Tone), typeof(StatusTone), typeof(StatusPill),
+                new PropertyMetadata(StatusTone.Muted, OnLookChanged));
+
+        public StatusTone Tone
+        {
+            get => (StatusTone)GetValue(ToneProperty);
+            set => SetValue(ToneProperty, value);
+        }
+
+        private static void OnLookChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+            ((StatusPill)d).Apply();
+
         public void Show(string text, StatusTone tone)
         {
-            _text.Text = text;
-            _dot.Fill = tone switch
+            Text = text;
+            Tone = tone;
+            Apply();
+        }
+
+        private void Apply()
+        {
+            _text.Text = Text;
+            _dot.Fill = Tone switch
             {
                 StatusTone.Green => ThemeBrush("GreenBrush", GreenFallback),
                 StatusTone.Cyan => ThemeBrush("CyanBrush", CyanFallback),

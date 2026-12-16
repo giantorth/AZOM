@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading;
 using Microsoft.Win32;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>Where the current port list came from.</summary>
     public enum MozaDiscoverySource

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// Thin wrapper over <c>SimHub.Logging.Current</c> that mirrors every
@@ -21,7 +21,7 @@ namespace MozaPlugin
         // insert under the global lock at frame rate. Everything else logs
         // unconditionally. Default OFF so steady-state frame traffic can't evict
         // the connect/handshake history from the ring; the wire trace carries the
-        // same bytes into the same bundle. MozaPluginSettings.VerboseWireDebugLog
+        // same bytes into the same bundle. AzomPluginSettings.VerboseWireDebugLog
         // turns it back on. Applies before settings load too, so a slow cold start
         // doesn't log frames the user never asked for.
         public static volatile bool WireDebugEnabled = false;

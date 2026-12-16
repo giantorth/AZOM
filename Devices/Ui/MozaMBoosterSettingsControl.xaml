@@ -1,0 +1,46 @@
+<UserControl x:Class="Azom.Devices.Ui.MozaMBoosterSettingsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:MozaControls"
+             xmlns:ui="clr-namespace:Azom.UI"
+             xmlns:res="clr-namespace:Azom.Resources"
+             xmlns:profilescommon="clr-namespace:SimHub.Plugins.ProfilesCommon;assembly=SimHub.Plugins"
+             Padding="14"
+             TextElement.Foreground="{DynamicResource TextBrush}"
+             TextElement.FontFamily="{DynamicResource FontUi}"
+             TextElement.FontSize="13">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- No ScrollViewer: SimHub's device host scrolls. -->
+    <StackPanel>
+        <!-- Shared plugin status banners, so users who only visit the device
+             page still see them. -->
+        <ui:PluginBanners/>
+
+        <!-- This page's own profile list, while it holds the mBooster settings
+             (bound in code-behind), with their Pedals preset import, centred on
+             the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
+        <StackPanel x:Name="DeviceProfileRow" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,4,0,8" Visibility="Collapsed">
+            <Button x:Name="ImportPresetButton"
+                    Style="{StaticResource MozaIconButton}"
+                    Content="{StaticResource IconImport}"
+                    ToolTip="{x:Static res:Strings.Import_DialogTitle}"
+                    VerticalAlignment="Top" Margin="0,0,8,0"
+                    Visibility="Collapsed"
+                    Click="ImportPresetButton_Click"/>
+            <profilescommon:ProfileList x:Name="DeviceProfileList" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- The plugin pane's mBooster tab, here while the source is Device.
+             Hosts the shared MBoosterSettingsPanel (set in code-behind). -->
+        <ContentControl x:Name="MBoosterSettingsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+    </StackPanel>
+</UserControl>

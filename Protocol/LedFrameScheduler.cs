@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>Live LED zones on one connection. Declaration order is the tie-break priority.</summary>
     public enum LedZone

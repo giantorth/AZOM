@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>Where the Bite Point trigger and its calibration read the clutch position.</summary>
     public enum MBoosterBitePointSource

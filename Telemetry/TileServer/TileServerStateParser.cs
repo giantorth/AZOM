@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Telemetry.Sessions;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Telemetry.TileServer
+namespace Azom.Telemetry.TileServer
 {
     /// <summary>
     /// Decodes session 0x03 tile-server state blobs pushed by the wheel. Uses

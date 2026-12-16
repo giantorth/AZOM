@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Sliding-window bandwidth gate for the serial write loop (115200 baud =

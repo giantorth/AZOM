@@ -4,13 +4,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Threading;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
-using MozaPlugin.UI;
+using Azom.Devices.MBooster;
+using Azom.Resources;
+using Azom.UI;
 using SimHub.Plugins.Styles;
 using SimHub.Plugins.UI;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>A ShakeIt effect that works from the clutch bite point.</summary>
     internal interface IClutchBitePointSettings
@@ -36,7 +36,7 @@ namespace MozaPlugin.Integration
     /// <summary>
     /// Clutch and Bite Point sections (clutch source, calibration status, Calibrated/Manual
     /// picker and Trigger Input Level) for the ShakeIt clutch effect editors — the same plugin state the
-    /// mBooster tab's card shows (MozaPlugin.MBoosterBitePoint.cs). The source picker is
+    /// mBooster tab's card shows (AzomPlugin.MBoosterBitePoint.cs). The source picker is
     /// locked to the mBooster pedal while the plugin tab drives an mBooster clutch. Trigger Input
     /// Level shows the calibrated value read-only while it is in use, else the
     /// effect's editable fallback. Polls while on screen.
@@ -123,12 +123,12 @@ namespace MozaPlugin.Integration
 
             _reset.Click += (s, e) =>
             {
-                MozaPlugin.Instance?.ResetClutchBitePoint();
+                AzomPlugin.Instance?.ResetClutchBitePoint();
                 Refresh();
             };
             _source.SelectionChanged += (s, e) =>
             {
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin == null || _refreshing || _source.SelectedIndex < 0) return;
                 plugin.ChosenBitePointSource = (MBoosterBitePointSource)_source.SelectedIndex;
                 Refresh();
@@ -144,7 +144,7 @@ namespace MozaPlugin.Integration
             };
             _model.PctEdited += pct =>
             {
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin == null || _refreshing) return;
                 if (!UsesCalibration(plugin, plugin.ClutchBitePointInfo())) _effect.TriggerLevelPct = pct;
             };
@@ -156,7 +156,7 @@ namespace MozaPlugin.Integration
 
         private async void EditFormula()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
             string? formula = await FormulaEditing.EditAsync(this, plugin.ChannelFormulaEngine,
                 plugin.BitePointSourceFormula, Strings.Label_ClutchSource);
@@ -166,12 +166,12 @@ namespace MozaPlugin.Integration
         }
 
         // Trigger Input Level shows the calibration while the effect is using it.
-        private bool UsesCalibration(MozaPlugin plugin, in MozaPlugin.BitePointInfo info) =>
+        private bool UsesCalibration(AzomPlugin plugin, in AzomPlugin.BitePointInfo info) =>
             _effect.UseCalibratedBitePoint && info.IsCalibrated && !string.IsNullOrEmpty(plugin.CurrentGameName);
 
         private void Refresh()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
             var info = plugin.ClutchBitePointInfo();
             _refreshing = true;
@@ -189,7 +189,7 @@ namespace MozaPlugin.Integration
                 _sourceValue.Text = plugin.TryGetBitePointClutchPosition(out double clutch01)
                     ? Math.Round(clutch01 * 100) + "%" : "—";
 
-                _status.Text = MozaPlugin.BitePointValueText(info);
+                _status.Text = AzomPlugin.BitePointValueText(info);
                 _indicator.Show(info, plugin.BitePointCalibrationState, plugin.BitePointLastLaunch);
                 _reset.IsEnabled = info.IsCalibrated && !info.Inherited;
                 _useCalibratedRow.Visibility = info.IsCalibrated ? Visibility.Visible : Visibility.Collapsed;

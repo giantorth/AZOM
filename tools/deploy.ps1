@@ -4,9 +4,9 @@
     Build the MOZA plugin, swap it into SimHub, and relaunch.
 
 .DESCRIPTION
-    Gracefully closes SimHub (so its file lock on MozaPlugin.dll releases),
+    Gracefully closes SimHub (so its file lock on AzomPlugin.dll releases),
     runs dotnet build -c <Configuration> with SIMHUB_PATH set (which fires the
-    CopyToSimHub MSBuild target in MozaPlugin.csproj), then relaunches SimHub.
+    CopyToSimHub MSBuild target in AzomPlugin.csproj), then relaunches SimHub.
 
     If the build fails, SimHub is NOT relaunched — that way you don't end up
     with the previous DLL silently running while you think the new one is live.
@@ -45,9 +45,9 @@ $ErrorActionPreference = 'Stop'
 # Resolve paths. Script lives in <repo>/tools/, so the repo root is one level up.
 # ---------------------------------------------------------------------------
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$csproj   = Join-Path $repoRoot 'MozaPlugin.csproj'
+$csproj   = Join-Path $repoRoot 'AzomPlugin.csproj'
 if (-not (Test-Path $csproj)) {
-    throw "MozaPlugin.csproj not found at '$csproj' — is this script still in <repo>/tools/?"
+    throw "AzomPlugin.csproj not found at '$csproj' — is this script still in <repo>/tools/?"
 }
 
 if (-not $SimHubPath) { $SimHubPath = $env:SIMHUB_PATH }
@@ -138,8 +138,9 @@ if ($buildExit -ne 0) {
 }
 
 # Clean up stale per-culture satellite folders left by older builds. We used to
-# ship localized resources as satellite assemblies under SimHub/<culture>/; the
-# current build embeds them in MozaPlugin.dll so those folders are dead weight.
+# ship localized resources as satellite assemblies under SimHub/<culture>/ (as
+# MozaPlugin.resources.dll, from AZOM 1.x); the current build embeds them in
+# AzomPlugin.dll so those folders are dead weight.
 # If they still exist alongside the new DLL, .NET may try to load the (now
 # possibly out-of-date) satellites for the current culture instead of the
 # embedded resources. Safe to delete unconditionally — nothing else in SimHub

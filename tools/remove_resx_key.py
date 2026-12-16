@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove keys from every MozaPlugin resx file + Strings.Designer.cs.
+"""Remove keys from every AzomPlugin resx file + Strings.Designer.cs.
 
 Counterpart to tools/add_resx_strings.py for retiring a string. Every key is
 removed from all locales and from the Designer accessor in one run, so the

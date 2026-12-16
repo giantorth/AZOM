@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MozaPlugin.UI.BugReport
+namespace Azom.UI.BugReport
 {
     /// <summary>
     /// Ring of this session's upload attempts with their full failure detail.

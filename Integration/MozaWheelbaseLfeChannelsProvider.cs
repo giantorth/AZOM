@@ -8,7 +8,7 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Settings;
 using SimHub.Plugins.Devices;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
     /// ShakeIt Motors channels provider for the wheelbase LFE (cmd 0x2D/0x77,
@@ -19,7 +19,7 @@ namespace MozaPlugin.Integration
     /// SimHub's tone mixer calls <see cref="UpdateOutput"/> every data tick with the
     /// mixed per-channel (gain 0..1, frequency Hz); values are forwarded to
     /// <see cref="Devices.BaseLfeEffectWorker"/> through
-    /// <see cref="MozaPlugin.Instance"/> so the worker stays the single wire owner.
+    /// <see cref="AzomPlugin.Instance"/> so the worker stays the single wire owner.
     ///
     /// A NEW effect defaults to ONE enabled output (Oscillator 1). The base sums
     /// all three slots into one physical actuator, so enabling all three by
@@ -51,7 +51,7 @@ namespace MozaPlugin.Integration
 
         public string DefaultSettingsKey => "MozaWheelbaseLfe";
 
-        public bool IsConnected => MozaPlugin.Instance?.IsBaseLfeHapticsReady == true;
+        public bool IsConnected => AzomPlugin.Instance?.IsBaseLfeHapticsReady == true;
 
         public List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager) => _channels;
 
@@ -87,7 +87,7 @@ namespace MozaPlugin.Integration
 
         public void UpdateOutput(Dictionary<int, ChannelValue> values)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
             double g0 = 0, f0 = 0, g1 = 0, f1 = 0, g2 = 0, f2 = 0;
             if (values != null)
@@ -99,7 +99,7 @@ namespace MozaPlugin.Integration
             plugin.PostShakeItLfeChannels(g0, f0, g1, f1, g2, f2);
         }
 
-        public void Stop() => MozaPlugin.Instance?.ClearShakeItLfeChannels();
+        public void Stop() => AzomPlugin.Instance?.ClearShakeItLfeChannels();
 
         // Capture-verified oscillator band: ABS runs down to 5 Hz; the wire freq
         // field saturates at 200 Hz.

@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>Controller mode as written with <c>0x1E/03</c> and reported by <c>0x9F/03</c>.</summary>
     public enum MotionMode : byte

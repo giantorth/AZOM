@@ -81,7 +81,7 @@ CDC device.
 
 | Category    | Connection class                                                          | Probe target                                                          |
 |-------------|---------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| `Wheelbase` | [`MozaSerialConnection`](../../../Protocol/MozaSerialConnection.cs) wired in [`MozaPlugin.cs`](../../../MozaPlugin.cs) | `MozaProbeTarget.BaseAndHub` — base probe (group `0x2B`) + hub probe (group `0x64`) |
+| `Wheelbase` | [`MozaSerialConnection`](../../../Protocol/MozaSerialConnection.cs) wired in [`AzomPlugin.cs`](../../../AzomPlugin.cs) | `MozaProbeTarget.BaseAndHub` — base probe (group `0x2B`) + hub probe (group `0x64`) |
 | `Ab9`       | [`MozaAb9DeviceManager`](../../../Devices/MozaAb9DeviceManager.cs) — one shared lane for the AB9 (`0x1000`) and AB6 (`0x1002`); with both attached only the first-enumerated one is claimed | `MozaProbeTarget.Ab9` — identity probe (group `0x09` dev `0x12`, accepts `0x89` response) |
 | `MBooster`  | [`MBoosterDeviceController`](../../../Devices/MBooster/MBoosterDeviceController.cs) (multi-device under [`MozaMBoosterRegistry`](../../../Devices/MBooster/MozaMBoosterRegistry.cs)) | `MozaProbeTarget.MBooster` — registry-only by design; mBooster has no application handshake (see [`mbooster.md`](mbooster.md)) so probe fallback is a no-op |
 | `Pedals`    | Pedals (`dev 0x19`) are enumerated as a sub-device on whichever CDC pipe carries them — the wheelbase pipe (base-attached), the dedicated `Hub` pipe (hub-attached, e.g. a base model with no pedal port), or an S12 pedal vibration unit's own USB pipe (pedals wired into the S12, see [`pedal-haptics.md`](pedal-haptics.md#pedals-wired-into-the-unit)). The owning pipe is recorded in `DeviceDetectionState.PedalsOwner` so settings reads + calibration writes route to it. (Pedals are never opened as their OWN dedicated CDC connection.) | *(no dedicated probe target — found via presence probe `0x00 0x19` on the base, hub and S12 pipes)* |
@@ -119,7 +119,7 @@ writes are live `VID_346E` serial interfaces on a non-`usbser` driver;
 every other COM port has no MOZA `Enum\USB` key and is never opened.
 Only without a usable registry walk (Wine without sysfs) are
 unclassified ports swept. Both paths use the per-connection PID filter
-lambdas in `MozaPlugin.cs` and `MozaAb9DeviceManager.cs`.
+lambdas in `AzomPlugin.cs` and `MozaAb9DeviceManager.cs`.
 
 ## Hub-on-wheelbase-pipe
 

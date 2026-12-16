@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Motor
+namespace Azom.Sdk.Resources.Motor
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/EqualizerAmp</c>. The
@@ -78,7 +78,7 @@ namespace MozaPlugin.Sdk.Resources.Motor
             for (int i = 0; i < Bands.Length; i++)
             {
                 if (map.TryGetValue(Bands[i].Key, out int value))
-                    _hardware.WriteIfBaseConnected(Bands[i].Command, value);
+                    _hardware.WriteOverrideIfBaseConnected(Bands[i].Command, value);
             }
             return CoapResourceResponse.Valid();
         }

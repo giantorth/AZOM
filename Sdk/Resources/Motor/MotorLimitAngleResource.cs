@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Motor
+namespace Azom.Sdk.Resources.Motor
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/LimitAngle</c>. This is
@@ -23,7 +23,7 @@ namespace MozaPlugin.Sdk.Resources.Motor
     /// POST consumes the same shape and writes <c>base-max-angle</c> +
     /// <c>base-limit</c>. Missing keys are tolerated as "leave that value
     /// alone" — the underlying writes are gated on
-    /// <see cref="HardwareApplier.WriteIfBaseConnected"/>'s &lt; 0 sentinel
+    /// <see cref="HardwareApplier.WriteOverrideIfBaseConnected"/>'s &lt; 0 sentinel
     /// when we pass -1.
     /// </para>
     /// </remarks>
@@ -80,9 +80,9 @@ namespace MozaPlugin.Sdk.Resources.Motor
             // if max-angle is written while the old (higher) limit still stands. Lower
             // the limit first. See SteerLockWriteHandler for the capture rationale.
             if (map.TryGetValue("LimitAngle", out int limit))
-                _hardware.WriteIfBaseConnected("base-limit", limit / 2);
+                _hardware.WriteOverrideIfBaseConnected("base-limit", limit / 2);
             if (map.TryGetValue("GameMaximumAngle", out int gameMax))
-                _hardware.WriteIfBaseConnected("base-max-angle", gameMax / 2);
+                _hardware.WriteOverrideIfBaseConnected("base-max-angle", gameMax / 2);
 
             return CoapResourceResponse.Valid();
         }

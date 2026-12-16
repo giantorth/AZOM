@@ -3,12 +3,12 @@ using System.Drawing;
 using System.Threading;
 using BA63Driver.Interfaces;
 using BA63Driver.Mapper;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 using SerialDash;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     /// <summary>
     /// A virtual ILedDeviceManager for the MOZA CM2/CM1 dashboard.
@@ -17,7 +17,7 @@ namespace MozaPlugin.Devices.Led
     /// The rim is a wheel-style 16-LED strip in physical order
     /// [flag 1-3][RPM 1-10][flag 4-6]. SimHub feeds a single telemetry array in
     /// that order; the wire path depends on the meter firmware era
-    /// (MozaPlugin.Cm2HasNewLedFirmware, auto-detected from the 0x0E heartbeat):
+    /// (AzomPlugin.Cm2HasNewLedFirmware, auto-detected from the 0x0E heartbeat):
     ///
     /// Legacy RPM-ramp firmware (meter_diag.c:89):
     ///   RPM  → 10-bit on/off bitmask (dash-send-telemetry, 41 FD DE) + live
@@ -175,7 +175,7 @@ namespace MozaPlugin.Devices.Led
             }
         }
 
-        public bool IsConnected() => MozaPlugin.Instance?.IsDashDetected ?? false;
+        public bool IsConnected() => AzomPlugin.Instance?.IsDashDetected ?? false;
 
         public string GetSerialNumber() => "MOZA-DASH-VIRTUAL";
 
@@ -282,7 +282,7 @@ namespace MozaPlugin.Devices.Led
                 // override" components) on top, and then process the single merged
                 // array by position.
 
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin == null || !plugin.Data.IsConnected || !plugin.IsDashDetected)
                     return;
 
@@ -458,7 +458,7 @@ namespace MozaPlugin.Devices.Led
         /// before the mask, send-on-change, gated on the host-drive latch like every
         /// other path. The keepalive cadence is in <see cref="TickKeepalive"/>.
         /// </summary>
-        private void DisplayNewEra(MozaPlugin plugin, Color[] ledColors, DateTime now)
+        private void DisplayNewEra(AzomPlugin plugin, Color[] ledColors, DateTime now)
         {
             if (!_hostDriveEngaged) return;
             int count = Math.Min(ledColors.Length, TotalLedCount);
@@ -512,9 +512,9 @@ namespace MozaPlugin.Devices.Led
         /// </summary>
         internal void TickKeepalive()
         {
-            if (MozaPlugin.IsShuttingDown || _hostClosed) return;
+            if (AzomPlugin.IsShuttingDown || _hostClosed) return;
 
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.Data.IsConnected || !plugin.IsDashDetected) return;
             if (!_hostDriveEngaged) return;
             // Upload stand-down: only Display() clears _uploadPaused and re-arms the
@@ -581,7 +581,7 @@ namespace MozaPlugin.Devices.Led
         /// chunk short — byte-for-byte as PitHouse in cm2(1).pcapng), one coalescing
         /// slot per chunk. All 16 LEDs sent; the bitmask window spans the full strip
         /// so flag colours light alongside their active bits.</summary>
-        private void SendNewEraColorChunks(MozaPlugin plugin, Color[] colors, int count)
+        private void SendNewEraColorChunks(AzomPlugin plugin, Color[] colors, int count)
         {
             const int ledsPerChunk = 5;
             int chunkIdx = 0;
@@ -610,7 +610,7 @@ namespace MozaPlugin.Devices.Led
         /// non-black colour — an off LED keeps its last colour, since the bitmask
         /// handles on/off. No throttle: this is the live, non-persistent register.
         /// </summary>
-        private void SyncRpmColors(MozaPlugin plugin, Color[] rpmColors)
+        private void SyncRpmColors(AzomPlugin plugin, Color[] rpmColors)
         {
             for (int i = 0; i < RpmLedCount && i < rpmColors.Length; i++)
             {
