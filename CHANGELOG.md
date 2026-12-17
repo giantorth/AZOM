@@ -39,6 +39,8 @@ All notable changes to the AZOM plugin are documented here.
 - **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
 - **Wheel button LEDs play SimHub effects such as waves;** a dark button now shows black instead of the wheel's stored colour.
 - **Wheel button LEDs follow SimHub on wheel firmware 1.2.8.45;** they stayed on their static colours.
+- **A CS V2P wheel no longer also shows the CS device as connected;** only its own device drives its LEDs.
+- **The CS V2P wheel is named MOZA CS V2P instead of MOZA CS V2;** with individual wheel recognition on, its Control Mapper mappings need to be made again.
 
 ## [1.7.8]
 

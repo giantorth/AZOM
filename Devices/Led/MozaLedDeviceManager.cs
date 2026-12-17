@@ -510,7 +510,7 @@ namespace Azom.Devices.Led
             // or device 1 standing in.
             var modelName = p.Data.WheelModelName;
             if (string.IsNullOrEmpty(modelName)
-                || !modelName.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+                || !string.Equals(WheelModelInfo.ExtractPrefix(modelName), expectedPrefix, StringComparison.OrdinalIgnoreCase))
                 return false;
 
             var attached = p.GetCurrentWheelDevice();

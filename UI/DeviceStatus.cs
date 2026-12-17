@@ -134,11 +134,8 @@ namespace Azom.UI
                     if (device == null) return false;
                     if (!device.IsModelSpecific) return !forAdd;
                     if (Model.Length == 0 || device.Number != DeviceNumber) return false;
-                    // Same rule as AzomPlugin.IsModelSpecificExtensionActive; adding
-                    // takes the one definition DeployForModel writes for this model.
-                    return forAdd
-                        ? string.Equals(device.Prefix, WheelModelInfo.ExtractPrefix(Model), StringComparison.OrdinalIgnoreCase)
-                        : Model.StartsWith(device.Prefix, StringComparison.OrdinalIgnoreCase);
+                    // Same rule as AzomPlugin.IsWheelDeviceExtensionActive.
+                    return string.Equals(device.Prefix, WheelModelInfo.ExtractPrefix(Model), StringComparison.OrdinalIgnoreCase);
                 }
                 case DeviceIdentityKind.DashCm1:
                     return MozaDeviceConstants.IsDashCm1Device(deviceTypeId);

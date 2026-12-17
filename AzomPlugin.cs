@@ -734,10 +734,12 @@ namespace Azom
             if (string.IsNullOrEmpty(modelName) || active.Count == 0)
                 return false;
 
+            // Exact resolved prefix, not StartsWith: "CS V2.1" must not match the "CS" device.
+            var prefix = WheelModelInfo.ExtractPrefix(modelName);
             foreach (var device in active)
             {
                 if ((number == null || device.Number == number)
-                    && modelName.StartsWith(device.Prefix, StringComparison.OrdinalIgnoreCase))
+                    && string.Equals(device.Prefix, prefix, StringComparison.OrdinalIgnoreCase))
                     return true;
             }
 
