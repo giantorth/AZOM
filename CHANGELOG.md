@@ -38,6 +38,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a profile switch after a Base tab edit now writes the new profile's values, and a value the base reports differently is written again instead of being saved into the profile.
 - **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
 - **Wheel button LEDs play SimHub animations such as waves;** on the KS Pro they didn't animate.
+- **Wheel button LEDs follow SimHub on wheel firmware 1.2.8.45;** they stayed on their static colours.
 
 ## [1.7.8]
 

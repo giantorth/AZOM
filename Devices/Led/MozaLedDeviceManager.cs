@@ -1128,10 +1128,7 @@ namespace Azom.Devices.Led
                         int buttonBitmask = ButtonWireActive(plugin, buttonLit, buttonSlots,
                             modelInfo.ButtonLedsDimmingOnly);
 
-                        // Bitmask window is the wheel's full button set for non-contiguous
-                        // layouts (CS V2.1 → 0x034B; its firmware leaves buttons dark when
-                        // window=0), and 0 for contiguous-button wheels — exactly what
-                        // PitHouse sends per wheel. See WheelModelInfo.ButtonWindowMask.
+                        // Window = the wheel's full button set; see WheelModelInfo.ButtonWindowMask.
                         var layout = ButtonLayout(plugin, buttonCount, buttonMap);
                         if (layout != null)
                         {
@@ -1606,8 +1603,8 @@ namespace Azom.Devices.Led
 
         /// <summary>
         /// Button active mask as sent: every driven slot while the zone is owned, with a
-        /// dark button carried as black. PitHouse holds every button bit on every rim
-        /// captured (KS Pro <c>0x3FF</c>, VGS <c>0xFF</c>, CS V2.1 <c>0x34B</c>); a KS Pro fed
+        /// dark button carried as black. PitHouse holds every button bit in the older
+        /// captures (KS Pro <c>0x3FF</c>, VGS <c>0xFF</c>, CS V2.1 <c>0x34B</c>); a KS Pro fed
         /// the lit subset didn't show a SimHub button wave (bug report N8K70Q3B). Past the hold a
         /// dark frame goes out as <c>active=0</c>. Dimming-only buttons ignore the colour,
         /// so they keep the lit subset. Caller holds <see cref="_emitLock"/>.

@@ -29,19 +29,16 @@ namespace Azom.Devices
 
         /// <summary>
         /// Window mask for the button-LED bitmask (the 8-byte active+window form,
-        /// <see cref="MozaLedDeviceManager.BuildWindowedBitmaskBytes"/>). PitHouse
-        /// drives wheels with a non-contiguous <see cref="ButtonLedMap"/> using
-        /// window = the full set of mapped protocol indices; CS V2.1 firmware leaves
-        /// its buttons dark unless this window is present (verified in idk.pcapng →
-        /// 0x034B). Contiguous-button wheels (CS Pro, VGS …) are driven with window
-        /// = 0 by PitHouse (verified in the CS Pro captures), so they return 0 and
-        /// keep their existing behaviour.
+        /// <see cref="MozaLedDeviceManager.BuildWindowedBitmaskBytes"/>): every button
+        /// LED's protocol index. PitHouse 1.4.2.7 sends this on a CS Pro running wheel
+        /// fw 1.2.8.45 (0xFF); with window 0 a KS Pro on that firmware kept its buttons
+        /// on their static colours (bug report SWXF2WFE). CS V2.1 needs it too (0x034B).
         /// </summary>
         public int ButtonWindowMask
         {
             get
             {
-                if (ButtonLedMap == null) return 0;
+                if (ButtonLedMap == null) return ButtonLedCount > 0 ? (1 << ButtonLedCount) - 1 : 0;
                 int mask = 0;
                 foreach (int idx in ButtonLedMap) mask |= (1 << idx);
                 return mask;

@@ -139,19 +139,23 @@ knobs it lights.
 7E 0A 3F 17 1A 01 [active_mask:u32 LE] [window_mask:u32 LE] [checksum]
 ```
 
-Same 8-byte `active+window` form as RPM. The button `window_mask` is **per-wheel**:
-PitHouse drives wheels whose button layout is non-contiguous with `window` = the
-full set of mapped protocol indices, and contiguous-button wheels with `window = 0`:
+Same 8-byte `active+window` form as RPM. The button `window_mask` is the wheel's
+full set of button protocol indices:
 
 | Wheel | Button layout | `window_mask` | Capture |
 |-------|---------------|---------------|---------|
 | CS V2.1 | non-contiguous (indices 0,1,3,6,8,9) | `0x0000034b` — **buttons stay dark when 0** | `idk.pcapng` |
-| CS Pro (W17) | contiguous (0..7) | `0x00000000` | `automobilista2-nebula-pithouse.pcapng` |
+| CS Pro (W17), wheel fw 1.2.8.45, PitHouse 1.4.2.7 | contiguous (0..7) | `0x000000ff` on 445 of 447 writes | `sim/logs/bridge-csp-btnled-20261216-211036.jsonl` (moza-simulator) |
+| CS Pro (W17), older | contiguous (0..7) | `0x00000000` | `automobilista2-nebula-pithouse.pcapng` |
 
-The plugin derives this from `WheelModelInfo.ButtonWindowMask` (OR of the
-`ButtonLedMap` bits when the map is non-null, else `0`).
+Older captures drove contiguous-button wheels with `window = 0`. A KS Pro on wheel
+fw 1.2.8.45 fed `window = 0` kept its buttons on their static colours while its RPM
+strip and knobs, which get a non-zero window, followed SimHub (bug report
+SWXF2WFE). The plugin sends the full set on every wheel,
+`WheelModelInfo.ButtonWindowMask`: the OR of the `ButtonLedMap` bits, else
+`(1 << ButtonLedCount) - 1`.
 
-In every PitHouse capture checked, the button `active_mask` is the wheel's whole
+In the older PitHouse captures the button `active_mask` is the wheel's whole
 button set on every write, never a lit subset; each button's colour carries its state:
 
 | Wheel | `1A 01` payload | Writes | Capture |
@@ -159,6 +163,11 @@ button set on every write, never a lit subset; each button's colour carries its 
 | KS Pro (W18) | `ff 03 00 00 00 00 00 00` (`0x3FF`, window 0) | 84/84 | `ksp/gfdsgfd.pcapng` |
 | VGS | `ff 00 00 00 00 00 00 00` (`0xFF`, window 0) | 41/41, 23/23 | `connect-wheel-start-game.pcapng`, `12-04-26/moza-startup.pcapng` |
 | CS V2.1 | `4b 03 00 00` (`0x34B`, 4-byte form, no window) | 14 of 15, re-fed ~1 Hz after one `00 00 00 00` | `fh6/pithouse-start.pcapng` |
+
+With the full window (CS Pro, fw 1.2.8.45) PitHouse's rev-bar button effect sends
+the lit subset instead: colours only when the palette changes (42 chunks a minute)
+and `active` stepping `01 → 03 → 0f → 1f → 3f → 7f → ff` with the revs (163 masks a
+minute).
 
 | Byte | Value | Meaning |
 |------|-------|---------|
@@ -253,14 +262,14 @@ RPM follows PitHouse: on the KS Pro capture
 against 285 RPM bitmasks, so the wheel keeps colours across bitmask-only
 updates.
 
-Buttons follow PitHouse too, which holds every button bit (table under the
-button active-LED bitmask above). Once SimHub has lit the buttons, every driven
+Buttons follow the older PitHouse captures, which hold every button bit (table
+under the button active-LED bitmask above). Once SimHub has lit the buttons, every driven
 button stays in `active` for as long as the keepalive holds the zone, a dark one
 carried as black; the plugin sends `active=0` when the hold ends. With a lit-subset
 mask a KS Pro didn't show a SimHub button wave (bug report N8K70Q3B: 1–8 of 10
-bits clear at any moment, colours streaming without gaps). What a cleared bit
-shows there is uncaptured; the RPM strip falling back to its idle effect on
-`active=0` (below) is the nearest precedent. The Revuelto and Mission R ignore
+bits clear at any moment, colours streaming without gaps, window 0). PitHouse
+1.4.2.7 clears bits under the full window for its rev-bar effect; what a cleared bit
+shows with window 0 is uncaptured. The Revuelto and Mission R ignore
 button colour bytes (`WheelModelInfo.ButtonLedsDimmingOnly`), so their bitmask
 stays the lit subset.
 
