@@ -1,0 +1,39 @@
+<UserControl x:Class="Azom.UI.LegacyDormantPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:MozaControls"
+             xmlns:res="clr-namespace:Azom.Resources"
+             Background="{DynamicResource BgPanelBrush}"
+             TextElement.Foreground="{DynamicResource TextBrush}"
+             TextElement.FontFamily="{DynamicResource FontUi}"
+             TextElement.FontSize="13">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Shown instead of the settings pane while AZOM 1.x is active
+         (AzomPlugin.Legacy.cs). The error line: MozaPlugin.dll couldn't be
+         retired, so 1.x would load again after a restart. -->
+    <Border Margin="12" VerticalAlignment="Top"
+            BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+            Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+        <StackPanel>
+            <TextBlock Text="{x:Static res:Strings.Banner_AzomLegacyRunning_Title}"
+                       FontWeight="Bold" Foreground="{StaticResource CyanBrush}"/>
+            <TextBlock Text="{x:Static res:Strings.Banner_AzomSwitchRestart}"
+                       TextWrapping="Wrap" Margin="0,2,0,0"/>
+            <TextBlock x:Name="RetireErrorText"
+                       Text="{x:Static res:Strings.Status_InstallFailedWriteDenied}"
+                       Style="{StaticResource MutedHintText}"
+                       TextWrapping="Wrap" Visibility="Collapsed" Margin="0,2,0,0"/>
+            <Button x:Name="RestartButton"
+                    Content="{x:Static res:Strings.Button_RestartSimHub}"
+                    Click="Restart_Click"
+                    HorizontalAlignment="Left" Margin="0,8,0,0"/>
+        </StackPanel>
+    </Border>
+</UserControl>

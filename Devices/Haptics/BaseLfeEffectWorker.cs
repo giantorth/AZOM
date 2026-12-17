@@ -1,10 +1,10 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Settings;
+using Azom.Protocol;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// Renders the three host-rendered wheelbase LFE channels (Engine / ABS /
@@ -200,7 +200,7 @@ namespace MozaPlugin.Devices.Haptics
             // LFE routed to SimHub's ShakeIt haptics: the plugin's own engine/ABS/
             // gearshift modes must stay off the wire even between ShakeIt posts,
             // or a lull in the effect stream would let them bleed through.
-            if (MozaPlugin.Instance?.WheelbaseLfeRoutedToShakeIt == true) { SilenceIfActive(); return; }
+            if (AzomPlugin.Instance?.WheelbaseLfeRoutedToShakeIt == true) { SilenceIfActive(); return; }
 
             // Feed paused/stopped → game-driven activation goes false (test
             // triggers still fire on their own deadlines).

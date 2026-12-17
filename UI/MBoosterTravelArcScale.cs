@@ -1,7 +1,7 @@
 using System.Globalization;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Shows the mBooster Start/End of Travel slider in Pit House's

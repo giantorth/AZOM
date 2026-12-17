@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Pedal
+namespace Azom.Sdk.Resources.Pedal
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/AccOutDir</c>. Direction

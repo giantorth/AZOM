@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MozaPlugin.Sdk.Cbor
+namespace Azom.Sdk.Cbor
 {
     /// <summary>
     /// Minimal hand-rolled CBOR decoder paired with <see cref="CborWriter"/>.

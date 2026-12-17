@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>Automatic bite point calibration's readiness to measure a standing start.</summary>
     public enum BitePointCalState

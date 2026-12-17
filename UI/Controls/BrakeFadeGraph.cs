@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
 namespace MozaControls
 {

@@ -1,4 +1,4 @@
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// HMA150 Motion Effects sliders for one profile, in percent (0..100); -1 = no opinion,

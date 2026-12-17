@@ -1,4 +1,4 @@
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// User-facing indicator-mode order shared by the wheel and dash settings

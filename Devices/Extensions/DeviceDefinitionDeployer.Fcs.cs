@@ -1,4 +1,4 @@
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device-definition deployment for the FCS farming panel: six button LEDs on
@@ -9,7 +9,7 @@ namespace MozaPlugin.Devices.Extensions
         internal const string FcsDeviceName = "MOZA Farming Control System";
         internal const int FcsButtonLedCount = 6;
         // Embedded art under DeviceTemplates/Thumbnails; EnsureThumbnail skips a missing key.
-        private const string FcsThumbnailKey = "FCS";
+        internal const string FcsThumbnailKey = "FCS";
 
         /// <summary>Write (or refresh) the FCS definition once the panel is detected.
         /// The PID is the FCS's own (it is its own USB device).</summary>
@@ -22,7 +22,7 @@ namespace MozaPlugin.Devices.Extensions
         /// <summary>Bulk-redeploy path; only with an FCS attached.</summary>
         private static (int Written, int Total) RedeployAllFcs()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.IsFcsDetected) return (0, 0);
             return (DeployForFcs("0x0030", force: true) ? 1 : 0, 1);
         }

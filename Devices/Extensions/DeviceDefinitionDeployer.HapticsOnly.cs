@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Shared writer for definitions that declare HapticsFeature and nothing else
@@ -61,6 +61,7 @@ namespace MozaPlugin.Devices.Extensions
 
                 Directory.CreateDirectory(deviceDir);
                 AtomicFile.WriteAllText(deviceJsonPath, GenerateHapticsOnlyDeviceJson(def, pid));
+                NoteChanged(def.Guid);
                 EnsureThumbnail(deviceDir, def.ThumbnailKey);
 
                 MozaLog.Info(

@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// Background worker that drives the AB9 host-rendered engine-vibration
@@ -278,7 +278,7 @@ namespace MozaPlugin.Devices.Haptics
 
             // ShiftRumble / EngageForce / NeutralForce — and the 0x08 constant-force
             // magnitudes feeding the latter two — are event-driven from
-            // MozaPlugin.CheckAb9GearshiftEvent. This worker must never touch them:
+            // AzomPlugin.CheckAb9GearshiftEvent. This worker must never touch them:
             // a periodic 0x08 write ramps the shift kick to full scale.
             // See docs/protocol/devices/ab9-shifter.md.
         }

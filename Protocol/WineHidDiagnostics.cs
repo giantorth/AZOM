@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Microsoft.Win32;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>Snapshot for the Diagnostics "Wine HID" lines.</summary>
     internal sealed class WineHidSnapshot

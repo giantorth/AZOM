@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Controls;
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// One named set of master channel defaults — the per-channel SimHub-property

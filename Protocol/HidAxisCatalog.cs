@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using HidSharp;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// A chosen HID axis, as saved in settings: the device (matched by path
@@ -102,6 +102,7 @@ namespace MozaPlugin.Protocol
                 if (path.Length == 0) continue;
                 try
                 {
+                    if (DeviceIoGate.BlocksVendor(dev.VendorID)) continue;
                     using (var layout = HidInputLayout.Open(path))
                     {
                         var axes = AxesOf(layout);
@@ -122,6 +123,7 @@ namespace MozaPlugin.Protocol
         /// present, else the first device with the same VID/PID carrying the axis.</summary>
         public static string? Resolve(HidAxisSelection sel)
         {
+            if (DeviceIoGate.BlocksVendor(sel.VendorId)) return null;
             IEnumerable<HidDevice> devices;
             try { devices = DeviceList.Local.GetHidDevices(sel.VendorId, sel.ProductId); }
             catch { return null; }

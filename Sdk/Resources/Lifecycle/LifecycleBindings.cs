@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Lifecycle
+namespace Azom.Sdk.Resources.Lifecycle
 {
     /// <summary>
     /// Wires the Lifecycle resource handlers into a

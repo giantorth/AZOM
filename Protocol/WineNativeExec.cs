@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     internal enum NativeSpawnOutcome
     {

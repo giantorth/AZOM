@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// A SimHub <c>.simhubdash</c> bundle — the distribution format for a complete

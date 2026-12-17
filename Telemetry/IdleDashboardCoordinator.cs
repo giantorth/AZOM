@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     /// <summary>
     /// Idle dashboard: a per-device dashboard shown while no game is open (optionally
     /// also in game while not driving: paused, menus, replay, spectating, or no
     /// telemetry between stages), stored per
-    /// device page (<see cref="MozaPluginSettings.IdleDashboardByPageGuid"/> /
-    /// <see cref="MozaPluginSettings.IdleDashboardIndexByPageGuid"/> /
-    /// <see cref="MozaPluginSettings.IdleDashboardWhenNotDrivingByPageGuid"/>), never on
+    /// device page (<see cref="AzomPluginSettings.IdleDashboardByPageGuid"/> /
+    /// <see cref="AzomPluginSettings.IdleDashboardIndexByPageGuid"/> /
+    /// <see cref="AzomPluginSettings.IdleDashboardWhenNotDrivingByPageGuid"/>), never on
     /// a profile.
     ///
     /// <para>One lane per screen: the tier-def wheel, the CM2, the FSR V1 wheel and the
@@ -31,7 +31,7 @@ namespace MozaPlugin.Telemetry
     /// </summary>
     internal sealed class IdleDashboardCoordinator
     {
-        private readonly MozaPlugin _plugin;
+        private readonly AzomPlugin _plugin;
         private readonly ProfileCoordinator _profiles;
         private readonly Fsr1Cm1MappingCoordinator _indexes;
 
@@ -94,7 +94,7 @@ namespace MozaPlugin.Telemetry
         private static readonly long GameStateSettleTicks = TimeSpan.FromSeconds(5).Ticks;
         private bool GameStateKnown => DateTime.UtcNow.Ticks - _createdTicks >= GameStateSettleTicks;
 
-        internal IdleDashboardCoordinator(MozaPlugin plugin, ProfileCoordinator profiles, Fsr1Cm1MappingCoordinator indexes)
+        internal IdleDashboardCoordinator(AzomPlugin plugin, ProfileCoordinator profiles, Fsr1Cm1MappingCoordinator indexes)
         {
             _plugin = plugin;
             _profiles = profiles;
@@ -141,7 +141,7 @@ namespace MozaPlugin.Telemetry
                 else next[page] = name!;
                 s.IdleDashboardByPageGuid = next;
             }
-            if (page == MozaPlugin.Cm2PageGuid) _cm2Yielded = false;
+            if (page == AzomPlugin.Cm2PageGuid) _cm2Yielded = false;
             else _wheelYielded = false;
             MozaLog.Info($"[AZOM] Idle dashboard ({Describe(page)}) set to {(string.IsNullOrEmpty(name) ? "off" : "'" + name + "'")}");
             _plugin.PersistSettings();
@@ -168,8 +168,8 @@ namespace MozaPlugin.Telemetry
                 else next.Remove(page);
                 s.IdleDashboardWhenNotDrivingByPageGuid = next;
             }
-            if (page == MozaPlugin.Cm2PageGuid) _cm2Yielded = false;
-            else if (page == MozaPlugin.Cm1PageGuid) _cm1Yielded = false;
+            if (page == AzomPlugin.Cm2PageGuid) _cm2Yielded = false;
+            else if (page == AzomPlugin.Cm1PageGuid) _cm1Yielded = false;
             else _wheelYielded = _fsr1Yielded = false;
             MozaLog.Info($"[AZOM] Idle dashboard ({Describe(page)}) when not driving: {(on ? "on" : "off")}");
             _plugin.PersistSettings();
@@ -190,7 +190,7 @@ namespace MozaPlugin.Telemetry
                 else next[page] = index;
                 s.IdleDashboardIndexByPageGuid = next;
             }
-            if (page == MozaPlugin.Cm1PageGuid) _cm1Yielded = false;
+            if (page == AzomPlugin.Cm1PageGuid) _cm1Yielded = false;
             else _fsr1Yielded = false;
             MozaLog.Info($"[AZOM] Idle dashboard ({Describe(page)}) set to {(index < 0 ? "off" : "page index " + index)}");
             _plugin.PersistSettings();
@@ -301,10 +301,10 @@ namespace MozaPlugin.Telemetry
         internal Hold HoldCm2()
         {
             if (_cm2Yielded || !Cm2LaneUp) return Hold.Proceed;
-            string? name = IdleName(MozaPlugin.Cm2PageGuid);
+            string? name = IdleName(AzomPlugin.Cm2PageGuid);
             if (name == null) return Hold.Proceed;
             if (!GameStateKnown) return Hold.Defer;
-            if (!LaneIdle(MozaPlugin.Cm2PageGuid)) return Hold.Proceed;
+            if (!LaneIdle(AzomPlugin.Cm2PageGuid)) return Hold.Proceed;
             lock (_tickLock) return EngageCm2(name) ? Hold.Held : Hold.Proceed;
         }
 
@@ -312,7 +312,7 @@ namespace MozaPlugin.Telemetry
         /// apply but the game state isn't known, so it doesn't bind the profile pick
         /// only to be switched away a tick later.</summary>
         internal bool Cm2ReassertMustWait =>
-            !_cm2Yielded && !GameStateKnown && IdleName(MozaPlugin.Cm2PageGuid) != null;
+            !_cm2Yielded && !GameStateKnown && IdleName(AzomPlugin.Cm2PageGuid) != null;
 
         // ===== Tick =====
 
@@ -384,7 +384,7 @@ namespace MozaPlugin.Telemetry
         /// <summary>PollStatus: engage while idle, disengage and restore otherwise.</summary>
         internal void Tick()
         {
-            if (MozaPlugin.IsShuttingDown || !GameStateKnown) return;
+            if (AzomPlugin.IsShuttingDown || !GameStateKnown) return;
             lock (_tickLock)
             {
                 TickWheel();
@@ -527,11 +527,11 @@ namespace MozaPlugin.Telemetry
 
         private void TickCm2()
         {
-            bool idle = LaneIdle(MozaPlugin.Cm2PageGuid);
+            bool idle = LaneIdle(AzomPlugin.Cm2PageGuid);
             if (!idle) _cm2Yielded = false;
             // Absent dash: keep the state for its return.
             if (!Cm2LaneUp) return;
-            string? want = idle && !_cm2Yielded ? IdleName(MozaPlugin.Cm2PageGuid) : null;
+            string? want = idle && !_cm2Yielded ? IdleName(AzomPlugin.Cm2PageGuid) : null;
             if (want != null)
             {
                 EngageCm2(want);
@@ -672,11 +672,11 @@ namespace MozaPlugin.Telemetry
 
         private void TickCm1()
         {
-            bool idle = LaneIdle(MozaPlugin.Cm1PageGuid);
+            bool idle = LaneIdle(AzomPlugin.Cm1PageGuid);
             if (!idle) _cm1Yielded = false;
             // Absent dash: keep the state for its return.
             if (!_plugin.DashIsCm1) return;
-            int want = idle && !_cm1Yielded ? IdleIndex(MozaPlugin.Cm1PageGuid) : -1;
+            int want = idle && !_cm1Yielded ? IdleIndex(AzomPlugin.Cm1PageGuid) : -1;
             int eng = _cm1;
             if (want >= 0)
             {
@@ -712,8 +712,8 @@ namespace MozaPlugin.Telemetry
         }
 
         private static string Describe(Guid page) =>
-            page == MozaPlugin.Cm2PageGuid ? "CM2"
-            : page == MozaPlugin.Cm1PageGuid ? "CM1"
+            page == AzomPlugin.Cm2PageGuid ? "CM2"
+            : page == AzomPlugin.Cm1PageGuid ? "CM1"
             : "wheel " + page.ToString("N").Substring(0, 8);
 
         private string NotDrivingTag(Guid page) => WhenNotDriving(page) ? "(+not driving)" : "";

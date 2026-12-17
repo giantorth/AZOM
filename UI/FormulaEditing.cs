@@ -1,13 +1,13 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows;
-using MozaPlugin.Telemetry;
+using Azom.Telemetry;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Stored formula string ↔ SimHub's formula editor. Stored form: a bare

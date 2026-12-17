@@ -6,13 +6,13 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Diagnostics;
+using Azom.Resources;
+using Azom.Settings;
+using Azom.Telemetry.Dashboard;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// Converts a SimHub <c>.djson</c> dashboard to a MOZA <c>.mzdash</c>.
@@ -59,7 +59,7 @@ namespace MozaPlugin.UI.DjsonImport
         /// <param name="settings">Plugin settings, for the persisted node ceiling. The
         /// caller saves after the dialog closes.</param>
         public DjsonImportDialog(DashboardProfileStore store, JArray? idealDeviceInfos,
-                                 string? libraryFolder, MozaPluginSettings? settings)
+                                 string? libraryFolder, AzomPluginSettings? settings)
         {
             _store = store;
             _idealDeviceInfos = idealDeviceInfos;
@@ -73,7 +73,7 @@ namespace MozaPlugin.UI.DjsonImport
             NodeLimitBox.Text = limit.ToString();
         }
 
-        private readonly MozaPluginSettings? _settings;
+        private readonly AzomPluginSettings? _settings;
 
         /// <summary>The node ceiling typed into the dialog, clamped to the schema's hard
         /// cap. Falls back to the proven default when the field isn't a number.</summary>

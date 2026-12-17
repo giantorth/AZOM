@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
     /// Re-entrant guard for WPF event handlers. Settings panels need to

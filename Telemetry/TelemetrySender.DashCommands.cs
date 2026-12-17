@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -152,13 +152,13 @@ namespace MozaPlugin.Telemetry
             if (percent > 100) percent = 100;
             if (percent == 0 && !allowZero)
             {
-                global::MozaPlugin.MozaLog.Debug(
+                global::Azom.MozaLog.Debug(
                     "[AZOM] SendDashDisplayBrightness: skipping non-explicit 0 push " +
                     "(use allowZero=true for deliberate display-off)");
                 return;
             }
             SendSessionPropertyU32(
-                global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashBrightness,
+                global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashBrightness,
                 (uint)percent);
         }
 
@@ -190,7 +190,7 @@ namespace MozaPlugin.Telemetry
             // kind=4 onto the wire BEFORE Start re-opened sessions, putting
             // the wheel into a state where it pushed corrupt backref-style
             // catalog records the parser couldn't decode.
-            if (_state != TelemetryState.Active || IsInSilenceCooldown)
+            if (!CanSendDashboardSwitch)
             {
                 MozaLog.Debug(
                     $"[AZOM] SendDashboardSwitch slot={slotIndex} suppressed: " +
@@ -199,7 +199,7 @@ namespace MozaPlugin.Telemetry
                 return false;
             }
 
-            byte[] body = global::MozaPlugin.Telemetry.Sessions.SessionPropertyPushBuilder
+            byte[] body = global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder
                 .BuildDashboardSwitchBody(slotIndex);
             _propertyPushQueue.SendBody(body);
             // Arm the UI cooldown (IsInSilenceCooldown) and the
@@ -231,6 +231,11 @@ namespace MozaPlugin.Telemetry
                 $"on FF session 0x{ResolveFfSession():X2} (mirror of tier-def session)");
             return true;
         }
+
+        /// <summary>True when <see cref="SendDashboardSwitch"/> would put a kind=4 on the
+        /// wire now: connected, Active, and past the post-emit cooldown.</summary>
+        public bool CanSendDashboardSwitch
+            => _connection.IsConnected && _state == TelemetryState.Active && !IsInSilenceCooldown;
 
         /// <summary>True while the post-emit silence enforcement gate is
         /// active (a kind=4 dashboard-switch frame went out on the wire

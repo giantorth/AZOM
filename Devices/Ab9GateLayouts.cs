@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>One gate end: column (0-based, left to right), top or bottom row, and its gear.</summary>
     internal readonly struct Ab9GateSlot

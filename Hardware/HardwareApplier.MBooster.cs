@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.Hardware
+namespace Azom.Hardware
 {
     /// <summary>
-    /// mBooster pedal calibration writes. Moved here from MozaPlugin to sit
+    /// mBooster pedal calibration writes. Moved here from AzomPlugin to sit
     /// with the other Apply*ToHardware methods; this class owns every
     /// hardware-side write. Depends only on its arguments, so it needs
     /// nothing from the plugin instance.
@@ -52,20 +52,20 @@ namespace MozaPlugin.Hardware
             // default, and never Disabled.
             int roleAxisCount = controller.ConnectedAxisCount;
             controller.SyncPedalRole(s.Role, axis =>
-                global::MozaPlugin.Devices.MBooster.MozaMBoosterRegistry.TryExplicitAxisRole(s, axis, roleAxisCount, out var desired)
-                    ? desired : global::MozaPlugin.Devices.MBooster.MBoosterRole.Disabled);
+                global::Azom.Devices.MBooster.MozaMBoosterRegistry.TryExplicitAxisRole(s, axis, roleAxisCount, out var desired)
+                    ? desired : global::Azom.Devices.MBooster.MBoosterRole.Disabled);
 
             PinPartialOutputMappings(controller, s);
 
-            for (int axis = 0; axis < axisCount && axis < global::MozaPlugin.Devices.MBooster.MBoosterDeviceController.MaxAxes; axis++)
+            for (int axis = 0; axis < axisCount && axis < global::Azom.Devices.MBooster.MBoosterDeviceController.MaxAxes; axis++)
             {
                 if (connectedAxes != null && (axis >= connectedAxes.Length || !connectedAxes[axis]))
                     continue;
                 var role = controller.AxisRole(axis, s);
                 string? prefix =
-                    role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Throttle ? "throttle"
-                    : role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Brake ? "brake"
-                    : role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Clutch ? "clutch"
+                    role == global::Azom.Devices.MBooster.MBoosterRole.Throttle ? "throttle"
+                    : role == global::Azom.Devices.MBooster.MBoosterRole.Brake ? "brake"
+                    : role == global::Azom.Devices.MBooster.MBoosterRole.Clutch ? "clutch"
                     : null;
                 if (prefix == null) continue;
 
@@ -88,9 +88,9 @@ namespace MozaPlugin.Hardware
                 // no sound way to guess a chain id, and these writes are
                 // flash-committed on whichever unit receives them. See that
                 // method for the evidence.
-                int roleIdx = role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Throttle ? 0
-                            : role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Brake ? 1
-                            : role == global::MozaPlugin.Devices.MBooster.MBoosterRole.Clutch ? 2 : -1;
+                int roleIdx = role == global::Azom.Devices.MBooster.MBoosterRole.Throttle ? 0
+                            : role == global::Azom.Devices.MBooster.MBoosterRole.Brake ? 1
+                            : role == global::Azom.Devices.MBooster.MBoosterRole.Clutch ? 2 : -1;
                 if (!controller.TryConfigDeviceForRole(roleIdx, axis, out byte dev))
                 {
                     // Chained unit not placed yet — RoutingResolved re-runs this
@@ -138,22 +138,22 @@ namespace MozaPlugin.Hardware
                 if (ownsPedalFeelHardware && cfg.TravelStartMm >= 0)
                 {
                     controller.SendIntWrite("mbooster-brake-travel-start",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeTravelMm(cfg.TravelStartMm), dev);
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeTravelMm(cfg.TravelStartMm), dev);
                 }
                 if (ownsPedalFeelHardware && cfg.TravelEndMm >= 0)
                 {
                     controller.SendIntWrite("mbooster-brake-travel-end",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeTravelMm(cfg.TravelEndMm), dev);
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeTravelMm(cfg.TravelEndMm), dev);
                 }
                 if (ownsPedalFeelHardware && cfg.EndstopFrontStiffness >= 0)
                 {
                     controller.SendIntWrite("mbooster-brake-endstop-front",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(cfg.EndstopFrontStiffness), dev);
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(cfg.EndstopFrontStiffness), dev);
                 }
                 if (ownsPedalFeelHardware && cfg.EndstopEndStiffness >= 0)
                 {
                     controller.SendIntWrite("mbooster-brake-endstop-end",
-                        global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(cfg.EndstopEndStiffness), dev);
+                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeEndstopStiffness(cfg.EndstopEndStiffness), dev);
                 }
                 // NaturalFrictionEnabled == false forces the pushed value to
                 // 0% regardless of NaturalFrictionPct — same convention as
@@ -163,7 +163,7 @@ namespace MozaPlugin.Hardware
                 if (ownsPedalFeelHardware && (cfg.NaturalFrictionPct >= 0 || !cfg.NaturalFrictionEnabled))
                 {
                     float frictionPct = cfg.NaturalFrictionEnabled ? cfg.NaturalFrictionPct : 0f;
-                    int frictionRaw = global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(frictionPct);
+                    int frictionRaw = global::Azom.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(frictionPct);
                     controller.SendIntWrite("mbooster-brake-friction-0", frictionRaw, dev);
                     controller.SendIntWrite("mbooster-brake-friction-1", frictionRaw, dev);
                 }
@@ -185,12 +185,12 @@ namespace MozaPlugin.Hardware
                     || sd.Seg1Released >= 0 || sd.Seg2Released >= 0 || sd.Seg3Released >= 0))
                 {
                     bool sdEnabled = sd.DampingEnabled;
-                    var c = global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.SegDampSegDefaultPct;
-                    var frame = global::MozaPlugin.Protocol.MozaMBoosterProtocol.BuildSegmentedDampingFrame(
-                        sd.Divider1Pressed >= 0 ? sd.Divider1Pressed : global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.SegDampDivider1PressedDefaultPct,
-                        sd.Divider2Pressed >= 0 ? sd.Divider2Pressed : global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.SegDampDivider2PressedDefaultPct,
-                        sd.Divider1Released >= 0 ? sd.Divider1Released : global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.SegDampDivider1ReleasedDefaultPct,
-                        sd.Divider2Released >= 0 ? sd.Divider2Released : global::MozaPlugin.Devices.MBooster.MBoosterUiConstants.SegDampDivider2ReleasedDefaultPct,
+                    var c = global::Azom.Devices.MBooster.MBoosterUiConstants.SegDampSegDefaultPct;
+                    var frame = global::Azom.Protocol.MozaMBoosterProtocol.BuildSegmentedDampingFrame(
+                        sd.Divider1Pressed >= 0 ? sd.Divider1Pressed : global::Azom.Devices.MBooster.MBoosterUiConstants.SegDampDivider1PressedDefaultPct,
+                        sd.Divider2Pressed >= 0 ? sd.Divider2Pressed : global::Azom.Devices.MBooster.MBoosterUiConstants.SegDampDivider2PressedDefaultPct,
+                        sd.Divider1Released >= 0 ? sd.Divider1Released : global::Azom.Devices.MBooster.MBoosterUiConstants.SegDampDivider1ReleasedDefaultPct,
+                        sd.Divider2Released >= 0 ? sd.Divider2Released : global::Azom.Devices.MBooster.MBoosterUiConstants.SegDampDivider2ReleasedDefaultPct,
                         !sdEnabled ? 0 : sd.Seg1Pressed >= 0 ? sd.Seg1Pressed : c,
                         !sdEnabled ? 0 : sd.Seg1Released >= 0 ? sd.Seg1Released : c,
                         !sdEnabled ? 0 : sd.Seg2Pressed >= 0 ? sd.Seg2Pressed : c,
@@ -207,7 +207,7 @@ namespace MozaPlugin.Hardware
                 if (sd != null && !sd.DampingEnabled)
                 {
                     int Raw(float pct, string name) => pct >= 0
-                        ? global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(pct)
+                        ? global::Azom.Protocol.MozaMBoosterProtocol.EncodeFrictionPct(pct)
                         : controller.OutputRegisterValue(dev, name);
                     int press = Raw(cfg.DampingPressPct, "mbooster-brake-damping-press");
                     int release = Raw(cfg.DampingReleasePct, "mbooster-brake-damping-release");
@@ -226,7 +226,7 @@ namespace MozaPlugin.Hardware
                     if (cfg.MaxThresholdKg >= 0)
                     {
                         controller.SendIntWrite("mbooster-brake-threshold",
-                            global::MozaPlugin.Protocol.MozaMBoosterProtocol.EncodeThresholdKg(cfg.MaxThresholdKg), dev);
+                            global::Azom.Protocol.MozaMBoosterProtocol.EncodeThresholdKg(cfg.MaxThresholdKg), dev);
                     }
                 }
 

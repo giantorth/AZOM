@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO.Ports;
 using System.Threading;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>Which MOZA device a serial probe targets.</summary>
     public enum ProbeKind { Base, Hub, Ab9 }

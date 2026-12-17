@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using BA63Driver.Mapper;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     /// <summary>
     /// Version shims that let one DLL drive SimHub's LED pipeline across host builds

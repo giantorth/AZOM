@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Motor
+namespace Azom.Sdk.Resources.Motor
 {
     /// <summary>
     /// Shared scaffolding for Motor resources that follow the
@@ -67,7 +67,7 @@ namespace MozaPlugin.Sdk.Resources.Motor
             if (_writeAsFloat)
                 Hardware.WriteFloatIfBaseConnected(_commandName, value);
             else
-                Hardware.WriteIfBaseConnected(_commandName, value);
+                Hardware.WriteOverrideIfBaseConnected(_commandName, value);
 
             return CoapResourceResponse.Valid();
         }

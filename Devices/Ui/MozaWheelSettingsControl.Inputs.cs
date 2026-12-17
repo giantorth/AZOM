@@ -6,9 +6,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
-using static MozaPlugin.UI.UiHelpers;
+using static Azom.UI.UiHelpers;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     // Wheel-input controls (paddles · joystick) that used to live in the
     // plugin-pane WheelTab. The plugin pane keeps its controls hidden so its
@@ -125,7 +125,7 @@ namespace MozaPlugin.Devices.Ui
             WiPaddleCalStartButton.IsEnabled = false;
             _paddleCalRemaining = PaddleCalSeconds;
             WiPaddleCalStatus.Text = string.Format(
-                global::MozaPlugin.Resources.Strings.Hint_PaddleCalibrate, _paddleCalRemaining);
+                global::Azom.Resources.Strings.Hint_PaddleCalibrate, _paddleCalRemaining);
             WiPaddleCalStatus.Visibility = Visibility.Visible;
 
             int resultSeq = 0, waited = 0;
@@ -139,13 +139,13 @@ namespace MozaPlugin.Devices.Ui
                     if (_paddleCalRemaining > 0)
                     {
                         WiPaddleCalStatus.Text = string.Format(
-                            global::MozaPlugin.Resources.Strings.Hint_PaddleCalibrate, _paddleCalRemaining);
+                            global::Azom.Resources.Strings.Hint_PaddleCalibrate, _paddleCalRemaining);
                         return;
                     }
                     resultSeq = data.PaddleCalibResultSeq;
                     _plugin?.HardwareApplier.WriteIfWheelDetected("wheel-paddles-calibration", 5);
                     _plugin?.HardwareApplier.WriteIfWheelDetected("wheel-paddles-calibration", 2);  // save
-                    WiPaddleCalStatus.Text = global::MozaPlugin.Resources.Strings.Hint_PaddleCalibrateSaving;
+                    WiPaddleCalStatus.Text = global::Azom.Resources.Strings.Hint_PaddleCalibrateSaving;
                     return;
                 }
                 bool answered = data.PaddleCalibResultSeq != resultSeq;
@@ -153,10 +153,10 @@ namespace MozaPlugin.Devices.Ui
                 ((DispatcherTimer)s!).Stop();
                 if (ReferenceEquals(_paddleCalTimer, s)) _paddleCalTimer = null;
                 WiPaddleCalStatus.Text = !answered
-                    ? global::MozaPlugin.Resources.Strings.Hint_PaddleCalibrateUnconfirmed
+                    ? global::Azom.Resources.Strings.Hint_PaddleCalibrateUnconfirmed
                     : data.PaddleCalibResult == 0x03
-                        ? global::MozaPlugin.Resources.Strings.Hint_PaddleCalibrateDone
-                        : global::MozaPlugin.Resources.Strings.Hint_PaddleCalibrateFailed;
+                        ? global::Azom.Resources.Strings.Hint_PaddleCalibrateDone
+                        : global::Azom.Resources.Strings.Hint_PaddleCalibrateFailed;
                 WiPaddleCalStartButton.IsEnabled = true;
             };
             _paddleCalTimer.Start();

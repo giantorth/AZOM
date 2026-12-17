@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Allocation-free IEEE-754 float32 ⇄ bits. net48 has no

@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.UI.UpdateCheck
+namespace Azom.UI.UpdateCheck
 {
     /// <summary>
     /// Session-scoped coordinator for the in-app update install. Owns the single
@@ -34,7 +34,7 @@ namespace MozaPlugin.UI.UpdateCheck
         /// persisted so it stays hidden across restarts until a different
         /// version is published.
         /// </summary>
-        public static void DismissLatest(MozaPlugin? plugin)
+        public static void DismissLatest(AzomPlugin? plugin)
         {
             var s = plugin?.Settings;
             if (s == null) return;
@@ -56,7 +56,7 @@ namespace MozaPlugin.UI.UpdateCheck
 
         /// <summary>
         /// An install completed earlier (this session or a prior one without a
-        /// restart) — a <c>MozaPlugin.dll.old</c> sits next to the loaded DLL.
+        /// restart) — a <c>AzomPlugin.dll.old</c> sits next to the loaded DLL.
         /// Until SimHub restarts we can't install again (the .old is the rollback
         /// target). Pure file probe; never touches the network.
         /// </summary>
@@ -79,7 +79,7 @@ namespace MozaPlugin.UI.UpdateCheck
         /// in that mode (it would fail with OldPending).
         /// </summary>
         public void Compute(
-            MozaPluginSettings? s, string current, string latest,
+            AzomPluginSettings? s, string current, string latest,
             out bool visible, out bool pendingRestart, out bool hasAsset)
         {
             visible = false;
@@ -95,10 +95,7 @@ namespace MozaPlugin.UI.UpdateCheck
                 && string.Equals(s.LastSkippedVersion, latest, StringComparison.Ordinal)) return;
 
             visible = true;
-            // An installed-but-off 2.0 is offered by its own banner (PluginBanners).
-            hasAsset = !string.IsNullOrEmpty(s.LastSeenAssetUrl)
-                && !(UpdateCheckService.IsSuccessorAssetUrl(s.LastSeenAssetUrl)
-                     && Integration.SuccessorPlugin.IsInstalled);
+            hasAsset = !string.IsNullOrEmpty(s.LastSeenAssetUrl);
             pendingRestart = IsInstallPending();
         }
 
@@ -108,7 +105,7 @@ namespace MozaPlugin.UI.UpdateCheck
         /// once at the end. Must be called on the UI thread so the captured
         /// context marshals the events back to it.
         /// </summary>
-        public async Task RunInstallAsync(MozaPluginSettings? s)
+        public async Task RunInstallAsync(AzomPluginSettings? s)
         {
             if (s == null) return;
             if (string.IsNullOrEmpty(s.LastSeenAssetUrl)) return;
@@ -153,16 +150,12 @@ namespace MozaPlugin.UI.UpdateCheck
             }
 
             InstallInProgress = false;
-            // AzomPlugin.dll is a new plugin to SimHub: enable it for the next
-            // start, or SimHub would hold it back behind its "New plugins" dialog.
-            if (result.Success && result.InstalledSuccessor)
-                Integration.SuccessorPlugin.RequestActivation();
             Completed?.Invoke(result);
 
             // Restart straight away to load the new DLL. If the exit request
             // can't be issued, the pending-restart banner's Restart button remains.
             if (result.Success)
-                MozaPlugin.Instance?.RestartSimHub();
+                AzomPlugin.Instance?.RestartSimHub();
         }
     }
 }

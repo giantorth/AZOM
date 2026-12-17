@@ -4,10 +4,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>One MOZA track-map outline: the wheel draws
     /// <c>/home/moza/resource/maps/&lt;Path&gt;.mztrack</c> for <c>patch/TrackName</c>.</summary>
@@ -151,7 +151,7 @@ namespace MozaPlugin.Telemetry.Frames
             try
             {
                 using var stream = Assembly.GetExecutingAssembly()
-                    .GetManifestResourceStream("MozaPlugin.Data.TrackOutlines.json");
+                    .GetManifestResourceStream("Azom.Data.TrackOutlines.json");
                 if (stream == null)
                 {
                     MozaLog.Warn("[AZOM] track outlines: embedded resource not found");
@@ -203,7 +203,7 @@ namespace MozaPlugin.Telemetry.Frames
             try
             {
                 using var stream = Assembly.GetExecutingAssembly()
-                    .GetManifestResourceStream("MozaPlugin.Data.TrackOutlinePoints.gz");
+                    .GetManifestResourceStream("Azom.Data.TrackOutlinePoints.gz");
                 if (stream == null)
                 {
                     MozaLog.Warn("[AZOM] track outline lines: embedded resource not found");

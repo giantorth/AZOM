@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -114,7 +114,7 @@ namespace MozaPlugin.Telemetry
         /// plugin still buffers + scans every catalog-session chunk and still
         /// files device log text into bug-report bundles.</summary>
         private static bool DeviceLogPullEnabled
-            => MozaPlugin.Instance?.Settings?.EnableDeviceLogPull == true;
+            => AzomPlugin.Instance?.Settings?.EnableDeviceLogPull == true;
 
         /// <summary>Feed one inbound session-data chunk to the FF-record
         /// reassembler and route any completed records. Serial read thread.
@@ -147,7 +147,7 @@ namespace MozaPlugin.Telemetry
 
         /// <summary>Wheel-reported multi-mode dial label table (b2h kind=18).
         /// Serial read thread — handlers must not send from it. Assigned (not
-        /// +=) by MozaPlugin so a reused sender never keeps a stale plugin.</summary>
+        /// +=) by AzomPlugin so a reused sender never keeps a stale plugin.</summary>
         internal Action<System.Collections.Generic.List<(string Left, string Right)>>? MultiDialLabelsReceived { get; set; }
 
         /// <summary>Handle a b2h kind=14 device-log payload. Serial read thread:
@@ -173,7 +173,7 @@ namespace MozaPlugin.Telemetry
             }
 
             if (result.Lines.Length > 0)
-                MozaPlugin.Instance?.DeviceLogForDiagnostics?.Record(DeviceLogSourceName, result.Lines);
+                AzomPlugin.Instance?.DeviceLogForDiagnostics?.Record(DeviceLogSourceName, result.Lines);
 
             // Ack the count the DEVICE declared, not the number of lines we
             // managed to walk, and ack it on the session the payload arrived on.

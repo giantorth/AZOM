@@ -6,10 +6,10 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using MozaControls;
-using MozaPlugin.Settings;
-using MozaPlugin.Devices.Led;
+using Azom.Settings;
+using Azom.Devices.Led;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     // Phase 7 knob page: per-knob KnobRingViz (ring slot count tracks the
     // wheel's per-knob LED count — 12 for most knobs, 8 for the KS Pro middle

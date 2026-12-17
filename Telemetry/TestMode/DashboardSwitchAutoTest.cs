@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Telemetry.TestMode
+namespace Azom.Telemetry.TestMode
 {
     /// <summary>
     /// Auto test-mode latch driven by <see cref="TelemetrySender"/>. Once the
@@ -11,7 +11,7 @@ namespace MozaPlugin.Telemetry.TestMode
     /// single dashboard. The wheel ignores the marker; it lets post-mortem
     /// tooling align wire traces.
     ///
-    /// Triggered by <see cref="MozaPlugin.Settings.MozaPluginSettings.EnableAutoTestOnConnect"/>.
+    /// Triggered by <see cref="Azom.Settings.AzomPluginSettings.EnableAutoTestOnConnect"/>.
     /// </summary>
     internal sealed class DashboardSwitchAutoTest
     {

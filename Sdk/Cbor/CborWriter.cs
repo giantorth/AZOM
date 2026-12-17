@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace MozaPlugin.Sdk.Cbor
+namespace Azom.Sdk.Cbor
 {
     /// <summary>
     /// Minimal hand-rolled CBOR encoder (RFC 8949) covering only the major

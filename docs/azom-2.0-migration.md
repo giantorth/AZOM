@@ -87,22 +87,26 @@ Known gap in a mixed session (both DLLs loaded, until the restart): ShakeIt's sh
 
 ## 2.0 branch
 
-Branch from dev **after** the 1.7.8 bridge lands; 2.0 mirrors its pieces. Merge dev into it regularly. After the rename, conflicts stay confined to `namespace`/`using` lines. Naming: `v2.0.0` follows the v1.6.0/v1.7.0 convention but collides with the tag, the same way `v1.7.0` already does (`refname is ambiguous`). The release PR title `v2.0.0 …` is what sets the PR build version.
+Branch from dev **after** the 1.7.8 bridge lands; 2.0 mirrors its pieces. Implemented on branch `Azom2.0` in `Integration/LegacyPlugin.cs`, `AzomPlugin.Legacy.cs`, `Settings/LegacySettingsMigration.cs`, `Integration/SimHubRegistrar.cs` + `Integration/LegacyMozaPlugin.cs`, the extension filter, `PluginBanners`, `UI/LegacyDormantPanel` and `UI/UpdateCheck/`. Merge dev into it regularly. After the rename, conflicts stay confined to `namespace`/`using` lines. Naming: `v2.0.0` follows the v1.6.0/v1.7.0 convention but collides with the tag, the same way `v1.7.0` already does (`refname is ambiguous`). The release PR title `v2.0.0 …` is what sets the PR build version.
 
 1. **Mechanical rename (first commit):**
    - Namespace → `Azom`; `MozaPlugin` → `AzomPlugin`; `MozaPluginSettings` → `AzomPluginSettings`.
    - csproj `AssemblyName`/`RootNamespace`/`AssemblyTitle`, manifest resource names, XAML `x:Class`/`clr-namespace`, pack URIs → `/AzomPlugin;component/`, sln/csproj file names.
-   - Frozen identifiers untouched.
+   - Frozen identifiers untouched. The source files named after the class are renamed too (`AzomPlugin.*.cs`, `Settings/AzomPluginSettings.cs`).
 2. **Updater:**
    - `AzomPlugin.dll`, `AzomPlugin.update.zip`, asset prefix `AzomPlugin`, User-Agents.
    - The leftover-artifact sweep also deletes `MozaPlugin.dll.old/.new` and `MozaPlugin.update.zip`.
-   - `MozaPlugin*` assets are never offered (no in-app downgrade to 1.x).
+   - `MozaPlugin*` assets are never offered (no in-app downgrade to 1.x). The 1.7.8 successor install path is gone.
 3. **Coexistence:** dormant mode, retiring, activation seeding (mirrors 1.7.8).
+   - Dormant while an enabled 1.x lacks the `AzomSuccessorAware` marker. The dormant pane reads "AZOM 1.x is running", the menu entry `AZOM 2.0`; the panel's language comes from our settings, else the 1.x file.
+   - Every `Init`, active or dormant, retires `MozaPlugin.dll` and seeds activation (again from `End`). A failed rename shows "cannot write to plugin folder" under the restart banner.
+   - The extension filter yields nothing while a 1.x filter attaches its same-named extensions: any loaded ≤1.7.7 (enabled or not; SimHub scans filters from every loaded DLL), or 1.7.8 while 2.0 isn't enabled.
+   - The restart banner shows while any 1.x assembly is loaded in the process.
 4. **First-run migration.** Runs when `AzomPlugin.Settings.json` and its backups are absent, the legacy file exists, and no legacy instance is active this session (an active ≤1.7.7 still saves at exit; migrating next start catches that):
    - Read `MozaPlugin.MozaPluginSettings.json`, falling back to `_Backups/MozaPlugin.MozaPluginSettings_b1…b5.json` the way SimHub's reader does.
    - Text-replace `MozaPlugin.AZOM.` → `AzomPlugin.`. Our own settings hold these names in channel mappings, pedal-haptics / LED / mBooster formulas, and `$prop('MozaPlugin.AZOM.' + n)`.
-   - Clear the update cache: `LastSeen*`, `LastSkippedVersion`, `StableDowngradeFromVersion`; a 1.x `pr/` channel resets to stable.
-   - Record `MigratedFromVersion`, then save through `SaveCommonSettings`. The legacy file is left as it is.
+   - Clear the update cache: `LastSeen*`, `LastSkippedVersion`, `StableDowngradeFromVersion`, `LastUpdateCheckUtc`; a `pr/` channel resets to stable unless it is the PR this 2.0 build came from.
+   - Record `MigratedFromVersion` (the loaded 1.x assembly's version, else `MozaPlugin.dll.old`'s, else `unknown`; shown in About › diagnostics), then save through `SaveCommonSettings`. The legacy file is left as it is.
 5. **Aliases:**
    - Properties: `PluginManager.AttachDelegate(name, shortAlias: "MozaPlugin.AZOM." + name, typeof(AzomPlugin), …)`. This is SimHub's built-in alias; the alias key is registered hidden.
    - Actions: `PluginManager.AddAction("AZOM." + name, typeof(Azom.Legacy.MozaPlugin), start, end, hidden: true)`. The type is a non-`IPlugin` marker whose `Name` is `MozaPlugin`, carrying `[PluginName("AZOM")]`.
@@ -110,11 +114,13 @@ Branch from dev **after** the 1.7.8 bridge lands; 2.0 mirrors its pieces. Merge 
    - One registrar helper registers both. `SimHubRegistrar.FullName` → `"AzomPlugin." + name`.
    - Not rewritten (aliases cover them): SimHub input mappings, dashboards, device LED/haptics formulas, ShakeIt formulas, third-party plugin settings.
    - Regenerated with the new names: dash templates (silent replace when unedited, banner when edited), device-definition defaults, LED default profiles.
-6. **Contract test:** `tests/simhub-interface` asserts the frozen identifiers, so a later rename fails CI.
+6. **Contract test:** `tests/simhub-interface` asserts the frozen identifiers, so a later rename fails CI. Besides the table above it pins the other ShakeIt `DefaultSettingsKey`s (`MozaMBooster`, `MozaPedalHaptics*`), the `<device>_Moza*Active` properties, the alias names and the settings file names. `CoapStubManager.StubFolder` and `AzomPlugin.LocalDataFolder` hold the two frozen paths for it.
 7. **CI:**
    - Derive the DLL name from the csproj `AssemblyName`, so workflow files stay identical across main/dev/2.0 (PR runs read `build.yml` from the merge ref).
-   - Files: `build.yml` (PR zip names), `release.yml` (`AzomPlugin_<tag>.zip`, Discord link, dev-latest mirror), `simhub-update.yml`, `sign-plugin` action, `artifact-configuration.xml` `pe-file path`.
-   - **Confirm the SignPath project/policy accepts the new file name before the first 2.0 PR build.**
+   - Files: `build.yml` (PR zip names), `release.yml` (`AzomPlugin_<tag>.zip`, Discord link, dev-latest mirror), `simhub-update.yml`, `sign-plugin` action. `.github/scripts/plugin-name.ps1` reads the name.
+   - SignPath: the action picks the artifact configuration `<name lower-cased>-dll`, so 1.x keeps `mozaplugin-dll` and 2.0 uses `azomplugin-dll` (`.github/actions/sign-plugin/*.xml`, mirrors of SignPath's copies).
+   - **Create the `azomplugin-dll` artifact configuration in SignPath and confirm the project/policy accepts it before the first 2.0 PR build.**
+   - The `.github` changes are on the 2.0 branch only so far: land them on main and dev too.
 8. **Tooling/docs:** `tools/deploy.ps1`, `~/.claude/commands/deploy.md`, README install steps, name references in `docs/simhub.md` / `DEVELOPMENT.md`, CHANGELOG.
 
 ## Release order
@@ -142,5 +148,5 @@ Run on a copy of the SimHub folder: migration writes `PluginsData`.
 
 - Hidden alias properties resolve in NCalc `[...]`, JS `$prop()` and Dash Studio bindings. Expected, since `GetPropertyValue` ignores `IsHidden`.
 - Existing mappings to alias actions render and fire in Controls & Events.
-- `DeviceDefinitionDeployer` re-deploys the changed formulas past SimHub's descriptor cache (`TemplateVersion`).
+- ~~`DeviceDefinitionDeployer` re-deploys the changed formulas past SimHub's descriptor cache (`TemplateVersion`).~~ No device.json carries a plugin property; the only generated formula is the LED `defaults.json` wheel-lock effect, which `EnsureLedDefaults` rewrites whenever its content changes.
 - SignPath artifact configuration (CI item 7).

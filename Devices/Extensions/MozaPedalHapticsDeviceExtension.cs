@@ -4,11 +4,11 @@ using GameReaderCommon;
 using Newtonsoft.Json.Linq;
 using SimHub.Plugins;
 using SimHub.Plugins.Devices.DeviceExtensions;
-using MozaPlugin.Devices.Haptics;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Protocol;
+using Azom.Devices.Haptics;
+using Azom.Devices.Led;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device extension for the pedal-haptics unit's SimHub device. Much
@@ -80,7 +80,7 @@ namespace MozaPlugin.Devices.Extensions
 
             if (!_registeredActive)
             {
-                MozaPlugin.PedalHapticsDeviceExtensionStarted(_combined);
+                AzomPlugin.PedalHapticsDeviceExtensionStarted(_combined);
                 _registeredActive = true;
             }
 
@@ -234,7 +234,7 @@ namespace MozaPlugin.Devices.Extensions
 
             if (_registeredActive)
             {
-                MozaPlugin.PedalHapticsDeviceExtensionEnded(_combined);
+                AzomPlugin.PedalHapticsDeviceExtensionEnded(_combined);
                 _registeredActive = false;
             }
         }

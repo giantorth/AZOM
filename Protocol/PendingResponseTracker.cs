@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Retry-with-backoff for one-shot commands awaiting a named response.
@@ -187,12 +187,12 @@ namespace MozaPlugin.Protocol
             }
             if (newlyLong != null)
             {
-                global::MozaPlugin.MozaLog.Warn(
+                global::Azom.MozaLog.Warn(
                     $"[AZOM] PendingResponseTracker: {newlyLong.Count} entry(s) still unanswered after {LongPendingWarnMs / 1000} s: {string.Join(", ", newlyLong)}");
             }
             if (newlySunset != null)
             {
-                global::MozaPlugin.MozaLog.Info(
+                global::Azom.MozaLog.Info(
                     $"[AZOM] PendingResponseTracker sunset {newlySunset.Count} name(s) (no response after {SunsetAfterMs / 1000} s; future Track() calls for these will no-op until disconnect or a reply): {string.Join(", ", newlySunset)}");
             }
         }

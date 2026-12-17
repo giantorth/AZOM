@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using HidSharp;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Watches every axis of the given controllers and reports the one that has
@@ -64,6 +64,7 @@ namespace MozaPlugin.Protocol
             HidStream? stream = null;
             try
             {
+                if (DeviceIoGate.BlocksVendor(target.VendorId)) return;
                 HidDevice? dev = null;
                 foreach (var d in DeviceList.Local.GetHidDevices(target.VendorId, target.ProductId))
                 {
@@ -94,7 +95,7 @@ namespace MozaPlugin.Protocol
 
                     stream.ReadTimeout = ReadTimeoutMs;
                     var buffer = new byte[layout.InputReportLength];
-                    while (!_stop)
+                    while (!_stop && !DeviceIoGate.BlocksVendor(target.VendorId))
                     {
                         int n;
                         try { n = stream.Read(buffer, 0, buffer.Length); }

@@ -4,19 +4,19 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using MozaPlugin.UI;
-using static MozaPlugin.UI.UiHelpers;
-using MozaPlugin.Settings;
-using MozaPlugin.Devices.Ui;
+using Azom.UI;
+using static Azom.UI.UiHelpers;
+using Azom.Settings;
+using Azom.Devices.Ui;
 
-namespace MozaPlugin.Devices.Ui
+namespace Azom.Devices.Ui
 {
     public partial class MozaDashSettingsControl : UserControl
     {
-        private MozaPlugin? _plugin;
+        private AzomPlugin? _plugin;
         private MozaDeviceManager? _device;
         private MozaData? _data;
-        private MozaPluginSettings? _settings;
+        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
         private bool _swatchesBuilt;
@@ -29,7 +29,7 @@ namespace MozaPlugin.Devices.Ui
         private readonly Border[] _dashFlagColorSwatches = new Border[6];
 
         /// <summary>This page's own dash profile store (CM2 or CM1).</summary>
-        public Guid DashPageGuid { get; set; } = MozaPlugin.Cm2PageGuid;
+        public Guid DashPageGuid { get; set; } = AzomPlugin.Cm2PageGuid;
 
         public MozaDashSettingsControl()
         {
@@ -70,7 +70,7 @@ namespace MozaPlugin.Devices.Ui
 
         private bool ResolvePlugin()
         {
-            _plugin = MozaPlugin.Instance;
+            _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
             _device = _plugin.DeviceManager;
             _data = _plugin.Data;

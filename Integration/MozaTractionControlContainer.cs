@@ -4,8 +4,8 @@ using System.Windows.Controls;
 using GameReaderCommon;
 using GameReaderCommon.Enums;
 using GameReaderCommon.Feedback;
-using MozaPlugin.Devices.MBooster;
-using MozaPlugin.Resources;
+using Azom.Devices.MBooster;
+using Azom.Resources;
 using Newtonsoft.Json;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Calibration;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Effects;
@@ -14,7 +14,7 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers.Attributes;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Filters;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Outputs.Audio;
 
-namespace MozaPlugin.Integration
+namespace Azom.Integration
 {
     /// <summary>
     /// ShakeIt port of the mBooster tab's Traction Control

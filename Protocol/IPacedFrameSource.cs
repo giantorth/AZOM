@@ -1,4 +1,4 @@
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Latest-state producer the write loop pulls from through the one-shot pacing gate,

@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Wheel
+namespace Azom.Sdk.Resources.Wheel
 {
     /// <summary>
     /// Wires the Wheel resource handlers (api-inventory §3.5) into a

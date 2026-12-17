@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-using MozaPlugin.Devices;
+using Azom.Devices;
 
 namespace MozaControls
 {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// Adapts the plugin's channel catalog to the conversion pipeline.

@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Classification of why a serial-connection attempt (or live link) failed.

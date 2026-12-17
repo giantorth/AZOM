@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Controls;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.StalksTruckSim;
+using Azom.Devices;
+using Azom.Devices.StalksTruckSim;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// Per-wheel-page overlay layered on top of a <see cref="MozaProfile"/>'s
@@ -27,10 +27,10 @@ namespace MozaPlugin.Settings
         public int WheelKnobLedMode { get; set; } = -1;
         public int WheelButtonsLedMode { get; set; } = -1;
         // NOTE: WheelSleep* (mode / timeout / speed / color) live on
-        // MozaPluginSettings.WheelSleepByPageGuid — sleep is a firmware
+        // AzomPluginSettings.WheelSleepByPageGuid — sleep is a firmware
         // preference, not a per-game-per-wheel decision. WheelIdleEffect /
         // WheelButtonsIdleEffect / WheelKnobIdleEffect and the matching *SpeedMs
-        // fields live on MozaPluginSettings.WheelIdleByPageGuid for the same reason.
+        // fields live on AzomPluginSettings.WheelIdleByPageGuid for the same reason.
 
         // Brightness (-1 = use profile baseline)
         public int WheelRpmBrightness { get; set; } = -1;
@@ -75,7 +75,7 @@ namespace MozaPlugin.Settings
         public string? TelemetryProfileName { get; set; }
         public string? TelemetryMzdashPath { get; set; }
         // Telemetry enable and mzdash folder are per-wheel-page (shared across
-        // games): MozaPluginSettings.WheelTelemetryEnabledByPageGuid /
+        // games): AzomPluginSettings.WheelTelemetryEnabledByPageGuid /
         // WheelMzdashFolderByPageGuid.
 
         public WheelOverride Clone()
@@ -441,7 +441,7 @@ namespace MozaPlugin.Settings
     }
 
     /// <summary>A named snapshot of the three LFE slots. Built-ins are code-generated
-    /// (BuiltIn=true, not persisted); user presets live in MozaPluginSettings.BaseLfePresets.</summary>
+    /// (BuiltIn=true, not persisted); user presets live in AzomPluginSettings.BaseLfePresets.</summary>
     public sealed class BaseLfePreset
     {
         public string Name { get; set; } = "";
@@ -529,15 +529,15 @@ namespace MozaPlugin.Settings
         private const string G = "[DataCorePlugin.GameData.";
         public const string TcTrigger = G + "TCActive]";
         public const string AbsTrigger = G + "ABSActive]";
-        public const string LockupTrigger = "[MozaPlugin.AZOM.WheelLockup]";
+        public const string LockupTrigger = "[AzomPlugin.WheelLockup]";
         public const string BrakeThresholdTrigger = "if(" + G + "Brake] >= 60, 1, 0)";
         public const string EngineTrigger = G + "Rpms]";
         public const string EngineFrequency = G + "Rpms] / " + G + "MaxRpm] * 100";
         public const string ClutchBiteTrigger = "if(" + G + "Clutch] >= 30 && " + G + "Clutch] <= 60, 1, 0)";
         public const string GearTrigger = G + "Gear]";
-        public const string WheelSlipTrigger = "[MozaPlugin.AZOM.WheelSlip]";
+        public const string WheelSlipTrigger = "[AzomPlugin.WheelSlip]";
         public const string RoadTrigger = G + "SpeedKmh]";
-        public const string RoadPosition = "[MozaPlugin.AZOM.RoadPosition]";
+        public const string RoadPosition = "[AzomPlugin.RoadPosition]";
 
         public PedalHapticsEffect TractionControl { get; set; } = new PedalHapticsEffect
         { Throttle = true, TriggerFormula = TcTrigger, Frequency = 40 };
@@ -605,15 +605,19 @@ namespace MozaPlugin.Settings
     /// <summary>
     /// A named profile snapshot of all Moza device configuration.
     /// Extends SimHub's ProfileBase for native per-game profile switching.
-    /// All integer settings use -1 as sentinel for "not included in this profile".
+    /// All integer settings use -1 as sentinel for "not included in this profile", except
+    /// <see cref="SgpBrightness"/>, which is never unset (<see cref="BrightnessMax"/>).
     /// Colors are stored as packed ints (R &lt;&lt; 16 | G &lt;&lt; 8 | B) for clean JSON serialization.
     /// </summary>
-    public class MozaProfile : ProfileBase<MozaProfile, MozaProfileStore>, IProfile, IProfile<MozaProfile, MozaProfileStore>
+    public class MozaProfile : ProfileBase<MozaProfile, MozaProfileStore>, IProfile, IProfile<MozaProfile, MozaProfileStore>,
+        IBaseTabFields, IMBoosterSettingsHolder
     {
         [JsonIgnore]
         public override Control ProfileContentControl => null!;
 
         // ===== Base/Motor settings (raw device values from MozaData) =====
+        // The IBaseTabFields set. Dormant while BaseSettingsHome keeps them on the
+        // attached wheelbase's device profiles instead.
         public int Limit { get; set; } = -1;               // raw = degrees / 2, mechanical stop
         public int MaxAngle { get; set; } = -1;            // raw = degrees / 2, in-game full lock (<= Limit)
         public int FfbStrength { get; set; } = -1;          // raw = percent * 10
@@ -626,7 +630,7 @@ namespace MozaPlugin.Settings
         public int Spring { get; set; } = -1;               // raw = percent * 10
         public int SpeedDamping { get; set; } = -1;
         public int SpeedDampingPoint { get; set; } = -1;
-        // Steering Wheel Inertia is per wheel: MozaPluginSettings.WheelNaturalInertiaByPageGuid.
+        // Steering Wheel Inertia is per wheel: AzomPluginSettings.WheelNaturalInertiaByPageGuid.
         public int SoftLimitStiffness { get; set; } = -1;   // raw uses formula
         public int SoftLimitStrength { get; set; } = -1;    // % of max: 50/75/100
         public int SoftLimitRetain { get; set; } = -1;      // 0 = off, 20 = on
@@ -661,10 +665,10 @@ namespace MozaPlugin.Settings
         public int WheelKnobLedMode { get; set; } = -1;
         public int WheelButtonsLedMode { get; set; } = -1;
         // NOTE: WheelSleep* (mode / timeout / speed / color) live on
-        // MozaPluginSettings.WheelSleepByPageGuid (sleep is a wheel-level, not
+        // AzomPluginSettings.WheelSleepByPageGuid (sleep is a wheel-level, not
         // per-game, preference). WheelIdleEffect / WheelButtonsIdleEffect /
         // WheelKnobIdleEffect and the matching *SpeedMs fields live on
-        // MozaPluginSettings.WheelIdleByPageGuid for the same reason.
+        // AzomPluginSettings.WheelIdleByPageGuid for the same reason.
         public int WheelRpmBrightness { get; set; } = -1;
         public int WheelButtonsBrightness { get; set; } = -1;
         public int WheelFlagsBrightness { get; set; } = -1;
@@ -745,7 +749,8 @@ namespace MozaPlugin.Settings
         public int SgpDirection { get; set; } = -1;
         public int SgpPaddleSync { get; set; } = -1;
         public int SgpHidMode { get; set; } = -1;
-        public int SgpBrightness { get; set; } = -1;  // SGP LED brightness 0-10
+        private int _sgpBrightness = BrightnessMax.Sgp;
+        public int SgpBrightness { get => _sgpBrightness; set => _sgpBrightness = BrightnessMax.Fill(value, BrightnessMax.Sgp); }  // 0-10, -1 reads as full
         public int SgpLed1Index { get; set; } = -1;   // SGP LED S1 palette index 0-7
         public int SgpLed2Index { get; set; } = -1;   // SGP LED S2 palette index 0-7
 
@@ -794,7 +799,7 @@ namespace MozaPlugin.Settings
         public MotionEffectsSettings? MotionEffects { get; set; }
 
         // ===== Multi-Function Stalks =====
-        // Null = the MozaPluginSettings field of the same name. The truck-sim config is
+        // Null = the AzomPluginSettings field of the same name. The truck-sim config is
         // copied from the plugin-wide one on its first edit in this profile.
         public StalkMode? StalksMode { get; set; }
         public StalkTruckSimSettings? StalksTruckSim { get; set; }
@@ -863,7 +868,7 @@ namespace MozaPlugin.Settings
             = new Dictionary<Guid, Dictionary<string, Fsr1FieldMapping>>();
 
         // ===== Wheelbase ambient LED (per-profile) =====
-        // Moved out of MozaPluginSettings 2026-05-14 so each game can pick its own
+        // Moved out of AzomPluginSettings 2026-05-14 so each game can pick its own
         // ambient palette. -1 sentinel = "leave the persisted base value alone".
         public int BaseAmbientBrightness { get; set; } = -1;
         public int BaseAmbientStandbyMode { get; set; } = -1;
@@ -887,7 +892,7 @@ namespace MozaPlugin.Settings
         public int BaseAmbientSleepBreathInterval { get; set; } = -1;  // ms
 
         // ===== Gearshift event tuning (per-profile) =====
-        // Plugin-side gearshift event coalescing. Moved out of MozaPluginSettings
+        // Plugin-side gearshift event coalescing. Moved out of AzomPluginSettings
         // 2026-05-14 since users want per-game tuning (H-pattern vs paddles).
         // -1 = unset (fall back to plugin default: VibrateOnNeutral=0, DebounceMs=500).
         public int GearshiftVibrateOnNeutral { get; set; } = -1;  // 0/1
@@ -897,32 +902,16 @@ namespace MozaPlugin.Settings
 
         public override void CopyProfilePropertiesFrom(MozaProfile p)
         {
-            // Base/Motor
-            Limit = p.Limit; MaxAngle = p.MaxAngle;
-            FfbStrength = p.FfbStrength; Torque = p.Torque;
-            Interpolation = p.Interpolation;
-            Speed = p.Speed; Damper = p.Damper; Friction = p.Friction;
-            Inertia = p.Inertia; Spring = p.Spring;
-            SpeedDamping = p.SpeedDamping; SpeedDampingPoint = p.SpeedDampingPoint;
-            SoftLimitStiffness = p.SoftLimitStiffness;
-            SoftLimitStrength = p.SoftLimitStrength;
-            SoftLimitRetain = p.SoftLimitRetain; FfbReverse = p.FfbReverse;
-            Protection = p.Protection;
-            FfbStyle = p.FfbStyle;
-
-            // Game effects
-            GameDamper = p.GameDamper; GameFriction = p.GameFriction;
-            GameInertia = p.GameInertia; GameSpring = p.GameSpring;
-            GearshiftVibration = p.GearshiftVibration;
-            TempStrategy = p.TempStrategy;
+            // Base tab: motor, effects, EQ, curve, gearshift
+            BaseTabFields.Copy(p, this);
 
             // Wheel LED
             WheelTelemetryMode = p.WheelTelemetryMode;
             WheelKnobLedMode = p.WheelKnobLedMode;
             WheelButtonsLedMode = p.WheelButtonsLedMode;
-            // Idle effect/speed moved to per-wheel-page MozaPluginSettings.WheelIdleByPageGuid
+            // Idle effect/speed moved to per-wheel-page AzomPluginSettings.WheelIdleByPageGuid
             // in schema v9 — not copied per profile.
-            // WheelSleep* now lives on MozaPluginSettings.WheelSleepByPageGuid
+            // WheelSleep* now lives on AzomPluginSettings.WheelSleepByPageGuid
             // (per-wheel, shared across profiles) — not copied here.
             WheelRpmBrightness = p.WheelRpmBrightness; WheelButtonsBrightness = p.WheelButtonsBrightness;
             WheelFlagsBrightness = p.WheelFlagsBrightness;
@@ -937,17 +926,6 @@ namespace MozaPlugin.Settings
             DashDisplayRotation = p.DashDisplayRotation;
             DashRpmIndicatorMode = p.DashRpmIndicatorMode; DashRpmDisplayMode = p.DashRpmDisplayMode;
             DashFlagsIndicatorMode = p.DashFlagsIndicatorMode;
-
-            // FFB Equalizer
-            Equalizer1 = p.Equalizer1; Equalizer2 = p.Equalizer2; Equalizer3 = p.Equalizer3;
-            Equalizer4 = p.Equalizer4; Equalizer5 = p.Equalizer5; Equalizer6 = p.Equalizer6;
-            Equalizer7 = p.Equalizer7; Equalizer8 = p.Equalizer8; Equalizer9 = p.Equalizer9;
-            Equalizer10 = p.Equalizer10;
-            RoadSensitivity = p.RoadSensitivity;
-
-            // FFB Curve
-            FfbCurveX1 = p.FfbCurveX1; FfbCurveX2 = p.FfbCurveX2; FfbCurveX3 = p.FfbCurveX3; FfbCurveX4 = p.FfbCurveX4;
-            FfbCurveY1 = p.FfbCurveY1; FfbCurveY2 = p.FfbCurveY2; FfbCurveY3 = p.FfbCurveY3; FfbCurveY4 = p.FfbCurveY4; FfbCurveY5 = p.FfbCurveY5;
 
             // Handbrake
             HandbrakeMode = p.HandbrakeMode;
@@ -1001,15 +979,7 @@ namespace MozaPlugin.Settings
             StalksTruckSim = p.StalksTruckSim?.Clone();
 
             // mBooster — deep-copy each per-device settings entry.
-            MBoosterSettings = new Dictionary<string, MBoosterDeviceSettings>(StringComparer.OrdinalIgnoreCase);
-            if (p.MBoosterSettings != null)
-            {
-                foreach (var kvp in p.MBoosterSettings)
-                {
-                    if (kvp.Value != null)
-                        MBoosterSettings[kvp.Key] = kvp.Value.Clone();
-                }
-            }
+            MBoosterSettings = DeviceProfileCopy.MBooster(p.MBoosterSettings);
 
             TelemetryDashboardKey = p.TelemetryDashboardKey;
 
@@ -1085,63 +1055,17 @@ namespace MozaPlugin.Settings
             BaseAmbientSleepColors = CloneArray(p.BaseAmbientSleepColors);
             BaseAmbientStandbyIntervals = CloneArray(p.BaseAmbientStandbyIntervals);
             BaseAmbientSleepBreathInterval = p.BaseAmbientSleepBreathInterval;
-
-            // Gearshift
-            GearshiftVibrateOnNeutral = p.GearshiftVibrateOnNeutral;
-            GearshiftDebounceMs = p.GearshiftDebounceMs;
         }
 
         // ===== Capture current state =====
 
         /// <summary>
-        /// Populate this profile by capturing the device-read main-tab state.
+        /// Populate this profile by capturing the device-read main-tab state. The
+        /// Base tab's fields are captured separately (BaseTabFields.CaptureFromCurrent)
+        /// into whichever profile BaseSettingsHome says holds them.
         /// </summary>
         public void CaptureFromCurrent(MozaData data)
         {
-            // Base/Motor + game effects. These carry the -1 sentinel until the base
-            // reports them, so capturing an unread field stores -1 and every
-            // downstream write skips it (HardwareApplier's Apply helper). Ungated
-            // on purpose: a value the user just set in the UI must reach the
-            // profile even on a base that never answered its read sweep.
-            Limit = data.Limit; MaxAngle = data.MaxAngle;
-            FfbStrength = data.FfbStrength; Torque = data.Torque;
-            Interpolation = data.Interpolation;
-            Speed = data.Speed; Damper = data.Damper; Friction = data.Friction;
-            Inertia = data.Inertia; Spring = data.Spring;
-            SpeedDamping = data.SpeedDamping; SpeedDampingPoint = data.SpeedDampingPoint;
-            SoftLimitStiffness = data.SoftLimitStiffness;
-            SoftLimitStrength = data.SoftLimitStrength;
-            SoftLimitRetain = data.SoftLimitRetain; FfbReverse = data.FfbReverse;
-            Protection = data.Protection;
-            // A base without the register must not wipe a value saved on one that has it.
-            if (data.BaseSupportsFfbStyle)
-                FfbStyle = data.FfbStyle;
-
-            GameDamper = data.GameDamper; GameFriction = data.GameFriction;
-            GameInertia = data.GameInertia; GameSpring = data.GameSpring;
-            GearshiftVibration = data.GearshiftVibration;
-            TempStrategy = data.TempStrategy;
-            RoadSensitivity = data.RoadSensitivity;
-
-            // EQ and the FFB curve default to real neutral values (flat / linear),
-            // not a sentinel, so they still need the read gate: capturing them
-            // unread would overwrite the base's own curve on the next apply.
-            if (data.BaseSettingsRead)
-            {
-                // Bands 7-10 only on 10-band firmware — an old-fw session must not
-                // bake the untouched _data defaults over the sentinel.
-                Equalizer1 = data.Equalizer1; Equalizer2 = data.Equalizer2; Equalizer3 = data.Equalizer3;
-                Equalizer4 = data.Equalizer4; Equalizer5 = data.Equalizer5; Equalizer6 = data.Equalizer6;
-                if (data.BaseSupportsEq10)
-                {
-                    Equalizer7 = data.Equalizer7; Equalizer8 = data.Equalizer8;
-                    Equalizer9 = data.Equalizer9; Equalizer10 = data.Equalizer10;
-                }
-
-                FfbCurveX1 = data.FfbCurveX1; FfbCurveX2 = data.FfbCurveX2; FfbCurveX3 = data.FfbCurveX3; FfbCurveX4 = data.FfbCurveX4;
-                FfbCurveY1 = data.FfbCurveY1; FfbCurveY2 = data.FfbCurveY2; FfbCurveY3 = data.FfbCurveY3; FfbCurveY4 = data.FfbCurveY4; FfbCurveY5 = data.FfbCurveY5;
-            }
-
             // Handbrake — only once the device has reported its calibration, so a
             // pre-read default (e.g. min/max 0) isn't baked into the profile.
             if (data.HandbrakeSettingsRead)
@@ -1173,20 +1097,21 @@ namespace MozaPlugin.Settings
             HgpHidMode = data.ShifterHgp.HidMode;
             SgpDirection = data.ShifterSgp.Direction; SgpPaddleSync = data.ShifterSgp.PaddleSync;
             SgpHidMode = data.ShifterSgp.HidMode;
-            SgpBrightness = data.ShifterSgp.Brightness;
+            // Not read yet (-1) would land as full, overwriting the saved value.
+            if (data.ShifterSgp.Brightness >= 0) SgpBrightness = data.ShifterSgp.Brightness;
             SgpLed1Index = data.ShifterSgp.Led1Index; SgpLed2Index = data.ShifterSgp.Led2Index;
 
-            // NOTE: Gearshift / AB9 fields are written directly by their UI
-            // handlers. Wheel / dash / base-ambient live in the device profile stores.
+            // NOTE: AB9 fields are written directly by their UI handlers. Wheel /
+            // dash / base-ambient live in the device profile stores.
         }
 
         /// <summary>
         /// Seed this profile's gearshift baselines from the global
-        /// <see cref="MozaPluginSettings"/> flat defaults. Sentinel-only, so it's
+        /// <see cref="AzomPluginSettings"/> flat defaults. Sentinel-only, so it's
         /// idempotent and never overwrites a user value. The dash / base-ambient
         /// equivalents live on the device profiles.
         /// </summary>
-        public void SeedBaselineFromFlatFields(MozaPluginSettings settings)
+        public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
         {
             if (settings == null) return;
 

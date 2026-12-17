@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.TestMode
+namespace Azom.Telemetry.TestMode
 {
     /// <summary>
     /// Resolves a final <see cref="TestSignal"/> for a channel by composing,

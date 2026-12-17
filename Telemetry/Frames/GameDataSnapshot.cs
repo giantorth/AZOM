@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using GameReaderCommon;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Telemetry.Dashboard;
+using Azom.Diagnostics;
+using Azom.Telemetry.Dashboard;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Per-frame track-map / radar state the telemetry sender computes from

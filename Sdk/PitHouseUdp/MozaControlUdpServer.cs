@@ -5,11 +5,11 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
-using MozaPlugin.Sdk.PitHouseUdp.Handlers;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
+using Azom.Sdk.PitHouseUdp.Handlers;
 
-namespace MozaPlugin.Sdk.PitHouseUdp
+namespace Azom.Sdk.PitHouseUdp
 {
     /// <summary>
     /// UDP listener for the second PitHouse-equivalent control protocol —
@@ -34,7 +34,7 @@ namespace MozaPlugin.Sdk.PitHouseUdp
     ///
     /// <para>
     /// Started and stopped alongside <see cref="MozaSdkCoapServer"/> from
-    /// <c>MozaPlugin.Init</c>; the two together form the PitHouse-stub
+    /// <c>AzomPlugin.Init</c>; the two together form the PitHouse-stub
     /// surface third-party tools talk to.
     /// </para>
     /// </summary>

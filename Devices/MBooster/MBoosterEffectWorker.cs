@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Devices.Haptics;
+using Azom.Protocol;
+using Azom.Devices.Haptics;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// 50 Hz motor-frame producer + 500 ms keepalive for one mBooster device.
@@ -96,7 +96,7 @@ namespace MozaPlugin.Devices.MBooster
         private Thread? _thread;
         private volatile bool _stop;
 
-        // Latest telemetry snapshot — published from MozaPlugin.DataUpdate via the
+        // Latest telemetry snapshot — published from AzomPlugin.DataUpdate via the
         // registry. Read via Volatile.Read; struct itself is small (≤ ~64 B).
         // We can't make `MBoosterTelemetrySnapshot` volatile so use a holder.
         private MBoosterTelemetrySnapshot _latest = MBoosterTelemetrySnapshot.Empty;
@@ -1064,12 +1064,12 @@ namespace MozaPlugin.Devices.MBooster
         // Gear Shift — unlike every other mBooster effect, this one is a
         // genuine self-terminating one-shot pulse rather than a
         // level-triggered continuous effect: a shift is signalled by
-        // snap.GearShiftSeq advancing (see MozaPlugin.DataUpdate), so firing
+        // snap.GearShiftSeq advancing (see AzomPlugin.DataUpdate), so firing
         // has to be latched here across ticks for GearShiftPulseDurationSec,
         // using EffectState's own
         // Active/ElapsedSec (already tracked by ProcessEffect-style
         // dispatch) rather than reacting to the raw edge alone. Mirrors the
-        // wheelbase's own MozaPlugin.CheckGearshiftEvent: neutral-landing
+        // wheelbase's own AzomPlugin.CheckGearshiftEvent: neutral-landing
         // transitions are suppressed unless VibrateOnNeutral opts in, and a
         // DebounceMs window (tracked in _gearShiftDebounceRemainingSec,
         // independent of EffectState so it survives across the pulse's own
@@ -1301,7 +1301,7 @@ namespace MozaPlugin.Devices.MBooster
         // The bite point is the current game's calibration or the Trigger
         // Input Level fallback; the clutch position comes from the configured
         // source (this pedal's own HID, game telemetry or a formula — see
-        // MozaPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
+        // AzomPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
         // so the effect is inert on any other role even if a saved profile has
         // it configured — stronger than Threshold/ABS/Lockup's UI-only role
         // hiding (UpdateMBoosterConfigVisibilityForRole), matching Brake Fade's

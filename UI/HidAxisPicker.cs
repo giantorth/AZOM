@@ -4,13 +4,13 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Resources;
+using Azom.Protocol;
+using Azom.Resources;
 
-namespace MozaPlugin.UI
+namespace Azom.UI
 {
     /// <summary>
-    /// Picks the HID axis the clutch bite point reads (MozaPlugin.BitePointHidAxis):
+    /// Picks the HID axis the clutch bite point reads (AzomPlugin.BitePointHidAxis):
     /// device and axis dropdowns, Auto-detect (move the pedal; the axis that moves
     /// furthest wins), a live readout, and Set range to capture the pedal's travel.
     /// Shared by the mBooster Clutch Bite Point card and the ShakeIt effect editor.
@@ -65,7 +65,7 @@ namespace MozaPlugin.UI
             {
                 _timer.Stop();
                 StopDetect();
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin != null && plugin.IsBitePointHidRangeCapturing) plugin.CancelBitePointHidRangeCapture();
             };
         }
@@ -98,7 +98,7 @@ namespace MozaPlugin.UI
         // Fill the device list and select the saved axis' device and axis.
         private void PopulateDevices()
         {
-            var sel = MozaPlugin.Instance?.BitePointHidAxis;
+            var sel = AzomPlugin.Instance?.BitePointHidAxis;
             _populating = true;
             try
             {
@@ -143,7 +143,7 @@ namespace MozaPlugin.UI
         private void OnDeviceChosen()
         {
             var device = SelectedDevice;
-            uint? keep = MozaPlugin.Instance?.BitePointHidAxis?.Usage;
+            uint? keep = AzomPlugin.Instance?.BitePointHidAxis?.Usage;
             _populating = true;
             try { PopulateAxes(device, keep); }
             finally { _populating = false; }
@@ -154,7 +154,7 @@ namespace MozaPlugin.UI
         // Store the chosen device + axis; a different axis starts with no captured travel.
         private void CommitAxis()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             var device = SelectedDevice;
             if (plugin == null || device == null || !((_axis.SelectedItem as ComboBoxItem)?.Tag is HidAxisInfo axis)) return;
             var next = new HidAxisSelection
@@ -220,7 +220,7 @@ namespace MozaPlugin.UI
 
         private void ToggleRange()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
             if (plugin.IsBitePointHidRangeCapturing) plugin.EndBitePointHidRangeCapture();
             else plugin.BeginBitePointHidRangeCapture();
@@ -229,7 +229,7 @@ namespace MozaPlugin.UI
         private void Tick()
         {
             PollDetect();
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             var sel = plugin?.BitePointHidAxis;
             _detect.Content = _detector != null ? Strings.Button_Cancel : Strings.Button_AutoDetect;
             _detect.IsEnabled = _devices.Count > 0;

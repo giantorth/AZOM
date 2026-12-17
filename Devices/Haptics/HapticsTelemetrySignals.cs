@@ -5,7 +5,7 @@ using System.Threading;
 using GameReaderCommon;
 using GameReaderCommon.Feedback;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>Telemetry a <see cref="WheelSlipDetector"/> reading comes from.</summary>
     internal enum WheelSlipSource
@@ -27,7 +27,7 @@ namespace MozaPlugin.Devices.Haptics
 
     /// <summary>
     /// Wheel lockup / wheelspin for the mBooster effects and the exported
-    /// <c>AZOM.WheelLockup</c> / <c>AZOM.WheelSlip</c>. Each takes the best source the
+    /// <c>AzomPlugin.WheelLockup</c> / <c>AzomPlugin.WheelSlip</c>. Each takes the best source the
     /// game reader declares, after SimHub's ShakeIt Wheels lock / slip at default
     /// sensitivity. ShakeIt's brake pedal × speed path (WheelSlipUseSimpleBraking) is
     /// never used: it fires on every hard stop, so those readers fall through to

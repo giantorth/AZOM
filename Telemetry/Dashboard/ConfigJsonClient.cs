@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Protocol;
+using Azom.Telemetry.Sessions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// Session 0x09 configJson RPC. Device pushes a compressed JSON state blob

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>One MOZA CDC interface as seen through Linux sysfs.</summary>
     internal readonly struct LinuxUsbSerialNode

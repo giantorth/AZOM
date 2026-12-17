@@ -1,11 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
-using MozaPlugin.Devices.Haptics;
-using MozaPlugin.Protocol;
-using MozaPlugin.Settings;
+using Azom.Devices.Haptics;
+using Azom.Protocol;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.PedalHaptics
+namespace Azom.Devices.PedalHaptics
 {
     /// <summary>
     /// Renders the S12 tab: nine channel cards, each sent to its own firmware

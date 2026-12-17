@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace MozaPlugin.Devices.StalksTruckSim
+namespace Azom.Devices.StalksTruckSim
 {
     /// <summary>
     /// Key-string ↔ scan-code translation for truck-sim keyboard output. Settings

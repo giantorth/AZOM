@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using MozaPlugin.UI.DjsonImport;
+using Azom.UI.DjsonImport;
 using Newtonsoft.Json.Linq;
 
 // Drives the plugin's SimHub .djson -> MOZA .mzdash converter from the command line.
@@ -224,14 +224,14 @@ internal static class Program
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "MozaPlugin.csproj"))) return dir.FullName;
+            if (File.Exists(Path.Combine(dir.FullName, "AzomPlugin.csproj"))) return dir.FullName;
             dir = dir.Parent;
         }
         return Directory.GetCurrentDirectory();
     }
 }
 
-namespace MozaPlugin.Diagnostics
+namespace Azom.Diagnostics
 {
     /// <summary>Console stand-in for the plugin's logger. The linked pipeline sources log
     /// through <c>MozaLog</c>; in-plugin that is the real ring-buffer logger, here it is

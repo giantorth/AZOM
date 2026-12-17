@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Timers;
 using GameReaderCommon;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.TileServer;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.TileServer;
 using Timer = System.Timers.Timer;
 
-namespace MozaPlugin.Telemetry
+namespace Azom.Telemetry
 {
     public partial class TelemetrySender
     {
@@ -149,7 +149,7 @@ namespace MozaPlugin.Telemetry
             }
             else
             {
-                string modelName = MozaPlugin.Instance?.Data?.WheelModelName ?? "";
+                string modelName = AzomPlugin.Instance?.Data?.WheelModelName ?? "";
                 var guess = EraPolicy.GuessFromWheelModel(modelName);
                 if (guess.HasValue)
                 {
@@ -264,14 +264,14 @@ namespace MozaPlugin.Telemetry
                 // Quiet long enough: fall through and synthesise this catalog once.
             }
 
-            var store = MozaPlugin.Instance?.DashProfileStore;
+            var store = AzomPlugin.Instance?.DashProfileStore;
             if (store == null)
                 return;
 
             MultiStreamProfile synthesised;
             try
             {
-                bool includeRadar = MozaPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false;
+                bool includeRadar = AzomPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false;
                 synthesised = store.BuildProfileFromCatalog(catalog, CatalogProfileName, includeRadar);
             }
             catch (Exception ex)
@@ -375,7 +375,7 @@ namespace MozaPlugin.Telemetry
             // (sess=0x01/0x02 not engaging — now handled by the hard-
             // recovery path in ProbeAndOpenSessions). Restoring with the
             // same gating: only fires after a real catalog/endMarker advance.
-            MozaPlugin.Instance?.RaiseDashboardSelectionChangedInternal();
+            AzomPlugin.Instance?.RaiseDashboardSelectionChangedInternal();
         }
 
         /// <summary>
@@ -397,7 +397,7 @@ namespace MozaPlugin.Telemetry
         private int ApplyUserChannelMappings(MultiStreamProfile profile)
         {
             if (profile == null) return 0;
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return 0;
             var channelMap = plugin.GetActiveChannelMappings(MappingPageGuid);
             if (channelMap == null) return 0;
@@ -440,14 +440,14 @@ namespace MozaPlugin.Telemetry
         {
             // Wheel lane only: id → name now resolves, so rewrite legacy mapping keys.
             if (MappingDashKeyProvider == null)
-                MozaPlugin.Instance?.ChannelMapping.MigrateLegacyWheelKeys();
+                AzomPlugin.Instance?.ChannelMapping.MigrateLegacyWheelKeys();
             ReResolveActiveDashboardMappings(onlyIfChanged: true);
         }
 
         /// <summary>
         /// Rebind the live catalog-synth profile's per-channel SimHubProperty to the
         /// CURRENTLY-active dashboard (catalog default + this dashboard's user
-        /// overrides), in place, then raise <see cref="MozaPlugin.DashboardSelectionChanged"/>
+        /// overrides), in place, then raise <see cref="AzomPlugin.DashboardSelectionChanged"/>
         /// so the channel-mapping UI repaints.
         ///
         /// Catalog-only switches between same-catalog dashboards differ ONLY in the
@@ -481,7 +481,7 @@ namespace MozaPlugin.Telemetry
             if (profile == null || profile.Tiers.Count == 0) return;
             var catalog = _catalogParser.LiveCatalog ?? _catalogParser.Catalog;
             if (catalog == null || catalog.Count == 0) return;
-            var store = MozaPlugin.Instance?.DashProfileStore;
+            var store = AzomPlugin.Instance?.DashProfileStore;
             if (store == null) return;
 
             // Fresh catalog-default bindings for every URL, then this dashboard's
@@ -489,7 +489,7 @@ namespace MozaPlugin.Telemetry
             MultiStreamProfile resolved;
             try
             {
-                bool includeRadar = MozaPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false;
+                bool includeRadar = AzomPlugin.Instance?.Settings?.EnableRadarTrackMapChannels ?? false;
                 resolved = store.BuildProfileFromCatalog(catalog, CatalogProfileName, includeRadar);
             }
             catch (Exception ex)
@@ -505,7 +505,7 @@ namespace MozaPlugin.Telemetry
             MozaLog.Debug(
                 $"[AZOM] ReResolveActiveDashboardMappings: rebound {changed} live channel " +
                 $"binding(s) to active dashboard for \"{profile.Name}\" (catalog={catalog.Count})");
-            MozaPlugin.Instance?.RaiseDashboardSelectionChangedInternal();
+            AzomPlugin.Instance?.RaiseDashboardSelectionChangedInternal();
         }
 
         /// <summary>

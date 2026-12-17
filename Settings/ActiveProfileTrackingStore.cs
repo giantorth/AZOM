@@ -1,7 +1,7 @@
 using System;
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// <see cref="ProfileSettingsBase{TProfile,TSettings}"/> plus a reliable

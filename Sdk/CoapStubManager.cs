@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using Microsoft.Win32;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// Spawns, supervises, and tears down the <c>MOZA Pit House.exe</c> stub
@@ -20,7 +20,7 @@ namespace MozaPlugin.Sdk
     /// Lifecycle:
     /// <list type="number">
     /// <item><see cref="Start"/> extracts the embedded resource
-    /// <c>MozaPlugin.Sdk.CoapStub.exe</c> to
+    /// <c>Azom.Sdk.CoapStub.exe</c> to
     /// <c>%LOCALAPPDATA%\SimHub\MozaPlugin\CoapStub\MOZA Pit House.exe</c>,
     /// creates a Win32 JobObject with
     /// <c>JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE</c>, spawns the stub with the
@@ -34,16 +34,16 @@ namespace MozaPlugin.Sdk
     /// </list>
     ///
     /// The class is process-singleton: callers should reuse the same
-    /// instance. Stream 7 wires it into <see cref="MozaPlugin"/>.Init/End;
+    /// instance. Stream 7 wires it into <see cref="AzomPlugin"/>.Init/End;
     /// until then nothing in the plugin constructs one.
     /// </summary>
     public sealed class CoapStubManager : IDisposable
     {
-        // Logical resource name embedded by MozaPlugin.csproj — see the
+        // Logical resource name embedded by AzomPlugin.csproj — see the
         // <EmbeddedResource Include="..\CoapStub\..."> item there.
         // Must match exactly; mismatched names fail silently in
         // GetManifestResourceStream so the constant lives here in one place.
-        public const string EmbeddedResourceName = "MozaPlugin.Sdk.CoapStub.exe";
+        public const string EmbeddedResourceName = "Azom.Sdk.CoapStub.exe";
 
         // On-disk name must match the vendor binary so process-name
         // impersonation works for callers that look up "MOZA Pit House" by
@@ -91,12 +91,20 @@ namespace MozaPlugin.Sdk
         public string Status => _status;
 
         /// <summary>
+        /// Folder under %LOCALAPPDATA% holding the stub and the registry backup.
+        /// Frozen from AZOM 1.x: a registry-backup.path left there marks a live
+        /// PitHouse registry redirect that must still be undone after an upgrade
+        /// (tests/simhub-interface pins it).
+        /// </summary>
+        internal const string StubFolder = @"SimHub\MozaPlugin\CoapStub";
+
+        /// <summary>
         /// Path on disk the stub is extracted to. Exposed for diagnostics/UI.
         /// </summary>
         public static string StubExePath =>
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "SimHub", "MozaPlugin", "CoapStub", StubExeFileName);
+                StubFolder, StubExeFileName);
 
         // Registry coordinates the MOZA SDK reads to locate PitHouse.
         // (See iRacing's moza_sdk.dll sub_1800d8d00 — RegOpenKeyExA on
@@ -115,7 +123,7 @@ namespace MozaPlugin.Sdk
         internal static string RegistryBackupPath =>
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "SimHub", "MozaPlugin", "CoapStub", "registry-backup.path");
+                StubFolder, "registry-backup.path");
 
         /// <summary>
         /// Extract the embedded stub (if missing or stale) and spawn it under
@@ -605,7 +613,7 @@ namespace MozaPlugin.Sdk
             using var stream = asm.GetManifestResourceStream(EmbeddedResourceName)
                 ?? throw new InvalidOperationException(
                     $"Embedded resource '{EmbeddedResourceName}' not found in {asm.GetName().Name}. " +
-                    "Verify MozaPlugin.csproj embeds the CoapStub output.");
+                    "Verify AzomPlugin.csproj embeds the CoapStub output.");
 
             // Read the resource into memory once — net48 streams over a
             // resource section are short and this lets us hash and write in

@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices
+namespace Azom.Devices
 {
     /// <summary>
     /// Owns a dedicated <see cref="MozaSerialConnection"/> for a MOZA Universal
@@ -26,7 +26,7 @@ namespace MozaPlugin.Devices
         private readonly MozaDeviceManager _deviceManager;
         // Dedicated retransmit tracker so the hub's tracked reads are re-emitted
         // on the HUB pipe, not the primary. The plugin drives its
-        // TickRetransmits against _connection.Send (see MozaPlugin reconnect/
+        // TickRetransmits against _connection.Send (see AzomPlugin reconnect/
         // retry wiring). Without a separate tracker, hub reads tracked in the
         // global singleton would be retransmitted on the base port.
         private readonly PendingResponseTracker _pendingResponses = new PendingResponseTracker();

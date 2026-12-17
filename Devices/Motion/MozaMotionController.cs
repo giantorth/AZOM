@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Threading;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
+using Azom.Diagnostics;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Motion
+namespace Azom.Devices.Motion
 {
     /// <summary>
     /// Dedicated lane for the MOZA Motion Controller (HMA150 platform, PID <c>0x2000</c>).
@@ -673,11 +673,14 @@ namespace MozaPlugin.Devices.Motion
 
         // ------------------------------------------------------------ worker
 
+        // Held for each Tick, so Park's standby can't interleave with the worker's frames.
+        private readonly object _tickLock = new object();
+
         private void WorkerLoop()
         {
             while (_running)
             {
-                try { Tick(); }
+                try { lock (_tickLock) Tick(); }
                 catch (Exception ex) { MozaLog.Debug($"[AZOM/Motion] Worker: {ex.Message}"); }
                 Thread.Sleep(2);
             }
@@ -1719,24 +1722,44 @@ namespace MozaPlugin.Devices.Motion
             // stream slots after the standby below. A timed-out join still gets standby.
             _running = false;
             try { _worker.Join(500); } catch { }
-            var phase = _phase;
-            if (_connection.IsConnected
-                && (phase == MotionLanePhase.Game || phase == MotionLanePhase.EnteringGame
-                    || phase == MotionLanePhase.SelfChecking || phase == MotionLanePhase.ManualTest))
-            {
-                try
-                {
-                    _connection.ClearStreamSlots((int)StreamKind.MotionTelemetry, 2);
-                    _connection.Send(MozaMotionProtocol.BuildEngineVibrationSilent());
-                    _connection.Send(MozaMotionProtocol.BuildRunState(MotionRunState.Stop));
-                    _connection.Send(MozaMotionProtocol.BuildSetMode(MotionMode.Standby));
-                    Thread.Sleep(150);
-                }
-                catch { /* shutting down */ }
-            }
+            SendStandbyIfLive();
             _connection.MessageReceived -= OnMessage;
             try { _connection.Disconnect(); } catch { }
             try { _connection.Dispose(); } catch { }
+        }
+
+        /// <summary>
+        /// Device I/O hold (<see cref="DeviceIoGate"/>): stop and drop to standby like
+        /// <see cref="Dispose"/>, then close the port. The worker stays; the gate keeps
+        /// it from reopening until the hold lifts, and it re-enrols as on a replug.
+        /// </summary>
+        public void Park()
+        {
+            if (!_running) return;
+            lock (_tickLock)
+            {
+                SendStandbyIfLive();
+                if (_connection.IsConnected) _released = true;
+                try { _connection.Disconnect(); } catch { }
+            }
+        }
+
+        private void SendStandbyIfLive()
+        {
+            var phase = _phase;
+            if (!_connection.IsConnected
+                || !(phase == MotionLanePhase.Game || phase == MotionLanePhase.EnteringGame
+                     || phase == MotionLanePhase.SelfChecking || phase == MotionLanePhase.ManualTest))
+                return;
+            try
+            {
+                _connection.ClearStreamSlots((int)StreamKind.MotionTelemetry, 2);
+                _connection.Send(MozaMotionProtocol.BuildEngineVibrationSilent());
+                _connection.Send(MozaMotionProtocol.BuildRunState(MotionRunState.Stop));
+                _connection.Send(MozaMotionProtocol.BuildSetMode(MotionMode.Standby));
+                Thread.Sleep(150);
+            }
+            catch { /* port going away */ }
         }
     }
 }

@@ -4,7 +4,7 @@ using System.Threading;
 using HidSharp;
 using Microsoft.Win32.SafeHandles;
 
-namespace MozaPlugin.Protocol
+namespace Azom.Protocol
 {
     /// <summary>
     /// Reads one axis of any HID device on its own thread, straight off the
@@ -154,6 +154,7 @@ namespace MozaPlugin.Protocol
         // Reads until the target changes, the device goes away, or Dispose.
         private void ReadUntilChanged(HidAxisSelection target)
         {
+            if (DeviceIoGate.BlocksVendor(target.VendorId)) return;
             string? path = HidAxisCatalog.Resolve(target);
             if (path == null) return;
             HidDevice? device = null;
@@ -190,6 +191,7 @@ namespace MozaPlugin.Protocol
                 {
                     lock (_lock)
                         if (_target == null || !_target.SameAxis(target)) return;
+                    if (DeviceIoGate.BlocksVendor(target.VendorId)) return;
                     int n;
                     try { n = stream.Read(buffer, 0, buffer.Length); }
                     catch (TimeoutException) { continue; }

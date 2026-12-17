@@ -1,6 +1,6 @@
 using SimHub.Plugins.ProfilesCommon;
 
-namespace MozaPlugin.Settings
+namespace Azom.Settings
 {
     /// <summary>
     /// The master channel mapper's own profile store — a second, independent
