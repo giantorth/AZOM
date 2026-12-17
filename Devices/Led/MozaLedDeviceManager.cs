@@ -1921,9 +1921,7 @@ namespace Azom.Devices.Led
                     s_rpmMask, s_windowed, offViaMask: true, maskWithColors: false, sparseColors: true, lapseMs: OwnershipLapseMs);
 
         /// <summary>Button zone. A dark button goes out as black; its bit is
-        /// <see cref="ButtonWireActive"/>'s call. The mask follows every colour write, as
-        /// on the knob ring: a KS Pro fed colour-only updates under a steady mask showed
-        /// no SimHub button animation (bug reports N8K70Q3B, 5533SVY0).</summary>
+        /// <see cref="ButtonWireActive"/>'s call.</summary>
         private static LedZoneLayout? ButtonLayout(AzomPlugin plugin, int count, int[]? map)
         {
             byte[] idx;
@@ -1934,7 +1932,7 @@ namespace Azom.Devices.Led
                 for (int i = 0; i < count; i++) idx[i] = (byte)map[i];
             }
             return plugin.DeviceManager.BuildLedLayout("wheel-telemetry-button-colors", idx,
-                s_buttonMask, s_windowed, offViaMask: false, maskWithColors: true, sparseColors: true, lapseMs: OwnershipLapseMs);
+                s_buttonMask, s_windowed, offViaMask: false, maskWithColors: false, sparseColors: true, lapseMs: OwnershipLapseMs);
         }
 
         /// <summary>Knob zone: black carries "off", and the ring only re-renders on a
