@@ -29,19 +29,16 @@ namespace MozaPlugin.Devices
 
         /// <summary>
         /// Window mask for the button-LED bitmask (the 8-byte active+window form,
-        /// <see cref="MozaLedDeviceManager.BuildWindowedBitmaskBytes"/>). PitHouse
-        /// drives wheels with a non-contiguous <see cref="ButtonLedMap"/> using
-        /// window = the full set of mapped protocol indices; CS V2.1 firmware leaves
-        /// its buttons dark unless this window is present (verified in idk.pcapng →
-        /// 0x034B). Contiguous-button wheels (CS Pro, VGS …) are driven with window
-        /// = 0 by PitHouse (verified in the CS Pro captures), so they return 0 and
-        /// keep their existing behaviour.
+        /// <see cref="MozaLedDeviceManager.BuildWindowedBitmaskBytes"/>): every button
+        /// LED's protocol index. PitHouse 1.4.2.7 sends this on a CS Pro running wheel
+        /// fw 1.2.8.45 (0xFF); with window 0 a KS Pro on that firmware kept its buttons
+        /// on their static colours (bug report SWXF2WFE). CS V2.1 needs it too (0x034B).
         /// </summary>
         public int ButtonWindowMask
         {
             get
             {
-                if (ButtonLedMap == null) return 0;
+                if (ButtonLedMap == null) return ButtonLedCount > 0 ? (1 << ButtonLedCount) - 1 : 0;
                 int mask = 0;
                 foreach (int idx in ButtonLedMap) mask |= (1 << idx);
                 return mask;
@@ -237,6 +234,12 @@ namespace MozaPlugin.Devices
         public bool LegacyParamStore { get; }
 
         /// <summary>
+        /// Button LEDs are dimming-only backlights: the wheel ignores the colour bytes, so
+        /// the active bit is each button's on/off and the live mask stays the lit subset.
+        /// </summary>
+        public bool ButtonLedsDimmingOnly { get; }
+
+        /// <summary>
         /// Returns the Group 3 start index for the given knob (0-based).
         /// E.g. CS Pro knob 2 → 12 (skip knob 0's 12 LEDs).
         /// </summary>
@@ -300,11 +303,11 @@ namespace MozaPlugin.Devices
             // Lamborghini Revuelto (firmware "W11"): screenless new-protocol wheel,
             // 0 RPM LEDs + 16 dimming-only backlit buttons (no per-button RGB — the
             // wheel ignores the colour bytes, like ES).
-            ("W11",     "Lamborghini Revuelto", new WheelModelInfo(0, 16, false, null, 0, hasDisplay: false)),
+            ("W11",     "Lamborghini Revuelto", new WheelModelInfo(0, 16, false, null, 0, hasDisplay: false, buttonLedsDimmingOnly: true)),
             // MOZA × Porsche Mission R (firmware "W05"): display wheel, 4 backlit
             // buttons, no RPM LEDs (per user). Buttons are dimming-only backlit
             // (like the Revuelto/ES, no per-button RGB).
-            ("W05",     "× Porsche Mission R", new WheelModelInfo(0, 4, false, null, 0, hasDisplay: true, knobEncoderCount: 2)),
+            ("W05",     "× Porsche Mission R", new WheelModelInfo(0, 4, false, null, 0, hasDisplay: true, knobEncoderCount: 2, buttonLedsDimmingOnly: true)),
             // ESSENZA SCV12 (firmware "W06"): display wheel, 10 RPM LEDs in a
             // 1/8/1 brow arrangement (1-LED brow each side, 8 in the middle —
             // the same scheme as the 3/10/3 wheels, smaller), no button LEDs.
@@ -391,9 +394,10 @@ namespace MozaPlugin.Devices
             ("ES",      "ES",         new WheelModelInfo(10, 0,  false, null, 0, hasDisplay: false, hasSleepLight: false, knobEncoderCount: 0)),
         };
 
-        public WheelModelInfo(int rpmLedCount, int buttonLedCount, bool hasFlagLeds, int[]? buttonLedMap, int knobCount = 0, int[]? knobRingLeds = null, bool? hasDisplay = null, int browSegmentSize = 0, bool hasSleepLight = true, int maxLedFps = 0, bool usesLegacyRpmTelemetry = false, int[]? knobSignalModeOrder = null, bool supportsDisplayRotation = false, int knobEncoderCount = -1, bool supportsMultiDial = false, int[]? multiDialKnobs = null, string[]? multiDialThumbWheels = null, (int Left, int Right)[]? multiDialFixedPairs = null, int[]? knobRingRotation = null, bool legacyParamStore = false)
+        public WheelModelInfo(int rpmLedCount, int buttonLedCount, bool hasFlagLeds, int[]? buttonLedMap, int knobCount = 0, int[]? knobRingLeds = null, bool? hasDisplay = null, int browSegmentSize = 0, bool hasSleepLight = true, int maxLedFps = 0, bool usesLegacyRpmTelemetry = false, int[]? knobSignalModeOrder = null, bool supportsDisplayRotation = false, int knobEncoderCount = -1, bool supportsMultiDial = false, int[]? multiDialKnobs = null, string[]? multiDialThumbWheels = null, (int Left, int Right)[]? multiDialFixedPairs = null, int[]? knobRingRotation = null, bool legacyParamStore = false, bool buttonLedsDimmingOnly = false)
         {
             LegacyParamStore = legacyParamStore;
+            ButtonLedsDimmingOnly = buttonLedsDimmingOnly;
             KnobRingRotation = knobRingRotation;
             MultiDialKnobs = multiDialKnobs;
             MultiDialThumbWheels = multiDialThumbWheels;
