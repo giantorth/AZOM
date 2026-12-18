@@ -2,6 +2,13 @@
 
 All notable changes to the AZOM plugin are documented here.
 
+## [1.7.9]
+
+## Fixed
+
+- **Wheel button LEDs play SimHub effects such as waves;** a dark button now shows black instead of the wheel's stored colour.
+- **Wheel button LEDs follow SimHub on wheel firmware 1.2.8.45;** they stayed on their static colours.
+
 ## [1.7.8]
 
 **AZOM 1.x is going into maintenance mode** Working on AZOM 2.0, an overhaul bringing many new features and improvements.
