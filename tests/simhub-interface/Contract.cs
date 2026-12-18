@@ -53,6 +53,7 @@ namespace SimHubInterfaceTest
             TrackMap();
             AcRawData();
             PropertyNames();
+            Logging();
             Frozen();
             WheelPages();
             Reconcile();
@@ -387,6 +388,27 @@ namespace SimHubInterfaceTest
             Check(A, m != null && m.GetParameters().Length == 0 && ElementOf(m.ReturnType) == typeof(string),
                 "PluginManager.GetAllPropertiesNames() takes no parameters and returns strings",
                 err ?? (m == null ? null : $"returns {m.ReturnType}"), "GetAllPropertiesNames");
+        }
+
+        // ── Diagnostics/MozaLog.cs: SimHub's log4net ILog, bound by name ──────────
+        private void Logging()
+        {
+            const string A = "Logging";
+            var current = Try(() => HostType("SimHub.Logging", "SimHub.Logging")
+                ?.GetProperty("Current", BindingFlags.Public | BindingFlags.Static));
+            Check(A, current?.GetGetMethod() != null, "SimHub.Logging.Current (public static, readable)", null, "Current");
+
+            var ilog = current?.PropertyType;
+            foreach (var (level, m) in new[]
+            {
+                ("Info", Try(() => ilog?.GetMethod("Info", new[] { typeof(object) }))),
+                ("Debug", Try(() => ilog?.GetMethod("Debug", new[] { typeof(object) }))),
+                ("Warn", Try(() => ilog?.GetMethod("Warn", new[] { typeof(object) }))),
+                ("Error", Try(() => ilog?.GetMethod("Error", new[] { typeof(object) }))),
+            })
+                Check(A, m != null && m.ReturnType == typeof(void),
+                    $"{ilog?.FullName ?? "Current's type"}.{level}(object) returns void",
+                    ilog == null ? "Current unresolved" : m == null ? Nearest(ilog, level) : $"returns {m.ReturnType}", level);
         }
 
         // ── Frozen identifiers (docs/azom-2.0-migration.md) ──────────────────────
