@@ -222,9 +222,6 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3">
       <Private>false</Private>
     </PackageReference>
-    <PackageReference Include="log4net" Version="2.0.15">
-      <Private>false</Private>
-    </PackageReference>
   </ItemGroup>
 
   <!-- Copy output DLL to SimHub folder on build. All localized resources are
