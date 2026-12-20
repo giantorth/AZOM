@@ -201,13 +201,14 @@ namespace Azom.Devices.MBooster
         // ===== Which physical unit each role lives on, from the host heartbeat =====
         // The host's group-0x0E heartbeat names the pedals it reaches over the
         // chain link — "<Role> Mean Loss Rate / Max Loss Rate / Max Recv Gap" —
-        // and prints "<T|B|C>-PD:[min …]" with min 65535 for any role that is
-        // not physically on it (absent or chained). A passive pedal wired to
-        // the host produces neither (bundles ARE6993X, J5PSSQG8, NWS6EY7X,
-        // A6N521CS); every genuine chain shows both (KG143GNC, 34JAASN5,
-        // C3SFMXWB). Accumulated per block — header "Active pedal heartbeat
-        // log", committed on "Log the end" or the next header — so a
-        // re-plugged chain is re-learned within one heartbeat.
+        // and prints "<T|B|C>-PD:[min …]" with min 65535 for an active role
+        // that is not physically on it (absent or chained); every genuine chain
+        // shows both (KG143GNC, 34JAASN5, C3SFMXWB). A passive pedal wired to
+        // the host gets no link statistics and a real min (ARE6993X, A6N521CS)
+        // or 65535 (W0BCF2XF, VFS6EMWG), so only link statistics place it.
+        // Accumulated per block — header "Active pedal heartbeat log",
+        // committed on "Log the end" or the next header — so a re-plugged chain
+        // is re-learned within one heartbeat.
         public const byte LocalityUnknown = 0, LocalityHost = 1, LocalityRemote = 2;
         private readonly bool[] _blockRemote = new bool[3];
         private readonly double[] _blockLocalMin = { double.NaN, double.NaN, double.NaN };
@@ -2265,12 +2266,14 @@ namespace Azom.Devices.MBooster
             if (!_blockOpen) return;
             _blockOpen = false;
             var connected = _slotConnected;
+            var slotTypes = _slotTypes;
             var loc = new byte[3];
             bool any = false;
             for (int r = 0; r < 3; r++)
             {
                 if (connected != null && (r >= connected.Length || !connected[r])) continue;
                 if (_blockRemote[r]) loc[r] = LocalityRemote;
+                else if (slotTypes != null && r < slotTypes.Length && slotTypes[r] == 2) loc[r] = LocalityHost;
                 else if (!double.IsNaN(_blockLocalMin[r]))
                     loc[r] = _blockLocalMin[r] >= LocalMinSentinel ? LocalityRemote : LocalityHost;
                 if (loc[r] != LocalityUnknown) any = true;

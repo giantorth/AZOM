@@ -42,6 +42,10 @@ All notable changes to the AZOM plugin are documented here.
 - **A CS V2P wheel no longer also shows the CS device as connected;** only its own device drives its LEDs.
 - **The CS V2P wheel is named MOZA CS V2P instead of MOZA CS V2;** with individual wheel recognition on, its Control Mapper mappings need to be made again.
 
+### mBooster pedals
+
+- **A passive pedal on an mBooster no longer shows up as a second, chained mBooster;** its direction, range and curve are applied.
+
 ## [1.7.8]
 
 **AZOM 1.x is going into maintenance mode** Working on AZOM 2.0, an overhaul bringing many new features and improvements.

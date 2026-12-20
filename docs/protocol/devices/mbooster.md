@@ -174,10 +174,19 @@ Checked across every local mBooster bundle:
 | ARE6993X, J5PSSQG8, NWS6EY7X | routed, 1 active + passive T/C | none | T, B, C | single unit |
 | A6N521CS | USB, 1 active + passive C | none | B, C | single unit |
 | F2S8CJPE | USB, 1 active | none | B | single unit |
+| W0BCF2XF | USB, 1 active + passive T | none | B (passive T at 65535) | single unit |
+| VFS6EMWG, Z75GQA4C | USB, 1 active + passive T/C | none | T, B (passive C at 65535) | single unit |
+| H76V650Z, VB97GN5B | routed, 1 active + passive T/C | none | T, B, C in some blocks, passive C at 65535 in others | single unit |
 
-A passive pedal wired to the host gets **no** link statistics and a **real**
-`X-PD` min. So: `Loss Rate` lines = that role is a chained unit; sentinel min =
-absent or chained; real min = on this unit — for active and passive pedals alike.
+A passive pedal wired to the host gets **no** link statistics, and its `X-PD`
+min is real or the 65535 sentinel — the same pedal flips between the two across
+blocks (H76V650Z, VB97GN5B). So: `Loss Rate` lines = that role is a chained
+unit; for an **active** pedal, sentinel min = absent or chained, real min = on
+this unit; a **passive** pedal without `Loss Rate` lines is on the host whatever
+its min. Every chained pedal in the table carries `Loss Rate` lines; none is
+placed by the sentinel alone. Reading the sentinel as "chained" for a passive
+pedal (W0BCF2XF) listed a chained unit that never answered and held the passive
+pedal's direction / range / curve writes as "unit unplaced".
 
 `MBoosterDeviceController.ParseHostHeartbeatLine` accumulates both per block
 (host source only — `data[1]` is the swapped host id; a chained unit's block and,
