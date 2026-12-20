@@ -530,9 +530,13 @@ namespace Azom.UI
             SetValueText(MBoosterRatioValue, $"{v}%");
             var s = CurrentMBoosterEffectTarget();
             if (s == null) return;
+            bool wasCompensated = s.LoadCellCompensation;
             s.SensorOutputRatioPct = v;
+            if (v != 100) s.LoadCellCompensation = false;
             QueueMBoosterPedalFeelPush("angle-ratio",
                 (c, dev) => c.SendFloatWrite("mbooster-brake-angle-ratio", v, dev));
+            if (wasCompensated != s.LoadCellCompensation) PushMBoosterThreshold(s, restore: true);
+            else RefreshForceFix(s);
             _plugin.SaveSettings();
             ApplyMBoosterAutoDeadzone();
         }
@@ -552,9 +556,7 @@ namespace Azom.UI
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
                 s.MaxThresholdKg = v;
-                QueueMBoosterPedalFeelPush("brake-threshold", (c, dev) =>
-                    c.SendIntWrite("mbooster-brake-threshold",
-                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeThresholdKg(v), dev));
+                PushMBoosterThreshold(s);
                 ApplyMBoosterAutoDeadzone();
             });
         }

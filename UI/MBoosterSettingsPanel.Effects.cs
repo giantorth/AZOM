@@ -275,6 +275,7 @@ namespace Azom.UI
             // active pedal's.
             bool ownsLoadCell = CurrentMBoosterController()?.OwnsSingletonRegisters(_mboosterEffectPedalIndex) ?? false;
             MBoosterLoadCellPanel.Visibility = ownsLoadCell ? Visibility.Visible : Visibility.Collapsed;
+            ForceFixPanel.Visibility = ownsLoadCell && rolePrefix == "brake" ? Visibility.Visible : Visibility.Collapsed;
             // Ownership can land after the seed (0x22 read-back).
             MBoosterCurveEditor.LockFirstNodeX = MBoosterAutoDeadzoneActive(PeekMBoosterEffectTarget());
             // Same gate as AzomPlugin.TryAutoBiteFeelCurve.
@@ -1132,7 +1133,7 @@ namespace Azom.UI
         {
             if (st.Active) return (st.BaseTravelEndMm, st.BaseThresholdKg);
             var cfg = PeekMBoosterEffectTarget();
-            float mm = cfg?.TravelEndMm ?? -1, kg = cfg?.MaxThresholdKg ?? -1;
+            float mm = cfg?.TravelEndMm ?? -1, kg = MBoosterLoadCell.DeviceKg(cfg, MBoosterSelectedPedalRole());
             if (mm >= 0 && kg >= 0) return (mm, kg);
             var own = MBoosterUnfadedReadback();
             return (mm >= 0 ? mm : own.TravelEndMm, kg >= 0 ? kg : own.ThresholdKg);

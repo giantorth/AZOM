@@ -1758,6 +1758,22 @@ Two things this exposed in `RequestCalibrationReads`:
   House still reads all fifteen, so they are back — and written too, as the
   output curve of every pedal (see [Sim Input Mapping](#sim-input-mapping)).
 
+### Live load-cell force and threshold compensation
+
+Group 35 register `0x24` (`pressure_weight`) reports a float in newtons.
+The Pedal Feel display divides by 9.8 to match Pit House. Samples expire
+after one second. For an active brake with 100% Load Cell, Input Force
+shows the reading relative to Max Force. The BRAKE trace shows HID output
+and can reach 100% while force is still increasing.
+
+Load Cell Compensation defaults to off. When enabled for that brake, the
+plugin sends `Max Threshold × Calibration Factor` to `0xB3` and keeps the
+nominal Max Threshold in the profile. The default factor of 0.9153 comes
+from one pedal. Check the relationship on each unit before enabling it.
+Brake Fade uses the adjusted base. Device shows the most recent register
+value, which can include a fade override. Turning compensation off sends
+the nominal threshold again.
+
 ### Auto-sleep — `0xB4`
 
 Pit House's `enter_sleep_time`: the host unit's idle timeout in **minutes**,

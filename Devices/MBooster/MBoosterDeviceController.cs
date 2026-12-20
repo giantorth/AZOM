@@ -1509,6 +1509,36 @@ namespace Azom.Devices.MBooster
         // Well below the profile's resolution, above float round-trip noise.
         private const float FloatRegisterTolerance = 0.01f;
 
+        // Latest live load-cell force per unit (N) and when it arrived
+        // (Stopwatch ticks). Guarded by _statusLock.
+        private readonly Dictionary<byte, (float Newtons, long Ticks)> _pressureWeight =
+            new Dictionary<byte, (float, long)>();
+
+        private const string PressureWeightName = "mbooster-pressure-weight";
+
+        private void StorePressureWeight(byte device, in ParsedResponse r)
+        {
+            if (r.Name != PressureWeightName || !(r.FloatValue is float n) || float.IsNaN(n) || float.IsInfinity(n)) return;
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            lock (_statusLock) _pressureWeight[device] = (n, now);
+        }
+
+        /// <summary>Ask <paramref name="device"/> for its live load-cell force
+        /// (Pit House's <c>pressure_weight</c>); see <see cref="PressureWeightN"/>.</summary>
+        public bool RequestPressureWeight(byte device) => SendRead(PressureWeightName, device);
+
+        /// <summary>The live load-cell force <paramref name="device"/> last
+        /// reported, in N; NaN when nothing arrived within
+        /// <paramref name="maxAge"/>.</summary>
+        public float PressureWeightN(byte device, TimeSpan maxAge)
+        {
+            (float Newtons, long Ticks) v;
+            lock (_statusLock)
+                if (!_pressureWeight.TryGetValue(device, out v)) return float.NaN;
+            double age = (System.Diagnostics.Stopwatch.GetTimestamp() - v.Ticks) / (double)System.Diagnostics.Stopwatch.Frequency;
+            return age <= maxAge.TotalSeconds ? v.Newtons : float.NaN;
+        }
+
         private void StoreOutputRegister(byte device, in ParsedResponse r)
         {
             if (!IsOutputRegister(r.Name)) return;
@@ -1865,7 +1895,7 @@ namespace Azom.Devices.MBooster
             lock (_statusLock) _statusRegs.Clear();
             // Register values describe a live unit; a stale one would let the
             // next apply skip a write the reconnected unit needs.
-            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); }
+            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); }
             // The next connect-time apply resends every feel-curve X.
             lock (_lastFeel) _lastFeel.Clear();
             lock (_lastSegDamp) { _lastSegDamp.Clear(); _plainDampingLatest.Clear(); }
@@ -1921,11 +1951,12 @@ namespace Azom.Devices.MBooster
                     // host arm below.
                     StoreStatusRegister((byte)unswapped, probe.Value.Name, probe.Value.IntValue);
                     StoreOutputRegister((byte)unswapped, probe.Value);
+                    StorePressureWeight((byte)unswapped, probe.Value);
                     StoreUnitIdentity((byte)unswapped, probe.Value.Name, probe.Value.ArrayValue);
                 }
                 // Log each distinct READ response once; write-echoes change with
-                // every slider tick and would exhaust the cap.
-                if (data[0] == 0xa4) return;
+                // every slider tick and would exhaust the cap, as would the live force.
+                if (data[0] == 0xa4 || probe?.Name == PressureWeightName) return;
                 string hex = ToHex(data);
                 bool isNew;
                 // Wire-derived key: cap so a response carrying a changing value can't
@@ -1995,6 +2026,11 @@ namespace Azom.Devices.MBooster
                     break;
                 case "mbooster-device-type":
                     MozaLog.Debug($"[AZOM/mBooster] {ShortIdentity(Identity)} device-type=[{ToHex(r.ArrayValue)}]");
+                    break;
+                case PressureWeightName:
+                    // Polled every 80 ms while shown: no per-read log.
+                    StorePressureWeight(HostDeviceId, r);
+                    StoreStatusRegister(HostDeviceId, r.Name, r.IntValue);
                     break;
                 default:
                     // Calibration read-backs — log at Debug so the bundle shows what
@@ -3226,7 +3262,7 @@ namespace Azom.Devices.MBooster
             "mbooster-status-21",
             "mbooster-status-22",
             "mbooster-status-23",
-            "mbooster-status-24",
+            PressureWeightName,
         };
 
         /// <summary>Fire a disable frame for every effect wire id; called on
@@ -3526,9 +3562,10 @@ namespace Azom.Devices.MBooster
                     changed = true;
                     continue;
                 }
-                var cfg = SingletonOwnerConfig(dev);
+                var cfg = SingletonOwnerConfig(dev, out var ownerRole);
                 float restoreMm = (cfg?.TravelEndMm ?? -1) >= 0 ? cfg!.TravelEndMm : o.BaseTravelEndMm;
-                float restoreKg = (cfg?.MaxThresholdKg ?? -1) >= 0 ? cfg!.MaxThresholdKg : o.BaseThresholdKg;
+                float configuredKg = MBoosterLoadCell.DeviceKg(cfg, ownerRole);
+                float restoreKg = configuredKg >= 0 ? configuredKg : o.BaseThresholdKg;
                 bool travelPending = o.TravelEndMm >= 0 && !ResolveBrakeFadeLeftover(dev, "mbooster-brake-travel-end",
                     MozaMBoosterProtocol.EncodeTravelMm(o.TravelEndMm),
                     restoreMm >= 0 ? MozaMBoosterProtocol.EncodeTravelMm(restoreMm) : -1, timedOut);
@@ -3585,8 +3622,9 @@ namespace Azom.Devices.MBooster
         /// <summary>The config of the pedal that owns <paramref name="dev"/>'s
         /// brake-named singleton registers (Travel, Max Threshold), as the
         /// connect apply addresses them; null when none does yet.</summary>
-        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev)
+        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev, out MBoosterRole ownerRole)
         {
+            ownerRole = MBoosterRole.Disabled;
             var s = CurrentSettings;
             if (s == null) return null;
             var connected = _connectedAxes;
@@ -3595,6 +3633,7 @@ namespace Azom.Devices.MBooster
             {
                 if (connected != null && (axis >= connected.Length || !connected[axis])) continue;
                 if (!OwnsSingletonRegisters(axis) || !TryCalibDeviceForAxis(axis, out byte d) || d != dev) continue;
+                ownerRole = AxisRole(axis, s);
                 return MozaMBoosterRegistry.PeekPedalConfig(s, axis, sole);
             }
             return null;

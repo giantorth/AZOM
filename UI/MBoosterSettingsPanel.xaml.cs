@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Azom.Devices.MBooster;
 using Azom.Resources;
 using static Azom.UI.UiHelpers;
 
@@ -177,66 +178,100 @@ namespace Azom.UI
             ApplyMBoosterEffectSourceVisibility();
         }
 
-        // Live position markers on the two curve editors, driven by the
-        // selected device's latest HID position, plus the pinned pedal trace.
+        // Selected pedal's live force or position, plus the pinned HID trace.
         // 30 Hz rather than the 500 ms refresh — that felt sluggish for direct
         // pedal feedback.
         private void UpdateMBoosterCurveMarkers(bool hidConnected)
         {
             if (MBoosterDevicePanel.Visibility != Visibility.Visible) return;
             var selected = _plugin?.MBoosterRegistry?.FindByIdentity(_mboosterSelectedIdentity ?? "");
+
+            // Read each volatile sample once. The numeric legend and its
+            // matching trace use the same value regardless of selected pedal.
+            bool live = hidConnected && selected != null;
+            double brake = live ? _data.BrakeHidTenths / 10.0 : 0;
+            double throttle = live ? _data.ThrottleHidTenths / 10.0 : 0;
+            double clutch = live ? _data.ClutchHidTenths / 10.0 : 0;
+            TraceBrakePct.Text = live ? $"{brake:F1}%" : "—";
+            TraceThrottlePct.Text = live ? $"{throttle:F1}%" : "—";
+            TraceClutchPct.Text = live ? $"{clutch:F1}%" : "—";
+            UiHelpers.PushSample(_mboosterBrakeTraceSamples, brake, TraceSamples);
+            UiHelpers.PushSample(_mboosterThrottleTraceSamples, throttle, TraceSamples);
+            UiHelpers.PushSample(_mboosterClutchTraceSamples, clutch, TraceSamples);
+
             if (selected == null)
             {
-                // Don't leave a departed device's live dot on the demo panel.
+                // Don't leave a departed device's live dot or reading on the demo panel.
                 MBoosterInputCurveEditor.LiveX = double.NaN;
+                MBoosterInputCurveEditor.LiveForceY = double.NaN;
+                MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
                 return;
             }
-
-            // The pedal trace takes the same merged 0-100 values as the
-            // Pedals tab (_data.*Position), so it shows every connected pedal's
-            // live position — mBooster or not, whichever device holds each
-            // role — not just an mBooster's own HID reading.
-            UiHelpers.PushSample(_mboosterBrakeTraceSamples, hidConnected ? _data.BrakePosition : 0, TraceSamples);
-            UiHelpers.PushSample(_mboosterThrottleTraceSamples, hidConnected ? _data.ThrottlePosition : 0, TraceSamples);
-            UiHelpers.PushSample(_mboosterClutchTraceSamples, hidConnected ? _data.ClutchPosition : 0, TraceSamples);
 
             // Track the SELECTED pedal's own axis, not always the master's —
             // otherwise every pedal page showed the master (throttle) input.
             int idx = _mboosterEffectPedalIndex;
-            // TRUE raw reading — the pedal's HID position as the unit
-            // reports it. This is the Pedal Feel curve's real input domain
-            // (Deadzone-Max Force span) and what "Input Force" should show.
-            double rawInput = selected.AxisPedalPosition(idx) * 100.0;
-
-            // Pedal Feel's curve is now a REAL hardware effect (see
-            // MozaMBoosterRegistry.ComputeFeelCurveX) — the device reshapes
-            // the raw force before this HID read ever sees it, so AZOM has
-            // no live TRUE "input to that curve" value to plot (that would
-            // need the raw pre-reshape force, which AZOM never receives).
-            // Best available proxy: rawInput — positionally correct against
-            // the curve's own Deadzone-Max Force X axis, even though it can't
-            // reflect the device's own internal reshaping.
-            // The output curve runs on the device too, and AZOM has no
-            // reading of its input to place on it.
-            MBoosterInputCurveEditor.LiveX = hidConnected ? rawInput : double.NaN;
+            var cfg = PeekMBoosterEffectTarget();
+            double kg = PollMBoosterLiveForceKg(selected, idx);
             MBoosterCurveEditor.LiveX = double.NaN;
 
-            // Live "position % · kg force" readout above the Pedal Feel
-            // curve editor (MBoosterPedalFeelLiveLabel) — the raw force the
-            // user is applying to the pedal. kg is an estimate, not a
-            // directly-read sensor value: rawInput/100 * Max Force's own kg
-            // ceiling, falling back to 200kg if Max Force itself is unset.
-            if (hidConnected)
+            // A pure load-cell brake can reach full HID output anywhere on
+            // the feel curve. Keep that output in the trace and show the
+            // independent force sample here, even after HID saturation.
+            if (selected.AxisRole(idx) == MBoosterRole.Brake && selected.OwnsSingletonRegisters(idx))
             {
-                var cfg = PeekMBoosterEffectTarget();
-                double fullScaleKg = (cfg != null && cfg.MaxForceKg >= 0) ? cfg.MaxForceKg : 200.0;
-                double kg = rawInput / 100.0 * fullScaleKg;
-                MBoosterPedalFeelLiveLabel.Text = $"{Strings.Label_InputForce}: {rawInput:F0}% · {kg:F1} kg";
+                float ratio = cfg?.SensorOutputRatioPct ?? -1;
+                if (ratio < 0 && selected.TryCalibDeviceForAxis(idx, out byte dev))
+                    ratio = selected.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
+                if (ratio == 100)
+                {
+                    MBoosterInputCurveEditor.LiveX = double.NaN;
+                    MBoosterInputCurveEditor.LiveForceY = kg;
+                    MBoosterPedalFeelLiveLabel.Text = BrakeForceText(kg, cfg?.MaxForceKg ?? -1);
+                    return;
+                }
             }
-            else
+
+            MBoosterInputCurveEditor.LiveForceY = double.NaN;
+            // Keep the Azom2.0 position marker for mixed and angle-driven pedals.
+            double input = selected.AxisPedalPosition(idx) * 100.0;
+            MBoosterInputCurveEditor.LiveX = hidConnected ? input : double.NaN;
+            string text = Strings.Label_InputForce;
+            if (hidConnected) text += $": {input:F1}%";
+            if (!double.IsNaN(kg)) text += (hidConnected ? " · " : ": ") + $"{kg:F1} kg";
+            MBoosterPedalFeelLiveLabel.Text = text;
+        }
+
+        private static string BrakeForceText(double kg, double maxForceKg)
+        {
+            // A stale sample must never silently turn back into an HID %.
+            // An unset Max Force has no known denominator. Keep kg visible.
+            if (double.IsNaN(kg)) return Strings.Label_InputForce;
+            string percent = maxForceKg > 0 ? $"{100.0 * kg / maxForceKg:F1}% · " : "";
+            return $"{Strings.Label_InputForce}: {percent}{kg:F1} kg";
+        }
+
+        // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
+        // while its window isn't active.
+        private static readonly TimeSpan LiveForceMaxAge = TimeSpan.FromSeconds(1);
+        private long _mboosterForcePolledAt;
+
+        /// <summary>The selected active pedal's live load-cell force in kg, polled
+        /// from its unit while the readout is on screen; NaN until it reports.</summary>
+        private double PollMBoosterLiveForceKg(MBoosterDeviceController c, int axis)
+        {
+            if (!MBoosterPedalFeelLiveLabel.IsVisible || !c.OwnsSingletonRegisters(axis)
+                || !c.TryCalibDeviceForAxis(axis, out byte dev))
+                return double.NaN;
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            int intervalMs = Window.GetWindow(this)?.IsActive == true ? 80 : 250;
+            if (now - _mboosterForcePolledAt >= intervalMs * System.Diagnostics.Stopwatch.Frequency / 1000)
             {
-                MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
+                _mboosterForcePolledAt = now;
+                c.RequestPressureWeight(dev);
             }
+            float n = c.PressureWeightN(dev, LiveForceMaxAge);
+            return float.IsNaN(n) ? double.NaN : n / 9.8;
         }
 
         // ===== Slider helpers =====
