@@ -230,11 +230,62 @@ namespace Azom.UI
     }
 
     /// <summary>
+    /// The wheelbase row's live readouts: its temperatures, and torque over the
+    /// same minute as the row's traffic graph. Kept out of row equality and
+    /// copied in place, as <see cref="DeviceStatusTraffic"/> is.
+    /// </summary>
+    internal sealed class DeviceStatusBaseTelemetry : INotifyPropertyChanged
+    {
+        private static readonly double[] NoSamples = new double[0];
+
+        /// <summary>The base is reporting; otherwise nothing shows.</summary>
+        public bool IsActive { get; private set; }
+        /// <summary>|Torque| in Nm, oldest first.</summary>
+        public double[] Torque { get; private set; } = NoSamples;
+        /// <summary>The torque graph's ceiling in Nm.</summary>
+        public double TorqueScale { get; private set; }
+        public string TorqueText { get; private set; } = "";
+        public string McuText { get; private set; } = "";
+        public string MosfetText { get; private set; } = "";
+        public string MotorText { get; private set; } = "";
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public DeviceStatusBaseTelemetry() { }
+
+        public DeviceStatusBaseTelemetry(double[] torqueNm, double torqueScaleNm, double torqueNowNm,
+            string mcuText, string mosfetText, string motorText)
+        {
+            IsActive = true;
+            Torque = torqueNm;
+            TorqueScale = torqueScaleNm;
+            TorqueText = $"{torqueNowNm:F1} Nm";
+            McuText = mcuText;
+            MosfetText = mosfetText;
+            MotorText = motorText;
+        }
+
+        public void CopyFrom(DeviceStatusBaseTelemetry other)
+        {
+            if (IsActive != other.IsActive) { IsActive = other.IsActive; Raise(nameof(IsActive)); }
+            // Scale before samples, so the graph's last rebuild has both.
+            if (TorqueScale != other.TorqueScale) { TorqueScale = other.TorqueScale; Raise(nameof(TorqueScale)); }
+            if (!ReferenceEquals(Torque, other.Torque)) { Torque = other.Torque; Raise(nameof(Torque)); }
+            if (TorqueText != other.TorqueText) { TorqueText = other.TorqueText; Raise(nameof(TorqueText)); }
+            if (McuText != other.McuText) { McuText = other.McuText; Raise(nameof(McuText)); }
+            if (MosfetText != other.MosfetText) { MosfetText = other.MosfetText; Raise(nameof(MosfetText)); }
+            if (MotorText != other.MotorText) { MotorText = other.MotorText; Raise(nameof(MotorText)); }
+        }
+
+        private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    /// <summary>
     /// One line of the Status tab, in tree order: a device's children follow it,
     /// one <see cref="Depth"/> deeper. Immutable apart from <see cref="CanOpenSettings"/>,
     /// which the host sets from its tab visibility before diffing, and
-    /// <see cref="Traffic"/>, which it updates in place; equality covers every
-    /// other field so an unchanged list skips the re-render.
+    /// <see cref="Traffic"/> and <see cref="BaseTelemetry"/>, which it updates in
+    /// place; equality covers every other field so an unchanged list skips the re-render.
     /// </summary>
     internal sealed class DeviceStatusRow : IEquatable<DeviceStatusRow>
     {
@@ -259,6 +310,9 @@ namespace Azom.UI
 
         /// <summary>This row's own holder, never shared, so copying into it touches one row.</summary>
         public DeviceStatusTraffic Traffic { get; }
+
+        /// <summary>Wheelbase row only (inactive elsewhere); own holder, as <see cref="Traffic"/>.</summary>
+        public DeviceStatusBaseTelemetry BaseTelemetry { get; }
 
         public DeviceStatusSeverity Severity => SeverityOf(State);
 
@@ -294,9 +348,13 @@ namespace Azom.UI
         /// <summary>The row's plugin tab exists and is showing.</summary>
         public bool CanOpenSettings { get; set; }
 
+        /// <summary>Clicking the row opens its plugin tab, else its SimHub device page.</summary>
+        public bool CanOpen => CanOpenSettings || CanOpenDevice;
+
         public DeviceStatusRow(string key, string name, string detail, DeviceStatusState state, string stateText,
             IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null,
-            int depth = 0, bool isLastChild = false, string? thumbnailKey = null, DeviceStatusTraffic? traffic = null)
+            int depth = 0, bool isLastChild = false, string? thumbnailKey = null, DeviceStatusTraffic? traffic = null,
+            DeviceStatusBaseTelemetry? baseTelemetry = null)
         {
             Key = key ?? "";
             Name = name ?? "";
@@ -311,6 +369,7 @@ namespace Azom.UI
             IsLastChild = isLastChild;
             ThumbnailKey = thumbnailKey ?? "";
             Traffic = traffic ?? new DeviceStatusTraffic();
+            BaseTelemetry = baseTelemetry ?? new DeviceStatusBaseTelemetry();
         }
 
         public static DeviceStatusSeverity SeverityOf(DeviceStatusState state)

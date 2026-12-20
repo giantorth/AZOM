@@ -19,7 +19,6 @@ namespace Azom.UI
         // The torque window is 2 min, NOT the 5 min the two graphs beside it
         // show — 5 min at a property-useful sample rate is more points than the
         // card can resolve.
-        private const double TorqueScaleFloorNm = 2.0;  // only used when the rating is unknown
         private double _torqueScaleNm;                  // last MaxValue pushed; avoids redundant sets
 
         private void InitLiveDisplays()
@@ -152,19 +151,14 @@ namespace Azom.UI
             bool connected = _data.IsBaseConnected;
             double nm = connected ? _data.LiveTorqueNm : 0.0;
             // Two different peaks by design. The legend shows the per-game-session
-            // one users also get as AzomPlugin.MaxTorque; the autoscale fallback below
-            // uses the ring's own never-reset peak, because a ceiling that drops
-            // back at every game start would rescale the trace mid-session.
+            // one users also get as AzomPlugin.MaxTorque; the autoscale fallback
+            // (TorqueHistory.ScaleNm) uses the ring's own never-reset peak, because a
+            // ceiling that drops back at every game start would rescale the trace
+            // mid-session.
             double peak = _data.LiveTorquePeakNm;
 
-            // Ceiling is the base's RATED torque, so the trace shows real
-            // headroom instead of being restretched every time a new peak
-            // arrives. Auto-scale (floored) only when the rating isn't
-            // established — see MozaData.BaseRatedNm.
             double rated = _data.BaseRatedNm;
-            double scale = rated > 0
-                ? rated
-                : Math.Max(TorqueScaleFloorNm, Math.Ceiling(hist.PeakNm));
+            double scale = hist.ScaleNm(rated);
 
             TorqueGraphViz.InSamples = hist.Take();
             if (Math.Abs(scale - _torqueScaleNm) > 0.001)

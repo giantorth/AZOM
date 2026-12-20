@@ -60,6 +60,7 @@ namespace Azom.UI
             public MozaSerialConnection? TrafficPipe;
             public byte[]? TrafficIds;
             public DeviceStatusTraffic? TrafficView;
+            public DeviceStatusBaseTelemetry? BaseTelemetryView;
 
             public Draft(string key, string name, MozaDeviceCategory category, string? coverKey = null)
             {
@@ -88,12 +89,12 @@ namespace Azom.UI
                 parts.AddRange(DetailParts);
                 return new DeviceStatusRow(Key, Name, string.Join(Separator, parts), State, StateText(State),
                     Messages.ToArray(), Identity, Tab, SimHubInstance, depth, isLastChild,
-                    Art ?? DeviceThumbnails.KeyFor(Identity), TrafficView);
+                    Art ?? DeviceThumbnails.KeyFor(Identity), TrafficView, BaseTelemetryView);
             }
         }
 
         public static DeviceStatusReport Build(AzomPlugin plugin, DateTime nowUtc,
-            IReadOnlyList<StatusHint> hints, bool includeSimHubDevices, bool includeTraffic = false)
+            IReadOnlyList<StatusHint> hints, bool includeSimHubDevices, bool includeLive = false)
         {
             var rows = new List<Draft>();
             AddDetectedDevices(plugin, rows);
@@ -102,7 +103,11 @@ namespace Azom.UI
             MarkRestartRequired(rows);
             PlaceRows(plugin, rows);
             AttachHubPorts(plugin.Data, rows);
-            if (includeTraffic) AttachTraffic(plugin, rows);
+            if (includeLive)
+            {
+                AttachTraffic(plugin, rows);
+                AttachBaseTelemetry(plugin, rows);
+            }
 
             var simHub = includeSimHubDevices ? TryReadSimHubDevices(plugin) : null;
             if (simHub != null)
@@ -668,6 +673,26 @@ namespace Azom.UI
             foreach (var h in rows)
                 if (h.Hosts?.Invoke(pipe) == true) return false;
             return true;
+        }
+
+        // ===== Wheelbase readouts =====
+
+        private static void AttachBaseTelemetry(AzomPlugin plugin, List<Draft> rows)
+        {
+            var data = plugin.Data;
+            var resolver = plugin.PropertyResolver;
+            if (resolver == null || !data.IsBaseConnected) return;
+            foreach (var r in rows)
+            {
+                if (r.Key != DeviceStatusKeys.Base) continue;
+                string unit = data.UseFahrenheit ? "°F" : "°C";
+                string Temp(int raw) => $"{resolver.ConvertTemp(raw):F0} {unit}";
+                var torque = plugin.TorqueHistory;
+                r.BaseTelemetryView = new DeviceStatusBaseTelemetry(
+                    torque.Take(AzomPlugin.StatusTorqueSamples), torque.ScaleNm(data.BaseRatedNm), data.LiveTorqueNm,
+                    Temp(data.McuTemp), Temp(data.MosfetTemp), Temp(data.MotorTemp));
+                return;
+            }
         }
 
         // ===== Problems =====

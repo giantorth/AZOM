@@ -182,6 +182,15 @@ namespace MozaControls
 
         private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => ScheduleRecompute();
 
+        // No natural size: the geometry follows the arranged size, and reporting
+        // its extent would hold the graph at its old width when its slot narrows
+        // (WPF arranges an element no narrower than it asks for, and clips it).
+        protected override Size MeasureOverride(Size constraint)
+        {
+            base.MeasureOverride(constraint);
+            return new Size();
+        }
+
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);

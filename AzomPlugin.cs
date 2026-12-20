@@ -219,6 +219,9 @@ namespace Azom
         private Timer _torqueHistoryTimer = null!;
         internal UI.TorqueHistory TorqueHistory => _torqueHistory;
 
+        // The Status-tab wheelbase row's torque graph spans the minute its traffic graph does.
+        internal const int StatusTorqueSamples = DeviceTrafficSamples * TempHistoryIntervalMs / TorqueHistoryIntervalMs;
+
         // Game-start edge latch for the per-session torque peak (AzomPlugin.MaxTorque).
         private bool _lastGameRunningForTorquePeak;
         // CAS re-entry guard: a 5 s reconnect tick can outlast its interval

@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Azom.UI
 {
@@ -41,7 +42,7 @@ namespace Azom.UI
             var now = DateTime.UtcNow;
             bool shown = StatusTab.IsSelected;
             var report = DeviceStatusBuilder.Build(_plugin, now, StatusHintBuilder.Build(_plugin, now),
-                includeSimHubDevices: shown, includeTraffic: shown);
+                includeSimHubDevices: shown, includeLive: shown);
 
             var badge = report.AttentionCount > 0 ? new StatusTabBadge(report.AttentionCount, report.HasError) : null;
             if (!Equals(badge, _statusBadge))
@@ -63,7 +64,10 @@ namespace Azom.UI
             else
             {
                 for (int i = 0; i < report.Devices.Count; i++)
+                {
                     _statusDevices![i].Traffic.CopyFrom(report.Devices[i].Traffic, counter);
+                    _statusDevices[i].BaseTelemetry.CopyFrom(report.Devices[i].BaseTelemetry);
+                }
             }
             if (!DeviceStatusRow.ListEquals(_statusOffline, report.Offline))
             {
@@ -98,9 +102,36 @@ namespace Azom.UI
 
         private void StatusRowOpenSettings_Click(object sender, RoutedEventArgs e)
         {
-            if (!((sender as FrameworkElement)?.DataContext is DeviceStatusRow row)) return;
+            if ((sender as FrameworkElement)?.DataContext is DeviceStatusRow row) OpenStatusRowSettings(row);
+        }
+
+        private void OpenStatusRowSettings(DeviceStatusRow row)
+        {
             var tab = TabFor(row.Tab);
             if (IsTabShown(tab)) MainTabs.SelectedItem = tab;
+        }
+
+        // A row click is a press and release on the same row; its buttons take
+        // their own presses, so those never start one.
+        private object? _statusRowPressed;
+
+        private void StatusRow_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _statusRowPressed = sender;
+        }
+
+        private void StatusRow_MouseLeave(object sender, MouseEventArgs e)
+        {
+            if (ReferenceEquals(sender, _statusRowPressed)) _statusRowPressed = null;
+        }
+
+        private void StatusRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            bool same = ReferenceEquals(sender, _statusRowPressed);
+            _statusRowPressed = null;
+            if (!same || !((sender as FrameworkElement)?.DataContext is DeviceStatusRow row)) return;
+            if (row.CanOpenSettings) OpenStatusRowSettings(row);
+            else if (row.CanOpenDevice) OpenStatusRowDevice(row);
         }
 
         private void StatusRowRestart_Click(object sender, RoutedEventArgs e)
@@ -113,7 +144,12 @@ namespace Azom.UI
 
         private void StatusRowOpenDevice_Click(object sender, RoutedEventArgs e)
         {
-            if (!((sender as FrameworkElement)?.DataContext is DeviceStatusRow row) || !row.SimHubInstanceId.HasValue) return;
+            if ((sender as FrameworkElement)?.DataContext is DeviceStatusRow row) OpenStatusRowDevice(row);
+        }
+
+        private void OpenStatusRowDevice(DeviceStatusRow row)
+        {
+            if (!row.SimHubInstanceId.HasValue) return;
             try { _plugin.ShowSimHubDevice(row.SimHubInstanceId.Value); }
             catch (Exception ex) { MozaLog.Warn($"[AZOM] Status tab: opening the SimHub device page failed: {ex.Message}"); }
         }
