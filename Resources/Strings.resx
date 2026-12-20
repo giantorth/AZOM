@@ -1188,4 +1188,5 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Firmware update</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Released for the firmware update.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>TARE</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Pause base haptics when wheel removed</value></data>
 </root>

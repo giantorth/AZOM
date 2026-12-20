@@ -1178,4 +1178,5 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Awoo!</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Bork Awoo Grr!</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>YAP!!</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Paws Woof Grr Yip!</value></data>
 </root>

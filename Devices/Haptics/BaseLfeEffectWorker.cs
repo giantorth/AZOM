@@ -24,6 +24,9 @@ namespace Azom.Devices.Haptics
     /// ShakeIt mode: while the "MOZA Wheelbase LFE" ShakeIt haptics device posts
     /// values (see ShakeIt/), the worker renders those on all three slots instead
     /// of the plugin channels. See the ShakeIt takeover block below.
+    ///
+    /// Both modes are held silent while the detected wheel is removed
+    /// (<see cref="AzomPlugin.WheelbaseHapticsPaused"/>).
     /// </summary>
     internal sealed class BaseLfeEffectWorker : IDisposable
     {
@@ -51,10 +54,12 @@ namespace Azom.Devices.Haptics
         private readonly MozaData _data;
         private readonly Func<BaseLfeSettings?> _lookup;
         private readonly Func<bool> _isShuttingDown;
+        private readonly Func<bool> _isPaused;                 // wheel removed (AzomPlugin.WheelbaseHapticsPaused)
         private readonly Func<string, double> _evalFormula;    // NCalc/property → double (0 on error)
 
         private Thread? _thread;
         private volatile bool _stop;
+        private bool _paused;                                  // worker thread only; edge for the log line
 
         // Feed liveness (from the SimHub data thread). gameActive = running and
         // not paused/in-menu; _lastFrameTicks detects a stopped feed (game exit).
@@ -118,7 +123,8 @@ namespace Azom.Devices.Haptics
             MozaData data,
             Func<BaseLfeSettings?> lookup,
             Func<string, double> evalFormula,
-            Func<bool> isShuttingDown)
+            Func<bool> isShuttingDown,
+            Func<bool> isPaused)
         {
             _base = baseManager;
             _detectionState = detectionState;
@@ -126,6 +132,7 @@ namespace Azom.Devices.Haptics
             _lookup = lookup;
             _evalFormula = evalFormula ?? (_ => 0.0);
             _isShuttingDown = isShuttingDown;
+            _isPaused = isPaused;
             _sendEngine = (f, a) => _base.SendBaseLfeEngineStream(playing: true, f, a);
             _sendAbs = (f, a) => _base.SendBaseLfeAbsStream(playing: true, f, a);
             _sendGearshiftBurst = (f, a) => _base.SendBaseLfeGearshiftBurst(f, a);
@@ -187,6 +194,7 @@ namespace Azom.Devices.Haptics
             if (_isShuttingDown()) return;
             if (_base == null || !_base.IsConnected || !_detectionState.BaseDetected) return;
             if (!_data.BaseSupportsLfe) { SilenceIfActive(); return; }
+            if (TickPaused()) return;
 
             // ShakeIt takeover: fresh provider values own all three slots (test
             // buttons included — the ShakeIt device page has its own test tools).
@@ -391,6 +399,37 @@ namespace Azom.Devices.Haptics
             DisableIf(ref _engineSt, MozaBaseLfeProtocol.LfeEffect.Engine);
             DisableIf(ref _absSt, MozaBaseLfeProtocol.LfeEffect.Abs);
             DisableIf(ref _gearSt, MozaBaseLfeProtocol.LfeEffect.Gearshift);
+        }
+
+        // Wheel removed: all slots silent, tests included. Pending tests are dropped
+        // so they don't play late, and edges re-arm so a gear changed meanwhile
+        // doesn't fire a burst on resume.
+        private bool TickPaused()
+        {
+            bool paused = _isPaused();
+            if (paused != _paused)
+            {
+                _paused = paused;
+                MozaLog.Info(paused
+                    ? "[AZOM/LFE] Wheel removed — wheelbase LFE paused"
+                    : $"[AZOM/LFE] Wheelbase LFE resumed ({(_detectionState.WheelRemoved ? "option turned off" : "wheel detected")})");
+            }
+            if (!paused) return false;
+
+            SilenceIfActive();
+            Interlocked.Exchange(ref _engineTestStart, 0);
+            Interlocked.Exchange(ref _absTestStart, 0);
+            Interlocked.Exchange(ref _gearTestStart, 0);
+            ResetEdge(ref _engineSt);
+            ResetEdge(ref _absSt);
+            ResetEdge(ref _gearSt);
+            return true;
+        }
+
+        private static void ResetEdge(ref ChannelState st)
+        {
+            st.Edge.Reset();
+            st.BurstUntil = 0;
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────

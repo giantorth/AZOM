@@ -1186,4 +1186,5 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Actualización de firmware</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Liberado para la actualización de firmware.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>TARA</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Pausar la háptica de la base al quitar el volante</value></data>
 </root>

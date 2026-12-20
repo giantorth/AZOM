@@ -61,6 +61,7 @@ namespace Azom.UI
                 ShowAllTabsCheck.IsChecked = plugin.Settings.ShowAllTabs;
                 MultipleWheelsCheck.IsChecked = plugin.Settings.MultipleWheelsPerModel;
                 Ab9DetectionCheck.IsChecked = plugin.Settings.Ab9DetectionEnabled;
+                PauseHapticsWithoutWheelCheck.IsChecked = plugin.Settings.PauseWheelbaseHapticsWhenWheelRemoved;
                 InitFirmwareUpdateCard();
                 SyncPedalHapticsSourceCombo();
                 SyncWheelbaseLfeSourceCombo();

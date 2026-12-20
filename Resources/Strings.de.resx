@@ -1181,4 +1181,5 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Firmware-Update</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Für das Firmware-Update freigegeben.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>TARA</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Wheelbase-Haptik bei abgenommenem Lenkrad pausieren</value></data>
 </root>

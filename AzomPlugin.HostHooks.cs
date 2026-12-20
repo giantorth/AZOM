@@ -230,6 +230,8 @@ namespace Azom
             // loss (Connection.IsConnected false) should drop a bus dash.
             bool preserveDash = IsStandaloneDashboardUsbConnection
                 || (DetectionState.DashDetected && _connection?.IsConnected == true);
+            if (DetectionState.NewWheelDetected || DetectionState.OldWheelDetected)
+                DetectionState.WheelEverLost = true;   // arms WheelbaseHapticsPaused
             DetectionState.ResetWheel();
             if (preserveDash)
                 DetectionState.DashDetected = true;

@@ -24,6 +24,9 @@ namespace Azom.Devices
         public volatile bool DashDetected;
         public volatile bool NewWheelDetected;
         public volatile bool OldWheelDetected;
+        // Latched when a detected wheel goes away (AzomPlugin.ResetWheelDetection);
+        // only ResetAll clears it. Tells "removed" from "never detected" in WheelRemoved.
+        public volatile bool WheelEverLost;
         public volatile bool HandbrakeDetected;
         public volatile bool PedalsDetected;
         public volatile bool HubDetected;
@@ -176,6 +179,10 @@ namespace Azom.Devices
 
         public void ResetWheelLedGroupMask() => Interlocked.Exchange(ref _wheelLedGroupMask, 0);
 
+        /// <summary>A wheel was detected and is gone now. False for a rim the plugin
+        /// never detected, so one it can't see never reads as removed.</summary>
+        public bool WheelRemoved => WheelEverLost && !NewWheelDetected && !OldWheelDetected;
+
         /// <summary>
         /// Clear all device-detection flags. Called on plugin reload teardown so
         /// a load → unload → reload doesn't carry over stale detected state.
@@ -186,6 +193,7 @@ namespace Azom.Devices
             // this method used to leave latched across a reload.
             ResetBase();
             ResetWheel();
+            WheelEverLost = false;
             HandbrakeDetected = false;
             PedalsDetected = false;
             HubDetected = false;

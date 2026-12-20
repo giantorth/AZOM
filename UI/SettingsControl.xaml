@@ -2246,6 +2246,16 @@
                                                    Style="{StaticResource MutedHintText}"
                                                    Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
+                                    <!-- Covers both LFE sources and the classic gearshift bump. -->
+                                    <Grid x:Name="PauseHapticsWithoutWheelRow" Margin="0,8" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_PauseHapticsWithoutWheel}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="PauseHapticsWithoutWheelCheck" VerticalAlignment="Center"
+                                                  Checked="PauseHapticsWithoutWheelCheck_Changed" Unchecked="PauseHapticsWithoutWheelCheck_Changed"/>
+                                    </Grid>
                                     <!-- What drives the S12: the plugin's S12 tab, or ShakeIt
                                          as one device per pedal / one combined device. -->
                                     <Grid x:Name="PedalHapticsSourceRow" Margin="0,4" Visibility="Collapsed">

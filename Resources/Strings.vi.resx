@@ -1181,4 +1181,5 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Cập nhật firmware</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Đã giải phóng để cập nhật firmware.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>TRỪ BÌ</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Tạm dừng rung của đế lái khi tháo vô lăng</value></data>
 </root>

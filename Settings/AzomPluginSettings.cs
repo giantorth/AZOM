@@ -453,6 +453,15 @@ namespace Azom.Settings
         // LegacyLfeDeviceMigrated one-shot below.
         public WheelbaseLfeSource WheelbaseLfeSource { get; set; } = WheelbaseLfeSource.PluginTab;
 
+        // Hold wheelbase LFE and the gearshift bump off while a detected wheel is
+        // removed; they resume when a wheel is detected again. Read every LFE tick.
+        private volatile bool _pauseWheelbaseHapticsWhenWheelRemoved = true;
+        public bool PauseWheelbaseHapticsWhenWheelRemoved
+        {
+            get => _pauseWheelbaseHapticsWhenWheelRemoved;
+            set => _pauseWheelbaseHapticsWhenWheelRemoved = value;
+        }
+
         // Wheelbase pages (device-profile store GUIDs) whose profiles hold the Base
         // tab's settings, moved there from the main profiles because the LFE source
         // is Device. Empty = they're on the main profiles. Replaced, never mutated:

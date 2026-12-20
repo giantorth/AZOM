@@ -886,6 +886,10 @@ namespace Azom.UI
                     $"(worker={YesNo(p.Worker)} fw={YesNo(p.Firmware)} " +
                     $"baseDetected={YesNo(p.BaseDetected)} pipe={YesNo(p.PipeConnected)}) " +
                     $"routed={(plugin.WheelbaseLfeRoutedToShakeIt ? "device" : "plugin tab")}");
+                sb.AppendLine(
+                    $"Haptics pause:  {(plugin.WheelbaseHapticsPaused ? "paused" : "no")} " +
+                    $"(option={(plugin.Settings?.PauseWheelbaseHapticsWhenWheelRemoved == true ? "on" : "off")} " +
+                    $"wheelRemoved={YesNo(plugin.DetectionState.WheelRemoved)})");
                 // Cached on the UI thread — the getter enumerates SimHub's device
                 // collection and can't run from the bundle writer's thread.
                 bool? deployed = plugin.ShakeItLfeDeviceDeployedCached;

@@ -1181,4 +1181,5 @@ Id: {2}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Обновление прошивки</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Освобождено для обновления прошивки.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>ТАРА</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Приостанавливать тактильную отдачу базы при снятом руле</value></data>
 </root>

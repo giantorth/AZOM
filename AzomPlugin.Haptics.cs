@@ -124,6 +124,10 @@ namespace Azom
         /// <summary>True when the base's device definition should carry a HapticsFeature block: LFE-capable firmware AND the user routed LFE to ShakeIt.</summary>
         internal bool WheelbaseWantsShakeItHaptics => WheelbaseLfeRoutedToShakeIt && _data.BaseSupportsLfe;
 
+        /// <summary>True while wheelbase LFE (both sources) and the classic gearshift bump are held off because the detected wheel was removed. Not a disconnect: <see cref="IsBaseLfeHapticsReady"/> is unaffected.</summary>
+        internal bool WheelbaseHapticsPaused =>
+            Settings?.PauseWheelbaseHapticsWhenWheelRemoved == true && DetectionState.WheelRemoved;
+
         /// <summary>True when the wheelbase can accept ShakeIt-driven LFE frames (drives the haptics device's connected state).</summary>
         internal bool IsBaseLfeHapticsReady =>
             _baseLfeWorker != null && _data.BaseSupportsLfe

@@ -103,6 +103,13 @@ namespace Azom.UI
             if (_fullDiagExpanded) RenderFullDiagReport();
         }
 
+        private void PauseHapticsWithoutWheelCheck_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressEvents) return;
+            _plugin.Settings.PauseWheelbaseHapticsWhenWheelRemoved = PauseHapticsWithoutWheelCheck.IsChecked == true;
+            _plugin.SaveSettings();
+        }
+
         private void Ab9DetectionCheck_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents) return;
@@ -152,6 +159,7 @@ namespace Azom.UI
             bool all = _plugin.Settings?.ShowAllTabs == true;
             bool baseOn = all || _plugin.IsBaseDetected;
             SetRowVisible(WheelbaseLfeSourceRow, baseOn);
+            SetRowVisible(PauseHapticsWithoutWheelRow, baseOn);
             SetRowVisible(ForzaCompatRow, baseOn);
             SetRowVisible(PedalHapticsSourceRow, all || _plugin.PedalHapticsRegistry?.AnyDetected == true);
             SetRowVisible(MBoosterSourceRow, all || _plugin.MBoosterRegistry?.Devices.Count > 0);
@@ -441,6 +449,7 @@ namespace Azom.UI
                 ShowAllTabsCheck.IsChecked = _plugin.Settings.ShowAllTabs;
                 MultipleWheelsCheck.IsChecked = _plugin.Settings.MultipleWheelsPerModel;
                 Ab9DetectionCheck.IsChecked = _plugin.Settings.Ab9DetectionEnabled;
+                PauseHapticsWithoutWheelCheck.IsChecked = _plugin.Settings.PauseWheelbaseHapticsWhenWheelRemoved;
                 SyncPedalHapticsSourceCombo();
                 SyncWheelbaseLfeSourceCombo();
                 SyncMBoosterSourceCombo();

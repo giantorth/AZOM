@@ -91,6 +91,7 @@ namespace Azom.Devices
             if (string.IsNullOrEmpty(gear)) return;
             if (!GearChanged(ref _lastGearString, gear!)) return;
             if (!_data.IsConnected) return;
+            if (_plugin.WheelbaseHapticsPaused) return;
 
             // LFE-capable firmware: the complex gearshift (cmd 0x77, LFE channel
             // id 0) handles gear-shift feedback ONLY while that channel is enabled

@@ -591,7 +591,8 @@ namespace Azom
                     _data,
                     () => _settings?.ProfileStore?.CurrentProfile?.BaseLfe,
                     CreateHapticsFormulaResolver(),   // NCalc/property → double, own engine
-                    () => IsShuttingDown);
+                    () => IsShuttingDown,
+                    () => WheelbaseHapticsPaused);
                 _baseLfeWorker.Start();
 
                 // mBooster Pedals registry — multi-device owner. Refresh() is
