@@ -48,6 +48,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Automatic bite point follows the Sim Input Mapping;** the force peak sits at the travel where the mapping reaches the game's bite point.
 - **mBooster Pedal Feel live dot shows travel;** with Sensor Output Ratio at angle only it is read back through the Sim Input Mapping, so it sits on the bite point peak.
 - **mBooster Input Force shows the pedal's live load-cell kg;** read from the unit as Pit House does, instead of an estimate from travel.
+- **CRP2 and SRP2 brakes show live load-cell kg on the Pedals tab;** on pedal firmware 1.2.5.0 or later, as in Pit House.
 
 ## [1.7.8]
 

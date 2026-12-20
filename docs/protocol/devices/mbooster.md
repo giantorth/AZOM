@@ -1802,7 +1802,10 @@ the motor moves the pedal and it read 0):
   `brake_press_combine` (`0x1A`, the float AZOM reads as the sensor ratio)
   and a 0–200 range; the int registers either side (`0x21`–`0x23`) are
   2 bytes with different type arguments. Device-wide (no role prefix), so
-  each unit reports its own motor pedal's load cell.
+  each unit reports its own motor pedal's load cell. The table registers it
+  for hardware `P01|P02|P03`: the CRP2 and SRP2 pedal sets report their brake
+  the same way (see [pedals-0x19.md](pedals-0x19.md)). An mBooster's passive
+  pedals get no force readout in Pit House.
 - **Polling.** The page's QML re-reads it with a `Timer` every 80 ms (250 ms
   while Pit House isn't the active window), only while the page is visible
   and the unit connected — the "~15 Hz `0x24`" in the 2026-09-08 captures.

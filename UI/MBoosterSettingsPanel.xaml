@@ -338,10 +338,9 @@
                                      curve editor in the middle column. Wraps onto 2 lines instead. -->
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DeadzoneKg}" Style="{StaticResource SliderLabel}"
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <!-- Live "position % · kg force" readout, updated at 30 Hz in
-                                     UpdateMBoosterCurveMarkers alongside this tab's other live
-                                     displays. kg is a computed estimate (raw position % scaled by
-                                     this pedal's own Max Force), not a directly-read sensor value. -->
+                                <!-- Live "position % · kg" readout, updated at 30 Hz in
+                                     UpdateMBoosterCurveMarkers; kg is the unit's load cell
+                                     (PollMBoosterLiveForceKg). -->
                                 <TextBlock Grid.Row="0" Grid.Column="1" x:Name="MBoosterPedalFeelLiveLabel" Text="{x:Static res:Strings.Label_InputForce}" Style="{StaticResource SliderLabel}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                                 <TextBlock Grid.Row="0" Grid.Column="2" Text="{x:Static res:Strings.SliderLabel_MaxForceKg}" Style="{StaticResource SliderLabel}"
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>

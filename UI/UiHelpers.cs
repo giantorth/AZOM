@@ -10,6 +10,10 @@ namespace Azom.UI
     /// </summary>
     internal static class UiHelpers
     {
+        /// <summary>A load-cell reading in N as Pit House shows it in kg
+        /// (it divides by 9.8).</summary>
+        public static double PitHouseKg(double newtons) => newtons / 9.8;
+
         public static double Clamp(double value, double min, double max)
         {
             if (value < min) return min;

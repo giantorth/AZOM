@@ -226,8 +226,7 @@ namespace Azom.UI
         }
 
         // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
-        // while its window isn't active, and shows N / 9.8 as kg.
-        private const double PitHouseGravity = 9.8;
+        // while its window isn't active.
         private static readonly TimeSpan LiveForceMaxAge = TimeSpan.FromSeconds(1);
         private long _mboosterForcePolledAt;
 
@@ -246,7 +245,7 @@ namespace Azom.UI
                 c.RequestPressureWeight(dev);
             }
             float n = c.PressureWeightN(dev, LiveForceMaxAge);
-            return float.IsNaN(n) ? double.NaN : n / PitHouseGravity;
+            return float.IsNaN(n) ? double.NaN : PitHouseKg(n);
         }
 
         // ===== Slider helpers =====

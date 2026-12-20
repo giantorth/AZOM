@@ -104,9 +104,7 @@ namespace Azom.Devices
             if (!r.Name.StartsWith("pedals-", StringComparison.Ordinal)) return;
 
             _pending.NoteResponse(r.Name);
-            _data.UpdateFromCommand(r.Name, r.IntValue);
-            if (r.ArrayValue != null)
-                _data.UpdateFromArray(r.Name, r.ArrayValue);
+            _data.UpdateFromResponse(r);
             _prober.DetectDevices(r.Name, r.IntValue, r.DeviceId);
         }
 

@@ -38,6 +38,38 @@ namespace Azom.UI
         private (MBoosterDeviceController Controller, int Axis)?[] _passivePedals =
             new (MBoosterDeviceController, int)?[3];
 
+        // The brake card is a CRP/SRP set's (not an mBooster's passive pedal),
+        // so its live load cell may show. Set by RefreshPedalsTab.
+        private bool _pedalsForceShown;
+        private long _pedalsForcePolledAt;
+        private static readonly TimeSpan PedalsForceMaxAge = TimeSpan.FromSeconds(2);
+
+        /// <summary>The CRP2 / SRP2 brake load cell, as Pit House shows it: read
+        /// every 250 ms (500 ms while the window isn't active) and shown as kg.
+        /// Hidden until the pedal set reports one.</summary>
+        private void UpdatePedalsLiveForce()
+        {
+            double n = double.NaN;
+            if (_pedalsForceShown && _data.PedalsReportForce && BrakePedalGroup.IsVisible)
+            {
+                long now = System.Diagnostics.Stopwatch.GetTimestamp();
+                int intervalMs = Window.GetWindow(this)?.IsActive == true ? 250 : 500;
+                if (now - _pedalsForcePolledAt >= intervalMs * System.Diagnostics.Stopwatch.Frequency / 1000)
+                {
+                    _pedalsForcePolledAt = now;
+                    _plugin.RequestPedalsForce();
+                }
+                n = _data.PedalsForceN(PedalsForceMaxAge);
+            }
+            if (double.IsNaN(n))
+            {
+                BrakeLiveForceText.Visibility = Visibility.Collapsed;
+                return;
+            }
+            BrakeLiveForceText.Text = $"{Strings.Label_InputForce}: {PitHouseKg(n):F1} kg";
+            BrakeLiveForceText.Visibility = Visibility.Visible;
+        }
+
         private static int PedalRoleIndex(string pedal) =>
             pedal == "throttle" ? 0 : pedal == "brake" ? 1 : pedal == "clutch" ? 2 : -1;
 
@@ -61,6 +93,7 @@ namespace Azom.UI
                              ?? new (MBoosterDeviceController, int)?[3];
             bool passive = _passivePedals[0] != null || _passivePedals[1] != null || _passivePedals[2] != null;
             bool detected = plainPedals || passive;
+            _pedalsForceShown = plainPedals && !passive;
             PedalsTab.Visibility = detected ? Visibility.Visible : Visibility.Collapsed;
             if (!detected || !PedalsTab.IsSelected) return;
 

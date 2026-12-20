@@ -896,6 +896,20 @@ namespace Azom.UI
 
         private static string YesNo(bool v) => v ? "yes" : "no";
 
+        /// <summary>The CRP/SRP pedal set's identity and live brake force
+        /// (<see cref="MozaData.PedalsReportForce"/>).</summary>
+        public static string BuildPedalsIdentity(AzomPlugin plugin, MozaData d)
+        {
+            if (plugin?.IsPedalsDetected != true) return "(no pedal set detected)";
+            double n = d.PedalsForceN(TimeSpan.FromSeconds(5));
+            var sb = new StringBuilder();
+            sb.AppendLine($"HW version:     {Blank(d.PedalsHwVersion)}");
+            sb.AppendLine($"FW (numeric):   {d.PedalsFwVersionText}");
+            sb.Append($"Brake force:    {(d.PedalsReportForce ? "reported" : "not reported")} (CRP2/SRP2, needs >= 1.2.5.0)  " +
+                      $"last {(double.IsNaN(n) ? "—" : n.ToString("F1", CultureInfo.InvariantCulture) + " N")}");
+            return sb.ToString();
+        }
+
         /// <summary>Diagnostics block for the CM2 dashboard. Reports the wheelbase PID,
         /// the standalone-USB dashboard connection, whether a CM2 is present (and its
         /// wire dev_id), the MAIN sender's target dev_id, and the dedicated _cm2Sender

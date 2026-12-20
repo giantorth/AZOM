@@ -149,6 +149,10 @@ namespace Azom.Protocol
             AddCommand("pedals-brake-min",    "pedals", 35, 36, new byte[] { 5 }, 2, "int");
             AddCommand("pedals-brake-max",    "pedals", 35, 36, new byte[] { 6 }, 2, "int");
             AddCommand("pedals-brake-angle-ratio", "pedals", 35, 36, new byte[] { 26 }, 4, "float");
+            // CRP2 / SRP2 brake load cell, N: Pit House's `pressure_weight`, the
+            // same register as mbooster-pressure-weight (its parameter table lists
+            // it for hardware P01/P02/P03).
+            AddCommand("pedals-pressure-weight", "pedals", 35, 0xFF, new byte[] { 0x24 }, 4, "float");
             AddCommand("pedals-clutch-dir",   "pedals", 35, 36, new byte[] { 7 }, 2, "int");
             AddCommand("pedals-clutch-min",   "pedals", 35, 36, new byte[] { 8 }, 2, "int");
             AddCommand("pedals-clutch-max",   "pedals", 35, 36, new byte[] { 9 }, 2, "int");
@@ -295,13 +299,16 @@ namespace Azom.Protocol
             // here so the GENERIC parse path names them for what they are: without
             // an entry the reply falls to whatever the group bucket lists first,
             // which put the pedals' name/serial/presence into the wheel's identity
-            // fields (see the pedals hint in MozaResponseParser). No MozaData
-            // handler — naming them is the whole job.
+            // fields (see the pedals hint in MozaResponseParser). Device-type (the
+            // app firmware, 4 bytes as Pit House sends it) and hw-version (the
+            // "RS21-P02-HW…" model) are also read on detection: they gate the live
+            // brake force below (MozaData.PedalsReportForce).
             AddCommand("pedals-model-name",  "pedals",  7, 0xFF, new byte[] { 1 }, 0, "array");
             AddCommand("pedals-serial-a",    "pedals", 16, 0xFF, new byte[] { 0 }, 0, "array");
             AddCommand("pedals-serial-b",    "pedals", 16, 0xFF, new byte[] { 1 }, 0, "array");
             AddCommand("pedals-presence",    "pedals",  9, 0xFF, new byte[] { },   0, "array");
-            AddCommand("pedals-device-type", "pedals",  4, 0xFF, new byte[] { },   0, "array");
+            AddCommand("pedals-device-type", "pedals",  4, 0xFF, new byte[] { },   4, "array");
+            AddCommand("pedals-hw-version",  "pedals",  8, 0xFF, new byte[] { 1 }, 0, "array");
 
             // ===== WHEEL SETTINGS (read group 64, write group 63) =====
             AddCommand("wheel-brightness",         "wheel", 64, 63, new byte[] { 1 },          1, "int");

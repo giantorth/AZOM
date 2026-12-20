@@ -339,6 +339,8 @@ namespace Azom.Devices
             "pedals-throttle-y1", "pedals-throttle-y2", "pedals-throttle-y3", "pedals-throttle-y4", "pedals-throttle-y5",
             "pedals-brake-y1", "pedals-brake-y2", "pedals-brake-y3", "pedals-brake-y4", "pedals-brake-y5",
             "pedals-clutch-y1", "pedals-clutch-y2", "pedals-clutch-y3", "pedals-clutch-y4", "pedals-clutch-y5",
+            // Firmware and hardware model: gate the live brake force (MozaData.PedalsReportForce).
+            "pedals-device-type", "pedals-hw-version",
         };
 
         internal static readonly string[] HubReadCommands = new[]
@@ -499,6 +501,7 @@ namespace Azom.Devices
             // prober, hub pipe for the dedicated hub prober.
             _detectionState.PedalsOwner = _deviceManager;
             _detectionState.PedalsDetected = true;
+            _data.ClearPedalsIdentity();
             _plugin.HardwareApplier.ApplyPedalsToHardware(_plugin.Settings?.ProfileStore?.CurrentProfile);
             if (issueReads)
                 _deviceManager.ReadSettings(PedalsSettingsReadCommands);

@@ -750,6 +750,12 @@ namespace Azom
         internal bool IsBaseDetected => DetectionState.BaseDetected;
         internal bool IsHandbrakeDetected => DetectionState.HandbrakeDetected;
         internal bool IsPedalsDetected => DetectionState.PedalsDetected;
+
+        /// <summary>Ask the pedal set for its brake load cell
+        /// (<c>pedals-pressure-weight</c>) on the pipe that owns it.</summary>
+        internal bool RequestPedalsForce() =>
+            DetectionState.PedalsOwner?.ReadSettingUntracked("pedals-pressure-weight") ?? false;
+
         // Independent per-model gates for the dedicated HGP / SGP tabs — both can be
         // true at once (a user with both shifters, each on its own USB port).
         internal bool IsHgpShifterDetected => DetectionState.HgpDetected;

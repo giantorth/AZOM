@@ -744,11 +744,7 @@ namespace Azom.Devices
             if (_data.TryUpdateShifter(shifterModel, r.Name, r.IntValue, r.ArrayValue))
                 _plugin.HardwareApplier.PrimeShifterCfgFromDevice(shifterModel, r.Name, r.IntValue, r.ArrayValue);
             else
-            {
-                _data.UpdateFromCommand(r.Name, r.IntValue);
-                if (r.ArrayValue != null)
-                    _data.UpdateFromArray(r.Name, r.ArrayValue);
-            }
+                _data.UpdateFromResponse(r);
             _hubDeviceProber.DetectDevices(r.Name, r.IntValue, r.DeviceId);
         }
 
@@ -790,9 +786,7 @@ namespace Azom.Devices
                 return;
 
             _baseManager.PendingResponses?.NoteResponse(r.Name);
-            _data.UpdateFromCommand(r.Name, r.IntValue);
-            if (r.ArrayValue != null)
-                _data.UpdateFromArray(r.Name, r.ArrayValue);
+            _data.UpdateFromResponse(r);
             if (!r.IsWriteEcho)
                 _plugin.HardwareApplier?.PrimeBaseCfgFromDevice(r.Name, r.IntValue);
             _baseDeviceProber.DetectDevices(r.Name, r.IntValue, r.DeviceId);

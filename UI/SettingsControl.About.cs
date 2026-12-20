@@ -302,6 +302,9 @@ namespace Azom.UI
             sb.AppendLine("=== Base identity ===");
             sb.AppendLine(DiagnosticsTextBuilder.BuildBaseIdentity(_plugin, _data, maskIds));
             sb.AppendLine();
+            sb.AppendLine("=== Pedals identity ===");
+            sb.AppendLine(DiagnosticsTextBuilder.BuildPedalsIdentity(_plugin, _data));
+            sb.AppendLine();
             sb.AppendLine("=== Display sub-device identity ===");
             sb.AppendLine(DiagnosticsTextBuilder.BuildDisplayIdentity(_data, maskIds));
             sb.AppendLine();

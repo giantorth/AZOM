@@ -26,6 +26,53 @@ namespace Azom
         public volatile bool PedalsSettingsRead;
         public volatile bool HandbrakeSettingsRead;
 
+        // Pedal set identity, read on detection: pedals-hw-version
+        // ("RS21-P02-HW …") and pedals-device-type (app firmware, group-0x04
+        // wire order).
+        public volatile string PedalsHwVersion = "";
+        public volatile byte[]? PedalsFwVersion;
+
+        public string PedalsFwVersionText => FormatFwVersion(PedalsFwVersion);
+
+        /// <summary>A CRP2 (RS21-P02) or SRP2 (P03) on firmware 1.2.5.0 or later,
+        /// whose brake load cell Pit House shows live
+        /// (<c>pedals-pressure-weight</c>).</summary>
+        public bool PedalsReportForce
+        {
+            get
+            {
+                string hw = PedalsHwVersion;
+                return (hw.StartsWith("RS21-P02-HW", StringComparison.Ordinal)
+                        || hw.StartsWith("RS21-P03-HW", StringComparison.Ordinal))
+                    && FwVersionAtLeast(PedalsFwVersion, 1, 2, 5, 0);
+            }
+        }
+
+        // Brake load cell (pedals-pressure-weight) in N and when it arrived
+        // (Stopwatch ticks), as double bits: a plain double can tear on the x86 build.
+        private long _pedalsForceBits = BitConverter.DoubleToInt64Bits(double.NaN);
+        private long _pedalsForceTicks;
+
+        /// <summary>The pedal set's brake load cell in N; NaN when nothing arrived
+        /// within <paramref name="maxAge"/>.</summary>
+        public double PedalsForceN(TimeSpan maxAge)
+        {
+            long ticks = System.Threading.Interlocked.Read(ref _pedalsForceTicks);
+            double n = BitConverter.Int64BitsToDouble(System.Threading.Interlocked.Read(ref _pedalsForceBits));
+            if (ticks == 0) return double.NaN;
+            double age = (System.Diagnostics.Stopwatch.GetTimestamp() - ticks) / (double)System.Diagnostics.Stopwatch.Frequency;
+            return age <= maxAge.TotalSeconds ? n : double.NaN;
+        }
+
+        /// <summary>Forget the pedal set's identity and force: a newly detected
+        /// set reports its own.</summary>
+        public void ClearPedalsIdentity()
+        {
+            PedalsHwVersion = "";
+            PedalsFwVersion = null;
+            System.Threading.Interlocked.Exchange(ref _pedalsForceTicks, 0);
+        }
+
         /// <summary>
         /// True when any Moza device is confirmed on the serial bus (base, hub,
         /// or standalone dashboard). Use this as the "can I send commands?" guard
@@ -1065,6 +1112,22 @@ namespace Azom
             return arr;
         }
 
+        /// <summary>Store a parsed reply: its int value, the bytes of an array
+        /// reply and the full value of a float one.</summary>
+        public void UpdateFromResponse(in Azom.Protocol.ParsedResponse r)
+        {
+            UpdateFromCommand(r.Name, r.IntValue);
+            if (r.ArrayValue != null) UpdateFromArray(r.Name, r.ArrayValue);
+            if (r.FloatValue is float f) UpdateFromFloat(r.Name, f);
+        }
+
+        private void UpdateFromFloat(string commandName, float value)
+        {
+            if (commandName != "pedals-pressure-weight" || float.IsNaN(value) || float.IsInfinity(value)) return;
+            System.Threading.Interlocked.Exchange(ref _pedalsForceBits, BitConverter.DoubleToInt64Bits(value));
+            System.Threading.Interlocked.Exchange(ref _pedalsForceTicks, System.Diagnostics.Stopwatch.GetTimestamp());
+        }
+
         public void UpdateFromCommand(string commandName, int value)
         {
             if (Fcs.TryUpdate(commandName, value, null)) return;
@@ -1555,6 +1618,14 @@ namespace Azom
             else if (commandName == "base-hw-version")
             {
                 BaseHwVersion = ParseNullTerminatedString(data);
+            }
+            else if (commandName == "pedals-hw-version")
+            {
+                PedalsHwVersion = ParseNullTerminatedString(data);
+            }
+            else if (commandName == "pedals-device-type")
+            {
+                if (data.Length >= 4) PedalsFwVersion = (byte[])data.Clone();
             }
             else if (commandName == "base-hw-sub")
             {

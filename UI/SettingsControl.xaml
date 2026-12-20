@@ -984,6 +984,8 @@
                                     </ComboBox>
                                 </Grid>
                                 <TextBlock x:Name="BrakeCalStatus" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+                                <!-- CRP2 / SRP2 brake load cell (UpdatePedalsLiveForce). -->
+                                <TextBlock x:Name="BrakeLiveForceText" Style="{StaticResource SliderLabel}" Margin="0,0,0,6" Visibility="Collapsed"/>
                                 <ProgressBar x:Name="BrakeLiveBar" Height="8" Minimum="0" Maximum="100" Value="0"
                                              Foreground="{StaticResource RedBrush}" Margin="0,0,0,12"/>
                                 <ctrl:MozaCurveEditor x:Name="BrakeCurveEditor" Height="200"

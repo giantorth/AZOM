@@ -358,9 +358,7 @@ namespace Azom
                 _hardwareApplier.PrimeShifterCfgFromDevice(shifterModel, r.Name, r.IntValue, r.ArrayValue);
             else
             {
-                _data.UpdateFromCommand(r.Name, r.IntValue);
-                if (r.ArrayValue != null)
-                    _data.UpdateFromArray(r.Name, r.ArrayValue);
+                _data.UpdateFromResponse(r);
             }
 
             // Persist wheel-reported sleep-bundle values so next launch reapplies them.
@@ -493,9 +491,7 @@ namespace Azom
             // Status-probe + layout read-back values. Every other ab9-* name falls
             // through the switch untouched, so this stays a no-op for the ten
             // stored-setting reads the connect burst already issues.
-            _data?.UpdateFromCommand(r.Name, r.IntValue);
-            if (r.ArrayValue != null)
-                _data?.UpdateFromArray(r.Name, r.ArrayValue);
+            _data?.UpdateFromResponse(r);
 
             MozaLog.Debug($"[AZOM/AB9] {r.Name} = {r.IntValue}");
         }

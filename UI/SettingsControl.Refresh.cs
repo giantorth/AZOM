@@ -191,6 +191,7 @@ namespace Azom.UI
                 ThrottleLiveBar.Value = connected ? _data.ThrottlePosition : 0;
                 BrakeLiveBar.Value = connected ? _data.BrakePosition : 0;
                 ClutchLiveBar.Value = connected ? _data.ClutchPosition : 0;
+                UpdatePedalsLiveForce();
             }
         }
 
