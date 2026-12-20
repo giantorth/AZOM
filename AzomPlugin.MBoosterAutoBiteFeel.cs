@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
 using Azom.Devices.MBooster;
 
 namespace Azom
@@ -11,14 +12,17 @@ namespace Azom
     /// bite point.
     ///
     /// The calibration is stored in the clutch source's units; the curve's X is
-    /// the pedal's own travel as the graph's live dot reads it (the HID
-    /// position). The mBooster pedal source is that same reading; every other
+    /// the pedal's travel, before the unit's Sim Input Mapping. The bite point
+    /// goes first into the pedal's output (its HID reading, what the game
+    /// sees): the mBooster pedal source already is that reading; every other
     /// source goes through a per-game <see cref="MBoosterBitePointPedalMap"/>
-    /// learned while source and pedal both hold steady. Until the map covers the
-    /// bite point, the stored curve stays.
+    /// learned while source and pedal both hold steady. Then into travel, where
+    /// the pedal's Sim Input Mapping first reaches that output. Until the map
+    /// covers the bite point, or when the mapping never reaches it, the stored
+    /// curve stays.
     ///
-    /// The data thread keeps the unit on the right curve as the game, vehicle
-    /// or calibration changes, writing only while the clutch is released.
+    /// The data thread keeps the unit on the right curve as the game, vehicle,
+    /// calibration or mapping changes, writing only while the clutch is released.
     /// </summary>
     public partial class AzomPlugin
     {
@@ -46,11 +50,38 @@ namespace Azom
         private DateTime _autoBiteCheckedAt;
         private DateTime _autoBiteQueuedAt;
 
-        // Bite point in clutch pedal travel (0..100), refreshed every data tick; -1 when unknown.
-        private volatile int _clutchBitePedalPct = -1;
+        // Bite point in the clutch pedal's output (0..100), refreshed every data
+        // tick, as double bits: a plain double can tear on the x86 build. NaN when unknown.
+        private long _clutchBiteOutputBits = BitConverter.DoubleToInt64Bits(double.NaN);
 
-        /// <summary>The current bite point in clutch pedal travel (0..100), -1 when unknown.</summary>
-        internal int ClutchBitePedalPct => _clutchBitePedalPct;
+        /// <summary>The current bite point in the clutch pedal's output — its HID
+        /// reading, after the unit's Sim Input Mapping (0..100); NaN when unknown.</summary>
+        internal double ClutchBiteOutputPct =>
+            BitConverter.Int64BitsToDouble(Interlocked.Read(ref _clutchBiteOutputBits));
+
+        /// <summary>The bite point in this clutch pedal's travel (0..100): where
+        /// its Sim Input Mapping first reaches <see cref="ClutchBiteOutputPct"/>.
+        /// NaN when unknown, when the mapping never gets there, or for a pedal
+        /// without the Clutch role.</summary>
+        internal double ClutchBiteTravelPct(IMBoosterPedalConfig cfg, MBoosterDeviceController c, int axis)
+        {
+            double output = ClutchBiteOutputPct;
+            if (double.IsNaN(output) || c.AxisRole(axis) != MBoosterRole.Clutch
+                || !MozaMBoosterRegistry.ResolveOutputMapping(cfg, c, axis, out int min, out int max, out float[] curve))
+                return double.NaN;
+            return MozaMBoosterRegistry.OutputMappingTravelAt(min, max, curve, output);
+        }
+
+        /// <summary>The bite point in travel of the clutch pedal the effects
+        /// drive; NaN as above.</summary>
+        internal double ClutchBiteTravelPct()
+        {
+            var registry = _mboosterRegistry;
+            if (registry == null || !registry.TryGetEffectPedal(MBoosterRole.Clutch, out var c, out int axis) || c == null)
+                return double.NaN;
+            var cfg = MozaMBoosterRegistry.PeekPedalConfig(c.CurrentSettings, axis, c.SoleConnectedAxis());
+            return cfg == null ? double.NaN : ClutchBiteTravelPct(cfg, c, axis);
+        }
 
         /// <summary>
         /// The automatic bite point curve for this pedal when it applies:
@@ -63,9 +94,10 @@ namespace Azom
             y = x = Array.Empty<float>();
             endY = -1;
             var p = cfg.AutoBiteFeel;
-            int bite = _clutchBitePedalPct;
-            if (p == null || !p.Enabled || bite < 0) return false;
+            if (p == null || !p.Enabled) return false;
             if (c.AxisRole(axis) != MBoosterRole.Clutch || !c.IsAxisMotorized(axis)) return false;
+            double bite = ClutchBiteTravelPct(cfg, c, axis);
+            if (double.IsNaN(bite)) return false;
             MBoosterAutoBiteCurve.Build(bite, p.WidthPct, p.BeforePct, p.AfterPct, p.EndPct, out y, out x, out endY);
             return true;
         }
@@ -110,13 +142,13 @@ namespace Azom
             || (guard == MBoosterFeelPushGuard.IfSetOrSent && c.AnyFeelCurvePushed(dev));
 
         // Data thread, from UpdateClutchBitePoint: learn the map, refresh the bite
-        // point in pedal travel, keep the unit's curve current.
+        // point in pedal output, keep the unit's curve current.
         private void UpdateAutoBiteFeel(string? gameKey, bool driving, double source01)
         {
             var registry = _mboosterRegistry;
             if (registry == null || !registry.TryGetEffectPedal(MBoosterRole.Clutch, out var found, out int axis))
             {
-                _clutchBitePedalPct = -1;
+                SetClutchBiteOutput(double.NaN);
                 _mapHistCount = 0;
                 return;
             }
@@ -128,9 +160,12 @@ namespace Azom
             else
                 _mapHistCount = 0;
 
-            _clutchBitePedalPct = BiteInPedalTravel(gameKey);
+            SetClutchBiteOutput(BiteInPedalOutput(gameKey));
             KeepAutoBiteFeelPushed(c, axis, pedalPct);
         }
+
+        private void SetClutchBiteOutput(double pct) =>
+            Interlocked.Exchange(ref _clutchBiteOutputBits, BitConverter.DoubleToInt64Bits(pct));
 
         private void LearnBitePedalMap(string gameKey, double sourcePct, double pedalPct)
         {
@@ -189,15 +224,17 @@ namespace Azom
             return false;
         }
 
-        private int BiteInPedalTravel(string? gameKey)
+        // Unrounded: a flat stretch of the mapping turns a fraction of output
+        // into whole percents of travel.
+        private double BiteInPedalOutput(string? gameKey)
         {
             int bite = _currentClutchBitePointPct;
-            if (bite < 0) return -1;
-            // The source is the pedal's own HID position, already in travel.
+            if (bite < 0) return double.NaN;
+            // The source is the pedal's own HID position.
             if (BitePointSource == MBoosterBitePointSource.MBoosterPedal) return bite;
             var maps = _settings?.MBoosterBitePointPedalMaps;
-            if (gameKey == null || maps == null || !maps.TryGetValue(gameKey, out var map) || map == null) return -1;
-            return map.TryMap(bite, out double p) ? (int)Math.Round(p, MidpointRounding.AwayFromZero) : -1;
+            if (gameKey == null || maps == null || !maps.TryGetValue(gameKey, out var map) || map == null) return double.NaN;
+            return map.TryMap(bite, out double p) ? p : double.NaN;
         }
 
         // Push the resolved curve when it differs from what the unit was last
@@ -220,7 +257,7 @@ namespace Azom
 
             _autoBiteQueuedAt = now;
             MozaLog.Info(auto
-                ? $"[AZOM/mBooster] Clutch feel curve: bite point at {_clutchBitePedalPct}% travel"
+                ? $"[AZOM/mBooster] Clutch feel curve: bite point at {ClutchBiteOutputPct:F1}% output, {ClutchBiteTravelPct(cfg, c, axis):F1}% travel"
                 : "[AZOM/mBooster] Clutch feel curve: no bite point, stored curve");
             // Resolved again when it runs, after the coalescing delay; skipped if
             // the clutch has been pressed since.

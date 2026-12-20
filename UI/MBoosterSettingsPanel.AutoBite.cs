@@ -66,10 +66,22 @@ namespace Azom.UI
                 MBoosterRatioSlider.Value = 0;
                 SetValueText(MBoosterRatioValue, "0%");
             }
-            int bite = _plugin.ClutchBitePedalPct;
-            MBoosterAutoBiteValue.Text = bite >= 0 ? bite + "%" : "—";
+            var c = CurrentMBoosterController();
+            double bite = fx != null && c != null
+                ? _plugin.ClutchBiteTravelPct(fx, c, _mboosterEffectPedalIndex) : double.NaN;
+            MBoosterAutoBiteValue.Text = double.IsNaN(bite)
+                ? "—" : (int)Math.Round(bite, MidpointRounding.AwayFromZero) + "%";
             if (showCurve || active || _mboosterAutoBiteShown) ShowMBoosterFeelCurve(fx);
             _mboosterAutoBiteShown = active;
+        }
+
+        /// <summary>After a Sim Input Mapping edit: the automatic curve's peak
+        /// sits where the mapping reaches the bite point.</summary>
+        private void FollowMBoosterOutputMapping(IMBoosterPedalConfig s)
+        {
+            if (!MBoosterAutoBiteActive(s)) return;
+            PushMBoosterFeelCurve(s);
+            using (_suppressor.Begin()) ApplyMBoosterAutoBiteState(s, showCurve: false);
         }
 
         /// <summary>Put the curve the pedal gets into the editor's data-store

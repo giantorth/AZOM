@@ -2389,30 +2389,51 @@ unit interpolates between nodes linearly or by spline (which it does is
 not known).
 
 **Units.** The calibration (`MBoosterClutchBitePointCalibrations`) is in the
-clutch source's units; the curve's X is the pedal's own travel. The source
+clutch source's units; the curve's X is the pedal's travel **before** the
+unit's Sim Input Mapping (user, 2026-12-19: a game with its bite at 95 %
+output gets it lower in travel by reshaping the mapping, and the peak has
+to follow). The source
 (`AzomPlugin.BitePointSource`) is the *mBooster pedal* while the plugin tab
 drives the vibrations and a connected, motorized pedal holds the Clutch role
 (the tab's Clutch Bite Point card has no picker); otherwise it is the ShakeIt
-editor's pick (`MBoosterBitePointSource`). AZOM places
-the bite point the way the graph's live dot reads the pedal: its HID
-position (`AxisPedalPosition`). Whether the unit's X axis is that reading, or travel before
-its own output curve and Min/Max, is **unverified**; with a linear output
-curve over 0–100 the two coincide. Check on hardware: hold the clutch at the
-bite point and the dot should sit on the peak, where the force peaks.
+editor's pick (`MBoosterBitePointSource`). AZOM places the bite point in two
+steps.
+
+First in the pedal's output — its HID reading (`AxisPedalPosition`), what
+the game sees (`AzomPlugin.ClutchBiteOutputPct`):
 
 - *mBooster pedal* source: the bite point is already in that reading.
 - *Game / Formula / HID axis*: `MBoosterBitePointPedalMap`, one per game key
   (`MBoosterBitePointPedalMaps`, no vehicle keys — input processing is per
-  game): source % (101 bins) → pedal travel, learned on the data thread
+  game): source % (101 bins) → pedal output, learned on the data thread
   while the game runs, unpaused, whenever both positions stay within 2 %
   over 0.2 s (10 %/s, so telemetry lag costs well under 1 %). Each steady
   sample moves its bin 10 % toward the reading. A lookup takes the bite
   point's own bin, else interpolates between the nearest seen bins on both
-  sides within 5 %; otherwise there is no bite point in travel. One slow
+  sides within 5 %; otherwise there is no bite point. One slow
   press of the clutch fills it; launches add samples around the bite point.
   Recording the pedal at the fitted bite moment instead would carry the
   game's speed-telemetry lag × release rate (the detector's own fit is
   self-consistent in the game's units, the HID reading is ahead of it).
+  The map stays in output, so editing the mapping doesn't stale it; the
+  lookup isn't rounded, since a flat stretch of the mapping turns a
+  fraction of output into whole percents of travel.
+
+Then in travel (`AzomPlugin.ClutchBiteTravelPct`): where the pedal's Sim
+Input Mapping — Min, Max and y1..y5 as `ResolveOutputMapping` gives them
+(the profile's, else the unit's read-back, else Linear 0–100) — first
+reaches that output, on the curve its graph draws
+(`MozaMBoosterRegistry.OutputMappingTravelAt`): 0 up to Min, the five
+points evenly spaced on to Max, Catmull-Rom through them with (0,0) as the
+first tangent helper, flat after Max. A mapping that never reaches the
+output leaves the stored curve. Whether the unit interpolates its mapping
+the way the graph draws it is **unverified**; at a node, and anywhere on a
+linear mapping, the two agree. The *Bite point* readout beside the toggle
+shows this travel value.
+
+The graph's live dot goes back through the same mapping (see
+[Live position indicator](#live-position-indicator-on-the-curves)), so with
+the clutch held at the bite point it sits on the peak.
 
 **Writes.** `AzomPlugin.ResolveMBoosterFeelCurve` picks the automatic curve
 when it applies (on, active Clutch, bite point known in travel), else the
@@ -2420,9 +2441,11 @@ stored `InputCurveY/X/EndY`, which are never overwritten. Every feel push
 goes through it: the UI's coalesced push, the Travel push, the connect and
 profile apply, and the data thread. The data thread checks every 250 ms and
 pushes when the resolved curve differs from the last one sent to that unit
-(`IsFeelCurvePushed`) — game, vehicle, calibration or source changes — only
-while the clutch is under 5 % travel, re-checked when the coalesced write
-runs; at most once per 2 s. With no bite point it puts the stored curve back,
+(`IsFeelCurvePushed`) — game, vehicle, calibration, source or mapping
+changes — only while the clutch's HID reading is under 5 %, re-checked when
+the coalesced write runs; at most once per 2 s. A Sim Input Mapping edit in
+the UI (drag, preset, Automatic deadzone) redraws and pushes it at once. With
+no bite point it puts the stored curve back,
 and writes defaults only over a curve already sent this connection, never
 over the unit's own values (`MBoosterFeelPushGuard`). Turning the option off
 pushes the stored curve from the UI under the same rule.
@@ -2431,6 +2454,8 @@ pushes the stored curve from the UI under the same rule.
 (`EffectiveSensorRatioPct`; set and written when it's turned on, the slider
 locked): with load cell in the blend, output would dip after the force peak,
 and the bite point placed by that output would move with the curve it drives.
+Angle only also makes the output a function of travel alone, which is what
+lets the mapping be inverted.
 
 ### Pedal Feel default curve shape and node X domain — REVISED (mBooster "Deadzone slider does nothing" report)
 
@@ -3211,8 +3236,19 @@ contains that pixel X, then inverts that segment's X(t) via bisection
 read off the exact point ON the spline. The two editors get different
 values so each shows what it actually receives:
 
-- **Input Curve**: `AxisPedalPosition` — the HID reading as the unit
-  reports it (on a routed lane, the base's reading mirrored in by role).
+- **Input Curve**: travel. `AxisPedalPosition` — the HID reading as the
+  unit reports it (on a routed lane, the base's reading mirrored in by
+  role) — is the unit's output, after its Sim Input Mapping, so it is read
+  back through that mapping (`MozaMBoosterRegistry.PedalTravelPct`) as
+  [Automatic bite point](#automatic-bite-point--the-curve-drawn-from-the-calibrated-bite-point)
+  resolves it: the least travel that gives the reading
+  (`OutputMappingTravelOf`). No output reads as 0, since travel up to Min
+  doesn't show; a reading at the mapping's top sits where it first gets
+  there, since travel past it doesn't show either. Only while the angle
+  sensor alone drives the output — Sensor Output Ratio 0, the profile's
+  (Automatic bite point holds it there) or else the unit's read-back. With
+  a load cell share the reading isn't travel, and it is plotted as is.
+  The "Input Force" readout's % and kg estimate use the same value.
 - **Output Curve**: hidden since the curve moved onto the device (see
   [Sim Input Mapping](#sim-input-mapping)) — AZOM has no reading of its
   input to place.

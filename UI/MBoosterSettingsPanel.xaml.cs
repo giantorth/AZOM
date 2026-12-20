@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Azom.Devices.MBooster;
 using Azom.Resources;
 using static Azom.UI.UiHelpers;
 
@@ -203,35 +204,26 @@ namespace Azom.UI
             // Track the SELECTED pedal's own axis, not always the master's —
             // otherwise every pedal page showed the master (throttle) input.
             int idx = _mboosterEffectPedalIndex;
-            // TRUE raw reading — the pedal's HID position as the unit
-            // reports it. This is the Pedal Feel curve's real input domain
-            // (Deadzone-Max Force span) and what "Input Force" should show.
+            var cfg = PeekMBoosterEffectTarget();
+            // The HID reading is the unit's output, after its Sim Input
+            // Mapping; the Pedal Feel X axis is travel before it. Read back
+            // through the mapping when the angle sensor alone drives it, else
+            // the reading as the best proxy.
             double rawInput = selected.AxisPedalPosition(idx) * 100.0;
-
-            // Pedal Feel's curve is now a REAL hardware effect (see
-            // MozaMBoosterRegistry.ComputeFeelCurveX) — the device reshapes
-            // the raw force before this HID read ever sees it, so AZOM has
-            // no live TRUE "input to that curve" value to plot (that would
-            // need the raw pre-reshape force, which AZOM never receives).
-            // Best available proxy: rawInput — positionally correct against
-            // the curve's own Deadzone-Max Force X axis, even though it can't
-            // reflect the device's own internal reshaping.
-            // The output curve runs on the device too, and AZOM has no
-            // reading of its input to place on it.
-            MBoosterInputCurveEditor.LiveX = hidConnected ? rawInput : double.NaN;
+            double travel = cfg != null ? MozaMBoosterRegistry.PedalTravelPct(cfg, selected, idx, rawInput) : double.NaN;
+            double input = double.IsNaN(travel) ? rawInput : travel;
+            MBoosterInputCurveEditor.LiveX = hidConnected ? input : double.NaN;
+            // The output curve runs on the device, and gets no dot.
             MBoosterCurveEditor.LiveX = double.NaN;
 
-            // Live "position % · kg force" readout above the Pedal Feel
-            // curve editor (MBoosterPedalFeelLiveLabel) — the raw force the
-            // user is applying to the pedal. kg is an estimate, not a
-            // directly-read sensor value: rawInput/100 * Max Force's own kg
-            // ceiling, falling back to 200kg if Max Force itself is unset.
+            // Live "position % · kg" readout above the Pedal Feel curve. kg is
+            // an estimate, not a read sensor: position × Max Force (200 kg
+            // when unset).
             if (hidConnected)
             {
-                var cfg = PeekMBoosterEffectTarget();
                 double fullScaleKg = (cfg != null && cfg.MaxForceKg >= 0) ? cfg.MaxForceKg : 200.0;
-                double kg = rawInput / 100.0 * fullScaleKg;
-                MBoosterPedalFeelLiveLabel.Text = $"{Strings.Label_InputForce}: {rawInput:F0}% · {kg:F1} kg";
+                double kg = input / 100.0 * fullScaleKg;
+                MBoosterPedalFeelLiveLabel.Text = $"{Strings.Label_InputForce}: {input:F0}% · {kg:F1} kg";
             }
             else
             {

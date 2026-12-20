@@ -397,13 +397,15 @@ namespace Azom.UI
             sb.AppendLine(
                 $"Merged pos:     T={data.ThrottlePosition} B={data.BrakePosition} C={data.ClutchPosition}" +
                 $"  (max seen this session: T={maxT} B={maxB} C={maxC})");
-            int bitePedal = plugin.ClutchBitePedalPct;
+            double biteOutput = plugin.ClutchBiteOutputPct;
+            double biteTravel = plugin.ClutchBiteTravelPct();
+            string BitePct(double v) => double.IsNaN(v) ? "—" : v.ToString("F1", CultureInfo.InvariantCulture) + "%";
             var biteSource = plugin.BitePointSource;
             var biteChosen = plugin.ChosenBitePointSource;
             sb.AppendLine(
                 $"Bite point:     {(plugin.CurrentClutchBitePointPct < 0 ? "—" : plugin.CurrentClutchBitePointPct + "%")} " +
                 $"({biteSource}{(biteChosen != biteSource ? ", chosen " + biteChosen : "")}) = " +
-                $"{(bitePedal < 0 ? "—" : bitePedal + "%")} clutch pedal travel");
+                $"{BitePct(biteOutput)} clutch pedal output = {BitePct(biteTravel)} travel");
             for (int i = 0; i < devs.Count; i++)
             {
                 var d = devs[i];

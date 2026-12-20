@@ -45,6 +45,8 @@ All notable changes to the AZOM plugin are documented here.
 ### mBooster pedals
 
 - **A passive pedal on an mBooster no longer shows up as a second, chained mBooster;** its direction, range and curve are applied.
+- **mBooster Automatic bite point follows the Sim Input Mapping;** the force peak sits at the travel where the mapping reaches the game's bite point.
+- **mBooster Pedal Feel live dot shows travel;** with Sensor Output Ratio at angle only it is read back through the Sim Input Mapping, so it sits on the bite point peak.
 
 ## [1.7.8]
 

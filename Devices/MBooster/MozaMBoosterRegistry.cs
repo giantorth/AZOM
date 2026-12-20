@@ -763,12 +763,7 @@ namespace Azom.Devices.MBooster
         {
             if (xs == null || ys == null || xs.Length < 2 || xs.Length != ys.Length) return x;
             int n = xs.Length;
-
-            var px = new double[n + 2];
-            var py = new double[n + 2];
-            px[0] = 0; py[0] = 0;
-            for (int k = 0; k < n; k++) { px[k + 1] = xs[k]; py[k + 1] = ys[k]; }
-            px[n + 1] = xs[n - 1]; py[n + 1] = ys[n - 1];
+            CurvePoints(xs, ys, out var px, out var py);
 
             if (x <= 0) return 0;
             if (x >= px[n + 1]) return py[n + 1];
@@ -778,30 +773,134 @@ namespace Azom.Devices.MBooster
             {
                 if (x >= px[k] && x <= px[k + 1]) { i = k; break; }
             }
-            int p0i = i == 0 ? 0 : i - 1;
-            int p2i = i + 1;
-            int p3i = (i + 2 >= px.Length) ? i + 1 : i + 2;
-
-            double p0x = px[p0i], p0y = py[p0i];
-            double p1x = px[i], p1y = py[i];
-            double p2x = px[p2i], p2y = py[p2i];
-            double p3x = px[p3i], p3y = py[p3i];
-            if (p2x <= p1x) return p1y; // degenerate (equal X) — shouldn't happen given drag clamping
+            if (px[i + 1] <= px[i]) return py[i]; // degenerate (equal X) — shouldn't happen given drag clamping
 
             // Control Y clamped to 0-100 so (convex hull) the output never
             // leaves 0-100 — a first node at Y=0 is then a true flat deadzone
             // instead of dipping negative.
-            double c1x = p1x + (p2x - p0x) / 6.0, c1y = Math.Max(0, Math.Min(100, p1y + (p2y - p0y) / 6.0));
-            double c2x = p2x - (p3x - p1x) / 6.0, c2y = Math.Max(0, Math.Min(100, p2y - (p3y - p1y) / 6.0));
+            SegmentControls(px, py, i, clampY: true, out double c1x, out double c1y, out double c2x, out double c2y);
 
             double lo = 0, hi = 1;
             for (int iter = 0; iter < 24; iter++)
             {
                 double t = (lo + hi) / 2.0;
-                double bx = CubicBezier(p1x, c1x, c2x, p2x, t);
+                double bx = CubicBezier(px[i], c1x, c2x, px[i + 1], t);
                 if (bx < x) lo = t; else hi = t;
             }
-            return CubicBezier(p1y, c1y, c2y, p2y, (lo + hi) / 2.0);
+            return CubicBezier(py[i], c1y, c2y, py[i + 1], (lo + hi) / 2.0);
+        }
+
+        // Samples per segment when looking for where a curve first reaches a
+        // value, as MozaCurveEditor's threshold marker does.
+        private const int CrossingSteps = 32;
+
+        /// <summary>
+        /// Pedal travel (0..100) where an output mapping (Min, Max, y1..y5; see
+        /// <see cref="ResolveOutputMapping"/>) first reaches
+        /// <paramref name="outputPct"/>, on the curve its graph draws
+        /// (MozaCurveEditor, EndpointRangeMode): 0 up to Min, y1..y5 evenly
+        /// spaced on to Max, flat after. NaN when it never does.
+        /// </summary>
+        internal static double OutputMappingTravelAt(int min, int max, float[] curve, double outputPct)
+        {
+            int n = MBoosterUiConstants.SimInputMappingNodeCount;
+            if (curve == null || curve.Length != n - 1 || max <= min || double.IsNaN(outputPct)) return double.NaN;
+            var xs = new float[n];
+            var ys = new float[n];
+            for (int k = 0; k < n; k++)
+            {
+                xs[k] = min + k * (max - min) / (float)(n - 1);
+                ys[k] = k == 0 ? 0f : Math.Max(0f, Math.Min(100f, curve[k - 1]));
+            }
+            CurvePoints(xs, ys, out var px, out var py);
+
+            // Segment 0, the lead-in from (0,0), isn't drawn: output is 0 there.
+            for (int i = 1; i < n; i++)
+            {
+                SegmentControls(px, py, i, clampY: false, out double c1x, out double c1y, out double c2x, out double c2y);
+                double prevT = 0;
+                for (int s = 0; s <= CrossingSteps; s++)
+                {
+                    double t = (double)s / CrossingSteps;
+                    if (CubicBezier(py[i], c1y, c2y, py[i + 1], t) < outputPct)
+                    {
+                        prevT = t;
+                        continue;
+                    }
+                    // A later segment starts where the previous one ended, so
+                    // this is the start point.
+                    if (s == 0) return px[i];
+                    double lo = prevT, hi = t;
+                    for (int iter = 0; iter < 24; iter++)
+                    {
+                        double tm = (lo + hi) / 2.0;
+                        if (CubicBezier(py[i], c1y, c2y, py[i + 1], tm) < outputPct) lo = tm; else hi = tm;
+                    }
+                    return CubicBezier(px[i], c1x, c2x, px[i + 1], hi);
+                }
+            }
+            return double.NaN;
+        }
+
+        /// <summary>
+        /// The least travel (0..100) that gives the output reading
+        /// <paramref name="outputPct"/> through this mapping: 0 for no output
+        /// (travel up to Min doesn't show), where the mapping first tops out
+        /// for a reading at or past its top. NaN on a collapsed range.
+        /// </summary>
+        internal static double OutputMappingTravelOf(int min, int max, float[] curve, double outputPct)
+        {
+            if (double.IsNaN(outputPct) || curve == null || curve.Length == 0) return double.NaN;
+            if (outputPct <= 0) return 0;
+            // Every point lies on the curve, so it reaches the highest.
+            double top = 0;
+            foreach (float y in curve) top = Math.Max(top, Math.Min(100f, y));
+            return OutputMappingTravelAt(min, max, curve, Math.Min(outputPct, top));
+        }
+
+        /// <summary>
+        /// Travel (0..100) of an active pedal whose HID axis reads
+        /// <paramref name="outputPct"/> (<see cref="OutputMappingTravelOf"/>).
+        /// Only while the angle sensor alone drives its output — Sensor Output
+        /// Ratio 0, the profile's or else the unit's — since a load cell share
+        /// isn't travel. NaN otherwise, or for an axis with no role.
+        /// </summary>
+        internal static double PedalTravelPct(IMBoosterPedalConfig cfg, MBoosterDeviceController c, int axis, double outputPct)
+        {
+            float ratio = EffectiveSensorRatioPct(cfg, c.AxisRole(axis));
+            if (ratio < 0 && c.OwnsSingletonRegisters(axis) && c.TryCalibDeviceForAxis(axis, out byte dev))
+                ratio = c.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
+            if (ratio != 0 || !ResolveOutputMapping(cfg, c, axis, out int min, out int max, out float[] curve))
+                return double.NaN;
+            return OutputMappingTravelOf(min, max, curve, outputPct);
+        }
+
+        // (0,0), the nodes, and the last node again: the points the
+        // Catmull-Rom curve above runs through, padded so the end tangents
+        // are flat — as MozaCurveEditor draws it.
+        private static void CurvePoints(float[] xs, float[] ys, out double[] px, out double[] py)
+        {
+            int n = xs.Length;
+            px = new double[n + 2];
+            py = new double[n + 2];
+            for (int k = 0; k < n; k++) { px[k + 1] = xs[k]; py[k + 1] = ys[k]; }
+            px[n + 1] = xs[n - 1];
+            py[n + 1] = ys[n - 1];
+        }
+
+        // Bezier control points of the segment px[i] → px[i + 1].
+        private static void SegmentControls(double[] px, double[] py, int i, bool clampY,
+            out double c1x, out double c1y, out double c2x, out double c2y)
+        {
+            int p0 = i == 0 ? 0 : i - 1;
+            int p3 = i + 2 >= px.Length ? i + 1 : i + 2;
+            c1x = px[i] + (px[i + 1] - px[p0]) / 6.0;
+            c1y = py[i] + (py[i + 1] - py[p0]) / 6.0;
+            c2x = px[i + 1] - (px[p3] - px[i]) / 6.0;
+            c2y = py[i + 1] - (py[p3] - py[i]) / 6.0;
+            if (!clampY) return;
+            c1y = Math.Max(0, Math.Min(100, c1y));
+            c2y = Math.Max(0, Math.Min(100, c2y));
         }
 
         // Un-dragged node X of the retired host-side output curve (CurveY
@@ -888,6 +987,20 @@ namespace Azom.Devices.MBooster
                 r = reported($"y{i + 1}");
                 if (r >= 0) curve[i] = r;
             }
+        }
+
+        /// <summary>As above for one axis of <paramref name="c"/>, with the
+        /// read-back of the unit its role writes to. False, and Linear 0–100,
+        /// for an axis with no role.</summary>
+        internal static bool ResolveOutputMapping(IMBoosterPedalConfig? cfg, MBoosterDeviceController c, int axis,
+            out int min, out int max, out float[] curve)
+        {
+            string? prefix = c.RolePrefixForAxis(axis);
+            bool haveDev = c.TryCalibDeviceForAxis(axis, out byte dev);
+            ResolveOutputMapping(prefix == null ? null : cfg,
+                f => prefix != null && haveDev ? c.OutputRegisterValue(dev, $"mbooster-{prefix}-{f}") : -1,
+                out min, out max, out curve);
+            return prefix != null;
         }
 
         /// <summary>Store the whole output mapping

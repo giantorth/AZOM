@@ -270,7 +270,7 @@ namespace Azom.Settings
         // Clutch travel times Prediction learns (MBoosterBitePointTravel); null = none yet.
         public Devices.MBooster.MBoosterBitePointTravelTimes? MBoosterBitePointTravelTimes { get; set; }
 
-        // Clutch source position → clutch mBooster pedal travel, per game key as
+        // Clutch source position → clutch mBooster pedal output, per game key as
         // in MBoosterClutchBitePointCalibrations (no vehicle keys). Places the
         // bite point on the Automatic bite point curve. Copy-on-write.
         public Dictionary<string, MBoosterBitePointPedalMap> MBoosterBitePointPedalMaps { get; set; }

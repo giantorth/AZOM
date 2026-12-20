@@ -46,6 +46,7 @@ namespace Azom.UI
             };
             MozaMBoosterRegistry.PinOutputMapping(s, MBoosterReportedOutput());
             s.HardwareCurveY = curve;
+            FollowMBoosterOutputMapping(s);
             string? prefix = MBoosterSelectedPedalRolePrefix();
             if (prefix == null) return;
             // One key for all five, so a drag across nodes stays latest-wins;
@@ -71,6 +72,7 @@ namespace Azom.UI
             MozaMBoosterRegistry.PinOutputMapping(s, MBoosterReportedOutput());
             if (isMin) s.Min = v; else s.Max = v;
             _plugin.SaveSettings();
+            FollowMBoosterOutputMapping(s);
             string? prefix = MBoosterSelectedPedalRolePrefix();
             if (prefix == null) return;
             string field = isMin ? "min" : "max";
