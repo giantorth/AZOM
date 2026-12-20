@@ -443,9 +443,10 @@ output curve and the pot calibration — is exactly the CRP pedal surface, so
 once the type verdict lands (`AxisTypesComplete`) a passive pedal with a
 role leaves the mBooster tab and appears as its role's column on the
 **Pedals** tab (`MozaMBoosterRegistry.IsPedalsTabPassive`; first passive
-pedal per role wins; never while plain CRP/SRP pedals hold the pedal slot).
-The active pedal stays on the mBooster tab. A passive pedal set to Disabled
-has no Pedals-tab column, so it stays on the mBooster tab to be reassigned —
+pedal per role wins; never while plain CRP/SRP pedals hold the pedal slot),
+which the mBooster device page shows too. The active pedal stays on the
+mBooster tab. A passive pedal set to Disabled has no Pedals-tab column, so
+it stays on the mBooster tab to be reassigned —
 routed lanes only: on a USB lane a passive pedal's role is the host's channel
 register, never Disabled (see "On a USB lane the roles are the hardware's").
 Its column carries a **Role** picker (Throttle/Brake/Clutch;
@@ -2057,7 +2058,7 @@ The plugin ships the full surface in
 [`MozaCommandDatabase.cs`](../../../Protocol/MozaCommandDatabase.cs)
 under the `mbooster-*` prefix anyway — the user opted in. A passive
 pedal's Direction and output range are written from the Pedals tab
-(`SettingsControl.Pedals.cs` `WritePassivePedal`).
+(`UI/PedalsSettingsPanel` `WritePassivePedal`).
 
 Every one of these registers is **flash-backed**, and each write
 additionally drags the 6-frame [curve7 resync](#pedal-feel)

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.ObjectModel;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -28,12 +27,8 @@ namespace Azom.UI
         private readonly DispatcherTimer _refreshTimer;
         private readonly DispatcherTimer _liveTimer;
 
-        // Pinned pedal trace: 150 samples × 1/30 s = 5 s. One buffer per pedal
-        // role (Brake=In, Throttle=Out, Clutch=Third), whichever device holds it.
-        private const int TraceSamples = 150;
-        private readonly ObservableCollection<double> _mboosterBrakeTraceSamples = new ObservableCollection<double>();
-        private readonly ObservableCollection<double> _mboosterThrottleTraceSamples = new ObservableCollection<double>();
-        private readonly ObservableCollection<double> _mboosterClutchTraceSamples = new ObservableCollection<double>();
+        // The pinned pedal trace.
+        private readonly PedalTrace _trace;
 
         // Bumped when settings objects are edited in place (an import), which the
         // per-object seed gate can't see: every live panel reseeds.
@@ -60,15 +55,7 @@ namespace Azom.UI
                 InitializeComponent();
                 BindCurveEditors();
             }
-            MBoosterPedalTraceViz.InSamples = _mboosterBrakeTraceSamples;
-            MBoosterPedalTraceViz.OutSamples = _mboosterThrottleTraceSamples;
-            MBoosterPedalTraceViz.ThirdSamples = _mboosterClutchTraceSamples;
-            for (int i = 0; i < TraceSamples; i++)
-            {
-                _mboosterBrakeTraceSamples.Add(0);
-                _mboosterThrottleTraceSamples.Add(0);
-                _mboosterClutchTraceSamples.Add(0);
-            }
+            _trace = new PedalTrace(MBoosterPedalTraceViz);
             if (hostScrolls) UnwrapBody();
 
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -199,9 +186,7 @@ namespace Azom.UI
             // Pedals tab (_data.*Position), so it shows every connected pedal's
             // live position — mBooster or not, whichever device holds each
             // role — not just an mBooster's own HID reading.
-            UiHelpers.PushSample(_mboosterBrakeTraceSamples, hidConnected ? _data.BrakePosition : 0, TraceSamples);
-            UiHelpers.PushSample(_mboosterThrottleTraceSamples, hidConnected ? _data.ThrottlePosition : 0, TraceSamples);
-            UiHelpers.PushSample(_mboosterClutchTraceSamples, hidConnected ? _data.ClutchPosition : 0, TraceSamples);
+            _trace.Push(_data, hidConnected);
 
             // Track the SELECTED pedal's own axis, not always the master's —
             // otherwise every pedal page showed the master (throttle) input.

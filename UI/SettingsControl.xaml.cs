@@ -41,10 +41,6 @@ namespace Azom.UI
         private bool _suppressEvents => _suppressor.Suppressed;
         private readonly SliderValueEntry _sliderEntry;
 
-        // Per-pedal Y-curve sliders, cached after InitializeComponent so
-        // ApplyPedalCurvePreset can take one array instead of 5 args.
-        private Slider[]? _throttleCurveSliders, _brakeCurveSliders, _clutchCurveSliders;
-
 
         public SettingsControl(AzomPlugin plugin)
         {
@@ -56,9 +52,6 @@ namespace Azom.UI
             using (_suppressor.Begin())
             {
                 InitializeComponent();
-                _throttleCurveSliders = new[] { ThrottleY1Slider, ThrottleY2Slider, ThrottleY3Slider, ThrottleY4Slider, ThrottleY5Slider };
-                _brakeCurveSliders    = new[] { BrakeY1Slider,    BrakeY2Slider,    BrakeY3Slider,    BrakeY4Slider,    BrakeY5Slider };
-                _clutchCurveSliders   = new[] { ClutchY1Slider,   ClutchY2Slider,   ClutchY3Slider,   ClutchY4Slider,   ClutchY5Slider };
                 ConnectionToggle.IsChecked = plugin.ConnectionEnabled;
                 AutoApplyProfileCheck.IsChecked = plugin.Settings.AutoApplyProfileOnLaunch;
                 InitDefaultTabCombo();
@@ -162,7 +155,7 @@ namespace Azom.UI
             _steeringAngleTimer.Stop();
             // Calibration countdowns are left to finish (a few seconds at most)
             // so their stop write / status restore still happens. The hosted
-            // Base and mBooster panels unload with this control and stop their own.
+            // Base, Pedals and mBooster panels unload with this control and stop their own.
             UnsubscribeStalks();
             if (ReferenceEquals(Instance, this)) Instance = null;
         }

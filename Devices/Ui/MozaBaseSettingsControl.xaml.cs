@@ -101,8 +101,10 @@ namespace Azom.Devices.Ui
                 BaseAmbientNotDetectedPanel.Visibility = Visibility.Visible;
                 AmbientLedPanel.Visibility = Visibility.Collapsed;
                 BaseSettingsTab.Visibility = Visibility.Collapsed;
+                PedalsTab.Visibility = Visibility.Collapsed;
                 ImportPresetButton.Visibility = Visibility.Collapsed;
                 BaseSettingsHost.Content = null;
+                PedalsHost.Content = null;
                 EnsureVisibleTabSelected();
                 return;
             }
@@ -113,7 +115,7 @@ namespace Azom.Devices.Ui
             var data = _data;
             if (plugin == null || data == null) return;
 
-            RefreshBaseSettingsTab(plugin);
+            RefreshTabs(plugin);
 
             var pageGuid = PageGuid;
             DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList,
@@ -152,32 +154,41 @@ namespace Azom.Devices.Ui
 
         // ===== Tabs =====
 
-        // The Base tab is the plugin pane's, moved here while Wheelbase LFE is
-        // set to Device — only on the attached base's page, whose profile list
-        // holds its settings (BaseSettingsHome). Its preset import comes along.
-        private void RefreshBaseSettingsTab(AzomPlugin plugin)
+        // Both shown only on the attached base's page. The Base tab is the plugin
+        // pane's, moved here while Wheelbase LFE is set to Device; this page's
+        // profile list holds its settings (BaseSettingsHome) and its preset
+        // import comes along. The Pedals tab shows while CRP/SRP pedals are
+        // plugged into this base; their settings stay on the main profiles.
+        private void RefreshTabs(AzomPlugin plugin)
         {
             var page = PageGuid;
-            bool show = plugin.WheelbaseLfeRoutedToShakeIt
-                && page.HasValue && page == plugin.DeviceProfiles?.CurrentBasePageGuid;
-            var vis = show ? Visibility.Visible : Visibility.Collapsed;
+            bool attached = page.HasValue && page == plugin.DeviceProfiles?.CurrentBasePageGuid;
+            var vis = attached && plugin.WheelbaseLfeRoutedToShakeIt ? Visibility.Visible : Visibility.Collapsed;
             BaseSettingsTab.Visibility = vis;
             if (ImportPresetButton.Visibility != vis) ImportPresetButton.Visibility = vis;
+            PedalsTab.Visibility = attached && plugin.PlainPedalsOnBase ? Visibility.Visible : Visibility.Collapsed;
             EnsureVisibleTabSelected();
-            EnsureBaseSettingsContent(plugin);
+            EnsureTabContent(plugin);
         }
 
-        // Built on first show: in Plugin-tab mode this tab never shows at all.
-        // Rebuilt after a game switch, which replaces the plugin instance while
-        // this page lives on.
-        private void EnsureBaseSettingsContent(AzomPlugin plugin)
+        // Each panel is built on first show (in Plugin-tab mode the Base tab never
+        // shows at all), and rebuilt after a game switch, which replaces the
+        // plugin instance while this page lives on.
+        private void EnsureTabContent(AzomPlugin plugin)
         {
             if (BaseSettingsHost.Content is BaseSettingsPanel built && !ReferenceEquals(built.Plugin, plugin))
                 BaseSettingsHost.Content = null;
-            if (BaseSettingsHost.Content == null && BaseSettingsTab.Visibility == Visibility.Visible
-                && ReferenceEquals(BaseTabs.SelectedItem, BaseSettingsTab))
+            if (BaseSettingsHost.Content == null && IsShownAndSelected(BaseSettingsTab))
                 BaseSettingsHost.Content = new BaseSettingsPanel(plugin);
+
+            if (PedalsHost.Content is PedalsSettingsPanel pedals && !ReferenceEquals(pedals.Plugin, plugin))
+                PedalsHost.Content = null;
+            if (PedalsHost.Content == null && IsShownAndSelected(PedalsTab))
+                PedalsHost.Content = new PedalsSettingsPanel(plugin);
         }
+
+        private bool IsShownAndSelected(TabItem tab) =>
+            tab.Visibility == Visibility.Visible && ReferenceEquals(BaseTabs.SelectedItem, tab);
 
         // The tab to land on whenever it's visible: Base until the user picks one.
         private TabItem? _preferredTab;
@@ -189,15 +200,18 @@ namespace Azom.Devices.Ui
             if (!ReferenceEquals(e.OriginalSource, BaseTabs)) return;
             if (!_autoTabSwitch && IsLoaded && BaseTabs.SelectedItem is TabItem picked)
                 _preferredTab = picked;
-            if (_plugin != null) EnsureBaseSettingsContent(_plugin);
+            if (_plugin != null) EnsureTabContent(_plugin);
         }
 
         // A collapsed TabItem keeps showing its content while selected, so step
-        // off a tab that went away, and back to the preferred one once it returns.
+        // off a tab that went away (to Base, else LEDs), and back to the
+        // preferred one once it returns.
         private void EnsureVisibleTabSelected()
         {
             var preferred = _preferredTab ?? BaseSettingsTab;
-            TabItem target = preferred.Visibility == Visibility.Visible ? preferred : LedsTab;
+            TabItem target = preferred.Visibility == Visibility.Visible ? preferred
+                : BaseSettingsTab.Visibility == Visibility.Visible ? BaseSettingsTab
+                : LedsTab;
             if (ReferenceEquals(BaseTabs.SelectedItem, target)) return;
 
             _autoTabSwitch = true;

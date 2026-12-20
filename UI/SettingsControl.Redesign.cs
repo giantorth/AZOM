@@ -1,5 +1,4 @@
 using System;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using Azom.Resources;
@@ -9,18 +8,11 @@ namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl that holds wiring for the
     // redesigned layout (top bar connection pill, MozaCurveEditor bindings,
-    // Pedals-tab trace, Full Diagnostic Report expander). The Base and mBooster
-    // tabs' own live displays are BaseSettingsPanel's and MBoosterSettingsPanel's.
+    // Full Diagnostic Report expander). The Base, Pedals and mBooster tabs' own
+    // live displays are BaseSettingsPanel's, PedalsSettingsPanel's and
+    // MBoosterSettingsPanel's.
     public partial class SettingsControl
     {
-        // Pedals-tab live-input trace (throttle/brake/clutch) — the scrolling
-        // graph that replaced the three progress bars. 150 samples × 1/30 s =
-        // 5 s of history, pushed every Inputs tick.
-        private const int PedalTraceSamples = 150;
-        private readonly ObservableCollection<double> _pedalBrakeTraceSamples = new ObservableCollection<double>();
-        private readonly ObservableCollection<double> _pedalThrottleTraceSamples = new ObservableCollection<double>();
-        private readonly ObservableCollection<double> _pedalClutchTraceSamples = new ObservableCollection<double>();
-
         /// <summary>
         /// Called from the existing constructor after InitializeComponent runs.
         /// Wires the new controls' bindings + initial values. Safe to invoke
@@ -35,37 +27,6 @@ namespace Azom.UI
                 {
                     HbY1Slider, HbY2Slider, HbY3Slider, HbY4Slider, HbY5Slider
                 });
-                BindEditorToSliders(ThrottleCurveEditor, new[]
-                {
-                    ThrottleY1Slider, ThrottleY2Slider, ThrottleY3Slider,
-                    ThrottleY4Slider, ThrottleY5Slider
-                });
-                BindEditorToSliders(BrakeCurveEditor, new[]
-                {
-                    BrakeY1Slider, BrakeY2Slider, BrakeY3Slider,
-                    BrakeY4Slider, BrakeY5Slider
-                });
-                BindEditorToSliders(ClutchCurveEditor, new[]
-                {
-                    ClutchY1Slider, ClutchY2Slider, ClutchY3Slider,
-                    ClutchY4Slider, ClutchY5Slider
-                });
-
-                // Pedals-tab live-input trace: In=Brake (red), Out=Throttle
-                // (green), Third=Clutch (cyan) — same colour language as the bars
-                // it replaced.
-                if (PedalTraceViz != null)
-                {
-                    PedalTraceViz.InSamples = _pedalBrakeTraceSamples;
-                    PedalTraceViz.OutSamples = _pedalThrottleTraceSamples;
-                    PedalTraceViz.ThirdSamples = _pedalClutchTraceSamples;
-                }
-                for (int i = 0; i < PedalTraceSamples; i++)
-                {
-                    _pedalBrakeTraceSamples.Add(0);
-                    _pedalThrottleTraceSamples.Add(0);
-                    _pedalClutchTraceSamples.Add(0);
-                }
 
                 // Wire the custom hue picker so every PaletteStrip's CUSTOM chip
                 // opens the existing ColorPickerDialog. Set globally (static) but

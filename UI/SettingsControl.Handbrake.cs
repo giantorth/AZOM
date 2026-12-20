@@ -130,47 +130,8 @@ namespace Azom.UI
         private void HbY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.HandbrakeCurve[3] = v; _plugin.HardwareApplier.WriteFloatIfHandbrakeDetected("handbrake-y4", v); });
         private void HbY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.HandbrakeCurve[4] = v; _plugin.HardwareApplier.WriteFloatIfHandbrakeDetected("handbrake-y5", v); });
 
-        private const int CalibrationSeconds = 5;
-
-        // Shared single-button calibration flow: send start, show a live
-        // countdown instruction, then auto-send stop after CalibrationSeconds.
-        // Each target (keyed by its start button) owns its own timer, and an
-        // Unload does not stop it: every cal-start must be paired with its
-        // cal-stop, and the timer self-terminates within CalibrationSeconds.
-        private void RunCalibrationCountdown(Button startButton, TextBlock status,
-            string instructionFormat, Action sendStart, Action sendStop)
-        {
-            if (_calCountdowns.ContainsKey(startButton)) return;
-
-            sendStart();
-            startButton.IsEnabled = false;
-            int remaining = CalibrationSeconds;
-            status.Text = string.Format(instructionFormat, remaining);
-            status.Visibility = Visibility.Visible;
-
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-            timer.Tick += (s, _) =>
-            {
-                remaining--;
-                if (remaining > 0)
-                {
-                    status.Text = string.Format(instructionFormat, remaining);
-                    return;
-                }
-                ((DispatcherTimer)s!).Stop();
-                _calCountdowns.Remove(startButton);
-                sendStop();
-                status.Text = Strings.Status_Done;
-                startButton.IsEnabled = true;
-            };
-            _calCountdowns[startButton] = timer;
-            timer.Start();
-        }
-
-        private readonly Dictionary<Button, DispatcherTimer> _calCountdowns = new Dictionary<Button, DispatcherTimer>();
-
         private void HbCalStartButton_Click(object sender, RoutedEventArgs e) =>
-            RunCalibrationCountdown(HbCalStartButton, HbCalStatus, Strings.Hint_CalibrateHandbrake,
+            CalibrationCountdown.Start("handbrake", HbCalStartButton, HbCalStatus, Strings.Hint_CalibrateHandbrake,
                 () => _plugin.HardwareApplier.WriteIfHandbrakeDetected("handbrake-cal-start", 1),
                 () => _plugin.HardwareApplier.WriteIfHandbrakeDetected("handbrake-cal-stop", 1));
 

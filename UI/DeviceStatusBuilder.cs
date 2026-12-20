@@ -144,7 +144,7 @@ namespace Azom.UI
                     Identity = new DeviceIdentity(DeviceIdentityKind.Base, token),
                     Tab = DeviceStatusTab.Base,
                     Pipe = d.BaseOwner?.Connection ?? plugin.Connection,
-                    Hosts = c => IsBasePipe(plugin, c),
+                    Hosts = c => plugin.IsBasePipe(c),
                     BusId = MozaProtocol.DeviceBase,
                 };
                 r.Detail(Firmware(data.BaseFwVersionText));
@@ -159,7 +159,7 @@ namespace Azom.UI
                 rows.Add(new Draft(DeviceStatusKeys.Hub, "Universal Hub", MozaDeviceCategory.Hub)
                 {
                     Pipe = hub?.IsConnected == true ? hub : plugin.PrimaryBoundToHub ? plugin.Connection : null,
-                    Hosts = c => IsHubPipe(plugin, c),
+                    Hosts = c => plugin.IsHubPipe(c),
                 });
             }
 
@@ -669,7 +669,7 @@ namespace Azom.UI
         private static bool IsPipeEnd(AzomPlugin plugin, Draft r, MozaSerialConnection pipe, List<Draft> rows)
         {
             if (r.Hosts?.Invoke(pipe) == true) return true;
-            if (IsHubPipe(plugin, pipe) || IsBasePipe(plugin, pipe)) return false;
+            if (plugin.IsHubPipe(pipe) || plugin.IsBasePipe(pipe)) return false;
             foreach (var h in rows)
                 if (h.Hosts?.Invoke(pipe) == true) return false;
             return true;
@@ -915,20 +915,9 @@ namespace Azom.UI
         /// through the hub, or on its own USB port (a dedicated lane).</summary>
         private static string? RelayOf(AzomPlugin plugin, MozaSerialConnection conn)
         {
-            if (IsHubPipe(plugin, conn)) return Strings.DeviceStatus_ViaHub;
-            if (IsBasePipe(plugin, conn)) return Strings.DeviceStatus_ViaBase;
+            if (plugin.IsHubPipe(conn)) return Strings.DeviceStatus_ViaHub;
+            if (plugin.IsBasePipe(conn)) return Strings.DeviceStatus_ViaBase;
             return conn.LastPortName;
         }
-
-        private static bool IsHubPipe(AzomPlugin plugin, MozaSerialConnection conn)
-        {
-            if (ReferenceEquals(conn, plugin.HubConnection)) return true;
-            if (ReferenceEquals(conn, plugin.Connection)) return plugin.PrimaryBoundToHub;
-            return ReferenceEquals(conn, plugin.BaseAuxConnection) && MozaUsbIds.IsHubPid(conn.DiscoveredPid);
-        }
-
-        private static bool IsBasePipe(AzomPlugin plugin, MozaSerialConnection conn) =>
-            (ReferenceEquals(conn, plugin.Connection) || ReferenceEquals(conn, plugin.BaseAuxConnection))
-            && !IsHubPipe(plugin, conn);
     }
 }

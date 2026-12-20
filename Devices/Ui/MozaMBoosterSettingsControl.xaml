@@ -24,23 +24,34 @@
              page still see them. -->
         <ui:PluginBanners/>
 
-        <!-- This page's own profile list, while it holds the mBooster settings
-             (bound in code-behind), with their Pedals preset import, centred on
-             the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
-        <StackPanel x:Name="DeviceProfileRow" Orientation="Horizontal"
-                    HorizontalAlignment="Right" Margin="0,4,0,8" Visibility="Collapsed">
-            <Button x:Name="ImportPresetButton"
-                    Style="{StaticResource MozaIconButton}"
-                    Content="{StaticResource IconImport}"
-                    ToolTip="{x:Static res:Strings.Import_DialogTitle}"
-                    VerticalAlignment="Top" Margin="0,0,8,0"
-                    Visibility="Collapsed"
-                    Click="ImportPresetButton_Click"/>
-            <profilescommon:ProfileList x:Name="DeviceProfileList" VerticalAlignment="Center"/>
-        </StackPanel>
+        <!-- The plugin pane's mBooster tab, here while the source is Device, and
+             its Pedals tab while an mBooster hosts passive pedals; each hosts its
+             shared panel (set in code-behind). Headerless without the Pedals tab.
+             This page's own profile list rides on the strip while it holds the
+             mBooster settings (bound in code-behind), with their Pedals preset
+             import, centred on the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
+        <TabControl x:Name="MBoosterTabs" Style="{StaticResource MozaHeaderTabControl}" Tag="headerless"
+                    SelectionChanged="MBoosterTabs_SelectionChanged">
+            <ctrl:TabStrip.TrailingContent>
+                <StackPanel x:Name="DeviceProfileRow" Orientation="Horizontal" Margin="0,4,0,8" Visibility="Collapsed">
+                    <Button x:Name="ImportPresetButton"
+                            Style="{StaticResource MozaIconButton}"
+                            Content="{StaticResource IconImport}"
+                            ToolTip="{x:Static res:Strings.Import_DialogTitle}"
+                            VerticalAlignment="Top" Margin="0,0,8,0"
+                            Visibility="Collapsed"
+                            Click="ImportPresetButton_Click"/>
+                    <profilescommon:ProfileList x:Name="DeviceProfileList" VerticalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:TabStrip.TrailingContent>
 
-        <!-- The plugin pane's mBooster tab, here while the source is Device.
-             Hosts the shared MBoosterSettingsPanel (set in code-behind). -->
-        <ContentControl x:Name="MBoosterSettingsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            <TabItem x:Name="MBoosterSettingsTab" Header="{x:Static res:Strings.TabHeader_MBooster}" Visibility="Collapsed">
+                <ContentControl x:Name="MBoosterSettingsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
+            <TabItem x:Name="PedalsTab" Header="{x:Static res:Strings.TabHeader_Pedals}" Visibility="Collapsed">
+                <ContentControl x:Name="PedalsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+        </TabControl>
     </StackPanel>
 </UserControl>

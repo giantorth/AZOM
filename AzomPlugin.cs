@@ -754,6 +754,26 @@ namespace Azom
         internal bool IsHandbrakeDetected => DetectionState.HandbrakeDetected;
         internal bool IsPedalsDetected => DetectionState.PedalsDetected;
 
+        /// <summary>CRP/SRP pedals answer on the pedal slot. An mBooster on a
+        /// base/hub pedal port answers as 0x19 too and so latches PedalsDetected,
+        /// but every pedals-* write lands on its own registers — the calibration
+        /// routine included, which would run against a motorized pedal — so not
+        /// while a routed mBooster lane holds the slot.</summary>
+        internal bool IsPlainPedalsDetected =>
+            DetectionState.PedalsDetected && !(_mboosterRegistry?.AnyRoutedPedalLane ?? false);
+
+        /// <summary><see cref="IsPlainPedalsDetected"/> pedals plugged into the
+        /// wheelbase: the pipe that owns them is the base's.</summary>
+        internal bool PlainPedalsOnBase
+        {
+            get
+            {
+                var pipe = DetectionState.PedalsOwner?.Connection;
+                return pipe != null && pipe.IsConnected && DetectionState.BaseDetected
+                    && IsBasePipe(pipe) && IsPlainPedalsDetected;
+            }
+        }
+
         /// <summary>Ask the pedal set for its brake load cell
         /// (<c>pedals-pressure-weight</c>) on the pipe that owns it.</summary>
         internal bool RequestPedalsForce() =>
@@ -802,6 +822,21 @@ namespace Azom
         /// <summary>The dedicated base-aux connection (present only after a base→hub
         /// primary migration — broken base, wheel on hub), or null.</summary>
         internal MozaSerialConnection? BaseAuxConnection => _baseManager?.Connection;
+
+        /// <summary>The pipe is a Universal Hub's: its own lane, the primary on a
+        /// hub-bound rig, or a base-aux lane that turned out to be a hub.</summary>
+        internal bool IsHubPipe(MozaSerialConnection conn)
+        {
+            if (ReferenceEquals(conn, HubConnection)) return true;
+            if (ReferenceEquals(conn, _connection)) return PrimaryBoundToHub;
+            return ReferenceEquals(conn, BaseAuxConnection) && MozaUsbIds.IsHubPid(conn.DiscoveredPid);
+        }
+
+        /// <summary>The pipe is the wheelbase's: the primary or the base-aux lane,
+        /// unless that is a hub's.</summary>
+        internal bool IsBasePipe(MozaSerialConnection conn) =>
+            (ReferenceEquals(conn, _connection) || ReferenceEquals(conn, BaseAuxConnection))
+            && !IsHubPipe(conn);
 
         /// <summary>True when a standalone-USB dashboard (CM2, PID 0x0025) is connected on its own port.</summary>
         internal bool DashboardUsbConnected =>

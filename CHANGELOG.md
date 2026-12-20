@@ -12,6 +12,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Multiple wheels of the same model;** with the option on in Options › Wheels, each wheel is recognised by its serial number and gets its own SimHub device, LED effects, profiles and Control Mapper mappings, starting as a copy of the first one.
 - **Update firmware from the Status tab;** opens MOZA's firmware tool from the Pit House install on the stable or beta branch, with every MOZA device released until it closes, also when the tool is started some other way.
 - **mBooster Tare button;** beside the Pedal Feel Input Force reading, it sets Deadzone to the pedal's live load-cell kg.
+- **Pedals tab on the wheelbase and mBooster device pages;** pedals plugged into the wheelbase, or passive pedals wired into an mBooster, can be set up from that device's page too.
 
 ## Changed
 

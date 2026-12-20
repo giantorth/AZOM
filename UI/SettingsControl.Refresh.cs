@@ -82,6 +82,7 @@ namespace Azom.UI
                 // Outside the suppressor: a switch re-enters via SelectionChanged.
                 EnsureVisibleTabSelected();
                 EnsureBaseTabContent();
+                EnsurePedalsTabContent();
                 EnsureMBoosterTabContent();
             }
             catch (Exception ex)
@@ -169,35 +170,18 @@ namespace Azom.UI
             bool connected = hidReader != null && _data.IsHidConnected;
 
             // Readouts only for the tab that's shown; the next 33 ms tick
-            // catches a newly selected one up. The Base tab's steering arc is
-            // BaseSettingsPanel's own.
+            // catches a newly selected one up. The Base tab's steering arc and
+            // the Pedals tab's bars are their panels' own.
             if (HandbrakeTab.IsSelected)
             {
                 HandbrakeBar.Value = connected ? _data.HandbrakePosition : 0;
                 UpdateHandbrakeButtonStatus(connected);
             }
 
-            // Pedals-tab live-input trace (replaced the throttle/brake/clutch
-            // bars). Pushed every frame so the sparkline scrolls whether or not a
-            // pedal is moving; same merged 0-100 values as the mBooster trace.
-            // Fed while hidden too so the history is there when the tab opens;
-            // the sparkline itself only redraws while visible.
-            PushTraceSample(_pedalBrakeTraceSamples,    connected ? _data.BrakePosition : 0);
-            PushTraceSample(_pedalThrottleTraceSamples, connected ? _data.ThrottlePosition : 0);
-            PushTraceSample(_pedalClutchTraceSamples,   connected ? _data.ClutchPosition : 0);
-
-            if (PedalsTab.IsSelected)
-            {
-                ThrottleLiveBar.Value = connected ? _data.ThrottlePosition : 0;
-                BrakeLiveBar.Value = connected ? _data.BrakePosition : 0;
-                ClutchLiveBar.Value = connected ? _data.ClutchPosition : 0;
-                UpdatePedalsLiveForce();
-            }
+            // The Pedals tab's trace is fed while another tab is shown too, so
+            // the history is there when it opens; shown, the panel feeds it.
+            PedalsPanel?.FeedTraceWhileHidden();
         }
-
-        // Append one sample to a rolling trace buffer, trimming to PedalTraceSamples.
-        private static void PushTraceSample(ObservableCollection<double> samples, double value)
-            => UiHelpers.PushSample(samples, value, PedalTraceSamples);
 
         private void UpdateHandbrakeButtonStatus(bool connected)
         {
@@ -231,6 +215,24 @@ namespace Azom.UI
             BaseLfeTab.Visibility = lfeSupported ? Visibility.Visible : Visibility.Collapsed;
             if (lfeSupported && BaseLfeTab.IsSelected)
                 SeedBaseLfeControls(_plugin.Settings.ProfileStore?.CurrentProfile?.BaseLfe);
+        }
+
+        // Tab header only. The tab's contents are PedalsSettingsPanel, which
+        // refreshes itself while shown.
+        private void RefreshPedalsTab()
+        {
+            PedalsTab.Visibility = PedalsSettingsPanel.HasPedals(_plugin)
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private PedalsSettingsPanel? PedalsPanel => PedalsTabHost.Content as PedalsSettingsPanel;
+
+        // Built on first show, like the Base tab's panel.
+        private void EnsurePedalsTabContent()
+        {
+            if (PedalsTabHost.Content == null && PedalsTab.Visibility == Visibility.Visible
+                && ReferenceEquals(MainTabs.SelectedItem, PedalsTab))
+                PedalsTabHost.Content = new PedalsSettingsPanel(_plugin);
         }
 
         // Tab header only. The tab's contents are MBoosterSettingsPanel, which

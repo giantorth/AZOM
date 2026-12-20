@@ -203,6 +203,13 @@
                 </StackPanel>
             </TabItem>
 
+            <!-- The plugin pane's Pedals tab, here too while CRP/SRP pedals are
+                 plugged into this base. Hosts the shared PedalsSettingsPanel,
+                 built on first show. -->
+            <TabItem x:Name="PedalsTab" Header="{x:Static res:Strings.TabHeader_Pedals}" Visibility="Collapsed">
+                <ContentControl x:Name="PedalsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
             </TabControl>
         </StackPanel>
     <!-- /ScrollViewer -->
