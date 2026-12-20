@@ -188,8 +188,10 @@ namespace Azom.UI
             var selected = _plugin?.MBoosterRegistry?.FindByIdentity(_mboosterSelectedIdentity ?? "");
             if (selected == null)
             {
-                // Don't leave a departed device's live dot on the demo panel.
+                // Don't leave a departed device's live dot or reading on the demo panel.
                 MBoosterInputCurveEditor.LiveX = double.NaN;
+                MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
+                MBoosterTareButton.IsEnabled = false;
                 return;
             }
 
@@ -223,6 +225,7 @@ namespace Azom.UI
             if (hidConnected) text += $": {input:F0}%";
             if (!double.IsNaN(kg)) text += (hidConnected ? " · " : ": ") + $"{kg:F1} kg";
             MBoosterPedalFeelLiveLabel.Text = text;
+            MBoosterTareButton.IsEnabled = !double.IsNaN(kg);
         }
 
         // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
@@ -246,6 +249,17 @@ namespace Azom.UI
             }
             float n = c.PressureWeightN(dev, LiveForceMaxAge);
             return float.IsNaN(n) ? double.NaN : PitHouseKg(n);
+        }
+
+        // Deadzone takes the load cell's current kg, as if set on its slider,
+        // which clamps it to its range.
+        private void MBoosterTare_Click(object sender, RoutedEventArgs e)
+        {
+            var c = CurrentMBoosterController();
+            if (c == null) return;
+            double kg = PollMBoosterLiveForceKg(c, _mboosterEffectPedalIndex);
+            if (double.IsNaN(kg)) return;
+            MBoosterDeadzoneSlider.Value = Math.Round(kg, MBoosterUiConstants.DeadzoneDecimals);
         }
 
         // ===== Slider helpers =====

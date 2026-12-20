@@ -45,6 +45,9 @@ namespace Azom.Devices.MBooster
         public const float PassiveMaxForceMaxKg = 20f;
         public const float PassiveDeadzoneMinKg = 0f;
         public const float PassiveDeadzoneMaxKg = 8f;
+        // Deadzone is kept to 0.01 kg (the wire steps 200/65536 ≈ 0.003 kg);
+        // its box shows 0.1.
+        public const int DeadzoneDecimals = 2;
 
         /// <summary>
         /// Max Force / Deadzone bounds for one pedal. Active/passive is the

@@ -1180,4 +1180,5 @@ Id: {2}</value></data>
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Не удалось запустить утилиту прошивки: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Обновление прошивки</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Освобождено для обновления прошивки.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>ТАРА</value></data>
 </root>

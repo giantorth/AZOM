@@ -303,7 +303,7 @@
                 <ctrl:SectionCard Title="{x:Static res:Strings.Section_PedalFeelSimInput}"
                                   Icon="{StaticResource IconCurve}"
                                   IsCollapsible="True">
-                    <Grid>
+                    <Grid Grid.IsSharedSizeScope="True">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -329,7 +329,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto" SharedSizeGroup="MBoosterCurveHeader"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <!-- MinWidth/MaxWidth/Margin overridden from the SliderLabel style's
@@ -340,8 +340,17 @@
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                                 <!-- Live "position % · kg" readout, updated at 30 Hz in
                                      UpdateMBoosterCurveMarkers; kg is the unit's load cell
-                                     (PollMBoosterLiveForceKg). -->
-                                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="MBoosterPedalFeelLiveLabel" Text="{x:Static res:Strings.Label_InputForce}" Style="{StaticResource SliderLabel}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                     (PollMBoosterLiveForceKg). Tare sets Deadzone to that kg. -->
+                                <Grid Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" x:Name="MBoosterPedalFeelLiveLabel" Text="{x:Static res:Strings.Label_InputForce}" Style="{StaticResource SliderLabel}"
+                                               VerticalAlignment="Center" Margin="0"/>
+                                    <Button Grid.Column="1" x:Name="MBoosterTareButton" Content="{x:Static res:Strings.Button_Tare}" Padding="10,2" Margin="8,0,0,0"
+                                            VerticalAlignment="Center" IsEnabled="False" Click="MBoosterTare_Click"/>
+                                </Grid>
                                 <TextBlock Grid.Row="0" Grid.Column="2" Text="{x:Static res:Strings.SliderLabel_MaxForceKg}" Style="{StaticResource SliderLabel}"
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                                 <!-- Vertical Deadzone slider (Brake 0-37kg, role-scoped in
@@ -350,7 +359,7 @@
                                      raising it visibly lifts where the curve begins. -->
                                 <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,6,0" HorizontalAlignment="Center">
                                     <Slider x:Name="MBoosterDeadzoneSlider" Style="{StaticResource MozaSliderVertical}" Height="220"
-                                            TickFrequency="0.1" ValueChanged="MBoosterDeadzoneSlider_ValueChanged"/>
+                                            TickFrequency="0.01" ValueChanged="MBoosterDeadzoneSlider_ValueChanged"/>
                                     <TextBox x:Name="MBoosterDeadzoneValue" Style="{StaticResource SliderValueEditBox}"
                                              Tag="{Binding ElementName=MBoosterDeadzoneSlider}"
                                              HorizontalAlignment="Center" Width="44" Padding="2,2" Margin="0,8,0,0"
@@ -563,13 +572,13 @@
                         <!-- Right half: Sim Input Mapping -->
                         <StackPanel Grid.Column="2" Margin="16,0,0,0">
                             <TextBlock Text="{x:Static res:Strings.Section_SimInputMapping}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,12"/>
-                            <!-- Invisible-but-space-reserving spacer, same style/wrap-width/margin as
-                                 the Pedal Feel Deadzone/Max Force labels on the left, so THIS curve
-                                 starts level with that one instead of sitting a row higher (the left
-                                 curve has that labels row above it; this one otherwise wouldn't). -->
-                            <TextBlock Text="{x:Static res:Strings.SliderLabel_DeadzoneKg}" Style="{StaticResource SliderLabel}"
-                                       MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"
-                                       Visibility="Hidden"/>
+                            <!-- As tall as the Pedal Feel labels row, so this curve starts level
+                                 with that one. -->
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" SharedSizeGroup="MBoosterCurveHeader"/>
+                                </Grid.RowDefinitions>
+                            </Grid>
                             <!-- Pit House's output curve: start = range start (X only),
                                  end = range end (X and Y), y1..y4 evenly spaced between. -->
                             <ctrl:MozaCurveEditor x:Name="MBoosterCurveEditor" Height="220" NodeCount="6"

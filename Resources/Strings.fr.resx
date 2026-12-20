@@ -1180,4 +1180,5 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Échec du lancement de l'outil de firmware : {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Mise à jour du firmware</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Libéré pour la mise à jour du firmware.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>TARE</value></data>
 </root>

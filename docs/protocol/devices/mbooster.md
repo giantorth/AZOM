@@ -1822,7 +1822,10 @@ status read set. While the Pedal Feel "Input Force" readout is on screen,
 the panel polls the selected active pedal's unit on Pit House's cadence and
 shows N / 9.8 kg (`MBoosterSettingsPanel.PollMBoosterLiveForceKg`); a
 reading older than 1 s isn't shown. Passive pedals have no load-cell
-reading and show no kg.
+reading and show no kg. The TARE button beside it sets Deadzone to that
+reading, rounded to 0.01 kg (Deadzone's stored precision; its box shows
+0.1) and clamped to the slider's range, as a slider edit would
+(`MBoosterTare_Click`); it is disabled while there is no reading.
 
 ### Registers with no decoded meaning
 

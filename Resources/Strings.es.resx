@@ -1185,4 +1185,5 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>No se pudo iniciar la herramienta de firmware: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Actualización de firmware</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Liberado para la actualización de firmware.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>TARA</value></data>
 </root>

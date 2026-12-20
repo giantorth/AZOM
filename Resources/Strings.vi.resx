@@ -1180,4 +1180,5 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Không khởi động được công cụ firmware: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Cập nhật firmware</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Đã giải phóng để cập nhật firmware.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>TRỪ BÌ</value></data>
 </root>

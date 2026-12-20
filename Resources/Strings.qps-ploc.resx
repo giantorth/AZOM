@@ -1177,4 +1177,5 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Yelp Grrowl Wuff: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Awoo!</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Bork Awoo Grr!</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>YAP!!</value></data>
 </root>

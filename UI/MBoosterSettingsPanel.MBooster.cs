@@ -744,7 +744,7 @@ namespace Azom.UI
             if (!unsetOnly || dz < 0)
             {
                 MBoosterDeadzoneSlider.Value = Math.Round(Pick(dz, "mbooster-brake-deadzone",
-                    global::Azom.Protocol.MozaMBoosterProtocol.DecodeThresholdKg, 0), 1);
+                    global::Azom.Protocol.MozaMBoosterProtocol.DecodeThresholdKg, 0), MBoosterUiConstants.DeadzoneDecimals);
                 SetValueText(MBoosterDeadzoneValue, MBoosterDeadzoneSlider.Value.ToString("F1"));
             }
         }

@@ -1179,4 +1179,5 @@ Id: {2}</value></data>
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Το εργαλείο υλικολογισμικού δεν ξεκίνησε: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Ενημέρωση υλικολογισμικού</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Αποδεσμεύτηκε για την ενημέρωση υλικολογισμικού.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>ΑΠΟΒΑΡΟ</value></data>
 </root>

@@ -1180,4 +1180,5 @@ Id: {2}</value></data>
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>固件升级工具启动失败：{0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>固件更新中</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>已为固件更新释放。</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>去皮</value></data>
 </root>

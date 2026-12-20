@@ -1179,4 +1179,5 @@ Id: {2}</value></data>
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>펌웨어 도구를 시작하지 못함: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>펌웨어 업데이트</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>펌웨어 업데이트를 위해 해제됨.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>영점</value></data>
 </root>

@@ -1180,4 +1180,5 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Firmware-Tool konnte nicht starten: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Firmware-Update</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Für das Firmware-Update freigegeben.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>TARA</value></data>
 </root>

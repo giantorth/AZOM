@@ -562,7 +562,7 @@ namespace Azom.UI
                     $"max={(cfg.Max < 0 ? "—" : cfg.Max.ToString())} " +
                     $"curve={(cfg.HardwareCurveY != null ? string.Join("/", cfg.HardwareCurveY.Select(v => v.ToString("F0", CultureInfo.InvariantCulture))) : "—")}");
                 sb.AppendLine(
-                    $"             pedalFeel: deadzone={cfg.DeadzoneKg.ToString("F1", CultureInfo.InvariantCulture)}kg " +
+                    $"             pedalFeel: deadzone={cfg.DeadzoneKg.ToString("0.0#", CultureInfo.InvariantCulture)}kg " +
                     $"maxForce={cfg.MaxForceKg.ToString("F0", CultureInfo.InvariantCulture)}kg " +
                     $"travel={FmtMm(cfg.TravelStartMm)}..{FmtMm(cfg.TravelEndMm)} " +
                     $"endstop={FmtRaw(cfg.EndstopFrontStiffness)}/{FmtRaw(cfg.EndstopEndStiffness)} " +

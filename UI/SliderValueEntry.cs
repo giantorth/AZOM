@@ -23,6 +23,11 @@ namespace Azom.UI
         // KeyDown-commit so the immediately-following LostFocus is a no-op.
         private TextBox? _suppressLostFocusFor;
 
+        // The focused box and its text on focus: committed unedited, it keeps
+        // the slider's value, which may carry more decimals than it shows.
+        private TextBox? _focusedBox;
+        private string? _focusedText;
+
         public SliderValueEntry(EventSuppressor suppressor)
         {
             _suppressor = suppressor;
@@ -39,6 +44,8 @@ namespace Azom.UI
             string numeric = ExtractNumericPrefix(raw);
             if (numeric != raw) box.Text = numeric;
             box.SelectAll();
+            _focusedBox = box;
+            _focusedText = box.Text;
         }
 
         // Enter parses the input and pushes it back to the paired slider — which
@@ -68,6 +75,9 @@ namespace Azom.UI
         private void Apply(TextBox? box)
         {
             if (box == null || box.Tag is not Slider slider) return;
+            bool edited = box != _focusedBox || box.Text != _focusedText;
+            _focusedBox = null;
+            _focusedText = null;
 
             // The boxes render in the current culture, so accept ',' as well as '.'.
             string token = ExtractNumericPrefix(box.Text ?? string.Empty).Replace(',', '.');
@@ -78,13 +88,13 @@ namespace Azom.UI
             //   • Valid input → parse result snapped to the slider's step, then
             //     clamped, so an off-step bound (Base Torque Output's 2.75 Nm on an
             //     R5) stays reachable. A TickFrequency below 1 marks a fractional
-            //     slider (Deadzone 0.1 kg, G-force travel 0.5 mm); everything else
+            //     slider (Deadzone 0.01 kg, G-force travel 0.5 mm); everything else
             //     snaps to whole numbers.
-            //   • Empty / invalid input → keep the current slider value; the
-            //     bump dance below still fires ValueChanged so the canonical
-            //     text gets repainted.
+            //   • Unedited, empty or invalid input → keep the current slider
+            //     value; the bump dance below still fires ValueChanged so the
+            //     canonical text gets repainted.
             double step = slider.TickFrequency > 0 && slider.TickFrequency < 1 ? slider.TickFrequency : 1.0;
-            double target = parsed
+            double target = parsed && edited
                 ? Math.Max(slider.Minimum, Math.Min(slider.Maximum, Math.Round(Math.Round(parsedValue / step) * step, 6)))
                 : slider.Value;
 

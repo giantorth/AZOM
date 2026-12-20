@@ -480,15 +480,15 @@ namespace Azom.UI
         // hardware calibration (mbooster-brake-deadzone, cmdId 0xAB selector
         // 0x07), reverse-engineered from deadzone-0-5-11-14.pcapng (bug
         // bundle 5VR5AQ8Y). See MBoosterDeviceController.PushFeelCurveResync
-        // and PushMBoosterFeelCurve. Decimal precision (0.1kg ticks), so this
-        // doesn't reuse OnIntSliderChanged (which rounds to whole numbers
-        // like the other mBooster sliders).
+        // and PushMBoosterFeelCurve. Kept to MBoosterUiConstants.DeadzoneDecimals
+        // and shown to 0.1, so this doesn't reuse OnIntSliderChanged (which
+        // rounds to whole numbers like the other mBooster sliders).
         private void MBoosterDeadzoneSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             // View-only, so it also follows suppressed seeds.
             UpdateMBoosterFeelAxis();
             if (_suppressEvents) return;
-            double v = Math.Round(e.NewValue, 1);
+            double v = Math.Round(e.NewValue, MBoosterUiConstants.DeadzoneDecimals);
             SetValueText(MBoosterDeadzoneValue, v.ToString("F1"));
             var s = CurrentMBoosterEffectTarget();
             if (s == null) return;

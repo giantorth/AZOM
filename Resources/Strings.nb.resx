@@ -1185,4 +1185,5 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Fastvareverktøyet kunne ikke starte: {0}</value></data>
   <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Fastvareoppdatering</value></data>
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Frigjort for fastvareoppdateringen.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>TARA</value></data>
 </root>
