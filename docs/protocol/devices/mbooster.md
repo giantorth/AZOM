@@ -431,9 +431,10 @@ never showed a passive pedal against it. AZOM never reads it; its passive
 detection is the heartbeat's `type: passive pedal`.
 
 The same poll also reads `25 12 10/11/12 00 00` (Pit House's
-`throttle/brake/clutch_senstate`, sensor state by the order of its parameter
-table — unconfirmed; the simulator answers 0 and Pit House raised nothing) and
-cmds `1..3` (output position).
+`throttle/brake/clutch_senstate`: whether that channel is connected — its
+debug page prints `status.<role>_senstate.value === true` as connected /
+not connected) and cmds `1..3` (`<role>_theta`; see
+[Live load-cell force](#live-load-cell-force--0x24-pressure_weight)).
 
 ### Passive pedals are configured from the Pedals tab (bug report RCPWVWQ5)
 
@@ -1753,7 +1754,8 @@ capture never shows. Same as `base-fw-version`.
 
 `0x01`–`0x09`, `0x0D`–`0x1D`, `0x21`–`0x24`, `0x84`, `0x85`, `0xAB`+sel `07`,
 `0xAD`+sel `00`/`01`, `0xAE`+sel `00`/`01`, `0xB2`+sel `00`/`01`, `0xB3`,
-`0xB4`. Plus `0x24` alone at ~15 Hz. Pit House reads neither `0xB7` nor
+`0xB4`. Plus `0x24` alone every 80 ms while the Pedal Feel page is open (see
+[Live load-cell force](#live-load-cell-force--0x24-pressure_weight)). Pit House reads neither `0xB7` nor
 anything the plugin reads that it doesn't.
 
 Two things this exposed in `RequestCalibrationReads`:
@@ -1787,6 +1789,38 @@ override) and writes it in the connect-time apply. It reads `0` during a
 travel calibration until the post-calibration reboot (see
 [Travel calibration](#travel-calibration--group-0x26-38-cmd-0x0d--0x11)).
 
+### Live load-cell force — `0x24` (`pressure_weight`)
+
+The unit's live load-cell force, in N: what Pit House's Pedal Feel page
+shows as "输出力" (output force), `pressure_weight.value / 9.8` kg next to the
+pedal's position. From Pit House 1.4.2.7 itself, not yet a capture with a
+foot on the pedal (every real capture so far is a calibration sweep, where
+the motor moves the pedal and it read 0):
+
+- **Wire definition.** Its parameter registration in `MOZA Pit House.exe`
+  builds cmd `0x24`, 4 bytes, with the same type arguments as
+  `brake_press_combine` (`0x1A`, the float AZOM reads as the sensor ratio)
+  and a 0–200 range; the int registers either side (`0x21`–`0x23`) are
+  2 bytes with different type arguments. Device-wide (no role prefix), so
+  each unit reports its own motor pedal's load cell.
+- **Polling.** The page's QML re-reads it with a `Timer` every 80 ms (250 ms
+  while Pit House isn't the active window), only while the page is visible
+  and the unit connected — the "~15 Hz `0x24`" in the 2026-09-08 captures.
+  The frame is the per-cycle read, `7e 05 23 <dev> 24 00 00 00 00`.
+- **Position beside it.** `currentPercent` is `<role>_theta` (group `0x25`
+  cmds `1..3`), mirrored when the role's direction is reversed. Pit House's
+  calibration page sets Range Start/End from `<role>_theta` and its Sim
+  Input Mapping graph plots (`<role>_theta`, HID output), so theta is the
+  position before the output mapping. Its raw scale is unconfirmed: the
+  2026-09-08 calibration sweep read 0 → 19660 → 0.
+
+AZOM registers it as `mbooster-pressure-weight` (float) and keeps it in the
+status read set. While the Pedal Feel "Input Force" readout is on screen,
+the panel polls the selected active pedal's unit on Pit House's cadence and
+shows N / 9.8 kg (`MBoosterSettingsPanel.PollMBoosterLiveForceKg`); a
+reading older than 1 s isn't shown. Passive pedals have no load-cell
+reading and show no kg.
+
 ### Registers with no decoded meaning
 
 | cmd | width | `0x12` | `0x1d` | reading |
@@ -1795,7 +1829,6 @@ travel calibration until the post-calibration reboot (see
 | `0x21` | 2 | `0001` | `0002` | role of local channel T — see below |
 | `0x22` | 2 | `0002` | `0001` | role of local channel B (the motor pedal) — see below |
 | `0x23` | 2 | `0003` | `0003` | role of local channel C |
-| `0x24` | 4 | `0` | `0` | polled ~15 Hz, never moved |
 | `0xB4` | 4 | `2`→`0`→`2` | `2` | **auto-sleep minutes** — see [Auto-sleep](#auto-sleep--0xb4) |
 
 **`0x21`/`0x22`/`0x23` are the unit's pedal-role map, and Pit House assigns
@@ -3248,7 +3281,9 @@ values so each shows what it actually receives:
   sensor alone drives the output — Sensor Output Ratio 0, the profile's
   (Automatic bite point holds it there) or else the unit's read-back. With
   a load cell share the reading isn't travel, and it is plotted as is.
-  The "Input Force" readout's % and kg estimate use the same value.
+  The "Input Force" readout's % uses the same value; its kg is the unit's
+  live load cell (see
+  [Live load-cell force](#live-load-cell-force--0x24-pressure_weight)).
 - **Output Curve**: hidden since the curve moved onto the device (see
   [Sim Input Mapping](#sim-input-mapping)) — AZOM has no reading of its
   input to place.

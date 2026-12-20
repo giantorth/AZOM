@@ -801,7 +801,10 @@ namespace Azom.Protocol
             AddCommand("mbooster-brake-damping-release", "mbooster", 35, 36, new byte[] { 0xAD, 0x00, 0x01 }, 2, "int");
             // 0xB4 is the auto-sleep timeout in minutes (0 = off, Pit House
             // offers 1-300), host unit only — Pit House's `enter_sleep_time`.
-            // 0x0D/0x24 read as constants; surfaced in diagnostics.
+            // 0x0D reads as a constant; surfaced in diagnostics.
+            // 0x24 is Pit House's `pressure_weight`: the unit's live load-cell
+            // force, a float in N (its Pedal Feel page polls it every 80 ms and
+            // shows value / 9.8 as kg). See docs/protocol/devices/mbooster.md.
             // 0x21/0x22/0x23 are the role (1 T, 2 B, 3 C) of the unit's local
             // channels T/B/C — the motor pedal is channel B, so 0x22 is its
             // role. Pit House assigns roles by writing them (group 36, echoed);
@@ -811,7 +814,7 @@ namespace Azom.Protocol
             AddCommand("mbooster-status-21",         "mbooster", 35, 36,   new byte[] { 0x21 }, 2, "int");
             AddCommand("mbooster-status-22",         "mbooster", 35, 36,   new byte[] { 0x22 }, 2, "int");
             AddCommand("mbooster-status-23",         "mbooster", 35, 36,   new byte[] { 0x23 }, 2, "int");
-            AddCommand("mbooster-status-24",         "mbooster", 35, 0xFF, new byte[] { 0x24 }, 4, "int");
+            AddCommand("mbooster-pressure-weight",   "mbooster", 35, 0xFF, new byte[] { 0x24 }, 4, "float");
             // ===== mBooster CALIBRATION ROUTINES =====
             // Pedal travel calibration — group 38, the SAME cmd ids the
             // wheelbase pedals bus uses (pedals-*-cal-start/-stop above), but
@@ -872,8 +875,9 @@ namespace Azom.Protocol
             AddCommand("mbooster-clutch-y3",   "mbooster", 35, 36, new byte[] { 0x18 }, 4, "float");
             AddCommand("mbooster-clutch-y4",   "mbooster", 35, 36, new byte[] { 0x19 }, 4, "float");
             AddCommand("mbooster-clutch-y5",   "mbooster", 35, 36, new byte[] { 0x1D }, 4, "float");
-            // Live outputs (read-only group 37) — fallback live-position source
-            // if HID identity pairing fails on a particular unit.
+            // Read-only group 37: Pit House's `<role>_theta`, the pedal's
+            // position before the output mapping (its calibration page sets
+            // Range Start/End from it). Raw scale unconfirmed.
             AddCommand("mbooster-throttle-output", "mbooster", 37, 0xFF, new byte[] { 1 }, 2, "int");
             AddCommand("mbooster-brake-output",    "mbooster", 37, 0xFF, new byte[] { 2 }, 2, "int");
             AddCommand("mbooster-clutch-output",   "mbooster", 37, 0xFF, new byte[] { 3 }, 2, "int");

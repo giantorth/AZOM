@@ -216,19 +216,37 @@ namespace Azom.UI
             // The output curve runs on the device, and gets no dot.
             MBoosterCurveEditor.LiveX = double.NaN;
 
-            // Live "position % · kg" readout above the Pedal Feel curve. kg is
-            // an estimate, not a read sensor: position × Max Force (200 kg
-            // when unset).
-            if (hidConnected)
+            // Live "position % · kg" readout above the Pedal Feel curve; kg is
+            // the unit's load cell, left out until it reports.
+            double kg = PollMBoosterLiveForceKg(selected, idx);
+            string text = Strings.Label_InputForce;
+            if (hidConnected) text += $": {input:F0}%";
+            if (!double.IsNaN(kg)) text += (hidConnected ? " · " : ": ") + $"{kg:F1} kg";
+            MBoosterPedalFeelLiveLabel.Text = text;
+        }
+
+        // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
+        // while its window isn't active, and shows N / 9.8 as kg.
+        private const double PitHouseGravity = 9.8;
+        private static readonly TimeSpan LiveForceMaxAge = TimeSpan.FromSeconds(1);
+        private long _mboosterForcePolledAt;
+
+        /// <summary>The selected active pedal's live load-cell force in kg, polled
+        /// from its unit while the readout is on screen; NaN until it reports.</summary>
+        private double PollMBoosterLiveForceKg(MBoosterDeviceController c, int axis)
+        {
+            if (!MBoosterPedalFeelLiveLabel.IsVisible || !c.OwnsSingletonRegisters(axis)
+                || !c.TryCalibDeviceForAxis(axis, out byte dev))
+                return double.NaN;
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            int intervalMs = Window.GetWindow(this)?.IsActive == true ? 80 : 250;
+            if (now - _mboosterForcePolledAt >= intervalMs * System.Diagnostics.Stopwatch.Frequency / 1000)
             {
-                double fullScaleKg = (cfg != null && cfg.MaxForceKg >= 0) ? cfg.MaxForceKg : 200.0;
-                double kg = input / 100.0 * fullScaleKg;
-                MBoosterPedalFeelLiveLabel.Text = $"{Strings.Label_InputForce}: {input:F0}% · {kg:F1} kg";
+                _mboosterForcePolledAt = now;
+                c.RequestPressureWeight(dev);
             }
-            else
-            {
-                MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
-            }
+            float n = c.PressureWeightN(dev, LiveForceMaxAge);
+            return float.IsNaN(n) ? double.NaN : n / PitHouseGravity;
         }
 
         // ===== Slider helpers =====
