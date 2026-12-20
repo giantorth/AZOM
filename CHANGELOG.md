@@ -37,8 +37,6 @@ All notable changes to the AZOM plugin are documented here.
 - **Dash, screen, wheelbase, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
 - **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a profile switch after a Base tab edit now writes the new profile's values, and a value the base reports differently is written again instead of being saved into the profile.
 - **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
-- **Wheel button LEDs play SimHub effects such as waves;** a dark button now shows black instead of the wheel's stored colour.
-- **Wheel button LEDs follow SimHub on wheel firmware 1.2.8.45;** they stayed on their static colours.
 - **A CS V2P wheel no longer also shows the CS device as connected;** only its own device drives its LEDs.
 - **The CS V2P wheel is named MOZA CS V2P instead of MOZA CS V2;** with individual wheel recognition on, its Control Mapper mappings need to be made again.
 
@@ -49,6 +47,13 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Pedal Feel live dot shows travel;** with Sensor Output Ratio at angle only it is read back through the Sim Input Mapping, so it sits on the bite point peak.
 - **mBooster Input Force shows the pedal's live load-cell kg;** read from the unit as Pit House does, instead of an estimate from travel.
 - **CRP2 and SRP2 brakes show live load-cell kg on the Pedals tab;** on pedal firmware 1.2.5.0 or later, as in Pit House.
+
+## [1.7.9]
+
+## Fixed
+
+- **Wheel button LEDs play SimHub effects such as waves;** a dark button now shows black instead of the wheel's stored colour.
+- **Wheel button LEDs follow SimHub on wheel firmware 1.2.8.45;** they stayed on their static colours.
 
 ## [1.7.8]
 
