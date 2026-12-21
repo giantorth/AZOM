@@ -18,6 +18,18 @@
        Stubs.cs stands in for the plugin logger. Run: dotnet run -c Release -->
   <ItemGroup>
     <Compile Include="../../Telemetry/Sessions/SessionDataReassembler.cs" Link="Linked/SessionDataReassembler.cs" />
+    <Compile Include="../../Protocol/MozaProtocol.cs" Link="Linked/MozaProtocol.cs" />
+    <Compile Include="../../Protocol/MozaCommand.cs" Link="Linked/MozaCommand.cs" />
+    <Compile Include="../../Protocol/MozaCommandDatabase.cs" Link="Linked/MozaCommandDatabase.cs" />
+    <Compile Include="../../Protocol/MozaMBoosterProtocol.cs" Link="Linked/MozaMBoosterProtocol.cs" />
+    <Compile Include="../../Protocol/MozaPedalHapticsProtocol.cs" Link="Linked/MozaPedalHapticsProtocol.cs" />
+    <Compile Include="../../Protocol/MozaMotionProtocol.cs" Link="Linked/MozaMotionProtocol.cs" />
+    <Compile Include="../../Protocol/MozaBaseLfeProtocol.cs" Link="Linked/MozaBaseLfeProtocol.cs" />
+    <Compile Include="../../Protocol/FloatBits.cs" Link="Linked/FloatBits.cs" />
+    <Compile Include="../../Telemetry/Display/Cm1DisplayEmitter.cs" Link="Linked/Cm1DisplayEmitter.cs" />
+    <Compile Include="../../Telemetry/Display/Cm1DashboardCatalog.cs" Link="Linked/Cm1DashboardCatalog.cs" />
+    <Compile Include="../../Telemetry/Display/Fsr1DisplayEmitter.cs" Link="Linked/Fsr1DisplayEmitter.cs" />
+    <Compile Include="../../Telemetry/Display/Fsr1DashboardCatalog.cs" Link="Linked/Fsr1DashboardCatalog.cs" />
   </ItemGroup>
 
 </Project>
