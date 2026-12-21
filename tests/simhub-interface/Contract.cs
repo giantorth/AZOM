@@ -59,7 +59,7 @@ namespace SimHubInterfaceTest
             Reconcile();
         }
 
-        // ── Integration/ControlMapperBridge.cs ────────────────────────────────────
+        // ── Integration/ControlMapper/ControlMapperBridge.cs ────────────────────────────────────
         private void ControlMapper()
         {
             const string A = "ControlMapper";
@@ -376,7 +376,7 @@ namespace SimHubInterfaceTest
             Field(info?.FieldType, "TrackConfiguration", typeof(string), "StaticInfo.TrackConfiguration (string field)");
         }
 
-        // ── Telemetry/SimHubPropertyResolver.cs ─────────────────────────────────────
+        // ── Telemetry/Properties/SimHubPropertyResolver.cs ─────────────────────────────────────
         private void PropertyNames()
         {
             const string A = "Properties";
@@ -520,7 +520,7 @@ namespace SimHubInterfaceTest
                 "the 1.x action names register under a type named MozaPlugin, [PluginName(\"AZOM\")]");
         }
 
-        // ── Settings/WheelPageData.cs ────────────────────────────────────────────
+        // ── Settings/Wheel/WheelPageData.cs ────────────────────────────────────────────
         // Not a SimHub contract: a new wheel device starts as a copy of the model's
         // page (docs/multi-wheel-same-model.md), so a per-page setting WheelPageData
         // doesn't list would silently start empty on it. Per-page settings live on

@@ -52,7 +52,7 @@ namespace Azom.Integration
     /// <summary>
     /// Clutch and Bite Point sections (clutch source, calibration status, Calibrated/Manual
     /// picker and Trigger Input Level) for the ShakeIt clutch effect editors — the same plugin state the
-    /// mBooster tab's card shows (AzomPlugin.MBoosterBitePoint.cs). The source picker is
+    /// mBooster tab's card shows (Plugin/AzomPlugin.MBoosterBitePoint.cs). The source picker is
     /// locked to the mBooster pedal while the plugin tab drives an mBooster clutch. Trigger Input
     /// Level shows the Pedal Feel's Manual bite point while set, or the calibrated value while
     /// it is in use, both read-only, else the effect's editable fallback. Polls while on screen.

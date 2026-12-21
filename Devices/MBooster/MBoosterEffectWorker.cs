@@ -1266,7 +1266,7 @@ namespace Azom.Devices.MBooster
         // current game's calibration or the Trigger Input Level fallback
         // (MBoosterBitePointTrigger.BitePoint01); the clutch position comes
         // from the configured source (this pedal's own HID, game telemetry or a formula — see
-        // AzomPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
+        // Plugin/AzomPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
         // so the effect is inert on any other role even if a saved profile has
         // it configured — stronger than Threshold/ABS/Lockup's UI-only role
         // hiding (UpdateMBoosterConfigVisibilityForRole), matching Brake Fade's

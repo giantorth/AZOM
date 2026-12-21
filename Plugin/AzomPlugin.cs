@@ -53,12 +53,12 @@ namespace Azom
         private bool _warnedStaleDataFeed;
 
         // Auto-standby (idle-timeout Work Mode standby) + the HID-activity
-        // baseline that feeds it — see Devices/StandbyCoordinator.cs.
+        // baseline that feeds it — see Devices/Common/StandbyCoordinator.cs.
         private StandbyCoordinator? _standby;
-        // Speed-triggered damper boost — see Devices/HighSpeedDampingCoordinator.cs.
+        // Speed-triggered damper boost — see Devices/Base/HighSpeedDampingCoordinator.cs.
         private HighSpeedDampingCoordinator? _highSpeedDamping;
         // Per-channel + global-default SimHub property mapping —
-        // see Telemetry/ChannelMappingCoordinator.cs.
+        // see Telemetry/Dashboard/ChannelMappingCoordinator.cs.
         private ChannelMappingCoordinator _channelMapping = null!;
         internal ChannelMappingCoordinator ChannelMapping => _channelMapping;
 
@@ -119,7 +119,7 @@ namespace Azom
         // while the base IS the primary — gated on PrimaryBoundToHub.
         private DeviceLane _baseManager = null!;
         private MozaMBoosterRegistry? _mboosterRegistry;
-        // Pedal-haptics units (bus device 0x1F). See AzomPlugin.PedalHaptics.cs.
+        // Pedal-haptics units (bus device 0x1F). See Plugin/AzomPlugin.PedalHaptics.cs.
         private Devices.PedalHaptics.MozaPedalHapticsRegistry? _pedalHapticsRegistry;
         // Dedicated lane for peripherals plugged STRAIGHT into the PC (their own
         // USB port + PID) rather than through a base/hub — one connection per
@@ -155,7 +155,7 @@ namespace Azom
         // Owns the servers, the stub child process and their lifecycle gate —
         // see Sdk/SdkLifecycleCoordinator.cs. Null until Init constructs it.
         // Gear-change edge detection for wheelbase + AB9 one-shot shift effects —
-        // see Devices/GearshiftDetector.cs.
+        // see Devices/Common/GearshiftDetector.cs.
         private GearshiftDetector? _gearshift;
         private Sdk.SdkLifecycleCoordinator? _sdk;
         /// <summary>SDK-emulation lifecycle (CoAP server, stub child, UDP control
@@ -297,12 +297,12 @@ namespace Azom
         // never touches the singular TelemetrySender (telemetry runs on the hub).
         private DeviceProber _baseDeviceProber = null!;
         // Multi-connection management + base↔hub migration — see
-        // Devices/ConnectionCoordinator.cs. Constructed in Init after the
+        // Devices/Common/ConnectionCoordinator.cs. Constructed in Init after the
         // managers/probers it injects; timer/serial call sites null-guard.
         private ConnectionCoordinator? _connectionCoordinator;
         private DashboardBindingCoordinator _dashboardBindingCoordinator = null!;
         internal DashboardBindingCoordinator DashboardBindingCoordinator => _dashboardBindingCoordinator;
-        // CM2/CM1 dual-display coordination — see Telemetry/DualDisplayCoordinator.cs.
+        // CM2/CM1 dual-display coordination — see Telemetry/Dashboard/DualDisplayCoordinator.cs.
         // Constructed alongside _dashboardBindingCoordinator (after the persistent
         // DetectionState swap); call sites on timer/serial threads null-guard.
         private DualDisplayCoordinator? _dualDisplay;
@@ -314,22 +314,22 @@ namespace Azom
         // SimHub property/action registration — see SimHubRegistrar.cs.
         private SimHubRegistrar _simHubRegistrar = null!;
         // Settings persistence + profile system + per-wheel-page accessors —
-        // see Settings/ProfileCoordinator.cs. Constructed right after _settings
+        // see Settings/Common/ProfileCoordinator.cs. Constructed right after _settings
         // loads, before any serial/timer callback can hit the shims below.
         private ProfileCoordinator _profileCoordinator = null!;
-        // Each device page's own profile store — see Settings/DeviceProfileCoordinator.cs.
+        // Each device page's own profile store — see Settings/Common/DeviceProfileCoordinator.cs.
         private DeviceProfileCoordinator _deviceProfiles = null!;
         internal DeviceProfileCoordinator? DeviceProfiles => _deviceProfiles;
-        // Multi-mode thumb dial seeding and label push — see Devices/MultiDialCoordinator.cs.
+        // Multi-mode thumb dial seeding and label push — see Devices/Wheel/MultiDialCoordinator.cs.
         private Devices.MultiDialCoordinator _multiDial = null!;
         internal Devices.MultiDialCoordinator? MultiDial => _multiDial;
-        // Where the Base tab's settings live — see Settings/BaseSettingsHome.cs.
+        // Where the Base tab's settings live — see Settings/Base/BaseSettingsHome.cs.
         private BaseSettingsHome _baseSettingsHome = null!;
         internal BaseSettingsHome? BaseSettingsHome => _baseSettingsHome;
-        // Where the mBooster settings live — see Settings/MBoosterSettingsHome.cs.
+        // Where the mBooster settings live — see Settings/MBooster/MBoosterSettingsHome.cs.
         private MBoosterSettingsHome _mboosterSettingsHome = null!;
         internal MBoosterSettingsHome? MBoosterSettingsHome => _mboosterSettingsHome;
-        // Per-device dashboard shown while no game runs — see Telemetry/IdleDashboardCoordinator.cs.
+        // Per-device dashboard shown while no game runs — see Telemetry/Dashboard/IdleDashboardCoordinator.cs.
         private IdleDashboardCoordinator? _idleDashboards;
         internal IdleDashboardCoordinator? IdleDashboards => _idleDashboards;
         // Startup GitHub Releases check (24h throttle + per-process dedupe) —
@@ -1000,7 +1000,7 @@ namespace Azom
 
         /// <summary>
         /// Off releases every MOZA device and keeps them closed; on hands them back
-        /// to the hot-plug path (AzomPlugin.DeviceIo.cs). Runs in the background.
+        /// to the hot-plug path (Plugin/AzomPlugin.DeviceIo.cs). Runs in the background.
         /// </summary>
         internal void SetConnectionEnabled(bool enabled)
         {

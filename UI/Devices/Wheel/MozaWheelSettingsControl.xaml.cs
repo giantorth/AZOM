@@ -915,7 +915,7 @@ skipReadByMode:
         // don't change between ticks.
         // s_brushCache moved to Ui/WheelUiHelpers.
 
-        // SetComboSafe, Clamp moved to UI/UiHelpers.
+        // SetComboSafe, Clamp moved to UI/Common/UiHelpers.
 
         // ===== New wheel handlers =====
 

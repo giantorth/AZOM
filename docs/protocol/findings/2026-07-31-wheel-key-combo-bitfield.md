@@ -64,7 +64,7 @@ else off):
 
 - Settings table updated: [`../devices/wheel-0x17.md`](../devices/wheel-0x17.md)
   (`key-combination` row now points here).
-- Plugin command DB (`Protocol/MozaCommandDatabase.cs`) does not register
+- Plugin command DB (`Protocol/Common/MozaCommandDatabase.cs`) does not register
   wheel cmd `0x13` at all (verified 2026-07-31); register a
   `wheel-key-combination` 4-byte array if the plugin ever exposes
   shortcut toggles.

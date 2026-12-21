@@ -171,7 +171,7 @@
                 <Setter Property="AlternatingRowBackground" Value="{StaticResource BgCard2Brush}"/>
             </Style>
 
-            <!-- Status tab row (UI/DeviceStatus.cs DeviceStatusRow): product
+            <!-- Status tab row (UI/Status/DeviceStatus.cs DeviceStatusRow): product
                  render (slot kept empty when none ships), name, connection/firmware
                  line, the wheelbase's temperatures and torque, live traffic, actions,
                  state, and problem text beneath. A child

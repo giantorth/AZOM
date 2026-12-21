@@ -302,7 +302,7 @@ namespace Azom.Devices.Ui
             }
         }
 
-        // SetComboSafe, Clamp moved to UI/UiHelpers.
+        // SetComboSafe, Clamp moved to UI/Common/UiHelpers.
 
         // ===== Handlers =====
 

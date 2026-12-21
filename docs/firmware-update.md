@@ -90,7 +90,7 @@ The SDK (CoAP 40266, UDP control 40288) keeps running; its writes go through
 
 ## Implementation
 
-### Gate — `Protocol/DeviceIoGate.cs`
+### Gate — `Protocol/Common/DeviceIoGate.cs`
 
 Static, process-wide hold flags: `ConnectionDisabled`, `FirmwareUpdate`. Survives a plugin
 reload. Refused while any hold is set:
@@ -101,7 +101,7 @@ reload. Refused while any hold is set:
 - `MozaHidReader.Run` closes its streams and idles; resumes on its own.
 - `HidAxisReader`, `HidAxisDetector`, `HidAxisCatalog` skip MOZA-VID devices.
 
-### Release / restore — `AzomPlugin.DeviceIo.cs`
+### Release / restore — `Plugin/AzomPlugin.DeviceIo.cs`
 
 `SyncDeviceIoWithGate()` brings the devices in line with the gate, always off the UI thread.
 Release (`ReleaseDeviceIo`): stop the reconnect timer and wait out an in-flight tick, park the
@@ -115,7 +115,7 @@ the hot-plug path, Wine CDC warm-up included. While held, any lane found open is
 `Init` sets the holds before the first open (`InitDeviceIoGate`): `ConnectionDisabled` from the
 setting, `FirmwareUpdate` when FirmwareManager, hulu-zzyang or MOZADeviceService is running.
 
-### Coordinator — `Devices/FirmwareUpdateCoordinator.cs`
+### Coordinator — `Devices/Common/FirmwareUpdateCoordinator.cs`
 
 ```
 Idle ─button / tool seen─▶ Releasing ─no handles─▶ Running ─tool gone─▶ WaitingForService ─svc gone / 30 s─▶ Idle

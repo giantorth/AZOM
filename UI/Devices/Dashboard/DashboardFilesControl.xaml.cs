@@ -236,7 +236,7 @@ namespace Azom.Devices.Ui
         // ── MOZA Dashboard Studio ───────────────────────────────────────
         // The vendor editor is a standalone exe. Edit hands it the selected
         // dashboard's absolute path; New hands it the connected display's
-        // descriptor. See UI/DashboardStudioLauncher.cs for the captured
+        // descriptor. See UI/Devices/Dashboard/DashboardStudioLauncher.cs for the captured
         // command-line forms.
 
         private void ProbeStudio(bool force)

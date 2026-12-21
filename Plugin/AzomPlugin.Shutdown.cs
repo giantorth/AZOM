@@ -225,7 +225,7 @@ namespace Azom
             // detaches routed lanes from the (possibly persistent) shared pipe.
             Teardown("pedal-haptics registry", () => { _pedalHapticsRegistry?.Dispose(); _pedalHapticsRegistry = null; });
             // Motion controller — kept running while the SimHub Motion output holds it (game
-            // switch); otherwise closed. See AzomPlugin.Motion.cs.
+            // switch); otherwise closed. See Plugin/AzomPlugin.Motion.cs.
             Teardown("motion lane", DisposeMotionLane);
             // Standalone pedals/handbrake connections — close before MozaData
             // teardown so the response path (which writes to _data) can't race.
@@ -373,7 +373,7 @@ namespace Azom
         private static void OnAppDomainProcessExit(object? sender, EventArgs e) => ReleasePersistentHardware();
 
         // Releases what End() keeps alive across plugin reloads: motion lane, wire
-        // and SDK stub. Also run by a dormant Init (AzomPlugin.Legacy.cs) when an
+        // and SDK stub. Also run by a dormant Init (Plugin/AzomPlugin.Legacy.cs) when an
         // earlier reload in this process was active.
         private static void ReleasePersistentHardware()
         {

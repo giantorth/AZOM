@@ -177,7 +177,7 @@ namespace Azom.Hardware
                 // frame is filled out using factory defaults for whichever
                 // side still has no override. DampingEnabled == false forces
                 // every segment field to 0%, same as PushSegmentedDamping in
-                // UI/SettingsControl.xaml.cs.
+                // UI/Pane/SettingsControl.xaml.cs.
                 var sd = ownsPedalFeelHardware ? cfg.SegmentedDamping : null;
                 if (sd != null && (!sd.DampingEnabled || sd.Divider1Pressed >= 0 || sd.Divider2Pressed >= 0
                     || sd.Seg1Pressed >= 0 || sd.Seg2Pressed >= 0 || sd.Seg3Pressed >= 0

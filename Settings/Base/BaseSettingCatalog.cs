@@ -11,7 +11,7 @@ namespace Azom.Settings
     /// setting instead of one hand-written Step method each.
     ///
     /// Scales and ranges mirror the Base-tab slider handlers in
-    /// <c>UI/SettingsControl.xaml.cs</c> exactly — display units are what the
+    /// <c>UI/Pane/SettingsControl.xaml.cs</c> exactly — display units are what the
     /// slider shows, raw is what goes on the wire. Keep the two in sync: a
     /// mismatch writes a plausible-looking wrong value to the parameter store.
     ///
@@ -105,7 +105,7 @@ namespace Azom.Settings
         private static int ToSoftLimit(int display) => (int)Math.Round(display * SoftLimitStep - SoftLimitStep + 100.0);
 
         // ===== Road sensitivity + EQ presets ==============================
-        // Shared with UI/SettingsControl.xaml.cs so the button macro and the
+        // Shared with UI/Pane/SettingsControl.xaml.cs so the button macro and the
         // AZOM step actions drive identical values.
         //
         // ORDER IS LOAD-BEARING: static field initializers run in textual

@@ -16,7 +16,7 @@
     </UserControl.Resources>
 
     <!-- Shown instead of the settings pane while AZOM 1.x is active
-         (AzomPlugin.Legacy.cs). The error line: MozaPlugin.dll couldn't be
+         (Plugin/AzomPlugin.Legacy.cs). The error line: MozaPlugin.dll couldn't be
          retired, so 1.x would load again after a restart. -->
     <Border Margin="12" VerticalAlignment="Top"
             BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"

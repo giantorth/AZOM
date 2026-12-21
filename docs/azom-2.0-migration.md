@@ -87,12 +87,12 @@ Known gap in a mixed session (both DLLs loaded, until the restart): ShakeIt's sh
 
 ## 2.0 branch
 
-Branch from dev **after** the 1.7.8 bridge lands; 2.0 mirrors its pieces. Implemented on branch `Azom2.0` in `Integration/LegacyPlugin.cs`, `AzomPlugin.Legacy.cs`, `Settings/LegacySettingsMigration.cs`, `Integration/SimHubRegistrar.cs` + `Integration/LegacyMozaPlugin.cs`, the extension filter, `PluginBanners`, `UI/LegacyDormantPanel` and `UI/UpdateCheck/`. Merge dev into it regularly. After the rename, conflicts stay confined to `namespace`/`using` lines. Naming: `v2.0.0` follows the v1.6.0/v1.7.0 convention but collides with the tag, the same way `v1.7.0` already does (`refname is ambiguous`). The release PR title `v2.0.0 …` is what sets the PR build version.
+Branch from dev **after** the 1.7.8 bridge lands; 2.0 mirrors its pieces. Implemented on branch `Azom2.0` in `Integration/Legacy/LegacyPlugin.cs`, `Plugin/AzomPlugin.Legacy.cs`, `Settings/Common/LegacySettingsMigration.cs`, `Integration/Common/SimHubRegistrar.cs` + `Integration/Legacy/LegacyMozaPlugin.cs`, the extension filter, `PluginBanners`, `UI/Pane/LegacyDormantPanel` and `UI/UpdateCheck/`. Merge dev into it regularly. After the rename, conflicts stay confined to `namespace`/`using` lines. Naming: `v2.0.0` follows the v1.6.0/v1.7.0 convention but collides with the tag, the same way `v1.7.0` already does (`refname is ambiguous`). The release PR title `v2.0.0 …` is what sets the PR build version.
 
 1. **Mechanical rename (first commit):**
    - Namespace → `Azom`; `MozaPlugin` → `AzomPlugin`; `MozaPluginSettings` → `AzomPluginSettings`.
    - csproj `AssemblyName`/`RootNamespace`/`AssemblyTitle`, manifest resource names, XAML `x:Class`/`clr-namespace`, pack URIs → `/AzomPlugin;component/`, sln/csproj file names.
-   - Frozen identifiers untouched. The source files named after the class are renamed too (`AzomPlugin.*.cs`, `Settings/AzomPluginSettings.cs`).
+   - Frozen identifiers untouched. The source files named after the class are renamed too (`AzomPlugin.*.cs`, `Settings/Common/AzomPluginSettings.cs`).
 2. **Updater:**
    - `AzomPlugin.dll`, `AzomPlugin.update.zip`, asset prefix `AzomPlugin`, User-Agents.
    - The leftover-artifact sweep also deletes `MozaPlugin.dll.old/.new` and `MozaPlugin.update.zip`.

@@ -49,7 +49,7 @@ namespace Azom.Integration
     /// is felt through the pedal when it's connected to the drivetrain, or in gear
     /// regardless of the clutch if chosen. Below Min pedal travel it stays off, so
     /// a pedal with no foot on it is still. Clutch position and bite point are the
-    /// ones Clutch Bite Point uses (AzomPlugin.MBoosterBitePoint.cs).
+    /// ones Clutch Bite Point uses (Plugin/AzomPlugin.MBoosterBitePoint.cs).
     ///
     /// RPM drives pitch and strength alike: the tone is the engine's revolutions
     /// per second, or runs from Min frequency at 0 RPM to Max frequency at redline

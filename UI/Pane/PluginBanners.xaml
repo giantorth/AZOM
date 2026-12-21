@@ -21,7 +21,7 @@
 
         <!-- 0. AZOM 1.x (MozaPlugin.dll) is loaded alongside this session: a
              SimHub restart finishes the switch. Driven by PluginBanners.xaml.cs
-             (Integration/LegacyPlugin.cs). -->
+             (Integration/Legacy/LegacyPlugin.cs). -->
         <Border x:Name="LegacyPluginBanner"
                 Visibility="Collapsed" Margin="0,8,0,0"
                 BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"

@@ -68,7 +68,7 @@ namespace Azom.Sdk.PitHouseUdp.Handlers
             // rotation in half-degree units (1 raw = 2°). RSF — and other
             // third-party tools that copied PitHouse's external API — pass
             // whole degrees. The plugin's own slider does the same divide
-            // before writing (UI/SettingsControl.xaml.cs RotationSlider_ValueChanged:
+            // before writing (UI/Pane/SettingsControl.xaml.cs RotationSlider_ValueChanged:
             // `int raw = deg / 2`). Without this conversion the wheel
             // either clamps silently or applies twice the requested lock,
             // which manifests as "RSF wrote but nothing changed".

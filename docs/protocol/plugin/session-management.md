@@ -15,7 +15,7 @@ for the open frame layout.
 | `0x03` | Aux — tile-server channel | Plugin opens it, then sends an empty tile-server state blob (12-byte envelope + zlib, chunked) once per connect via `SendTileServerState()`. Host→wheel only — the wheel never pushes back, but the plugin ACKs any unsolicited data |
 
 Plugin builds `7E 0A 43 17 7C 00 [session] 81 [port] [port] FD 02 [chk]`
-for each via [`SendSessionOpen`](../../../Telemetry/TelemetrySender.cs).
+for each via [`SendSessionOpen`](../../../Telemetry/Sender/TelemetrySender.cs).
 The two telemetry sessions are sent concurrently so the wheel sees one
 USB packet with both opens.
 
@@ -170,5 +170,5 @@ sends an ACK for every received chunk, not cumulatively.
 
 [`Telemetry/Lifecycle/TelemetryInboundDispatcher.cs`](../../../Telemetry/Lifecycle/TelemetryInboundDispatcher.cs)
 (`OnMessageDuringPreamble`, `HandleDeviceInit`).
-[`Telemetry/TelemetrySender.cs`](../../../Telemetry/TelemetrySender.cs)
+[`Telemetry/Sender/TelemetrySender.cs`](../../../Telemetry/Sender/TelemetrySender.cs)
 (`SendSessionOpen`, `SendSessionAck`, `SendSessionClose`).

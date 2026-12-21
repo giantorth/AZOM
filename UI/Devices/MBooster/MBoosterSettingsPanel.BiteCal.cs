@@ -8,7 +8,7 @@ namespace Azom.UI
 {
     /// <summary>
     /// Clutch bite point calibration section of the mBooster Clutch Bite Point card
-    /// (per game and car, learned from standing starts; see AzomPlugin.MBoosterBitePoint.cs).
+    /// (per game and car, learned from standing starts; see Plugin/AzomPlugin.MBoosterBitePoint.cs).
     /// No clutch source picker: the card's effect reads the mBooster clutch (AzomPlugin.BitePointSource).
     /// Trigger Input Level shows the Pedal Feel's Manual bite point while set, which
     /// the effect then uses, or the calibrated value while the calibration is in

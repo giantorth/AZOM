@@ -591,7 +591,7 @@ namespace Azom.Devices.MBooster
     /// the already-verified Engine (effect type 4) frame shape — see
     /// MBoosterEffectWorker.ProcessCustomEffect. <see cref="Formula"/> is
     /// evaluated once per tick via the same SimHub NCalc engine the
-    /// telemetry channel-mapper uses (Telemetry/NCalcExpressionEvaluator.cs)
+    /// telemetry channel-mapper uses (Telemetry/Properties/NCalcExpressionEvaluator.cs)
     /// — either a bare SimHub property path (e.g. <c>SpeedKmh</c>) or a full
     /// <c>[prop]</c> NCalc formula.
     /// </summary>
@@ -607,7 +607,7 @@ namespace Azom.Devices.MBooster
         public bool Enabled { get; set; } = false;
 
         // A SimHub property path or NCalc formula — see
-        // Telemetry/NCalcExpressionEvaluator.LooksLikeExpression.
+        // Telemetry/Properties/NCalcExpressionEvaluator.LooksLikeExpression.
         public string Formula { get; set; } = "";
 
         // Optional trigger gate: when true, the effect vibrates at a fixed

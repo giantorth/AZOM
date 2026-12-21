@@ -158,7 +158,7 @@ namespace Azom.Telemetry
         /// at ~1 Hz throughout the active phase; plugin currently sends
         /// each only once at preamble (SendChannelConfig line 3219-3220).
         /// Replies are captured raw in MozaData by the inbound filter at
-        /// AzomPlugin.cs:1280 — semantics not yet decoded, so the bytes
+        /// Plugin/AzomPlugin.cs:1280 — semantics not yet decoded, so the bytes
         /// surface in Diagnostics for offline correlation.
         /// </summary>
         private void Send28xPoll()

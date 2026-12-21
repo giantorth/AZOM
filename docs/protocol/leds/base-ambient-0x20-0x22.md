@@ -26,7 +26,7 @@ width; the frame shapes are identical.
 | R16 V1/V2, R21 V1 | *(not captured)* | **none** | — | — | — | No light bar — only Ultras have one (project owner confirms); no wire capture |
 | R3, R5, R9, R12 | e.g. `R5 Black # MOT-1` | **none** | — | — | — | No ambient strip; these bases silently drop the `0xA2` read |
 
-`Devices/BaseModelInfo.cs` is the code-side copy of this table (model token →
+`Devices/Base/BaseModelInfo.cs` is the code-side copy of this table (model token →
 friendly name → LEDs per strip, `0` meaning "no strip"). It also names the
 per-model SimHub device definition, so a token added here needs a row there.
 
@@ -186,7 +186,7 @@ hours unit and no scale flag. The R25's long-recorded `00 0F` was therefore
 15 minutes.
 
 > The device accepts at least 300. The plugin's own slider
-> ([`MozaBaseSettingsControl.xaml:172`](../../../Devices/Ui/MozaBaseSettingsControl.xaml))
+> ([`MozaBaseSettingsControl.xaml:172`](../../../UI/Devices/Base/MozaBaseSettingsControl.xaml))
 > runs to `Maximum="300"`, the same 5 hours as the vendor UI.
 
 ### Observed values from R25 base
@@ -601,7 +601,7 @@ returns currently-stored value of the corresponding write.
 ### Plugin status
 
 The plugin drives these LEDs. The `base-ambient-*` command block is registered
-in [`MozaCommandDatabase`](../../../Protocol/MozaCommandDatabase.cs)
+in [`MozaCommandDatabase`](../../../Protocol/Common/MozaCommandDatabase.cs)
 (§ BASE AMBIENT LEDS); the live RPM bar is emitted by
 [`MozaBaseLedDeviceManager`](../../../Devices/Led/MozaBaseLedDeviceManager.cs)
 as a virtual SimHub LED device; config and per-LED palette writes go through
@@ -618,7 +618,7 @@ answer to `base-ambient-brightness` (`DeviceProber`), which R9/R12 silently
 drop and the R21 V2 answers empty.
 
 **Geometry** is resolved from the base model name by
-[`BaseModelInfo`](../../../Devices/BaseModelInfo.cs) — 6 LEDs/strip for `R16`,
+[`BaseModelInfo`](../../../Devices/Base/BaseModelInfo.cs) — 6 LEDs/strip for `R16`,
 9 for `R21`/`R25`/`R27`, 9 for anything unrecognised. Only Ultras have a
 strip, so the R16 and R21 entries are the Ultras'. Those tokens cover the V1/V2
 too, so whether the deployed definition gets a LED section waits on the hardware

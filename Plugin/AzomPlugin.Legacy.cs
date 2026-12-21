@@ -8,7 +8,7 @@ namespace Azom
 {
     /// <summary>
     /// Coexistence with AZOM 1.x and the first-run import of its settings
-    /// (Integration/LegacyPlugin.cs, Settings/LegacySettingsMigration.cs).
+    /// (Integration/Legacy/LegacyPlugin.cs, Settings/Common/LegacySettingsMigration.cs).
     /// Dormant mode: an AZOM 1.x that predates 1.7.8 is enabled this session, so
     /// this plugin registers nothing, deploys nothing, opens no ports and saves
     /// no settings. See docs/azom-2.0-migration.md.

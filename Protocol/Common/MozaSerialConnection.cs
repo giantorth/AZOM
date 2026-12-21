@@ -2814,7 +2814,7 @@ namespace Azom.Protocol
         }
 
         // ProbeKind, the probe frames, and the open+probe core live in the
-        // shared SerialProbeCore (Protocol/SerialProbeCore.cs).
+        // shared SerialProbeCore (Protocol/Common/SerialProbeCore.cs).
 
         private static ProbeResult ProbeWithTimeout(string portName, int timeoutMs, ProbeKind kind)
         {

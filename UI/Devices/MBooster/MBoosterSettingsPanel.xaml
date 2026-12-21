@@ -93,7 +93,7 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- A formula field (UI/FormulaField.cs FormulaFieldBase): label, the formula, and the
+            <!-- A formula field (UI/Common/FormulaField.cs FormulaFieldBase): label, the formula, and the
                  same dual-mode editor as the telemetry channel-mapper — pencil = inline SimHub
                  property picker, ƒₓ = SimHub's own NCalc/js: formula dialog (BindingEditor).
                  Custom Effects' rows and Brake Fade's source use it. -->

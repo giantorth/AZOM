@@ -108,7 +108,7 @@ b2h  7E 02 9F 21 13 01 [chk]     ← echo/ack
 the write, bounded by the poll interval rather than the apply time.
 
 The plugin drives both from the Options tab's Forza Horizon compatibility
-toggle (`UI/SettingsControl.Options.cs`): toggling writes `main-set-compat-mode`
+toggle (`UI/Pane/SettingsControl.Options.cs`): toggling writes `main-set-compat-mode`
 (plain `1`/`0`), and `main-get-compat-mode` is part of the settings-page read
 batch issued when the pane is loaded (`RequestAllSettingsThrottled`, not the
 constructor). The reply lands in `MozaData.CompatMode`, which the toggle

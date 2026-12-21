@@ -127,7 +127,7 @@ namespace Azom.Devices
             // even when admitted to the candidate set. With no registry match
             // the serial probe runs, on native Windows only against MOZA serial
             // ports on a non-usbser driver, and honours the same filter. See
-            // Protocol/MozaUsbIds.cs and
+            // Protocol/Common/MozaUsbIds.cs and
             // docs/protocol/devices/usb-ids.md.
             _connection = new MozaSerialConnection(
                 pid => MozaUsbIds.IsAb9Pid(pid) || !MozaUsbIds.IsKnownMozaPid(pid),

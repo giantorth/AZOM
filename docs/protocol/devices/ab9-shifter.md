@@ -34,7 +34,7 @@ h2b 7e 02 20 12 07 01  →  b2h a0 21 07 06  +  New Effect Index:6, Type:1.
 
 **Status (2026-05-24, engine-vib intensity correction)**: engine-pulse-pair frame layout was off-by-one against PitHouse (`BuildEnginePulseFrame` wrote 4 zero pad bytes before the phase counter; PitHouse uses 3), so amp16 landed in the device firmware's trailing-zero slot and the firmware was reading our protocol tag byte `0x04` as the amp16 high-byte. Effective device-side amp16 only varied in `0x0400..0x0423` regardless of slider position — root cause of the user-reported binary engine-vib intensity. Frame layout now matches PitHouse byte-for-byte (verified against 17,603 capture frames). Intensity slider now modulates pulse-pair *emission rate* (not amplitude) — amp16 is held at the constant `0x2328` PitHouse uses. See "Engine vibration is host-rendered" and `0x0B 0x02 / 0x0B 0x03` sections below for the corrected protocol facts.
 
-**Status (2026-05-24)**: full PitHouse-replicating implementation in `Devices/MozaAb9DeviceManager.cs` — FFB init handshake, multi-stream worker (engine-vib `0x0A 0x05`, pulse pair `0x0B 0x02/03`, triggers `0x0D 0x01..0x06`, low-rate signed pair `0x08 0x04/06`), corrected `0x1E` read group, bus-hint detection, **event-driven per-shift triggers** (`0x0D 0x01` + `0x0D 0x04`/`0x0D 0x06` fired from `AzomPlugin.CheckAb9GearshiftEvent` on each SimHub gear-string transition). Verified on real AB9 hardware: detection latches to "AB9 connected" within ~1 s, engine rumble fires with intensity/frequency sliders driving amplitude and oscillator period, H-pattern + slider config + gear-shift vibration all working.
+**Status (2026-05-24)**: full PitHouse-replicating implementation in `Devices/Ab9/MozaAb9DeviceManager.cs` — FFB init handshake, multi-stream worker (engine-vib `0x0A 0x05`, pulse pair `0x0B 0x02/03`, triggers `0x0D 0x01..0x06`, low-rate signed pair `0x08 0x04/06`), corrected `0x1E` read group, bus-hint detection, **event-driven per-shift triggers** (`0x0D 0x01` + `0x0D 0x04`/`0x0D 0x06` fired from `AzomPlugin.CheckAb9GearshiftEvent` on each SimHub gear-string transition). Verified on real AB9 hardware: detection latches to "AB9 connected" within ~1 s, engine rumble fires with intensity/frequency sliders driving amplitude and oscillator period, H-pattern + slider config + gear-shift vibration all working.
 
 **Status (2026-05-15)**: prior PitHouse-replication landed without per-shift triggers, on the (later-disproved) hypothesis that gear-shift feedback was firmware-driven without host involvement. Engine-vib worked but gear-shift rumble was silent — corrected in 2026-05-24.
 
@@ -55,7 +55,7 @@ HID-IN (EP 0x83) carries the gear as a held button; the buttons name the **logic
 | `B12` | sequential push (gear down) |
 | `B13` | sequential pull (gear up) |
 
-No gear button held = neutral. Read by `MozaHidReader` (`MozaHidClass.Ab9`) into `MozaData.Ab9ButtonStates`, decoded by `Devices/Ab9Gear.cs`, drawn by `UI/Controls/Ab9GateView.cs`.
+No gear button held = neutral. Read by `MozaHidReader` (`MozaHidClass.Ab9`) into `MozaData.Ab9ButtonStates`, decoded by `Devices/Ab9/Ab9Gear.cs`, drawn by `UI/Controls/Ab9GateView.cs`.
 
 Address-disambiguation (only Moza devs in capture): wheelbase OUTs target dev IDs 0x13/0x14/0x15/0x17/0x19/0x1A/0x1B/0x1E (full sub-bus). AB9 OUTs target only `Main/Hub (0x12)` — confirms AB9 has its own internal "Main" with no sub-devices.
 
@@ -153,7 +153,7 @@ The firmware version is the group-`0x04` identity reply (`7E 04 04 12 00 00 00 0
 → `84 21 <4 bytes>`), wire order `[major, minor, build, patch]`, displayed
 `major.minor.patch.build` like the wheelbase: `01 01 02 06` = 1.1.6.2. The HID gear
 buttons still name the logical gear, so only the drawn gate changes
-(`Devices/Ab9GateLayouts.cs`).
+(`Devices/Ab9/Ab9GateLayouts.cs`).
 
 Rows marked *capture* are the six mode-change events at 5/10/15/20/25/30 s in the
 shifter-mode capture — PitHouse only ever exercised those, which is why `0x01..0x03`

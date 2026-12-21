@@ -46,7 +46,7 @@ Only hashes go in the settings file (it ships in bug bundles), plus the `MozaLog
 - Settles once both serial halves have answered (either order), or at a 3 s deadline from the first 250 ms retry tick that sees the wheel: then the remembered serial for its UID, then UID, then none. A serial that answered unusable falls to the UID at once. FSR V1 settles to none at once, with no extra reads.
 - `DeviceDetectionState.WheelIdentityKey` rides the persistent-wire bag (cleared in `ResetWheel`), so a game-switch reload resolves at once while `MozaData` is still blank.
 - UID-cache path (`TryRestoreWheelModelFromUid`): remember the identity per UID hash beside `KnownWheelModels`, so a faulted wheel still lands on its own device.
-- Same-model rim swap: the rim-detach log (`TryHandleWheelConnectionLog`) already resets detection. Backstop: while the option is on and the wheel answered serial in this detection, re-read `wheel-serial-b` on the model-name recheck cadence (`AzomPlugin.Polling.cs`); a different serial → `ResetWheelDetection`. Never for wheels that didn't answer it: unanswered reads wedge FSR-class param stores.
+- Same-model rim swap: the rim-detach log (`TryHandleWheelConnectionLog`) already resets detection. Backstop: while the option is on and the wheel answered serial in this detection, re-read `wheel-serial-b` on the model-name recheck cadence (`Plugin/AzomPlugin.Polling.cs`); a different serial → `ResetWheelDetection`. Never for wheels that didn't answer it: unanswered reads wedge FSR-class param stores.
 
 ### Device numbers
 
@@ -59,7 +59,7 @@ Only hashes go in the settings file (it ships in bug bundles), plus the `MozaLog
 
 ### Binding table
 
-`AzomPluginSettings.WheelDevices`: `{ Prefix, Number, IdentityKey, IdentityTail, FirstSeenUtc, LastSeenUtc }`, copy-on-write. Several identities may share a number (linked wheels). Owned by a new collaborator `Devices/WheelDeviceBindings.cs`, which reads `_plugin.Settings` live.
+`AzomPluginSettings.WheelDevices`: `{ Prefix, Number, IdentityKey, IdentityTail, FirstSeenUtc, LastSeenUtc }`, copy-on-write. Several identities may share a number (linked wheels). Owned by a new collaborator `Devices/Wheel/WheelDeviceBindings.cs`, which reads `_plugin.Settings` live.
 
 On a settled identity, option on:
 
@@ -112,7 +112,7 @@ Variant = friendly name for device 1, so existing mappings keep working; `"<frie
 Copy of device 1 into device n:
 
 - **Profile store**: cloned with the same ProfileIds and game links, so per-game switching picks the same profile on both (as the split's `NewWithIdentityOf` does).
-- **Per-page settings** (`DevicePageSettings`, `Settings/WheelPageData.cs`): copy only the members device 1 has; absent stays "no opinion", and a member device n already has is kept. One list in one place, with a reflection check (tests/simhub-interface) that every `DevicePageSettings` member is in it or explicitly excluded, and that `DevicePages` is the only `Dictionary<Guid, …>` on `AzomPluginSettings`:
+- **Per-page settings** (`DevicePageSettings`, `Settings/Wheel/WheelPageData.cs`): copy only the members device 1 has; absent stays "no opinion", and a member device n already has is kept. One list in one place, with a reflection check (tests/simhub-interface) that every `DevicePageSettings` member is in it or explicitly excluded, and that `DevicePages` is the only `Dictionary<Guid, …>` on `AzomPluginSettings`:
   - `MzdashFolder`, `TelemetryEnabled`
   - `Sleep`, `Idle`, `MultiDial`, `NaturalInertia`, `GlobalLed`
   - `Fsr1ActiveDashboard`, `IdleDashboard`, `IdleDashboardIndex`, `IdleDashboardWhenNotDriving`

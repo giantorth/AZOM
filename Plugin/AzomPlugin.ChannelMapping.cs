@@ -81,7 +81,7 @@ namespace Azom
 
         // ===== ConnectionCoordinator forwarders =====
         // Multi-connection management + hub/base pipes live in
-        // Devices/ConnectionCoordinator.cs. These 1-line private handlers keep
+        // Devices/Common/ConnectionCoordinator.cs. These 1-line private handlers keep
         // Init's event-subscription order untouched (the hub/base managers
         // subscribe before the coordinator exists) and null-guard that window.
         private void OnHubMessageReceived(byte[] data) => _connectionCoordinator?.OnHubMessageReceived(data);

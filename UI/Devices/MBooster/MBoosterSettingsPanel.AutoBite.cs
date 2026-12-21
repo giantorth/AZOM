@@ -9,7 +9,7 @@ namespace Azom.UI
 {
     /// <summary>
     /// Automatic bite point in the mBooster Pedal Feel card (see
-    /// AzomPlugin.MBoosterAutoBiteFeel.cs): Off, On (the peak at the calibrated
+    /// Plugin/AzomPlugin.MBoosterAutoBiteFeel.cs): Off, On (the peak at the calibrated
     /// bite point) or Manual (the peak where it's dragged). While it owns the
     /// selected clutch's curve, the graph shows the curve the pedal gets and
     /// holds its points except the template's: Before and After drag Width (X)

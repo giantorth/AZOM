@@ -346,7 +346,7 @@ namespace Azom
 
                 // Wheelbase + Universal HUB + unknown Moza PIDs. Excludes
                 // pedals/shifter/handbrake/AB9 (they ignore base probes).
-                // See Protocol/MozaUsbIds.cs and docs/protocol/devices/usb-ids.md.
+                // See Protocol/Common/MozaUsbIds.cs and docs/protocol/devices/usb-ids.md.
                 // Reuse the persistent connection from a prior plugin
                 // instance if it's still connected — this keeps wheel
                 // sessions alive across SimHub game-switch plugin reloads
@@ -979,7 +979,7 @@ namespace Azom
 
         /// <summary>
         /// Tear down any resources allocated by Init() before it threw. Runs End()'s
-        /// shared teardown steps (AzomPlugin.Shutdown.cs) in End()'s order, minus the
+        /// shared teardown steps (Plugin/AzomPlugin.Shutdown.cs) in End()'s order, minus the
         /// End-only ones (silence frames, settings save, LED clear, detection-bag
         /// capture); tolerates null fields and never sets IsShuttingDown (caller may
         /// retry).

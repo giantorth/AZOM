@@ -234,7 +234,7 @@ color-chunk cadence; knobs get it after every colour write.
 ### Plugin write path
 
 Live wheel and base-ambient LED writes go through `LedFrameScheduler`
-([`Protocol/LedFrameScheduler.cs`](../../../Protocol/LedFrameScheduler.cs)), not
+([`Protocol/Common/LedFrameScheduler.cs`](../../../Protocol/Common/LedFrameScheduler.cs)), not
 a queue. The LED drivers publish the colours + bitmask each zone (RPM, buttons,
 knobs, base strip 0/1) should show; the write loop pulls one frame per 4 ms
 paced slot, alternating with the one-shot FIFO, and builds it from the state at

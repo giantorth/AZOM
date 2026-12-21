@@ -7,7 +7,7 @@ namespace Azom.UI.UpdateCheck
 {
     /// <summary>
     /// Schedules the startup update check. Extracted from AzomPlugin — see
-    /// AzomPlugin.Bootstrap.cs for the Init call site.
+    /// Plugin/AzomPlugin.Bootstrap.cs for the Init call site.
     /// </summary>
     internal sealed class UpdateCheckCoordinator
     {

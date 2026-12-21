@@ -16,7 +16,7 @@ namespace Azom
     /// </summary>
     public partial class AzomPlugin
     {
-        // Constructed in Init (AzomPlugin.Bootstrap.cs), refreshed by the 5 s
+        // Constructed in Init (Plugin/AzomPlugin.Bootstrap.cs), refreshed by the 5 s
         // poll, disposed in the ordered teardown.
         internal MozaPedalHapticsRegistry? PedalHapticsRegistry => _pedalHapticsRegistry;
 

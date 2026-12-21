@@ -254,7 +254,7 @@ namespace Azom.Settings
         // Clutch bite point calibration per SimHub game code and clutch source
         // (game key: game, "game:"+game or "formula:"+game), and per vehicle
         // (game key + "|car:" + CarId/CarModel). Absent = uncalibrated; a vehicle
-        // without its own inherits the game's. See AzomPlugin.MBoosterBitePoint.cs.
+        // without its own inherits the game's. See Plugin/AzomPlugin.MBoosterBitePoint.cs.
         public Dictionary<string, MBoosterBitePointCalibration> MBoosterClutchBitePointCalibrations { get; set; }
             = new Dictionary<string, MBoosterBitePointCalibration>(StringComparer.OrdinalIgnoreCase);
 
@@ -465,7 +465,7 @@ namespace Azom.Settings
         // Wheelbase pages (device-profile store GUIDs) whose profiles hold the Base
         // tab's settings, moved there from the main profiles because the LFE source
         // is Device. Empty = they're on the main profiles. Replaced, never mutated:
-        // device threads read it. See Settings/BaseSettingsHome.cs.
+        // device threads read it. See Settings/Base/BaseSettingsHome.cs.
         public List<Guid> BaseTabDevicePages { get; set; } = new List<Guid>();
 
         // S12 pedal haptics as one SimHub device with a channel per pedal, instead
@@ -487,7 +487,7 @@ namespace Azom.Settings
 
         // The per-unit mBooster settings live on the mBooster page's own profiles
         // (moved there from the main profiles because the source is Device). See
-        // Settings/MBoosterSettingsHome.cs.
+        // Settings/MBooster/MBoosterSettingsHome.cs.
         public bool MBoosterSettingsOnDevicePage { get; set; }
 
         // Scale mBooster vibration amplitudes against each unit's travel span
@@ -618,7 +618,7 @@ namespace Azom.Settings
         public string LastSeenAssetUrl { get; set; } = "";
 
         // AZOM 1.x version these settings were imported from on the first 2.0
-        // start (Settings/LegacySettingsMigration.cs); "unknown" when the 1.x
+        // start (Settings/Common/LegacySettingsMigration.cs); "unknown" when the 1.x
         // DLL was already gone. Empty when 2.0 started without 1.x settings.
         public string MigratedFromVersion { get; set; } = "";
 

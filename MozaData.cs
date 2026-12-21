@@ -277,7 +277,7 @@ namespace Azom
         // Stalks settings tab's visibility).
         public volatile bool IsStalksConnected;
 
-        // AB9 / AB6 HID buttons (0-based) — one per gear, see Devices/Ab9Gear.cs.
+        // AB9 / AB6 HID buttons (0-based) — one per gear, see Devices/Ab9/Ab9Gear.cs.
         public const int MaxAb9Buttons = 32;
         public readonly bool[] Ab9ButtonStates = new bool[MaxAb9Buttons];
         public volatile bool IsAb9HidConnected;
@@ -1131,7 +1131,7 @@ namespace Azom
         public void UpdateFromCommand(string commandName, int value)
         {
             if (Fcs.TryUpdate(commandName, value, null)) return;
-            // Base settings (Settings/BaseSettingTable). The damper's reply filters
+            // Base settings (Settings/Base/BaseSettingTable). The damper's reply filters
             // the high-speed damping overlay in the switch below.
             if (Settings.BaseSettingTable.ByReply.TryGetValue(commandName, out var baseField)
                 && baseField != Settings.BaseSettingTable.Damper)
@@ -1140,7 +1140,7 @@ namespace Azom
                 if (baseField == Settings.BaseSettingTable.Limit) BaseSettingsRead = true;
                 return;
             }
-            // Pedals and handbrake (Settings/PeripheralSettingTable).
+            // Pedals and handbrake (Settings/Common/PeripheralSettingTable).
             if (Settings.PeripheralSettingTable.ByReply.TryGetValue(commandName, out var peripheral))
             {
                 if (peripheral.Field != null) peripheral.Field.DataSet(this, value);

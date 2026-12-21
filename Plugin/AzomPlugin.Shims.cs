@@ -94,7 +94,7 @@ namespace Azom
         }
 
         // ===== DualDisplayCoordinator shim (external API surface) =====
-        // CM2/CM1 dual-display coordination lives in Telemetry/DualDisplayCoordinator.cs.
+        // CM2/CM1 dual-display coordination lives in Telemetry/Dashboard/DualDisplayCoordinator.cs.
         // Null-guarded: PollStatus/serial callbacks can fire before the coordinator
         // is constructed in Init (same window as _dashboardBindingCoordinator).
         internal void EnsureCm2Pipeline() => _dualDisplay?.EnsureCm2Pipeline();
@@ -139,7 +139,7 @@ namespace Azom
         }
 
         // ===== ProfileCoordinator shims (external API surface) =====
-        // Settings persistence + profile system live in Settings/ProfileCoordinator.cs.
+        // Settings persistence + profile system live in Settings/Common/ProfileCoordinator.cs.
         internal void SaveSettings() => _profileCoordinator.SaveSettings();
         internal void PersistSettings() => _profileCoordinator.PersistSettings();
 
@@ -237,8 +237,8 @@ namespace Azom
         private volatile WheelDeviceCache? _wheelDeviceCache;
 
         // ===== ProfileCoordinator / DeviceProfileCoordinator accessor shims =====
-        // Device-page profiles live in Settings/DeviceProfileCoordinator.cs; the
-        // per-wheel-page telemetry/sleep/idle accessors in Settings/ProfileCoordinator.cs.
+        // Device-page profiles live in Settings/Common/DeviceProfileCoordinator.cs; the
+        // per-wheel-page telemetry/sleep/idle accessors in Settings/Common/ProfileCoordinator.cs.
         /// <summary>The attached wheel's current profile in its own store; null until
         /// the wheel identifies (or while its store is being seeded).</summary>
         internal MozaWheelProfile? ActiveWheelProfile => _deviceProfiles?.ActiveWheelProfile;
@@ -337,7 +337,7 @@ namespace Azom
 
         // ===== FSR1/CM1 field-mapping + index shims (external API surface) =====
         // FSR V1 (group-0x42) + CM1 (group-0x35) field mappings and the active
-        // dashboard/page index store live in Telemetry/Fsr1Cm1MappingCoordinator.cs.
+        // dashboard/page index store live in Telemetry/Dashboard/Fsr1Cm1MappingCoordinator.cs.
         internal Fsr1FieldMapping? GetFsr1FieldMapping(string recordKey, string fieldId) => _fsr1Cm1Mapping.GetFsr1FieldMapping(recordKey, fieldId);
         internal Dictionary<string, Dictionary<string, Fsr1FieldMapping>>? GetActiveFsr1Mappings() => _fsr1Cm1Mapping.GetActiveFsr1Mappings();
         internal void SetFsr1FieldMapping(string recordKey, string fieldId, Fsr1FieldMapping? mapping) => _fsr1Cm1Mapping.SetFsr1FieldMapping(recordKey, fieldId, mapping);
@@ -436,7 +436,7 @@ namespace Azom
         }
 
         /// <summary>Apply a profile via the consolidated Apply*ToHardware methods —
-        /// logic lives in Settings/ProfileCoordinator.cs.</summary>
+        /// logic lives in Settings/Common/ProfileCoordinator.cs.</summary>
         internal void ApplyProfile(MozaProfile profile, bool includeDevices = true) => _profileCoordinator.ApplyProfile(profile, includeDevices);
         internal void ApplyProfileOnConnect(MozaProfile profile) => _profileCoordinator.ApplyProfileOnConnect(profile);
         internal bool ProfileHardwareWritesAllowed => _profileCoordinator?.ProfileHardwareWritesAllowed ?? false;
