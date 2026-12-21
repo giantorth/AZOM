@@ -257,6 +257,11 @@ namespace Azom
         public volatile int ThrottlePosition;   // 0-100
         public volatile int BrakePosition;      // 0-100
         public volatile int ClutchPosition;     // 0-100
+        // UI samples in tenths of a percent, captured before rounding the
+        // existing whole-percent fields used by other plugin features.
+        internal volatile int ThrottleHidTenths;
+        internal volatile int BrakeHidTenths;
+        internal volatile int ClutchHidTenths;
         public volatile int HandbrakePosition;  // 0-100
         public volatile int LeftPaddlePosition;     // 0-100
         public volatile int RightPaddlePosition;    // 0-100

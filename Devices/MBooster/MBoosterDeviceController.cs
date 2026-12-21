@@ -1528,14 +1528,18 @@ namespace Azom.Devices.MBooster
         /// (Pit House's <c>pressure_weight</c>); see <see cref="PressureWeightN"/>.</summary>
         public bool RequestPressureWeight(byte device) => SendRead(PressureWeightName, device);
 
+        internal (float Newtons, long Ticks) LastPressureWeight(byte device)
+        {
+            lock (_statusLock)
+                return _pressureWeight.TryGetValue(device, out var sample) ? sample : (float.NaN, 0L);
+        }
+
         /// <summary>The live load-cell force <paramref name="device"/> last
         /// reported, in N; NaN when nothing arrived within
         /// <paramref name="maxAge"/>.</summary>
         public float PressureWeightN(byte device, TimeSpan maxAge)
         {
-            (float Newtons, long Ticks) v;
-            lock (_statusLock)
-                if (!_pressureWeight.TryGetValue(device, out v)) return float.NaN;
+            var v = LastPressureWeight(device);
             double age = (System.Diagnostics.Stopwatch.GetTimestamp() - v.Ticks) / (double)System.Diagnostics.Stopwatch.Frequency;
             return age <= maxAge.TotalSeconds ? v.Newtons : float.NaN;
         }
@@ -3565,9 +3569,10 @@ namespace Azom.Devices.MBooster
                     changed = true;
                     continue;
                 }
-                var cfg = SingletonOwnerConfig(dev);
+                var cfg = SingletonOwnerConfig(dev, out var ownerRole);
                 float restoreMm = (cfg?.TravelEndMm ?? -1) >= 0 ? cfg!.TravelEndMm : o.BaseTravelEndMm;
-                float restoreKg = (cfg?.MaxThresholdKg ?? -1) >= 0 ? cfg!.MaxThresholdKg : o.BaseThresholdKg;
+                float configuredKg = MBoosterLoadCell.DeviceKg(cfg, ownerRole);
+                float restoreKg = configuredKg >= 0 ? configuredKg : o.BaseThresholdKg;
                 bool travelPending = o.TravelEndMm >= 0 && !ResolveBrakeFadeLeftover(dev, "mbooster-brake-travel-end",
                     MozaMBoosterProtocol.EncodeTravelMm(o.TravelEndMm),
                     restoreMm >= 0 ? MozaMBoosterProtocol.EncodeTravelMm(restoreMm) : -1, timedOut);
@@ -3624,8 +3629,9 @@ namespace Azom.Devices.MBooster
         /// <summary>The config of the pedal that owns <paramref name="dev"/>'s
         /// brake-named singleton registers (Travel, Max Threshold), as the
         /// connect apply addresses them; null when none does yet.</summary>
-        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev)
+        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev, out MBoosterRole ownerRole)
         {
+            ownerRole = MBoosterRole.Disabled;
             var s = CurrentSettings;
             if (s == null) return null;
             var connected = _connectedAxes;
@@ -3634,6 +3640,7 @@ namespace Azom.Devices.MBooster
             {
                 if (connected != null && (axis >= connected.Length || !connected[axis])) continue;
                 if (!OwnsSingletonRegisters(axis) || !TryCalibDeviceForAxis(axis, out byte d) || d != dev) continue;
+                ownerRole = AxisRole(axis, s);
                 return MozaMBoosterRegistry.PeekPedalConfig(s, axis, sole);
             }
             return null;

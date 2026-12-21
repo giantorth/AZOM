@@ -1,0 +1,98 @@
+<Window x:Class="Azom.UI.ForceCalibrationDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:MozaControls"
+        Title="mBooster" Width="616" SizeToContent="Height"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#1B1E22" TextElement.FontFamily="Segoe UI" TextElement.FontSize="14">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#F1F4F7"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style TargetType="Button" BasedOn="{StaticResource MozaButton}">
+                <Setter Property="MinHeight" Value="34"/>
+                <Setter Property="Padding" Value="14,6"/>
+            </Style>
+            <Style x:Key="Readout" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                <Setter Property="FontFamily" Value="Consolas"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Foreground" Value="#BDCBD4"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <StackPanel Margin="24,18,24,20">
+        <DockPanel>
+            <Button DockPanel.Dock="Right" x:Name="LanguageButton" Click="ChangeLanguage" MinHeight="26"
+                    Padding="9,2" FontSize="12" Content="RU"/>
+            <TextBlock Text="mBooster" FontSize="16" FontWeight="SemiBold" Foreground="#3AE3EE"/>
+            <Rectangle Width="1" Height="14" Fill="#515961" Margin="12,0"/>
+            <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="12" Foreground="#B4C0CA"/>
+        </DockPanel>
+        <TextBlock x:Name="ActionTitle" FontSize="25" FontWeight="SemiBold" Margin="0,14,0,4"/>
+        <TextBlock x:Name="ActionText" FontSize="15" MinHeight="46" Foreground="#CFD8DE" LineHeight="21" VerticalAlignment="Top"/>
+        <Border Background="#25292F" CornerRadius="8" Padding="16,12" Margin="0,10,0,0">
+            <Grid MinHeight="138">
+                <StackPanel x:Name="LivePanel">
+                    <Grid Height="36">
+                        <TextBlock x:Name="LiveKg" FontFamily="Consolas" FontSize="26" FontWeight="Bold"/>
+                        <TextBlock x:Name="LiveBrake" HorizontalAlignment="Right" Style="{StaticResource Readout}"/>
+                    </Grid>
+                    <Grid Margin="12,4" Height="30" x:Name="Scale">
+                        <Border Height="8" CornerRadius="4" Background="#464E59"/>
+                        <Canvas x:Name="Track" SizeChanged="TrackSizeChanged">
+                            <Border x:Name="Deadzone" Canvas.Top="11" Background="#B18B52" Height="8" CornerRadius="4,0,0,4"/>
+                            <Border x:Name="Pacer" Canvas.Top="3" Height="24" CornerRadius="6" Background="#5536DE9C"
+                                    BorderBrush="#4BDE9D" BorderThickness="1.5"/>
+                            <Ellipse x:Name="CursorDot" Canvas.Top="6" Width="18" Height="18"
+                                     Fill="White" Stroke="#161A1F" StrokeThickness="2"/>
+                        </Canvas>
+                    </Grid>
+                    <Grid>
+                        <TextBlock x:Name="ScaleLeft" Style="{StaticResource Readout}"/>
+                        <TextBlock x:Name="ScaleRight" HorizontalAlignment="Right" Style="{StaticResource Readout}"/>
+                    </Grid>
+                    <TextBlock x:Name="Coach" MinHeight="42" Margin="0,5,0,0" FontSize="14" FontWeight="SemiBold"
+                               Foreground="#6BE8B1" TextAlignment="Center"/>
+                </StackPanel>
+                <StackPanel x:Name="ReviewPanel" Visibility="Collapsed" VerticalAlignment="Center">
+                    <TextBlock x:Name="ReviewTitle" FontSize="20" FontWeight="SemiBold" Foreground="#40E0EA"/>
+                    <TextBlock x:Name="ReviewText" Margin="0,9,0,0" Foreground="#D7E1E9" LineHeight="21"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <StackPanel x:Name="Measurements" Margin="0,17,0,0">
+            <TextBlock x:Name="GoalText" FontSize="13" Foreground="#C3CED6"/>
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="114"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="182"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="27"/>
+                    <RowDefinition Height="27"/>
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="UpName" FontWeight="SemiBold"/>
+                <TextBlock x:Name="DownName" Grid.Row="1" FontWeight="SemiBold"/>
+                <UniformGrid x:Name="UpBands" Grid.Column="1" Rows="1"/>
+                <UniformGrid x:Name="DownBands" Grid.Column="1" Grid.Row="1" Rows="1"/>
+                <TextBlock x:Name="UpValue" Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource Readout}"/>
+                <TextBlock x:Name="DownValue" Grid.Column="2" Grid.Row="1" HorizontalAlignment="Right" Style="{StaticResource Readout}"/>
+            </Grid>
+            <TextBlock x:Name="TotalText" Foreground="#AAB9C4" FontSize="13" Margin="0,8,0,0"/>
+        </StackPanel>
+        <Border Height="1" Background="#363D44" Margin="0,18,0,14"/>
+        <DockPanel LastChildFill="False">
+            <Button x:Name="CancelButton" IsCancel="True" Click="CancelClick" DockPanel.Dock="Left"/>
+            <Button x:Name="CommitButton" Click="CommitClick" DockPanel.Dock="Right" Visibility="Collapsed"
+                    Style="{StaticResource MozaButtonPrimary}" Padding="15,6" MinHeight="34"/>
+            <Button x:Name="RetryButton" Click="RestartClick" DockPanel.Dock="Right" Visibility="Collapsed" Margin="0,0,8,0"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

@@ -117,6 +117,7 @@ namespace Azom.UI
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            CloseForceFixCalibration();
             // A running DispatcherTimer roots this panel and its host.
             _refreshTimer.Stop();
             _liveTimer.Stop();
@@ -153,8 +154,17 @@ namespace Azom.UI
 
         private void OnLiveTick(object? sender, EventArgs e)
         {
-            try { UpdateMBoosterCurveMarkers(_plugin.HidReader != null && _data.IsHidConnected); }
-            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-mbooster-live", $"[AZOM] mBooster live tick failed: {ex}"); }
+            try
+            {
+                bool hid = _plugin.HidReader != null && _data.IsHidConnected;
+                UpdateMBoosterCurveMarkers(hid);
+                if (_forceRun != null) TickForceFixCalibration(hid);
+            }
+            catch (Exception ex)
+            {
+                if (_forceRun != null) FailForceFixCalibration("Прервалась передача данных. Проверь подключение педали.", "Data interrupted. Check the pedal and retry.");
+                MozaLog.DebugIfChanged("ui-tick-mbooster-live", $"[AZOM] mBooster live tick failed: {ex}");
+            }
         }
 
         /// <summary>The vibration source changed: stop the tests its effect cards
@@ -165,33 +175,61 @@ namespace Azom.UI
             ApplyMBoosterEffectSourceVisibility();
         }
 
-        // Live position markers on the two curve editors, driven by the
-        // selected device's latest HID position, plus the pinned pedal trace.
+        // Selected pedal's live force or position, plus the pinned HID trace.
         // 30 Hz rather than the 500 ms refresh — that felt sluggish for direct
         // pedal feedback.
         private void UpdateMBoosterCurveMarkers(bool hidConnected)
         {
             if (MBoosterDevicePanel.Visibility != Visibility.Visible) return;
             var selected = _plugin?.MBoosterRegistry?.FindByIdentity(_mboosterSelectedIdentity ?? "");
+
+            // Read each volatile sample once. The numeric legend and its
+            // matching trace use the same value regardless of selected pedal.
+            bool live = hidConnected && selected != null;
+            double brake = live ? _data.BrakeHidTenths / 10.0 : 0;
+            double throttle = live ? _data.ThrottleHidTenths / 10.0 : 0;
+            double clutch = live ? _data.ClutchHidTenths / 10.0 : 0;
+            TraceBrakePct.Text = live ? $"{brake:F1}%" : "—";
+            TraceThrottlePct.Text = live ? $"{throttle:F1}%" : "—";
+            TraceClutchPct.Text = live ? $"{clutch:F1}%" : "—";
+            _trace.Push(brake, throttle, clutch);
+
             if (selected == null)
             {
                 // Don't leave a departed device's live dot or reading on the demo panel.
                 MBoosterInputCurveEditor.LiveX = double.NaN;
+                MBoosterInputCurveEditor.LiveForceY = double.NaN;
                 MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
                 MBoosterTareButton.IsEnabled = false;
                 return;
             }
 
-            // The pedal trace takes the same merged 0-100 values as the
-            // Pedals tab (_data.*Position), so it shows every connected pedal's
-            // live position — mBooster or not, whichever device holds each
-            // role — not just an mBooster's own HID reading.
-            _trace.Push(_data, hidConnected);
-
             // Track the SELECTED pedal's own axis, not always the master's —
             // otherwise every pedal page showed the master (throttle) input.
             int idx = _mboosterEffectPedalIndex;
             var cfg = PeekMBoosterEffectTarget();
+            double kg = PollMBoosterLiveForceKg(selected, idx);
+            MBoosterTareButton.IsEnabled = !double.IsNaN(kg);
+            MBoosterCurveEditor.LiveX = double.NaN;
+
+            // A pure load-cell brake can reach full HID output anywhere on
+            // the feel curve. Keep that output in the trace and show the
+            // independent force sample here, even after HID saturation.
+            if (selected.AxisRole(idx) == MBoosterRole.Brake && selected.OwnsSingletonRegisters(idx))
+            {
+                float ratio = cfg?.SensorOutputRatioPct ?? -1;
+                if (ratio < 0 && selected.TryCalibDeviceForAxis(idx, out byte dev))
+                    ratio = selected.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
+                if (ratio == 100)
+                {
+                    MBoosterInputCurveEditor.LiveX = double.NaN;
+                    MBoosterInputCurveEditor.LiveForceY = kg;
+                    MBoosterPedalFeelLiveLabel.Text = BrakeForceText(kg, cfg?.MaxForceKg ?? -1);
+                    return;
+                }
+            }
+
+            MBoosterInputCurveEditor.LiveForceY = double.NaN;
             // The HID reading is the unit's output, after its Sim Input
             // Mapping; the Pedal Feel X axis is travel before it. Read back
             // through the mapping when the angle sensor alone drives it, else
@@ -200,17 +238,19 @@ namespace Azom.UI
             double travel = cfg != null ? MozaMBoosterRegistry.PedalTravelPct(cfg, selected, idx, rawInput) : double.NaN;
             double input = double.IsNaN(travel) ? rawInput : travel;
             MBoosterInputCurveEditor.LiveX = hidConnected ? input : double.NaN;
-            // The output curve runs on the device, and gets no dot.
-            MBoosterCurveEditor.LiveX = double.NaN;
-
-            // Live "position % · kg" readout above the Pedal Feel curve; kg is
-            // the unit's load cell, left out until it reports.
-            double kg = PollMBoosterLiveForceKg(selected, idx);
             string text = Strings.Label_InputForce;
-            if (hidConnected) text += $": {input:F0}%";
+            if (hidConnected) text += $": {input:F1}%";
             if (!double.IsNaN(kg)) text += (hidConnected ? " · " : ": ") + $"{kg:F1} kg";
             MBoosterPedalFeelLiveLabel.Text = text;
-            MBoosterTareButton.IsEnabled = !double.IsNaN(kg);
+        }
+
+        private static string BrakeForceText(double kg, double maxForceKg)
+        {
+            // A stale sample must never silently turn back into an HID %.
+            // An unset Max Force has no known denominator. Keep kg visible.
+            if (double.IsNaN(kg)) return Strings.Label_InputForce;
+            string percent = maxForceKg > 0 ? $"{100.0 * kg / maxForceKg:F1}% · " : "";
+            return $"{Strings.Label_InputForce}: {percent}{kg:F1} kg";
         }
 
         // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
@@ -222,11 +262,11 @@ namespace Azom.UI
         /// from its unit while the readout is on screen; NaN until it reports.</summary>
         private double PollMBoosterLiveForceKg(MBoosterDeviceController c, int axis)
         {
-            if (!MBoosterPedalFeelLiveLabel.IsVisible || !c.OwnsSingletonRegisters(axis)
+            if ((_forceRun == null && !MBoosterPedalFeelLiveLabel.IsVisible) || !c.OwnsSingletonRegisters(axis)
                 || !c.TryCalibDeviceForAxis(axis, out byte dev))
                 return double.NaN;
             long now = System.Diagnostics.Stopwatch.GetTimestamp();
-            int intervalMs = Window.GetWindow(this)?.IsActive == true ? 80 : 250;
+            int intervalMs = _forceRun != null || Window.GetWindow(this)?.IsActive == true ? 80 : 250;
             if (now - _mboosterForcePolledAt >= intervalMs * System.Diagnostics.Stopwatch.Frequency / 1000)
             {
                 _mboosterForcePolledAt = now;

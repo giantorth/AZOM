@@ -210,14 +210,35 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Top">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <Ellipse Width="9" Height="9" Fill="{StaticResource GreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="{x:Static res:Strings.Label_Throttle}" Style="{StaticResource MutedHintText}" Margin="0,0,16,0"/>
-                        <Ellipse Width="9" Height="9" Fill="{StaticResource RedBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="{x:Static res:Strings.Label_Brake}" Style="{StaticResource MutedHintText}" Margin="0,0,16,0"/>
-                        <Ellipse Width="9" Height="9" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="{x:Static res:Strings.Label_Clutch}" Style="{StaticResource MutedHintText}"/>
-                    </StackPanel>
+                    <WrapPanel Margin="0,0,0,4">
+                        <WrapPanel.Resources>
+                            <Style x:Key="TracePercent" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                                <Setter Property="FontSize" Value="13"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                                <Setter Property="TextAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Width" Value="47"/>
+                                <Setter Property="Margin" Value="3,0,0,0"/>
+                                <Setter Property="Text" Value="—"/>
+                            </Style>
+                        </WrapPanel.Resources>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource GreenBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{x:Static res:Strings.Label_Throttle}" Style="{StaticResource MutedHintText}"/>
+                            <TextBlock x:Name="TraceThrottlePct" Style="{StaticResource TracePercent}" Foreground="{StaticResource GreenBrush}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource RedBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{x:Static res:Strings.Label_Brake}" Style="{StaticResource MutedHintText}"/>
+                            <TextBlock x:Name="TraceBrakePct" Style="{StaticResource TracePercent}" Foreground="{StaticResource RedBrush}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{x:Static res:Strings.Label_Clutch}" Style="{StaticResource MutedHintText}"/>
+                            <TextBlock x:Name="TraceClutchPct" Style="{StaticResource TracePercent}" Foreground="{StaticResource BlueBrush}"/>
+                        </StackPanel>
+                    </WrapPanel>
                     <ctrl:BandwidthSparkline x:Name="MBoosterPedalTraceViz" Height="70"
                                               InBrush="{StaticResource RedBrush}"
                                               InFillBrush="{StaticResource McuFillBrush}"
@@ -338,16 +359,16 @@
                                      curve editor in the middle column. Wraps onto 2 lines instead. -->
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DeadzoneKg}" Style="{StaticResource SliderLabel}"
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <!-- Live "position % · kg" readout, updated at 30 Hz in
-                                     UpdateMBoosterCurveMarkers; kg is the unit's load cell
-                                     (PollMBoosterLiveForceKg). Tare sets Deadzone to that kg. -->
+                                <!-- A pure load-cell brake shows % of Max Force and live
+                                     kg. Other modes keep position %. Tare sets Deadzone
+                                     to the live reading. -->
                                 <Grid Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" x:Name="MBoosterPedalFeelLiveLabel" Text="{x:Static res:Strings.Label_InputForce}" Style="{StaticResource SliderLabel}"
-                                               VerticalAlignment="Center" Margin="0"/>
+                                               MinWidth="0" TextAlignment="Center" VerticalAlignment="Center" Margin="0"/>
                                     <Button Grid.Column="1" x:Name="MBoosterTareButton" Content="{x:Static res:Strings.Button_Tare}" Padding="10,2" Margin="8,0,0,0"
                                             VerticalAlignment="Center" IsEnabled="False" Click="MBoosterTare_Click"/>
                                 </Grid>
@@ -636,6 +657,30 @@
                                          GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
                                          Text="100"/>
                             </Grid>
+                            <StackPanel x:Name="ForceFixPanel" Margin="0,10,0,0" Visibility="Collapsed">
+                                <ctrl:OffOnToggle x:Name="ForceFixToggle" HorizontalAlignment="Left"
+                                    Content="Load Cell Compensation" Checked="ForceFixToggle_Changed"
+                                    Unchecked="ForceFixToggle_Changed" ToolTip="Apply the calibration factor to Max Threshold at 100% Load Cell. Turn off to restore the original threshold."/>
+                                <WrapPanel Margin="0,6,0,4">
+                                    <TextBlock Text="Calibration Factor" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="ForceFixFactor" Margin="10,0" Width="82"
+                                        Style="{StaticResource SliderValueEditBox}" VerticalAlignment="Center"
+                                        KeyDown="ForceFixFactor_KeyDown" LostKeyboardFocus="ForceFixFactor_LostFocus"
+                                        TextChanged="ForceFixFactor_TextChanged"
+                                        ToolTip="0.5000 – 1.0000. Enter or click away to save. Esc cancels the edit."/>
+                                    <Button x:Name="ForceFixAuto" Content="Calibrate" Click="ForceFixAuto_Click"
+                                        ToolTip="Measure the factor with one slow press and release. Settings stay unchanged until you accept."/>
+                                </WrapPanel>
+                                <TextBlock x:Name="ForceFixEditStatus" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource CyanBrush}"
+                                    Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource EmptyStringToVisibility}}"/>
+                                <WrapPanel Margin="0,4">
+                                    <TextBlock Text="Effective Threshold" VerticalAlignment="Center" ToolTip="Base threshold requested before Brake Fade and device rounding."/>
+                                    <TextBlock x:Name="ForceFixEffective" Margin="8,0,20,0" FontFamily="{StaticResource FontMono}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Device" VerticalAlignment="Center" ToolTip="Last threshold reported by the pedal, including any Brake Fade override."/>
+                                    <TextBlock x:Name="ForceFixReported" Margin="8,0,0,0" FontFamily="{StaticResource FontMono}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="ForceFixHint" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
+                            </StackPanel>
                             </StackPanel><!-- MBoosterLoadCellPanel -->
 
                             <!-- Data-store sliders, driven by MBoosterCurveEditor: Y1 is the

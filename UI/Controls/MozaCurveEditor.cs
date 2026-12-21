@@ -346,6 +346,14 @@ namespace MozaControls
                     (d, e) => ((MozaCurveEditor)d).OnLiveXChanged()));
         public double LiveX { get => (double)GetValue(LiveXProperty); set => SetValue(LiveXProperty, value); }
 
+        // Optional Y-axis observation in kg. Only the mBooster load-cell
+        // display supplies it. Other editors continue to track LiveX.
+        public static readonly DependencyProperty LiveForceYProperty =
+            DependencyProperty.Register(nameof(LiveForceY), typeof(double), typeof(MozaCurveEditor),
+                new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender,
+                    (d, e) => ((MozaCurveEditor)d).OnLiveXChanged()));
+        public double LiveForceY { get => (double)GetValue(LiveForceYProperty); set => SetValue(LiveForceYProperty, value); }
+
         // Yellow dot ON the spline where it first reaches this Y value, in
         // axis units (Pedal Feel: Max Threshold's kg). NaN (default) hides
         // it, as does a curve that never reaches it.
@@ -1359,7 +1367,38 @@ namespace MozaControls
             double liveX = LiveX;
             bool placed = false;
 
-            if (!double.IsNaN(liveX) && segments.Length > 0)
+            double force = LiveForceY;
+            if (!double.IsNaN(force))
+            {
+                if (segments.Length > 0 && force >= YMin && force <= YMax)
+                {
+                    // A horizontal guide always shows the measured force. Only
+                    // estimate the corresponding travel on a rising curve.
+                    double plotH = axisBottomY - PadTop;
+                    double y = axisBottomY - (force - YMin) / Math.Max(1, YMax - YMin) * plotH;
+                    bool rising = y <= segments[0].p1.Y && y >= segments[segments.Length - 1].p2.Y;
+                    foreach (var s in segments)
+                    {
+                        // Screen Y decreases as force increases. Ordered Bezier
+                        // controls guarantee a unique crossing on this segment.
+                        if (s.p1.Y <= s.p2.Y || s.p1.Y < s.c1.Y || s.c1.Y < s.c2.Y || s.c2.Y < s.p2.Y)
+                        {
+                            rising = false;
+                            break;
+                        }
+                    }
+                    Point p = default;
+                    bool showDot = rising && TryFirstPointReaching(force, segments, plotH, out p);
+                    var guide = new LineGeometry(new Point(PadLeft, y), new Point(segments[segments.Length - 1].p2.X, y));
+                    guide.Freeze();
+                    SetValue(LiveGuideLineGeometryKey, guide);
+                    SetValue(LiveMarkerLeftKey, showDot ? p.X - MarkerHalf : -10000.0);
+                    SetValue(LiveMarkerTopKey, showDot ? p.Y - MarkerHalf : -10000.0);
+                    SetValue(LiveMarkerVisibleKey, Visibility.Visible);
+                    placed = true;
+                }
+            }
+            else if (!double.IsNaN(liveX) && segments.Length > 0)
             {
                 bool haveTarget;
                 double targetPixelX = 0;

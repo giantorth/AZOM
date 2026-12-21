@@ -1,0 +1,136 @@
+using System;
+using Azom.Devices.MBooster;
+using Phase = Azom.Devices.MBooster.LoadCellCalibration.Stage;
+using Issue = Azom.Devices.MBooster.LoadCellCalibration.Issue;
+
+// dotnet run --project tests/mbooster-calibration
+// Simulated serial and HID data only. No plugin host or hardware required.
+static class Program
+{
+    static void Check(bool success, string label)
+    {
+        if (!success) throw new Exception(label);
+        Console.WriteLine("PASS " + label);
+    }
+
+    static LoadCellCalibration Sweep(double threshold, double factor, double min = 0, double rest = 0,
+        double? returnFactor = null, int steps = 80, double lag = 0, double offset = 0,
+        bool noisy = false, double max = 1, bool nonlinear = false)
+    {
+        var test = new LoadCellCalibration(threshold, min, max);
+        double time = 0, last = rest;
+        var rng = new Random(23);
+        void Sample(double kg, double k, int index = 0)
+        {
+            double y = Math.Clamp((kg + (last - kg) * lag) * k / threshold + offset, min, max);
+            // Quantise brake output to tenths of a percent and recover the pre-mapping fraction.
+            double hid = Math.Round(1000 * (y - min) / (max - min)) / 1000;
+            if (nonlinear) hid *= hid;
+            y = min + hid * (max - min);
+            if (noisy) kg += index == 43 ? 2 : 0.06 * (rng.NextDouble() - 0.5);
+            last = kg;
+            test.Add(time, kg, y);
+            int count = test.Samples;
+            test.Add(time, 100, 1);
+            if (count != test.Samples) throw new Exception("Duplicate sample counted");
+            time += 0.10;
+        }
+        for (int i = 0; i < 8; i++) Sample(rest, factor);
+        double top = Math.Min(14.5, threshold * (min + 0.85 * (max - min))) / factor;
+        for (int i = 1; i <= steps; i++) Sample(rest + (top - rest) * i / steps, factor, i);
+        for (int i = steps - 1; i >= 0; i--) Sample(rest + (top - rest) * i / steps, returnFactor ?? factor, i);
+        for (int i = 0; i < 8; i++) Sample(rest, factor);
+        return test;
+    }
+
+    static void Main()
+    {
+        void Expect(LoadCellCalibration t, int expected, int tolerance, string label) =>
+            Check(t.Phase == Phase.Result && Math.Abs(t.Factor - expected) <= tolerance,
+                $"{label} ({t.Phase}, k={t.Factor / 10000.0:F4}, {t.Samples} samples) {t.Problem}");
+        Expect(Sweep(15, 0.9153), 9153, 5, "Nominal threshold");
+        Expect(Sweep(30 * 0.9153, 0.9153, 0.22, 4.6), 9153, 5, "Already compensated with 22% deadzone and preload");
+        Expect(Sweep(30, 0.9153, 0.22, 4.6, noisy: true), 9153, 30, "Deadzone, noise and outliers");
+        Expect(Sweep(15, 0.9153, lag: 0.35), 9153, 15, "35 ms delay");
+        Expect(Sweep(10, 0.85), 8500, 5, "Different hardware response");
+        Expect(Sweep(50, 0.95, max: 0.8), 9500, 5, "Short sweep, limited range");
+        Expect(Sweep(15, 1.0), 10000, 0, "No correction");
+        Expect(Sweep(15, 0.998), 10000, 0, "No correction within tolerance");
+        var fast = Sweep(15, 0.9153, steps: 9);
+        Check(fast.Phase == Phase.More && fast.Problem == Issue.Samples, "Fast pass can be supplemented");
+        var mismatch = Sweep(15, 0.9153, returnFactor: 0.99);
+        Check(mismatch.Phase == Phase.Failed && mismatch.Problem == Issue.Mismatch, "Hysteresis");
+        Check(Sweep(15, 0.9153, nonlinear: true).Phase == Phase.Failed, "Unmodelled nonlinear response");
+        Check(Sweep(15, 0.9153, offset: 0.08).Phase == Phase.Failed, "Unmodelled offset");
+        Check(Sweep(15, 1.08).Phase == Phase.Failed, "Unsupported scale");
+        Check(Sweep(15, 0.42).Phase == Phase.Failed, "Excessive correction");
+        Check(Sweep(100, 0.9153, 0.2).Phase == Phase.Failed, "Insufficient safe range");
+        Check(new LoadCellCalibration(0, 0, 1).Phase == Phase.Failed, "Unset threshold");
+        var broken = new LoadCellCalibration(15, 0, 1);
+        broken.Add(0, 0, 0);
+        broken.Add(1, 1, 0.06);
+        Check(broken.Phase == Phase.Failed, "Stale force samples");
+        var invalid = new LoadCellCalibration(15, 0, 1);
+        invalid.Add(0, double.NaN, 0);
+        Check(invalid.Phase == Phase.Failed, "Invalid pressure");
+        var reversal = new LoadCellCalibration(15, 0, 1);
+        for (int i = 0; i < 8; i++) reversal.Add(i * 0.1, 0, 0);
+        reversal.Add(0.8, 6, 0.4);
+        reversal.Add(0.85, 6, 0.4);
+        reversal.Add(0.9, 2, 0.12);
+        reversal.Add(1, 1, 0.06);
+        Check(reversal.Phase == Phase.Release, "Early reversal starts release");
+        Check(reversal.Guide <= reversal.Position + 0.01, "Guide follows the early turn");
+        for (int i = 11; i < 18; i++) reversal.Add(i * 0.1, 0, 0);
+        Check(reversal.Phase == Phase.More, "Early return preserves partial pass");
+
+        double t = 0;
+        var held = new LoadCellCalibration(15, 0, 1);
+        void Hold(double kg, int count = 1)
+        {
+            for (int j = 0; j < count; j++) held.Add(t += 0.1, kg, 0.9153 * kg / 15);
+        }
+        Hold(0, 9);
+        Hold(6, 250);
+        Check(held.Guide <= held.Position + 0.131, "Pacer waits during a pause");
+        double before = held.Guide;
+        Hold(5.4);
+        Check(held.Guide >= before, "A minor dip never moves the press guide backwards");
+        Hold(12);
+        Hold(6, 25);
+        Hold(0, 8);
+        Check(held.Phase == Phase.More && held.Problem == Issue.Coverage && held.Samples > 250 &&
+              held.Press.Bands == 1, "250 readings at one pressure explain missing coverage");
+        int first = held.Samples;
+        t += 10;
+        held.Continue();
+        Hold(0, 9);
+        for (int i = 1; i <= 82; i++) Hold(i * 0.15);
+        for (int i = 81; i >= 0; i--) Hold(i * 0.15);
+        Hold(0, 8);
+        Check(held.Samples > first && held.Press.Enough && held.Release.Enough, "Both passes kept");
+        Expect(held, 9153, 1, "Retry after pause");
+
+        var dz = new LoadCellCalibration(27.459, 0.22, 1, 0.9153);
+        void Pedal(double kg) => dz.Add(t += 0.1, kg, Math.Max(0.22, kg / 30));
+        for (int i = 0; i < 12; i++) Pedal(4.6);
+        Check(dz.GoalKg == 15 && !dz.Moving, "Wait for movement, cap goal at 15 kg");
+        Pedal(5.4);
+        Check(dz.InDeadzone && dz.Position > 0 && dz.Samples == 0, "Motion is visible before BRAKE rises");
+        for (int i = 55; i <= 153; i++) Pedal(i / 10.0);
+        for (int i = 152; i >= 62; i--) Pedal(i / 10.0);
+        int raw = dz.Readings, usable = dz.Samples;
+        double previous = dz.Position;
+        foreach (double kg in new[] { 5.95, 5.75, 5.5, 5.5, 5.5 }) Pedal(kg);
+        Check(dz.Phase == Phase.Release && dz.InDeadzone && dz.Readings == raw + 5 &&
+              dz.Samples == usable && dz.Position < previous, "BRAKE zero still tracks force down to rest");
+        for (int i = 0; i < 8; i++) Pedal(4.6);
+        Expect(dz, 9153, 1, "Deadzone return does not bias the factor");
+
+        var high = new LoadCellCalibration(15, 0, 1);
+        for (int i = 0; i < 15; i++) high.Add(i * 0.1, 4.6, 0.28);
+        Check(high.Phase == Phase.Rest && high.RestOutputHigh, "Explain high BRAKE at rest");
+        for (int i = 15; i < 25; i++) high.Add(i * 0.1, 0, 0);
+        Check(high.Phase == Phase.Press && !high.RestOutputHigh, "Wait for foot off then start");
+    }
+}
