@@ -219,7 +219,9 @@ on dev `0x41`:
 [INFO]param_manage.c:344 Table 7, Param 6 Written: N
 ```
 
-so the plugin follows dash-initiated (button) switches with the FSR1 regex. The CM2 emits a
+so the plugin follows dash-initiated (button) switches with the FSR1 regex. Each select is an
+EEPROM write, so as on the FSR1 the plugin skips a pick of the page the dash is already on and
+sends at most one select per second (the latest pick wins). The CM2 emits a
 byte-identical line (`param_manage.c:340`; on the indicator firmware Param 6 is its
 indicator mode and Param 8 its brightness, both written by the plugin's meter config), so
 the plugin routes this log by `DashIsCm1` — a mis-latched CM2 would otherwise drive the CM1

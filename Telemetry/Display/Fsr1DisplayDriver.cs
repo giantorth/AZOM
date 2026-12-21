@@ -60,7 +60,7 @@ namespace Azom.Telemetry.Display
         // pair with margin while staying at click cadence; the wheel's own combo-cycle
         // writes at ~0.5 s intervals without wedging, so 1 s host writes have headroom.
         // The gate only delays CONSECUTIVE writes — a lone click emits immediately.
-        private const int ParamWriteMinIntervalMs = 1000;
+        internal const int ParamWriteMinIntervalMs = 1000;
         private int _lastParamWriteMs = Environment.TickCount - ParamWriteMinIntervalMs;
 
         // One-time-per-process guard for the catalog gapless self-check (runs on first Start).

@@ -352,11 +352,13 @@ namespace Azom.Telemetry
                 index = Cm1DisplayEmitter.MinDashboardIndex;
             if (index > Cm1DisplayEmitter.MaxDashboardIndex)
                 index = Cm1DisplayEmitter.MaxDashboardIndex;
-            if (sendToWheel) _plugin.IdleDashboards?.YieldCm1();
+            // A user pick ends the idle page; the dash is on that page, not the stored one.
+            bool idleWasShowing = sendToWheel && (_plugin.IdleDashboards?.YieldCm1() ?? false);
+            bool changed = true;   // no settings → can't dedupe, emit
             if (_plugin.Settings != null)
             {
                 var cur = _plugin.Settings.Cm1ActiveDashboardByGuid;
-                bool changed = cur == null || !cur.TryGetValue(AzomPlugin.Cm1PageGuid, out var prev) || prev != index;
+                changed = cur == null || !cur.TryGetValue(AzomPlugin.Cm1PageGuid, out var prev) || prev != index;
                 if (changed)
                 {
                     // COW, as for the FSR1 index above.
@@ -366,7 +368,8 @@ namespace Azom.Telemetry
                 }
                 if (changed && !sendToWheel) _plugin.SaveSettings();
             }
-            if (sendToWheel)
+            // Dedupe as for the FSR1: the dash persists the index (Table 7 Param 6).
+            if (sendToWheel && (changed || idleWasShowing))
             {
                 Interlocked.Exchange(ref _cm1PendingSelect, index);
                 _plugin.SaveSettings();

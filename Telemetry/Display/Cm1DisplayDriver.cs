@@ -51,6 +51,8 @@ namespace Azom.Telemetry.Display
         private int _tickCounter;
         private readonly List<Cm1DisplayEmitter.Record> _chunkScratch
             = new List<Cm1DisplayEmitter.Record>(Cm1DisplayEmitter.RecordsPerFrame);
+        // Table-7 EEPROM write gate, as on the FSR1 (see Fsr1DisplayDriver.ParamWriteMinIntervalMs).
+        private int _lastParamWriteMs = Environment.TickCount - Fsr1DisplayDriver.ParamWriteMinIntervalMs;
 
         public Cm1DisplayDriver(MozaSerialConnection connection, Func<string, double> resolve)
         {
@@ -132,10 +134,18 @@ namespace Azom.Telemetry.Display
             bool testMode = plugin?.DashboardTestPatternActive ?? false;
             if (!(plugin?.ActiveDashTelemetryEnabled ?? false) && !testMode) { _tickCounter++; return; }
 
-            // Host-initiated dashboard switch (group-0x32/0x81 → dev 0x14).
-            int pending = plugin?.TakePendingCm1Select() ?? -1;
-            if (pending >= 0)
-                _connection.Send(Cm1DisplayEmitter.BuildSelect(pending));
+            // Host-initiated dashboard switch (group-0x32/0x81 → dev 0x14). The pending
+            // slot keeps only the latest pick, so rapid picks coalesce behind the gate.
+            if (plugin != null
+                && unchecked(Environment.TickCount - _lastParamWriteMs) >= Fsr1DisplayDriver.ParamWriteMinIntervalMs)
+            {
+                int pending = plugin.TakePendingCm1Select();
+                if (pending >= 0)
+                {
+                    _connection.Send(Cm1DisplayEmitter.BuildSelect(pending));
+                    _lastParamWriteMs = Environment.TickCount;
+                }
+            }
 
             var resolve = _resolve;
             long testNowMs = testMode ? DashboardTestPattern.NowMs() : 0;
