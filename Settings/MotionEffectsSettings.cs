@@ -50,6 +50,6 @@ namespace Azom.Settings
             }
         }
 
-        public MotionEffectsSettings Clone() => (MotionEffectsSettings)MemberwiseClone();
+        public MotionEffectsSettings Clone() => SettingsCopy.Deep(this);
     }
 }

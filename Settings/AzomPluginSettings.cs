@@ -937,16 +937,7 @@ namespace Azom.Settings
         public int SpeedMs { get; set; } = -1;       // cmd 0x22 BE u16 ms
         public int[]? Color { get; set; }            // packed R<<16|G<<8|B (single)
 
-        public WheelSleepSettings Clone()
-        {
-            return new WheelSleepSettings
-            {
-                Mode = Mode,
-                TimeoutMin = TimeoutMin,
-                SpeedMs = SpeedMs,
-                Color = Color != null ? (int[])Color.Clone() : null,
-            };
-        }
+        public WheelSleepSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -969,19 +960,7 @@ namespace Azom.Settings
         // Null = none saved; a slot of -1 = leave that knob's colour alone.
         public int[]? KnobBreathColors { get; set; }
 
-        public WheelIdleSettings Clone()
-        {
-            return new WheelIdleSettings
-            {
-                TelemetryEffect = TelemetryEffect,
-                ButtonsEffect = ButtonsEffect,
-                KnobEffect = KnobEffect,
-                TelemetrySpeedMs = TelemetrySpeedMs,
-                ButtonsSpeedMs = ButtonsSpeedMs,
-                KnobSpeedMs = KnobSpeedMs,
-                KnobBreathColors = KnobBreathColors != null ? (int[])KnobBreathColors.Clone() : null,
-            };
-        }
+        public WheelIdleSettings Clone() => SettingsCopy.Deep(this);
 
         /// <summary>Set one knob's saved breathing colour, growing the array
         /// (unset slots -1) without mutating one a reader may hold.</summary>
@@ -1021,21 +1000,7 @@ namespace Azom.Settings
         public int RightWheel { get; set; } = -1;
         public List<MultiDialLabel>? Labels { get; set; }   // FF kind=18, by position
 
-        public WheelMultiDialSettings Clone()
-        {
-            List<MultiDialLabel>? labels = null;
-            if (Labels != null)
-            {
-                labels = new List<MultiDialLabel>(Labels.Count);
-                foreach (var l in Labels)
-                    labels.Add(new MultiDialLabel { Left = l?.Left ?? "", Right = l?.Right ?? "" });
-            }
-            return new WheelMultiDialSettings
-            {
-                Enabled = Enabled, Knob = Knob, Left = Left, Right = Right,
-                LeftWheel = LeftWheel, RightWheel = RightWheel, Labels = labels,
-            };
-        }
+        public WheelMultiDialSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -1079,29 +1044,7 @@ namespace Azom.Settings
         /// ignored for this long so contact chatter can't re-fire the action. 0 = off.</summary>
         public int DebounceMs { get; set; } = 20;
 
-        public StalkTruckSimSettings Clone()
-        {
-            var c = new StalkTruckSimSettings
-            {
-                WiperForwardKey = WiperForwardKey,
-                WiperBackKey = WiperBackKey,
-                LightCycleKey = LightCycleKey,
-                IndicatorLeftKey = IndicatorLeftKey,
-                IndicatorRightKey = IndicatorRightKey,
-                IndicatorMinBlinkSeconds = IndicatorMinBlinkSeconds,
-                WiperStageCount = WiperStageCount,
-                WiperForwardWraps = WiperForwardWraps,
-                LightStageCount = LightStageCount,
-                KeyHoldMs = KeyHoldMs,
-                KeyGapMs = KeyGapMs,
-                DebounceMs = DebounceMs,
-                ButtonActions = new Dictionary<int, StalkAction>(),
-            };
-            if (ButtonActions != null)
-                foreach (var kv in ButtonActions)
-                    c.ButtonActions[kv.Key] = kv.Value?.Clone() ?? new StalkAction();
-            return c;
-        }
+        public StalkTruckSimSettings Clone() => SettingsCopy.Deep(this);
 
         /// <summary>Populate the ETS2/ATS default button map (0-based button indices,
         /// i.e. HID button number − 1): light knob 1–3, high beam 4/5, turn signals

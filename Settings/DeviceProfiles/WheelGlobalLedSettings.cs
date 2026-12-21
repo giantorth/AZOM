@@ -97,18 +97,7 @@ namespace Azom.Settings
             }
         }
 
-        public WheelGlobalLedSettings Clone()
-        {
-            var c = new WheelGlobalLedSettings
-            {
-                RpmGlobal = RpmGlobal, ButtonsGlobal = ButtonsGlobal, KnobsGlobal = KnobsGlobal,
-                RpmSeeded = RpmSeeded, ButtonsSeeded = ButtonsSeeded, KnobsSeeded = KnobsSeeded,
-            };
-            CopyGroup(this, c, WheelLedGroup.Rpm);
-            CopyGroup(this, c, WheelLedGroup.Buttons);
-            CopyGroup(this, c, WheelLedGroup.Knobs);
-            return c;
-        }
+        public WheelGlobalLedSettings Clone() => SettingsCopy.Deep(this);
 
         /// <summary>Deep-copy one tab's fields between two stores.</summary>
         internal static void CopyGroup(IWheelLedFields from, IWheelLedFields to, WheelLedGroup g)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Azom.Devices.Haptics;
+using Azom.Settings;
 
 namespace Azom.Devices.MBooster
 {
@@ -526,36 +527,7 @@ namespace Azom.Devices.MBooster
         // percentage is sent straight to the device every frame.
         public int ResponseSpeedPct { get; set; } = 50;
 
-        public MBoosterEffectSettings Clone() =>
-            new MBoosterEffectSettings
-            {
-                Enabled = Enabled,
-                IntensityPct = IntensityPct,
-                FrequencyHz = FrequencyHz,
-                SmoothnessPct = SmoothnessPct,
-                GainPct = GainPct,
-                TriggerLevelPct = TriggerLevelPct,
-                UseCalibratedBitePoint = UseCalibratedBitePoint,
-                BitePointWidthPct = BitePointWidthPct,
-                BitePointMinLengthMs = BitePointMinLengthMs,
-                BitePointMaxLengthMs = BitePointMaxLengthMs,
-                BitePointPredict = BitePointPredict,
-                BitePointPulseRateHz = BitePointPulseRateHz,
-                BitePointDirection = BitePointDirection,
-                BitePointFrequencyMode = BitePointFrequencyMode,
-                BitePointRpmFractionPct = BitePointRpmFractionPct,
-                DecayPct = DecayPct,
-                BrakeFadeOnsetC = BrakeFadeOnsetC,
-                BrakeFadeFullC = BrakeFadeFullC,
-                BrakeFadeAddedTravelMm = BrakeFadeAddedTravelMm,
-                BrakeFadeAddedThresholdPct = BrakeFadeAddedThresholdPct,
-                BrakeFadeSourceFormula = BrakeFadeSourceFormula,
-                BrakeFadeUpdateSec = BrakeFadeUpdateSec,
-                VibrateOnNeutral = VibrateOnNeutral,
-                DebounceMs = DebounceMs,
-                MaxTravelMm = MaxTravelMm,
-                ResponseSpeedPct = ResponseSpeedPct,
-            };
+        public MBoosterEffectSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -608,21 +580,7 @@ namespace Azom.Devices.MBooster
         // Pit House's own factory-enabled state.
         public bool DampingEnabled { get; set; } = true;
 
-        public MBoosterSegmentedDampingSettings Clone() =>
-            new MBoosterSegmentedDampingSettings
-            {
-                Divider1Pressed = Divider1Pressed,
-                Divider2Pressed = Divider2Pressed,
-                Seg1Pressed = Seg1Pressed,
-                Seg2Pressed = Seg2Pressed,
-                Seg3Pressed = Seg3Pressed,
-                Divider1Released = Divider1Released,
-                Divider2Released = Divider2Released,
-                Seg1Released = Seg1Released,
-                Seg2Released = Seg2Released,
-                Seg3Released = Seg3Released,
-                DampingEnabled = DampingEnabled,
-            };
+        public MBoosterSegmentedDampingSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -665,18 +623,7 @@ namespace Azom.Devices.MBooster
         public float FrequencyHz { get; set; } = 50;
         public int IntensityPct { get; set; } = 50; // 0..100
 
-        public MBoosterCustomEffect Clone() =>
-            new MBoosterCustomEffect
-            {
-                Id = Id,
-                Name = Name,
-                Enabled = Enabled,
-                Formula = Formula,
-                ThresholdEnabled = ThresholdEnabled,
-                Threshold = Threshold,
-                FrequencyHz = FrequencyHz,
-                IntensityPct = IntensityPct,
-            };
+        public MBoosterCustomEffect Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -819,45 +766,7 @@ namespace Azom.Devices.MBooster
         public MBoosterEffectSettings BitePoint { get; set; } = new MBoosterEffectSettings { FrequencyHz = 40, TriggerLevelPct = 50, SmoothnessPct = 100 };
         public List<MBoosterCustomEffect> CustomEffects { get; set; } = new List<MBoosterCustomEffect>();
 
-        public MBoosterPedalSettings Clone() =>
-            new MBoosterPedalSettings
-            {
-                Direction = Direction,
-                Min = Min,
-                Max = Max,
-                CurveY = CurveY == null ? null : (float[])CurveY.Clone(),
-                CurveX = CurveX == null ? null : (float[])CurveX.Clone(),
-                HardwareCurveY = HardwareCurveY == null ? null : (float[])HardwareCurveY.Clone(),
-                SensorOutputRatioPct = SensorOutputRatioPct,
-                MaxThresholdKg = MaxThresholdKg,
-                InputCurveY = InputCurveY == null ? null : (float[])InputCurveY.Clone(),
-                InputCurveX = InputCurveX == null ? null : (float[])InputCurveX.Clone(),
-                InputCurveEndY = InputCurveEndY,
-                DeadzoneKg = DeadzoneKg,
-                MaxForceKg = MaxForceKg,
-                TravelStartMm = TravelStartMm,
-                TravelEndMm = TravelEndMm,
-                EndstopFrontStiffness = EndstopFrontStiffness,
-                EndstopEndStiffness = EndstopEndStiffness,
-                NaturalFrictionPct = NaturalFrictionPct,
-                NaturalFrictionEnabled = NaturalFrictionEnabled,
-                DampingPressPct = DampingPressPct,
-                DampingReleasePct = DampingReleasePct,
-                SegmentedDamping = SegmentedDamping?.Clone() ?? new MBoosterSegmentedDampingSettings(),
-                AutoBiteFeel = AutoBiteFeel?.Clone(),
-                AutoDeadzone = AutoDeadzone,
-                Abs = Abs?.Clone() ?? new MBoosterEffectSettings(),
-                Lockup = Lockup?.Clone() ?? new MBoosterEffectSettings(),
-                Threshold = Threshold?.Clone() ?? new MBoosterEffectSettings(),
-                Engine = Engine?.Clone() ?? new MBoosterEffectSettings(),
-                RoadTexture = RoadTexture?.Clone() ?? new MBoosterEffectSettings(),
-                TractionControl = TractionControl?.Clone() ?? new MBoosterEffectSettings(),
-                WheelSpin = WheelSpin?.Clone() ?? new MBoosterEffectSettings(),
-                GearShift = GearShift?.Clone() ?? new MBoosterEffectSettings(),
-                GForce = GForce?.Clone() ?? new MBoosterEffectSettings(),
-                BitePoint = BitePoint?.Clone() ?? new MBoosterEffectSettings(),
-                CustomEffects = CustomEffects?.Select(c => c.Clone()).ToList() ?? new List<MBoosterCustomEffect>(),
-            };
+        public MBoosterPedalSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -1187,54 +1096,7 @@ namespace Azom.Devices.MBooster
         // the host unit. -1 = no override.
         public int SleepMinutes { get; set; } = -1;
 
-        public MBoosterDeviceSettings Clone()
-        {
-            return new MBoosterDeviceSettings
-            {
-                Role = Role,
-                AxisRoles = AxisRoles == null ? null : (MBoosterRole[])AxisRoles.Clone(),
-                Pedals = Pedals == null
-                    ? new Dictionary<int, MBoosterPedalSettings>()
-                    : Pedals.ToDictionary(kv => kv.Key, kv => kv.Value?.Clone() ?? new MBoosterPedalSettings()),
-                Abs = Abs?.Clone() ?? new MBoosterEffectSettings(),
-                TractionControl = TractionControl?.Clone() ?? new MBoosterEffectSettings(),
-                WheelSpin = WheelSpin?.Clone() ?? new MBoosterEffectSettings(),
-                GearShift = GearShift?.Clone() ?? new MBoosterEffectSettings(),
-                GForce = GForce?.Clone() ?? new MBoosterEffectSettings(),
-                Lockup = Lockup?.Clone() ?? new MBoosterEffectSettings(),
-                Threshold = Threshold?.Clone() ?? new MBoosterEffectSettings(),
-                BitePoint = BitePoint?.Clone() ?? new MBoosterEffectSettings(),
-                Engine = Engine?.Clone() ?? new MBoosterEffectSettings(),
-                RoadTexture = RoadTexture?.Clone() ?? new MBoosterEffectSettings(),
-                BrakeFade = BrakeFade?.Clone() ?? new MBoosterEffectSettings(),
-                CustomEffects = CustomEffects?.Select(c => c.Clone()).ToList() ?? new List<MBoosterCustomEffect>(),
-                Direction = Direction,
-                Min = Min,
-                Max = Max,
-                CurveY = CurveY == null ? null : (float[])CurveY.Clone(),
-                CurveX = CurveX == null ? null : (float[])CurveX.Clone(),
-                HardwareCurveY = HardwareCurveY == null ? null : (float[])HardwareCurveY.Clone(),
-                SensorOutputRatioPct = SensorOutputRatioPct,
-                MaxThresholdKg = MaxThresholdKg,
-                InputCurveY = InputCurveY == null ? null : (float[])InputCurveY.Clone(),
-                InputCurveX = InputCurveX == null ? null : (float[])InputCurveX.Clone(),
-                InputCurveEndY = InputCurveEndY,
-                DeadzoneKg = DeadzoneKg,
-                MaxForceKg = MaxForceKg,
-                TravelStartMm = TravelStartMm,
-                TravelEndMm = TravelEndMm,
-                EndstopFrontStiffness = EndstopFrontStiffness,
-                EndstopEndStiffness = EndstopEndStiffness,
-                NaturalFrictionPct = NaturalFrictionPct,
-                NaturalFrictionEnabled = NaturalFrictionEnabled,
-                DampingPressPct = DampingPressPct,
-                DampingReleasePct = DampingReleasePct,
-                SegmentedDamping = SegmentedDamping?.Clone() ?? new MBoosterSegmentedDampingSettings(),
-                AutoBiteFeel = AutoBiteFeel?.Clone(),
-                AutoDeadzone = AutoDeadzone,
-                SleepMinutes = SleepMinutes,
-            };
-        }
+        public MBoosterDeviceSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>

@@ -78,43 +78,7 @@ namespace Azom.Settings
         // games): AzomPluginSettings.WheelTelemetryEnabledByPageGuid /
         // WheelMzdashFolderByPageGuid.
 
-        public WheelOverride Clone()
-        {
-            return new WheelOverride
-            {
-                WheelTelemetryMode = WheelTelemetryMode,
-                WheelKnobLedMode = WheelKnobLedMode,
-                WheelButtonsLedMode = WheelButtonsLedMode,
-                WheelRpmBrightness = WheelRpmBrightness,
-                WheelButtonsBrightness = WheelButtonsBrightness,
-                WheelFlagsBrightness = WheelFlagsBrightness,
-                WheelESRpmBrightness = WheelESRpmBrightness,
-                WheelRpmIndicatorMode = WheelRpmIndicatorMode,
-                WheelRpmDisplayMode = WheelRpmDisplayMode,
-                WheelPaddlesMode = WheelPaddlesMode,
-                WheelClutchPoint = WheelClutchPoint,
-                WheelKnobMode = WheelKnobMode,
-                WheelStickMode = WheelStickMode,
-                WheelKnobSignalModes = WheelKnobSignalModes != null ? (int[])WheelKnobSignalModes.Clone() : null,
-                WheelRpmColors = WheelRpmColors != null ? (int[])WheelRpmColors.Clone() : null,
-                WheelRpmBlinkColors = WheelRpmBlinkColors != null ? (int[])WheelRpmBlinkColors.Clone() : null,
-                WheelButtonColors = WheelButtonColors != null ? (int[])WheelButtonColors.Clone() : null,
-                WheelButtonDefaultDuringTelemetry = WheelButtonDefaultDuringTelemetry != null
-                    ? (bool[])WheelButtonDefaultDuringTelemetry.Clone() : null,
-                WheelFlagColors = WheelFlagColors != null ? (int[])WheelFlagColors.Clone() : null,
-                WheelIdleColor = WheelIdleColor != null ? (int[])WheelIdleColor.Clone() : null,
-                WheelESRpmColors = WheelESRpmColors != null ? (int[])WheelESRpmColors.Clone() : null,
-                WheelKnobPrimaryColors = WheelKnobPrimaryColors != null
-                    ? (int[])WheelKnobPrimaryColors.Clone() : null,
-                WheelKnobRingColors = WheelKnobRingColors != null
-                    ? (int[])WheelKnobRingColors.Clone() : null,
-                WheelKnobRingBrightness = WheelKnobRingBrightness,
-                WheelKnobDefaultDuringTelemetry = WheelKnobDefaultDuringTelemetry,
-                WheelKnobStaticTimeoutMs = WheelKnobStaticTimeoutMs,
-                TelemetryProfileName = TelemetryProfileName,
-                TelemetryMzdashPath = TelemetryMzdashPath,
-            };
-        }
+        public WheelOverride Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -137,12 +101,7 @@ namespace Azom.Settings
         /// <summary>Output offset added after Scale; null = 0.0.</summary>
         public double? Bias { get; set; }
 
-        public Fsr1FieldMapping Clone() =>
-            new Fsr1FieldMapping
-            {
-                Property = Property, InMin = InMin, InMax = InMax,
-                Scale = Scale, Bias = Bias,
-            };
+        public Fsr1FieldMapping Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -188,24 +147,7 @@ namespace Azom.Settings
         public bool GearShiftVibrateOnNeutral { get; set; } = false;
         public int GearShiftDebounceMs { get; set; } = 500;
 
-        public Ab9Settings Clone()
-        {
-            return new Ab9Settings
-            {
-                Mode = Mode,
-                InputMode = InputMode,
-                MechanicalResistance = MechanicalResistance,
-                Spring = Spring,
-                NaturalDamping = NaturalDamping,
-                NaturalFriction = NaturalFriction,
-                MaxTorqueLimit = MaxTorqueLimit,
-                EngineVibrationIntensity = EngineVibrationIntensity,
-                EngineVibrationFrequency = EngineVibrationFrequency,
-                GearShiftVibrationIntensity = GearShiftVibrationIntensity,
-                GearShiftVibrateOnNeutral = GearShiftVibrateOnNeutral,
-                GearShiftDebounceMs = GearShiftDebounceMs,
-            };
-        }
+        public Ab9Settings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>How a channel's trigger gates it.</summary>
@@ -286,23 +228,7 @@ namespace Azom.Settings
             return lo + raw01 * (hi - lo);
         }
 
-        public BaseLfeChannel Clone() => new BaseLfeChannel
-        {
-            Enabled = Enabled,
-            Mode = Mode,
-            TriggerMode = TriggerMode,
-            TriggerFormula = TriggerFormula,
-            Frequency = Frequency,
-            FrequencyFormula = FrequencyFormula,
-            FrequencyMin = FrequencyMin,
-            FrequencyMax = FrequencyMax,
-            Intensity = Intensity,
-            IntensityFormula = IntensityFormula,
-            Smoothness = Smoothness,
-            SmoothnessFormula = SmoothnessFormula,
-            VibrateOnNeutral = VibrateOnNeutral,
-            DebounceMs = DebounceMs,
-        };
+        public BaseLfeChannel Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -378,15 +304,7 @@ namespace Azom.Settings
             }
         }
 
-        public BaseLfeSettings Clone()
-        {
-            return new BaseLfeSettings
-            {
-                Engine = Engine?.Clone() ?? new BaseLfeChannel(),
-                Abs = Abs?.Clone() ?? new BaseLfeChannel(),
-                Gearshift = Gearshift?.Clone() ?? new BaseLfeChannel(),
-            };
-        }
+        public BaseLfeSettings Clone() => SettingsCopy.Deep(this);
 
         // ── Built-in preset factories (the original preset buttons) ───────────
         // The base SUMS concurrent channels, so these drive all 3 slots as summed
@@ -447,7 +365,7 @@ namespace Azom.Settings
         public string Name { get; set; } = "";
         public bool BuiltIn { get; set; } = false;
         public BaseLfeSettings Settings { get; set; } = new BaseLfeSettings();
-        public BaseLfePreset Clone() => new BaseLfePreset { Name = Name, BuiltIn = BuiltIn, Settings = Settings?.Clone() ?? new BaseLfeSettings() };
+        public BaseLfePreset Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -500,24 +418,7 @@ namespace Azom.Settings
             return lo + raw01 * (hi - lo);
         }
 
-        public PedalHapticsEffect Clone() => new PedalHapticsEffect
-        {
-            Enabled = Enabled,
-            Throttle = Throttle,
-            Brake = Brake,
-            Clutch = Clutch,
-            TriggerMode = TriggerMode,
-            TriggerFormula = TriggerFormula,
-            Frequency = Frequency,
-            FrequencyFormula = FrequencyFormula,
-            FrequencyMin = FrequencyMin,
-            FrequencyMax = FrequencyMax,
-            Intensity = Intensity,
-            IntensityFormula = IntensityFormula,
-            PulseMs = PulseMs,
-            VibrateOnNeutral = VibrateOnNeutral,
-            DebounceMs = DebounceMs,
-        };
+        public PedalHapticsEffect Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -588,18 +489,7 @@ namespace Azom.Settings
             _ => RoadTexture ??= new PedalHapticsEffect(),
         };
 
-        public PedalHapticsSettings Clone() => new PedalHapticsSettings
-        {
-            TractionControl = TractionControl?.Clone() ?? new PedalHapticsEffect(),
-            Abs = Abs?.Clone() ?? new PedalHapticsEffect(),
-            Lockup = Lockup?.Clone() ?? new PedalHapticsEffect(),
-            BrakeThreshold = BrakeThreshold?.Clone() ?? new PedalHapticsEffect(),
-            Engine = Engine?.Clone() ?? new PedalHapticsEffect(),
-            ClutchBite = ClutchBite?.Clone() ?? new PedalHapticsEffect(),
-            GearShift = GearShift?.Clone() ?? new PedalHapticsEffect(),
-            WheelSlip = WheelSlip?.Clone() ?? new PedalHapticsEffect(),
-            RoadTexture = RoadTexture?.Clone() ?? new PedalHapticsEffect(),
-        };
+        public PedalHapticsSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
