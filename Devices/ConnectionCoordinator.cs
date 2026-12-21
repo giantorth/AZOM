@@ -132,7 +132,7 @@ namespace Azom.Devices
                 // may have cleared those already, and the base must still re-probe on
                 // the new port. Self-skips when a caller above already reset it.
                 if (_detectionState.BaseDetected)
-                    _plugin.ResetBaseDetection("Serial reconnecting — resetting base detection");
+                    _plugin.ResetBaseDetection("Serial reconnecting — resetting base detection", _deviceManager, baseGone: true);
 
                 if (_connection.Connect())
                 {
@@ -508,10 +508,8 @@ namespace Azom.Devices
             // must re-land on the base-aux pipe. Clear base flags so the base-aux
             // prober re-detects (mirrors OnBaseDisconnected's intent without losing
             // the physical base — it's still plugged in).
-            _detectionState.ResetBase();
-            _detectionState.BaseOwner = null;
-            _data.ClearBaseIdentity();
-            _data.BaseSettingsRead = false;
+            _plugin.ResetBaseDetection("Base moved off the primary — re-detecting it on its own pipe",
+                _deviceManager, baseGone: false);
             // Peripherals the primary detected behind the base aren't on the hub.
             _plugin.DeviceProber.ReleasePeripheralOwnership();
             try { _plugin.PendingResponses.Clear(); } catch { }
@@ -798,14 +796,8 @@ namespace Azom.Devices
         internal void OnBaseDisconnected()
         {
             if (AzomPlugin.IsShuttingDown) return;
-            _detectionState.ResetBase();
-            _data.IsBaseConnected = false;
-            _data.ClearBaseIdentity();
-            _data.BaseSettingsRead = false;
-            Hardware.HardwareApplier.OnBaseLost();
-            var baseDm = _baseManager?.DeviceManager;
-            if (baseDm != null && ReferenceEquals(_detectionState.BaseOwner, baseDm))
-                _detectionState.BaseOwner = null;
+            _plugin.ResetBaseDetection("Base pipe disconnected — resetting base detection",
+                _baseManager?.DeviceManager, baseGone: true);
             try { _baseManager?.PendingResponses?.Clear(); } catch { }
         }
     }

@@ -164,30 +164,37 @@ namespace Azom
             // UNGATED, unlike the wheel reset above: an earlier rim reset may have
             // already cleared the wheel/dash flags, and the base state would then
             // survive a real disconnect with nothing left to re-probe it.
-            ResetBaseDetection("Serial disconnect — resetting base detection");
+            ResetBaseDetection("Serial disconnect — resetting base detection", _deviceManager, baseGone: true);
         }
 
         /// <summary>
-        /// Drop wheelbase detection + identity so the prober re-runs the base detect
-        /// cascade on the next connection. Call ONLY when the base itself is gone
-        /// (connection loss, deliberate disable) — never for a rim hot-swap, which
-        /// leaves the base attached; see <see cref="ResetWheelDetection"/>.
+        /// Drop wheelbase detection + identity so a prober re-runs the base detect
+        /// cascade: the one reset for every way the base leaves a pipe. Never for a rim
+        /// hot-swap, which leaves the base attached; see <see cref="ResetWheelDetection"/>.
+        /// <para><paramref name="pipe"/> is the pipe the base was on: ownership drops
+        /// only if it held it, so a base on another pipe keeps its own.</para>
+        /// <para><paramref name="baseGone"/>: the base itself went away (connection
+        /// loss, deliberate disable), not just moved to another pipe — it also stops
+        /// counting as connected, and the base cfg cache drops what only held for it
+        /// (<see cref="Hardware.HardwareApplier.OnBaseLost"/>).</para>
         /// </summary>
-        internal void ResetBaseDetection(string reason)
+        internal void ResetBaseDetection(string reason, MozaDeviceManager? pipe, bool baseGone)
         {
             if (_data == null) return;
             MozaLog.Debug($"[AZOM] {reason}");
             DetectionState.ResetBase();
             _data.ClearBaseIdentity();
             _data.BaseSettingsRead = false;
-            HardwareApplier.OnBaseLost();
+            if (baseGone)
+            {
+                _data.IsBaseConnected = false;
+                Hardware.HardwareApplier.OnBaseLost();
+            }
             // Half-received main-model-name chunks must not recombine with the next
             // base's reply.
             _baseModelChunk1 = null;
             _baseModelChunk2 = null;
-            // Ownership only drops if the pipe that went away was the owner; a base
-            // on the dedicated base-aux pipe keeps its own.
-            if (ReferenceEquals(DetectionState.BaseOwner, _deviceManager))
+            if (pipe != null && ReferenceEquals(DetectionState.BaseOwner, pipe))
                 DetectionState.BaseOwner = null;
         }
 
