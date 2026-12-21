@@ -154,11 +154,11 @@ namespace Azom.UI
             return c.AxisRole(_mboosterEffectPedalIndex, s);
         }
 
-        private void MBoosterY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, _ => SetMBoosterCurveY());
-        private void MBoosterY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, _ => SetMBoosterCurveY());
-        private void MBoosterY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, _ => SetMBoosterCurveY());
-        private void MBoosterY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, _ => SetMBoosterCurveY());
-        private void MBoosterY6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, _ => SetMBoosterCurveY());
+        private void MBoosterY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, _ => SetMBoosterCurveY());
+        private void MBoosterY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, _ => SetMBoosterCurveY());
+        private void MBoosterY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, _ => SetMBoosterCurveY());
+        private void MBoosterY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, _ => SetMBoosterCurveY());
+        private void MBoosterY6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, _ => SetMBoosterCurveY());
 
         // Y only, as Pit House's preset buttons (Linear: y1..y4 alone, the
         // range untouched).
@@ -221,12 +221,12 @@ namespace Azom.UI
             PushMBoosterFeelCurve(s);
         }
 
-        private void MBoosterInputY1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnDataSliderChanged(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(0, (float)v));
-        private void MBoosterInputY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnDataSliderChanged(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(1, (float)v));
-        private void MBoosterInputY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnDataSliderChanged(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(2, (float)v));
-        private void MBoosterInputY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnDataSliderChanged(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(3, (float)v));
-        private void MBoosterInputY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnDataSliderChanged(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(4, (float)v));
-        private void MBoosterInputY6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnDataSliderChanged(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(5, (float)v));
+        private void MBoosterInputY1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(0, (float)v));
+        private void MBoosterInputY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(1, (float)v));
+        private void MBoosterInputY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(2, (float)v));
+        private void MBoosterInputY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(3, (float)v));
+        private void MBoosterInputY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(4, (float)v));
+        private void MBoosterInputY6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v => SetMBoosterInputCurveY(5, (float)v));
 
         // Pedal Feel node X position (0-100% of the Deadzone-Max Force span)
         // — CONFIRMED real hardware calibration alongside InputCurveY (see
@@ -244,16 +244,16 @@ namespace Azom.UI
             PushMBoosterFeelCurve(s);
         }
 
-        private void MBoosterInputX1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => SetMBoosterInputCurveX(0, v));
-        private void MBoosterInputX2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => SetMBoosterInputCurveX(1, v));
-        private void MBoosterInputX3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => SetMBoosterInputCurveX(2, v));
-        private void MBoosterInputX4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => SetMBoosterInputCurveX(3, v));
-        private void MBoosterInputX5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => SetMBoosterInputCurveX(4, v));
-        private void MBoosterInputX6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => SetMBoosterInputCurveX(5, v));
+        private void MBoosterInputX1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => SetMBoosterInputCurveX(0, v));
+        private void MBoosterInputX2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => SetMBoosterInputCurveX(1, v));
+        private void MBoosterInputX3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => SetMBoosterInputCurveX(2, v));
+        private void MBoosterInputX4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => SetMBoosterInputCurveX(3, v));
+        private void MBoosterInputX5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => SetMBoosterInputCurveX(4, v));
+        private void MBoosterInputX6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => SetMBoosterInputCurveX(5, v));
 
         // The graph's last point (see MBoosterDeviceSettings.InputCurveEndY) —
         // moves on its own; only the Max Force slider rescales the graph.
-        private void MBoosterInputEndYSlider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnDataSliderChanged(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v =>
+        private void MBoosterInputEndYSlider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v =>
         {
             var cfg = CurrentMBoosterEffectTarget();
             if (cfg == null || MBoosterAutoBiteActive(cfg)) return;
@@ -512,7 +512,7 @@ namespace Azom.UI
         {
             UpdateMBoosterFeelAxis();
             UpdateMBoosterThresholdMarker();
-            OnIntSliderChanged(e.NewValue, MBoosterMaxForceValue, "", v =>
+            _slider.Int(e.NewValue, MBoosterMaxForceValue, "", v =>
             {
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
@@ -549,7 +549,7 @@ namespace Azom.UI
         {
             // View-only, so it also follows suppressed seeds.
             UpdateMBoosterThresholdMarker();
-            OnIntSliderChanged(e.NewValue, MBoosterMaxThresholdValue, "", v =>
+            _slider.Int(e.NewValue, MBoosterMaxThresholdValue, "", v =>
             {
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
@@ -571,7 +571,7 @@ namespace Azom.UI
         {
             // View-only, so it also follows suppressed seeds.
             UpdateMBoosterFeelCurveWeight();
-            OnIntSliderChanged(e.NewValue, MBoosterEndstopFrontValue, "", v =>
+            _slider.Int(e.NewValue, MBoosterEndstopFrontValue, "", v =>
             {
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
@@ -585,7 +585,7 @@ namespace Azom.UI
         private void MBoosterEndstopEndSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             UpdateMBoosterFeelCurveWeight();
-            OnIntSliderChanged(e.NewValue, MBoosterEndstopEndValue, "", v =>
+            _slider.Int(e.NewValue, MBoosterEndstopEndValue, "", v =>
             {
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
@@ -611,7 +611,7 @@ namespace Azom.UI
         private void MBoosterNaturalFrictionSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             UpdateMBoosterFeelCurveWeight();
-            OnIntSliderChanged(e.NewValue, MBoosterNaturalFrictionValue, "", v =>
+            _slider.Int(e.NewValue, MBoosterNaturalFrictionValue, "", v =>
             {
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;

@@ -58,15 +58,10 @@
                 <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
             </Style>
-            <!-- Editable slider value: looks like plain value text
-                 while idle, reveals editable chrome on hover/focus. KeyDown +
-                 LostFocus handlers in code-behind parse the typed value and
-                 push it back to the paired Slider via Tag (which is bound to
-                 the slider with ElementName). GotFocus strips the unit suffix
-                 (e.g. "100%" → "100") and selects the digits so the user can
-                 only edit the numeric portion. -->
+            <!-- Editable slider value: looks like plain value text while idle,
+                 reveals editable chrome on hover/focus. Pair it with its slider
+                 through ui:SliderValueBox.Slider. -->
             <Style x:Key="SliderValueEditBox" TargetType="TextBox">
-                <EventSetter Event="GotFocus" Handler="SliderValueBox_GotFocus"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
                 <!-- Wide enough for the longest canonical value in any box —
@@ -576,7 +571,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeEngineFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeEngineFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="100"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeEngineFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeEngineFrequencySlider}" Text="100"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeEngineFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="engine:frequency" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -597,7 +592,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeEngineIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeEngineIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="50"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeEngineIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeEngineIntensity}" Text="50"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeEngineIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="engine:intensity" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -606,7 +601,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeEngineSmoothnessValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeEngineSmoothness}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="100"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeEngineSmoothnessValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeEngineSmoothness}" Text="100"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeEngineSmoothnessCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="engine:smoothness" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -621,7 +616,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="BaseLfeEngineDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeEngineDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="50 ms"/>
+                                            <TextBox Grid.Column="1" x:Name="BaseLfeEngineDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeEngineDebounceSlider}" Text="50 ms"/>
                                         </Grid>
                                         <Slider x:Name="BaseLfeEngineDebounceSlider" Tag="engine" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="BaseLfeDebounce_ValueChanged"/>
                                     </StackPanel>
@@ -649,7 +644,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeAbsFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeAbsFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="100"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeAbsFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeAbsFrequencySlider}" Text="100"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeAbsFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="abs:frequency" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -670,7 +665,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeAbsIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeAbsIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="50"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeAbsIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeAbsIntensity}" Text="50"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeAbsIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="abs:intensity" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -679,7 +674,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeAbsSmoothnessValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeAbsSmoothness}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="100"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeAbsSmoothnessValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeAbsSmoothness}" Text="100"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeAbsSmoothnessCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="abs:smoothness" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -694,7 +689,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="BaseLfeAbsDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeAbsDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="50 ms"/>
+                                            <TextBox Grid.Column="1" x:Name="BaseLfeAbsDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeAbsDebounceSlider}" Text="50 ms"/>
                                         </Grid>
                                         <Slider x:Name="BaseLfeAbsDebounceSlider" Tag="abs" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="BaseLfeDebounce_ValueChanged"/>
                                     </StackPanel>
@@ -722,7 +717,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeGearshiftFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="100"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeGearshiftFrequencySlider}" Text="100"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeGearshiftFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="gearshift:frequency" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -743,7 +738,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeGearshiftIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="50"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeGearshiftIntensity}" Text="50"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeGearshiftIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="gearshift:intensity" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -752,7 +747,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftSmoothnessValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeGearshiftSmoothness}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="100"/>
+                                        <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftSmoothnessValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeGearshiftSmoothness}" Text="100"/>
                                         <TextBlock Grid.Column="2" x:Name="BaseLfeGearshiftSmoothnessCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="gearshift:smoothness" Click="BaseLfeFx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -767,7 +762,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=BaseLfeGearshiftDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="50 ms"/>
+                                            <TextBox Grid.Column="1" x:Name="BaseLfeGearshiftDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=BaseLfeGearshiftDebounceSlider}" Text="50 ms"/>
                                         </Grid>
                                         <Slider x:Name="BaseLfeGearshiftDebounceSlider" Tag="gearshift" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="BaseLfeDebounce_ValueChanged"/>
                                     </StackPanel>
@@ -862,8 +857,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ButtonThreshold}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="HandbrakeThresholdSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeThresholdSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="HandbrakeThresholdValue" Style="{StaticResource RedSliderValueEditBox}"
-                                                     Tag="{Binding ElementName=HandbrakeThresholdSlider}"
-                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeThresholdSlider}"
                                                      Text="50%"/>
                                     </Grid>
                                     <StackPanel Orientation="Horizontal" Margin="0,8">
@@ -879,8 +873,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_RangeStart}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="HandbrakeMinSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeMinSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="HandbrakeMinValue" Style="{StaticResource RedSliderValueEditBox}"
-                                                     Tag="{Binding ElementName=HandbrakeMinSlider}"
-                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeMinSlider}"
                                                      Text="0%"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -892,8 +885,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_RangeEnd}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="HandbrakeMaxSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeMaxSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="HandbrakeMaxValue" Style="{StaticResource RedSliderValueEditBox}"
-                                                     Tag="{Binding ElementName=HandbrakeMaxSlider}"
-                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeMaxSlider}"
                                                      Text="100%"/>
                                     </Grid>
                                 </StackPanel>
@@ -992,7 +984,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12TcFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12TcFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12TcFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12TcFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12TcFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="tc:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1009,7 +1001,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12TcIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12TcIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12TcIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12TcIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12TcIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="tc:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1019,7 +1011,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12TcPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12TcPulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12TcPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12TcPulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12TcPulseSlider" Tag="tc" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1030,7 +1022,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12TcDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12TcDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12TcDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12TcDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12TcDebounceSlider" Tag="tc" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1062,7 +1054,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12AbsFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12AbsFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12AbsFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12AbsFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12AbsFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="abs:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1079,7 +1071,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12AbsIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12AbsIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12AbsIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12AbsIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12AbsIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="abs:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1089,7 +1081,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12AbsPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12AbsPulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12AbsPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12AbsPulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12AbsPulseSlider" Tag="abs" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1100,7 +1092,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12AbsDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12AbsDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12AbsDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12AbsDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12AbsDebounceSlider" Tag="abs" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1132,7 +1124,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12LockupFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12LockupFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12LockupFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12LockupFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12LockupFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="lockup:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1149,7 +1141,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12LockupIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12LockupIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12LockupIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12LockupIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12LockupIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="lockup:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1159,7 +1151,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12LockupPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12LockupPulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12LockupPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12LockupPulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12LockupPulseSlider" Tag="lockup" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1170,7 +1162,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12LockupDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12LockupDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12LockupDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12LockupDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12LockupDebounceSlider" Tag="lockup" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1202,7 +1194,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12ThresholdFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12ThresholdFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12ThresholdFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12ThresholdFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12ThresholdFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="threshold:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1219,7 +1211,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12ThresholdIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12ThresholdIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12ThresholdIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12ThresholdIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12ThresholdIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="threshold:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1229,7 +1221,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12ThresholdPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12ThresholdPulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12ThresholdPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12ThresholdPulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12ThresholdPulseSlider" Tag="threshold" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1240,7 +1232,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12ThresholdDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12ThresholdDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12ThresholdDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12ThresholdDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12ThresholdDebounceSlider" Tag="threshold" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1272,7 +1264,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12EngineFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12EngineFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12EngineFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12EngineFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12EngineFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="engine:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1289,7 +1281,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12EngineIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12EngineIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12EngineIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12EngineIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12EngineIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="engine:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1299,7 +1291,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12EnginePulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12EnginePulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12EnginePulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12EnginePulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12EnginePulseSlider" Tag="engine" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1310,7 +1302,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12EngineDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12EngineDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12EngineDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12EngineDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12EngineDebounceSlider" Tag="engine" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1342,7 +1334,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12BiteFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12BiteFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12BiteFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12BiteFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12BiteFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="bite:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1359,7 +1351,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12BiteIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12BiteIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12BiteIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12BiteIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12BiteIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="bite:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1369,7 +1361,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12BitePulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12BitePulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12BitePulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12BitePulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12BitePulseSlider" Tag="bite" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1380,7 +1372,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12BiteDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12BiteDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12BiteDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12BiteDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12BiteDebounceSlider" Tag="bite" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1412,7 +1404,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12GearFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12GearFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12GearFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12GearFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12GearFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="gear:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1429,7 +1421,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12GearIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12GearIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12GearIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12GearIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12GearIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="gear:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1439,7 +1431,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12GearPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12GearPulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12GearPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12GearPulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12GearPulseSlider" Tag="gear" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1450,7 +1442,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12GearDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12GearDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12GearDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12GearDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12GearDebounceSlider" Tag="gear" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1482,7 +1474,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_FrequencyHz}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12SlipFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12SlipFrequencySlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12SlipFrequencyValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12SlipFrequencySlider}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12SlipFrequencyCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="slip:frequency" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1499,7 +1491,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12SlipIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12SlipIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12SlipIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12SlipIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12SlipIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="slip:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1509,7 +1501,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12SlipPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12SlipPulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12SlipPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12SlipPulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12SlipPulseSlider" Tag="slip" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1520,7 +1512,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12SlipDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12SlipDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12SlipDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12SlipDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12SlipDebounceSlider" Tag="slip" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1559,7 +1551,7 @@
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" x:Name="S12RoadIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12RoadIntensity}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                        <TextBox Grid.Column="1" x:Name="S12RoadIntensityValue" Width="58" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12RoadIntensity}"/>
                                         <TextBlock Grid.Column="2" x:Name="S12RoadIntensityCalc" Visibility="Collapsed" Foreground="{StaticResource CyanBrush}" FontFamily="{StaticResource FontMono}" FontSize="13" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
                                         <Button Grid.Column="3" Tag="road:intensity" Click="S12Fx_Click" ToolTip="{x:Static res:Strings.Tooltip_EditFormula}" Width="34" Height="22" Padding="2" Margin="4,0,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"><TextBlock Text="𝑓(𝑥)" FontFamily="Cambria Math, Segoe UI" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}"/></Button>
                                     </Grid>
@@ -1569,7 +1561,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseLength}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12RoadPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12RoadPulseSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12RoadPulseValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12RoadPulseSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12RoadPulseSlider" Tag="road" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Pulse_ValueChanged"/>
                                         <Grid Margin="0,6,0,0">
@@ -1580,7 +1572,7 @@
                                         <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource LfeLabel}" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" x:Name="S12RoadDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" Tag="{Binding ElementName=S12RoadDebounceSlider}" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                            <TextBox Grid.Column="1" x:Name="S12RoadDebounceValue" Width="58" Margin="0,0,38,0" Style="{StaticResource SliderValueEditBox}" ui:SliderValueBox.Slider="{Binding ElementName=S12RoadDebounceSlider}"/>
                                         </Grid>
                                         <Slider x:Name="S12RoadDebounceSlider" Tag="road" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" Margin="0,2,0,0" ValueChanged="S12Debounce_ValueChanged"/>
                                     </StackPanel>
@@ -1678,8 +1670,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_MechanicalResistance}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9MechResistanceSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="Ab9MechResistanceSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9MechResistanceValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=Ab9MechResistanceSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=Ab9MechResistanceSlider}"
                                                  Text="50"/>
                                 </Grid>
                                 <Grid Margin="0,4">
@@ -1691,8 +1682,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Spring}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9SpringSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="Ab9SpringSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9SpringValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=Ab9SpringSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=Ab9SpringSlider}"
                                                  Text="50"/>
                                 </Grid>
                                 <Grid Margin="0,4">
@@ -1704,8 +1694,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_NaturalDamping}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9DampingSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="Ab9DampingSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9DampingValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=Ab9DampingSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=Ab9DampingSlider}"
                                                  Text="50"/>
                                 </Grid>
                                 <Grid Margin="0,4">
@@ -1717,8 +1706,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_NaturalFriction}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9FrictionSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="Ab9FrictionSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9FrictionValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=Ab9FrictionSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=Ab9FrictionSlider}"
                                                  Text="50"/>
                                 </Grid>
                                 <Grid Margin="0,4">
@@ -1730,8 +1718,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_MaxOutputTorqueLimit}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9MaxTorqueSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="Ab9MaxTorqueSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9MaxTorqueValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=Ab9MaxTorqueSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=Ab9MaxTorqueSlider}"
                                                  Text="50"/>
                                 </Grid>
                             </StackPanel>
@@ -1751,8 +1738,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9EngineVibIntensitySlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="Ab9EngineVibIntensitySlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9EngineVibIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=Ab9EngineVibIntensitySlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=Ab9EngineVibIntensitySlider}"
                                                  Text="0"/>
                                 </Grid>
                                 <Grid Margin="0,4">
@@ -1764,8 +1750,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Frequency}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9EngineVibFreqSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="200" TickFrequency="10" ValueChanged="Ab9EngineVibFreqSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9EngineVibFreqValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=Ab9EngineVibFreqSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=Ab9EngineVibFreqSlider}"
                                                  Text="100 Hz"/>
                                 </Grid>
                             </StackPanel>
@@ -1782,8 +1767,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_VibrationIntensity}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9GearShiftVibSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="Ab9GearShiftVibSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9GearShiftVibValue" Style="{StaticResource SliderValueEditBox}"
-                                                     Tag="{Binding ElementName=Ab9GearShiftVibSlider}"
-                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     ui:SliderValueBox.Slider="{Binding ElementName=Ab9GearShiftVibSlider}"
                                                      Text="0"/>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,4">
@@ -1800,8 +1784,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="Ab9GearShiftDebounceSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" ValueChanged="Ab9GearShiftDebounceSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="Ab9GearShiftDebounceValue" Style="{StaticResource SliderValueEditBox}"
-                                                     Tag="{Binding ElementName=Ab9GearShiftDebounceSlider}"
-                                                     KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                     ui:SliderValueBox.Slider="{Binding ElementName=Ab9GearShiftDebounceSlider}"
                                                      Text="500 ms"/>
                                 </Grid>
                             </StackPanel>
@@ -2025,8 +2008,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_StalkDebounce}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="StalksDebounceSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="150" TickFrequency="5" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" ValueChanged="StalksDebounceSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="StalksDebounceValue" Style="{StaticResource SliderValueEditBox}"
-                                             Tag="{Binding ElementName=StalksDebounceSlider}"
-                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="20"/>
+                                             ui:SliderValueBox.Slider="{Binding ElementName=StalksDebounceSlider}" Text="20"/>
                                 </Grid>
                             </StackPanel>
                         </ctrl:SectionCard>
@@ -2046,8 +2028,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_WiperStageCount}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="StalksWiperStageSlider" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="StalksWiperStageSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="StalksWiperStageValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=StalksWiperStageSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="4"/>
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=StalksWiperStageSlider}" Text="4"/>
                                     </Grid>
                                     <Grid Margin="0,4">
                                         <Grid.ColumnDefinitions>
@@ -2068,8 +2049,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_LightStageCount}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="StalksLightStageSlider" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="StalksLightStageSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="StalksLightStageValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=StalksLightStageSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="3"/>
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=StalksLightStageSlider}" Text="3"/>
                                     </Grid>
                                     <DockPanel Margin="0,10,0,0">
                                         <Button x:Name="StalksResyncButton" DockPanel.Dock="Left"
@@ -2122,8 +2102,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_IndicatorMinBlink}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="StalksIndMinBlinkSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="StalksIndMinBlinkSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="StalksIndMinBlinkValue" Style="{StaticResource SliderValueEditBox}"
-                                             Tag="{Binding ElementName=StalksIndMinBlinkSlider}"
-                                             KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus" Text="3"/>
+                                             ui:SliderValueBox.Slider="{Binding ElementName=StalksIndMinBlinkSlider}" Text="3"/>
                                 </Grid>
                             </ctrl:SectionCard>
                             <ctrl:SectionCard Title="{x:Static res:Strings.Section_StalksKeyMapping}"
@@ -2338,8 +2317,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_KeepaliveTimeout}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="KeepaliveTimeoutSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="300" TickFrequency="5" SmallChange="1" LargeChange="15" IsSnapToTickEnabled="True" ValueChanged="KeepaliveTimeoutSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="KeepaliveTimeoutValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=KeepaliveTimeoutSlider}"
-                                                 KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=KeepaliveTimeoutSlider}"
                                                  Text="45 s"/>
                                         <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
                                                    Text="{x:Static res:Strings.Hint_KeepaliveTimeout}"

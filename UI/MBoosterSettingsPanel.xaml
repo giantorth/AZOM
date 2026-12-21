@@ -361,9 +361,8 @@
                                     <Slider x:Name="MBoosterDeadzoneSlider" Style="{StaticResource MozaSliderVertical}" Height="220"
                                             TickFrequency="0.01" ValueChanged="MBoosterDeadzoneSlider_ValueChanged"/>
                                     <TextBox x:Name="MBoosterDeadzoneValue" Style="{StaticResource SliderValueEditBox}"
-                                             Tag="{Binding ElementName=MBoosterDeadzoneSlider}"
+                                             ui:SliderValueBox.Slider="{Binding ElementName=MBoosterDeadzoneSlider}"
                                              HorizontalAlignment="Center" Width="44" Padding="2,2" Margin="0,8,0,0"
-                                             GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
                                              Text="0.0"/>
                                 </StackPanel>
                                 <!-- Y axis is absolute force: 0 to Max Force (or Deadzone, if
@@ -384,9 +383,8 @@
                                     <Slider x:Name="MBoosterMaxForceSlider" Style="{StaticResource MozaSliderVertical}" Height="220"
                                             TickFrequency="1" ValueChanged="MBoosterMaxForceSlider_ValueChanged"/>
                                     <TextBox x:Name="MBoosterMaxForceValue" Style="{StaticResource SliderValueEditBox}"
-                                             Tag="{Binding ElementName=MBoosterMaxForceSlider}"
+                                             ui:SliderValueBox.Slider="{Binding ElementName=MBoosterMaxForceSlider}"
                                              HorizontalAlignment="Center" Width="44" Padding="2,2" Margin="0,8,0,0"
-                                             GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
                                              Text="200"/>
                                 </StackPanel>
                             </Grid>
@@ -429,8 +427,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteWidth}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterAutoBiteWidthSlider" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="25" TickFrequency="1" ValueChanged="MBoosterAutoBiteWidthSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterAutoBiteWidthValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAutoBiteWidthSlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterAutoBiteWidthSlider}"
                                                  Text="8"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -442,8 +439,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_AutoBiteBefore}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterAutoBiteBeforeSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAutoBiteBeforeSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterAutoBiteBeforeValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAutoBiteBeforeSlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterAutoBiteBeforeSlider}"
                                                  Text="50"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -455,8 +451,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_AutoBiteAfter}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterAutoBiteAfterSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAutoBiteAfterSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterAutoBiteAfterValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAutoBiteAfterSlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterAutoBiteAfterSlider}"
                                                  Text="40"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -468,8 +463,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_AutoBiteEnd}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterAutoBiteEndSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAutoBiteEndSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterAutoBiteEndValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAutoBiteEndSlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterAutoBiteEndSlider}"
                                                  Text="40"/>
                                     </Grid>
                                 </StackPanel>
@@ -519,8 +513,7 @@
                                 <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_EndstopFrontStiffness}" Style="{StaticResource SliderLabel}"/>
                                 <Slider Grid.Column="1" x:Name="MBoosterEndstopFrontSlider" Style="{StaticResource SettingSlider}" Minimum="1" Maximum="10" TickFrequency="1" ValueChanged="MBoosterEndstopFrontSlider_ValueChanged"/>
                                 <TextBox Grid.Column="2" x:Name="MBoosterEndstopFrontValue" Style="{StaticResource SliderValueEditBox}"
-                                         Tag="{Binding ElementName=MBoosterEndstopFrontSlider}"
-                                         GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                         ui:SliderValueBox.Slider="{Binding ElementName=MBoosterEndstopFrontSlider}"
                                          Text="1"/>
                             </Grid>
                             <Grid Margin="0,4">
@@ -532,8 +525,7 @@
                                 <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_EndstopEndStiffness}" Style="{StaticResource SliderLabel}"/>
                                 <Slider Grid.Column="1" x:Name="MBoosterEndstopEndSlider" Style="{StaticResource SettingSlider}" Minimum="1" Maximum="10" TickFrequency="1" ValueChanged="MBoosterEndstopEndSlider_ValueChanged"/>
                                 <TextBox Grid.Column="2" x:Name="MBoosterEndstopEndValue" Style="{StaticResource SliderValueEditBox}"
-                                         Tag="{Binding ElementName=MBoosterEndstopEndSlider}"
-                                         GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                         ui:SliderValueBox.Slider="{Binding ElementName=MBoosterEndstopEndSlider}"
                                          Text="1"/>
                             </Grid>
                             </StackPanel><!-- MBoosterTravelEndstopPanel -->
@@ -550,8 +542,7 @@
                                 <TextBlock Grid.Column="1" Text="{x:Static res:Strings.SliderLabel_NaturalFriction}" Style="{StaticResource SliderLabel}"/>
                                 <Slider Grid.Column="2" x:Name="MBoosterNaturalFrictionSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterNaturalFrictionSlider_ValueChanged"/>
                                 <TextBox Grid.Column="3" x:Name="MBoosterNaturalFrictionValue" Style="{StaticResource SliderValueEditBox}"
-                                         Tag="{Binding ElementName=MBoosterNaturalFrictionSlider}"
-                                         GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                         ui:SliderValueBox.Slider="{Binding ElementName=MBoosterNaturalFrictionSlider}"
                                          Text="0"/>
                             </Grid>
                             <!-- Data-store sliders, driven by MBoosterInputCurveEditor -->
@@ -620,8 +611,7 @@
                                 <Slider Grid.Column="2" x:Name="MBoosterRatioSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRatioSlider_ValueChanged"/>
                                 <TextBlock Grid.Column="3" Text="{x:Static res:Strings.Label_LoadCell}" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                 <TextBox Grid.Column="4" x:Name="MBoosterRatioValue" Style="{StaticResource SliderValueEditBox}"
-                                         Tag="{Binding ElementName=MBoosterRatioSlider}"
-                                         GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                         ui:SliderValueBox.Slider="{Binding ElementName=MBoosterRatioSlider}"
                                          Text="0%"/>
                             </Grid>
 
@@ -638,8 +628,7 @@
                                 <Slider Grid.Column="2" x:Name="MBoosterMaxThresholdSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="200" TickFrequency="1" ValueChanged="MBoosterMaxThresholdSlider_ValueChanged"/>
                                 <TextBlock Grid.Column="3" Text="200" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                 <TextBox Grid.Column="4" x:Name="MBoosterMaxThresholdValue" Style="{StaticResource SliderValueEditBox}"
-                                         Tag="{Binding ElementName=MBoosterMaxThresholdSlider}"
-                                         GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                         ui:SliderValueBox.Slider="{Binding ElementName=MBoosterMaxThresholdSlider}"
                                          Text="100"/>
                             </Grid>
                             </StackPanel><!-- MBoosterLoadCellPanel -->
@@ -687,8 +676,7 @@
                                 <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingPress}" Style="{StaticResource SliderLabel}"/>
                                 <Slider Grid.Column="1" x:Name="MBoosterDampingPressSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
                                 <TextBox Grid.Column="2" x:Name="MBoosterDampingPressValue" Style="{StaticResource SliderValueEditBox}"
-                                         Tag="{Binding ElementName=MBoosterDampingPressSlider}"
-                                         GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                         ui:SliderValueBox.Slider="{Binding ElementName=MBoosterDampingPressSlider}"
                                          Text="0"/>
                             </Grid>
                             <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource BorderBrush}"/>
@@ -701,8 +689,7 @@
                                 <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DampingRelease}" Style="{StaticResource SliderLabel}"/>
                                 <Slider Grid.Column="1" x:Name="MBoosterDampingReleaseSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterDampingSlider_ValueChanged"/>
                                 <TextBox Grid.Column="2" x:Name="MBoosterDampingReleaseValue" Style="{StaticResource SliderValueEditBox}"
-                                         Tag="{Binding ElementName=MBoosterDampingReleaseSlider}"
-                                         GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                         ui:SliderValueBox.Slider="{Binding ElementName=MBoosterDampingReleaseSlider}"
                                          Text="0"/>
                             </Grid>
                         </Grid>
@@ -778,8 +765,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_TriggerLevel}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterThresholdTriggerLevel" Style="{StaticResource SettingSlider}" Minimum="50" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdTriggerLevel_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterThresholdTriggerLevelValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdTriggerLevel}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterThresholdTriggerLevel}"
                                                  Text="60"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -795,8 +781,7 @@
                                         <Slider Grid.Column="2" x:Name="MBoosterThresholdFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="5" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdFrequencySlider_ValueChanged"/>
                                         <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                         <TextBox Grid.Column="4" x:Name="MBoosterThresholdFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdFrequencySlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterThresholdFrequencySlider}"
                                                  Text="70"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -808,8 +793,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterThresholdIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterThresholdIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterThresholdIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -821,8 +805,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_VibrationDecay}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterThresholdDecay" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterThresholdDecay_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterThresholdDecayValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterThresholdDecay}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterThresholdDecay}"
                                                  Text="20"/>
                                     </Grid>
                                 </StackPanel>
@@ -846,8 +829,7 @@
                                         <Slider Grid.Column="2" x:Name="MBoosterLockupFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" TickFrequency="1" ValueChanged="MBoosterLockupFrequencySlider_ValueChanged"/>
                                         <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                         <TextBox Grid.Column="4" x:Name="MBoosterLockupFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterLockupFrequencySlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterLockupFrequencySlider}"
                                                  Text="55"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -859,8 +841,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterLockupIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterLockupIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterLockupIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterLockupIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterLockupIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                 </StackPanel>
@@ -884,8 +865,7 @@
                                         <Slider Grid.Column="2" x:Name="MBoosterTcFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" TickFrequency="1" ValueChanged="MBoosterTcFrequencySlider_ValueChanged"/>
                                         <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                         <TextBox Grid.Column="4" x:Name="MBoosterTcFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterTcFrequencySlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterTcFrequencySlider}"
                                                  Text="22"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -897,8 +877,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterTcIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterTcIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterTcIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterTcIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterTcIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                 </StackPanel>
@@ -922,8 +901,7 @@
                                         <Slider Grid.Column="2" x:Name="MBoosterWheelSpinFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="30" Maximum="80" TickFrequency="1" ValueChanged="MBoosterWheelSpinFrequencySlider_ValueChanged"/>
                                         <TextBlock Grid.Column="3" Text="80" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                         <TextBox Grid.Column="4" x:Name="MBoosterWheelSpinFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterWheelSpinFrequencySlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterWheelSpinFrequencySlider}"
                                                  Text="22"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -935,8 +913,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterWheelSpinIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterWheelSpinIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterWheelSpinIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterWheelSpinIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterWheelSpinIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                 </StackPanel>
@@ -956,8 +933,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterEngineIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterEngineIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterEngineIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterEngineIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterEngineIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                 </StackPanel>
@@ -983,8 +959,7 @@
                                             Maximum="{x:Static mbooster:MBoosterUiConstants.GForceMaxTravelMaxArcMm}" TickFrequency="0.1"
                                             ValueChanged="MBoosterGForceMaxTravel_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="MBoosterGForceMaxTravelValue" Style="{StaticResource SliderValueEditBox}"
-                                             Tag="{Binding ElementName=MBoosterGForceMaxTravel}"
-                                             GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"/>
+                                             ui:SliderValueBox.Slider="{Binding ElementName=MBoosterGForceMaxTravel}"/>
                                 </Grid>
                                 <Grid Margin="0,4">
                                     <Grid.ColumnDefinitions>
@@ -995,8 +970,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ResponseSpeedPct}" Style="{StaticResource SliderLabel}"/>
                                     <Slider Grid.Column="1" x:Name="MBoosterGForceResponseSpeed" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGForceResponseSpeed_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="MBoosterGForceResponseSpeedValue" Style="{StaticResource SliderValueEditBox}"
-                                             Tag="{Binding ElementName=MBoosterGForceResponseSpeed}"
-                                             GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                             ui:SliderValueBox.Slider="{Binding ElementName=MBoosterGForceResponseSpeed}"
                                              Text="50"/>
                                 </Grid>
                             </StackPanel>
@@ -1023,8 +997,7 @@
                                         <Slider Grid.Column="2" x:Name="MBoosterAbsFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="5" Maximum="30" TickFrequency="1" ValueChanged="MBoosterAbsFrequencySlider_ValueChanged"/>
                                         <TextBlock Grid.Column="3" Text="30" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                         <TextBox Grid.Column="4" x:Name="MBoosterAbsFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAbsFrequencySlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterAbsFrequencySlider}"
                                                  Text="22"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1036,8 +1009,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterAbsIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAbsIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterAbsIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAbsIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterAbsIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1049,8 +1021,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterAbsSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterAbsSmoothness_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterAbsSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterAbsSmoothness}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterAbsSmoothness}"
                                                  Text="100"/>
                                     </Grid>
                                 </StackPanel>
@@ -1074,8 +1045,7 @@
                                         <Slider Grid.Column="2" x:Name="MBoosterGearShiftFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGearShiftFrequencySlider_ValueChanged"/>
                                         <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                         <TextBox Grid.Column="4" x:Name="MBoosterGearShiftFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGearShiftFrequencySlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterGearShiftFrequencySlider}"
                                                  Text="22"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1087,8 +1057,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterGearShiftIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterGearShiftIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterGearShiftIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGearShiftIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterGearShiftIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                     <StackPanel Orientation="Horizontal" Margin="0,4">
@@ -1105,8 +1074,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShiftDebounce}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterGearShiftDebounceSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" ValueChanged="MBoosterGearShiftDebounceSlider_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterGearShiftDebounceValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterGearShiftDebounceSlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterGearShiftDebounceSlider}"
                                                  Text="500 ms"/>
                                     </Grid>
                                 </StackPanel>
@@ -1126,8 +1094,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterRoadTextureIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterRoadTextureIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterRoadTextureIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1139,8 +1106,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterRoadTextureSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureSmoothness_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterRoadTextureSmoothness}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterRoadTextureSmoothness}"
                                                  Text="50"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1152,8 +1118,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Gain}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterRoadTextureGain" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterRoadTextureGain_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterRoadTextureGainValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterRoadTextureGain}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterRoadTextureGain}"
                                                  Text="100"/>
                                     </Grid>
                                 </StackPanel>
@@ -1199,8 +1164,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_TriggerLevel}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointTriggerLevel" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointTriggerLevel_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointTriggerLevelValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointTriggerLevel}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointTriggerLevel}"
                                                  Text="50"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1224,8 +1188,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteWidth}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointWidth" Style="{StaticResource SettingSlider}" Minimum="1" Maximum="25" TickFrequency="1" ValueChanged="MBoosterBitePointWidth_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointWidthValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointWidth}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointWidth}"
                                                  Text="5"/>
                                     </Grid>
                                     <ctrl:OffOnToggle x:Name="MBoosterBitePointPredict" Content="{x:Static res:Strings.Label_BitePrediction}" HorizontalAlignment="Left" Margin="0,4" Checked="MBoosterBitePointPredict_Changed" Unchecked="MBoosterBitePointPredict_Changed"/>
@@ -1238,8 +1201,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteMinLength}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointMinLength" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="1000" TickFrequency="10" ValueChanged="MBoosterBitePointMinLength_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointMinLengthValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointMinLength}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointMinLength}"
                                                  Text="100"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1251,8 +1213,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_BiteMaxLength}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointMaxLength" Style="{StaticResource SettingSlider}" Minimum="100" Maximum="10000" TickFrequency="50" ValueChanged="MBoosterBitePointMaxLength_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointMaxLengthValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointMaxLength}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointMaxLength}"
                                                  Text="1500"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1275,8 +1236,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_RpmFraction}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointRpmFraction" Style="{StaticResource SettingSlider}" Minimum="1" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointRpmFraction_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointRpmFractionValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointRpmFraction}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointRpmFraction}"
                                                  Text="100"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1292,8 +1252,7 @@
                                         <Slider Grid.Column="2" x:Name="MBoosterBitePointFrequencySlider" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointFrequencySlider_ValueChanged"/>
                                         <TextBlock Grid.Column="3" Text="100" Style="{StaticResource SliderRangeEndLabel}" Margin="6,0,0,0"/>
                                         <TextBox Grid.Column="4" x:Name="MBoosterBitePointFrequencyValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointFrequencySlider}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointFrequencySlider}"
                                                  Text="40"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1305,8 +1264,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_PulseRateHz}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointPulseRate" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="25" TickFrequency="1" ValueChanged="MBoosterBitePointPulseRate_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointPulseRateValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointPulseRate}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointPulseRate}"
                                                  Text="10"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1318,8 +1276,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Smoothness}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointSmoothness" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointSmoothness_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointSmoothnessValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointSmoothness}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointSmoothness}"
                                                  Text="100"/>
                                     </Grid>
                                     <Grid Margin="0,4">
@@ -1331,8 +1288,7 @@
                                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Intensity}" Style="{StaticResource SliderLabel}"/>
                                         <Slider Grid.Column="1" x:Name="MBoosterBitePointIntensity" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="MBoosterBitePointIntensity_ValueChanged"/>
                                         <TextBox Grid.Column="2" x:Name="MBoosterBitePointIntensityValue" Style="{StaticResource SliderValueEditBox}"
-                                                 Tag="{Binding ElementName=MBoosterBitePointIntensity}"
-                                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBitePointIntensity}"
                                                  Text="50"/>
                                     </Grid>
                                 </StackPanel>
@@ -1376,8 +1332,7 @@
                                             Maximum="120"
                                             TickFrequency="5" ValueChanged="MBoosterBrakeFadeUpdateSlider_ValueChanged"/>
                                     <TextBox Grid.Column="2" x:Name="MBoosterBrakeFadeUpdateValue" Style="{StaticResource SliderValueEditBox}"
-                                             Tag="{Binding ElementName=MBoosterBrakeFadeUpdateSlider}"
-                                             GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                             ui:SliderValueBox.Slider="{Binding ElementName=MBoosterBrakeFadeUpdateSlider}"
                                              Text="15"/>
                                 </Grid>
                             </StackPanel>
@@ -1482,8 +1437,7 @@
                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_SleepTimeout}" Style="{StaticResource SliderLabel}"/>
                         <Slider Grid.Column="1" x:Name="MBoosterSleepSlider" Style="{StaticResource SettingSlider}" Minimum="0" Maximum="300" TickFrequency="1" ValueChanged="MBoosterSleepSlider_ValueChanged"/>
                         <TextBox Grid.Column="2" x:Name="MBoosterSleepValue" Style="{StaticResource SliderValueEditBox}"
-                                 Tag="{Binding ElementName=MBoosterSleepSlider}"
-                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                 ui:SliderValueBox.Slider="{Binding ElementName=MBoosterSleepSlider}"
                                  Text="0"/>
                     </Grid>
                 </ctrl:SectionCard>

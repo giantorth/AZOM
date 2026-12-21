@@ -96,7 +96,7 @@ namespace Azom.UI
         private void PedalCurveChanged(string pedal, double newValue, Slider[] sliders, Action<int> plain)
         {
             var target = PassivePedalFor(pedal);
-            OnIntSliderChanged(newValue, v =>
+            _slider.Int(newValue, v =>
             {
                 if (target == null) plain(v);
                 else WritePassiveCurve(pedal, target.Value, sliders);

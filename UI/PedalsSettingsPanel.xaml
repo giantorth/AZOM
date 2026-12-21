@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctrl="clr-namespace:MozaControls"
              xmlns:res="clr-namespace:Azom.Resources"
+             xmlns:ui="clr-namespace:Azom.UI"
              TextElement.Foreground="{DynamicResource TextBrush}"
              TextElement.FontFamily="{DynamicResource FontUi}"
              TextElement.FontSize="13">
@@ -205,8 +206,7 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_SensorRatio}" Style="{StaticResource LabelText}" TextWrapping="Wrap"/>
                         <TextBox Grid.Column="1" x:Name="BrakeAngleRatioValue" Style="{StaticResource RedSliderValueEditBox}"
-                                 Tag="{Binding ElementName=BrakeAngleRatioSlider}"
-                                 GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
+                                 ui:SliderValueBox.Slider="{Binding ElementName=BrakeAngleRatioSlider}"
                                  Text="50%"/>
                     </Grid>
                     <Slider x:Name="BrakeAngleRatioSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" Margin="0,2,0,0" ValueChanged="BrakeAngleRatioSlider_ValueChanged"/>

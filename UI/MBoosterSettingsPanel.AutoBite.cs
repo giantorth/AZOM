@@ -176,16 +176,16 @@ namespace Azom.UI
         }
 
         private void MBoosterAutoBiteWidthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            OnIntSliderChanged(e.NewValue, MBoosterAutoBiteWidthValue, "", v => SetMBoosterAutoBite(p => p.WidthPct = v));
+            _slider.Int(e.NewValue, MBoosterAutoBiteWidthValue, "", v => SetMBoosterAutoBite(p => p.WidthPct = v));
 
         private void MBoosterAutoBiteBeforeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            OnIntSliderChanged(e.NewValue, MBoosterAutoBiteBeforeValue, "", v => SetMBoosterAutoBite(p => p.BeforePct = v));
+            _slider.Int(e.NewValue, MBoosterAutoBiteBeforeValue, "", v => SetMBoosterAutoBite(p => p.BeforePct = v));
 
         private void MBoosterAutoBiteAfterSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            OnIntSliderChanged(e.NewValue, MBoosterAutoBiteAfterValue, "", v => SetMBoosterAutoBite(p => p.AfterPct = v));
+            _slider.Int(e.NewValue, MBoosterAutoBiteAfterValue, "", v => SetMBoosterAutoBite(p => p.AfterPct = v));
 
         private void MBoosterAutoBiteEndSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            OnIntSliderChanged(e.NewValue, MBoosterAutoBiteEndValue, "", v => SetMBoosterAutoBite(p => p.EndPct = v));
+            _slider.Int(e.NewValue, MBoosterAutoBiteEndValue, "", v => SetMBoosterAutoBite(p => p.EndPct = v));
 
         private void SetMBoosterAutoBite(Action<MBoosterAutoBiteFeel> set)
         {

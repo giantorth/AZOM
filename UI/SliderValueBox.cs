@@ -6,18 +6,17 @@ using System.Windows.Input;
 
 namespace Azom.UI
 {
-    // Turns a value TextBox into an editable, slider-bound entry box — the same
-    // UX the main settings page wires up by hand, packaged as an attached
-    // behavior so device controls get it with a single XAML attribute:
+    // Turns a value TextBox into an editable, slider-bound entry box, with one
+    // XAML attribute:
     //
     //   <TextBox Style="{StaticResource SliderValueEditBox}"
     //            ui:SliderValueBox.Slider="{Binding ElementName=FooSlider}"/>
     //
     // Focus strips the unit suffix ("1000 ms" -> "1000") and selects the digits.
-    // Enter or blur parses the leading numeric token, clamps + integer-snaps it,
-    // and pushes it to the slider — whose existing ValueChanged handler repaints
-    // the canonical "{value}{suffix}" text and drives the hardware write. If the
-    // input is invalid or unchanged, the pre-edit text is restored.
+    // Enter or blur parses the leading number, snaps it to the slider's step,
+    // clamps it and pushes it to the slider — whose ValueChanged handler repaints
+    // the canonical "{value}{suffix}" text and drives the hardware write. Unedited,
+    // invalid or unchanged input restores the pre-edit text.
     public static class SliderValueBox
     {
         public static readonly DependencyProperty SliderProperty =
@@ -28,11 +27,21 @@ namespace Azom.UI
         public static void SetSlider(DependencyObject o, Slider value) => o.SetValue(SliderProperty, value);
         public static Slider GetSlider(DependencyObject o) => (Slider)o.GetValue(SliderProperty);
 
-        // Pre-edit text, stashed on focus so an invalid/unchanged entry can be
-        // restored without the slider's ValueChanged having to fire.
+        // The canonical text on focus, restored when the entry changes nothing.
         private static readonly DependencyProperty OriginalTextProperty =
             DependencyProperty.RegisterAttached(
                 "OriginalText", typeof(string), typeof(SliderValueBox), new PropertyMetadata(null));
+
+        // The stripped text on focus: committed unedited, the box keeps the slider's
+        // value, which may carry more decimals than it shows.
+        private static readonly DependencyProperty FocusedTextProperty =
+            DependencyProperty.RegisterAttached(
+                "FocusedText", typeof(string), typeof(SliderValueBox), new PropertyMetadata(null));
+
+        // Enter commits and moves focus off, which fires LostFocus: skip that one.
+        private static readonly DependencyProperty SkipLostFocusProperty =
+            DependencyProperty.RegisterAttached(
+                "SkipLostFocus", typeof(bool), typeof(SliderValueBox), new PropertyMetadata(false));
 
         private static void OnSliderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -51,10 +60,12 @@ namespace Azom.UI
         private static void OnGotFocus(object sender, RoutedEventArgs e)
         {
             if (sender is not TextBox box) return;
+            box.SetValue(SkipLostFocusProperty, false);
             string raw = box.Text ?? string.Empty;
             box.SetValue(OriginalTextProperty, raw);
             string numeric = ExtractNumericPrefix(raw);
             if (numeric != raw) box.Text = numeric;
+            box.SetValue(FocusedTextProperty, box.Text);
             box.SelectAll();
         }
 
@@ -64,9 +75,8 @@ namespace Azom.UI
             if (sender is TextBox box)
             {
                 Apply(box);
-                // Drop focus so the canonical re-formatted text shows. This fires
-                // LostFocus too, but the text is already canonical by then so the
-                // second Apply is a no-op.
+                box.SetValue(SkipLostFocusProperty, true);
+                // Off the box so the canonical re-formatted text shows.
                 box.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
             }
             e.Handled = true;
@@ -74,36 +84,45 @@ namespace Azom.UI
 
         private static void OnLostFocus(object sender, RoutedEventArgs e)
         {
-            if (sender is TextBox box) Apply(box);
+            if (sender is not TextBox box) return;
+            if ((bool)box.GetValue(SkipLostFocusProperty))
+            {
+                box.SetValue(SkipLostFocusProperty, false);
+                return;
+            }
+            Apply(box);
         }
 
         private static void Apply(TextBox box)
         {
             if (GetSlider(box) is not Slider slider) return;
+            bool edited = box.Text != (string?)box.GetValue(FocusedTextProperty);
+            box.SetValue(FocusedTextProperty, null);
 
-            string token = ExtractNumericPrefix(box.Text ?? string.Empty);
-            bool parsed = double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture,
-                                          out double value);
-            if (parsed)
+            // The boxes render in the current culture, so accept ',' as well as '.'.
+            string token = ExtractNumericPrefix(box.Text ?? string.Empty).Replace(',', '.');
+            if (edited && double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
             {
-                double target = Math.Round(Math.Max(slider.Minimum, Math.Min(slider.Maximum, value)));
+                // Snap to the step, then clamp, so an off-step bound (Base Torque
+                // Output's 2.75 Nm on an R5) stays reachable. A TickFrequency below 1
+                // marks a fractional slider (Deadzone 0.01 kg, G-force travel 0.5 mm);
+                // everything else snaps to whole numbers.
+                double step = slider.TickFrequency > 0 && slider.TickFrequency < 1 ? slider.TickFrequency : 1.0;
+                double target = Math.Max(slider.Minimum,
+                    Math.Min(slider.Maximum, Math.Round(Math.Round(value / step) * step, 6)));
                 if (slider.Value != target)
                 {
-                    // ValueChanged repaints the box with the canonical text and
-                    // writes the hardware. Refresh the stash so the follow-up
-                    // LostFocus (after Enter) doesn't clobber it.
+                    // ValueChanged repaints the box with the canonical text.
                     slider.Value = target;
-                    box.SetValue(OriginalTextProperty, box.Text);
                     return;
                 }
             }
-            // Unchanged or invalid input → restore the pre-edit canonical text.
             if (box.GetValue(OriginalTextProperty) is string orig) box.Text = orig;
         }
 
-        // Leading numeric token — accepts an optional sign and a single decimal
-        // point, so "120 kph", "100%", " -3.5", "1100" all yield the digit
-        // portion. Empty string when there is no numeric prefix.
+        // Leading numeric token — an optional sign and one decimal separator ('.' or
+        // the ',' 8 of the shipped locales render), so "120 kph", "100%", " -3.5°",
+        // "5,5 kg", "1100" all yield the digit portion. Empty when there is none.
         private static string ExtractNumericPrefix(string raw)
         {
             int i = 0, n = raw.Length;
@@ -115,7 +134,7 @@ namespace Azom.UI
             {
                 char c = raw[i];
                 if (char.IsDigit(c)) { i++; continue; }
-                if (c == '.' && !sawDot) { sawDot = true; i++; continue; }
+                if ((c == '.' || c == ',') && !sawDot) { sawDot = true; i++; continue; }
                 break;
             }
             return (i > start) ? raw.Substring(start, i - start) : string.Empty;

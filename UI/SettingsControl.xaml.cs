@@ -39,15 +39,14 @@ namespace Azom.UI
         private readonly DispatcherTimer _steeringAngleTimer;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
-        private readonly SliderValueEntry _sliderEntry;
-
+        private readonly SliderCommit _slider;
 
         public SettingsControl(AzomPlugin plugin)
         {
             _plugin = plugin;
+            _slider = new SliderCommit(_suppressor, () => _plugin.SaveSettings());
             _device = plugin.DeviceManager;
             _data = plugin.Data;
-            _sliderEntry = new SliderValueEntry(_suppressor);
 
             using (_suppressor.Begin())
             {

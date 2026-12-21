@@ -188,7 +188,7 @@ namespace Azom.UI
         {
             bool isPress = ReferenceEquals(sender, MBoosterDampingPressSlider);
             var box = isPress ? MBoosterDampingPressValue : MBoosterDampingReleaseValue;
-            OnIntSliderChanged(e.NewValue, box, "", v =>
+            _slider.Int(e.NewValue, box, "", v =>
             {
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;

@@ -15,16 +15,16 @@ namespace Azom.UI
         // actions so the button macros and the bindings drive identical values.
         private static readonly string[] EqCommands = BaseSettingCatalog.EqRegisterCommands;
 
-        private void Eq1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer1 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[0], v); });
-        private void Eq2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer2 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[1], v); });
-        private void Eq3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer3 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[2], v); });
-        private void Eq4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer4 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[3], v); });
-        private void Eq5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer5 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[4], v); });
-        private void Eq6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer6 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[5], v); });
-        private void Eq7Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer7 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[6], v); });
-        private void Eq8Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer8 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[7], v); });
-        private void Eq9Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer9 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[8], v); });
-        private void Eq10Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.Equalizer10 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[9], v); });
+        private void Eq1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer1 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[0], v); });
+        private void Eq2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer2 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[1], v); });
+        private void Eq3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer3 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[2], v); });
+        private void Eq4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer4 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[3], v); });
+        private void Eq5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer5 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[4], v); });
+        private void Eq6Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer6 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[5], v); });
+        private void Eq7Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer7 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[6], v); });
+        private void Eq8Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer8 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[7], v); });
+        private void Eq9Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer9 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[8], v); });
+        private void Eq10Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.Equalizer10 = v; _plugin.HardwareApplier.WriteIfBaseConnected(EqCommands[9], v); });
 
         // 10-band mappings in FREQUENCY order (5/10/15/25/30/40/50/60/80/100 Hz)
         // — the new registers interleave. Keep in sync with the FfbEqualizer10
@@ -235,15 +235,15 @@ namespace Azom.UI
         private void FfbCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(UiHelpers.CurvePresets[2]);
         private void FfbCurvePreset_Parabolic(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(UiHelpers.CurvePresets[3]);
 
-        private void FfbCurveX1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveX1 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x1", v); });
-        private void FfbCurveX2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveX2 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x2", v); });
-        private void FfbCurveX3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveX3 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x3", v); });
-        private void FfbCurveX4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveX4 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x4", v); });
-        private void FfbCurveY1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveY1 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y1", v); });
-        private void FfbCurveY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveY2 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y2", v); });
-        private void FfbCurveY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveY3 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y3", v); });
-        private void FfbCurveY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveY4 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y4", v); });
-        private void FfbCurveY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveY5 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y5", v); });
+        private void FfbCurveX1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveX1 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x1", v); });
+        private void FfbCurveX2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveX2 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x2", v); });
+        private void FfbCurveX3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveX3 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x3", v); });
+        private void FfbCurveX4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveX4 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x4", v); });
+        private void FfbCurveY1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveY1 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y1", v); });
+        private void FfbCurveY2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveY2 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y2", v); });
+        private void FfbCurveY3Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveY3 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y3", v); });
+        private void FfbCurveY4Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveY4 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y4", v); });
+        private void FfbCurveY5Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Int(e.NewValue, v => { _data.FfbCurveY5 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-y5", v); });
 
         // ===== Bluetooth + Base Calibration =====
 

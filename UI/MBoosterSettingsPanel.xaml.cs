@@ -22,7 +22,7 @@ namespace Azom.UI
         private readonly MozaData _data;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
-        private readonly SliderValueEntry _sliderEntry;
+        private readonly SliderCommit _slider;
 
         private readonly DispatcherTimer _refreshTimer;
         private readonly DispatcherTimer _liveTimer;
@@ -46,8 +46,8 @@ namespace Azom.UI
         public MBoosterSettingsPanel(AzomPlugin plugin, bool hostScrolls)
         {
             _plugin = plugin;
+            _slider = new SliderCommit(_suppressor, () => _plugin.SaveSettings());
             _data = plugin.Data;
-            _sliderEntry = new SliderValueEntry(_suppressor);
             _seededGeneration = s_seedGeneration;
 
             using (_suppressor.Begin())
@@ -249,33 +249,5 @@ namespace Azom.UI
 
         // ===== Slider helpers =====
 
-        // Most int-valued sliders share the same body: drop the event if a refresh
-        // is mid-flight, round the new value, paint the label, commit it to the
-        // data model + device, then queue a settings save.
-        private void OnIntSliderChanged(double newValue, TextBox label, string suffix, Action<int> commit)
-        {
-            if (_suppressEvents) return;
-            int v = (int)Math.Round(newValue);
-            label.Text = $"{v}{suffix}";
-            commit(v);
-            _plugin.SaveSettings();
-        }
-
-        // Same, for the hidden data-store sliders behind the curve editors,
-        // which have no value box.
-        private void OnIntSliderChanged(double newValue, Action<int> commit)
-            => OnDataSliderChanged(newValue, 0, v => commit((int)v));
-
-        // Data-store slider kept to <paramref name="decimals"/> places.
-        private void OnDataSliderChanged(double newValue, int decimals, Action<double> commit)
-        {
-            if (_suppressEvents) return;
-            commit(Math.Round(newValue, decimals));
-            _plugin.SaveSettings();
-        }
-
-        private void SliderValueBox_GotFocus(object sender, RoutedEventArgs e) => _sliderEntry.GotFocus(sender);
-        private void SliderValueBox_KeyDown(object sender, KeyEventArgs e) => _sliderEntry.KeyDown(sender, e);
-        private void SliderValueBox_LostFocus(object sender, RoutedEventArgs e) => _sliderEntry.LostFocus(sender);
     }
 }

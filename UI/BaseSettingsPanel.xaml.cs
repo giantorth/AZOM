@@ -22,7 +22,7 @@ namespace Azom.UI
         private readonly MozaData _data;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
-        private readonly SliderValueEntry _sliderEntry;
+        private readonly SliderCommit _slider;
 
         private readonly DispatcherTimer _refreshTimer;
         private readonly DispatcherTimer _steeringAngleTimer;
@@ -43,9 +43,9 @@ namespace Azom.UI
         public BaseSettingsPanel(AzomPlugin plugin)
         {
             _plugin = plugin;
+            _slider = new SliderCommit(_suppressor, () => _plugin.SaveSettings());
             _device = plugin.DeviceManager;
             _data = plugin.Data;
-            _sliderEntry = new SliderValueEntry(_suppressor);
 
             using (_suppressor.Begin())
             {
@@ -354,17 +354,5 @@ namespace Azom.UI
 
         // ===== Slider helpers =====
 
-        // The hidden data-store sliders behind the curve/EQ editors, which have
-        // no value box: commit the rounded value, then queue a settings save.
-        private void OnIntSliderChanged(double newValue, Action<int> commit)
-        {
-            if (_suppressEvents) return;
-            commit((int)Math.Round(newValue));
-            _plugin.SaveSettings();
-        }
-
-        private void SliderValueBox_GotFocus(object sender, RoutedEventArgs e) => _sliderEntry.GotFocus(sender);
-        private void SliderValueBox_KeyDown(object sender, KeyEventArgs e) => _sliderEntry.KeyDown(sender, e);
-        private void SliderValueBox_LostFocus(object sender, RoutedEventArgs e) => _sliderEntry.LostFocus(sender);
     }
 }
