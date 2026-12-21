@@ -32,8 +32,9 @@ namespace Azom.UI.DashboardShare
                 case ShareProblemCode.PreviewBad: return string.Format(Strings.Share_Err_PreviewBad, A(0));
                 case ShareProblemCode.UnknownChannels: return string.Format(Strings.Share_Warn_UnknownChannels, A(0));
                 case ShareProblemCode.MappingRejected:
-                    Enum.TryParse(A(1), out MappingRejection why);
-                    return A(0) + ": " + Rejection(why, A(2));
+                    // A reason this build doesn't know (an older or newer validator's) as sent.
+                    return A(0) + ": " + (Enum.TryParse(A(1), out MappingRejection why) && Enum.IsDefined(typeof(MappingRejection), why)
+                        ? Rejection(why, A(2)) : A(1));
                 default: return p.ToString();
             }
         }
