@@ -17,17 +17,10 @@ namespace Azom.UI
     public sealed class TorqueHistory
     {
         private readonly object _gate = new object();
-        private readonly int _capacity;
-        private readonly double[] _nm;
-        private int _writeIndex;
-        private int _count;
+        private readonly Diagnostics.BoundedRing<double> _nm;
         private double _peakNm;
 
-        public TorqueHistory(int capacity)
-        {
-            _capacity = Math.Max(1, capacity);
-            _nm = new double[_capacity];
-        }
+        public TorqueHistory(int capacity) => _nm = new Diagnostics.BoundedRing<double>(capacity);
 
         // Auto-scale floor, for a base whose rating isn't known.
         private const double AutoScaleFloorNm = 2.0;
@@ -48,9 +41,7 @@ namespace Azom.UI
             if (double.IsNaN(nm) || double.IsInfinity(nm)) return;
             lock (_gate)
             {
-                _nm[_writeIndex] = nm;
-                _writeIndex = (_writeIndex + 1) % _capacity;
-                if (_count < _capacity) _count++;
+                _nm.Add(nm);
                 if (nm > _peakNm) _peakNm = nm;
             }
         }
@@ -60,25 +51,16 @@ namespace Azom.UI
         /// the graph renders full width from the first frame (unfilled slots read
         /// 0). Safe from any thread; the caller owns the returned array.
         /// </summary>
-        public double[] Take() => Take(_capacity);
+        public double[] Take() => Take(_nm.Capacity);
 
         /// <summary>The newest <paramref name="count"/> samples (at most capacity),
         /// laid out as <see cref="Take()"/>.</summary>
         public double[] Take(int count)
         {
-            int len = Math.Max(1, Math.Min(count, _capacity));
-            lock (_gate)
-            {
-                var outArr = new double[len];
-                int n = Math.Min(_count, len);
-                int start = (_writeIndex - n + _capacity) % _capacity;
-                // Unfilled slots stay 0 and sit at the LEFT (oldest) end, so the
-                // trace grows rightward into a full-width axis.
-                int offset = len - n;
-                for (int i = 0; i < n; i++)
-                    outArr[offset + i] = _nm[(start + i) % _capacity];
-                return outArr;
-            }
+            int len = Math.Max(1, Math.Min(count, _nm.Capacity));
+            // Unfilled slots stay 0 and sit at the LEFT (oldest) end, so the
+            // trace grows rightward into a full-width axis.
+            lock (_gate) return _nm.ToRightAligned(len);
         }
     }
 }

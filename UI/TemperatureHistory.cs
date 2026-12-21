@@ -17,13 +17,7 @@ namespace Azom.UI
     public sealed class TemperatureHistory
     {
         private readonly object _gate = new object();
-        private readonly int _capacity;
-        private readonly int[] _mcu;
-        private readonly int[] _mosfet;
-        private readonly int[] _motor;
-        private readonly bool[] _connected;
-        private int _writeIndex; // next slot to overwrite
-        private int _count;      // valid samples, saturating at capacity
+        private readonly Diagnostics.BoundedRing<(int Mcu, int Mosfet, int Motor, bool Connected)> _samples;
 
         // Session peaks (raw), -1 until the first live sample. Tracked here so
         // "max NN" in the legend reflects the whole plugin session regardless of
@@ -33,13 +27,7 @@ namespace Azom.UI
         private int _motorMaxRaw = -1;
 
         public TemperatureHistory(int capacity)
-        {
-            _capacity = Math.Max(1, capacity);
-            _mcu = new int[_capacity];
-            _mosfet = new int[_capacity];
-            _motor = new int[_capacity];
-            _connected = new bool[_capacity];
-        }
+            => _samples = new Diagnostics.BoundedRing<(int Mcu, int Mosfet, int Motor, bool Connected)>(capacity);
 
         /// <summary>Append one sample. When <paramref name="connected"/> is false
         /// the raw values are ignored (stored as 0) so the window shows a gap.</summary>
@@ -47,12 +35,7 @@ namespace Azom.UI
         {
             lock (_gate)
             {
-                _mcu[_writeIndex]       = connected ? mcu : 0;
-                _mosfet[_writeIndex]    = connected ? mosfet : 0;
-                _motor[_writeIndex]     = connected ? motor : 0;
-                _connected[_writeIndex] = connected;
-                _writeIndex = (_writeIndex + 1) % _capacity;
-                if (_count < _capacity) _count++;
+                _samples.Add(connected ? (mcu, mosfet, motor, true) : (0, 0, 0, false));
 
                 if (connected)
                 {
@@ -70,18 +53,17 @@ namespace Azom.UI
         {
             lock (_gate)
             {
-                var mcu = new int[_count];
-                var mosfet = new int[_count];
-                var motor = new int[_count];
-                var connected = new bool[_count];
-                int start = (_writeIndex - _count + _capacity) % _capacity;
-                for (int i = 0; i < _count; i++)
+                var samples = _samples.ToArray();
+                var mcu = new int[samples.Length];
+                var mosfet = new int[samples.Length];
+                var motor = new int[samples.Length];
+                var connected = new bool[samples.Length];
+                for (int i = 0; i < samples.Length; i++)
                 {
-                    int idx = (start + i) % _capacity;
-                    mcu[i]       = _mcu[idx];
-                    mosfet[i]    = _mosfet[idx];
-                    motor[i]     = _motor[idx];
-                    connected[i] = _connected[idx];
+                    mcu[i]       = samples[i].Mcu;
+                    mosfet[i]    = samples[i].Mosfet;
+                    motor[i]     = samples[i].Motor;
+                    connected[i] = samples[i].Connected;
                 }
                 return new Snapshot(mcu, mosfet, motor, connected,
                     _mcuMaxRaw, _mosfetMaxRaw, _motorMaxRaw);

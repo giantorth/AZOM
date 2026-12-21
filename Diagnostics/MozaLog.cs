@@ -31,7 +31,7 @@ namespace Azom
         // silently; the export pulls a chronological snapshot on demand.
         private const int MaxLines = 5000;
 
-        private static readonly LinkedList<string> _lines = new LinkedList<string>();
+        private static readonly Diagnostics.BoundedRing<string> _lines = new Diagnostics.BoundedRing<string>(MaxLines);
         private static readonly object _gate = new object();
 
         public static void Info(string message)
@@ -213,9 +213,7 @@ namespace Azom
                 + " " + level.PadRight(5) + " " + message;
             lock (_gate)
             {
-                _lines.AddLast(line);
-                while (_lines.Count > MaxLines)
-                    _lines.RemoveFirst();
+                _lines.Add(line);
             }
         }
 
@@ -231,7 +229,7 @@ namespace Azom
             {
                 if (_lines.Count == 0) return string.Empty;
                 var sb = new StringBuilder(_lines.Count * 80);
-                foreach (var l in _lines)
+                foreach (var l in _lines.ToArray())
                     sb.Append(l).Append('\n');
                 return sb.ToString();
             }

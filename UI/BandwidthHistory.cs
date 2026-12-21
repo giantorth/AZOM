@@ -13,11 +13,7 @@ namespace Azom.UI
     public sealed class BandwidthHistory
     {
         private readonly object _gate = new object();
-        private readonly int _capacity;
-        private readonly double[] _in;
-        private readonly double[] _out;
-        private int _writeIndex;
-        private int _count;
+        private readonly Diagnostics.BoundedRing<(double In, double Out)> _rates;
 
         // Previous totals; _lastTimestamp 0 = no baseline yet.
         private long _lastInBytes;
@@ -29,12 +25,7 @@ namespace Azom.UI
         private long _peakIn;
         private long _peakOut;
 
-        public BandwidthHistory(int capacity)
-        {
-            _capacity = Math.Max(1, capacity);
-            _in = new double[_capacity];
-            _out = new double[_capacity];
-        }
+        public BandwidthHistory(int capacity) => _rates = new Diagnostics.BoundedRing<(double In, double Out)>(capacity);
 
         /// <summary>Feed the running byte totals; each call after the first records
         /// the rate since the previous one.</summary>
@@ -50,10 +41,7 @@ namespace Azom.UI
                     {
                         _inRate = Math.Max(0, totalInBytes - _lastInBytes) / elapsed;
                         _outRate = Math.Max(0, totalOutBytes - _lastOutBytes) / elapsed;
-                        _in[_writeIndex] = _inRate;
-                        _out[_writeIndex] = _outRate;
-                        _writeIndex = (_writeIndex + 1) % _capacity;
-                        if (_count < _capacity) _count++;
+                        _rates.Add((_inRate, _outRate));
                         if (_inRate > _peakIn) _peakIn = (long)_inRate;
                         if (_outRate > _peakOut) _peakOut = (long)_outRate;
                     }
@@ -73,17 +61,15 @@ namespace Azom.UI
         {
             lock (_gate)
             {
-                var inArr = new double[_capacity];
-                var outArr = new double[_capacity];
-                int start = (_writeIndex - _count + _capacity) % _capacity;
-                int offset = _capacity - _count;
-                for (int i = 0; i < _count; i++)
+                var rates = _rates.ToRightAligned(_rates.Capacity);
+                var inArr = new double[rates.Length];
+                var outArr = new double[rates.Length];
+                for (int i = 0; i < rates.Length; i++)
                 {
-                    int idx = (start + i) % _capacity;
-                    inArr[offset + i] = _in[idx];
-                    outArr[offset + i] = _out[idx];
+                    inArr[i] = rates[i].In;
+                    outArr[i] = rates[i].Out;
                 }
-                return new Snapshot(inArr, outArr, _count > 0, _inRate, _outRate, _peakIn, _peakOut);
+                return new Snapshot(inArr, outArr, _rates.Count > 0, _inRate, _outRate, _peakIn, _peakOut);
             }
         }
 
