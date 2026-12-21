@@ -466,7 +466,7 @@ namespace Azom
             TickWheelFwVersionRetry();
             TickTorqueBoostPoll();
             TickBaseFfbStyleProbe();
-            TickMultiDialLabelPush();
+            _multiDial.Tick();
 
             // CM2 / dashboard-pipeline reconcile runs REGARDLESS of the wheelbase
             // connection. DECOUPLED: a standalone-USB CM2 is driven by the dedicated

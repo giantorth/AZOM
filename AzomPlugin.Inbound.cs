@@ -50,7 +50,7 @@ namespace Azom
                 _fsr1Cm1Mapping.TryFollowFsr1DashboardLog(text);
             // Wheel heartbeat reports the multi-mode dial word (Table 2 Param 62).
             if (fromWheel)
-                TryFollowMultiDialHeartbeat(text);
+                _multiDial.FollowHeartbeat(text);
             // Logged alongside the 3f 71 08 03 calibration result handled below.
             if (fromWheel && text.Contains("Paddle Calib Success"))
                 _data?.NotePaddleCalibResult(0x03);
@@ -173,7 +173,7 @@ namespace Azom
                         _data.Last28xReplyTickMs = Environment.TickCount;
                     }
                     else if (data[3] == 0x02)
-                        TryFollowMultiDialRightRead(data[4], data[5]);
+                        _multiDial.FollowRightRead(data[4], data[5]);
                 }
                 _deviceManager.MarkWheelResponse(MozaProtocol.SwapNibbles(data[1]));
                 return;

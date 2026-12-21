@@ -320,6 +320,9 @@ namespace Azom
         // Each device page's own profile store — see Settings/DeviceProfileCoordinator.cs.
         private DeviceProfileCoordinator _deviceProfiles = null!;
         internal DeviceProfileCoordinator? DeviceProfiles => _deviceProfiles;
+        // Multi-mode thumb dial seeding and label push — see Devices/MultiDialCoordinator.cs.
+        private Devices.MultiDialCoordinator _multiDial = null!;
+        internal Devices.MultiDialCoordinator? MultiDial => _multiDial;
         // Where the Base tab's settings live — see Settings/BaseSettingsHome.cs.
         private BaseSettingsHome _baseSettingsHome = null!;
         internal BaseSettingsHome? BaseSettingsHome => _baseSettingsHome;

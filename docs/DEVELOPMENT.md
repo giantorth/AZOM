@@ -128,6 +128,17 @@ call back through it, so it relocates code without decoupling it. Prefer moving 
 its rightful owner (e.g. a hardware write to `HardwareApplier`) over adding another
 forwarding shim to `AzomPlugin`.
 
+**Type names say what a class owns:**
+
+| Suffix | Owns | Examples |
+|---|---|---|
+| `Registry` | the set of units of one kind, discovered and released together | `MozaMBoosterRegistry`, `MozaStandalonePeripheralRegistry` (`PeripheralLaneRegistry<T>`) |
+| `Lane` | one serial pipe and its command channel, reads and retransmits | `DeviceLane`, `RelayedPedalsLane` |
+| `Controller` | one physical unit on a lane: its identity, settings and workers | `MBoosterDeviceController`, `StandalonePeripheralController` |
+| `Worker` | one effect thread (`HapticsWorkerBase`) | `BaseLfeEffectWorker`, `Ab9EngineVibrationWorker` |
+| `Coordinator` | one cross-cutting behaviour of the plugin, constructed in `Init` with the plugin injected, holding no pipe of its own | `ConnectionCoordinator`, `MultiDialCoordinator` |
+| `Driver` | what SimHub or a display hands frames to (`ILedDeviceManager`, display timers) | `MozaLedDeviceManager` (`LedDriverBase`), `Fsr1DisplayDriver` (`DisplayDriverBase`) |
+
 **Cautionary precedent:** extracting a `SessionLifecycleCoordinator` out of
 `Telemetry/TelemetrySender.cs` hung the plugin on game switch and had to be reverted. If you
 touch session lifecycle, test a game switch explicitly.

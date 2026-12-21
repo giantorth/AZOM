@@ -95,6 +95,7 @@ namespace Azom
                 LoadBitePointTravel();
                 _fsr1Cm1Mapping = new Fsr1Cm1MappingCoordinator(this);
                 _profileCoordinator = new ProfileCoordinator(this);
+                _multiDial = new Devices.MultiDialCoordinator(this, _profileCoordinator);
                 _deviceProfiles = new DeviceProfileCoordinator(this, _profileCoordinator);
                 _baseSettingsHome = new BaseSettingsHome(this, _deviceProfiles);
                 _mboosterSettingsHome = new MBoosterSettingsHome(this, _deviceProfiles);
@@ -895,7 +896,7 @@ namespace Azom
                 // Re-bound on every plugin reload so a reused persistent sender
                 // never holds a closure over a disposed plugin instance.
                 _telemetrySender.WheelModelInfoProvider = () => WheelModelInfo;
-                _telemetrySender.MultiDialLabelsReceived = OnWheelMultiDialLabels;
+                _telemetrySender.MultiDialLabelsReceived = _multiDial.OnWheelLabels;
                 // Reset the start-request gate when the dashboard pipeline parks
                 // itself (sess=0x09 retry exhaust). Without this clear, the next
                 // wheel hot-swap or user toggle would early-out in

@@ -303,7 +303,7 @@ namespace Azom.Devices.Ui
         private void ScheduleMultiDialLabelPush()
         {
             (_mdLabelPush ??= new Debouncer(TimeSpan.FromMilliseconds(500),
-                () => _plugin?.RequestMultiDialLabelPush())).Schedule();
+                () => _plugin?.MultiDial?.RequestLabelPush())).Schedule();
         }
     }
 }
