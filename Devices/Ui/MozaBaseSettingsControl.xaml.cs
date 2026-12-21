@@ -20,7 +20,7 @@ namespace Azom.Devices.Ui
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
 
-        private readonly DispatcherTimer _refreshTimer;
+        private readonly DevicePageHost _host;
 
         // Per-LED swatch rows, rebuilt when the resolved strip length changes (it
         // is unknown until the base model name arrives) or when the active idle
@@ -50,33 +50,9 @@ namespace Azom.Devices.Ui
             }
             DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, DeviceProfileList);
 
-            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            _refreshTimer.Tick += OnRefreshTick;
-
-            Loaded += OnLoaded;
-            Unloaded += OnUnloaded;
-
-            UserActivity.Track(this, () => _plugin);
+            _host = new DevicePageHost(this, () => _plugin, "Base", Refresh, refreshOnLoad: true);
         }
 
-        private void OnRefreshTick(object? sender, EventArgs e)
-        {
-            try { Refresh(); }
-            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-base", $"[AZOM] Base page tick failed: {ex}"); }
-        }
-
-        private void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            if (_refreshTimer.IsEnabled) return;
-            _refreshTimer.Start();
-            // Settle the tabs before first paint rather than 500 ms later.
-            OnRefreshTick(this, EventArgs.Empty);
-        }
-
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-            _refreshTimer.Stop();
-        }
 
         private bool ResolvePlugin()
         {
@@ -101,7 +77,7 @@ namespace Azom.Devices.Ui
                 ImportPresetButton.Visibility = Visibility.Collapsed;
                 BaseSettingsHost.Content = null;
                 PedalsHost.Content = null;
-                EnsureVisibleTabSelected();
+                Tabs.EnsureVisibleSelected();
                 return;
             }
 
@@ -163,7 +139,7 @@ namespace Azom.Devices.Ui
             BaseSettingsTab.Visibility = vis;
             if (ImportPresetButton.Visibility != vis) ImportPresetButton.Visibility = vis;
             PedalsTab.Visibility = attached && plugin.PlainPedalsOnBase ? Visibility.Visible : Visibility.Collapsed;
-            EnsureVisibleTabSelected();
+            Tabs.EnsureVisibleSelected();
             EnsureTabContent(plugin);
         }
 
@@ -186,33 +162,15 @@ namespace Azom.Devices.Ui
         private bool IsShownAndSelected(TabItem tab) =>
             tab.Visibility == Visibility.Visible && ReferenceEquals(BaseTabs.SelectedItem, tab);
 
-        // The tab to land on whenever it's visible: Base until the user picks one.
-        private TabItem? _preferredTab;
-        private bool _autoTabSwitch;
+        // The tab to land on whenever it's visible: Base until the user picks one,
+        // then Base, else LEDs.
+        private PreferredTab? _tabs;
+        private PreferredTab Tabs => _tabs ??= new PreferredTab(BaseTabs, new[] { BaseSettingsTab }, LedsTab);
 
-        // Inner selectors' SelectionChanged bubbles through BaseTabs too — ignore those.
         private void BaseTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (!ReferenceEquals(e.OriginalSource, BaseTabs)) return;
-            if (!_autoTabSwitch && IsLoaded && BaseTabs.SelectedItem is TabItem picked)
-                _preferredTab = picked;
+            if (!Tabs.OnSelectionChanged(e, IsLoaded)) return;
             if (_plugin != null) EnsureTabContent(_plugin);
-        }
-
-        // A collapsed TabItem keeps showing its content while selected, so step
-        // off a tab that went away (to Base, else LEDs), and back to the
-        // preferred one once it returns.
-        private void EnsureVisibleTabSelected()
-        {
-            var preferred = _preferredTab ?? BaseSettingsTab;
-            TabItem target = preferred.Visibility == Visibility.Visible ? preferred
-                : BaseSettingsTab.Visibility == Visibility.Visible ? BaseSettingsTab
-                : LedsTab;
-            if (ReferenceEquals(BaseTabs.SelectedItem, target)) return;
-
-            _autoTabSwitch = true;
-            try { BaseTabs.SelectedItem = target; }
-            finally { _autoTabSwitch = false; }
         }
 
         // Show only what the selected effects actually have. Standby modes 0

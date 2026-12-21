@@ -17,7 +17,7 @@ namespace Azom.Devices.Ui
     public partial class MozaMBoosterSettingsControl : UserControl
     {
         private AzomPlugin? _plugin;
-        private readonly DispatcherTimer _refreshTimer;
+        private readonly DevicePageHost _host;
 
         public MozaMBoosterSettingsControl()
         {
@@ -25,33 +25,9 @@ namespace Azom.Devices.Ui
             DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, DeviceProfileList);
             _plugin = AzomPlugin.Instance;
 
-            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            _refreshTimer.Tick += OnRefreshTick;
-
-            Loaded += OnLoaded;
-            Unloaded += OnUnloaded;
-
-            UserActivity.Track(this, () => _plugin);
+            _host = new DevicePageHost(this, () => _plugin, "mBooster", Refresh, refreshOnLoad: true);
         }
 
-        private void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            if (_refreshTimer.IsEnabled) return;
-            _refreshTimer.Start();
-            // Settle before first paint rather than 500 ms later.
-            OnRefreshTick(this, EventArgs.Empty);
-        }
-
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-            _refreshTimer.Stop();
-        }
-
-        private void OnRefreshTick(object? sender, EventArgs e)
-        {
-            try { Refresh(); }
-            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-mbooster-page", $"[AZOM] mBooster page tick failed: {ex}"); }
-        }
 
         private void Refresh()
         {
@@ -77,7 +53,7 @@ namespace Azom.Devices.Ui
             MBoosterSettingsTab.Visibility = showMBooster ? Visibility.Visible : Visibility.Collapsed;
             PedalsTab.Visibility = showPedals ? Visibility.Visible : Visibility.Collapsed;
             ApplyHeaderless(!showPedals);
-            EnsureVisibleTabSelected();
+            Tabs.EnsureVisibleSelected();
             EnsureTabContent(plugin);
         }
 
@@ -113,33 +89,15 @@ namespace Azom.Devices.Ui
         private bool IsShownAndSelected(TabItem tab) =>
             tab.Visibility == Visibility.Visible && ReferenceEquals(MBoosterTabs.SelectedItem, tab);
 
-        // The tab to land on whenever it's visible: mBooster until the user picks one.
-        private TabItem? _preferredTab;
-        private bool _autoTabSwitch;
+        // The tab to land on whenever it's visible: mBooster until the user picks one,
+        // then mBooster, else Pedals.
+        private PreferredTab? _tabs;
+        private PreferredTab Tabs => _tabs ??= new PreferredTab(MBoosterTabs, new[] { MBoosterSettingsTab, PedalsTab });
 
-        // Inner selectors' SelectionChanged bubbles through MBoosterTabs too — ignore those.
         private void MBoosterTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (!ReferenceEquals(e.OriginalSource, MBoosterTabs)) return;
-            if (!_autoTabSwitch && IsLoaded && MBoosterTabs.SelectedItem is TabItem picked)
-                _preferredTab = picked;
+            if (!Tabs.OnSelectionChanged(e, IsLoaded)) return;
             if (_plugin != null) EnsureTabContent(_plugin);
-        }
-
-        // A collapsed TabItem keeps showing its content while selected, so step
-        // off a tab that went away, and back to the preferred one once it returns.
-        private void EnsureVisibleTabSelected()
-        {
-            var preferred = _preferredTab ?? MBoosterSettingsTab;
-            TabItem? target = preferred.Visibility == Visibility.Visible ? preferred
-                : MBoosterSettingsTab.Visibility == Visibility.Visible ? MBoosterSettingsTab
-                : PedalsTab.Visibility == Visibility.Visible ? PedalsTab
-                : null;
-            if (target == null || ReferenceEquals(MBoosterTabs.SelectedItem, target)) return;
-
-            _autoTabSwitch = true;
-            try { MBoosterTabs.SelectedItem = target; }
-            finally { _autoTabSwitch = false; }
         }
 
         private void ImportPresetButton_Click(object sender, RoutedEventArgs e)

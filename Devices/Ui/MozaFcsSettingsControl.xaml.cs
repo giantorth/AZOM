@@ -24,7 +24,7 @@ namespace Azom.Devices.Ui
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
 
-        private readonly DispatcherTimer _refreshTimer;
+        private readonly DevicePageHost _host;
         private DispatcherTimer? _liveTimer;
         private ActiveButtonsRenderer? _activeButtons;
         private Border[]? _colorSwatches;
@@ -73,22 +73,18 @@ namespace Azom.Devices.Ui
                 BuildModeRows();
                 _colorSwatches = BuildColorRow();
             }
-            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            _refreshTimer.Tick += OnRefreshTick;
+            _host = new DevicePageHost(this, () => _plugin, "FCS", Refresh);
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
-            UserActivity.Track(this, () => _plugin);
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
             UpdateLiveTimer();
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            _refreshTimer.Stop();
             StopLiveTimer();
             // Don't leave the device mid-calibration when the page goes away.
             if (_calRunning != null) CancelCalibration(_calRunning);
@@ -102,11 +98,6 @@ namespace Azom.Devices.Ui
             return true;
         }
 
-        private void OnRefreshTick(object? sender, EventArgs e)
-        {
-            try { Refresh(); }
-            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-fcs", $"[AZOM] FCS page tick failed: {ex}"); }
-        }
 
         // ===== Refresh =====
 

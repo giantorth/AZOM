@@ -31,7 +31,7 @@ namespace Azom.Devices.Ui
         private bool _suppressEvents => _suppressor.Suppressed;
         private bool _swatchesBuilt;
 
-        private readonly DispatcherTimer _refreshTimer;
+        private readonly DevicePageHost _host;
 
         /// <summary>
         /// Wheel device this control's device instance represents (resolved from the
@@ -65,28 +65,19 @@ namespace Azom.Devices.Ui
                     BuildColorSwatches();
             }
 
-            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            _refreshTimer.Tick += OnRefreshTick;
-
+            _host = new DevicePageHost(this, () => _plugin, "Wheel", RefreshWheel);
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
-            UserActivity.Track(this, () => _plugin);
         }
 
-        private void OnRefreshTick(object? sender, EventArgs e)
-        {
-            try { RefreshWheel(); }
-            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-wheel", $"[AZOM] Wheel page tick failed: {ex}"); }
-        }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            // ResolvePlugin (called from OnRefreshTick every 500ms) is where
+            // ResolvePlugin (called from the refresh tick every 500ms) is where
             // DashboardSelectionChanged gets subscribed; do an initial attempt
             // here too so the first tick of the new control isn't responsible
             // for catching a same-instant profile-apply event.
             ResolvePlugin();
-            if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
             UpdateInputsLiveTimer();
         }
 
@@ -189,7 +180,6 @@ skipReadByMode:
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
             StopInputsLiveTimer();
-            _refreshTimer.Stop();
             // A mid-countdown paddle calibration timer would otherwise root the page.
             _paddleCalTimer?.Stop();
             _paddleCalTimer = null;

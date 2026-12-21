@@ -21,7 +21,7 @@ namespace Azom.Devices.Ui
         private bool _suppressEvents => _suppressor.Suppressed;
         private bool _swatchesBuilt;
 
-        private readonly DispatcherTimer _refreshTimer;
+        private readonly DevicePageHost _host;
 
         // Color swatch references
         private readonly Border[] _dashRpmColorSwatches = new Border[10];
@@ -45,29 +45,9 @@ namespace Azom.Devices.Ui
                 ResolvePlugin();
             }
 
-            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            _refreshTimer.Tick += OnRefreshTick;
-
-            Loaded += OnLoaded;
-            Unloaded += OnUnloaded;
-            UserActivity.Track(this, () => _plugin);
+            _host = new DevicePageHost(this, () => _plugin, "Dash", RefreshDash);
         }
 
-        private void OnRefreshTick(object? sender, EventArgs e)
-        {
-            try { RefreshDash(); }
-            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-dash", $"[AZOM] Dash page tick failed: {ex}"); }
-        }
-
-        private void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
-        }
-
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-            _refreshTimer.Stop();
-        }
 
         private bool ResolvePlugin()
         {
