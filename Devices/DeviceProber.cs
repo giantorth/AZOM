@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Azom.Settings;
 using Azom.Protocol;
 using Azom.Telemetry;
 using Azom.Devices.Extensions;
@@ -14,32 +16,26 @@ namespace Azom.Devices
         // Per-device settings read commands. Sent after the corresponding
         // device is detected, rather than blasting all commands on connect.
 
-        internal static readonly string[] BaseSettingsReadCommands = new[]
-        {
-            "base-limit", "base-max-angle", "base-ffb-strength", "main-get-interpolation", "base-torque", "base-speed",
-            "base-damper", "base-friction", "base-inertia", "base-spring",
-            "base-protection", "base-natural-inertia",
-            "base-speed-damping", "base-speed-damping-point",
-            "base-soft-limit-stiffness", "base-soft-limit-strength", "base-soft-limit-retain",
-            "base-ffb-reverse", "base-temp-strategy", "base-gearshift-vibration",
-            "main-get-work-mode", "main-get-led-status",
-            "main-get-damper-gain", "main-get-friction-gain",
-            "main-get-inertia-gain", "main-get-spring-gain",
-            "main-get-ble-mode",
-            "base-music-enabled-get", "base-music-index-get", "base-music-volume-get",
-            "base-equalizer1", "base-equalizer2", "base-equalizer3",
-            "base-equalizer4", "base-equalizer5", "base-equalizer6",
-            "base-road-sensitivity",
-            "base-ffb-curve-y1", "base-ffb-curve-y2", "base-ffb-curve-y3", "base-ffb-curve-y4", "base-ffb-curve-y5",
-        };
+        // Every BaseSettingTable field every base has (base-limit first: its reply
+        // marks the settings read), then the main-device state the Base tab shows.
+        // A firmware-gated field is read once support is known: base-ffb-style by the
+        // poll's one-shot probe, the 10-band EQ below.
+        internal static readonly string[] BaseSettingsReadCommands =
+            BaseSettingTable.Registers.Where(f => f.Supported == null).Select(f => f.ReadCommand!)
+            .Concat(new[]
+            {
+                "main-get-work-mode", "main-get-led-status", "main-get-ble-mode",
+                "base-music-enabled-get", "base-music-index-get", "base-music-volume-get",
+            })
+            .Concat(BaseSettingTable.Equalizer.Where(f => f.Supported == null).Select(f => f.ReadCommand!))
+            .Concat(BaseSettingTable.Curve.Where(f => f.ReadCommand != null).Select(f => f.ReadCommand!))
+            .ToArray();
 
         // 10-band EQ additions — read only after the base-fw-version reply
         // confirms support (old firmware never answers these; reading them in
         // the main sweep would burn PendingResponseTracker retry budget).
-        internal static readonly string[] BaseEq10ReadCommands = new[]
-        {
-            "base-equalizer7", "base-equalizer8", "base-equalizer9", "base-equalizer10",
-        };
+        internal static readonly string[] BaseEq10ReadCommands =
+            BaseSettingTable.Equalizer.Where(f => f.Supported != null).Select(f => f.ReadCommand!).ToArray();
 
         /// <summary>
         /// Per-wheel reads that don't depend on which LEDs are present. Sent at

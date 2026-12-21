@@ -1131,6 +1131,15 @@ namespace Azom
         public void UpdateFromCommand(string commandName, int value)
         {
             if (Fcs.TryUpdate(commandName, value, null)) return;
+            // Base settings (Settings/BaseSettingTable). The damper's reply filters
+            // the high-speed damping overlay in the switch below.
+            if (Settings.BaseSettingTable.ByReply.TryGetValue(commandName, out var baseField)
+                && baseField != Settings.BaseSettingTable.Damper)
+            {
+                baseField.DataSet!(this, value);
+                if (baseField == Settings.BaseSettingTable.Limit) BaseSettingsRead = true;
+                return;
+            }
             switch (commandName)
             {
                 // Temperatures
@@ -1167,53 +1176,18 @@ namespace Azom
                 case "base-state":          BaseState = value; break;
                 case "base-state-err":      BaseStateError = value; break;
                 case "base-torque-boost":   BaseTorqueBoost = value; break;
-                case "base-ffb-style":      FfbStyle = value; break;
 
-                // Core settings
-                case "base-limit":          Limit = value; BaseSettingsRead = true; break;
-                case "base-max-angle":      MaxAngle = value; break;
-                case "base-ffb-strength":   FfbStrength = value; break;
-                case "base-torque":         Torque = value; break;
-                case "base-speed":          Speed = value; break;
-
-                // Effects
+                // Damper: filters the high-speed damping overlay
                 case "base-damper":
                     if (DamperSpeedBoost > 0) break;
                     if (value == DamperBoostedWire && value != Damper) { DamperWireStale = true; break; }
                     Damper = value;
                     break;
-                case "base-friction":       Friction = value; break;
-                case "base-inertia":        Inertia = value; break;
-                case "base-spring":         Spring = value; break;
-
-                // Protection
-                case "base-protection":         Protection = value; break;
-                case "base-natural-inertia":    NaturalInertia = value; break;
-
-                // High speed damping
-                case "base-speed-damping":       SpeedDamping = value; break;
-                case "base-speed-damping-point": SpeedDampingPoint = value; break;
-
-                // Soft limit
-                case "base-soft-limit-stiffness": SoftLimitStiffness = value; break;
-                case "base-soft-limit-strength":  SoftLimitStrength = value; break;
-                case "base-soft-limit-retain":    SoftLimitRetain = value; break;
-
-                // FFB misc
-                case "base-ffb-reverse":    FfbReverse = value; break;
-                case "base-temp-strategy":  TempStrategy = value; break;
-                case "base-gearshift-vibration": GearshiftVibration = value; break;
 
                 // Startup music
                 case "base-music-enabled-get": BaseMusicEnabled = value; break;
                 case "base-music-index-get":   BaseMusicIndex = value; break;
                 case "base-music-volume-get":  BaseMusicVolume = value; break;
-
-                // Game effects
-                case "main-get-damper-gain":   GameDamper = value; break;
-                case "main-get-friction-gain": GameFriction = value; break;
-                case "main-get-inertia-gain":  GameInertia = value; break;
-                case "main-get-spring-gain":   GameSpring = value; break;
 
                 // Main device
                 case "main-get-work-mode":
@@ -1221,7 +1195,6 @@ namespace Azom
                     System.Threading.Interlocked.Increment(ref _workModeReadSeq);
                     break;
                 case "main-get-led-status":    LedStatus = value; break;
-                case "main-get-interpolation": Interpolation = value; break;
                 case "main-get-ble-mode":      BleMode = value; break;
                 case "main-get-compat-mode":   CompatMode = value; break;
 
@@ -1281,30 +1254,6 @@ namespace Azom
                         BaseAmbientStandbyIntervals[mode] = value;
                     break;
                 }
-
-                // FFB Equalizer
-                case "base-equalizer1": Equalizer1 = value; break;
-                case "base-equalizer2": Equalizer2 = value; break;
-                case "base-equalizer3": Equalizer3 = value; break;
-                case "base-equalizer4": Equalizer4 = value; break;
-                case "base-equalizer5": Equalizer5 = value; break;
-                case "base-equalizer6": Equalizer6 = value; break;
-                case "base-equalizer7": Equalizer7 = value; break;
-                case "base-equalizer8": Equalizer8 = value; break;
-                case "base-equalizer9": Equalizer9 = value; break;
-                case "base-equalizer10": Equalizer10 = value; break;
-                case "base-road-sensitivity": RoadSensitivity = value; break;
-
-                // FFB Curve (X input positions + Y output values)
-                case "base-ffb-curve-x1": FfbCurveX1 = value; break;
-                case "base-ffb-curve-x2": FfbCurveX2 = value; break;
-                case "base-ffb-curve-x3": FfbCurveX3 = value; break;
-                case "base-ffb-curve-x4": FfbCurveX4 = value; break;
-                case "base-ffb-curve-y1": FfbCurveY1 = value; break;
-                case "base-ffb-curve-y2": FfbCurveY2 = value; break;
-                case "base-ffb-curve-y3": FfbCurveY3 = value; break;
-                case "base-ffb-curve-y4": FfbCurveY4 = value; break;
-                case "base-ffb-curve-y5": FfbCurveY5 = value; break;
 
                 // Pedals settings
                 case "pedals-throttle-dir": PedalsThrottleDir = value; break;

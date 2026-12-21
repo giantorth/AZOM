@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Azom.Resources;
 
 namespace Azom.Settings
@@ -46,6 +47,19 @@ namespace Azom.Settings
             /// <summary>Display-unit suffix for the value ("%", "°", " kph", "").</summary>
             public string Unit = "";
 
+            /// <summary>Take the accessors, the write command and the firmware gate from a
+            /// <see cref="BaseSettingTable"/> row.</summary>
+            public BaseField Field
+            {
+                set
+                {
+                    GetRaw = value.DataGet!;
+                    SetRaw = value.DataSet!;
+                    Commands = new[] { value.WriteCommand! };
+                    Supported = value.Supported;
+                }
+            }
+
             public int EffectiveMin(MozaData d) => MinFor?.Invoke(d) ?? Min;
             public int EffectiveMax(MozaData d) => MaxFor?.Invoke(d) ?? Max;
             public bool IsSupported(MozaData d) => Supported?.Invoke(d) ?? true;
@@ -62,6 +76,16 @@ namespace Azom.Settings
             public int OffValue;
             /// <summary>Localized label, as the Base tab shows it.</summary>
             public Func<string> Label = () => "";
+            /// <summary>Take the accessors and the write command from a <see cref="BaseSettingTable"/> row.</summary>
+            public BaseField Field
+            {
+                set
+                {
+                    Get = value.DataGet!;
+                    Set = value.DataSet!;
+                    Command = value.WriteCommand!;
+                }
+            }
             /// <summary>True when the current raw value counts as "on".</summary>
             public bool IsOn(MozaData d) => Get(d) == OnValue;
         }
@@ -94,12 +118,7 @@ namespace Azom.Settings
 
         /// <summary>EQ write commands in register order (band 1..10).</summary>
         internal static readonly string[] EqRegisterCommands =
-        {
-            "base-equalizer1", "base-equalizer2", "base-equalizer3",
-            "base-equalizer4", "base-equalizer5", "base-equalizer6",
-            "base-equalizer7", "base-equalizer8", "base-equalizer9",
-            "base-equalizer10"
-        };
+            BaseSettingTable.Equalizer.Select(f => f.WriteCommand!).ToArray();
 
         /// <summary>
         /// EQ registers in FREQUENCY order (5/10/15/25/30/40/50/60/80/100 Hz) —
@@ -157,15 +176,13 @@ namespace Azom.Settings
         {
             // ── Base / motor ────────────────────────────────────────────────
             new NumericSetting {
-                Name = "FfbStrength", Commands = new[] { "base-ffb-strength" },
-                GetRaw = d => d.FfbStrength, SetRaw = (d, v) => d.FfbStrength = v,
+                Name = "FfbStrength", Field = BaseSettingTable.FfbStrength,
                 Min = 0, Max = 200, Fine = 5, Coarse = 10,   // PitHouse goes to 200 % (raw 2000)
                 ToDisplay = FromTenths, ToRaw = ToTenths,
                 Label = () => Strings.SliderLabel_GameFfbStrength, Unit = "%" },
 
             new NumericSetting {
-                Name = "Torque", Commands = new[] { "base-torque" },
-                GetRaw = d => d.Torque, SetRaw = (d, v) => d.Torque = v,
+                Name = "Torque", Field = BaseSettingTable.Torque,
                 Min = 50, Max = 100, Fine = 5, Coarse = 10,
                 Label = () => Strings.SliderLabel_BaseTorqueOutput, Unit = "%" },
 
@@ -178,36 +195,31 @@ namespace Azom.Settings
                 Label = () => Strings.SliderLabel_WheelRotationAngle, Unit = "°" },
 
             new NumericSetting {
-                Name = "WheelSpeedLimit", Commands = new[] { "base-speed" },
-                GetRaw = d => d.Speed, SetRaw = (d, v) => d.Speed = v,
+                Name = "WheelSpeedLimit", Field = BaseSettingTable.Speed,
                 Min = 0, Max = 200, Fine = 5, Coarse = 10,
                 ToDisplay = FromTenths, ToRaw = ToTenths,
                 Label = () => Strings.SliderLabel_MaximumWheelSpeed, Unit = "%" },
 
             new NumericSetting {
-                Name = "Interpolation", Commands = new[] { "main-set-interpolation" },
-                GetRaw = d => d.Interpolation, SetRaw = (d, v) => d.Interpolation = v,
+                Name = "Interpolation", Field = BaseSettingTable.Interpolation,
                 Min = 0, Max = 10, Fine = 1, Coarse = 2,
                 ToDisplay = FromTenths, ToRaw = ToTenths,
                 Label = () => Strings.SliderLabel_Interpolation },
 
             new NumericSetting {
-                Name = "GearshiftVibration", Commands = new[] { "base-gearshift-vibration" },
-                GetRaw = d => d.GearshiftVibration, SetRaw = (d, v) => d.GearshiftVibration = v,
+                Name = "GearshiftVibration", Field = BaseSettingTable.GearshiftVibration,
                 Min = 0, Max = 5, Fine = 1, Coarse = 2,
                 Label = () => Strings.SliderLabel_ShiftIntensity },
 
             // ── Wheelbase effects ───────────────────────────────────────────
             new NumericSetting {
-                Name = "Damper", Commands = new[] { "base-damper" },
-                GetRaw = d => d.Damper, SetRaw = (d, v) => d.Damper = v,
+                Name = "Damper", Field = BaseSettingTable.Damper,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 ToDisplay = FromTenths, ToRaw = ToTenths,
                 Label = () => Strings.SliderLabel_WheelDamper, Unit = "%" },
 
             new NumericSetting {
-                Name = "Friction", Commands = new[] { "base-friction" },
-                GetRaw = d => d.Friction, SetRaw = (d, v) => d.Friction = v,
+                Name = "Friction", Field = BaseSettingTable.Friction,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 ToDisplay = FromTenths, ToRaw = ToTenths,
                 Label = () => Strings.SliderLabel_WheelFriction, Unit = "%" },
@@ -215,38 +227,33 @@ namespace Azom.Settings
             // "Natural Inertia" on the Wheelbase Effects card (cmd 0x04) — not
             // to be confused with NaturalInertia below (cmd 0x13).
             new NumericSetting {
-                Name = "Inertia", Commands = new[] { "base-inertia" },
-                GetRaw = d => d.Inertia, SetRaw = (d, v) => d.Inertia = v,
+                Name = "Inertia", Field = BaseSettingTable.Inertia,
                 Min = 100, Max = 500, Fine = 10, Coarse = 50,
                 ToDisplay = FromTenths, ToRaw = ToTenths,
                 Label = () => Strings.SliderLabel_NaturalInertia },
 
             // "Wheel Spring" — the base's own mechanical centering spring.
             new NumericSetting {
-                Name = "Spring", Commands = new[] { "base-spring" },
-                GetRaw = d => d.Spring, SetRaw = (d, v) => d.Spring = v,
+                Name = "Spring", Field = BaseSettingTable.Spring,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 ToDisplay = FromTenths, ToRaw = ToTenths,
                 Label = () => Strings.SliderLabel_WheelSpring, Unit = "%" },
 
             // ── Game effect gains (DirectInput effect scaling, main group) ───
             new NumericSetting {
-                Name = "GameDamper", Commands = new[] { "main-set-damper-gain" },
-                GetRaw = d => d.GameDamper, SetRaw = (d, v) => d.GameDamper = v,
+                Name = "GameDamper", Field = BaseSettingTable.GameDamper,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 ToDisplay = From255, ToRaw = To255,
                 Label = () => Strings.SliderLabel_GameDamper, Unit = "%" },
 
             new NumericSetting {
-                Name = "GameFriction", Commands = new[] { "main-set-friction-gain" },
-                GetRaw = d => d.GameFriction, SetRaw = (d, v) => d.GameFriction = v,
+                Name = "GameFriction", Field = BaseSettingTable.GameFriction,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 ToDisplay = From255, ToRaw = To255,
                 Label = () => Strings.SliderLabel_GameFriction, Unit = "%" },
 
             new NumericSetting {
-                Name = "GameInertia", Commands = new[] { "main-set-inertia-gain" },
-                GetRaw = d => d.GameInertia, SetRaw = (d, v) => d.GameInertia = v,
+                Name = "GameInertia", Field = BaseSettingTable.GameInertia,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 ToDisplay = From255, ToRaw = To255,
                 Label = () => Strings.SliderLabel_GameInertia, Unit = "%" },
@@ -254,8 +261,7 @@ namespace Azom.Settings
             // "Game Spring" — gain on the game's own spring effect. Distinct
             // from Spring above; both are centering-ish, neither supersedes it.
             new NumericSetting {
-                Name = "GameSpring", Commands = new[] { "main-set-spring-gain" },
-                GetRaw = d => d.GameSpring, SetRaw = (d, v) => d.GameSpring = v,
+                Name = "GameSpring", Field = BaseSettingTable.GameSpring,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 ToDisplay = From255, ToRaw = To255,
                 Label = () => Strings.SliderLabel_GameSpring, Unit = "%" },
@@ -263,15 +269,13 @@ namespace Azom.Settings
             // ── Protection / soft limit / high-speed damping ────────────────
             // "Steering Wheel Inertia" on the Protection card (cmd 0x13).
             new NumericSetting {
-                Name = "NaturalInertia", Commands = new[] { "base-natural-inertia" },
-                GetRaw = d => d.NaturalInertia, SetRaw = (d, v) => d.NaturalInertia = v,
+                Name = "NaturalInertia", Field = BaseSettingTable.NaturalInertia,
                 Min = 100, Max = 4000, Fine = 50, Coarse = 200,
                 Commit = (p, v) => p.SetActiveWheelNaturalInertia(v),
                 Label = () => Strings.SliderLabel_SteeringWheelInertia },
 
             new NumericSetting {
-                Name = "SoftLimitStiffness", Commands = new[] { "base-soft-limit-stiffness" },
-                GetRaw = d => d.SoftLimitStiffness, SetRaw = (d, v) => d.SoftLimitStiffness = v,
+                Name = "SoftLimitStiffness", Field = BaseSettingTable.SoftLimitStiffness,
                 Min = 1, Max = 10, Fine = 1, Coarse = 2,
                 ToDisplay = FromSoftLimit, ToRaw = ToSoftLimit,
                 Label = () => Strings.SliderLabel_Stiffness },
@@ -279,44 +283,39 @@ namespace Azom.Settings
             // % of max. PitHouse only offers Soft 50 / Middle 75 / Hard 100,
             // so steps of 25 land on those three.
             new NumericSetting {
-                Name = "SoftLimitStrength", Commands = new[] { "base-soft-limit-strength" },
-                GetRaw = d => d.SoftLimitStrength, SetRaw = (d, v) => d.SoftLimitStrength = v,
+                Name = "SoftLimitStrength", Field = BaseSettingTable.SoftLimitStrength,
                 Min = 50, Max = 100, Fine = 25, Coarse = 25,
                 Label = () => Strings.SliderLabel_SoftLimitStrength, Unit = "%" },
 
             // 0 soft / 1 normal / 2 strong. Ultra bases on fw >= 1.2.12.0 only.
             new NumericSetting {
-                Name = "FfbStyle", Commands = new[] { "base-ffb-style" },
-                GetRaw = d => d.FfbStyle, SetRaw = (d, v) => d.FfbStyle = v,
+                Name = "FfbStyle", Field = BaseSettingTable.FfbStyle,
                 Min = 0, Max = 2, Fine = 1, Coarse = 1,
-                Supported = d => d.BaseSupportsFfbStyle,
                 Label = () => Strings.Label_FfbStyle },
 
             new NumericSetting {
-                Name = "SpeedDamping", Commands = new[] { "base-speed-damping" },
-                GetRaw = d => d.SpeedDamping, SetRaw = (d, v) => d.SpeedDamping = v,
+                Name = "SpeedDamping", Field = BaseSettingTable.SpeedDamping,
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 Label = () => Strings.SliderLabel_DampingLevel, Unit = "%" },
 
             new NumericSetting {
-                Name = "SpeedDampingPoint", Commands = new[] { "base-speed-damping-point" },
-                GetRaw = d => d.SpeedDampingPoint, SetRaw = (d, v) => d.SpeedDampingPoint = v,
+                Name = "SpeedDampingPoint", Field = BaseSettingTable.SpeedDampingPoint,
                 Min = 0, Max = 400, Fine = 10, Coarse = 50,
                 Label = () => Strings.SliderLabel_TriggerSpeed, Unit = " kph" },
 
             // ── FFB equalizer (register order; see EqRegisterFrequencies) ────
             // Legacy firmware caps every band at 400 %; 10-band firmware raises
             // 1-5 to 500 % and drops band 6 (100 Hz) to 100 % — cf. BaseSettingsPanel.ApplyEqBandMode.
-            EqBand(1, d => d.Equalizer1, (d, v) => d.Equalizer1 = v),
-            EqBand(2, d => d.Equalizer2, (d, v) => d.Equalizer2 = v),
-            EqBand(3, d => d.Equalizer3, (d, v) => d.Equalizer3 = v),
-            EqBand(4, d => d.Equalizer4, (d, v) => d.Equalizer4 = v),
-            EqBand(5, d => d.Equalizer5, (d, v) => d.Equalizer5 = v),
-            EqBand(6, d => d.Equalizer6, (d, v) => d.Equalizer6 = v),
-            EqBand(7, d => d.Equalizer7, (d, v) => d.Equalizer7 = v),
-            EqBand(8, d => d.Equalizer8, (d, v) => d.Equalizer8 = v),
-            EqBand(9, d => d.Equalizer9, (d, v) => d.Equalizer9 = v),
-            EqBand(10, d => d.Equalizer10, (d, v) => d.Equalizer10 = v),
+            EqBand(1),
+            EqBand(2),
+            EqBand(3),
+            EqBand(4),
+            EqBand(5),
+            EqBand(6),
+            EqBand(7),
+            EqBand(8),
+            EqBand(9),
+            EqBand(10),
 
             // ── FFB output curve ────────────────────────────────────────────
             // The base has x1..x4 but no x5 and does not persist the X
@@ -327,15 +326,15 @@ namespace Azom.Settings
             // moves in Y. X stays 1 unit clear of its neighbours (0 and 100 at
             // the ends), as the curve editor's drag clamp does, so points
             // never cross.
-            CurveX(1, d => d.FfbCurveX1, (d, v) => d.FfbCurveX1 = v, lo: _ => 0,             hi: d => d.FfbCurveX2),
-            CurveX(2, d => d.FfbCurveX2, (d, v) => d.FfbCurveX2 = v, lo: d => d.FfbCurveX1, hi: d => d.FfbCurveX3),
-            CurveX(3, d => d.FfbCurveX3, (d, v) => d.FfbCurveX3 = v, lo: d => d.FfbCurveX2, hi: d => d.FfbCurveX4),
-            CurveX(4, d => d.FfbCurveX4, (d, v) => d.FfbCurveX4 = v, lo: d => d.FfbCurveX3, hi: _ => 100),
-            CurveY(1, d => d.FfbCurveY1, (d, v) => d.FfbCurveY1 = v),
-            CurveY(2, d => d.FfbCurveY2, (d, v) => d.FfbCurveY2 = v),
-            CurveY(3, d => d.FfbCurveY3, (d, v) => d.FfbCurveY3 = v),
-            CurveY(4, d => d.FfbCurveY4, (d, v) => d.FfbCurveY4 = v),
-            CurveY(5, d => d.FfbCurveY5, (d, v) => d.FfbCurveY5 = v),
+            CurveX(1, lo: _ => 0,             hi: d => d.FfbCurveX2),
+            CurveX(2, lo: d => d.FfbCurveX1, hi: d => d.FfbCurveX3),
+            CurveX(3, lo: d => d.FfbCurveX2, hi: d => d.FfbCurveX4),
+            CurveX(4, lo: d => d.FfbCurveX3, hi: _ => 100),
+            CurveY(1),
+            CurveY(2),
+            CurveY(3),
+            CurveY(4),
+            CurveY(5),
         };
 
         // EQ band ceilings (display %). Legacy firmware: every band 400.
@@ -343,30 +342,26 @@ namespace Azom.Settings
         internal const int EqLegacyMax = 400, Eq10Max = 500, Eq10TopBandMax = 100;
         internal const int CurvePointCount = 5;
 
-        private static NumericSetting EqBand(int band, Func<MozaData, int> get, Action<MozaData, int> set)
+        // Bands 7-10 exist only on 10-band firmware (the table row's Supported gate).
+        private static NumericSetting EqBand(int band)
             => new NumericSetting
             {
                 Name = "Equalizer" + band,
-                Commands = new[] { EqRegisterCommands[band - 1] },
-                GetRaw = get, SetRaw = set,
+                Field = BaseSettingTable.Equalizer[band - 1],
                 Min = 0, Max = EqLegacyMax, Fine = 5, Coarse = 25,
                 // Band 6 is the 100 Hz band, capped at 100 % on 10-band firmware.
                 MaxFor = band == 6
                     ? (Func<MozaData, int>)(d => d.BaseSupportsEq10 ? Eq10TopBandMax : EqLegacyMax)
                     : d => d.BaseSupportsEq10 ? Eq10Max : EqLegacyMax,
-                // Bands 7-10 exist only on 10-band firmware — old bases must
-                // never see cmds 0x32..0x35.
-                Supported = band >= 7 ? (Func<MozaData, bool>)(d => d.BaseSupportsEq10) : null,
                 Label = () => EqRegisterFrequencies[band - 1] + " Hz",
                 Unit = "%",
             };
 
-        private static NumericSetting CurveX(int point, Func<MozaData, int> get, Action<MozaData, int> set,
-                                             Func<MozaData, int> lo, Func<MozaData, int> hi)
+        private static NumericSetting CurveX(int point, Func<MozaData, int> lo, Func<MozaData, int> hi)
             => new NumericSetting
             {
-                Name = "FfbCurveX" + point, Commands = new[] { "base-ffb-curve-x" + point },
-                GetRaw = get, SetRaw = set,
+                Name = "FfbCurveX" + point,
+                Field = BaseSettingTable.Curve[point - 1],
                 Min = 1, Max = 99, Fine = 5, Coarse = 10,
                 MinFor = d => lo(d) + 1,
                 MaxFor = d => hi(d) - 1,
@@ -374,11 +369,11 @@ namespace Azom.Settings
                 Unit = "%",
             };
 
-        private static NumericSetting CurveY(int point, Func<MozaData, int> get, Action<MozaData, int> set)
+        private static NumericSetting CurveY(int point)
             => new NumericSetting
             {
-                Name = "FfbCurveY" + point, Commands = new[] { "base-ffb-curve-y" + point },
-                GetRaw = get, SetRaw = set,
+                Name = "FfbCurveY" + point,
+                Field = BaseSettingTable.Curve[3 + point],
                 Min = 0, Max = 100, Fine = 5, Coarse = 10,
                 Label = () => string.Format(Strings.ControlDash_CurvePoint, point),
                 Unit = "%",
@@ -393,26 +388,22 @@ namespace Azom.Settings
         internal static readonly ToggleSetting[] Toggles =
         {
             new ToggleSetting {
-                Name = "Protection", Command = "base-protection",
-                Get = d => d.Protection, Set = (d, v) => d.Protection = v,
+                Name = "Protection", Field = BaseSettingTable.Protection,
                 Label = () => Strings.SliderLabel_HandsOffProtection },
 
             new ToggleSetting {
-                Name = "FfbReverse", Command = "base-ffb-reverse",
-                Get = d => d.FfbReverse, Set = (d, v) => d.FfbReverse = v,
+                Name = "FfbReverse", Field = BaseSettingTable.FfbReverse,
                 Label = () => Strings.SliderLabel_ForceFeedbackReversal },
 
             // cmd 0x1C: PitHouse writes 0 = off, 20 = on.
             new ToggleSetting {
-                Name = "SoftLimitRetain", Command = "base-soft-limit-retain",
-                Get = d => d.SoftLimitRetain, Set = (d, v) => d.SoftLimitRetain = v,
+                Name = "SoftLimitRetain", Field = BaseSettingTable.SoftLimitRetain,
                 OnValue = 20,
                 Label = () => Strings.SliderLabel_RetainGameFfb },
 
             // cmd 0x1E: 0 = Reserved, 1 = Full. "On" = full output.
             new ToggleSetting {
-                Name = "PerformanceOutput", Command = "base-temp-strategy",
-                Get = d => d.TempStrategy, Set = (d, v) => d.TempStrategy = v,
+                Name = "PerformanceOutput", Field = BaseSettingTable.TempStrategy,
                 Label = () => Strings.Label_PerformanceOutput },
 
             new ToggleSetting {
