@@ -916,6 +916,12 @@ Engine intensity is clamped to 10 % at apply time (doc § 4 default
 `engineScale = 0.01`, clamped to `[0, 0.1]`) — engine runs
 continuously and would dominate the other effects without this cap.
 
+Game-driven activation follows the AB9 / LFE / S12 workers: the snapshot's
+`GameActive` is running and not paused or in a menu, and a feed older than
+250 ms counts as no game (`MBoosterTelemetrySnapshot.WithoutGame`). Shifts
+seen while inactive are consumed without a pulse; Test toggles and Brake Fade
+are not gated.
+
 ### Travel span scaling
 
 The firmware plays a vibration amplitude in proportion to the pedal's usable
@@ -1211,7 +1217,7 @@ acceleration whether or not a game exposes true suspension data. Added
 fail-soft null-coalescing style as every other field on that snapshot)
 and a `RoadTextureHeaveScaleMaxG = 1.0` constant (1g vertical accel
 saturates roughness at 100%) in `MBoosterEffectWorker`. The activation
-gate itself is unchanged (`Enabled && GameRunning && VehicleSpeedMs >
+gate itself is unchanged (`Enabled && GameActive && VehicleSpeedMs >
 0.5`) — what changed is that the transmitted Intensity is now
 `userIntensityPct * roughness01` every tick
 (`EffectState.RoadTextureRoughness01`, computed in
@@ -1338,7 +1344,7 @@ already had more moving parts than a simple frequency+intensity pair:
   120ms); 100 drops to silence immediately after the burst, for a
   short, sharp tick instead of a sustained buzz.
 
-Real gameplay is gated on `GameRunning` and a 1 m/s vehicle-speed
+Real gameplay is gated on `GameActive` and a 1 m/s vehicle-speed
 floor (`ThresholdMinSpeedMs`): LMU reports Brake = 1.0 while the car
 sits in the garage, which latched the effect indefinitely (bundle
 7A5GZQRD). The Test toggle skips both gates.

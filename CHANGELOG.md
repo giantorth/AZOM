@@ -54,6 +54,9 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Pedal Feel live dot shows travel;** with Sensor Output Ratio at angle only it is read back through the Sim Input Mapping, so it sits on the bite point peak.
 - **mBooster Input Force shows the pedal's live load-cell kg;** read from the unit as Pit House does, instead of an estimate from travel.
 - **CRP2 and SRP2 brakes show live load-cell kg on the Pedals tab;** on pedal firmware 1.2.5.0 or later, as in Pit House.
+- **mBooster effects stop while the game is paused or in a menu;** and when game data stops, like the AB9 and wheelbase LFE.
+- **mBooster Gear Shift no longer fires as a new session starts;** the first gear is no longer compared with the last session's.
+- **mBooster settings apply when it is plugged in before SimHub starts;** the first detection skipped them.
 
 ## [1.7.9]
 

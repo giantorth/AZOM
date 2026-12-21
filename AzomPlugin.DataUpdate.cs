@@ -201,31 +201,17 @@ namespace Azom
                 // The setting itself without game data, for a Brake Fade source formula.
                 string? tempUnit = nd?.TemperatureUnit ?? SimHubTemperatureUnit;
                 double brakeTempC = MBoosterBrakeFade.ToCelsius(brakeTempRaw, tempUnit);
-                // Gear-change edge for the mBooster's Gear Shift effect —
-                // same string-latch + warm-up-guard pattern as
-                // CheckGearshiftEvent (wheelbase) / CheckAb9GearshiftEvent,
-                // but with its own independent latch and no debounce here
-                // (each mBooster device applies its own debounce/neutral
-                // settings in MBoosterEffectWorker.UpdateGearShiftRequest).
+                // Gear-change counter for the mBooster's Gear Shift effect (each
+                // device applies its own debounce/neutral settings in
+                // MBoosterEffectWorker.UpdateGearShiftRequest).
                 string? gearForMBooster = nd?.Gear;
-                if (!string.IsNullOrEmpty(gearForMBooster))
-                {
-                    if (_lastMBoosterGearString == null)
-                    {
-                        _lastMBoosterGearString = gearForMBooster; // warm-up: don't fire on the first observed value
-                    }
-                    else if (gearForMBooster != _lastMBoosterGearString)
-                    {
-                        _lastMBoosterGearString = gearForMBooster;
-                        _mboosterShiftSeq++; // monotonic — the worker samples this on its own timer; a bool edge would be dropped when DataUpdate outruns it
-                    }
-                }
                 // Level (not edge): true whenever the current gear is Neutral,
                 // so the worker reads valid neutral-ness even if it samples a
-                // tick or two after _mboosterShiftSeq advanced.
+                // tick or two after the shift counter advanced.
                 bool gearIsNeutral = gearForMBooster == "N" || gearForMBooster == "0";
                 var snap = new MBoosterTelemetrySnapshot(
                     gameRunning: data.GameRunning,
+                    gameActive: engineOn,
                     rpm: rpm,
                     maxRpm: maxRpm,
                     idleRpm: idleRpm,
@@ -240,7 +226,7 @@ namespace Azom
                     longitudinalG: longitudinalG,
                     brakeTempC: brakeTempC,
                     brakeTempUnit: tempUnit,
-                    gearShiftSeq: _mboosterShiftSeq,
+                    gearShiftSeq: _gearshift?.MBoosterShiftSeq ?? 0,
                     gearIsNeutral: gearIsNeutral,
                     clutchBitePointPct: _currentClutchBitePointPct,
                     clutchBiteManualPct: ClutchBiteManualPct,

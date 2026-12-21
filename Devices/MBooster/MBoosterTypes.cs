@@ -1246,7 +1246,10 @@ namespace Azom.Devices.MBooster
     /// </summary>
     public readonly struct MBoosterTelemetrySnapshot
     {
+        // SimHub's GameRunning, raw (stays true while paused or in a menu).
         public readonly bool   GameRunning;
+        // Running and not paused / in a menu: gates every game-driven effect.
+        public readonly bool   GameActive;
         public readonly double Rpm;
         // Car's redline RPM (SimHub's MaxRpm), 0 when the game doesn't report
         // it. Drives Engine's RPM→frequency coupling — see MBoosterEffectWorker
@@ -1315,7 +1318,7 @@ namespace Azom.Devices.MBooster
         public readonly Func<double>? BitePointLiveClutch01;
 
         public MBoosterTelemetrySnapshot(
-            bool gameRunning, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
+            bool gameRunning, bool gameActive, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
             bool absActive, bool tcActive,
             double vehicleSpeedMs, double wheelLock01, double wheelSpin01,
             double suspensionHeaveG, double longitudinalG,
@@ -1328,6 +1331,7 @@ namespace Azom.Devices.MBooster
             BitePointUsesOwnPedal = bitePointUsesOwnPedal;
             BitePointClutch01 = bitePointClutch01;
             GameRunning = gameRunning;
+            GameActive = gameActive;
             Rpm = rpm;
             MaxRpm = maxRpm;
             IdleRpm = idleRpm;
@@ -1347,6 +1351,16 @@ namespace Azom.Devices.MBooster
         }
 
         public static readonly MBoosterTelemetrySnapshot Empty =
-            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, double.NaN, true, double.NaN, null);
+            new MBoosterTelemetrySnapshot(false, false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, double.NaN, true, double.NaN, null);
+
+        /// <summary>
+        /// This snapshot with no active game: the game-driven signals zeroed.
+        /// Brake temperature (Brake Fade), the shift counter and the bite-point
+        /// inputs carry over.
+        /// </summary>
+        public MBoosterTelemetrySnapshot WithoutGame() =>
+            new MBoosterTelemetrySnapshot(GameRunning, false, 0, 0, IdleRpm, 0, 0, false, false, 0, 0, 0, 0, 0,
+                BrakeTempC, BrakeTempUnit, GearShiftSeq, GearIsNeutral, ClutchBitePointPct,
+                ClutchBiteManualPct, BitePointUsesOwnPedal, BitePointClutch01, BitePointLiveClutch01);
     }
 }

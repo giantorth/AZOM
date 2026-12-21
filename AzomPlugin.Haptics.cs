@@ -29,23 +29,6 @@ namespace Azom
 {
     public partial class AzomPlugin
     {
-
-
-        // mBooster per-shift edge state. Separate gear-string latch from the
-        // wheelbase's/AB9's own — only the raw "did the gear string change
-        // this tick" edge + whether the new gear is neutral are computed
-        // here (once, globally); each mBooster device's own Gear Shift
-        // effect applies its own VibrateOnNeutral/DebounceMs on top of that
-        // raw edge in MBoosterEffectWorker.UpdateGearShiftRequest, so no
-        // debounce timestamp is needed at this layer.
-        private string? _lastMBoosterGearString;
-        // Monotonic shift counter for the mBooster Gear Shift effect — see
-        // MBoosterTelemetrySnapshot.GearShiftSeq. Advanced once per detected
-        // gear-string change; the per-device workers each track the last
-        // value they acted on so none can miss a shift the way a one-tick
-        // bool edge would when sampled by their slower ~20ms timer.
-        private int _mboosterShiftSeq;
-
         // FeedbackCapabilities of the active game manager, re-queried on manager
         // change and at most once a second (some readers compute them from live state).
         private IGameManager? _feedbackCapsManager;

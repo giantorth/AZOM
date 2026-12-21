@@ -12,9 +12,9 @@ namespace Azom.Devices
     ///
     /// <para>The two devices keep independent gear-string latches and debounce
     /// timers so both fire on their own schedule even when the user tunes their
-    /// debounce differently. The mBooster shift edge is computed separately in
-    /// the mBooster snapshot path — its per-device workers apply their own
-    /// neutral/debounce policy on top of a raw edge.</para>
+    /// debounce differently. The mBooster gets only a raw shift counter
+    /// (<see cref="MBoosterShiftSeq"/>) — its per-device workers apply their own
+    /// neutral/debounce policy on top.</para>
     /// </summary>
     internal sealed class GearshiftDetector
     {
@@ -34,6 +34,13 @@ namespace Azom.Devices
         // even if game-side debounce settings change.
         private string? _lastAb9GearString;
         private DateTime _lastAb9GearShiftSendUtc = DateTime.MinValue;
+
+        // mBooster shift edge: its own latch; the counter is published in the
+        // mBooster telemetry snapshot (see MBoosterTelemetrySnapshot.GearShiftSeq).
+        private string? _lastMBoosterGearString;
+
+        /// <summary>Advanced once per gear-string change (data thread only).</summary>
+        internal int MBoosterShiftSeq { get; private set; }
 
         private bool _lastGameRunning;
 
@@ -64,11 +71,15 @@ namespace Azom.Devices
             {
                 _lastGearString = null;
                 _lastAb9GearString = null;
+                _lastMBoosterGearString = null;
             }
             _lastGameRunning = running;
 
             CheckWheelbase(data);
             CheckAb9(data);
+            string? gear = data?.NewData?.Gear;
+            if (!string.IsNullOrEmpty(gear) && GearChanged(ref _lastMBoosterGearString, gear!))
+                MBoosterShiftSeq++;
         }
 
         // Advances the latch every tick, gated or not, so opening a gate never

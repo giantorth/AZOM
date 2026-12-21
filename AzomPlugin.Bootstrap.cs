@@ -598,6 +598,7 @@ namespace Azom
                 // mBooster Pedals registry — multi-device owner. Refresh() is
                 // called from the reconnect timer alongside TryConnectAb9. Each
                 // detected mBooster spawns its own controller + 50 Hz worker.
+                // Initial walk is deferred until the hardware applier exists.
                 _mboosterShakeItSink = new MBoosterShakeItSink(() => MBoosterRoutedToShakeIt);
                 _mboosterRegistry = new MozaMBoosterRegistry(
                     _data,
@@ -619,12 +620,6 @@ namespace Azom
                     brakeFadeOverridesLookup: LookupMBoosterBrakeFadeOverrides,
                     onBrakeFadeOverridesChanged: OnMBoosterBrakeFadeOverridesChanged,
                     rescaleEffects: () => MBoosterRescaleEffects);
-                // Initial walk so any mBooster plugged in BEFORE SimHub launched
-                // appears immediately — without this, the user waits up to 5 s
-                // for the reconnect timer to fire.
-                try { _mboosterRegistry.Refresh(); }
-                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Initial refresh: {ex.Message}"); }
-
                 // Pedal-haptics registry — owns routed lanes handed over by the
                 // device prober plus any USB unit it discovers by PID. Each USB
                 // unit also carries a lane for pedals wired into it. Initial walk
@@ -810,6 +805,10 @@ namespace Azom
                 // ACKs within milliseconds of the first probe.
                 try { _pedalHapticsRegistry.Refresh(); }
                 catch (Exception ex) { MozaLog.Debug($"[AZOM/PedalHaptics] Initial refresh: {ex.Message}"); }
+                // Same for the mBooster: its detection edge applies settings
+                // through the hardware applier.
+                try { _mboosterRegistry?.Refresh(); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Initial refresh: {ex.Message}"); }
                 // Hub-pipe peripheral prober: same _data + DetectionState, but
                 // bound to the hub connection + hub device manager so its reads
                 // and Mark*Detected ownership go out on the hub pipe.
