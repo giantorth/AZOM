@@ -156,9 +156,11 @@ namespace Azom.UI
             string requested = kg <= 0 ? "—" : $"{kg:F4} kg";
             string nominal = kg <= 0 ? "—" : $"{p.Config.MaxThresholdKg:0.##} kg";
             string weight = ratio < 0 ? "—" : $"{ratio}%";
-            ProfileInfo.Text = "Active profile   ·   " + _plugin.MBoosterSettingsProfileName;
-            Nominal.Text = $"Max Threshold   {nominal}      ·      Sensor Ratio   {weight}";
-            ThresholdInfo.Text = $"Effective   {requested}      Device   {device}";
+            ProfileInfo.Text = _plugin.MBoosterSettingsProfileName ?? "";
+            Nominal.Text = nominal;
+            SensorRatio.Text = weight;
+            ThresholdInfo.Text = requested;
+            DeviceThreshold.Text = device;
             bool busy = Busy(c);
             ForceFixAuto.IsEnabled = _restoreTarget == null && kg > 0 && raw > 0 && ratio >= 0 && ratio <= 100 && !busy;
             ForceFixToggle.IsEnabled = ForceFixFactor.IsEnabled = !busy && kg > 0;

@@ -17,22 +17,16 @@ namespace Azom.UI
         private LoadCellCalibration? _fit;
         private double _brake, _threshold;
         private string? _ru, _en;
-        private static readonly Brush Bright = Colour(62, 227, 236);
-        private static readonly Brush Go = Colour(100, 231, 173);
-        private static readonly Brush Attention = Colour(255, 198, 104);
-        private static readonly Brush Dim = Colour(66, 75, 87);
-        private static readonly Brush Normal = Colour(220, 228, 234);
-
-        private static Brush Colour(byte r, byte g, byte b)
-        {
-            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-            brush.Freeze();
-            return brush;
-        }
+        private readonly Brush Bright, Go, Attention, Dim, Normal;
 
         public ForceCalibrationDialog()
         {
             InitializeComponent();
+            Bright = (Brush)FindResource("CyanBrush");
+            Go = (Brush)FindResource("GreenBrush");
+            Attention = (Brush)FindResource("AmberBrush");
+            Dim = (Brush)FindResource("BorderBrightBrush");
+            Normal = (Brush)FindResource("TextDimBrush");
             for (int i = 0; i < LoadCellCalibration.Sections; i++)
             {
                 UpBands.Children.Add(Band());
@@ -41,7 +35,7 @@ namespace Azom.UI
             Waiting();
         }
 
-        private static Border Band() => new Border { Height = 9, CornerRadius = new CornerRadius(2),
+        private Border Band() => new Border { Height = 9, CornerRadius = new CornerRadius(2),
             Background = Dim, Margin = new Thickness(2, 0, 2, 0) };
         private static string L(string ru, string en) => _english ? en : ru;
         private static string Kg(double value) => value.ToString("F1") + L(" кг", " kg");
@@ -80,7 +74,7 @@ namespace Azom.UI
         private void Paint()
         {
             Title = L("mBooster — Калибровка тормоза", "mBooster — Brake calibration");
-            Heading.Text = L("КАЛИБРОВКА ТОРМОЗА", "BRAKE CALIBRATION");
+            Heading.Title = L("КАЛИБРОВКА ТОРМОЗА", "BRAKE CALIBRATION");
             LanguageButton.Content = L("EN", "RU");
             CancelButton.Content = L("Отмена", "Cancel");
             RetryButton.Content = L("Заново", "Restart");
@@ -201,10 +195,10 @@ namespace Azom.UI
             ActionTitle.Text = press ? L("Нажимай до ", "Press to ") + Kg(f.GoalKg)
                 : L("Теперь плавно отпускай", "Now release gently");
             ActionText.Text = press
-                ? L($"Веди белую точку вправо внутри зелёной зоны примерно {Seconds} секунд. Удерживать усилие не нужно.",
-                    $"Keep the white dot inside the green band as it moves right. Take about {Seconds} seconds. No need to hold.")
-                : L($"Веди белую точку влево внутри зелёной зоны примерно {Seconds} секунд. В конце полностью сними ногу.",
-                    $"Keep the white dot inside the green band as it moves left. Take about {Seconds} seconds, then lift your foot off the pedal.");
+                ? L($"Веди белую точку вправо внутри зелёной зоны примерно {Seconds} секунд.\nУдерживать усилие не нужно.",
+                    $"Keep the white dot inside the green band as it moves right.\nTake about {Seconds} seconds. No need to hold.")
+                : L($"Веди белую точку влево внутри зелёной зоны примерно {Seconds} секунд.\nВ конце полностью сними ногу.",
+                    $"Keep the white dot inside the green band as it moves left.\nTake about {Seconds} seconds, then lift your foot off the pedal.");
             if (f.ReturningToRest) Coach.Text = L("Проверяем возврат в покой…", "Checking the resting force…");
             else if (f.IdleWarning > 0)
             {
