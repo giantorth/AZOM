@@ -49,6 +49,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Old-protocol wheels such as the ES keep their sleep, idle and multi-dial settings from 1.x;** they were filed under a page the plugin never reads.
 - **An unplugged wheelbase no longer reports as connected;** `AzomPlugin.BaseConnected` stayed true after the wheelbase's USB link dropped.
 - **Auto-standby waits while you work on the wheel, dash, FCS or HMA150 device page;** as it already did on the plugin page and the wheelbase and mBooster pages.
+- **Pedals plugged into an S12 read their settings paced;** as USB pedals do, instead of 27 reads at once through the S12.
 - **Wheel LED brightness always follows SimHub's brightness slider and zone limits;** it is applied at connect and after a game switch, not only once the slider is moved.
 - **Dash, screen, wheelbase, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
 - **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a profile switch after a Base tab edit now writes the new profile's values, and a value the base reports differently is written again instead of being saved into the profile.

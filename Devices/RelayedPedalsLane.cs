@@ -91,7 +91,12 @@ namespace Azom.Devices
             {
                 if (MozaProtocol.SwapNibbles(data[1]) != MozaProtocol.DevicePedals) return;
                 _answered = true;
-                _prober.MarkPedalsDetected();
+                // Settings reads paced, as on the standalone pedal lane: a 27-read
+                // burst through the S12's relay loses replies.
+                bool wasDetected = _detectionState.PedalsDetected;
+                _prober.MarkPedalsDetected(issueReads: false);
+                if (!wasDetected && OwnsPedals)
+                    _deviceManager.ReadSettingsPaced(DeviceProber.PedalsSettingsReadCommands);
                 return;
             }
 
