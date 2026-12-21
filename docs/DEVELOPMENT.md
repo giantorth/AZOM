@@ -653,3 +653,16 @@ cd tests/unit && dotnet run -c Release -- Reassembler   # filter by Class.Method
 ```
 
 `UNIT_LOG=1` echoes the plugin's log lines to stderr.
+
+### Settings round-trip tests
+
+[`tests/settings-roundtrip`](../tests/settings-roundtrip/) loads and saves every settings file in `fixtures/` through a built `AzomPlugin.dll` the way SimHub does (`ReadCommonSettings` / `SaveCommonSettings`: default Newtonsoft, in an AppDomain rooted at a SimHub installation, so the plugin binds SimHub's Newtonsoft). `v1-*` fixtures take the 1.x import path instead (`LegacySettingsMigration`'s name rewrite, then the same deserializer). It fails when the per-device-page settings differ from `expected/`, or when a second load and save changes the file. Run it before and after any change to the settings format:
+
+```bash
+WINE=~/linux-simracing-utils/bin/wine WINEPREFIX=~/linux-simracing-utils/pfx \
+tests/settings-roundtrip/settings-roundtrip \
+    --simhub ~/linux-simracing-utils/pfx/drive_c/Program\ Files\ \(x86\)/SimHub \
+    --plugin bin/x86/Release/AzomPlugin.dll
+```
+
+The fixtures are real users' settings from bug-report bundles with personal data removed (user names in paths, wheel serials, USB instance paths, custom profile names), plus `v2-all-page-settings.json`, which fills every per-page setting. `--out <dir>` keeps the saved files for a whole-file diff between two builds.
