@@ -496,7 +496,7 @@ namespace Azom.Devices.Ui
             int packed = (r << 16) | (g << 8) | b;
             _data.Fcs.Colors[idx] = packed;
             ((Border)sender).Background = WheelUiHelpers.GetCachedBrush(r, g, b);
-            _plugin.UpdateFcsProfile(p => p.Colors = MozaFcsDeviceProfile.SetSlot(p.Colors, MozaData.FcsState.LedCount, idx, packed));
+            _plugin.UpdateFcsProfile(p => p.Colors = MozaProfile.WithSlot(p.Colors, MozaData.FcsState.LedCount, idx, packed));
             _plugin.HardwareApplier.WriteFcsColorIfDetected(idx, r, g, b);
             _plugin.SaveSettings();
         }
@@ -544,7 +544,7 @@ namespace Azom.Devices.Ui
             int ms = (int)Math.Round(e.NewValue);
             StandbySpeedValue.Text = $"{ms}";
             _data.Fcs.StandbyIntervals[mode] = ms;
-            _plugin.UpdateFcsProfile(p => p.StandbyIntervals = MozaFcsDeviceProfile.SetSlot(p.StandbyIntervals, 7, mode, ms));
+            _plugin.UpdateFcsProfile(p => p.StandbyIntervals = MozaProfile.WithSlot(p.StandbyIntervals, 7, mode, ms));
             _plugin.HardwareApplier.WriteIfFcsDetected($"fcs-standby-interval{mode}", ms);
             _plugin.SaveSettings();
         }

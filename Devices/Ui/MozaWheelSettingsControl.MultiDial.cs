@@ -7,6 +7,7 @@ using MozaControls;
 using Azom.Hardware;
 using Azom.Resources;
 using Azom.Settings;
+using Azom.UI;
 
 namespace Azom.Devices.Ui
 {
@@ -36,7 +37,7 @@ namespace Azom.Devices.Ui
         }
 
         private MultiDialView[]? _mdViews;
-        private DispatcherTimer? _mdLabelPushTimer;
+        private Debouncer? _mdLabelPush;
 
         private MultiDialView[] MultiDialViews => _mdViews ??= new[]
         {
@@ -301,17 +302,8 @@ namespace Azom.Devices.Ui
         // per edit goes out instead of one per keystroke.
         private void ScheduleMultiDialLabelPush()
         {
-            if (_mdLabelPushTimer == null)
-            {
-                _mdLabelPushTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-                _mdLabelPushTimer.Tick += (s, e) =>
-                {
-                    _mdLabelPushTimer!.Stop();
-                    _plugin?.RequestMultiDialLabelPush();
-                };
-            }
-            _mdLabelPushTimer.Stop();
-            _mdLabelPushTimer.Start();
+            (_mdLabelPush ??= new Debouncer(TimeSpan.FromMilliseconds(500),
+                () => _plugin?.RequestMultiDialLabelPush())).Schedule();
         }
     }
 }

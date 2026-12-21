@@ -588,7 +588,7 @@ skipReadByMode:
             if (_plugin == null) return;
             _plugin.UpdateWheelLed(WheelLedGroup.Knobs, o =>
             {
-                var arr = GrowUnset(o.WheelKnobRingColors, MozaData.KnobRingLedMax);
+                var arr = MozaProfile.GrowUnset(o.WheelKnobRingColors, MozaData.KnobRingLedMax);
                 foreach (var (absIdx, packed) in slots)
                     if (absIdx >= 0 && absIdx < arr.Length) arr[absIdx] = packed;
                 o.WheelKnobRingColors = arr;
@@ -600,18 +600,8 @@ skipReadByMode:
             if (_plugin == null || knob < 0 || knob >= MozaData.WheelKnobMax) return;
             _plugin.UpdateWheelLed(WheelLedGroup.Knobs, o =>
             {
-                var arr = GrowUnset(o.WheelKnobPrimaryColors, MozaData.WheelKnobMax);
-                arr[knob] = packed;
-                o.WheelKnobPrimaryColors = arr;
+                o.WheelKnobPrimaryColors = MozaProfile.WithSlot(o.WheelKnobPrimaryColors, MozaData.WheelKnobMax, knob, packed);
             });
-        }
-
-        // Fresh copy of `src` padded to at least `length` slots with -1 (unset).
-        private static int[] GrowUnset(int[]? src, int length)
-        {
-            var arr = MozaProfile.NewUnsetColorArray(Math.Max(length, src?.Length ?? 0));
-            if (src != null) Array.Copy(src, arr, src.Length);
-            return arr;
         }
 
         // Write one colour to every ring LED of a knob (wire + _data mirror) and

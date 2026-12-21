@@ -2134,7 +2134,7 @@ sees, and AZOM uses it as reported.
   start at 90 against an end at 100, and the end at 10 against a start at
   0 (`MBoosterUiConstants.OutputCurveMinRangePct`). Its Linear preset is
   `y1..y4` = 20/40/60/80 in one burst, range untouched. AZOM's presets are
-  the CRP pedals' (`SettingsControl.PedalCurvePresets`); NPN9FR6W's unit
+  the CRP pedals' (`UiHelpers.CurvePresets`); NPN9FR6W's unit
   read back exactly their Exponential shape (6/14/28/54/100).
 
   So "no output until 20% pedal" is `<role>-min` = 20 — a device setting,

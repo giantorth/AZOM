@@ -47,11 +47,12 @@ namespace Azom.Devices.Ui
 
         // Debounce: commit display brightness only after the slider settles,
         // so rapid drags don't flood the sess=0x02 retransmit queue.
-        private DispatcherTimer? _displayBrightnessDebounce;
+        private readonly Debouncer _displayBrightnessDebounce;
         private static readonly TimeSpan DisplayBrightnessDebounce = TimeSpan.FromMilliseconds(500);
 
         public DashboardManagementControl()
         {
+            _displayBrightnessDebounce = new Debouncer(DisplayBrightnessDebounce, PushDisplayBrightness);
             using (_suppressor.Begin())
             {
                 InitializeComponent();
@@ -111,8 +112,7 @@ namespace Azom.Devices.Ui
             // Flush any pending brightness debounce so the user's latest
             // slider value reaches the wheel + persisted settings even if
             // they navigate away before the 1s debounce expires.
-            if (_displayBrightnessDebounce != null && _displayBrightnessDebounce.IsEnabled)
-                DisplayBrightnessDebounce_Tick(this, EventArgs.Empty);
+            _displayBrightnessDebounce.Flush();
         }
 
         private void OnPluginDashboardSelectionChanged(object? sender, EventArgs e)
@@ -879,18 +879,11 @@ namespace Azom.Devices.Ui
             else _plugin.UpdateActiveWheelProfile(p => p.DashDisplayBrightness = val);
             // Defer wire write + persist until slider settles — avoids flooding
             // the sess=0x02 retransmit queue with intermediate values.
-            if (_displayBrightnessDebounce == null)
-            {
-                _displayBrightnessDebounce = new DispatcherTimer { Interval = DisplayBrightnessDebounce };
-                _displayBrightnessDebounce.Tick += DisplayBrightnessDebounce_Tick;
-            }
-            _displayBrightnessDebounce.Stop();
-            _displayBrightnessDebounce.Start();
+            _displayBrightnessDebounce.Schedule();
         }
 
-        private void DisplayBrightnessDebounce_Tick(object? sender, EventArgs e)
+        private void PushDisplayBrightness()
         {
-            _displayBrightnessDebounce?.Stop();
             if (_plugin == null || _data == null) return;
             int val = _data.DashDisplayBrightness;
             // Sentinel guard: a real slider drag writes _data in ValueChanged
@@ -900,7 +893,7 @@ namespace Azom.Devices.Ui
             if (val < 0)
             {
                 global::Azom.MozaLog.Debug(
-                    "[AZOM] DisplayBrightnessDebounce_Tick: skipping wire push — _data is sentinel");
+                    "[AZOM] PushDisplayBrightness: skipping wire push — _data is sentinel");
                 return;
             }
             if (val > 100) val = 100;

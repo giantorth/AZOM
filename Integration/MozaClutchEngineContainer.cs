@@ -18,6 +18,7 @@ using SimHub.Plugins.DataPlugins.ShakeItV3.EffectsContainers.Attributes;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Filters;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Outputs.Audio;
 using SimHub.Plugins.UI;
+using static Azom.Devices.Haptics.HapticsMath;
 
 namespace Azom.Integration
 {
@@ -326,12 +327,6 @@ namespace Azom.Integration
             };
             slider.SetBinding(TitledSlider.ValueProperty, new Binding(path) { Mode = BindingMode.TwoWay });
             return slider;
-        }
-
-        private static double Clamp01(double v)
-        {
-            if (double.IsNaN(v) || v < 0) return 0;
-            return v > 1 ? 1 : v;
         }
     }
 

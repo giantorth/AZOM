@@ -471,13 +471,6 @@ namespace Azom.UI
             UpdateBannerProgressText.Text = string.Format(Strings.Status_InstallFailed, desc);
         }
 
-        private static string FormatBytes(long bytes)
-        {
-            if (bytes < 1024) return bytes + " B";
-            if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("F0") + " KB";
-            return (bytes / (1024.0 * 1024)).ToString("F1") + " MB";
-        }
-
         // Updates the "last checked" status line. Uses the same persisted
         // DateTime the throttle logic in AzomPlugin.Init() reads from, so the
         // UI never disagrees with the actual check cadence.
@@ -866,12 +859,12 @@ namespace Azom.UI
             {
                 case InstallPhase.Downloading:
                     text = p.TotalBytes <= 0
-                        ? string.Format(Strings.Status_DownloadingIndeterminate, FormatBytes(p.BytesDownloaded))
+                        ? string.Format(Strings.Status_DownloadingIndeterminate, UiHelpers.FormatBytes(p.BytesDownloaded))
                         : string.Format(
                             Strings.Status_Downloading,
                             (int)Math.Round(p.Fraction * 100),
-                            FormatBytes(p.BytesDownloaded),
-                            FormatBytes(p.TotalBytes));
+                            UiHelpers.FormatBytes(p.BytesDownloaded),
+                            UiHelpers.FormatBytes(p.TotalBytes));
                     break;
                 case InstallPhase.Extracting:
                     text = Strings.Status_Extracting;

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using Azom.Protocol;
 using Azom.Settings;
+using static Azom.Devices.Haptics.HapticsMath;
 
 namespace Azom.Devices.Haptics
 {
@@ -463,7 +464,6 @@ namespace Azom.Devices.Haptics
         }
 
         private static double Clamp(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);
-        private static double Clamp01(double v) => v < 0 ? 0 : (v > 1 ? 1 : v);
         private static int ClampPct(int v) => v < 0 ? 0 : (v > 100 ? 100 : v);
     }
 }

@@ -308,12 +308,12 @@ namespace Azom.UI
             {
                 case InstallPhase.Downloading:
                     text = p.TotalBytes <= 0
-                        ? string.Format(Strings.Status_DownloadingIndeterminate, FormatBytes(p.BytesDownloaded))
+                        ? string.Format(Strings.Status_DownloadingIndeterminate, UiHelpers.FormatBytes(p.BytesDownloaded))
                         : string.Format(
                             Strings.Status_Downloading,
                             (int)Math.Round(p.Fraction * 100),
-                            FormatBytes(p.BytesDownloaded),
-                            FormatBytes(p.TotalBytes));
+                            UiHelpers.FormatBytes(p.BytesDownloaded),
+                            UiHelpers.FormatBytes(p.TotalBytes));
                     break;
                 case InstallPhase.Extracting:
                     text = Strings.Status_Extracting;
@@ -332,13 +332,6 @@ namespace Azom.UI
         // pending-restart state (the .old probe now returns true), on cancel /
         // failure it falls back to the available state. A plain repaint does both.
         private void OnInstallCompleted(InstallResult r) => RefreshUpdateBanner();
-
-        private static string FormatBytes(long bytes)
-        {
-            if (bytes < 1024) return bytes + " B";
-            if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("F0") + " KB";
-            return (bytes / (1024.0 * 1024)).ToString("F1") + " MB";
-        }
 
         // ===== 3. SDK nudge =====
 

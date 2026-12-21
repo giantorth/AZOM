@@ -33,7 +33,7 @@ namespace Azom.UI
         // evenly spaced from range start (Min, mbooster-{role}-min) to range
         // end (Max), output 0 below the start. Stored in HardwareCurveY/Min/
         // Max, the same fields the Pedals tab edits for a passive pedal.
-        // Presets are PedalCurvePresets, Pit House's own set.
+        // Presets are CurvePresets, Pit House's own set.
         private void SetMBoosterCurveY()
         {
             var s = CurrentMBoosterEffectTarget();
@@ -177,15 +177,15 @@ namespace Azom.UI
             _plugin.SaveSettings();
         }
 
-        private void MBoosterCurvePreset_Linear(object s, RoutedEventArgs e)      => ApplyMBoosterCurvePreset(PedalCurvePresets[0]);
-        private void MBoosterCurvePreset_SCurve(object s, RoutedEventArgs e)      => ApplyMBoosterCurvePreset(PedalCurvePresets[1]);
-        private void MBoosterCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyMBoosterCurvePreset(PedalCurvePresets[2]);
-        private void MBoosterCurvePreset_Parabolic(object s, RoutedEventArgs e)   => ApplyMBoosterCurvePreset(PedalCurvePresets[3]);
+        private void MBoosterCurvePreset_Linear(object s, RoutedEventArgs e)      => ApplyMBoosterCurvePreset(CurvePresets[0]);
+        private void MBoosterCurvePreset_SCurve(object s, RoutedEventArgs e)      => ApplyMBoosterCurvePreset(CurvePresets[1]);
+        private void MBoosterCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyMBoosterCurvePreset(CurvePresets[2]);
+        private void MBoosterCurvePreset_Parabolic(object s, RoutedEventArgs e)   => ApplyMBoosterCurvePreset(CurvePresets[3]);
 
         // Pedal Feel curve presets — the 6 interior nodes. The graph is 8
         // points: (0,0) (Deadzone), these 6 evenly spaced, and the last point
         // at X=100, which every preset puts back at 100% (Max Force). Each
-        // preset is the 5-point PedalCurvePresets shape (which spans that
+        // preset is the 5-point CurvePresets shape (which spans that
         // same 0-100 square) resampled at k/7 for k=1..6 — see
         // MozaMBoosterRegistry.FeelCurveFractions.
         private static readonly int[][] MBoosterInputCurvePresets =

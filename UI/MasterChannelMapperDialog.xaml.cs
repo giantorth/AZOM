@@ -56,7 +56,7 @@ namespace Azom.UI
         // per-dashboard overlay). Debounced so editing several rows in a row costs one
         // rebuild instead of one per commit. Flushed on close.
         private static readonly TimeSpan ReResolveDebounce = TimeSpan.FromMilliseconds(400);
-        private DispatcherTimer? _reResolveDebounce;
+        private readonly Debouncer _reResolve;
 
         // The control that opened us — still live in SimHub's visual tree, so it is
         // the ground truth for what colour SimHub paints behind the plugin page.
@@ -64,6 +64,7 @@ namespace Azom.UI
 
         public MasterChannelMapperDialog(AzomPlugin plugin, DependencyObject? backdropSource = null)
         {
+            _reResolve = new Debouncer(ReResolveDebounce, ReResolve);
             _plugin = plugin ?? throw new ArgumentNullException(nameof(plugin));
             _backdropSource = backdropSource;
             InitializeComponent();
@@ -124,7 +125,7 @@ namespace Azom.UI
             // only the re-resolve is pending, and ApplyProfile has just done one for the
             // profile we're switching TO. Drop the timer rather than firing a redundant
             // pass over the senders.
-            _reResolveDebounce?.Stop();
+            _reResolve.Cancel();
 
             foreach (var r in _allRows)
             {
@@ -242,20 +243,10 @@ namespace Azom.UI
                 Strings.Status_OverriddenCountFormat, overridden, _allRows.Count);
         }
 
-        private void ScheduleReResolve()
-        {
-            if (_reResolveDebounce == null)
-            {
-                _reResolveDebounce = new DispatcherTimer { Interval = ReResolveDebounce };
-                _reResolveDebounce.Tick += (_, __) => FlushReResolve();
-            }
-            _reResolveDebounce.Stop();
-            _reResolveDebounce.Start();
-        }
+        private void ScheduleReResolve() => _reResolve.Schedule();
 
-        private void FlushReResolve()
+        private void ReResolve()
         {
-            _reResolveDebounce?.Stop();
             try { _plugin.ChannelMapping.ReResolveAll(); }
             catch (Exception ex) { MozaLog.Warn("[AZOM] master mapper re-resolve failed: " + ex.Message); }
         }
@@ -359,7 +350,7 @@ namespace Azom.UI
                 _profileStore.ActiveProfileChanged -= OnCurrentProfileChanged;
             foreach (var r in _allRows) r.PropertyChanged -= OnRowPropertyChanged;
             // Land any edit made inside the debounce window before the dialog goes away.
-            if (_reResolveDebounce != null && _reResolveDebounce.IsEnabled) FlushReResolve();
+            _reResolve.Flush();
         }
 
         // ── Helpers ────────────────────────────────────────────────────────

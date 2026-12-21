@@ -36,19 +36,6 @@ namespace Azom.Settings
             Colors = DeviceProfileCopy.Arr(p.Colors);
             StandbyIntervals = DeviceProfileCopy.Arr(p.StandbyIntervals);
         }
-
-        /// <summary>Set one slot of a sparse packed array, growing it as needed.</summary>
-        internal static int[] SetSlot(int[]? arr, int length, int index, int value)
-        {
-            if (arr == null || arr.Length < length)
-            {
-                var grown = new int[length];
-                for (int i = 0; i < length; i++) grown[i] = arr != null && i < arr.Length ? arr[i] : -1;
-                arr = grown;
-            }
-            arr[index] = value;
-            return arr;
-        }
     }
 
     public class MozaFcsDeviceProfileStore

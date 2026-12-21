@@ -132,15 +132,7 @@ namespace Azom.UI
 
         // ===== FFB Curve handlers =====
 
-        // Presets: [Y1, Y2, Y3, Y4, Y5] — X breakpoints are fixed at [20, 40, 60, 80]
-        private static readonly int[][] FfbCurvePresets =
-        {
-            new[] { 20, 40, 60, 80, 100 }, // Linear
-            new[] {  8, 24, 76, 92, 100 }, // S-Curve
-            new[] {  6, 14, 28, 54, 100 }, // Exponential
-            new[] { 46, 72, 86, 94, 100 }, // Parabolic
-        };
-
+        // Presets (UiHelpers.CurvePresets): [Y1..Y5] at the fixed X breakpoints 20/40/60/80.
         private void ApplyFfbCurvePreset(int[] p)
         {
             using (_suppressor.Begin())
@@ -238,10 +230,10 @@ namespace Azom.UI
             _plugin.SaveSettings();
         }
 
-        private void FfbCurvePreset_Linear(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(FfbCurvePresets[0]);
-        private void FfbCurvePreset_SCurve(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(FfbCurvePresets[1]);
-        private void FfbCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(FfbCurvePresets[2]);
-        private void FfbCurvePreset_Parabolic(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(FfbCurvePresets[3]);
+        private void FfbCurvePreset_Linear(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(UiHelpers.CurvePresets[0]);
+        private void FfbCurvePreset_SCurve(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(UiHelpers.CurvePresets[1]);
+        private void FfbCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(UiHelpers.CurvePresets[2]);
+        private void FfbCurvePreset_Parabolic(object s, RoutedEventArgs e) => ApplyFfbCurvePreset(UiHelpers.CurvePresets[3]);
 
         private void FfbCurveX1Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveX1 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x1", v); });
         private void FfbCurveX2Slider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnIntSliderChanged(e.NewValue, v => { _data.FfbCurveX2 = v; _plugin.HardwareApplier.WriteIfBaseConnected("base-ffb-curve-x2", v); });

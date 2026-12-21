@@ -94,14 +94,6 @@ namespace Azom.UI
 
         // ===== Handbrake Range + Curve + Calibration =====
 
-        private static readonly int[][] HbCurvePresets =
-        {
-            new[] { 20, 40,  60,  80, 100 }, // Linear
-            new[] {  8, 24,  76,  92, 100 }, // S Curve
-            new[] {  6, 14,  28,  54, 100 }, // Exponential
-            new[] { 46, 72,  86,  94, 100 }, // Parabolic
-        };
-
         private void ApplyHbCurvePreset(int[] p)
         {
             using (_suppressor.Begin())
@@ -117,10 +109,10 @@ namespace Azom.UI
             _plugin.SaveSettings();
         }
 
-        private void HbCurvePreset_Linear(object s, RoutedEventArgs e) => ApplyHbCurvePreset(HbCurvePresets[0]);
-        private void HbCurvePreset_SCurve(object s, RoutedEventArgs e) => ApplyHbCurvePreset(HbCurvePresets[1]);
-        private void HbCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyHbCurvePreset(HbCurvePresets[2]);
-        private void HbCurvePreset_Parabolic(object s, RoutedEventArgs e) => ApplyHbCurvePreset(HbCurvePresets[3]);
+        private void HbCurvePreset_Linear(object s, RoutedEventArgs e) => ApplyHbCurvePreset(CurvePresets[0]);
+        private void HbCurvePreset_SCurve(object s, RoutedEventArgs e) => ApplyHbCurvePreset(CurvePresets[1]);
+        private void HbCurvePreset_Exponential(object s, RoutedEventArgs e) => ApplyHbCurvePreset(CurvePresets[2]);
+        private void HbCurvePreset_Parabolic(object s, RoutedEventArgs e) => ApplyHbCurvePreset(CurvePresets[3]);
 
         private void HandbrakeMinSlider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnMinMaxSliderChanged(e.NewValue, HandbrakeMinSlider, _data.HandbrakeMax, isMin: true, HandbrakeMinValue, v => { _data.HandbrakeMin = v; _plugin.HardwareApplier.WriteIfHandbrakeDetected("handbrake-min", v); });
         private void HandbrakeMaxSlider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => OnMinMaxSliderChanged(e.NewValue, HandbrakeMaxSlider, _data.HandbrakeMin, isMin: false, HandbrakeMaxValue, v => { _data.HandbrakeMax = v; _plugin.HardwareApplier.WriteIfHandbrakeDetected("handbrake-max", v); });

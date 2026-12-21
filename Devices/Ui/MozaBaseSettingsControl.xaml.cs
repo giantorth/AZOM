@@ -277,8 +277,7 @@ namespace Azom.Devices.Ui
             _data.BaseAmbientStandbyIntervals[mode] = ms;
             _plugin.UpdateBaseProfile(PageGuid, p =>
             {
-                p.BaseAmbientStandbyIntervals = EnsureIntArray(p.BaseAmbientStandbyIntervals, 6);
-                p.BaseAmbientStandbyIntervals[mode] = ms;
+                p.BaseAmbientStandbyIntervals = MozaProfile.WithSlot(p.BaseAmbientStandbyIntervals, 6, mode, ms);
             });
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported(
                 $"base-ambient-standby-interval-mode{mode}", ms);
@@ -424,9 +423,8 @@ namespace Azom.Devices.Ui
             int length = BaseModelInfo.MaxLedsPerStrip * 2;
             _plugin!.UpdateBaseProfile(PageGuid, p =>
             {
-                int[] target = EnsureIntArray(SelectProfilePalette(p, tag.Kind), length);
-                target[tag.Index] = packed;
-                AssignProfilePalette(p, tag.Kind, target);
+                AssignProfilePalette(p, tag.Kind,
+                    MozaProfile.WithSlot(SelectProfilePalette(p, tag.Kind), length, tag.Index, packed));
             });
         }
 
@@ -448,15 +446,6 @@ namespace Azom.Devices.Ui
                 case PaletteKind.IdleBreath:   p.BaseAmbientIdleColorsBreath = value; break;
                 default:                       p.BaseAmbientSleepColors = value; break;
             }
-        }
-
-        private static int[] EnsureIntArray(int[]? existing, int length)
-        {
-            if (existing != null && existing.Length == length) return existing;
-            var grown = new int[length];
-            for (int i = 0; i < length; i++)
-                grown[i] = existing != null && i < existing.Length ? existing[i] : -1;
-            return grown;
         }
 
         private static void UpdateSwatch(Border swatch, byte[] rgb)

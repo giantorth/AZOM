@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Threading;
 using Azom.Protocol;
 using Azom.Devices.Haptics;
+using static Azom.Devices.Haptics.HapticsMath;
 
 namespace Azom.Devices.MBooster
 {
@@ -2114,14 +2115,6 @@ namespace Azom.Devices.MBooster
             double v = Clamp01(game);
             double hid = Clamp01(PedalHid());
             return hid > v ? hid : v;
-        }
-
-        private static double Clamp01(double v)
-        {
-            if (double.IsNaN(v)) return 0;
-            if (v < 0) return 0;
-            if (v > 1) return 1;
-            return v;
         }
     }
 }

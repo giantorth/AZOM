@@ -14,6 +14,14 @@ namespace Azom.UI
         /// (it divides by 9.8).</summary>
         public static double PitHouseKg(double newtons) => newtons / 9.8;
 
+        /// <summary>A download size for the update banners: B, KB or MB.</summary>
+        public static string FormatBytes(long bytes)
+        {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("F0") + " KB";
+            return (bytes / (1024.0 * 1024)).ToString("F1") + " MB";
+        }
+
         public static double Clamp(double value, double min, double max)
         {
             if (value < min) return min;
@@ -55,9 +63,10 @@ namespace Azom.UI
             SetValueText(label, $"{shown:F0}%");
         }
 
-        /// <summary>Pit House's pedal output-curve presets, [Y1..Y5]: Linear, S Curve,
-        /// Exponential, Parabolic. Shared by the Pedals tab and the mBooster output curve.</summary>
-        public static readonly int[][] PedalCurvePresets =
+        /// <summary>Pit House's output-curve presets, [Y1..Y5] at X 20/40/60/80/100: Linear,
+        /// S Curve, Exponential, Parabolic. Shared by the pedals, handbrake, FFB curve and
+        /// mBooster output curve.</summary>
+        public static readonly int[][] CurvePresets =
         {
             new[] { 20, 40,  60,  80, 100 }, // Linear
             new[] {  8, 24,  76,  92, 100 }, // S Curve

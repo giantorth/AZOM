@@ -1153,6 +1153,26 @@ namespace Azom.Settings
             return arr;
         }
 
+        /// <summary>
+        /// A fresh copy of a sparse array (-1 = unset), at least <paramref name="length"/>
+        /// long with new slots unset. Profile arrays are replaced, never edited in place:
+        /// the save debounce serializes them concurrently.
+        /// </summary>
+        public static int[] GrowUnset(int[]? src, int length)
+        {
+            var arr = NewUnsetColorArray(Math.Max(length, src?.Length ?? 0));
+            if (src != null) Array.Copy(src, arr, src.Length);
+            return arr;
+        }
+
+        /// <summary><see cref="GrowUnset"/> with slot <paramref name="index"/> set.</summary>
+        public static int[] WithSlot(int[]? src, int length, int index, int value)
+        {
+            var arr = GrowUnset(src, Math.Max(length, index + 1));
+            arr[index] = value;
+            return arr;
+        }
+
         /// <summary>True when the array is non-empty and every slot is packed black.</summary>
         public static bool IsAllBlack(int[]? packed)
         {
