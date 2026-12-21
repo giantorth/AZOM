@@ -4,16 +4,17 @@ using Azom.Protocol;
 namespace Azom.Devices
 {
     /// <summary>
-    /// One MOZA USB pipe the plugin opens besides the primary: its
+    /// One MOZA USB pipe the plugin talks over besides the primary: its
     /// <see cref="MozaSerialConnection"/>, the command channel on it
     /// (<see cref="MozaDeviceManager"/>) and that channel's own read-retransmit
     /// tracker, so the pipe's tracked reads are re-emitted on IT, never the primary.
     ///
-    /// <para>Registry/USB-enumeration only: the probe fallback is force-disabled, so a
-    /// lane NEVER writes scan bytes to unclassified COM ports. Each lane's PID is
-    /// registered, so the registry always classifies it. A lane whose port the
-    /// primary already holds (the _activePorts guard) no-ops rather than double-open
-    /// or steal it.</para>
+    /// <para>An opened lane (<see cref="Open"/> and the named factories) owns its
+    /// connection. It is registry/USB-enumeration only: the probe fallback is
+    /// force-disabled, so it NEVER writes scan bytes to unclassified COM ports, and a
+    /// lane whose port the primary already holds (the _activePorts guard) no-ops
+    /// rather than double-open or steal it. A <see cref="Borrow"/>ed lane is a second
+    /// command channel over another lane's connection — pedals relayed by an S12.</para>
     /// </summary>
     public sealed class DeviceLane : IDisposable
     {
@@ -21,14 +22,36 @@ namespace Azom.Devices
         private readonly MozaDeviceManager _deviceManager;
         private readonly PendingResponseTracker _pendingResponses = new PendingResponseTracker();
         private readonly string _connectedLog;
+        private readonly bool _ownsConnection;
 
-        private DeviceLane(Func<string?, bool> pidFilter, MozaProbeTarget probe, string captureLabel, string connectedLog)
+        private DeviceLane(MozaSerialConnection connection, bool ownsConnection, string connectedLog, byte? deviceIdOverride)
         {
-            _connection = new MozaSerialConnection(pidFilter, probe, disableProbeFallback: () => true);
-            _connection.CaptureLabel = captureLabel;
-            _deviceManager = new MozaDeviceManager(_connection, _pendingResponses);
+            _connection = connection;
+            _ownsConnection = ownsConnection;
+            _deviceManager = new MozaDeviceManager(_connection, _pendingResponses, deviceIdOverride);
             _connectedLog = connectedLog;
         }
+
+        /// <summary>
+        /// A lane on its own connection, admitting only <paramref name="pidFilter"/>'s
+        /// PIDs. <paramref name="deviceIdOverride"/> addresses every command to one device
+        /// id — a peripheral on its own CDC pipe answers as the root (0x12), not as its
+        /// bus sub-device.
+        /// </summary>
+        public static DeviceLane Open(Func<string?, bool> pidFilter, MozaProbeTarget probe,
+            string captureLabel, string connectedLog, byte? deviceIdOverride = null)
+        {
+            var connection = new MozaSerialConnection(pidFilter, probe, disableProbeFallback: () => true);
+            connection.CaptureLabel = captureLabel;
+            return new DeviceLane(connection, ownsConnection: true, connectedLog, deviceIdOverride);
+        }
+
+        /// <summary>
+        /// A second command channel, with its own retransmit tracker, over a connection
+        /// another lane owns. <see cref="Dispose"/> leaves the connection alone.
+        /// </summary>
+        public static DeviceLane Borrow(MozaSerialConnection connection)
+            => new DeviceLane(connection, ownsConnection: false, "", null);
 
         /// <summary>
         /// A MOZA wheelbase on its own COM port, in the broken-base case where the wheel
@@ -39,7 +62,7 @@ namespace Azom.Devices
         /// a port the primary has left; <see cref="AzomPlugin.PrimaryBoundToHub"/> gates
         /// the reconnect tick's attempt.
         /// </summary>
-        public static DeviceLane Wheelbase() => new DeviceLane(
+        public static DeviceLane Wheelbase() => Open(
             pid => MozaUsbIds.IsWheelbasePid(pid), MozaProbeTarget.BaseAndHub, "base", "base aux pipe");
 
         /// <summary>
@@ -48,7 +71,7 @@ namespace Azom.Devices
         /// status). Hub-only setups run on the primary, which falls back to the hub, so
         /// this lane then finds the port held and no-ops.
         /// </summary>
-        public static DeviceLane Hub() => new DeviceLane(
+        public static DeviceLane Hub() => Open(
             pid => MozaUsbIds.IsHubPid(pid), MozaProbeTarget.HubOnly, "hub", "Universal Hub");
 
         /// <summary>
@@ -57,7 +80,7 @@ namespace Azom.Devices
         /// the base port and leave the CM2's unopened. The telemetry sender is repointed
         /// here while one is present (see <see cref="AzomPlugin.DashboardUsbConnected"/>).
         /// </summary>
-        public static DeviceLane Dashboard() => new DeviceLane(
+        public static DeviceLane Dashboard() => Open(
             pid => MozaUsbIds.IsDashboardPid(pid), MozaProbeTarget.BaseAndHub, "dashboard", "standalone dashboard");
 
         public bool IsConnected => _connection.IsConnected;
@@ -75,7 +98,7 @@ namespace Azom.Devices
         {
             if (_connection.IsConnected) return true;
             bool ok = _connection.Connect();
-            if (ok)
+            if (ok && _connectedLog.Length != 0)
                 MozaLog.Info($"[AZOM] Connected to {_connectedLog} ({_connection.DiscoveredPid})");
             return ok;
         }
@@ -91,8 +114,9 @@ namespace Azom.Devices
 
         public void Dispose()
         {
-            _deviceManager.Dispose();
-            _connection.Dispose();
+            try { _deviceManager.Dispose(); } catch { }
+            if (_ownsConnection) { try { _connection.Dispose(); } catch { } }
+            try { _pendingResponses.Clear(); } catch { }
         }
     }
 }

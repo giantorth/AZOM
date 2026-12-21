@@ -174,7 +174,7 @@ namespace Azom.Devices
                 if (!c.IsConnected) continue;
                 try
                 {
-                    c.PendingResponses.TickRetransmits(c.Connection.SendDeviceCommand);
+                    c.Lane.TickRetransmits();
                     c.TickPeriodic();
                 }
                 catch (Exception ex) { MozaLog.Warn($"[AZOM] Standalone {c.Category} retransmit tick failed: {ex.Message}"); }

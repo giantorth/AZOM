@@ -362,7 +362,7 @@ namespace Azom.UI
                 sb.AppendLine(
                     $"        tabFlag={(c.SharedFlagSet ? "set" : "clear")}  " +
                     $"ownsWrites={(c.OwnsPeripheral ? "yes" : "no")}  settingsRead={read}  " +
-                    $"pendingReads={c.PendingResponses.PendingCount}  rx={rx}  capture={c.Connection.CaptureLabel}");
+                    $"pendingReads={c.Lane.PendingResponses.PendingCount}  rx={rx}  capture={c.Connection.CaptureLabel}");
                 var f = c.Connection.LastFailure;
                 if (f.Kind != ConnectionFailureKind.None)
                     sb.AppendLine($"        lastFailure={f.Kind} port={Blank(f.PortName ?? "")} '{f.Message}'");

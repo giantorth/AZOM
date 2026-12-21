@@ -217,11 +217,11 @@ namespace Azom.Devices
         private readonly DeviceDetectionState _detectionState;
         private readonly Func<bool> _isShuttingDown;
 
+        // Its own lane, so this peripheral's tracked reads retransmit on ITS pipe,
+        // never the primary.
+        private readonly DeviceLane _lane;
         private readonly MozaSerialConnection _connection;
         private readonly MozaDeviceManager _deviceManager;
-        // Dedicated tracker so this peripheral's tracked reads retransmit on
-        // ITS pipe, never the primary (mirrors the hub's DeviceLane).
-        private readonly PendingResponseTracker _pending = new PendingResponseTracker();
         private readonly DeviceProber _prober;
 
         private volatile bool _disposed;
@@ -235,7 +235,7 @@ namespace Azom.Devices
         public MozaDeviceCategory Category => _desc.Category;
         public bool IsConnected => _connection.IsConnected;
         public MozaSerialConnection Connection => _connection;
-        public PendingResponseTracker PendingResponses => _pending;
+        public DeviceLane Lane => _lane;
         /// <summary>Which shifter model this lane is, or Unknown for pedals/handbrake.</summary>
         public ShifterModelKind ShifterModel => _desc.ShifterModel;
         /// <summary>True once the device answered a presence probe on this pipe — the
@@ -272,17 +272,15 @@ namespace Azom.Devices
             // PID filter accepts only this peripheral's category — no "unknown
             // PID" fallback (discovery is registry-only by design). LastPortName
             // pinning targets THIS specific COM port, never a sibling's.
-            _connection = new MozaSerialConnection(
-                _desc.PidFilter,
-                _desc.ProbeTarget,
-                disableProbeFallback: () => true);
-            _connection.CaptureLabel = _desc.CaptureLabelBase + "-" + ShortId(identity);
-            _connection.LastPortName = portName;
             // On its OWN CDC pipe the peripheral is the root ("main", 0x12) device
             // — its frames identify as 0x12 (debug src=main), NOT the bus sub-device
             // id (pedals 0x19 / handbrake 0x1B) used when relayed by a base/hub.
             // Override so every read/write on this pipe targets 0x12.
-            _deviceManager = new MozaDeviceManager(_connection, _pending, MozaProtocol.DeviceMain);
+            _lane = DeviceLane.Open(_desc.PidFilter, _desc.ProbeTarget,
+                _desc.CaptureLabelBase + "-" + ShortId(identity), "", MozaProtocol.DeviceMain);
+            _connection = _lane.Connection;
+            _connection.LastPortName = portName;
+            _deviceManager = _lane.DeviceManager;
             // drivesTelemetry:false — this prober only enumerates the peripheral
             // and must never touch the primary TelemetrySender.
             _prober = new DeviceProber(_plugin, _connection, _deviceManager, _data, _detectionState, drivesTelemetry: false);
@@ -366,7 +364,7 @@ namespace Azom.Devices
             // OnHubDisconnected). Reset the flag too so the UI tab hides.
             _binaryConfirmed = false;
             ClearOwnershipIfHeld();
-            try { _pending.Clear(); } catch { }
+            try { _lane.PendingResponses.Clear(); } catch { }
         }
 
         private void OnConnectionMessage(byte[] data)
@@ -419,7 +417,7 @@ namespace Azom.Devices
             if (!r.Name.StartsWith(_desc.CommandPrefix, StringComparison.Ordinal))
                 return;
 
-            _pending.NoteResponse(r.Name);
+            _lane.PendingResponses.NoteResponse(r.Name);
             // Shifter replies route into this lane's per-model mirror (this descriptor
             // knows whether it's the HGP or SGP) and prime the shifter write cache;
             // everything else uses the shared model.
@@ -449,9 +447,7 @@ namespace Azom.Devices
             // can't outlive its connection (the Disconnected event may not fire
             // on an explicit Dispose path).
             ClearOwnershipIfHeld();
-            try { _deviceManager.Dispose(); } catch { }
-            try { _connection.Dispose(); } catch { }
-            try { _pending.Clear(); } catch { }
+            _lane.Dispose();
         }
     }
 }

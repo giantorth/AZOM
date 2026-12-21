@@ -22,7 +22,7 @@ namespace Azom.Devices
         private readonly MozaData _data;
         private readonly DeviceDetectionState _detectionState;
         private readonly Func<bool> _isShuttingDown;
-        private readonly PendingResponseTracker _pending = new PendingResponseTracker();
+        private readonly DeviceLane _lane;
         private readonly MozaDeviceManager _deviceManager;
         private readonly DeviceProber _prober;
 
@@ -35,7 +35,8 @@ namespace Azom.Devices
         /// <summary>True when pedal writes route down this pipe.</summary>
         public bool OwnsPedals => ReferenceEquals(_detectionState.PedalsOwner, _deviceManager);
 
-        public int PendingReads => _pending.PendingCount;
+        public int PendingReads => _lane.PendingResponses.PendingCount;
+
 
         public RelayedPedalsLane(
             AzomPlugin plugin,
@@ -52,7 +53,8 @@ namespace Azom.Devices
 
             // No device-id override: the pedals are a bus sub-device here, so
             // pedals-* commands address 0x19 as they do through a base or hub.
-            _deviceManager = new MozaDeviceManager(_connection, _pending);
+            _lane = DeviceLane.Borrow(_connection);
+            _deviceManager = _lane.DeviceManager;
             _prober = new DeviceProber(plugin, _connection, _deviceManager, _data, _detectionState,
                 drivesTelemetry: false);
 
@@ -75,8 +77,7 @@ namespace Azom.Devices
         /// <summary>Retransmit this lane's tracked reads on its own pipe.</summary>
         public void TickRetransmits()
         {
-            if (_disposed || !_connection.IsConnected) return;
-            _pending.TickRetransmits(_connection.SendDeviceCommand);
+            if (!_disposed) _lane.TickRetransmits();
         }
 
         private void OnConnectionMessage(byte[] data)
@@ -108,7 +109,7 @@ namespace Azom.Devices
             // The host device's own replies share this pipe; only pedal replies are ours.
             if (!r.Name.StartsWith("pedals-", StringComparison.Ordinal)) return;
 
-            _pending.NoteResponse(r.Name);
+            _lane.PendingResponses.NoteResponse(r.Name);
             _data.UpdateFromResponse(r);
             _prober.DetectDevices(r.Name, r.IntValue, r.DeviceId);
         }
@@ -117,7 +118,7 @@ namespace Azom.Devices
         {
             _answered = false;
             _prober.ReleasePeripheralOwnership();
-            try { _pending.Clear(); } catch { }
+            try { _lane.PendingResponses.Clear(); } catch { }
         }
 
         public void Dispose()
@@ -128,8 +129,7 @@ namespace Azom.Devices
             try { _connection.Disconnected -= OnConnectionDisconnected; } catch { }
             // An explicit close doesn't raise Disconnected, so drop ownership here.
             _prober.ReleasePeripheralOwnership();
-            try { _deviceManager.Dispose(); } catch { }
-            try { _pending.Clear(); } catch { }
+            _lane.Dispose();
         }
     }
 }
