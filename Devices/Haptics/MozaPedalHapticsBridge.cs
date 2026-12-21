@@ -71,14 +71,19 @@ namespace Azom.Devices.Haptics
         /// again and stamps a fresh stock provider over ours.
         /// </summary>
         public static void TryInstallChannelsProvider(object motorsDeviceExtension, byte pedal)
-            => TryInstall(motorsDeviceExtension, (manager, settings) => Install(manager, settings, pedal));
+            => MozaBaseHapticsBridge.InstallProvider(motorsDeviceExtension,
+                () => new MozaPedalHapticsChannelsProvider(pedal), "pedal-haptics",
+                p => "[AZOM] Installed the MOZA pedal-haptics channels provider for the "
+                   + $"{MozaPedalHapticsProtocol.PedalLabel(p.PedalId).ToLowerInvariant()} pedal "
+                   + $"({MozaPedalHapticsProtocol.ChannelsPerPedal} channels)",
+                existing => existing.PedalId == pedal);
 
         /// <summary>Same, with the combined device's pedal-per-channel provider.</summary>
         public static void TryInstallCombinedChannelsProvider(object motorsDeviceExtension)
-            => TryInstall(motorsDeviceExtension, InstallCombined);
-
-        private static void TryInstall(object motorsDeviceExtension, Action<object?, object> install)
-            => MozaBaseHapticsBridge.InstallOnOutputManagers(motorsDeviceExtension, install, "pedal-haptics");
+            => MozaBaseHapticsBridge.InstallProvider(motorsDeviceExtension,
+                () => new MozaPedalHapticsCombinedChannelsProvider(), "pedal-haptics",
+                _ => "[AZOM] Installed the MOZA pedal-haptics combined channels provider "
+                   + $"({MozaPedalHapticsCombinedChannelsProvider.PedalChannels} pedals)");
 
         /// <summary>
         /// Give every switched-on effect exactly one oscillator, and release the
@@ -316,38 +321,6 @@ namespace Azom.Devices.Haptics
                 existing.IsEnabled = enabled;
             else
                 pca.Channels[channel] = new ChannelActivation { IsEnabled = enabled };
-        }
-
-        private static void Install(object? outputManager, object settings, byte pedal)
-        {
-            if (!(outputManager is MotorsOutputManagerBase manager)) return;
-            if (manager.ShakeItChannelsInfoProvider is MozaPedalHapticsChannelsProvider existing
-                && existing.PedalId == pedal) return;
-
-            var provider = new MozaPedalHapticsChannelsProvider(pedal);
-            manager.ShakeItChannelsInfoProvider = provider;
-
-            if (settings is SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItSettings shakeItSettings)
-                provider.SetSettings(shakeItSettings);
-
-            MozaLog.Info($"[AZOM] Installed the MOZA pedal-haptics channels provider for the "
-                       + $"{MozaPedalHapticsProtocol.PedalLabel(pedal).ToLowerInvariant()} pedal "
-                       + $"({MozaPedalHapticsProtocol.ChannelsPerPedal} channels)");
-        }
-
-        private static void InstallCombined(object? outputManager, object settings)
-        {
-            if (!(outputManager is MotorsOutputManagerBase manager)) return;
-            if (manager.ShakeItChannelsInfoProvider is MozaPedalHapticsCombinedChannelsProvider) return;
-
-            var provider = new MozaPedalHapticsCombinedChannelsProvider();
-            manager.ShakeItChannelsInfoProvider = provider;
-
-            if (settings is SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItSettings shakeItSettings)
-                provider.SetSettings(shakeItSettings);
-
-            MozaLog.Info("[AZOM] Installed the MOZA pedal-haptics combined channels provider "
-                       + $"({MozaPedalHapticsCombinedChannelsProvider.PedalChannels} pedals)");
         }
     }
 

@@ -24,12 +24,15 @@ namespace Azom.Integration
     /// oscillator (slots 0-7); each switched-on effect is given the least-used
     /// one, and effects share once all eight are taken. Road Texture (slot 8)
     /// takes a suspension position rather than a tone, so it is not a channel.
+    /// Default activation stays off (the base's): only
+    /// MozaPedalHapticsBridge.SyncOscillatorAssignments hands oscillators out, and
+    /// only to switched-on effects; on by default would put every effect on every one.
     ///
     /// Constructed by the bridge — MUST stay public and constructible with no
     /// arguments (the pedal parameter is optional for exactly that reason), and
     /// MUST NOT touch plugin state at construction time.
     /// </summary>
-    public sealed class MozaPedalHapticsChannelsProvider : IShakeItChannelsInfoProvider
+    public sealed class MozaPedalHapticsChannelsProvider : ChannelsProviderBase
     {
         private readonly byte _pedal;
         private readonly int _pedalIndex;
@@ -40,15 +43,8 @@ namespace Azom.Integration
         {
             _pedal = pedal;
             _pedalIndex = pedal - MozaPedalHapticsProtocol.MinPedal;
-            _channels = BuildChannels();
-        }
-
-        private static List<ChannelInformation> BuildChannels()
-        {
-            var list = new List<ChannelInformation>(MozaPedalHapticsProtocol.ChannelsPerPedal);
-            for (int i = 0; i < MozaPedalHapticsProtocol.ChannelsPerPedal; i++)
-                list.Add(new ChannelInformation { Name = MozaPedalHapticsProtocol.ChannelName(i) });
-            return list;
+            _channels = Named(Enumerable.Range(0, MozaPedalHapticsProtocol.ChannelsPerPedal)
+                .Select(MozaPedalHapticsProtocol.ChannelName));
         }
 
         /// <summary>Which pedal this instance drives — lets the bridge spot a provider
@@ -59,10 +55,10 @@ namespace Azom.Integration
         /// Per-pedal so each device keeps its own effect defaults; a shared key
         /// would have all three pedals overwrite each other's.
         /// </summary>
-        public string DefaultSettingsKey
+        public override string DefaultSettingsKey
             => "MozaPedalHaptics" + MozaPedalHapticsProtocol.PedalLabel(_pedal);
 
-        public bool IsConnected => AzomPlugin.Instance?.IsPedalHapticsActive(combined: false) == true;
+        public override bool IsConnected => AzomPlugin.Instance?.IsPedalHapticsActive(combined: false) == true;
 
         /// <summary>
         /// The channel list SimHub sees — and deliberately not the same list in
@@ -85,57 +81,25 @@ namespace Azom.Integration
         /// Internal code must use <c>_channels</c> directly, never this: it runs
         /// on both threads and would otherwise see an empty list.
         /// </summary>
-        public List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager)
+        public override List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager)
             => IsUiThread ? HiddenFromUi : _channels;
 
         private static readonly List<ChannelInformation> HiddenFromUi = new List<ChannelInformation>();
 
-        internal static bool IsUiThread
-        {
-            get
-            {
-                try { return System.Windows.Application.Current?.Dispatcher?.CheckAccess() == true; }
-                catch { return false; }   // no WPF app (tests, headless) — treat as the mixer
-            }
-        }
-        // Never enabled by default: oscillators are handed out only to switched-on
-        // effects, by MozaPedalHapticsBridge.SyncOscillatorAssignments. Returning
-        // true here would put every effect on every oscillator.
-        public ChannelActivation CreateDefaultActivationFor(FFBPlacement placement, MotorsWithFrequencyOutputManagerBase manager)
-            => new ChannelActivation { IsEnabled = false };
-
-        /// <summary>
-        /// Called by SimHub on Add effect and Reset effect. No oscillator is
-        /// assigned here — a new effect may never be switched on, and the sweep
-        /// assigns one once it is.
-        /// </summary>
-        public void LoadDefaultPlatformSettings(EffectsContainerBase effectsContainerBase, ShakeItProfile shakeItProfile)
-        {
-            // Corner placements mean nothing on a single pedal motor — collapse to
-            // mono where the effect allows it, as SimHub's own pedal providers do.
-            if (effectsContainerBase.EffectsAggregates.Any(i => i.Key == "Mono"))
-                effectsContainerBase.AggregationMode = "Mono";
-        }
-
-        public void UpdateOutput(Dictionary<int, ChannelValue> values)
+        public override void UpdateOutput(Dictionary<int, ChannelValue> values)
         {
             var plugin = AzomPlugin.Instance;
             if (plugin == null || plugin.PedalHapticsCombined) return;
 
             for (int i = 0; i < _channels.Count; i++)
             {
-                double gain = 0, freq = 0;
-                if (values != null && values.TryGetValue(i, out var c) && c != null)
-                {
-                    gain = c.Gain;
-                    freq = c.Frequency;
-                }
+                var (gain, freq) = Read(values, i);
                 plugin.PostShakeItPedalHapticsChannel(_pedalIndex, i, gain, freq);
             }
         }
 
         // Inactive layout must not clear what the active one is driving.
-        public void Stop()
+        public override void Stop()
         {
             var plugin = AzomPlugin.Instance;
             if (plugin != null && !plugin.PedalHapticsCombined)
@@ -146,12 +110,8 @@ namespace Azom.Integration
         /// Band advertised to the ShakeIt tone mixer. The unit accepts 10-100 Hz
         /// and clamps outside it, so there is no point offering the user more.
         /// </summary>
-        public FrequencyRange HardwareFrequencyRange()
+        public override FrequencyRange HardwareFrequencyRange()
             => new FrequencyRange(MozaPedalHapticsProtocol.MinFrequencyHz, MozaPedalHapticsProtocol.MaxFrequencyHz);
-
-        public void SetSettings(ShakeItSettings shakeItSettings) { }
-
-        public IEnumerable<DeviceSettingControl> GetSettingsControls() { yield break; }
     }
 
     /// <summary>
@@ -168,11 +128,13 @@ namespace Azom.Integration
     /// </list>
     /// The mixer walks the pedal ids too and emits a tone for each; those are
     /// dropped in <see cref="UpdateOutput"/>, the oscillator ones are what play.
+    /// Default activation stays off: the sweep seeds the pedal ticks (all on, as
+    /// SimHub's stock providers default) and is the only one to hand out oscillators.
     ///
     /// Same construction rules as <see cref="MozaPedalHapticsChannelsProvider"/>:
     /// public, parameterless, no plugin state at construction.
     /// </summary>
-    public sealed class MozaPedalHapticsCombinedChannelsProvider : IShakeItChannelsInfoProvider
+    public sealed class MozaPedalHapticsCombinedChannelsProvider : ChannelsProviderBase
     {
         internal const int PedalChannels = MozaPedalHapticsProtocol.PedalCount;
 
@@ -208,30 +170,19 @@ namespace Azom.Integration
                     });
         }
 
-        public string DefaultSettingsKey => "MozaPedalHapticsCombined";
+        public override string DefaultSettingsKey => "MozaPedalHapticsCombined";
 
-        public bool IsConnected => AzomPlugin.Instance?.IsPedalHapticsActive(combined: true) == true;
+        public override bool IsConnected => AzomPlugin.Instance?.IsPedalHapticsActive(combined: true) == true;
 
         /// <summary>
         /// UI thread gets the pedal ticks, the data-thread mixer gets ticks plus
         /// oscillators. See <see cref="MozaPedalHapticsChannelsProvider.GetChannels"/>
         /// for why the thread split is safe.
         /// </summary>
-        public List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager)
-            => MozaPedalHapticsChannelsProvider.IsUiThread ? _pedalChannels : _mixerChannels;
+        public override List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager)
+            => IsUiThread ? _pedalChannels : _mixerChannels;
 
-        // Pedal ticks are seeded by the sweep (all on, as SimHub's stock providers
-        // default); oscillators are only ever handed out by it.
-        public ChannelActivation CreateDefaultActivationFor(FFBPlacement placement, MotorsWithFrequencyOutputManagerBase manager)
-            => new ChannelActivation { IsEnabled = false };
-
-        public void LoadDefaultPlatformSettings(EffectsContainerBase effectsContainerBase, ShakeItProfile shakeItProfile)
-        {
-            if (effectsContainerBase.EffectsAggregates.Any(i => i.Key == "Mono"))
-                effectsContainerBase.AggregationMode = "Mono";
-        }
-
-        public void UpdateOutput(Dictionary<int, ChannelValue> values)
+        public override void UpdateOutput(Dictionary<int, ChannelValue> values)
         {
             var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.PedalHapticsCombined) return;
@@ -240,18 +191,13 @@ namespace Azom.Integration
             {
                 for (int o = 0; o < MozaPedalHapticsProtocol.ChannelsPerPedal; o++)
                 {
-                    double gain = 0, freq = 0;
-                    if (values != null && values.TryGetValue(OscillatorChannel(p, o), out var c) && c != null)
-                    {
-                        gain = c.Gain;
-                        freq = c.Frequency;
-                    }
+                    var (gain, freq) = Read(values, OscillatorChannel(p, o));
                     plugin.PostShakeItPedalHapticsChannel(p, o, gain, freq);
                 }
             }
         }
 
-        public void Stop()
+        public override void Stop()
         {
             var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.PedalHapticsCombined) return;
@@ -259,11 +205,7 @@ namespace Azom.Integration
                 plugin.ClearShakeItPedalHaptics(p);
         }
 
-        public FrequencyRange HardwareFrequencyRange()
+        public override FrequencyRange HardwareFrequencyRange()
             => new FrequencyRange(MozaPedalHapticsProtocol.MinFrequencyHz, MozaPedalHapticsProtocol.MaxFrequencyHz);
-
-        public void SetSettings(ShakeItSettings shakeItSettings) { }
-
-        public IEnumerable<DeviceSettingControl> GetSettingsControls() { yield break; }
     }
 }

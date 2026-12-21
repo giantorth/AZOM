@@ -253,16 +253,19 @@ namespace Azom.Devices.Haptics
         /// again, which stamps a fresh stock provider over ours.
         /// </summary>
         public static void TryInstallChannelsProvider(object motorsDeviceExtension)
-            => InstallOnOutputManagers(motorsDeviceExtension, Install, "LFE");
+            => InstallProvider(motorsDeviceExtension, () => new MozaWheelbaseLfeChannelsProvider(), "LFE",
+                _ => "[AZOM] Installed the MOZA LFE channels provider on the wheelbase Haptics section "
+                   + "(3 named oscillators, one enabled per new effect)");
 
         /// <summary>
-        /// Run <paramref name="install"/> (output manager, hosted settings) on every
-        /// output-manager slot a Haptics section uses: Settings.OutputManager,
-        /// CurrentOutputManager and CurrentProfile.OutputManager. Shared by every
-        /// device that swaps in its own channels provider.
+        /// Put a <typeparamref name="T"/> from <paramref name="create"/> on every
+        /// output-manager slot a Haptics section uses (Settings.OutputManager,
+        /// CurrentOutputManager, CurrentProfile.OutputManager) that does not already
+        /// hold one <paramref name="isCurrent"/> accepts. Shared by every device that
+        /// swaps in its own channels provider; <paramref name="installed"/> is logged per install.
         /// </summary>
-        internal static void InstallOnOutputManagers(object motorsDeviceExtension,
-            Action<object?, object> install, string label)
+        internal static void InstallProvider<T>(object motorsDeviceExtension, Func<T> create, string label,
+            Func<T, string> installed, Func<T, bool>? isCurrent = null) where T : ChannelsProviderBase
         {
             if (!IsSupported) return;
 
@@ -271,9 +274,25 @@ namespace Azom.Devices.Haptics
                 var settings = GetHostedSettings(motorsDeviceExtension);
                 if (settings == null) return;   // not constructed yet; retried next tick
 
-                install(GetProp(settings, "OutputManager"), settings);
-                install(GetProp(settings, "CurrentOutputManager"), settings);
-                install(GetProp(GetProp(settings, "CurrentProfile"), "OutputManager"), settings);
+                Install(GetProp(settings, "OutputManager"));
+                Install(GetProp(settings, "CurrentOutputManager"));
+                Install(GetProp(GetProp(settings, "CurrentProfile"), "OutputManager"));
+
+                void Install(object? outputManager)
+                {
+                    // MotorsOutputManagerBase is public with a public setter; only
+                    // reaching the manager needs reflection.
+                    if (!(outputManager is MotorsOutputManagerBase manager)) return;
+                    if (manager.ShakeItChannelsInfoProvider is T existing && (isCurrent == null || isCurrent(existing))) return;
+
+                    var provider = create();
+                    manager.ShakeItChannelsInfoProvider = provider;
+                    // CreateOutputManager does this straight after constructing the
+                    // stock provider; mirror it so ours sees the same settings object.
+                    if (settings is SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItSettings shakeItSettings)
+                        provider.SetSettings(shakeItSettings);
+                    MozaLog.Info(installed(provider));
+                }
             }
             catch (Exception ex)
             {
@@ -328,25 +347,6 @@ namespace Azom.Devices.Haptics
                 if (f != null) return f;
             }
             return null;
-        }
-
-        private static void Install(object? outputManager, object settings)
-        {
-            // MotorsOutputManagerBase is public and exposes a public setter, so
-            // only reaching the manager needs reflection.
-            if (!(outputManager is MotorsOutputManagerBase manager)) return;
-            if (manager.ShakeItChannelsInfoProvider is MozaWheelbaseLfeChannelsProvider) return;
-
-            var provider = new MozaWheelbaseLfeChannelsProvider();
-            manager.ShakeItChannelsInfoProvider = provider;
-
-            // CreateOutputManager does this straight after constructing the stock
-            // provider; mirror it so ours sees the same settings object.
-            if (settings is SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItSettings shakeItSettings)
-                provider.SetSettings(shakeItSettings);
-
-            MozaLog.Info("[AZOM] Installed the MOZA LFE channels provider on the wheelbase Haptics section "
-                       + "(3 named oscillators, one enabled per new effect)");
         }
     }
 

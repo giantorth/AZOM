@@ -20,37 +20,26 @@ namespace Azom.Integration
     /// Constructed by the bridge — MUST stay public, parameterless, and MUST NOT
     /// touch plugin state at construction time.
     /// </summary>
-    public sealed class MozaMBoosterChannelsProvider : IShakeItChannelsInfoProvider
+    public sealed class MozaMBoosterChannelsProvider : ChannelsProviderBase
     {
         internal const int ChannelCount = 3;
 
-        private static readonly string[] ChannelNames = { "Throttle", "Brake", "Clutch" };
+        private readonly List<ChannelInformation> _channels = Named(new[] { "Throttle", "Brake", "Clutch" });
 
-        private readonly List<ChannelInformation> _channels;
+        public override string DefaultSettingsKey => "MozaMBooster";
 
-        public MozaMBoosterChannelsProvider()
-        {
-            _channels = new List<ChannelInformation>(ChannelCount);
-            foreach (var name in ChannelNames)
-                _channels.Add(new ChannelInformation { Name = name });
-        }
+        public override bool IsConnected => AzomPlugin.Instance?.IsMBoosterShakeItActive == true;
 
-        public string DefaultSettingsKey => "MozaMBooster";
-
-        public bool IsConnected => AzomPlugin.Instance?.IsMBoosterShakeItActive == true;
-
-        public List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager) => _channels;
+        public override List<ChannelInformation> GetChannels(MotorsWithFrequencyOutputManagerBase manager) => _channels;
 
         // Every pedal on by default, as SimHub's stock providers do; the user
         // unticks the pedals an effect should not play on.
-        public ChannelActivation CreateDefaultActivationFor(FFBPlacement placement, MotorsWithFrequencyOutputManagerBase manager)
+        public override ChannelActivation CreateDefaultActivationFor(FFBPlacement placement, MotorsWithFrequencyOutputManagerBase manager)
             => new ChannelActivation { IsEnabled = true };
 
-        public void LoadDefaultPlatformSettings(EffectsContainerBase effectsContainerBase, ShakeItProfile shakeItProfile)
+        public override void LoadDefaultPlatformSettings(EffectsContainerBase effectsContainerBase, ShakeItProfile shakeItProfile)
         {
-            // Corner placements mean nothing on a pedal motor.
-            if (effectsContainerBase.EffectsAggregates.Any(i => i.Key == "Mono"))
-                effectsContainerBase.AggregationMode = "Mono";
+            base.LoadDefaultPlatformSettings(effectsContainerBase, shakeItProfile);
 
             // The clutch effects play on the clutch pedal, as Bite Point does on the plugin tab.
             if (effectsContainerBase is MozaClutchBitePointContainer || effectsContainerBase is MozaClutchEngineContainer)
@@ -61,41 +50,23 @@ namespace Azom.Integration
         }
 
         private static void SeedSingleChannel(EffectsContainerBase container, int channel)
-        {
-            var activation = container.SettingsStore.GetSettings<DeviceChannelActivationSettings>();
-            foreach (var effect in container.Effects)
-            {
-                if (!activation.Channels.TryGetValue(effect.Placement, out var placement))
-                    activation.Channels[effect.Placement] = placement = new PlacementChannelsActivation();
-                for (int ch = 0; ch < ChannelCount; ch++)
-                    placement.Channels[ch] = new ChannelActivation { IsEnabled = ch == channel };
-            }
-        }
+            => SeedChannels(container, container.Effects.Select(e => e.Placement), ChannelCount, ch => ch == channel);
 
-        public void UpdateOutput(Dictionary<int, ChannelValue> values)
+        public override void UpdateOutput(Dictionary<int, ChannelValue> values)
         {
             var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
 
             for (int role = 0; role < ChannelCount; role++)
             {
-                double gain = 0, freq = 0;
-                if (values != null && values.TryGetValue(role, out var c) && c != null)
-                {
-                    gain = c.Gain;
-                    freq = c.Frequency;
-                }
+                var (gain, freq) = Read(values, role);
                 plugin.PostShakeItMBooster(role, gain, freq);
             }
         }
 
-        public void Stop() => AzomPlugin.Instance?.ClearShakeItMBooster();
+        public override void Stop() => AzomPlugin.Instance?.ClearShakeItMBooster();
 
-        public FrequencyRange HardwareFrequencyRange()
+        public override FrequencyRange HardwareFrequencyRange()
             => new FrequencyRange(MozaMBoosterProtocol.ShakeItMinFrequencyHz, MozaMBoosterProtocol.ShakeItMaxFrequencyHz);
-
-        public void SetSettings(ShakeItSettings shakeItSettings) { }
-
-        public IEnumerable<DeviceSettingControl> GetSettingsControls() { yield break; }
     }
 }
