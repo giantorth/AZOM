@@ -351,10 +351,7 @@ namespace Azom.Telemetry
             // The active CM2 profile's saved pick wins: switch to it when it is on this
             // CM2 (the kind=4 also binds it). Only without one is the boot slot adopted.
             string saved = _plugin.ActiveCm2DashboardName;
-            int savedSlot = -1;
-            if (!string.IsNullOrEmpty(saved))
-                for (int i = 0; i < list.Count; i++)
-                    if (string.Equals(list[i], saved, StringComparison.OrdinalIgnoreCase)) { savedSlot = i; break; }
+            int savedSlot = Dashboard.DashboardKey.SlotOf(list, saved);
 
             int reported = cm2.WheelReportedSlot;
             if (savedSlot < 0 && reported >= 0 && reported < list.Count && !string.IsNullOrEmpty(list[reported]))

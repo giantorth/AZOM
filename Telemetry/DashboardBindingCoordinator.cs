@@ -154,38 +154,7 @@ namespace Azom.Telemetry
 
         /// <summary>PollStatus: retry a deferred CM2 recall until the CM2 lane takes it,
         /// the CM2 profile's pick changes, or the deadline passes.</summary>
-        public void TickPendingCm2DashboardRetry()
-        {
-            PendingApply? snap;
-            lock (_stateLock) { snap = _pendingCm2; }
-            if (snap == null) return;
-
-            if (DateTime.UtcNow > snap.DeadlineUtc)
-            {
-                MozaLog.Warn("[AZOM] Pending CM2 dashboard recall timed out after " +
-                             $"{PendingProfileKeyTimeout.TotalMinutes:F0} min (key={snap.Key}); giving up");
-                lock (_stateLock) { if (ReferenceEquals(_pendingCm2, snap)) _pendingCm2 = null; }
-                return;
-            }
-
-            var profile = _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm2PageGuid, seed: false);
-            if (profile == null
-                || !string.Equals(profile.TelemetryDashboardKey, snap.Key, StringComparison.OrdinalIgnoreCase))
-            {
-                lock (_stateLock) { if (ReferenceEquals(_pendingCm2, snap)) _pendingCm2 = null; }
-                return;
-            }
-
-            bool applied;
-            try { applied = ApplyCm2DashboardFromProfile(profile); }
-            catch (Exception ex)
-            {
-                MozaLog.Warn("[AZOM] Pending CM2 dashboard recall threw: " + ex.Message);
-                applied = true;
-            }
-            if (applied)
-                lock (_stateLock) { if (ReferenceEquals(_pendingCm2, snap)) _pendingCm2 = null; }
-        }
+        public void TickPendingCm2DashboardRetry() => TickPendingRetry(cm2: true);
 
         public void ClearLastAppliedDashboardKey()
         {
@@ -513,7 +482,7 @@ namespace Azom.Telemetry
             // advertised catalog, which the pipeline already serves. Binding it is a no-op;
             // without this guard the builtin fallback below would Stop+Start the pipeline
             // (the ~11 s silence gate) on every cold start / game-switch reload.
-            if (string.Equals(key, "builtin:" + TelemetrySender.CatalogProfileName,
+            if (string.Equals(key, DashboardKey.Builtin(TelemetrySender.CatalogProfileName),
                               StringComparison.OrdinalIgnoreCase))
             {
                 MozaLog.Debug("[AZOM] Profile dashboard is the catalog-only synthetic profile (" +
@@ -586,12 +555,9 @@ namespace Azom.Telemetry
                 targetName = match.SlotName;
                 sourceTag = $"{key} (title '{match.Title}')";
             }
-            else if (key!.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+            else if (DashboardKey.FileName(key) is string filename)
             {
-                // file:<filename>:<sha1-first-8> — filename → local mzdash + bare name for slot lookup.
-                string remainder = key.Substring("file:".Length);
-                int colon = remainder.LastIndexOf(':');
-                string filename = colon > 0 ? remainder.Substring(0, colon) : remainder;
+                // filename → local mzdash + bare name for slot lookup.
                 string baseName = Path.GetFileNameWithoutExtension(filename);
                 string? path = _plugin.DashCache?.TryGetFolderFilePath(baseName);
                 bool localOk = !string.IsNullOrEmpty(path) && File.Exists(path);
@@ -599,10 +565,10 @@ namespace Azom.Telemetry
                 mzdashPath = localOk ? path! : "";
                 sourceTag = $"file:{filename}" + (localOk ? $" (local: '{path}')" : " (local file missing)");
             }
-            else if (key.StartsWith("builtin:", StringComparison.OrdinalIgnoreCase))
+            else if (DashboardKey.BuiltinName(key) is string builtinName)
             {
-                targetName = key.Substring("builtin:".Length);
-                sourceTag = $"builtin:{targetName}";
+                targetName = builtinName;
+                sourceTag = DashboardKey.Builtin(targetName);
             }
             else
             {
@@ -618,17 +584,7 @@ namespace Azom.Telemetry
 
             // Slot lookup in the wheel's ConfigJsonList (slot = index, alphabetical library order).
             // Match by name uniformly across all three key kinds.
-            int slot = -1;
-            for (int i = 0; i < state.ConfigJsonList.Count; i++)
-            {
-                var name = state.ConfigJsonList[i];
-                if (string.IsNullOrEmpty(name)) continue;
-                if (string.Equals(name, targetName, StringComparison.OrdinalIgnoreCase))
-                {
-                    slot = i;
-                    break;
-                }
-            }
+            int slot = DashboardKey.SlotOf(state.ConfigJsonList, targetName);
 
             if (slot >= 0)
             {
@@ -694,7 +650,7 @@ namespace Azom.Telemetry
                 return true;
             }
 
-            if (key.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+            if (DashboardKey.IsFileKey(key))
             {
                 if (string.IsNullOrEmpty(mzdashPath))
                 {
@@ -804,15 +760,13 @@ namespace Azom.Telemetry
                 key = CanonicalizeWheelKey(profile, key, match);
                 targetName = match.SlotName;
             }
-            else if (key.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+            else if (DashboardKey.FileDashboardName(key) is string fileName)
             {
-                string remainder = key.Substring("file:".Length);
-                int colon = remainder.LastIndexOf(':');
-                targetName = Path.GetFileNameWithoutExtension(colon > 0 ? remainder.Substring(0, colon) : remainder);
+                targetName = fileName;
             }
-            else if (key.StartsWith("builtin:", StringComparison.OrdinalIgnoreCase))
+            else if (DashboardKey.BuiltinName(key) is string builtinName)
             {
-                targetName = key.Substring("builtin:".Length);
+                targetName = builtinName;
             }
             else
             {
@@ -825,17 +779,7 @@ namespace Azom.Telemetry
                 return true;
             }
 
-            int slot = -1;
-            for (int i = 0; i < state.ConfigJsonList.Count; i++)
-            {
-                var name = state.ConfigJsonList[i];
-                if (string.IsNullOrEmpty(name)) continue;
-                if (string.Equals(name, targetName, StringComparison.OrdinalIgnoreCase))
-                {
-                    slot = i;
-                    break;
-                }
-            }
+            int slot = DashboardKey.SlotOf(state.ConfigJsonList, targetName);
             if (slot < 0)
             {
                 MozaLog.Info($"[AZOM] Profile dashboard '{targetName}' not in CM2 catalog; leaving CM2 selection");
@@ -1254,84 +1198,80 @@ namespace Azom.Telemetry
         /// <see cref="RetryWarnInterval"/> (30s) so silent multi-minute waits
         /// don't go unnoticed in the log.
         /// </summary>
-        public void TickPendingDashboardRetry()
+        public void TickPendingDashboardRetry() => TickPendingRetry(cm2: false);
+
+        // One lane's deferred recall: retried until the lane takes it, the lane's profile
+        // pick changes, or the deadline passes. Every write re-checks the snapshot under
+        // the lock: a concurrent SetPending* may have replaced it.
+        private void TickPendingRetry(bool cm2)
         {
-            // Snapshot under lock — never touch _pending directly outside the lock.
+            string lane = cm2 ? "CM2" : "wheel";
             PendingApply? snap;
-            lock (_stateLock) { snap = _pending; }
+            lock (_stateLock) { snap = cm2 ? _pendingCm2 : _pending; }
             if (snap == null) return;
 
             var now = DateTime.UtcNow;
             if (now > snap.DeadlineUtc)
             {
-                MozaLog.Warn("[AZOM] Pending profile dashboard apply timed out after " +
+                MozaLog.Warn($"[AZOM] Pending {lane} profile dashboard apply timed out after " +
                              $"{PendingProfileKeyTimeout.TotalMinutes:F0} min and {snap.RetryCount} retries " +
-                             $"(key={snap.Key}); giving up — wheel did not advertise dashboards in time");
-                lock (_stateLock)
-                {
-                    // Only clear if it's still the same pending; a concurrent
-                    // SetPendingDashboardKey may have replaced it under us.
-                    if (ReferenceEquals(_pending, snap)) _pending = null;
-                }
+                             $"(key={snap.Key}); giving up — the {lane} did not advertise dashboards in time");
+                lock (_stateLock) DropPendingIfSame(cm2, snap);
                 return;
             }
 
-            var profile = _plugin.DeviceProfiles?.WheelDashboardKeyProfile;
+            IDashboardKeyProfile? profile = cm2
+                ? _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm2PageGuid, seed: false)
+                : _plugin.DeviceProfiles?.WheelDashboardKeyProfile;
             if (profile == null ||
                 !string.Equals(profile.TelemetryDashboardKey, snap.Key, StringComparison.OrdinalIgnoreCase))
             {
-                // Profile changed under us — drop the stale pending key.
-                MozaLog.Debug($"[AZOM] Pending profile dashboard apply abandoned — profile/key mismatch " +
+                MozaLog.Debug($"[AZOM] Pending {lane} profile dashboard apply abandoned — profile/key mismatch " +
                               $"(pending={snap.Key}, current={(profile == null ? "null" : profile.TelemetryDashboardKey ?? "(empty)")})");
-                lock (_stateLock)
-                {
-                    if (ReferenceEquals(_pending, snap)) _pending = null;
-                }
+                lock (_stateLock) DropPendingIfSame(cm2, snap);
                 return;
             }
 
             bool applied;
             try
             {
-                applied = ApplyTelemetryDashboardFromProfile(profile);
+                applied = cm2 ? ApplyCm2DashboardFromProfile(profile) : ApplyTelemetryDashboardFromProfile(profile);
             }
             catch (Exception ex)
             {
-                MozaLog.Warn("[AZOM] Pending dashboard apply retry threw: " + ex.Message);
-                lock (_stateLock)
-                {
-                    if (ReferenceEquals(_pending, snap)) _pending = null;
-                }
+                MozaLog.Warn($"[AZOM] Pending {lane} dashboard apply retry threw: " + ex.Message);
+                lock (_stateLock) DropPendingIfSame(cm2, snap);
                 return;
             }
 
             lock (_stateLock)
             {
-                // Concurrent writer may have superseded our snapshot — bail
-                // without mutating in that case.
-                if (!ReferenceEquals(_pending, snap)) return;
-
+                if (!ReferenceEquals(cm2 ? _pendingCm2 : _pending, snap)) return;
                 if (applied)
                 {
-                    _pending = null;
+                    DropPendingIfSame(cm2, snap);
                     return;
                 }
 
-                // Still deferring. Increment retry count and, if it's been
-                // RetryWarnInterval since the last warn, emit one. Don't spam
-                // every PollStatus tick — that's why the throttle exists.
+                // Still deferring: count it, and warn at most every RetryWarnInterval.
                 int newCount = snap.RetryCount + 1;
-                if (now - snap.LastRetryWarnUtc >= RetryWarnInterval)
-                {
-                    MozaLog.Warn($"[AZOM] Profile dashboard apply still pending after {newCount} retries " +
-                                 $"(key={snap.Key}, reason={_wheelDeferReason ?? "?"})");
-                    _pending = snap.With(retryCount: newCount, lastRetryWarnUtc: now);
-                }
-                else
-                {
-                    _pending = snap.With(retryCount: newCount);
-                }
+                bool warn = now - snap.LastRetryWarnUtc >= RetryWarnInterval;
+                var next = warn
+                    ? snap.With(retryCount: newCount, lastRetryWarnUtc: now)
+                    : snap.With(retryCount: newCount);
+                if (warn)
+                    MozaLog.Warn($"[AZOM] {lane} profile dashboard apply still pending after {newCount} retries " +
+                                 $"(key={snap.Key}, reason={(cm2 ? _cm2DeferReason : _wheelDeferReason) ?? "?"})");
+                if (cm2) _pendingCm2 = next;
+                else _pending = next;
             }
+        }
+
+        // Caller holds _stateLock.
+        private void DropPendingIfSame(bool cm2, PendingApply snap)
+        {
+            if (cm2) { if (ReferenceEquals(_pendingCm2, snap)) _pendingCm2 = null; }
+            else if (ReferenceEquals(_pending, snap)) _pending = null;
         }
     }
 }

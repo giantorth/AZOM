@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Azom.Settings;
+using Azom.Telemetry.Dashboard;
 
 namespace Azom.Telemetry
 {
@@ -401,7 +402,7 @@ namespace Azom.Telemetry
             var list = sender?.WheelState?.ConfigJsonList;
             if (sender == null || bindings == null || !sender.IsActive || list == null || list.Count == 0)
                 return false;
-            int slot = IndexOf(list, name);
+            int slot = DashboardKey.SlotOf(list, name);
             if (slot < 0)
             {
                 MozaLog.DebugIfChanged("idle-dash-wheel-missing",
@@ -480,7 +481,7 @@ namespace Azom.Telemetry
                 _wheelRestorePending = true;
                 return;
             }
-            int slot = IndexOf(list, name!);
+            int slot = DashboardKey.SlotOf(list, name!);
             if (slot < 0 || (sender.LastEmittedKind4Slot >= 0 && sender.ShowingSlot == slot)) return;
             MozaLog.Info($"[AZOM] Idle dashboard (wheel): restoring '{list[slot]}' (slot {slot})");
             if (!bindings.OnDashboardSwitched((uint)slot, sender))
@@ -521,7 +522,7 @@ namespace Azom.Telemetry
             var list = cm2?.WheelState?.ConfigJsonList;
             if (cm2 == null || bindings == null || !cm2.IsActive || list == null || list.Count == 0)
                 return false;
-            int slot = IndexOf(list, name);
+            int slot = DashboardKey.SlotOf(list, name);
             if (slot < 0)
             {
                 MozaLog.DebugIfChanged("idle-dash-cm2-missing",
@@ -591,7 +592,7 @@ namespace Azom.Telemetry
                 _cm2RestorePending = true;
                 return;
             }
-            int slot = IndexOf(list, name!);
+            int slot = DashboardKey.SlotOf(list, name!);
             if (slot < 0 || (cm2.LastEmittedKind4Slot >= 0 && cm2.ShowingSlot == slot)) return;
             MozaLog.Info($"[AZOM] Idle dashboard (CM2): restoring '{list[slot]}' (slot {slot})");
             if (!_plugin.OnCm2DashboardSwitched((uint)slot))
@@ -669,14 +670,6 @@ namespace Azom.Telemetry
         }
 
         // ===== Helpers =====
-
-        private static int IndexOf(IReadOnlyList<string> list, string name)
-        {
-            for (int i = 0; i < list.Count; i++)
-                if (!string.IsNullOrEmpty(list[i]) && string.Equals(list[i], name, StringComparison.OrdinalIgnoreCase))
-                    return i;
-            return -1;
-        }
 
         private static string Describe(Guid page) =>
             page == AzomPlugin.Cm2PageGuid ? "CM2"

@@ -38,13 +38,7 @@ namespace Azom.Telemetry
             if (state == null || state.ConfigJsonList == null || state.ConfigJsonList.Count == 0
                 || string.IsNullOrEmpty(profileName))
                 return;
-            int slot = -1;
-            for (int i = 0; i < state.ConfigJsonList.Count; i++)
-            {
-                if (string.Equals(state.ConfigJsonList[i], profileName,
-                    System.StringComparison.OrdinalIgnoreCase))
-                { slot = i; break; }
-            }
+            int slot = Dashboard.DashboardKey.SlotOf(state.ConfigJsonList, profileName);
             if (slot < 0)
             {
                 MozaLog.Debug(

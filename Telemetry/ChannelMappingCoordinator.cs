@@ -95,7 +95,7 @@ namespace Azom.Telemetry
             // 3) builtin:<name>
             if (!string.IsNullOrEmpty(profileName))
             {
-                string builtinKey = "builtin:" + profileName;
+                string builtinKey = DashboardKey.Builtin(profileName);
                 if (!result.Contains(builtinKey))
                     result.Add(builtinKey);
             }
