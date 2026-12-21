@@ -14,9 +14,8 @@ all controllers are owned by [`MozaMBoosterRegistry`](../../../Devices/MBooster/
 
 ## Reference protocol
 
-The user-supplied protocol note in
-[`../../MozamBooster — Protocol Note.md`](../../MozamBooster%20—%20Protocol%20Note.md)
-is the authoritative wire-format reference. It includes verified
+The user-supplied protocol note (*MozamBooster — Protocol Note*, kept outside
+the repo) is the authoritative wire-format reference. It includes verified
 known-good frames against real hardware captures + the host-side
 synthesizer formulas the plugin reproduces verbatim (see
 [`MBoosterEffectSynthesizer.cs`](../../../Devices/MBooster/MBoosterEffectSynthesizer.cs)).
@@ -3736,7 +3735,7 @@ equivalent of `ImportPlan.TouchedMBoosters`.
 - Per-device controller — [`Devices/MBooster/MBoosterDeviceController.cs`](../../../Devices/MBooster/MBoosterDeviceController.cs)
 - 50 Hz effect worker — [`Devices/MBooster/MBoosterEffectWorker.cs`](../../../Devices/MBooster/MBoosterEffectWorker.cs)
 - Multi-device registry — [`Devices/MBooster/MozaMBoosterRegistry.cs`](../../../Devices/MBooster/MozaMBoosterRegistry.cs)
-- Calibration routines — [`Devices/MBooster/MBoosterCalibrationRunner.cs`](../../../Devices/MBooster/MBoosterCalibrationRunner.cs), UI in [`UI/Pane/SettingsControl.MBoosterCal.cs`](../../../UI/SettingsControl.MBoosterCal.cs)
+- Calibration routines — [`Devices/MBooster/MBoosterCalibrationRunner.cs`](../../../Devices/MBooster/MBoosterCalibrationRunner.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.Cal.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.Cal.cs)
 - Automatic bite point — [`Plugin/AzomPlugin.MBoosterAutoBiteFeel.cs`](../../../Plugin/AzomPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.AutoBite.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.AutoBite.cs)
 - Byte-exact frame expectations — [`tools/cmd-frame-mbooster-cal.txt`](../../../tools/cmd-frame-mbooster-cal.txt), checked with [`tools/cmd-frame`](../../../tools/cmd-frame) (`tools/cmd-frame --check tools/cmd-frame-mbooster-cal.txt`)
 - HID extension — [`Protocol/Hid/MozaHidReader.cs`](../../../Protocol/Hid/MozaHidReader.cs) (`MozaHidClass.MBooster` path)
