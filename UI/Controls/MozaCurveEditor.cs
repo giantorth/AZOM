@@ -1261,7 +1261,7 @@ namespace MozaControls
             // (unset = its top, Max Force), so both ride with those values
             // instead of being pinned to the plot's corners.
             // Unclamped span here, as the wire computes it (see
-            // MozaMBoosterRegistry.ComputeFeelCurveEndY).
+            // MBoosterCurveMath.ComputeFeelCurveEndY).
             double endY = EndY;
             double endRaw = spanMode
                 ? (double.IsNaN(endY) ? SpanHigh : spanLow + (endY / 100.0) * (SpanHigh - spanLow))
@@ -1452,7 +1452,7 @@ namespace MozaControls
         /// the already-built spline: map the data-space X to a pixel X, find
         /// which segment contains it, then invert that segment's Bezier X(t)
         /// via bisection (same approach as
-        /// MozaMBoosterRegistry.EvaluateCurveArbitraryX) to read off both the
+        /// MBoosterCurveMath.EvaluateCurveArbitraryX) to read off both the
         /// pixel X and Y at that point — i.e. the dot always sits ON the
         /// curve as currently configured, not just sliding horizontally.
         /// </summary>

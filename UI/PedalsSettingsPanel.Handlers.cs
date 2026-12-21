@@ -49,7 +49,7 @@ namespace Azom.UI
             bool haveDev = c.TryCalibDeviceForAxis(target.Axis, out byte dev);
             // Curve and range are one setting; pin the rest as shown.
             if (field != "dir")
-                MozaMBoosterRegistry.PinOutputMapping(cfg,
+                MBoosterCurveMath.PinOutputMapping(cfg,
                     f => haveDev ? c.OutputRegisterValue(dev, $"mbooster-{pedal}-{f}") : -1);
             store(cfg);
             if (!haveDev) return;

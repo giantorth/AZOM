@@ -218,7 +218,7 @@ namespace Azom.Hardware
                 // that owns them, whatever its role.
                 if (ownsPedalFeelHardware)
                 {
-                    float ratio = MozaMBoosterRegistry.EffectiveSensorRatioPct(cfg, role);
+                    float ratio = MBoosterCurveMath.EffectiveSensorRatioPct(cfg, role);
                     if (ratio >= 0 && DiffersFloat("mbooster-brake-angle-ratio", ratio))
                     {
                         controller.SendFloatWrite("mbooster-brake-angle-ratio", ratio, dev);
@@ -240,7 +240,7 @@ namespace Azom.Hardware
                 // partial-update form for it), using the pedal's own sane
                 // "off" default for whichever side has no override — 0kg
                 // deadzone, 200kg max force, and the curve's own default
-                // Linear shape (MozaMBoosterRegistry.FeelCurveFractions) for
+                // Linear shape (MBoosterCurveMath.FeelCurveFractions) for
                 // an uncustomized curve.
                 if (ownsPedalFeelHardware)
                     _plugin.PushResolvedFeelCurve(cfg, controller, axis, dev, guard: MBoosterFeelPushGuard.IfSet);
@@ -282,14 +282,14 @@ namespace Azom.Hardware
                     if (connectedAxes != null && (axis >= connectedAxes.Length || !connectedAxes[axis]))
                         continue;
                     var cfg = PedalConfigForAxis(s, axis, soleAxis);
-                    if (cfg == null || !MozaMBoosterRegistry.IsPartialOutputMapping(cfg)) continue;
+                    if (cfg == null || !MBoosterCurveMath.IsPartialOutputMapping(cfg)) continue;
                     var role = controller.AxisRole(axis, s);
                     int roleIdx = MBoosterDeviceController.RoleIndexOf(role);
                     if (roleIdx < 0 || !controller.TryConfigDeviceForRole(roleIdx, axis, out byte dev)) continue;
                     string prefix = role.ToString().ToLowerInvariant();
                     Func<string, int> reported = f => controller.OutputRegisterValue(dev, $"mbooster-{prefix}-{f}");
-                    if (!MozaMBoosterRegistry.HasOutputReadBack(reported)) continue;
-                    MozaMBoosterRegistry.PinOutputMapping(cfg, reported);
+                    if (!MBoosterCurveMath.HasOutputReadBack(reported)) continue;
+                    MBoosterCurveMath.PinOutputMapping(cfg, reported);
                     pinned++;
                 }
             if (pinned == 0) return;

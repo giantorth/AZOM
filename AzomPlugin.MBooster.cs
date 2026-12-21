@@ -975,7 +975,7 @@ namespace Azom
                 for (int i = 0; i < newY.Length; i++)
                 {
                     double x = (i + 1) * 100.0 / 6.0;
-                    newY[i] = (float)global::Azom.Devices.MBooster.MozaMBoosterRegistry.EvaluateCurveArbitraryX(oldXs, cfg.CurveY, x);
+                    newY[i] = (float)global::Azom.Devices.MBooster.MBoosterCurveMath.EvaluateCurveArbitraryX(oldXs, cfg.CurveY, x);
                 }
                 cfg.CurveY = newY;
                 cfg.CurveX = null;
@@ -985,8 +985,8 @@ namespace Azom
                 var newInput = new float[global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount];
                 for (int i = 0; i < newInput.Length; i++)
                 {
-                    double x = global::Azom.Devices.MBooster.MozaMBoosterRegistry.FeelCurveFractions[i] * 100.0;
-                    newInput[i] = (float)global::Azom.Devices.MBooster.MozaMBoosterRegistry.EvaluateCurveArbitraryX(LegacyMBoosterCurveDefaultX, cfg.InputCurveY, x);
+                    double x = global::Azom.Devices.MBooster.MBoosterCurveMath.FeelCurveFractions[i] * 100.0;
+                    newInput[i] = (float)global::Azom.Devices.MBooster.MBoosterCurveMath.EvaluateCurveArbitraryX(LegacyMBoosterCurveDefaultX, cfg.InputCurveY, x);
                 }
                 cfg.InputCurveY = newInput;
             }
@@ -1085,7 +1085,7 @@ namespace Azom
         /// One-shot migration (see
         /// <see cref="AzomPluginSettings.MBoosterOutputCurveMovedToDevice"/>):
         /// every profile's and every pedal's host-side output curve becomes the
-        /// device curve — see MozaMBoosterRegistry.MigrateLegacyOutputCurve.
+        /// device curve — see MBoosterCurveMath.MigrateLegacyOutputCurve.
         /// </summary>
         private void MigrateMBoosterOutputCurveToDevice()
         {
@@ -1097,10 +1097,10 @@ namespace Azom
                 foreach (var device in profile.MBoosterSettings.Values)
                 {
                     if (device == null) continue;
-                    if (global::Azom.Devices.MBooster.MozaMBoosterRegistry.MigrateLegacyOutputCurve(device)) moved++;
+                    if (global::Azom.Devices.MBooster.MBoosterCurveMath.MigrateLegacyOutputCurve(device)) moved++;
                     if (device.Pedals != null)
                         foreach (var pedal in device.Pedals.Values)
-                            if (pedal != null && global::Azom.Devices.MBooster.MozaMBoosterRegistry.MigrateLegacyOutputCurve(pedal)) moved++;
+                            if (pedal != null && global::Azom.Devices.MBooster.MBoosterCurveMath.MigrateLegacyOutputCurve(pedal)) moved++;
                 }
             }
             if (moved > 0)

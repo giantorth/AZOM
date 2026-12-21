@@ -161,7 +161,7 @@ namespace Azom.UI
             p.Manual = mode == AutoBiteManual;
             if (MBoosterAutoBiteActive(s))
             {
-                // Angle only: see MozaMBoosterRegistry.EffectiveSensorRatioPct.
+                // Angle only: see MBoosterCurveMath.EffectiveSensorRatioPct.
                 s.SensorOutputRatioPct = 0;
                 QueueMBoosterPedalFeelPush("angle-ratio",
                     (c, dev) => c.SendFloatWrite("mbooster-brake-angle-ratio", 0f, dev));

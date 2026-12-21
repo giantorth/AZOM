@@ -44,7 +44,7 @@ namespace Azom.UI
                 (float)Math.Round(MBoosterY4Slider.Value), (float)Math.Round(MBoosterY5Slider.Value),
                 (float)Math.Round(MBoosterY6Slider.Value),
             };
-            MozaMBoosterRegistry.PinOutputMapping(s, MBoosterReportedOutput());
+            MBoosterCurveMath.PinOutputMapping(s, MBoosterReportedOutput());
             s.HardwareCurveY = curve;
             FollowMBoosterOutputMapping(s);
             string? prefix = MBoosterSelectedPedalRolePrefix();
@@ -69,7 +69,7 @@ namespace Azom.UI
             var s = CurrentMBoosterEffectTarget();
             if (s == null) return;
             int v = (int)Math.Round(value);
-            MozaMBoosterRegistry.PinOutputMapping(s, MBoosterReportedOutput());
+            MBoosterCurveMath.PinOutputMapping(s, MBoosterReportedOutput());
             if (isMin) s.Min = v; else s.Max = v;
             _plugin.SaveSettings();
             FollowMBoosterOutputMapping(s);
@@ -81,11 +81,11 @@ namespace Azom.UI
         }
 
         /// <summary>Seed the output curve and range
-        /// (<see cref="MozaMBoosterRegistry.ResolveOutputMapping"/>). Assumes
+        /// (<see cref="MBoosterCurveMath.ResolveOutputMapping"/>). Assumes
         /// the event suppressor is active.</summary>
         private void SeedMBoosterOutputCurve(IMBoosterPedalConfig? fx)
         {
-            MozaMBoosterRegistry.ResolveOutputMapping(fx, MBoosterReportedOutput(), out int lo, out int hi, out float[] curve);
+            MBoosterCurveMath.ResolveOutputMapping(fx, MBoosterReportedOutput(), out int lo, out int hi, out float[] curve);
             MBoosterRangeStartSlider.Value = Clamp(lo, 0, 100);
             MBoosterRangeEndSlider.Value = Clamp(hi, 0, 100);
             var ySliders = new[] { MBoosterY2Slider, MBoosterY3Slider, MBoosterY4Slider, MBoosterY5Slider, MBoosterY6Slider };
@@ -187,7 +187,7 @@ namespace Azom.UI
         // at X=100, which every preset puts back at 100% (Max Force). Each
         // preset is the 5-point CurvePresets shape (which spans that
         // same 0-100 square) resampled at k/7 for k=1..6 — see
-        // MozaMBoosterRegistry.FeelCurveFractions.
+        // MBoosterCurveMath.FeelCurveFractions.
         private static readonly int[][] MBoosterInputCurvePresets =
         {
             new[] { 14, 29, 43, 57, 71, 86 }, // Linear
@@ -202,11 +202,11 @@ namespace Azom.UI
         // dragged X positions back to them.
         private static readonly float[] MBoosterInputCurveDefault =
             Array.ConvertAll(
-                global::Azom.Devices.MBooster.MozaMBoosterRegistry.FeelCurveFractions,
+                global::Azom.Devices.MBooster.MBoosterCurveMath.FeelCurveFractions,
                 f => (float)Math.Round(f * 100.0));
 
         // Pedal Feel input curve — CONFIRMED real hardware calibration (see
-        // MozaMBoosterRegistry.ComputeFeelCurveY and
+        // MBoosterCurveMath.ComputeFeelCurveY and
         // MBoosterDeviceController.PushFeelCurveResync): its 6 nodes (0-100%
         // of the Deadzone-Max Force span) populate mbooster-brake-
         // feelcurve-1..6 directly. Every edit here calls PushMBoosterFeelCurve.

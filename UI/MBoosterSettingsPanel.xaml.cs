@@ -197,7 +197,7 @@ namespace Azom.UI
             // through the mapping when the angle sensor alone drives it, else
             // the reading as the best proxy.
             double rawInput = selected.AxisPedalPosition(idx) * 100.0;
-            double travel = cfg != null ? MozaMBoosterRegistry.PedalTravelPct(cfg, selected, idx, rawInput) : double.NaN;
+            double travel = cfg != null ? MBoosterCurveMath.PedalTravelPct(cfg, selected, idx, rawInput) : double.NaN;
             double input = double.IsNaN(travel) ? rawInput : travel;
             MBoosterInputCurveEditor.LiveX = hidConnected ? input : double.NaN;
             // The output curve runs on the device, and gets no dot.

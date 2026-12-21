@@ -39,7 +39,7 @@ namespace Azom.UI
         }
 
         /// <summary>
-        /// Move the start point to <see cref="MozaMBoosterRegistry.AutoDeadzoneStartPct"/>
+        /// Move the start point to <see cref="MBoosterCurveMath.AutoDeadzoneStartPct"/>
         /// of the sliders, through its own data-store slider so it's stored and
         /// written exactly as a drag would be. User edits only: a suppressed seed
         /// would write it into whichever pedal is being seeded.
@@ -47,7 +47,7 @@ namespace Azom.UI
         private void ApplyMBoosterAutoDeadzone()
         {
             if (_suppressEvents || !MBoosterAutoDeadzoneActive(PeekMBoosterEffectTarget())) return;
-            int start = MozaMBoosterRegistry.AutoDeadzoneStartPct(
+            int start = MBoosterCurveMath.AutoDeadzoneStartPct(
                 MBoosterRatioSlider.Value, MBoosterDeadzoneSlider.Value, MBoosterMaxThresholdSlider.Value);
             int maxStart = (int)Math.Round(MBoosterRangeEndSlider.Value) - MBoosterUiConstants.OutputCurveMinRangePct;
             start = Math.Max(0, Math.Min(start, maxStart));

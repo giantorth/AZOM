@@ -2149,7 +2149,7 @@ sees, and AZOM uses it as reported.
   moved, so the angle sensor reads 0 and only the load cell's share of the
   blend rises: `start = ratio × Deadzone / Max Threshold`, capped at 100%
   and at the end minus `OutputCurveMinRangePct`, rounded to a whole % — angle
-  only needs no offset (`MozaMBoosterRegistry.AutoDeadzoneStartPct`). It's
+  only needs no offset (`MBoosterCurveMath.AutoDeadzoneStartPct`). It's
   recomputed from the sliders on each user edit of Deadzone, Sensor Output
   Ratio, Max Threshold or Automatic bite point, and stored and written as
   `Min` like a drag, so the apply path is unchanged. AZOM's editor is the same model
@@ -2161,7 +2161,7 @@ sees, and AZOM uses it as reported.
   ran the rest from whichever profile was applied before (bug report
   3RJGVGT5: one profile's 18–96 brake range stayed on the unit through
   switches to profiles that stored only a curve). So the parts are
-  stored together (`MozaMBoosterRegistry.PinOutputMapping`: each part the
+  stored together (`MBoosterCurveMath.PinOutputMapping`: each part the
   profile's own, else the unit's read-back, else Linear 0–100):
   - by a UI edit to any part, from the values the editor shows;
   - by every apply, before it writes, for each profile's pedal holding a
@@ -2200,7 +2200,7 @@ sees, and AZOM uses it as reported.
   applied there: NPN9FR6W's brake curve held output at 0 to 18% and the
   pedal still read 15% at 15%. `AzomPlugin.MigrateMBoosterOutputCurveToDevice`
   (one-shot, `MBoosterOutputCurveMovedToDevice`) moves every saved curve
-  onto the device model (`MozaMBoosterRegistry.MigrateLegacyOutputCurve`):
+  onto the device model (`MBoosterCurveMath.MigrateLegacyOutputCurve`):
   the host curve shaped the device's already range-mapped output, so a
   leading run of nodes at 0 becomes `Min`, the last node's X becomes
   `Max`, and `y1..y5` are the composed output at the five points (an
@@ -2311,7 +2311,7 @@ anchor sliders, untouched by the curve. Each node's UI value is a
 percentage (0-100%) of the Deadzone→Max Force span; the wire value per
 node is `kg = deadzoneKg + (nodePct/100) × (maxForceKg − deadzoneKg)`,
 encoded via the same `MozaMBoosterProtocol.EncodeThresholdKg` every kg
-field in this family uses. See `MozaMBoosterRegistry.ComputeFeelCurve`
+field in this family uses. See `MBoosterCurveMath.ComputeFeelCurve`
 and `MBoosterDeviceController.PushFeelCurveResync`.
 
 Since the device now shapes this curve's effect into the raw HID axis
@@ -2330,7 +2330,7 @@ scale, not the Deadzone→Max Force span. The curve's default (un-dragged) X
 breakpoints — `{8.049, 19.495, 44.245,
 72.433, 90.040, 97.910}%` of the Deadzone→Max Force span — are the SAME
 constants documented under Deadzone/Max Force below
-(`MozaMBoosterRegistry.FeelCurveFractions`), now reframed twice over: they
+(`MBoosterCurveMath.FeelCurveFractions`), now reframed twice over: they
 were originally measured as a fixed interpolation *formula*, then
 recognized as Pit House's own un-dragged default SHAPE (Y=X trivially
 holds for any untouched curve regardless of the real breakpoint spacing),
@@ -2370,7 +2370,7 @@ included. Dragging the last point moves only that point and can put it
 below the nodes; it never moves the slider. AZOM stores it as
 `InputCurveEndY`, a percentage of the span like `InputCurveY` (unset =
 100%), and writes `0x0E` as `deadzone + endPct/100 × (maxForce − deadzone)`
-(`MozaMBoosterRegistry.ComputeFeelCurveEndY`). At the default 100% that is
+(`MBoosterCurveMath.ComputeFeelCurveEndY`). At the default 100% that is
 Max Force itself, which is all the captures below cover — that `0x0E`
 carries the lowered point is **inferred** from the graph having one point
 per selector and from PitHouse presets keeping `forces_curve[6]`
@@ -2476,7 +2476,7 @@ Then in travel (`AzomPlugin.ClutchBiteTravelPct`): where the pedal's Sim
 Input Mapping — Min, Max and y1..y5 as `ResolveOutputMapping` gives them
 (the profile's, else the unit's read-back, else Linear 0–100) — first
 reaches that output, on the curve its graph draws
-(`MozaMBoosterRegistry.OutputMappingTravelAt`): 0 up to Min, the five
+(`MBoosterCurveMath.OutputMappingTravelAt`): 0 up to Min, the five
 points evenly spaced on to Max, Catmull-Rom through them with (0,0) as the
 first tangent helper, flat after Max. A mapping that never reaches the
 output leaves the stored curve. Whether the unit interpolates its mapping
@@ -2572,7 +2572,7 @@ recomputing BOTH the Y nodes (with the wrong shape) AND the X nodes
 one) and pushing all 8 values together — likely handing the firmware a
 badly warped curve on each edit, which could easily read as "the Deadzone
 slider doesn't do anything" rather than a visibly wrong curve. Fixed in
-`MozaMBoosterRegistry.FeelCurveFractions` (now `k/7`) and by splitting the
+`MBoosterCurveMath.FeelCurveFractions` (now `k/7`) and by splitting the
 single `ComputeFeelCurve` into `ComputeFeelCurveY` (deadzone-relative,
 unchanged) and `ComputeFeelCurveX` (fixed 0-200kg scale, independent of
 Deadzone/Max Force) — see `MBoosterDeviceController.PushFeelCurveResync`.
@@ -2993,7 +2993,7 @@ kg encoding as `MaxThresholdKg` (`raw = round(kg * 65536 / 200)` — see
   fixed shape independent of which endpoint moved:
   `{0.08049, 0.19495, 0.44245, 0.72433, 0.90040, 0.97910}` for selectors
   `0x08`.. `0x0D` respectively — see
-  `MozaMBoosterRegistry.ComputeFeelCurve`/`FeelCurveFractions` and
+  `MBoosterCurveMath.ComputeFeelCurve`/`FeelCurveFractions` and
   `MBoosterDeviceController.PushFeelCurveResync`, which pushes all 8
   values as one burst (same "no partial update" shape as Segmented
   Damping — the device has no way to change one point in isolation).
@@ -3314,7 +3314,7 @@ values so each shows what it actually receives:
 - **Input Curve**: travel. `AxisPedalPosition` — the HID reading as the
   unit reports it (on a routed lane, the base's reading mirrored in by
   role) — is the unit's output, after its Sim Input Mapping, so it is read
-  back through that mapping (`MozaMBoosterRegistry.PedalTravelPct`) as
+  back through that mapping (`MBoosterCurveMath.PedalTravelPct`) as
   [Automatic bite point](#automatic-bite-point--the-curve-drawn-from-the-calibrated-bite-point)
   resolves it: the least travel that gives the reading
   (`OutputMappingTravelOf`). No output reads as 0, since travel up to Min

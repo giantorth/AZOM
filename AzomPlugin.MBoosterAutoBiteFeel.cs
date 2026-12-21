@@ -82,9 +82,9 @@ namespace Azom
         {
             double output = ClutchBiteOutputPct;
             if (double.IsNaN(output) || c.AxisRole(axis) != MBoosterRole.Clutch
-                || !MozaMBoosterRegistry.ResolveOutputMapping(cfg, c, axis, out int min, out int max, out float[] curve))
+                || !MBoosterCurveMath.ResolveOutputMapping(cfg, c, axis, out int min, out int max, out float[] curve))
                 return double.NaN;
-            return MozaMBoosterRegistry.OutputMappingTravelAt(min, max, curve, output);
+            return MBoosterCurveMath.OutputMappingTravelAt(min, max, curve, output);
         }
 
         /// <summary>The bite point the automatic curve peaks at in this clutch
@@ -166,7 +166,7 @@ namespace Azom
 
         private static bool FeelPushAllowed(MBoosterFeelPushGuard guard, bool auto, IMBoosterPedalConfig cfg,
             MBoosterDeviceController c, byte dev) =>
-            guard == MBoosterFeelPushGuard.None || auto || MozaMBoosterRegistry.IsFeelCurveSet(cfg)
+            guard == MBoosterFeelPushGuard.None || auto || MBoosterCurveMath.IsFeelCurveSet(cfg)
             || (guard == MBoosterFeelPushGuard.IfSetOrSent && c.AnyFeelCurvePushed(dev));
 
         // Data thread, from UpdateClutchBitePoint: learn the map, refresh the bite
@@ -210,9 +210,9 @@ namespace Azom
             if (cfg?.AutoBiteFeel?.IsManual != true || !c.IsAxisMotorized(axis)) return double.NaN;
             double travel = AutoBiteTravelPct(cfg, c, axis);
             if (double.IsNaN(travel)
-                || !MozaMBoosterRegistry.ResolveOutputMapping(cfg, c, axis, out int min, out int max, out float[] curve))
+                || !MBoosterCurveMath.ResolveOutputMapping(cfg, c, axis, out int min, out int max, out float[] curve))
                 return double.NaN;
-            double output = MozaMBoosterRegistry.OutputMappingOutputAt(min, max, curve, travel);
+            double output = MBoosterCurveMath.OutputMappingOutputAt(min, max, curve, travel);
             if (double.IsNaN(output) || BitePointSource == MBoosterBitePointSource.MBoosterPedal) return output;
             var maps = _settings?.MBoosterBitePointPedalMaps;
             if (gameKey == null || maps == null || !maps.TryGetValue(gameKey, out var map) || map == null) return double.NaN;

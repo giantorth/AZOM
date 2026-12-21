@@ -296,7 +296,7 @@ namespace Azom.UI
             }
 
             dir.IsChecked = Pick(cfg?.Direction ?? -1, "dir", 0) != 0;
-            MozaMBoosterRegistry.ResolveOutputMapping(cfg, Device, out int lo, out int hi, out float[] curve);
+            MBoosterCurveMath.ResolveOutputMapping(cfg, Device, out int lo, out int hi, out float[] curve);
             SeedPedalRange(pedal, range, rangeText, lo, hi);
             for (int i = 0; i < 5; i++)
                 SetDataSlider(curveSliders[i], (int)Math.Round(curve[i]), 0, 100);

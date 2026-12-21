@@ -293,7 +293,7 @@ namespace Azom.Devices.MBooster
         // the output curve is now HardwareCurveY. Pedal Feel (InputCurveY)
         // is a REAL hardware write, populating
         // mbooster-brake-feelcurve-1..6 (cmdId 0xAB selectors 0x08-0x0D) —
-        // see MozaMBoosterRegistry.ComputeFeelCurveY and
+        // see MBoosterCurveMath.ComputeFeelCurveY and
         // MBoosterDeviceController.PushFeelCurveResync. See
         // docs/protocol/devices/mbooster.md "Sim Input Mapping" / "Pedal Feel".
         // Pedal Feel's 6 draggable nodes sit between the (0,0) Deadzone point
@@ -948,9 +948,9 @@ namespace Azom.Devices.MBooster
         // calibration: its nodes (0-100% of the Deadzone-Max Force span)
         // populate mbooster-brake-feelcurve-1..6 directly (cmdId 0xAB
         // selectors 0x08-0x0D). Null = use the default Linear shape
-        // (MozaMBoosterRegistry.FeelCurveFractions) — existing profiles are
+        // (MBoosterCurveMath.FeelCurveFractions) — existing profiles are
         // unaffected until the user opens this section. See
-        // MozaMBoosterRegistry.ComputeFeelCurveY,
+        // MBoosterCurveMath.ComputeFeelCurveY,
         // MBoosterDeviceController.PushFeelCurveResync, and
         // docs/protocol/devices/mbooster.md "Pedal Feel".
         public float[]? InputCurveY { get; set; } = null;
@@ -967,9 +967,9 @@ namespace Azom.Devices.MBooster
         // the Deadzone-Max Force span — confirmed by 4 throttle/clutch
         // Deadzone/Max Force sweeps that left this curve at its default and
         // saw the X selectors stay bit-for-bit constant throughout (see
-        // MozaMBoosterRegistry.FeelCurveFractions for the capture list).
+        // MBoosterCurveMath.FeelCurveFractions for the capture list).
         // Null = default fixed breakpoints (MozaMBoosterRegistry
-        // .FeelCurveFractions). See MozaMBoosterRegistry.ComputeFeelCurveX
+        // .FeelCurveFractions). See MBoosterCurveMath.ComputeFeelCurveX
         // and MBoosterDeviceController.PushFeelCurveResync.
         public float[]? InputCurveX { get; set; } = null;
 
@@ -1088,7 +1088,7 @@ namespace Azom.Devices.MBooster
 
         // Automatic deadzone: while on, the UI keeps Min (the Sim Input
         // Mapping start) where the output leaves 0 as the pedal leaves the
-        // Pedal Feel Deadzone — see MozaMBoosterRegistry.AutoDeadzoneStartPct.
+        // Pedal Feel Deadzone — see MBoosterCurveMath.AutoDeadzoneStartPct.
         // Min itself stays the stored, written value.
         public bool AutoDeadzone { get; set; }
 
