@@ -14,6 +14,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Tare button;** beside the Pedal Feel Input Force reading, it sets Deadzone to the pedal's live load-cell kg.
 - **Pedals tab on the wheelbase and mBooster device pages;** pedals plugged into the wheelbase, or passive pedals wired into an mBooster, can be set up from that device's page too.
 - **Wheelbase haptics pause while the wheel is off;** LFE and the gearshift bump stop when an attached wheel is removed and resume when it's back (Options, on by default).
+- **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
 
 ## Changed
 

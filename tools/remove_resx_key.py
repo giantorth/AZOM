@@ -28,6 +28,7 @@ RESX_FILES = [
     "Strings.pt.resx",
     "Strings.qps-ploc.resx",
     "Strings.ru.resx",
+    "Strings.th.resx",
     "Strings.vi.resx",
     "Strings.zh-Hans.resx",
 ]

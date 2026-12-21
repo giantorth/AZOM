@@ -122,6 +122,10 @@
       <WithCulture>false</WithCulture>
       <ManifestResourceName>Azom.Resources.Strings.ru</ManifestResourceName>
     </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Strings.th.resx">
+      <WithCulture>false</WithCulture>
+      <ManifestResourceName>Azom.Resources.Strings.th</ManifestResourceName>
+    </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.vi.resx">
       <WithCulture>false</WithCulture>
       <ManifestResourceName>Azom.Resources.Strings.vi</ManifestResourceName>

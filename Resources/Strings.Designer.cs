@@ -41,6 +41,7 @@ namespace Azom.Resources
                 { "nb", new ResourceManager("Azom.Resources.Strings.nb", typeof(Strings).Assembly) },
                 { "pt", new ResourceManager("Azom.Resources.Strings.pt", typeof(Strings).Assembly) },
                 { "ru", new ResourceManager("Azom.Resources.Strings.ru", typeof(Strings).Assembly) },
+                { "th", new ResourceManager("Azom.Resources.Strings.th", typeof(Strings).Assembly) },
                 { "vi", new ResourceManager("Azom.Resources.Strings.vi", typeof(Strings).Assembly) },
                 { "zh-Hans", new ResourceManager("Azom.Resources.Strings.zh-Hans", typeof(Strings).Assembly) },
                 { "qps-ploc", new ResourceManager("Azom.Resources.Strings.qps-ploc", typeof(Strings).Assembly) },

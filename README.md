@@ -86,7 +86,7 @@ Screen-by-screen walkthrough: **[Install the Plugin](https://giant.orth.cc/guide
 - **Host-rendered haptics.** Wheelbase LFE (three formula-driven low-frequency channels at 50 Hz), mBooster pedal effects, S12 pedal vibration units as ShakeIt Motors devices, and AB9 engine/shift vibration.
 - **200+ bindable actions.** Every wheelbase setting, plus display brightness, dashboard switching, clutch bite point and work mode, steppable from a wheel button through SimHub's Controls and events.
 - **Per-game profiles.** Every setting is stored per game through SimHub's profile system and switches automatically when you launch a different title.
-- **12 languages.** English, Deutsch, Ελληνικά, Español, Français, Italiano, 한국어, Norsk bokmål, Português, Русский, Tiếng Việt, 简体中文 — embedded in the DLL, following SimHub's own language setting by default. PRs adding a language are welcome; see the i18n section in [DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- **13 languages.** English, Deutsch, Ελληνικά, Español, Français, Italiano, 한국어, Norsk bokmål, Português, Русский, ไทย, Tiếng Việt, 简体中文 — embedded in the DLL, following SimHub's own language setting by default. PRs adding a language are welcome; see the i18n section in [DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 Tested on old-protocol wheels (ES series), new-protocol wheels (Vision GS / GS V2P / TSW / KS Pro / CS Pro / FSR V2), multiple bases, the Universal Hub, MOZA handbrake and pedals, the AB9 active shifter, HGP/SGP shifters, mBooster, and stand-alone CM1/CM2 racing dashes.
 
