@@ -457,120 +457,135 @@ namespace Azom.Devices
             catch (Exception ex) { MozaLog.Debug($"[AZOM] EnsureCm2Pipeline on dash-detect skipped: {ex.Message}"); }
         }
 
-        /// <summary>First-sight detection cascade for the handbrake sub-device.
-        /// <paramref name="issueReads"/> false skips the settings-read cascade —
-        /// used by a standalone pipe that has confirmed presence (connect or PID)
-        /// but not yet that the device answers our binary protocol, so doomed
-        /// reads don't spam the pending tracker.</summary>
-        public void MarkHandbrakeDetected(bool issueReads = true)
+        /// <summary>
+        /// A peripheral that one pipe owns at a time — first responder across the base,
+        /// hub and standalone pipes wins: its detection flag and owner in
+        /// <see cref="DeviceDetectionState"/>, the settings it reads on first sight, and
+        /// what else runs then.
+        /// </summary>
+        private sealed class PeripheralKind
         {
-            if (_detectionState.HandbrakeDetected)
+            public string Name = "";
+            public Func<DeviceDetectionState, bool> Detected = null!;
+            public Action<DeviceDetectionState> SetDetected = null!;
+            public Func<DeviceDetectionState, MozaDeviceManager?> Owner = null!;
+            public Action<DeviceDetectionState, MozaDeviceManager?> SetOwner = null!;
+            public string[] Reads = Array.Empty<string>();
+            public bool PacedReads;
+            /// <summary>Before the reads: push the profile, or arm the connect apply.</summary>
+            public Action<DeviceProber>? OnDetected;
+            /// <summary>After the log line.</summary>
+            public Action<DeviceProber>? AfterDetected;
+            /// <summary>The flag rode a persistent-wire reload: anything per-instance to redo.</summary>
+            public Action<DeviceProber>? OnRedetected;
+        }
+
+        private static readonly PeripheralKind Handbrake = new PeripheralKind
+        {
+            Name = "Handbrake",
+            Detected = d => d.HandbrakeDetected, SetDetected = d => d.HandbrakeDetected = true,
+            Owner = d => d.HandbrakeOwner, SetOwner = (d, o) => d.HandbrakeOwner = o,
+            Reads = HandbrakeSettingsReadCommands,
+            OnDetected = p => p._plugin.HardwareApplier.ApplyHandbrakeToHardware(p._plugin.Settings?.ProfileStore?.CurrentProfile),
+        };
+
+        private static readonly PeripheralKind Pedals = new PeripheralKind
+        {
+            Name = "Pedals",
+            Detected = d => d.PedalsDetected, SetDetected = d => d.PedalsDetected = true,
+            Owner = d => d.PedalsOwner, SetOwner = (d, o) => d.PedalsOwner = o,
+            Reads = PedalsSettingsReadCommands,
+            OnDetected = p =>
+            {
+                p._data.ClearPedalsIdentity();
+                p._plugin.HardwareApplier.ApplyPedalsToHardware(p._plugin.Settings?.ProfileStore?.CurrentProfile);
+            },
+            // The pedal device on this pipe may be an mBooster (RJ45 hookup instead of
+            // USB) — probe its identity at dev 0x19 and, if it is one, a routed mBooster
+            // lane gets registered over this pipe (Pit House supports this topology).
+            // The registry and its routed probes are per plugin instance, so a reload
+            // re-interrogates too; idempotent per owning pipe.
+            AfterDetected = p => p._plugin.ProbeRoutedMBooster(p._deviceManager),
+            OnRedetected = p => p._plugin.ProbeRoutedMBooster(p._deviceManager),
+        };
+
+        // HGP and SGP are independent devices — each has its own flag + owner so both can
+        // be attached at once (each on its own USB port). Profile values reach the device
+        // as each settings readback lands, and only where they differ — every 0x52 write
+        // is an EEPROM commit on the shifter.
+        private static readonly PeripheralKind Hgp = new PeripheralKind
+        {
+            Name = "HGP shifter",
+            Detected = d => d.HgpDetected, SetDetected = d => d.HgpDetected = true,
+            Owner = d => d.HgpOwner, SetOwner = (d, o) => d.HgpOwner = o,
+            Reads = HgpSettingsReadCommands,
+            OnDetected = p => p._plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Hgp),
+        };
+
+        private static readonly PeripheralKind Sgp = new PeripheralKind
+        {
+            Name = "SGP shifter",
+            Detected = d => d.SgpDetected, SetDetected = d => d.SgpDetected = true,
+            Owner = d => d.SgpOwner, SetOwner = (d, o) => d.SgpOwner = o,
+            Reads = SgpSettingsReadCommands,
+            OnDetected = p => p._plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Sgp),
+        };
+
+        private static readonly PeripheralKind Fcs = new PeripheralKind
+        {
+            Name = "FCS",
+            Detected = d => d.FcsDetected, SetDetected = d => d.FcsDetected = true,
+            Owner = d => d.FcsOwner, SetOwner = (d, o) => d.FcsOwner = o,
+            Reads = FcsSettingsReadCommands,
+            PacedReads = true,
+            OnDetected = p => p._plugin.HardwareApplier.ArmFcsConnectApply(),
+            AfterDetected = p =>
+            {
+                if (DeviceDefinitionDeployer.DeployForFcs(p._connection.DiscoveredPid))
+                    p._plugin.DeviceDefinitionDeployed = true;
+            },
+        };
+
+        /// <summary>
+        /// First-sight detection cascade for a peripheral on this pipe.
+        /// <paramref name="issueReads"/> false skips the settings reads — used by a
+        /// standalone pipe that has confirmed presence (connect or PID) but not yet that
+        /// the device answers our binary protocol (so doomed reads don't spam the pending
+        /// tracker), or that issues its own per-model read list.
+        /// </summary>
+        private void MarkDetected(PeripheralKind kind, bool issueReads)
+        {
+            if (kind.Detected(_detectionState))
             {
                 // Flag rode a persistent-wire reload; End() cleared the owner.
-                if (_detectionState.HandbrakeOwner == null) _detectionState.HandbrakeOwner = _deviceManager;
+                if (kind.Owner(_detectionState) == null) kind.SetOwner(_detectionState, _deviceManager);
+                kind.OnRedetected?.Invoke(this);
                 return;
             }
-            // Record the owning pipe BEFORE flipping the flag so HardwareApplier
-            // (which reads flag-then-owner) never sees detected==true paired with
-            // a null/stale owner. First responder across the base + hub pipes wins.
-            _detectionState.HandbrakeOwner = _deviceManager;
-            _detectionState.HandbrakeDetected = true;
-            _plugin.HardwareApplier.ApplyHandbrakeToHardware(_plugin.Settings?.ProfileStore?.CurrentProfile);
+            // Owner BEFORE the flag, so HardwareApplier (which reads flag-then-owner)
+            // never sees detected==true paired with a null/stale owner.
+            kind.SetOwner(_detectionState, _deviceManager);
+            kind.SetDetected(_detectionState);
+            kind.OnDetected?.Invoke(this);
             if (issueReads)
-                _deviceManager.ReadSettings(HandbrakeSettingsReadCommands);
-            MozaLog.Info("[AZOM] Handbrake detected");
+            {
+                if (kind.PacedReads) _deviceManager.ReadSettingsPaced(kind.Reads);
+                else _deviceManager.ReadSettings(kind.Reads);
+            }
+            MozaLog.Info($"[AZOM] {kind.Name} detected");
+            kind.AfterDetected?.Invoke(this);
         }
 
-        /// <summary>First-sight detection cascade for the pedals sub-device.
-        /// See <see cref="MarkHandbrakeDetected"/> for <paramref name="issueReads"/>.</summary>
-        public void MarkPedalsDetected(bool issueReads = true)
-        {
-            if (_detectionState.PedalsDetected)
-            {
-                // Flag rode a persistent-wire reload; End() cleared the owner.
-                if (_detectionState.PedalsOwner == null) _detectionState.PedalsOwner = _deviceManager;
-                // The registry and its routed probes are per instance and were
-                // disposed with the prior one, so the routed lane has to be
-                // re-interrogated even though the flag says "already detected".
-                // Idempotent per owning pipe (ProbeRoutedMBooster's ContainsKey guard).
-                _plugin.ProbeRoutedMBooster(_deviceManager);
-                return;
-            }
-            // Owner first, then flag (see MarkHandbrakeDetected). The owning
-            // MozaDeviceManager is this prober's — base pipe for the primary
-            // prober, hub pipe for the dedicated hub prober.
-            _detectionState.PedalsOwner = _deviceManager;
-            _detectionState.PedalsDetected = true;
-            _data.ClearPedalsIdentity();
-            _plugin.HardwareApplier.ApplyPedalsToHardware(_plugin.Settings?.ProfileStore?.CurrentProfile);
-            if (issueReads)
-                _deviceManager.ReadSettings(PedalsSettingsReadCommands);
-            MozaLog.Info("[AZOM] Pedals detected");
-            // The pedal device on this pipe may be an mBooster (RJ45 hookup
-            // instead of USB) — probe its identity at dev 0x19 and, if it is
-            // one, a routed mBooster lane gets registered over this pipe.
-            // Pit House fully supports this topology; routing is by sub-device
-            // id, same as any other relayed peripheral.
-            _plugin.ProbeRoutedMBooster(_deviceManager);
-        }
-
-        /// <summary>First-sight detection cascade for the HGP/SGP shifter.
-        /// See <see cref="MarkHandbrakeDetected"/> for <paramref name="issueReads"/>.
-        /// The standalone-USB lane passes <c>issueReads:false</c> and issues its own
-        /// per-model read list (incl. SGP LED commands) from the controller — this
-        /// path's list is the common non-LED subset used on a base/hub-relayed pipe.</summary>
-        // HGP and SGP are independent devices — each has its own flag + owner so both
-        // can be attached at once (each on its own USB port). Owner first, then flag
-        // (see MarkHandbrakeDetected). issueReads: relay resolution calls with true so
-        // the resolved model's settings populate; the standalone lane latches at connect
-        // with false and issues its own per-model read list from the controller.
-        public void MarkHgpDetected(bool issueReads = true)
-        {
-            if (_detectionState.HgpDetected)
-            {
-                if (_detectionState.HgpOwner == null) _detectionState.HgpOwner = _deviceManager;
-                return;
-            }
-            _detectionState.HgpOwner = _deviceManager;
-            _detectionState.HgpDetected = true;
-            // Profile values reach the device as each settings readback lands, and only
-            // where they differ — every 0x52 write is an EEPROM commit on the shifter.
-            _plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Hgp);
-            if (issueReads) _deviceManager.ReadSettings(HgpSettingsReadCommands);
-            MozaLog.Info("[AZOM] HGP shifter detected");
-        }
-
-        public void MarkSgpDetected(bool issueReads = true)
-        {
-            if (_detectionState.SgpDetected)
-            {
-                if (_detectionState.SgpOwner == null) _detectionState.SgpOwner = _deviceManager;
-                return;
-            }
-            _detectionState.SgpOwner = _deviceManager;
-            _detectionState.SgpDetected = true;
-            _plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Sgp);
-            if (issueReads) _deviceManager.ReadSettings(SgpSettingsReadCommands);
-            MozaLog.Info("[AZOM] SGP shifter detected");
-        }
-
-        /// <summary>First-sight FCS detection (standalone lane only; it issues its own
-        /// read list, so <paramref name="issueReads"/> is normally false).</summary>
-        public void MarkFcsDetected(bool issueReads = true)
-        {
-            if (_detectionState.FcsDetected)
-            {
-                if (_detectionState.FcsOwner == null) _detectionState.FcsOwner = _deviceManager;
-                return;
-            }
-            _detectionState.FcsOwner = _deviceManager;
-            _detectionState.FcsDetected = true;
-            _plugin.HardwareApplier.ArmFcsConnectApply();
-            if (issueReads) _deviceManager.ReadSettingsPaced(FcsSettingsReadCommands);
-            if (DeviceDefinitionDeployer.DeployForFcs(_connection.DiscoveredPid))
-                _plugin.DeviceDefinitionDeployed = true;
-            MozaLog.Info("[AZOM] FCS detected");
-        }
+        public void MarkHandbrakeDetected(bool issueReads = true) => MarkDetected(Handbrake, issueReads);
+        public void MarkPedalsDetected(bool issueReads = true) => MarkDetected(Pedals, issueReads);
+        /// <summary>The standalone-USB lane passes <c>issueReads:false</c> and issues its own
+        /// per-model read list (incl. SGP LED commands); this list is the common non-LED
+        /// subset used on a base/hub-relayed pipe.</summary>
+        public void MarkHgpDetected(bool issueReads = true) => MarkDetected(Hgp, issueReads);
+        public void MarkSgpDetected(bool issueReads = true) => MarkDetected(Sgp, issueReads);
+        /// <summary>Standalone lane only; it issues its own read list, so
+        /// <paramref name="issueReads"/> is normally false.</summary>
+        public void MarkFcsDetected(bool issueReads = true) => MarkDetected(Fcs, issueReads);
 
         /// <summary>A base/hub-relayed shifter (single 0x1A bus, no PID) can't be told
         /// apart at first sight, so read the model name — 0x1A self-describes ("H Shifter
