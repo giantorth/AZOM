@@ -617,6 +617,11 @@ namespace Azom.UI
             int maxMs = fx?.BitePoint?.BitePointMaxLengthMs ?? MBoosterUiConstants.BitePointMaxLengthDefaultMs;
             MBoosterBitePointMaxLength.Value = maxMs;
             SetValueText(MBoosterBitePointMaxLengthValue, maxMs.ToString());
+            MBoosterBitePointFrequencyMode.SelectedIndex = (int)(fx?.BitePoint?.BitePointFrequencyMode ?? Devices.MBooster.MBoosterBitePointFrequencyMode.Fixed);
+            ShowBitePointRpmFraction();
+            int rpmFractionPct = fx?.BitePoint?.BitePointRpmFractionPct ?? MBoosterUiConstants.BitePointRpmFractionDefaultPct;
+            MBoosterBitePointRpmFraction.Value = rpmFractionPct;
+            SetValueText(MBoosterBitePointRpmFractionValue, rpmFractionPct.ToString());
             MBoosterBitePointFrequencySlider.Value = fx?.BitePoint?.FrequencyHz ?? MBoosterUiConstants.BitePointFreqMinHz;
             SetValueText(MBoosterBitePointFrequencyValue, MBoosterBitePointFrequencySlider.Value.ToString("F0"));
             ShowBitePointPulseRate(fx?.BitePoint);

@@ -23,10 +23,15 @@ namespace Azom.Integration
 {
     /// <summary>
     /// ShakeIt port of the mBooster tab's Bite Point
-    /// (<c>MBoosterEffectWorker.UpdateBitePointRequest</c>): same trigger, waveform
-    /// and 20 ms phase steps. The effect gain is Intensity and the effect tone is
-    /// Frequency; the mBooster worker scales gain by the same 0.10 ceiling. Also
-    /// offered to bass shakers and plain motors (OutputMode.Any).
+    /// (<c>MBoosterEffectWorker.UpdateBitePointRequest</c>): same trigger, waveform,
+    /// tone and 20 ms phase steps. The effect gain is Intensity; the mBooster worker
+    /// scales gain by the same 0.10 ceiling. The tone is Frequency, or with Engine
+    /// RPM a fraction of the engine's revolutions per second (SimHub's tone
+    /// renderer plays a CustomEffect's TargetFrequency). Also offered to bass shakers and plain
+    /// motors (OutputMode.Any).
+    ///
+    /// Effects saved when the tone was the stock SingleToneOutput's are converted
+    /// in <see cref="SetDefaults"/>, keeping that frequency and the output settings.
     ///
     /// SimHub finds it by assembly scan and saves its type name as
     /// ContainerType — renaming the class orphans saved effects.
@@ -34,7 +39,7 @@ namespace Azom.Integration
     [ShakeItContainerMetadata(100, "Clutch Bite Point",
         "Pulses as the clutch passes its bite point",
         "AZOM", OutputMode.Any)]
-    public class MozaClutchBitePointContainer : EffectsContainerBase<SingleToneOutput>, IClutchBitePointSettings
+    public class MozaClutchBitePointContainer : EffectsContainerBase<MozaFiringToneOutput>, IClutchBitePointSettings
     {
         private const int DefaultFrequencyHz = 40;
         private const int DefaultTriggerLevelPct = 50;
@@ -52,7 +57,7 @@ namespace Azom.Integration
         public MozaClutchBitePointContainer()
         {
             Gain = DefaultIntensityPct;
-            ((MozaClutchBitePointEffect)Pulse).SetOwner(this);
+            Pulse.SetOwner(this);
         }
 
         /// <summary>Use the current game's calibrated bite point when one exists.</summary>
@@ -86,8 +91,16 @@ namespace Azom.Integration
         /// <summary>Fire passing the bite point pressing, releasing or both.</summary>
         public MBoosterBitePointDirection Direction { get; set; } = MBoosterBitePointDirection.Both;
 
+        public MBoosterBitePointFrequencyMode FrequencyMode { get; set; }
+
+        /// <summary>Engine RPM only: share (%) of the engine's revolutions per second played.</summary>
+        public int RpmFractionPct { get; set; } = MBoosterUiConstants.BitePointRpmFractionDefaultPct;
+
+        /// <summary>The tone, Hz; with Engine RPM only while the engine is off.</summary>
+        public int FrequencyHz { get; set; } = DefaultFrequencyHz;
+
         [JsonIgnore]
-        public EffectBase Pulse { get; } = new MozaClutchBitePointEffect();
+        public MozaClutchBitePointEffect Pulse { get; } = new MozaClutchBitePointEffect();
 
         protected override IEnumerable<EffectBase> AvailableEffects
         {
@@ -102,10 +115,37 @@ namespace Azom.Integration
         [JsonIgnore]
         public override bool IsAllowedOutOfGame => ParentProfile?.OutputMode != OutputMode.Shakers;
 
-        public override void SetAudioDefaults(SingleToneOutput output)
+        public override void SetAudioDefaults(MozaFiringToneOutput output)
         {
             output.Frequency = DefaultFrequencyHz;
+            output.UseHighFrequency = false;
+            output.UseWhiteNoise = false;
             output.UsePrehemptiveMode = false;
+        }
+
+        // SimHub calls this on every load and replaces an output that isn't exactly
+        // MozaFiringToneOutput, so an older SingleToneOutput is converted first.
+        public override void SetDefaults(OutputMode mode)
+        {
+            if (Output != null && Output.GetType() == typeof(SingleToneOutput))
+            {
+                var old = (SingleToneOutput)Output;
+                FrequencyHz = old.Frequency;
+                var tone = new MozaFiringToneOutput
+                {
+                    Frequency = old.Frequency,
+                    Delay = old.Delay,
+                    DelayEnabled = old.DelayEnabled,
+                    UsePrehemptiveMode = old.UsePrehemptiveMode,
+                    AssignToChannelGroup = old.AssignToChannelGroup,
+                    ChannelGroupName = old.ChannelGroupName,
+                    PropertyName = old.PropertyName,
+                    ExportProperty = old.ExportProperty,
+                    DisableOutput = old.DisableOutput,
+                };
+                Output = tone;
+            }
+            base.SetDefaults(mode);
         }
 
         public override void ProcessEffects(GameData data, CalibratedFeedbackData calibratedFeedback, bool parentEnabled)
@@ -114,9 +154,12 @@ namespace Azom.Integration
             base.ProcessEffects(data, calibratedFeedback, parentEnabled);
         }
 
+        /// <param name="frequencyHz">Tone to play.</param>
         /// <returns>Waveform level 0..1 for this ShakeIt frame.</returns>
-        internal double Evaluate(GameData data)
+        internal double Evaluate(GameData data, out double frequencyHz)
         {
+            frequencyHz = MozaFiringToneOutput.ClampFrequency(
+                MBoosterUiConstants.BitePointToneHz(FrequencyMode, FrequencyHz, data.NewData?.Rpms ?? 0, RpmFractionPct));
             long now = Stopwatch.GetTimestamp();
             if (_lastEvaluated != 0 && now - _lastEvaluated > StaleTicks) ResetState();
             _lastEvaluated = now;
@@ -163,14 +206,30 @@ namespace Azom.Integration
             var predict = new CheckBox { Content = Strings.Label_BitePrediction, Margin = new Thickness(0, 0, 0, 6) };
             predict.SetBinding(ToggleButton.IsCheckedProperty, new Binding(nameof(Predict)) { Mode = BindingMode.TwoWay });
 
+            var rpmFraction = Slider(Strings.SliderLabel_RpmFraction, nameof(RpmFractionPct),
+                MBoosterUiConstants.BitePointRpmFractionMinPct, MBoosterUiConstants.BitePointRpmFractionMaxPct);
+            void ShowForFrequency() => rpmFraction.Visibility =
+                FrequencyMode == MBoosterBitePointFrequencyMode.EngineRpm ? Visibility.Visible : Visibility.Collapsed;
+            ShowForFrequency();
+
             var panel = new StackPanel();
             panel.Children.Add(new MozaClutchBitePointCalibrationView(this));
             panel.Children.Add(EditorSections.Section(Strings.Section_ShakeItTrigger,
-                DirectionPicker(),
+                EditorSections.Picker(Strings.Label_BiteTriggerOn, (int)Direction, i => Direction = (MBoosterBitePointDirection)i,
+                    Strings.Option_BiteTriggerBoth, Strings.Option_BiteTriggerPress, Strings.Option_BiteTriggerRelease),
                 Slider(Strings.SliderLabel_BiteWidth, nameof(WidthPct),
                     MBoosterUiConstants.BitePointWidthMinPct, MBoosterUiConstants.BitePointWidthMaxPct),
                 predict));
             panel.Children.Add(EditorSections.Section(Strings.Section_ShakeItPulse,
+                EditorSections.Picker(Strings.SliderLabel_Frequency, (int)FrequencyMode, i =>
+                    {
+                        FrequencyMode = (MBoosterBitePointFrequencyMode)i;
+                        ShowForFrequency();
+                    },
+                    Strings.Option_FrequencyFixed, Strings.Option_EngineFrequencyRpm),
+                rpmFraction,
+                Slider(Strings.SliderLabel_FrequencyHz, nameof(FrequencyHz),
+                    MozaFiringToneOutput.FrequencyMinHz, MozaFiringToneOutput.FrequencyMaxHz),
                 Slider(Strings.SliderLabel_BiteMinLength, nameof(MinLengthMs),
                     MBoosterUiConstants.BitePointMinLengthMinMs, MBoosterUiConstants.BitePointMinLengthMaxMs, 10),
                 Slider(Strings.SliderLabel_BiteMaxLength, nameof(MaxLengthMs),
@@ -179,23 +238,6 @@ namespace Azom.Integration
                     MBoosterUiConstants.BitePointPulseRateMinHz, MBoosterUiConstants.BitePointPulseRateMaxHz),
                 Slider(Strings.SliderLabel_Smoothness, nameof(SmoothnessPct), 0, 100)));
             return new UserControl { Content = panel, DataContext = this };
-        }
-
-        private FrameworkElement DirectionPicker()
-        {
-            var combo = new ComboBox { MinWidth = 140, Margin = new Thickness(8, 0, 0, 0) };
-            combo.Items.Add(Strings.Option_BiteTriggerBoth);
-            combo.Items.Add(Strings.Option_BiteTriggerPress);
-            combo.Items.Add(Strings.Option_BiteTriggerRelease);
-            combo.SelectedIndex = (int)Direction;
-            combo.SelectionChanged += (s, e) =>
-            {
-                if (combo.SelectedIndex >= 0) Direction = (MBoosterBitePointDirection)combo.SelectedIndex;
-            };
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-            row.Children.Add(new TextBlock { Text = Strings.Label_BiteTriggerOn, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.Add(combo);
-            return row;
         }
 
         private static TitledSlider Slider(string title, string path, double min, double max, double step = 1)
@@ -219,10 +261,14 @@ namespace Azom.Integration
         }
     }
 
-    /// <summary>The single (mono) effect of <see cref="MozaClutchBitePointContainer"/>.</summary>
-    public sealed class MozaClutchBitePointEffect : EffectBase
+    /// <summary>
+    /// The single (mono) effect of <see cref="MozaClutchBitePointContainer"/>. A
+    /// CustomEffect only so SimHub's ToneRenderer plays its TargetFrequency; the
+    /// formula members are unused.
+    /// </summary>
+    public sealed class MozaClutchBitePointEffect : CustomEffect
     {
-        public MozaClutchBitePointEffect() : base(Strings.Section_ClutchBitePoint, FFBPlacement.All) { }
+        public MozaClutchBitePointEffect() : base(null!, Strings.Section_ClutchBitePoint, FFBPlacement.All, null!, null!) { }
 
         // Needs no game data: the trigger is the pedal's own position.
         public override bool GetIsSupportedOnCurrentGame(FeedbackCapabilities caps) => true;
@@ -238,6 +284,15 @@ namespace Azom.Integration
         internal void SetOwner(MozaClutchBitePointContainer owner) => _owner = owner;
 
         public override double GetEffectValue(GameData data, CalibratedFeedbackData calibratedFeedback, EffectsContainerBase effectsContainer)
-            => (effectsContainer as MozaClutchBitePointContainer)?.Evaluate(data) ?? 0;
+        {
+            if (!(effectsContainer is MozaClutchBitePointContainer owner))
+            {
+                TargetFrequency = null;
+                return 0;
+            }
+            double value = owner.Evaluate(data, out double frequencyHz);
+            TargetFrequency = frequencyHz;
+            return value;
+        }
     }
 }

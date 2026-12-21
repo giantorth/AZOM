@@ -70,15 +70,12 @@ namespace Azom.Integration
     public class MozaClutchEngineContainer : EffectsContainerBase<MozaFiringToneOutput>, IClutchBitePointSettings
     {
         private const int DefaultIntensityPct = 50;
-        public const int FrequencyMinHz = 5, FrequencyMaxHz = 250;
         public const int MinFrequencyDefaultHz = 20, MaxFrequencyDefaultHz = 100;
         public const int IdleStrengthDefaultPct = 50;
         public const int RoughnessRateMinHz = 1, RoughnessRateMaxHz = 25, RoughnessRateDefaultHz = 12;
         public const int FrequencyRoughnessDefaultPct = 10;
         public const int IntensityRoughnessDefaultPct = 30;
         public const int WhiteNoiseDefaultPct = 50;
-        // Below this RPM the engine counts as off.
-        private const double EngineOffRpm = 100;
         // Pedal travel counted as fully released (Released mode).
         private const double ReleasedLevel = 0.05;
         // Extra travel on the way out of a closed or pressed state, so a pedal resting on the edge doesn't chatter.
@@ -150,7 +147,7 @@ namespace Azom.Integration
 
         public override void SetAudioDefaults(MozaFiringToneOutput output)
         {
-            output.Frequency = FrequencyMinHz;
+            output.Frequency = MozaFiringToneOutput.FrequencyMinHz;
             output.UseHighFrequency = false;
             output.UseWhiteNoise = false;
             output.UsePrehemptiveMode = false;
@@ -176,10 +173,10 @@ namespace Azom.Integration
             }
             double pedal = PedalFactor(plugin);
             double rpm = nd.Rpms;
-            if (pedal <= 0 || double.IsNaN(rpm) || rpm < EngineOffRpm || !AzomPlugin.IsInGear(nd.Gear)) return 0;
+            if (pedal <= 0 || double.IsNaN(rpm) || rpm < EngineVibrationMath.EngineOffRpm || !AzomPlugin.IsInGear(nd.Gear)) return 0;
 
             double rough = RoughnessSignal();
-            frequencyHz = ClampFrequency(ToneHz(rpm, nd.MaxRpm) * (1 + Clamp01(FrequencyRoughnessPct / 100.0) * rough));
+            frequencyHz = MozaFiringToneOutput.ClampFrequency(ToneHz(rpm, nd.MaxRpm) * (1 + Clamp01(FrequencyRoughnessPct / 100.0) * rough));
 
             double idle = Clamp01(IdleStrengthPct / 100.0);
             double strength = idle + (1 - idle) * EngineVibrationMath.RedlineFraction(rpm, nd.MaxRpm);
@@ -190,12 +187,11 @@ namespace Azom.Integration
         // The tone before roughness.
         private double ToneHz(double rpm, double maxRpm)
         {
-            if (FrequencyMode == MozaEngineFrequencyMode.EngineRpm) return ClampFrequency(rpm / 60.0);
-            double minHz = ClampFrequency(MinFrequencyHz);
-            return minHz + (ClampFrequency(MaxFrequencyHz) - minHz) * EngineVibrationMath.RedlineFraction(rpm, maxRpm);
+            if (FrequencyMode == MozaEngineFrequencyMode.EngineRpm)
+                return MozaFiringToneOutput.ClampFrequency(EngineVibrationMath.RevolutionsPerSecond(rpm));
+            double minHz = MozaFiringToneOutput.ClampFrequency(MinFrequencyHz);
+            return minHz + (MozaFiringToneOutput.ClampFrequency(MaxFrequencyHz) - minHz) * EngineVibrationMath.RedlineFraction(rpm, maxRpm);
         }
-
-        private static double ClampFrequency(double hz) => Math.Max(FrequencyMinHz, Math.Min(FrequencyMaxHz, hz));
 
         // -1..1 for this frame: the roughness sine blended toward a fresh random value by White noise.
         private double RoughnessSignal()
@@ -276,8 +272,10 @@ namespace Azom.Integration
             }
             ShowForMode();
 
-            var minFrequency = Slider(Strings.SliderLabel_MinFrequencyHz, nameof(MinFrequencyHz), FrequencyMinHz, FrequencyMaxHz);
-            var maxFrequency = Slider(Strings.SliderLabel_MaxFrequencyHz, nameof(MaxFrequencyHz), FrequencyMinHz, FrequencyMaxHz);
+            var minFrequency = Slider(Strings.SliderLabel_MinFrequencyHz, nameof(MinFrequencyHz),
+                MozaFiringToneOutput.FrequencyMinHz, MozaFiringToneOutput.FrequencyMaxHz);
+            var maxFrequency = Slider(Strings.SliderLabel_MaxFrequencyHz, nameof(MaxFrequencyHz),
+                MozaFiringToneOutput.FrequencyMinHz, MozaFiringToneOutput.FrequencyMaxHz);
             void ShowForFrequency()
             {
                 var range = FrequencyMode == MozaEngineFrequencyMode.Range ? Visibility.Visible : Visibility.Collapsed;
@@ -289,7 +287,7 @@ namespace Azom.Integration
             var panel = new StackPanel();
             panel.Children.Add(calibration);
             panel.Children.Add(EditorSections.Section(Strings.Label_ClutchClosed,
-                Picker(Strings.SliderLabel_Mode, (int)ClosedMode, i =>
+                EditorSections.Picker(Strings.SliderLabel_Mode, (int)ClosedMode, i =>
                     {
                         ClosedMode = (MozaClutchClosedMode)i;
                         ShowForMode();
@@ -299,7 +297,7 @@ namespace Azom.Integration
                 width,
                 Slider(Strings.SliderLabel_MinPedalTravel, nameof(MinPedalTravelPct), 0, 100)));
             panel.Children.Add(EditorSections.Section(Strings.Section_ShakeItEngine,
-                Picker(Strings.SliderLabel_Frequency, (int)FrequencyMode, i =>
+                EditorSections.Picker(Strings.SliderLabel_Frequency, (int)FrequencyMode, i =>
                     {
                         FrequencyMode = (MozaEngineFrequencyMode)i;
                         ShowForFrequency();
@@ -314,22 +312,6 @@ namespace Azom.Integration
                 Slider(Strings.SliderLabel_IntensityRoughness, nameof(IntensityRoughnessPct), 0, 100),
                 Slider(Strings.SliderLabel_WhiteNoise, nameof(WhiteNoisePct), 0, 100)));
             return new UserControl { Content = panel, DataContext = this };
-        }
-
-        // A labelled combo box; changed gets the picked index.
-        private static FrameworkElement Picker(string label, int selected, Action<int> changed, params string[] options)
-        {
-            var combo = new ComboBox { MinWidth = 160, Margin = new Thickness(8, 0, 0, 0) };
-            foreach (var option in options) combo.Items.Add(option);
-            combo.SelectedIndex = selected;
-            combo.SelectionChanged += (s, e) =>
-            {
-                if (combo.SelectedIndex >= 0) changed(combo.SelectedIndex);
-            };
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.Add(combo);
-            return row;
         }
 
         private static TitledSlider Slider(string title, string path, double min, double max, double step = 1)
@@ -354,12 +336,17 @@ namespace Azom.Integration
     }
 
     /// <summary>
-    /// Tone output of <see cref="MozaClutchEngineContainer"/>: the effect sets the
-    /// frequency (CustomEffect.TargetFrequency), so the stock frequency controls
-    /// are hidden, as SimHub's own NoToneOutput hides them.
+    /// Tone output of <see cref="MozaClutchEngineContainer"/> and
+    /// <see cref="MozaClutchBitePointContainer"/>: the effect sets the frequency
+    /// (CustomEffect.TargetFrequency), so the stock frequency controls are
+    /// hidden, as SimHub's own NoToneOutput hides them.
     /// </summary>
     public class MozaFiringToneOutput : ToneOutput
     {
+        public const int FrequencyMinHz = 5, FrequencyMaxHz = 250;
+
+        public static double ClampFrequency(double hz) => Math.Max(FrequencyMinHz, Math.Min(FrequencyMaxHz, hz));
+
         protected override UserControl GetEditControl() => null!;
 
         protected override UserControl GetTitleControl() => null!;

@@ -27,6 +27,7 @@ All notable changes to the AZOM plugin are documented here.
 - **The Hub tab is merged into the Status tab;** devices are listed as a tree under the wheelbase, hub, S12 or mBooster they connect through, with each occupied hub port and its link loss, and the chained and passive pedals behind each mBooster.
 - **Connection off releases every MOZA device;** the CM2 dash, HMA150, mBooster, S12, standalone pedals, handbrake, shifters, FCS and HID inputs are let go too, not only the wheelbase, AB9 and hub.
 - **Clutch Engine Vibration plays at engine RPM and only in gear;** Frequency picks Engine RPM (default) or the Min/Max Range, and Min pedal travel keeps it still with no foot on the pedal.
+- **Clutch Bite Point can follow engine RPM;** Frequency picks Fixed or Engine RPM, played at a set RPM fraction, on the mBooster tab and in the ShakeIt effect, whose tone moves from SimHub's output into the effect.
 
 ## Fixed
 

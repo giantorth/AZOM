@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Azom.Devices.Haptics;
 
 namespace Azom.Devices.MBooster
 {
@@ -166,6 +167,26 @@ namespace Azom.Devices.MBooster
         public static double BitePointLegacyPulseRateHz(double toneHz) =>
             toneHz - 50.0 * Math.Round(toneHz / 50.0);
 
+        // Top of Bite Point's Engine RPM tone: Engine's hardware-safe top on the same wire frame.
+        public const float BitePointRpmFreqMaxHz = EngineFreqMaxHz;
+
+        // Bite Point's RPM fraction bounds: the share (%) of the engine's
+        // revolutions per second its Engine RPM tone plays.
+        public const int BitePointRpmFractionMinPct = 1;
+        public const int BitePointRpmFractionMaxPct = 100;
+        public const int BitePointRpmFractionDefaultPct = 100;
+
+        /// <summary>
+        /// A Bite Point's tone, unclamped: with Engine RPM <paramref name="rpmFractionPct"/>
+        /// of the engine's revolutions per second while it runs, else <paramref name="fixedHz"/>.
+        /// </summary>
+        public static double BitePointToneHz(MBoosterBitePointFrequencyMode mode, double fixedHz, double rpm, int rpmFractionPct)
+        {
+            if (mode != MBoosterBitePointFrequencyMode.EngineRpm || !(rpm >= EngineVibrationMath.EngineOffRpm)) return fixedHz;
+            int pct = Math.Max(BitePointRpmFractionMinPct, Math.Min(BitePointRpmFractionMaxPct, rpmFractionPct));
+            return EngineVibrationMath.RevolutionsPerSecond(rpm) * pct / 100.0;
+        }
+
         // Brake Fade's Onset / Maximum Fade Temperature bounds, °C
         // (MBoosterTelemetrySnapshot.BrakeTempC's unit) — see
         // MBoosterEffectSettings.BrakeFadeOnsetC/BrakeFadeFullC. Fade
@@ -330,6 +351,15 @@ namespace Azom.Devices.MBooster
         BrakeFade       = 1 << 10,
     }
 
+    /// <summary>Where a Bite Point's tone comes from, on the plugin tab and in the ShakeIt effect.</summary>
+    public enum MBoosterBitePointFrequencyMode
+    {
+        // The set Frequency.
+        Fixed,
+        // A share of the engine's revolutions per second while it runs, else the set Frequency.
+        EngineRpm,
+    }
+
     /// <summary>
     /// Per-effect knobs the user can tweak. Originally frequency was computed
     /// at runtime per protocol note § 4 telemetry pseudocode with only
@@ -425,6 +455,12 @@ namespace Azom.Devices.MBooster
         // both (MBoosterBitePointTrigger).
         public MBoosterBitePointDirection BitePointDirection { get; set; } = MBoosterBitePointDirection.Both;
 
+        // Bite Point-only: the tone is FrequencyHz, or follows the engine at
+        // BitePointRpmFractionPct of its revolutions per second
+        // (MBoosterUiConstants.BitePointToneHz).
+        public MBoosterBitePointFrequencyMode BitePointFrequencyMode { get; set; }
+        public int BitePointRpmFractionPct { get; set; } = MBoosterUiConstants.BitePointRpmFractionDefaultPct;
+
         // Threshold-only, 0..100 — how much the pulse fades after its
         // initial burst. Generalizes MBoosterEffectSynthesizer
         // .SynthesizeThreshold's fixed "20ms full + 120ms @ 80% + 60ms gap"
@@ -504,6 +540,8 @@ namespace Azom.Devices.MBooster
                 BitePointPredict = BitePointPredict,
                 BitePointPulseRateHz = BitePointPulseRateHz,
                 BitePointDirection = BitePointDirection,
+                BitePointFrequencyMode = BitePointFrequencyMode,
+                BitePointRpmFractionPct = BitePointRpmFractionPct,
                 DecayPct = DecayPct,
                 BrakeFadeOnsetC = BrakeFadeOnsetC,
                 BrakeFadeFullC = BrakeFadeFullC,

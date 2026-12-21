@@ -31,6 +31,22 @@ namespace Azom.Integration
             foreach (var child in children) panel.Children.Add(child);
             return new SHSubSection { Title = title, Content = panel };
         }
+
+        /// <summary>A labelled combo box; <paramref name="changed"/> gets the picked index.</summary>
+        public static FrameworkElement Picker(string label, int selected, Action<int> changed, params string[] options)
+        {
+            var combo = new ComboBox { MinWidth = 160, Margin = new Thickness(8, 0, 0, 0) };
+            foreach (var option in options) combo.Items.Add(option);
+            combo.SelectedIndex = selected;
+            combo.SelectionChanged += (s, e) =>
+            {
+                if (combo.SelectedIndex >= 0) changed(combo.SelectedIndex);
+            };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
+            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(combo);
+            return row;
+        }
     }
 
     /// <summary>

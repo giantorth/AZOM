@@ -1240,5 +1240,7 @@ namespace Azom.Resources
         public static string SliderLabel_PauseHapticsWithoutWheel => Get("SliderLabel_PauseHapticsWithoutWheel");
         public static string SliderLabel_MinPedalTravel => Get("SliderLabel_MinPedalTravel");
         public static string Option_EngineFrequencyRpm => Get("Option_EngineFrequencyRpm");
+        public static string Option_FrequencyFixed => Get("Option_FrequencyFixed");
+        public static string SliderLabel_RpmFraction => Get("SliderLabel_RpmFraction");
     }
 }

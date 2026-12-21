@@ -1189,4 +1189,6 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Sett haptikk i rattbasen på pause når rattet tas av</value></data>
   <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Min pedalvandring (%)</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Motorturtall</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fast</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Turtallsandel (%)</value></data>
 </root>

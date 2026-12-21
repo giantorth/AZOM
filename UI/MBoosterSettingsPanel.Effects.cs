@@ -819,8 +819,37 @@ namespace Azom.UI
             (s.BitePoint ??= new MBoosterEffectSettings()).BitePointPredict = MBoosterBitePointPredict.IsChecked == true;
             _plugin.SaveSettings();
         }
-        // Fixed vibration frequency (2-100Hz). See MBoosterEffectSettings
-        // .FrequencyHz and MBoosterEffectWorker.UpdateBitePointRequest.
+        // The set Frequency or the engine's RPM. See
+        // MBoosterEffectSettings.BitePointFrequencyMode.
+        private void MBoosterBitePointFrequencyMode_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvents || MBoosterBitePointFrequencyMode.SelectedIndex < 0) return;
+            var s = CurrentMBoosterEffectTarget();
+            if (s == null) return;
+            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointFrequencyMode =
+                (Devices.MBooster.MBoosterBitePointFrequencyMode)MBoosterBitePointFrequencyMode.SelectedIndex;
+            _plugin.SaveSettings();
+            ShowBitePointRpmFraction();
+        }
+        // RPM fraction only shapes the Engine RPM tone.
+        private void ShowBitePointRpmFraction() =>
+            MBoosterBitePointRpmFractionRow.Visibility = MBoosterBitePointFrequencyMode.SelectedIndex ==
+                (int)Devices.MBooster.MBoosterBitePointFrequencyMode.EngineRpm ? Visibility.Visible : Visibility.Collapsed;
+        // Share (%) of the engine's revolutions per second the Engine RPM tone
+        // plays. See MBoosterEffectSettings.BitePointRpmFractionPct.
+        private void MBoosterBitePointRpmFraction_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int v = Math.Max(MBoosterUiConstants.BitePointRpmFractionMinPct, Math.Min(MBoosterUiConstants.BitePointRpmFractionMaxPct, (int)Math.Round(e.NewValue)));
+            MBoosterBitePointRpmFractionValue.Text = v.ToString();
+            var s = CurrentMBoosterEffectTarget();
+            if (s == null) return;
+            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointRpmFractionPct = v;
+            _plugin.SaveSettings();
+        }
+        // Fixed vibration frequency (2-100Hz), also Engine RPM's while the engine
+        // is off. See MBoosterEffectSettings.FrequencyHz and
+        // MBoosterEffectWorker.UpdateBitePointRequest.
         private void MBoosterBitePointFrequencySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_suppressEvents) return;
