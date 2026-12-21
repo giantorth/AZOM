@@ -762,7 +762,7 @@ namespace Azom.UI
             int v = Math.Max((int)MBoosterUiConstants.BitePointTriggerMinPct, Math.Min((int)MBoosterUiConstants.BitePointTriggerMaxPct, (int)Math.Round(e.NewValue)));
             MBoosterBitePointTriggerLevelValue.Text = v.ToString();
             var s = CurrentMBoosterEffectTarget();
-            if (s == null || BiteTriggerShowsCalibration(s, out _)) return;
+            if (s == null || BiteTriggerShowsCalibration(s, out _) || !double.IsNaN(_plugin.ClutchBiteManualPct)) return;
             (s.BitePoint ??= new MBoosterEffectSettings()).TriggerLevelPct = v;
             _plugin.SaveSettings();
         }

@@ -1298,9 +1298,10 @@ namespace Azom.Devices.MBooster
         // Bite Point (Clutch-only) — tactile feedback while the clutch is
         // within BitePointWidthPct of the bite point, for at least/most the
         // configured pulse lengths (MBoosterBitePointTrigger).
-        // The bite point is the current game's calibration or the Trigger
-        // Input Level fallback; the clutch position comes from the configured
-        // source (this pedal's own HID, game telemetry or a formula — see
+        // The bite point is the Pedal Feel's Manual bite point, else the
+        // current game's calibration or the Trigger Input Level fallback
+        // (MBoosterBitePointTrigger.BitePoint01); the clutch position comes
+        // from the configured source (this pedal's own HID, game telemetry or a formula — see
         // AzomPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
         // so the effect is inert on any other role even if a saved profile has
         // it configured — stronger than Threshold/ABS/Lockup's UI-only role
@@ -1325,10 +1326,9 @@ namespace Azom.Devices.MBooster
             st.SmoothnessRequest01 = smoothness01;
             // A never-set Pulse rate follows the set Frequency, as the card shows it.
             st.PulseRateHz = BitePointPulseRate(effects?.BitePoint, fixedHz);
-            int triggerPct = (effects?.BitePoint?.UseCalibratedBitePoint ?? true) && snap.ClutchBitePointPct >= 0
-                ? snap.ClutchBitePointPct
-                : effects?.BitePoint?.TriggerLevelPct ?? (int)MBoosterUiConstants.BitePointTriggerMinPct;
-            double triggerLevel = Clamp01(triggerPct / 100.0);
+            double triggerLevel = MBoosterBitePointTrigger.BitePoint01(snap.ClutchBiteManualPct, snap.ClutchBitePointPct,
+                effects?.BitePoint?.UseCalibratedBitePoint ?? true,
+                effects?.BitePoint?.TriggerLevelPct ?? (int)MBoosterUiConstants.BitePointTriggerMinPct);
             int widthPct = Math.Max(MBoosterUiConstants.BitePointWidthMinPct, Math.Min(MBoosterUiConstants.BitePointWidthMaxPct,
                 effects?.BitePoint?.BitePointWidthPct ?? MBoosterUiConstants.BitePointWidthDefaultPct));
             double width01 = widthPct / 100.0;

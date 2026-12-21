@@ -62,6 +62,39 @@ namespace Azom.Devices.MBooster
             return true;
         }
 
+        /// <summary>Source position where the map first reaches a pedal output:
+        /// between two neighbouring seen bins, where <see cref="TryMap"/> would
+        /// interpolate. The inverse of <see cref="TryMap"/>.</summary>
+        public bool TryUnmap(double pedalPct, out double sourcePct)
+        {
+            sourcePct = double.NaN;
+            var bins = Pedal;
+            if (bins == null || bins.Length != Bins || double.IsNaN(pedalPct)) return false;
+            int prev = -1;
+            for (int i = 0; i < Bins; i++)
+            {
+                if (bins[i] < 0) continue;
+                if (bins[i] < pedalPct)
+                {
+                    prev = i;
+                    continue;
+                }
+                // Below the first seen bin the crossing could be anywhere.
+                if (prev < 0)
+                {
+                    if (i != 0 && bins[i] != pedalPct) return false;
+                    sourcePct = i;
+                    return true;
+                }
+                double s = prev + (pedalPct - bins[prev]) / (bins[i] - bins[prev]) * (i - prev);
+                int bin = (int)Math.Round(s, MidpointRounding.AwayFromZero);
+                if (bin != prev && bin != i && (bin - prev > MaxGap || i - bin > MaxGap)) return false;
+                sourcePct = s;
+                return true;
+            }
+            return false;
+        }
+
         // A saved map of the wrong size (hand-edited, or a future layout) starts over.
         private float[] Valid()
         {

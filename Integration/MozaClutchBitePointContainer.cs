@@ -63,7 +63,8 @@ namespace Azom.Integration
         /// <summary>Use the current game's calibrated bite point when one exists.</summary>
         public bool UseCalibratedBitePoint { get; set; } = true;
 
-        /// <summary>Fallback bite point, clutch position 0..100.</summary>
+        /// <summary>Fallback bite point, clutch position 0..100; see
+        /// MBoosterBitePointTrigger.BitePoint01 for what comes first.</summary>
         public int TriggerLevelPct { get; set; } = DefaultTriggerLevelPct;
 
         /// <summary>Clutch travel (%) either side of the bite point that triggers the pulse.</summary>
@@ -171,15 +172,15 @@ namespace Azom.Integration
                 return 0;
             }
 
-            int calibrated = plugin.CurrentClutchBitePointPct;
-            int triggerPct = UseCalibratedBitePoint && calibrated >= 0 ? calibrated : TriggerLevelPct;
+            double bite01 = MBoosterBitePointTrigger.BitePoint01(plugin.ClutchBiteManualPct,
+                plugin.CurrentClutchBitePointPct, UseCalibratedBitePoint, TriggerLevelPct);
             int widthPct = Math.Max(MBoosterUiConstants.BitePointWidthMinPct,
                 Math.Min(MBoosterUiConstants.BitePointWidthMaxPct, WidthPct));
             int minMs = Math.Max(MBoosterUiConstants.BitePointMinLengthMinMs,
                 Math.Min(MBoosterUiConstants.BitePointMinLengthMaxMs, MinLengthMs));
             int maxMs = Math.Max(MBoosterUiConstants.BitePointMaxLengthMinMs,
                 Math.Min(MBoosterUiConstants.BitePointMaxLengthMaxMs, MaxLengthMs));
-            if (!_trigger.Update(Clamp01(pos), Clamp01(triggerPct / 100.0), widthPct / 100.0,
+            if (!_trigger.Update(Clamp01(pos), bite01, widthPct / 100.0,
                     minMs / 1000.0, maxMs / 1000.0, Direction, Predict, now))
             {
                 _pulse.Reset();

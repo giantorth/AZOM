@@ -347,6 +347,7 @@ namespace Azom
 
             if (into.AutoBiteFeel == null) into.AutoBiteFeel = from.AutoBiteFeel?.Clone();
             else if (from.AutoBiteFeel is { } fa && (fa.Enabled != into.AutoBiteFeel.Enabled
+                     || fa.Manual != into.AutoBiteFeel.Manual || fa.ManualBitePct != into.AutoBiteFeel.ManualBitePct
                      || fa.WidthPct != into.AutoBiteFeel.WidthPct || fa.BeforePct != into.AutoBiteFeel.BeforePct
                      || fa.AfterPct != into.AutoBiteFeel.AfterPct || fa.EndPct != into.AutoBiteFeel.EndPct))
                 conflicts.Add(label + "AutoBiteFeel");

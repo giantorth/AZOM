@@ -15,6 +15,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Pedals tab on the wheelbase and mBooster device pages;** pedals plugged into the wheelbase, or passive pedals wired into an mBooster, can be set up from that device's page too.
 - **Wheelbase haptics pause while the wheel is off;** LFE and the gearshift bump stop when an attached wheel is removed and resume when it's back (Options, on by default).
 - **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
+- **mBooster Automatic bite point Manual mode;** drag the Pedal Feel peak to set the bite point the clutch effects trigger at, and the points beside it and the last point for Width, Before, After and End.
 
 ## Changed
 

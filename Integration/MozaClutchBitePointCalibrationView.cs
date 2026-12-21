@@ -54,8 +54,8 @@ namespace Azom.Integration
     /// picker and Trigger Input Level) for the ShakeIt clutch effect editors — the same plugin state the
     /// mBooster tab's card shows (AzomPlugin.MBoosterBitePoint.cs). The source picker is
     /// locked to the mBooster pedal while the plugin tab drives an mBooster clutch. Trigger Input
-    /// Level shows the calibrated value read-only while it is in use, else the
-    /// effect's editable fallback. Polls while on screen.
+    /// Level shows the Pedal Feel's Manual bite point while set, or the calibrated value while
+    /// it is in use, both read-only, else the effect's editable fallback. Polls while on screen.
     /// </summary>
     internal sealed class MozaClutchBitePointCalibrationView : UserControl
     {
@@ -164,7 +164,8 @@ namespace Azom.Integration
             {
                 var plugin = AzomPlugin.Instance;
                 if (plugin == null || _refreshing) return;
-                if (!UsesCalibration(plugin, plugin.ClutchBitePointInfo())) _effect.TriggerLevelPct = pct;
+                if (!UsesCalibration(plugin, plugin.ClutchBitePointInfo()) && double.IsNaN(plugin.ClutchBiteManualPct))
+                    _effect.TriggerLevelPct = pct;
             };
 
             _timer.Tick += (s, e) => Refresh();
@@ -218,11 +219,16 @@ namespace Azom.Integration
                 _reset.IsEnabled = info.IsCalibrated && !info.Inherited;
                 _useCalibratedRow.Visibility = info.IsCalibrated ? Visibility.Visible : Visibility.Collapsed;
                 _useCalibrated.SelectedIndex = _effect.UseCalibratedBitePoint ? 0 : 1;
+                // The Pedal Feel's Manual bite point overrides both.
+                double manual = plugin.ClutchBiteManualPct;
+                bool showsManual = !double.IsNaN(manual);
+                _useCalibrated.IsEnabled = !showsManual;
                 bool showsCalibration = UsesCalibration(plugin, info);
                 // The calibrated value is read-only here; Manual makes it editable.
-                _trigger.IsEnabled = !showsCalibration;
+                _trigger.IsEnabled = !showsCalibration && !showsManual;
                 if (!_trigger.IsMouseCaptureWithin)
-                    _model.Pct = showsCalibration ? info.Pct : _effect.TriggerLevelPct;
+                    _model.Pct = showsManual ? (int)Math.Round(manual, MidpointRounding.AwayFromZero)
+                        : showsCalibration ? info.Pct : _effect.TriggerLevelPct;
             }
             finally
             {

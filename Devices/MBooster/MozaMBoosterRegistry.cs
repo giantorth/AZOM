@@ -803,16 +803,8 @@ namespace Azom.Devices.MBooster
         /// </summary>
         internal static double OutputMappingTravelAt(int min, int max, float[] curve, double outputPct)
         {
+            if (double.IsNaN(outputPct) || !OutputMappingPoints(min, max, curve, out var px, out var py)) return double.NaN;
             int n = MBoosterUiConstants.SimInputMappingNodeCount;
-            if (curve == null || curve.Length != n - 1 || max <= min || double.IsNaN(outputPct)) return double.NaN;
-            var xs = new float[n];
-            var ys = new float[n];
-            for (int k = 0; k < n; k++)
-            {
-                xs[k] = min + k * (max - min) / (float)(n - 1);
-                ys[k] = k == 0 ? 0f : Math.Max(0f, Math.Min(100f, curve[k - 1]));
-            }
-            CurvePoints(xs, ys, out var px, out var py);
 
             // Segment 0, the lead-in from (0,0), isn't drawn: output is 0 there.
             for (int i = 1; i < n; i++)
@@ -840,6 +832,48 @@ namespace Azom.Devices.MBooster
                 }
             }
             return double.NaN;
+        }
+
+        /// <summary>
+        /// Output (0..100) an output mapping gives at pedal travel
+        /// <paramref name="travelPct"/>, on the curve its graph draws (see
+        /// <see cref="OutputMappingTravelAt"/>, its inverse): 0 up to Min, flat
+        /// after Max. NaN on a collapsed range.
+        /// </summary>
+        internal static double OutputMappingOutputAt(int min, int max, float[] curve, double travelPct)
+        {
+            if (double.IsNaN(travelPct) || !OutputMappingPoints(min, max, curve, out var px, out var py)) return double.NaN;
+            int n = MBoosterUiConstants.SimInputMappingNodeCount;
+            if (travelPct <= px[1]) return 0;
+            int i = 1;
+            while (i < n && travelPct > px[i + 1]) i++;
+            if (i >= n) return py[n];
+            SegmentControls(px, py, i, clampY: false, out double c1x, out double c1y, out double c2x, out double c2y);
+            double lo = 0, hi = 1;
+            for (int iter = 0; iter < 24; iter++)
+            {
+                double tm = (lo + hi) / 2.0;
+                if (CubicBezier(px[i], c1x, c2x, px[i + 1], tm) < travelPct) lo = tm; else hi = tm;
+            }
+            return Math.Max(0, Math.Min(100, CubicBezier(py[i], c1y, c2y, py[i + 1], (lo + hi) / 2.0)));
+        }
+
+        // An output mapping's curve points (CurvePoints): Min at 0, y1..y5
+        // evenly spaced on to Max. False on a collapsed range.
+        private static bool OutputMappingPoints(int min, int max, float[] curve, out double[] px, out double[] py)
+        {
+            int n = MBoosterUiConstants.SimInputMappingNodeCount;
+            px = py = Array.Empty<double>();
+            if (curve == null || curve.Length != n - 1 || max <= min) return false;
+            var xs = new float[n];
+            var ys = new float[n];
+            for (int k = 0; k < n; k++)
+            {
+                xs[k] = min + k * (max - min) / (float)(n - 1);
+                ys[k] = k == 0 ? 0f : Math.Max(0f, Math.Min(100f, curve[k - 1]));
+            }
+            CurvePoints(xs, ys, out px, out py);
+            return true;
         }
 
         /// <summary>
