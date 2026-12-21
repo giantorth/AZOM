@@ -57,6 +57,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
 - **A CS V2P wheel no longer also shows the CS device as connected;** only its own device drives its LEDs.
 - **The CS V2P wheel is named MOZA CS V2P instead of MOZA CS V2;** with individual wheel recognition on, its Control Mapper mappings need to be made again.
+- **A device page's value box takes a comma decimal and snaps to the slider's step;** it rejected "5,5" and rounded fractional settings to whole numbers.
 
 ### mBooster pedals
 
