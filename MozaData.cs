@@ -1140,6 +1140,18 @@ namespace Azom
                 if (baseField == Settings.BaseSettingTable.Limit) BaseSettingsRead = true;
                 return;
             }
+            // Pedals and handbrake (Settings/PeripheralSettingTable).
+            if (Settings.PeripheralSettingTable.ByReply.TryGetValue(commandName, out var peripheral))
+            {
+                if (peripheral.Field != null) peripheral.Field.DataSet(this, value);
+                else peripheral.Curve!.Data(this)[peripheral.Point] = value;
+                if (peripheral.Field?.MarksRead == true)
+                {
+                    if (peripheral.Device == Settings.PeripheralSettingTable.Pedals) PedalsSettingsRead = true;
+                    else HandbrakeSettingsRead = true;
+                }
+                return;
+            }
             switch (commandName)
             {
                 // Temperatures
@@ -1255,48 +1267,6 @@ namespace Azom
                     break;
                 }
 
-                // Pedals settings
-                case "pedals-throttle-dir": PedalsThrottleDir = value; break;
-                case "pedals-throttle-min": PedalsThrottleMin = value; break;
-                case "pedals-throttle-max": PedalsThrottleMax = value; PedalsSettingsRead = true; break;
-                case "pedals-brake-dir":    PedalsBrakeDir    = value; break;
-                case "pedals-brake-min":    PedalsBrakeMin    = value; break;
-                case "pedals-brake-max":    PedalsBrakeMax    = value; PedalsSettingsRead = true; break;
-                case "pedals-brake-angle-ratio": PedalsBrakeAngleRatio = value; break;
-                case "pedals-clutch-dir":   PedalsClutchDir   = value; break;
-                case "pedals-clutch-min":   PedalsClutchMin   = value; break;
-                case "pedals-clutch-max":   PedalsClutchMax   = value; PedalsSettingsRead = true; break;
-
-                // Pedal curves (float values cast to int, 0-100 range)
-                case "pedals-throttle-y1": PedalsThrottleCurve[0] = value; break;
-                case "pedals-throttle-y2": PedalsThrottleCurve[1] = value; break;
-                case "pedals-throttle-y3": PedalsThrottleCurve[2] = value; break;
-                case "pedals-throttle-y4": PedalsThrottleCurve[3] = value; break;
-                case "pedals-throttle-y5": PedalsThrottleCurve[4] = value; break;
-                case "pedals-brake-y1":    PedalsBrakeCurve[0]    = value; break;
-                case "pedals-brake-y2":    PedalsBrakeCurve[1]    = value; break;
-                case "pedals-brake-y3":    PedalsBrakeCurve[2]    = value; break;
-                case "pedals-brake-y4":    PedalsBrakeCurve[3]    = value; break;
-                case "pedals-brake-y5":    PedalsBrakeCurve[4]    = value; break;
-                case "pedals-clutch-y1":   PedalsClutchCurve[0]   = value; break;
-                case "pedals-clutch-y2":   PedalsClutchCurve[1]   = value; break;
-                case "pedals-clutch-y3":   PedalsClutchCurve[2]   = value; break;
-                case "pedals-clutch-y4":   PedalsClutchCurve[3]   = value; break;
-                case "pedals-clutch-y5":   PedalsClutchCurve[4]   = value; break;
-
-                // Handbrake settings
-                case "handbrake-direction":        HandbrakeDirection        = value; break;
-                case "handbrake-min":              HandbrakeMin              = value; break;
-                case "handbrake-max":              HandbrakeMax              = value; HandbrakeSettingsRead = true; break;
-                case "handbrake-mode":             HandbrakeMode             = value; break;
-                case "handbrake-button-threshold": HandbrakeButtonThreshold  = value; break;
-
-                // Handbrake curve
-                case "handbrake-y1": HandbrakeCurve[0] = value; break;
-                case "handbrake-y2": HandbrakeCurve[1] = value; break;
-                case "handbrake-y3": HandbrakeCurve[2] = value; break;
-                case "handbrake-y4": HandbrakeCurve[3] = value; break;
-                case "handbrake-y5": HandbrakeCurve[4] = value; break;
 
                 // Shifter settings (HGP/SGP) are model-aware — routed via
                 // UpdateShifter/TryUpdateShifter, not this shared switch.

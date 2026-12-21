@@ -816,22 +816,8 @@ namespace Azom.Settings
             DashRpmIndicatorMode = p.DashRpmIndicatorMode; DashRpmDisplayMode = p.DashRpmDisplayMode;
             DashFlagsIndicatorMode = p.DashFlagsIndicatorMode;
 
-            // Handbrake
-            HandbrakeMode = p.HandbrakeMode;
-            HandbrakeButtonThreshold = p.HandbrakeButtonThreshold;
-            HandbrakeDirection = p.HandbrakeDirection;
-            HandbrakeMin = p.HandbrakeMin; HandbrakeMax = p.HandbrakeMax;
-            HandbrakeCurve = CloneArray(p.HandbrakeCurve);
-
-            // Pedals
-            PedalsThrottleDir = p.PedalsThrottleDir; PedalsBrakeDir = p.PedalsBrakeDir; PedalsClutchDir = p.PedalsClutchDir;
-            PedalsThrottleMin = p.PedalsThrottleMin; PedalsThrottleMax = p.PedalsThrottleMax;
-            PedalsBrakeMin = p.PedalsBrakeMin; PedalsBrakeMax = p.PedalsBrakeMax;
-            PedalsClutchMin = p.PedalsClutchMin; PedalsClutchMax = p.PedalsClutchMax;
-            PedalsBrakeAngleRatio = p.PedalsBrakeAngleRatio;
-            PedalsThrottleCurve = CloneArray(p.PedalsThrottleCurve);
-            PedalsBrakeCurve = CloneArray(p.PedalsBrakeCurve);
-            PedalsClutchCurve = CloneArray(p.PedalsClutchCurve);
+            PeripheralSettingTable.Handbrake.Copy(p, this);
+            PeripheralSettingTable.Pedals.Copy(p, this);
 
             // Shifter (HGP + SGP, independent)
             HgpDirection = p.HgpDirection; HgpPaddleSync = p.HgpPaddleSync;
@@ -958,26 +944,11 @@ namespace Azom.Settings
             // Handbrake — only once the device has reported its calibration, so a
             // pre-read default (e.g. min/max 0) isn't baked into the profile.
             if (data.HandbrakeSettingsRead)
-            {
-                HandbrakeMode = data.HandbrakeMode;
-                HandbrakeButtonThreshold = data.HandbrakeButtonThreshold;
-                HandbrakeDirection = data.HandbrakeDirection;
-                HandbrakeMin = data.HandbrakeMin; HandbrakeMax = data.HandbrakeMax;
-                HandbrakeCurve = (int[])data.HandbrakeCurve.Clone();
-            }
+                PeripheralSettingTable.Handbrake.Capture(this, data);
 
             // Pedals — gated the same way (see handbrake note above).
             if (data.PedalsSettingsRead)
-            {
-                PedalsThrottleDir = data.PedalsThrottleDir; PedalsBrakeDir = data.PedalsBrakeDir; PedalsClutchDir = data.PedalsClutchDir;
-                PedalsThrottleMin = data.PedalsThrottleMin; PedalsThrottleMax = data.PedalsThrottleMax;
-                PedalsBrakeMin = data.PedalsBrakeMin; PedalsBrakeMax = data.PedalsBrakeMax;
-                PedalsClutchMin = data.PedalsClutchMin; PedalsClutchMax = data.PedalsClutchMax;
-                PedalsBrakeAngleRatio = data.PedalsBrakeAngleRatio;
-                PedalsThrottleCurve = (int[])data.PedalsThrottleCurve.Clone();
-                PedalsBrakeCurve = (int[])data.PedalsBrakeCurve.Clone();
-                PedalsClutchCurve = (int[])data.PedalsClutchCurve.Clone();
-            }
+                PeripheralSettingTable.Pedals.Capture(this, data);
 
             // Shifter (HGP + SGP, independent). Device-read fields, like handbrake/pedals
             // above — only read on detect (no telemetry drift), so capturing _data is safe.

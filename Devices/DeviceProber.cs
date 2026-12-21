@@ -293,12 +293,7 @@ namespace Azom.Devices
             return list.ToArray();
         }
 
-        internal static readonly string[] HandbrakeSettingsReadCommands = new[]
-        {
-            "handbrake-direction", "handbrake-min", "handbrake-max",
-            "handbrake-mode", "handbrake-button-threshold",
-            "handbrake-y1", "handbrake-y2", "handbrake-y3", "handbrake-y4", "handbrake-y5",
-        };
+        internal static readonly string[] HandbrakeSettingsReadCommands = PeripheralSettingTable.Handbrake.ReadCommands;
 
         // Per-model settings read once a relayed shifter's model is resolved (the
         // standalone lane reads its own per-model list via StandalonePeripheralDescriptor).
@@ -327,17 +322,9 @@ namespace Azom.Devices
             "fcs-right-rod-type",
         };
 
-        internal static readonly string[] PedalsSettingsReadCommands = new[]
-        {
-            "pedals-throttle-dir", "pedals-throttle-min", "pedals-throttle-max",
-            "pedals-brake-dir", "pedals-brake-min", "pedals-brake-max", "pedals-brake-angle-ratio",
-            "pedals-clutch-dir", "pedals-clutch-min", "pedals-clutch-max",
-            "pedals-throttle-y1", "pedals-throttle-y2", "pedals-throttle-y3", "pedals-throttle-y4", "pedals-throttle-y5",
-            "pedals-brake-y1", "pedals-brake-y2", "pedals-brake-y3", "pedals-brake-y4", "pedals-brake-y5",
-            "pedals-clutch-y1", "pedals-clutch-y2", "pedals-clutch-y3", "pedals-clutch-y4", "pedals-clutch-y5",
+        internal static readonly string[] PedalsSettingsReadCommands = PeripheralSettingTable.Pedals.ReadCommands
             // Firmware and hardware model: gate the live brake force (MozaData.PedalsReportForce).
-            "pedals-device-type", "pedals-hw-version",
-        };
+            .Concat(new[] { "pedals-device-type", "pedals-hw-version" }).ToArray();
 
         internal static readonly string[] HubReadCommands = new[]
         {

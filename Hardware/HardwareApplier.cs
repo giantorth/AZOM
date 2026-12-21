@@ -1581,57 +1581,17 @@ namespace Azom.Hardware
         public void ApplyHandbrakeToHardware(MozaProfile? profile)
         {
             if (profile == null || !ProfileWritesAllowed) return;
-
-            if (profile.HandbrakeMode            >= 0) _data.HandbrakeMode            = profile.HandbrakeMode;
-            if (profile.HandbrakeButtonThreshold >= 0) _data.HandbrakeButtonThreshold = profile.HandbrakeButtonThreshold;
-            if (profile.HandbrakeDirection       >= 0) _data.HandbrakeDirection       = profile.HandbrakeDirection;
-            if (profile.HandbrakeMin             >= 0) _data.HandbrakeMin             = profile.HandbrakeMin;
-            if (profile.HandbrakeMax             >  0) _data.HandbrakeMax             = profile.HandbrakeMax;
-            if (profile.HandbrakeCurve != null)
-            {
-                for (int i = 0; i < Math.Min(5, profile.HandbrakeCurve.Length); i++)
-                    _data.HandbrakeCurve[i] = profile.HandbrakeCurve[i];
-            }
-
+            PeripheralSettingTable.Handbrake.Mirror(profile, _data);
             if (!_detectionState.HandbrakeDetected) return;
             var dm = HandbrakeManager;
-            if (profile.HandbrakeMode            >= 0) dm.WriteSetting("handbrake-mode", profile.HandbrakeMode);
-            if (profile.HandbrakeButtonThreshold >= 0) dm.WriteSetting("handbrake-button-threshold", profile.HandbrakeButtonThreshold);
-            if (profile.HandbrakeDirection       >= 0) dm.WriteSetting("handbrake-direction", profile.HandbrakeDirection);
-            if (profile.HandbrakeMin             >= 0) dm.WriteSetting("handbrake-min", profile.HandbrakeMin);
-            if (profile.HandbrakeMax             >  0) dm.WriteSetting("handbrake-max", profile.HandbrakeMax);
-            if (profile.HandbrakeCurve != null)
-            {
-                for (int i = 0; i < Math.Min(5, profile.HandbrakeCurve.Length); i++)
-                    dm.WriteFloat($"handbrake-y{i + 1}", profile.HandbrakeCurve[i]);
-            }
+            PeripheralSettingTable.Handbrake.Write(profile, dm.WriteSetting, dm.WriteFloat);
         }
 
         /// <summary>Push pedal settings. No-op unless detected.</summary>
         public void ApplyPedalsToHardware(MozaProfile? profile)
         {
             if (profile == null || !ProfileWritesAllowed) return;
-
-            if (profile.PedalsThrottleDir      >= 0) _data.PedalsThrottleDir      = profile.PedalsThrottleDir;
-            if (profile.PedalsThrottleMin      >= 0) _data.PedalsThrottleMin      = profile.PedalsThrottleMin;
-            if (profile.PedalsThrottleMax      >  0) _data.PedalsThrottleMax      = profile.PedalsThrottleMax;
-            if (profile.PedalsBrakeDir         >= 0) _data.PedalsBrakeDir         = profile.PedalsBrakeDir;
-            if (profile.PedalsBrakeMin         >= 0) _data.PedalsBrakeMin         = profile.PedalsBrakeMin;
-            if (profile.PedalsBrakeMax         >  0) _data.PedalsBrakeMax         = profile.PedalsBrakeMax;
-            if (profile.PedalsClutchDir        >= 0) _data.PedalsClutchDir        = profile.PedalsClutchDir;
-            if (profile.PedalsClutchMin        >= 0) _data.PedalsClutchMin        = profile.PedalsClutchMin;
-            if (profile.PedalsClutchMax        >  0) _data.PedalsClutchMax        = profile.PedalsClutchMax;
-            if (profile.PedalsBrakeAngleRatio  >= 0) _data.PedalsBrakeAngleRatio  = profile.PedalsBrakeAngleRatio;
-            if (profile.PedalsThrottleCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsThrottleCurve.Length); i++)
-                    _data.PedalsThrottleCurve[i] = profile.PedalsThrottleCurve[i];
-            if (profile.PedalsBrakeCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsBrakeCurve.Length); i++)
-                    _data.PedalsBrakeCurve[i] = profile.PedalsBrakeCurve[i];
-            if (profile.PedalsClutchCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsClutchCurve.Length); i++)
-                    _data.PedalsClutchCurve[i] = profile.PedalsClutchCurve[i];
-
+            PeripheralSettingTable.Pedals.Mirror(profile, _data);
             if (!_detectionState.PedalsDetected) return;
             // These writes bypass the WriteIfPedalsDetected wrappers, so the mBooster
             // guard has to be applied here too — one gate for the whole burst. Without
@@ -1639,25 +1599,7 @@ namespace Azom.Hardware
             // mBooster's registers (same group/cmd bytes as mbooster-*).
             if (SuppressPedalsWrite("pedals-* profile apply")) return;
             var dm = PedalsManager;
-            if (profile.PedalsThrottleDir      >= 0) dm.WriteSetting("pedals-throttle-dir", profile.PedalsThrottleDir);
-            if (profile.PedalsThrottleMin      >= 0) dm.WriteSetting("pedals-throttle-min", profile.PedalsThrottleMin);
-            if (profile.PedalsThrottleMax      >  0) dm.WriteSetting("pedals-throttle-max", profile.PedalsThrottleMax);
-            if (profile.PedalsBrakeDir         >= 0) dm.WriteSetting("pedals-brake-dir", profile.PedalsBrakeDir);
-            if (profile.PedalsBrakeMin         >= 0) dm.WriteSetting("pedals-brake-min", profile.PedalsBrakeMin);
-            if (profile.PedalsBrakeMax         >  0) dm.WriteSetting("pedals-brake-max", profile.PedalsBrakeMax);
-            if (profile.PedalsClutchDir        >= 0) dm.WriteSetting("pedals-clutch-dir", profile.PedalsClutchDir);
-            if (profile.PedalsClutchMin        >= 0) dm.WriteSetting("pedals-clutch-min", profile.PedalsClutchMin);
-            if (profile.PedalsClutchMax        >  0) dm.WriteSetting("pedals-clutch-max", profile.PedalsClutchMax);
-            if (profile.PedalsBrakeAngleRatio  >= 0) dm.WriteFloat("pedals-brake-angle-ratio", profile.PedalsBrakeAngleRatio);
-            if (profile.PedalsThrottleCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsThrottleCurve.Length); i++)
-                    dm.WriteFloat($"pedals-throttle-y{i + 1}", profile.PedalsThrottleCurve[i]);
-            if (profile.PedalsBrakeCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsBrakeCurve.Length); i++)
-                    dm.WriteFloat($"pedals-brake-y{i + 1}", profile.PedalsBrakeCurve[i]);
-            if (profile.PedalsClutchCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsClutchCurve.Length); i++)
-                    dm.WriteFloat($"pedals-clutch-y{i + 1}", profile.PedalsClutchCurve[i]);
+            PeripheralSettingTable.Pedals.Write(profile, dm.WriteSetting, dm.WriteFloat);
         }
 
         // HGP and SGP are independent devices — each applies from its own profile
