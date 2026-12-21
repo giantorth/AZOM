@@ -22,7 +22,7 @@ namespace Azom.Telemetry.Display
     /// follow (all on <see cref="AzomPlugin"/>). See docs/protocol/devices/wheel-0x17.md
     /// § Group 0x42.
     /// </summary>
-    internal sealed class Fsr1DisplayDriver : IDisposable
+    internal sealed class Fsr1DisplayDriver : DisplayDriverBase
     {
         // ~50 Hz. PitHouse streams each 0x42 record at ~20 ms during ACTIVE gameplay —
         // single page 02 @ ~21 ms (46.7 Hz) and GT dual page 11/12 each @ ~20 ms (≈50 Hz),
@@ -33,128 +33,63 @@ namespace Azom.Telemetry.Display
         private const double TickIntervalMs = 20.0;
         // Viz snapshot cadence (~100 ms). Its only reader is the mapping panel's 500 ms poll.
         private const int VizPublishEvery = 5;
-        // FSR1 occupies the wheel lane: TierDash0..6 (records) + Enable (keepalive).
         private const int LaneSlotCount = 9;          // slots 0..8
         // _lastStreamedIndex sentinel meaning "currently in full-set fallback mode".
         private const int FloodSentinel = -2;
 
-        private readonly MozaSerialConnection _connection;
         private readonly TryResolveDouble _resolve;
 
-        private System.Timers.Timer? _timer;
-        private int _tickInProgress;
-        private volatile bool _running;
-        // Start/Stop race from PollStatus and the serial read thread (via
-        // StartTelemetryIfReady); a check-then-act on _running let two Starts
-        // each create a timer and orphan the first. Leaf lock, never on a tick.
-        private readonly object _lifecycleLock = new object();
-        private bool _lastConnected;
-
         private volatile StatusDataBase? _latestGameData;
-        private int _tickCounter;
         private int _lastStreamedIndex = -1;
-        // Table-7 EEPROM write gate (see Tick): selects (Param 6) and display brightness
-        // (Param 5) are both PERSISTED by the wheel, and back-to-back commits preceded
-        // every observed param-store wedge (2026-08-06 crash bundles — two brightness
-        // commits 700 ms apart, storage wedged ~35 s later). 1 s sits above that crash
-        // pair with margin while staying at click cadence; the wheel's own combo-cycle
-        // writes at ~0.5 s intervals without wedging, so 1 s host writes have headroom.
-        // The gate only delays CONSECUTIVE writes — a lone click emits immediately.
-        internal const int ParamWriteMinIntervalMs = 1000;
-        private int _lastParamWriteMs = Environment.TickCount - ParamWriteMinIntervalMs;
 
         // One-time-per-process guard for the catalog gapless self-check (runs on first Start).
         private static bool s_partitionsValidated;
 
         public Fsr1DisplayDriver(MozaSerialConnection connection, TryResolveDouble resolve)
+            // FSR1 occupies the wheel lane: TierDash0..6 (records) + Enable (keepalive).
+            : base(connection, TickIntervalMs, "FSR1", "[AZOM] FSR V1 display driver started (group-0x42 → 0x17)",
+                   slotBase: 0, slotCount: LaneSlotCount)
         {
-            _connection = connection;
             _resolve = resolve;
         }
 
-        public bool IsRunning => _running;
         public void UpdateGameData(StatusDataBase? data) => _latestGameData = data;
 
-        public void Start()
+        protected override void OnStarting()
         {
-            lock (_lifecycleLock)
+            // Invariant self-check (once/process): every 0x42 catalog record must tile its
+            // data range [5, PayloadLen-1] gaplessly — a gap is a dead byte on the wheel.
+            // Warns if a future catalog edit breaks the partition; no effect in normal runs.
+            if (!s_partitionsValidated)
             {
-                if (_running) return;
-                // Invariant self-check (once/process): every 0x42 catalog record must tile its
-                // data range [5, PayloadLen-1] gaplessly — a gap is a dead byte on the wheel.
-                // Warns if a future catalog edit breaks the partition; no effect in normal runs.
-                if (!s_partitionsValidated)
-                {
-                    s_partitionsValidated = true;
-                    try { Fsr1DashboardCatalog.ValidateDefaultPartitions(); } catch { }
-                }
-                _running = true;
-                _tickCounter = 0;
-                _lastStreamedIndex = -1;
-                _lastConnected = _connection.IsConnected;
-                SendDeclarationSweep();
-                _timer = new System.Timers.Timer(TickIntervalMs) { AutoReset = true };
-                _timer.Elapsed += OnTick;
-                _timer.Start();
+                s_partitionsValidated = true;
+                try { Fsr1DashboardCatalog.ValidateDefaultPartitions(); } catch { }
             }
-            MozaLog.Info("[AZOM] FSR V1 display driver started (group-0x42 → 0x17)");
+            _lastStreamedIndex = -1;
         }
 
-        public void Stop()
-        {
-            lock (_lifecycleLock)
-            {
-                if (!_running && _timer == null) return;
-                _running = false;
-                if (_timer != null)
-                {
-                    _timer.Stop();
-                    _timer.Elapsed -= OnTick;
-                    _timer.Dispose();
-                    _timer = null;
-                }
-            }
-            // Clear only the FSR1 wheel-lane slots — leave any co-resident CM2 lane.
-            try { _connection.ClearStreamSlots(0, LaneSlotCount); } catch { }
-        }
+        // The declaration sweep, re-sent on reconnect, makes the wheel re-accept records.
+        protected override void OnReconnected() => _lastStreamedIndex = -1;
 
-        public void Dispose() => Stop();
+        protected override void SendHandshake() => SendDeclarationSweep();
 
         private void SendDeclarationSweep()
         {
             try
             {
                 foreach (var frame in Fsr1DisplayEmitter.DeclarationSweep)
-                    _connection.Send(frame);
+                    Connection.Send(frame);
             }
             catch { }
         }
 
-        private void OnTick(object? sender, ElapsedEventArgs e)
+        protected override void TickConnected()
         {
-            if (Interlocked.CompareExchange(ref _tickInProgress, 1, 0) != 0) return;
-            try { Tick(); }
-            catch (Exception ex) { MozaLog.Debug($"[AZOM] FSR1 driver tick error: {ex.Message}"); }
-            finally { Interlocked.Exchange(ref _tickInProgress, 0); }
-        }
-
-        private void Tick()
-        {
-            bool connected = _connection.IsConnected;
-            if (!connected) { _lastConnected = false; return; }
-            if (!_lastConnected)
-            {
-                // Reconnect: re-send the declaration sweep so the wheel re-accepts records.
-                _lastConnected = true;
-                _lastStreamedIndex = -1;
-                SendDeclarationSweep();
-            }
-
             var plugin = AzomPlugin.Instance;
             // Resolved once per tick (profile + wheel-page lookup) instead of once per
             // field; the mapping dicts are copy-on-write snapshots.
             var fsr1Maps = plugin?.GetActiveFsr1Mappings();
-            int oneHzEvery = Math.Max(1, (int)Math.Round(1000.0 / TickIntervalMs));
+            int oneHzEvery = OneHzEvery;
             bool testMode = plugin?.DashboardTestPatternActive ?? false;
             bool probe = plugin?.Fsr1Probe.Active ?? false;
 
@@ -168,9 +103,9 @@ namespace Azom.Telemetry.Display
             bool vizOnly = !streamLive && (plugin?.Fsr1Probe.VizActive ?? false);
             if (!streamLive && !vizOnly)
             {
-                if (_tickCounter % oneHzEvery == 0)
-                    _connection.SendStream(StreamKind.Enable, Fsr1DisplayEmitter.Keepalive43);
-                _tickCounter++;
+                if (TickCounter % oneHzEvery == 0)
+                    Connection.SendStream(StreamKind.Enable, Fsr1DisplayEmitter.Keepalive43);
+                TickCounter++;
                 return;
             }
 
@@ -186,13 +121,13 @@ namespace Azom.Telemetry.Display
             // so a spun cycle-dashboard encoder or a dragged brightness slider coalesces to
             // a single write instead of one per detent/step.
             if (streamLive && plugin != null
-                && unchecked(Environment.TickCount - _lastParamWriteMs) >= ParamWriteMinIntervalMs)
+                && ParamWriteAllowed)
             {
                 int pending = plugin.TakePendingFsr1Select();
                 if (pending >= 0)
                 {
-                    _connection.Send(Fsr1DisplayEmitter.BuildSelect(pending));
-                    _lastParamWriteMs = Environment.TickCount;
+                    Connection.Send(Fsr1DisplayEmitter.BuildSelect(pending));
+                    NoteParamWrite();
                 }
                 else
                 {
@@ -200,8 +135,8 @@ namespace Azom.Telemetry.Display
                     if (bright >= 0)
                     {
                         foreach (var f in Fsr1DisplayEmitter.BuildBrightness(bright))
-                            _connection.Send(f);
-                        _lastParamWriteMs = Environment.TickCount;
+                            Connection.Send(f);
+                        NoteParamWrite();
                         MozaLog.Info($"[AZOM] FSR1 display brightness → {bright}%");
                     }
                 }
@@ -249,7 +184,7 @@ namespace Azom.Telemetry.Display
                     // fallback path streams the whole live set), so left ungated it costs 1–5
                     // lines/s for the life of the session. Behind the verbose gate it stays
                     // available to whoever is actually debugging gap rendering.
-                    if (MozaLog.WireDebugEnabled && _tickCounter % oneHzEvery == 0)
+                    if (MozaLog.WireDebugEnabled && TickCounter % oneHzEvery == 0)
                         MozaLog.Debug($"[AZOM] FSR1 gap '{prop}' resolved={raw / 1000.0:F3}s -> wire {(v >> 16) & 0xFF:X2} {(v >> 8) & 0xFF:X2} {v & 0xFF:X2} (shows {(sv < 0 ? "-" : "")}{mag / 1000.0:F3}s)");
                     return v;
                 }
@@ -333,7 +268,7 @@ namespace Azom.Telemetry.Display
                 try { return RecordFor(dash); }
                 catch (Exception ex)
                 {
-                    if (_tickCounter % oneHzEvery == 0)
+                    if (TickCounter % oneHzEvery == 0)
                         MozaLog.Debug($"[AZOM] FSR1 record 0x{dash.RecordType:X2} skipped (build error): {ex.Message}");
                     return null;
                 }
@@ -389,9 +324,9 @@ namespace Azom.Telemetry.Display
                         // only the active type(s) keep retransmitting, then re-declare each
                         // (PitHouse re-declares on every switch before streaming). Most
                         // pages map to one type; the GT-style page streams two (11+12).
-                        _connection.ClearStreamSlots(0, live.Length);
+                        Connection.ClearStreamSlots(0, live.Length);
                         foreach (var dash in active)
-                            _connection.Send(Fsr1DisplayEmitter.BuildDeclaration(dash));
+                            Connection.Send(Fsr1DisplayEmitter.BuildDeclaration(dash));
                     }
                     int streamSlot = 0;
                     foreach (var dash in active)
@@ -401,13 +336,13 @@ namespace Azom.Telemetry.Display
                             // Background tyre/status cache (type-0d): one-shot at ~0.5 Hz so the
                             // primary page keeps its full refresh. Matches PitHouse interleaving
                             // ~1 cache frame per 100 primary frames. Send() = non-retransmitting.
-                            if (_tickCounter % (oneHzEvery * 2) == 0)
-                            { var bg = SafeRecordFor(dash); if (bg != null) _connection.Send(bg); }
+                            if (TickCounter % (oneHzEvery * 2) == 0)
+                            { var bg = SafeRecordFor(dash); if (bg != null) Connection.Send(bg); }
                             continue;
                         }
                         var rec = SafeRecordFor(dash);
                         if (rec != null)
-                            _connection.SendStream(
+                            Connection.SendStream(
                                 (StreamKind)((int)StreamKind.TierDash0 + streamSlot), rec);
                         streamSlot++;
                     }
@@ -428,13 +363,13 @@ namespace Azom.Telemetry.Display
                         if (dash.Fields.Length == 0) continue;
                         if (dash.IsBackground)
                         {
-                            if (_tickCounter % (oneHzEvery * 2) == 0)
-                            { var bg = SafeRecordFor(dash); if (bg != null) _connection.Send(bg); }
+                            if (TickCounter % (oneHzEvery * 2) == 0)
+                            { var bg = SafeRecordFor(dash); if (bg != null) Connection.Send(bg); }
                             continue;
                         }
                         var rec = SafeRecordFor(dash);
                         if (rec != null)
-                            _connection.SendStream(
+                            Connection.SendStream(
                                 (StreamKind)((int)StreamKind.TierDash0 + slot), rec);
                     }
                 }
@@ -442,7 +377,7 @@ namespace Azom.Telemetry.Display
 
             // Live numeric viz: publish a snapshot of the active record set's real telemetry
             // values for the channel-mapping panel's byte strip (only while it asks for it).
-            if (plugin != null && plugin.Fsr1Probe.VizActive && _tickCounter % VizPublishEvery == 0)
+            if (plugin != null && plugin.Fsr1Probe.VizActive && TickCounter % VizPublishEvery == 0)
             {
                 // UI-only preview — must never take down the streaming tick if one record's
                 // partition is malformed. Isolate it so the wheel keeps updating regardless.
@@ -456,15 +391,15 @@ namespace Azom.Telemetry.Display
                 }
                 catch (Exception ex)
                 {
-                    if (_tickCounter % oneHzEvery == 0)
+                    if (TickCounter % oneHzEvery == 0)
                         MozaLog.Debug($"[AZOM] FSR1 viz snapshot skipped (build error): {ex.Message}");
                 }
             }
 
-            if (_tickCounter % oneHzEvery == 0)
-                _connection.SendStream(StreamKind.Enable, Fsr1DisplayEmitter.Keepalive43);
+            if (TickCounter % oneHzEvery == 0)
+                Connection.SendStream(StreamKind.Enable, Fsr1DisplayEmitter.Keepalive43);
 
-            _tickCounter++;
+            TickCounter++;
         }
 
         private static long Clamp(long v, long lo, long hi) => v < lo ? lo : (v > hi ? hi : v);
