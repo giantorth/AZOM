@@ -619,6 +619,7 @@ namespace Azom
                     brakeFadeOverridesLookup: LookupMBoosterBrakeFadeOverrides,
                     onBrakeFadeOverridesChanged: OnMBoosterBrakeFadeOverridesChanged,
                     rescaleEffects: () => MBoosterRescaleEffects);
+                _mboosterRegistry.LoadCellLookup = LoadCellPreference;
                 // Initial walk so any mBooster plugged in BEFORE SimHub launched
                 // appears immediately — without this, the user waits up to 5 s
                 // for the reconnect timer to fire.

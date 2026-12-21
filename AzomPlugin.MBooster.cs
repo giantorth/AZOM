@@ -431,7 +431,8 @@ namespace Azom
             if (!_mboosterSerialByIdentity.ContainsKey(identity)) return; // OnMBoosterSerialResolved adopts then
             try
             {
-                if (!AdoptChainMBoosterSettings(identity, new List<string> { chainSerial })) return;
+                if (!AdoptChainMBoosterSettings(identity, new List<string> { chainSerial }) &&
+                    _settings?.MBoosterLoadCells?.ContainsKey(chainSerial) != true) return;
                 var controller = _mboosterRegistry?.FindByIdentity(identity);
                 if (controller != null && IsMBoosterSettingsResolved(controller))
                     _hardwareApplier.ApplyMBoosterToHardware(controller, GetOrCreateMBoosterSettings(identity));

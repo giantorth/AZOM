@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Azom.Devices.MBooster;
+using Azom.Protocol;
 using Azom.Resources;
 using static Azom.UI.UiHelpers;
 
@@ -117,7 +118,6 @@ namespace Azom.UI
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            CloseForceFixCalibration();
             // A running DispatcherTimer roots this panel and its host.
             _refreshTimer.Stop();
             _liveTimer.Stop();
@@ -158,11 +158,9 @@ namespace Azom.UI
             {
                 bool hid = _plugin.HidReader != null && _data.IsHidConnected;
                 UpdateMBoosterCurveMarkers(hid);
-                if (_forceRun != null) TickForceFixCalibration(hid);
             }
             catch (Exception ex)
             {
-                if (_forceRun != null) FailForceFixCalibration("Прервалась передача данных. Проверь подключение педали.", "Data interrupted. Check the pedal and retry.");
                 MozaLog.DebugIfChanged("ui-tick-mbooster-live", $"[AZOM] mBooster live tick failed: {ex}");
             }
         }
@@ -198,7 +196,7 @@ namespace Azom.UI
             {
                 // Don't leave a departed device's live dot or reading on the demo panel.
                 MBoosterInputCurveEditor.LiveX = double.NaN;
-                ShowBrakeReadouts(false);
+                ShowForceReadouts(false);
                 MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
                 MBoosterTareButton.IsEnabled = false;
                 return;
@@ -208,31 +206,59 @@ namespace Azom.UI
             // otherwise every pedal page showed the master (throttle) input.
             int idx = _mboosterEffectPedalIndex;
             var cfg = PeekMBoosterEffectTarget();
-            double kg = PollMBoosterLiveForceKg(selected, idx);
+            var role = selected.AxisRole(idx);
+            bool showForce = (role == MBoosterRole.Brake || role == MBoosterRole.Throttle)
+                && selected.OwnsSingletonRegisters(idx);
+            double ratio = cfg?.SensorOutputRatioPct ?? -1;
+            int direction = cfg?.Direction ?? -1;
+            if (showForce && (ratio < 0 || direction < 0) && selected.TryCalibDeviceForAxis(idx, out byte dev))
+            {
+                if (ratio < 0) ratio = selected.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
+                if (direction < 0) direction = selected.OutputRegisterValue(dev, $"mbooster-{selected.RolePrefixForAxis(idx)}-dir");
+            }
+            bool useAngle = showForce && ratio >= 0 && ratio < 100;
+            double kg = PollMBoosterLiveForceKg(selected, idx, useAngle ? role : MBoosterRole.Disabled);
             MBoosterTareButton.IsEnabled = !double.IsNaN(kg);
             MBoosterCurveEditor.LiveX = double.NaN;
-
-            // Both scales use the same force sample. The hardware threshold
-            // may already include compensation, so use the displayed nominal
-            // threshold here. Only the trace shows the actual mapped output.
-            if (selected.AxisRole(idx) == MBoosterRole.Brake && selected.OwnsSingletonRegisters(idx))
+            ShowForceReadouts(showForce);
+            if (showForce)
             {
-                float ratio = cfg?.SensorOutputRatioPct ?? -1;
-                if (ratio < 0 && selected.TryCalibDeviceForAxis(idx, out byte dev))
-                    ratio = selected.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
-                if (ratio == 100)
+                // Use the nominal threshold. The device may include compensation.
+                var editor = MBoosterInputCurveEditor;
+                double threshold = MBoosterMaxThresholdSlider.Value;
+                bool connected = selected.IsConnected && selected.IsAxisConnected(idx);
+                int raw = useAngle && connected ? selected.PedalThetaRaw(role, LiveForceMaxAge) : -1;
+                double anglePct = MBoosterTravelReadout.AnglePct(raw, direction == 1);
+                double forcePct = MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, editor.SpanHigh);
+                double travelPct = MBoosterTravelReadout.Blend(anglePct, forcePct, ratio);
+                // Some throttle units return a constant zero for theta even
+                // as their HID axis moves. In angle-only mode we can invert
+                // Sim Input Mapping without counting force a second time.
+                bool estimated = false;
+                if (role == MBoosterRole.Throttle && live && connected &&
+                    MBoosterTravelReadout.NeedsMappedTravel(ratio, anglePct, throttle))
                 {
-                    ShowBrakeReadouts(true);
-                    var editor = MBoosterInputCurveEditor;
-                    SetBrakeReading(kg, editor.SpanLow, MBoosterMaxThresholdSlider.Value,
-                        BrakeInputPct, BrakeInputKg, BrakeInputLimit);
-                    editor.LiveX = SetBrakeReading(kg, editor.SpanLow, editor.SpanHigh,
-                        BrakeTravelPct, BrakeTravelKg, BrakeTravelLimit);
-                    return;
+                    double position = cfg == null ? double.NaN :
+                        MozaMBoosterRegistry.PedalTravelPct(cfg, selected, idx, throttle);
+                    if (!double.IsNaN(position))
+                    {
+                        travelPct = position;
+                        estimated = true;
+                    }
                 }
+                SetPedalReadings(kg, threshold, MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, threshold), travelPct);
+                editor.LiveX = travelPct;
+
+                // Reuse the same HID sample as the trace, even if the load cell
+                // has stopped reporting or either force scale has saturated.
+                var trace = role == MBoosterRole.Throttle ? TraceThrottlePct : TraceBrakePct;
+                PedalOutputPct.Text = live && connected ? trace.Text : "—";
+                PedalOutputPct.Foreground = trace.Foreground;
+                if (MBoosterForceReadouts.ToolTip is ToolTip tip && tip.IsOpen)
+                    UpdateLoadCellDetails(selected, idx, kg, raw, anglePct, forcePct, estimated);
+                return;
             }
 
-            ShowBrakeReadouts(false);
             // The HID reading is the unit's output, after its Sim Input
             // Mapping; the Pedal Feel X axis is travel before it. Read back
             // through the mapping when the angle sensor alone drives it, else
@@ -247,25 +273,43 @@ namespace Azom.UI
             MBoosterPedalFeelLiveLabel.Text = text;
         }
 
-        private void ShowBrakeReadouts(bool show)
+        private void ShowForceReadouts(bool show)
         {
-            MBoosterBrakeReadouts.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            MBoosterForceReadouts.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             MBoosterPedalFeelLiveLabel.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private static double SetBrakeReading(double kg, double deadzone, double limit,
-            TextBlock percentText, TextBlock kgText, TextBlock limitText)
+        private void UpdateLoadCellDetails(MBoosterDeviceController controller, int axis, double kg,
+            int raw, double anglePct, double forcePct, bool estimated)
         {
-            // Keep kg absolute, including preload. Only the percentage starts
-            // at the deadzone. Missing data must not look like a released pedal.
-            double capped = Math.Max(0, Math.Min(kg, limit));
-            double pct = limit > deadzone
-                ? 100 * (Math.Max(deadzone, capped) - deadzone) / (limit - deadzone)
-                : double.NaN;
-            percentText.Text = double.IsNaN(pct) ? "—" : $"{pct:F1}%";
-            kgText.Text = double.IsNaN(capped) ? "—" : $"{capped:F1}";
-            limitText.Text = $"/ {limit:0.#} kg";
-            return pct;
+            // Only use values reported by this unit. A profile can differ
+            // from the device and the device can report a compensated threshold.
+            int ratio = -1, threshold = -1;
+            if (controller.IsConnected && controller.TryCalibDeviceForAxis(axis, out byte dev))
+            {
+                ratio = controller.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
+                threshold = controller.OutputRegisterValue(dev, "mbooster-brake-threshold");
+            }
+            string force = double.IsNaN(kg) ? "—" : $"{kg:F1} kg";
+            string mix = ratio >= 0 ? $"{ratio}%" : "—";
+            string limit = threshold >= 0 ? $"{MozaMBoosterProtocol.DecodeThresholdKg(threshold):F2} kg" : "—";
+            string angle = raw < 0 ? "—" : $"{anglePct:F1}% (raw {raw})";
+            string forceScale = double.IsNaN(forcePct) ? "—" : $"{forcePct:F1}%";
+            LoadCellDetails.Text = $"Angle  {angle}   ·   Force  {forceScale}   ·   Load cell (uncapped)  {force}\n" +
+                $"Last reported by pedal   ·   Sensor Ratio {mix}   ·   Max Threshold {limit}" +
+                (estimated ? "\nTravel estimated from throttle Output and Sim Input Mapping." : "");
+        }
+
+        private void SetPedalReadings(double kg, double threshold, double pressurePct, double travelPct)
+        {
+            double capped = Math.Max(0, Math.Min(kg, threshold));
+            PressurePct.Text = double.IsNaN(pressurePct) ? "—" : $"{pressurePct:F1}%";
+            PressureKg.Text = double.IsNaN(capped) ? "—" : $"{capped:F1}";
+
+            // Measure from the configured start, on the same arc as Usable travel.
+            double mm = MBoosterTravelReadout.DistanceMm(travelPct, _usableTravelMm);
+            ForceTravelPct.Text = double.IsNaN(travelPct) ? "—" : $"{travelPct:F1}%";
+            TravelMm.Text = double.IsNaN(mm) ? "—" : $"{mm:F1}";
         }
 
         // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
@@ -275,17 +319,19 @@ namespace Azom.UI
 
         /// <summary>The selected active pedal's live load-cell force in kg, polled
         /// from its unit while the readout is on screen; NaN until it reports.</summary>
-        private double PollMBoosterLiveForceKg(MBoosterDeviceController c, int axis)
+        private double PollMBoosterLiveForceKg(MBoosterDeviceController c, int axis,
+            MBoosterRole angleRole = MBoosterRole.Disabled)
         {
-            if ((_forceRun == null && !MBoosterLiveHeader.IsVisible) || !c.OwnsSingletonRegisters(axis)
+            if (!MBoosterLiveHeader.IsVisible || !c.OwnsSingletonRegisters(axis)
                 || !c.TryCalibDeviceForAxis(axis, out byte dev))
                 return double.NaN;
             long now = System.Diagnostics.Stopwatch.GetTimestamp();
-            int intervalMs = _forceRun != null || Window.GetWindow(this)?.IsActive == true ? 80 : 250;
+            int intervalMs = Window.GetWindow(this)?.IsActive == true ? 80 : 250;
             if (now - _mboosterForcePolledAt >= intervalMs * System.Diagnostics.Stopwatch.Frequency / 1000)
             {
                 _mboosterForcePolledAt = now;
                 c.RequestPressureWeight(dev);
+                if (angleRole != MBoosterRole.Disabled) c.RequestPedalTheta(angleRole);
             }
             float n = c.PressureWeightN(dev, LiveForceMaxAge);
             return float.IsNaN(n) ? double.NaN : PitHouseKg(n);

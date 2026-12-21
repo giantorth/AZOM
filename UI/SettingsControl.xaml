@@ -2303,6 +2303,15 @@
                                                    Style="{StaticResource MutedHintText}"
                                                    Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
+                                    <Grid x:Name="LoadCellSettingsRow" Margin="0,4" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="mBooster Load Cell" Style="{StaticResource SliderLabel}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Content="Load Cell Settings…" HorizontalAlignment="Left"
+                                                Click="OpenLoadCellSettings" ToolTip="Calibrate a brake pedal once for all profiles."/>
+                                    </Grid>
                                     <Grid x:Name="Ab9DetectionRow" Margin="0,8" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>

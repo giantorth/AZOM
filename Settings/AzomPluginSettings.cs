@@ -251,6 +251,11 @@ namespace Azom.Settings
         public Dictionary<string, MBoosterBrakeFadeOverride[]> MBoosterBrakeFadeOverrides { get; set; }
             = new Dictionary<string, MBoosterBrakeFadeOverride[]>(StringComparer.OrdinalIgnoreCase);
 
+        // Per motor pedal, independent of both profile stores. Serial numbers
+        // can contain case-sensitive characters.
+        public Dictionary<string, MBoosterLoadCellPreference> MBoosterLoadCells { get; set; }
+            = new Dictionary<string, MBoosterLoadCellPreference>(StringComparer.Ordinal);
+
         // Clutch bite point calibration per SimHub game code and clutch source
         // (game key: game, "game:"+game or "formula:"+game), and per vehicle
         // (game key + "|car:" + CarId/CarModel). Absent = uncalibrated; a vehicle

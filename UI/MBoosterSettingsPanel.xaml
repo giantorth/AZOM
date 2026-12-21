@@ -359,8 +359,7 @@
                                      curve editor in the middle column. Wraps onto 2 lines instead. -->
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DeadzoneKg}" Style="{StaticResource SliderLabel}"
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <!-- Keep one visible polling target when switching between
-                                     the normal position and the two load-cell readouts. -->
+                                <!-- Keep one visible polling target for both header layouts. -->
                                 <Grid Grid.Row="0" Grid.Column="1" x:Name="MBoosterLiveHeader" HorizontalAlignment="Center" Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -368,8 +367,20 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" x:Name="MBoosterPedalFeelLiveLabel" Text="{x:Static res:Strings.Label_InputForce}" Style="{StaticResource SliderLabel}"
                                                MinWidth="0" TextAlignment="Center" VerticalAlignment="Center" Margin="0"/>
-                                    <Grid x:Name="MBoosterBrakeReadouts" Visibility="Collapsed" VerticalAlignment="Center"
-                                          ToolTip="Input reaches 100% at Max Threshold, before Sim Input Mapping.&#10;Travel reaches 100% at Max Force and moves the white marker.&#10;Both percentages start at Deadzone. BRAKE shows the actual output.">
+                                    <Grid x:Name="MBoosterForceReadouts" Visibility="Collapsed" VerticalAlignment="Center"
+                                          Background="Transparent" ToolTipService.ShowDuration="30000">
+                                        <Grid.ToolTip>
+                                            <ToolTip>
+                                                <StackPanel>
+                                                    <TextBlock Text="Pressure scales load cell force from Deadzone to Max Threshold."/>
+                                                    <TextBlock Text="Travel blends angle and force using Sensor Ratio and moves the white marker."/>
+                                                    <TextBlock Text="0% uses angle only. 100% uses force from Deadzone to Max Force."/>
+                                                    <TextBlock Text="Travel in mm is estimated from the Travel percentage and usable travel."/>
+                                                    <TextBlock Text="Output shows the pedal's USB axis before any in-game adjustments."/>
+                                                    <TextBlock x:Name="LoadCellDetails" Margin="0,6,0,0"/>
+                                                </StackPanel>
+                                            </ToolTip>
+                                        </Grid.ToolTip>
                                         <Grid.Resources>
                                             <Style x:Key="ForceReading" TargetType="TextBlock" BasedOn="{StaticResource LabelText}">
                                                 <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
@@ -381,20 +392,23 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="Auto" MinWidth="56"/>
                                             <ColumnDefinition Width="Auto" MinWidth="51"/>
-                                            <ColumnDefinition Width="Auto" MinWidth="64"/>
+                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" MinHeight="20"/>
                                             <RowDefinition Height="Auto" MinHeight="20"/>
+                                            <RowDefinition Height="Auto" MinHeight="20"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Input" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
-                                        <TextBlock Grid.Column="1" x:Name="BrakeInputPct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
-                                        <TextBlock Grid.Column="2" x:Name="BrakeInputKg" Style="{StaticResource ForceReading}"/>
-                                        <TextBlock Grid.Column="3" x:Name="BrakeInputLimit" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
+                                        <TextBlock Text="Pressure" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Column="1" x:Name="PressurePct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
+                                        <TextBlock Grid.Column="2" x:Name="PressureKg" Style="{StaticResource ForceReading}"/>
+                                        <TextBlock Grid.Column="3" Text="kg" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
                                         <TextBlock Grid.Row="1" Text="Travel" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="BrakeTravelPct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="2" x:Name="BrakeTravelKg" Style="{StaticResource ForceReading}"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="3" x:Name="BrakeTravelLimit" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ForceTravelPct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="2" x:Name="TravelMm" Style="{StaticResource ForceReading}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Row="2" Text="Output" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="PedalOutputPct" Style="{StaticResource ForceReading}"/>
                                     </Grid>
                                     <Button Grid.Column="1" x:Name="MBoosterTareButton" Content="{x:Static res:Strings.Button_Tare}" Padding="10,2" Margin="8,0,0,0"
                                             VerticalAlignment="Center" IsEnabled="False" Click="MBoosterTare_Click"/>
@@ -684,30 +698,9 @@
                                          GotFocus="SliderValueBox_GotFocus" KeyDown="SliderValueBox_KeyDown" LostFocus="SliderValueBox_LostFocus"
                                          Text="100"/>
                             </Grid>
-                            <StackPanel x:Name="ForceFixPanel" Margin="0,10,0,0" Visibility="Collapsed">
-                                <ctrl:OffOnToggle x:Name="ForceFixToggle" HorizontalAlignment="Left"
-                                    Content="Load Cell Compensation" Checked="ForceFixToggle_Changed"
-                                    Unchecked="ForceFixToggle_Changed" ToolTip="Apply the calibration factor to Max Threshold at 100% Load Cell. Turn off to restore the original threshold."/>
-                                <WrapPanel Margin="0,6,0,4">
-                                    <TextBlock Text="Calibration Factor" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="ForceFixFactor" Margin="10,0" Width="82"
-                                        Style="{StaticResource SliderValueEditBox}" VerticalAlignment="Center"
-                                        KeyDown="ForceFixFactor_KeyDown" LostKeyboardFocus="ForceFixFactor_LostFocus"
-                                        TextChanged="ForceFixFactor_TextChanged"
-                                        ToolTip="0.5000 – 1.0000. Enter or click away to save. Esc cancels the edit."/>
-                                    <Button x:Name="ForceFixAuto" Content="Calibrate" Click="ForceFixAuto_Click"
-                                        ToolTip="Measure the factor with one slow press and release. Settings stay unchanged until you accept."/>
-                                </WrapPanel>
-                                <TextBlock x:Name="ForceFixEditStatus" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource CyanBrush}"
-                                    Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource EmptyStringToVisibility}}"/>
-                                <WrapPanel Margin="0,4">
-                                    <TextBlock Text="Effective Threshold" VerticalAlignment="Center" ToolTip="Base threshold requested before Brake Fade and device rounding."/>
-                                    <TextBlock x:Name="ForceFixEffective" Margin="8,0,20,0" FontFamily="{StaticResource FontMono}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Device" VerticalAlignment="Center" ToolTip="Last threshold reported by the pedal, including any Brake Fade override."/>
-                                    <TextBlock x:Name="ForceFixReported" Margin="8,0,0,0" FontFamily="{StaticResource FontMono}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
-                                </WrapPanel>
-                                <TextBlock x:Name="ForceFixHint" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
-                            </StackPanel>
+                            <Button x:Name="ForceFixPanel" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                    Content="Load Cell Settings…" Click="OpenLoadCellSettings" Visibility="Collapsed"
+                                    ToolTip="Calibration and compensation are shared by all profiles for this brake pedal."/>
                             </StackPanel><!-- MBoosterLoadCellPanel -->
 
                             <!-- Data-store sliders, driven by MBoosterCurveEditor: Y1 is the

@@ -163,6 +163,7 @@ namespace Azom.UI
             SetRowVisible(ForzaCompatRow, baseOn);
             SetRowVisible(PedalHapticsSourceRow, all || _plugin.PedalHapticsRegistry?.AnyDetected == true);
             SetRowVisible(MBoosterSourceRow, all || _plugin.MBoosterRegistry?.Devices.Count > 0);
+            SetRowVisible(LoadCellSettingsRow, all || _plugin.MBoosterRegistry?.Devices.Count > 0);
             SetRowVisible(Ab9DetectionRow, all || IsAb9Attached());
         }
 

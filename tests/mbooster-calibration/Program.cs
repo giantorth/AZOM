@@ -2,6 +2,7 @@ using System;
 using Azom.Devices.MBooster;
 using Phase = Azom.Devices.MBooster.LoadCellCalibration.Stage;
 using Issue = Azom.Devices.MBooster.LoadCellCalibration.Issue;
+using Travel = Azom.Devices.MBooster.MBoosterTravelReadout;
 
 // dotnet run --project tests/mbooster-calibration
 // Simulated serial and HID data only. No plugin host or hardware required.
@@ -45,6 +46,36 @@ static class Program
 
     static void Main()
     {
+        Check(Travel.NeedsMappedTravel(0, 0, 65.3) && Travel.NeedsMappedTravel(0, double.NaN, 65.3),
+            "Throttle falls back to inverse mapping for missing or zero angle with live output");
+        Check(!Travel.NeedsMappedTravel(0, 63.2, 65.3) && !Travel.NeedsMappedTravel(0, 0, 0) &&
+              !Travel.NeedsMappedTravel(1, 0, 65.3) && !Travel.NeedsMappedTravel(100, double.NaN, 65.3),
+            "Preserve valid throttle angles and never substitute HID for mixed or load-cell travel");
+        Check(Travel.AnglePct(0, false) == 0 && Travel.AnglePct(65535, false) == 100 &&
+            Travel.AnglePct(65535, true) == 0 && Travel.AnglePct(0, true) == 100, "Angle endpoints and direction");
+        Check(double.IsNaN(Travel.AnglePct(-1, false)) && double.IsNaN(Travel.AnglePct(65536, true)),
+            "Invalid angle samples stay unavailable");
+        Check(Travel.ForcePct(5, 6, 26) == 0 && Travel.ForcePct(10, 6, 26) == 20 &&
+            Travel.ForcePct(28, 6, 26) == 100, "Travel force uses Deadzone and Max Force");
+        Check(Travel.Blend(80, double.NaN, 0) == 80 && Travel.Blend(double.NaN, 20, 100) == 20,
+            "Single sensor can work alone");
+        Check(double.IsNaN(Travel.Blend(80, double.NaN, 25)) && double.IsNaN(Travel.Blend(double.NaN, 20, 75)) &&
+            double.IsNaN(Travel.Blend(80, 20, -1)), "Mixed travel requires both signals and a known ratio");
+        for (int ratio = 0; ratio <= 100; ++ratio)
+        {
+            double angle = Travel.AnglePct(52428, false);
+            double blended = Travel.Blend(angle, Travel.ForcePct(10, 6, 26), ratio);
+            if (Math.Abs(blended - (80 - 0.6 * ratio)) > 1e-8 || double.IsNaN(blended))
+                throw new Exception($"Travel at ratio {ratio}%");
+        }
+        Check(Travel.Blend(80, 20, 25) == 65, "Sensor Ratio sets the load cell weight across all 101 settings");
+        Check(Travel.DistanceMm(0, 26.1) == 0 && Travel.DistanceMm(100, 26.1) == 26.1,
+            "Travel starts at zero and ends at the usable span");
+        Check(Travel.DistanceMm(Travel.Blend(80, 20, 50), 26.1) == 13.05 &&
+            Travel.DistanceMm(50, 16) == 8, "Distance follows the blended percentage and selected span");
+        Check(double.IsNaN(Travel.DistanceMm(double.NaN, 26.1)) && double.IsNaN(Travel.DistanceMm(50, 0)),
+            "Missing travel and empty spans have no distance reading");
+
         void Expect(LoadCellCalibration t, int expected, int tolerance, string label) =>
             Check(t.Phase == Phase.Result && Math.Abs(t.Factor - expected) <= tolerance,
                 $"{label} ({t.Phase}, k={t.Factor / 10000.0:F4}, {t.Samples} samples) {t.Problem}");

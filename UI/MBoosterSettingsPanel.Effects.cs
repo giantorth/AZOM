@@ -355,6 +355,7 @@ namespace Azom.UI
             MBoosterEffectsCardsPanel.Visibility = Visibility.Visible;
             MBoosterEffectsPassiveNote.Visibility = Visibility.Collapsed;
             MBoosterLoadCellPanel.Visibility = Visibility.Visible;
+            ForceFixPanel.Visibility = Visibility.Collapsed;
             MBoosterAutoBitePanel.Visibility = Visibility.Visible;
             MBoosterTravelEndstopPanel.Visibility = Visibility.Visible;
             MBoosterDeadzoneMaxForcePanel.Visibility = Visibility.Visible;
@@ -1162,7 +1163,7 @@ namespace Azom.UI
         {
             if (st.Active) return (st.BaseTravelEndMm, st.BaseThresholdKg);
             var cfg = PeekMBoosterEffectTarget();
-            float mm = cfg?.TravelEndMm ?? -1, kg = MBoosterLoadCell.DeviceKg(cfg, MBoosterSelectedPedalRole());
+            float mm = cfg?.TravelEndMm ?? -1, kg = PedalThresholdKg(cfg);
             if (mm >= 0 && kg >= 0) return (mm, kg);
             var own = MBoosterUnfadedReadback();
             return (mm >= 0 ? mm : own.TravelEndMm, kg >= 0 ? kg : own.ThresholdKg);

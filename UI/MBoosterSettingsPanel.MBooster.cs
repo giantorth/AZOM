@@ -719,7 +719,6 @@ namespace Azom.UI
             }
 
             float thr = fx?.MaxThresholdKg ?? -1;
-            RefreshForceFix(fx, seed: !unsetOnly);
             if (!unsetOnly || thr < 0)
             {
                 MBoosterMaxThresholdSlider.Value = thr >= 0 ? thr

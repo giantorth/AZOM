@@ -223,7 +223,7 @@ namespace Azom.Hardware
                     {
                         controller.SendFloatWrite("mbooster-brake-angle-ratio", ratio, dev);
                     }
-                    float deviceKg = MBoosterLoadCell.DeviceKg(cfg, role);
+                    float deviceKg = controller.ThresholdKg(cfg, role, dev);
                     if (deviceKg >= 0)
                     {
                         controller.SendIntWrite("mbooster-brake-threshold",

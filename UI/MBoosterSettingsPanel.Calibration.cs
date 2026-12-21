@@ -443,6 +443,8 @@ namespace Azom.UI
         private readonly Dictionary<byte, (bool Start, bool End)> _mboosterTravelDirty =
             new Dictionary<byte, (bool Start, bool End)>();
 
+        private double _usableTravelMm = double.NaN;
+
         /// <summary>Usable travel in arc mm, from the ends the slider shows.</summary>
         private void UpdateMBoosterTravelSpan()
         {
@@ -450,8 +452,8 @@ namespace Azom.UI
             if (slider == null || MBoosterTravelSpanValue == null) return;
             double start = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.LowValue));
             double end = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.HighValue));
-            MBoosterTravelSpanValue.Text = MBoosterTravelArc.ShownSpanMm(start, end)
-                .ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+            _usableTravelMm = MBoosterTravelArc.ShownSpanMm(start, end);
+            MBoosterTravelSpanValue.Text = _usableTravelMm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
             UpdateMBoosterRescaleGain();
         }
 
@@ -532,13 +534,9 @@ namespace Azom.UI
             SetValueText(MBoosterRatioValue, $"{v}%");
             var s = CurrentMBoosterEffectTarget();
             if (s == null) return;
-            bool wasCompensated = s.LoadCellCompensation;
             s.SensorOutputRatioPct = v;
-            if (v != 100) s.LoadCellCompensation = false;
             QueueMBoosterPedalFeelPush("angle-ratio",
                 (c, dev) => c.SendFloatWrite("mbooster-brake-angle-ratio", v, dev));
-            if (wasCompensated != s.LoadCellCompensation) PushMBoosterThreshold(s, restore: true);
-            else RefreshForceFix(s);
             _plugin.SaveSettings();
             ApplyMBoosterAutoDeadzone();
         }

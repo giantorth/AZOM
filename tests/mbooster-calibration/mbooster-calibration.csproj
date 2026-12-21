@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Devices/MBooster/LoadCellCalibration.cs" Link="LoadCellCalibration.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterTravelReadout.cs" Link="MBoosterTravelReadout.cs" />
   </ItemGroup>
 </Project>

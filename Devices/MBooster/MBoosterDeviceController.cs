@@ -411,6 +411,26 @@ namespace Azom.Devices.MBooster
         /// roles, no effects", never as axis-order defaults.</summary>
         public MBoosterDeviceSettings? CurrentSettings => SettingsReady ? _settingsLookup() : null;
 
+        internal Func<string, IMBoosterPedalConfig, MBoosterLoadCellPreference>? LoadCellLookup { get; set; }
+
+        internal string? LoadCellSerial(byte dev)
+        {
+            if (dev == HostDeviceId) return string.IsNullOrWhiteSpace(Serial) ? null : Serial;
+            lock (_unitIdentity)
+                return _unitIdentity.TryGetValue(dev, out var parts) &&
+                    !string.IsNullOrEmpty(parts[0]) && !string.IsNullOrEmpty(parts[1])
+                    ? parts[0] + parts[1] : null;
+        }
+
+        internal float ThresholdKg(IMBoosterPedalConfig? cfg, MBoosterRole role, byte dev)
+        {
+            if (cfg == null || role != MBoosterRole.Brake || cfg.MaxThresholdKg <= 0)
+                return cfg?.MaxThresholdKg ?? -1;
+            var serial = LoadCellSerial(dev);
+            var pref = serial == null ? null : LoadCellLookup?.Invoke(serial, cfg);
+            return MBoosterLoadCell.DeviceKg(cfg, role, pref);
+        }
+
         /// <summary>The settings gate just opened — rebuild the role map, whose
         /// single-pedal branch reads the role from the settings.</summary>
         public void OnSettingsResolved() => RecomputeChainRoleMap();
@@ -1517,6 +1537,29 @@ namespace Azom.Devices.MBooster
 
         private const string PressureWeightName = "mbooster-pressure-weight";
 
+        // Pit House reads group 0x25 by role from the lane host, including
+        // chained pedals. Pressure, in contrast, is addressed to each unit.
+        private const string ThrottleTheta = "mbooster-throttle-output";
+        private const string BrakeTheta = "mbooster-brake-output";
+        private readonly Dictionary<MBoosterRole, (int Raw, long Ticks)> _pedalTheta =
+            new Dictionary<MBoosterRole, (int, long)>();
+
+        internal void RequestPedalTheta(MBoosterRole role)
+        {
+            if (role == MBoosterRole.Throttle) SendRead(ThrottleTheta, HostDeviceId);
+            if (role == MBoosterRole.Brake) SendRead(BrakeTheta, HostDeviceId);
+        }
+
+        internal int PedalThetaRaw(MBoosterRole role, TimeSpan maxAge)
+        {
+            lock (_statusLock)
+            {
+                if (!_pedalTheta.TryGetValue(role, out var sample)) return -1;
+                long age = System.Diagnostics.Stopwatch.GetTimestamp() - sample.Ticks;
+                return age <= maxAge.TotalSeconds * System.Diagnostics.Stopwatch.Frequency ? sample.Raw : -1;
+            }
+        }
+
         private void StorePressureWeight(byte device, in ParsedResponse r)
         {
             if (r.Name != PressureWeightName || !(r.FloatValue is float n) || float.IsNaN(n) || float.IsInfinity(n)) return;
@@ -1888,6 +1931,10 @@ namespace Azom.Devices.MBooster
             // carries it (same rationale as HardwareApplier's own flush teardown).
             try { StopCalibFlushTimer(flush: false); } catch { }
             lock (_calibLock) _deviceCalib.Clear();
+            // A different physical pedal may occupy a chain slot after
+            // reconnect. Do not combine cached and freshly read serial halves.
+            lock (_unitIdentity) _unitIdentity.Clear();
+            _serialPartA = _serialPartB = "";
             // Re-probe proven chained ids on the next connect — their answers
             // are what the role map needs, and _deviceCalib was just cleared.
             // The discovered set itself is kept: it identifies this rig's
@@ -1900,7 +1947,7 @@ namespace Azom.Devices.MBooster
             lock (_statusLock) _statusRegs.Clear();
             // Register values describe a live unit; a stale one would let the
             // next apply skip a write the reconnected unit needs.
-            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); }
+            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); _pedalTheta.Clear(); }
             // The next connect-time apply resends every feel-curve X.
             lock (_lastFeel) _lastFeel.Clear();
             lock (_lastSegDamp) { _lastSegDamp.Clear(); _plainDampingLatest.Clear(); }
@@ -2031,6 +2078,15 @@ namespace Azom.Devices.MBooster
                     break;
                 case "mbooster-device-type":
                     MozaLog.Debug($"[AZOM/mBooster] {ShortIdentity(Identity)} device-type=[{ToHex(r.ArrayValue)}]");
+                    break;
+                case ThrottleTheta:
+                case BrakeTheta:
+                    // A5, host, role selector, two bytes of position.
+                    if (data.Length == 5 && data[0] == 0xa5 && data[1] == _swappedHostId)
+                    {
+                        var role = r.Name == ThrottleTheta ? MBoosterRole.Throttle : MBoosterRole.Brake;
+                        lock (_statusLock) _pedalTheta[role] = (r.IntValue, System.Diagnostics.Stopwatch.GetTimestamp());
+                    }
                     break;
                 case PressureWeightName:
                     // Polled every 80 ms while shown: no per-read log.
@@ -2694,11 +2750,14 @@ namespace Azom.Devices.MBooster
         /// <paramref name="device"/> selects WHICH mBooster unit on a chain (0x12
         /// host / 0x1d / 0x1e) — used to target a chained unit's own load cell.
         /// Omitted = this lane's host sub-device.</summary>
-        public bool SendFloatWrite(string commandName, float value, byte? device = null)
+        public bool SendFloatWrite(string commandName, float value, byte? device = null) =>
+            SendFloatWrite(commandName, value, device, force: false);
+
+        internal bool SendFloatWrite(string commandName, float value, byte? device, bool force)
         {
             if (!_connection.IsConnected) return false;
             byte dev = device ?? HostDeviceId;
-            if (UnitHoldsFloat(dev, commandName, value)) return true;
+            if (!force && UnitHoldsFloat(dev, commandName, value)) return true;
             var cmd = MozaCommandDatabase.Get(commandName);
             if (cmd == null) return false;
             var msg = cmd.BuildWriteFloat(dev, value);
@@ -3571,7 +3630,7 @@ namespace Azom.Devices.MBooster
                 }
                 var cfg = SingletonOwnerConfig(dev, out var ownerRole);
                 float restoreMm = (cfg?.TravelEndMm ?? -1) >= 0 ? cfg!.TravelEndMm : o.BaseTravelEndMm;
-                float configuredKg = MBoosterLoadCell.DeviceKg(cfg, ownerRole);
+                float configuredKg = ThresholdKg(cfg, ownerRole, dev);
                 float restoreKg = configuredKg >= 0 ? configuredKg : o.BaseThresholdKg;
                 bool travelPending = o.TravelEndMm >= 0 && !ResolveBrakeFadeLeftover(dev, "mbooster-brake-travel-end",
                     MozaMBoosterProtocol.EncodeTravelMm(o.TravelEndMm),

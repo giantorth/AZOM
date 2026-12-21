@@ -300,8 +300,8 @@ namespace Azom.UI
                     break;
                 case Issue.Scale:
                     ReviewTitle.Text = L($"Коэффициент {f.Detail:F4} вне диапазона", $"Factor {f.Detail:F4} is outside the range");
-                    ReviewText.Text = L("Проверь Sensor Ratio 100%, выбери Linear в Sim Input Mapping и повтори.",
-                        "Check Sensor Ratio is 100%, select Linear in Sim Input Mapping and retry.");
+                    ReviewText.Text = L("Выбери Linear в Sim Input Mapping и повтори.",
+                        "Select Linear in Sim Input Mapping and retry.");
                     break;
                 case Issue.Gap:
                 case Issue.Sensor:

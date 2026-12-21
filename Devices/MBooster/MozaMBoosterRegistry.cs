@@ -126,6 +126,7 @@ namespace Azom.Devices.MBooster
         private readonly Action<string, byte[]>? _onAxisTypesResolved;
         private readonly Func<MBoosterDeviceController, bool>? _settingsReady;
         private readonly Action<string, string>? _onChainUnitSerialResolved;
+        internal Func<string, IMBoosterPedalConfig, MBoosterLoadCellPreference>? LoadCellLookup { get; set; }
         private readonly Func<string, MBoosterBrakeFadeOverride[]?>? _brakeFadeOverridesLookup;
         private readonly Action<MBoosterDeviceController>? _onBrakeFadeOverridesChanged;
         private readonly MBoosterShakeItSink? _shakeItSink;
@@ -350,6 +351,7 @@ namespace Azom.Devices.MBooster
                         shakeItSink: _shakeItSink,
                         rescaleEffects: _rescaleEffects);
                     if (_settingsReady != null) c.SettingsGate = () => _settingsReady(c);
+                    c.LoadCellLookup = LoadCellLookup;
                     c.ChainUnitSerialResolved += ser =>
                     {
                         try { _onChainUnitSerialResolved?.Invoke(c.Identity, ser); }
@@ -509,6 +511,7 @@ namespace Azom.Devices.MBooster
             {
                 if (_byIdentity.ContainsKey(c.Identity)) return;
                 if (_settingsReady != null) c.SettingsGate = () => _settingsReady(c);
+                c.LoadCellLookup = LoadCellLookup;
                 c.ChainUnitSerialResolved += ser =>
                 {
                     try { _onChainUnitSerialResolved?.Invoke(c.Identity, ser); }

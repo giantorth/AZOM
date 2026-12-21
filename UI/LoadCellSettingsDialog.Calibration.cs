@@ -6,7 +6,7 @@ using Azom.Protocol;
 
 namespace Azom.UI
 {
-    public partial class MBoosterSettingsPanel
+    public partial class LoadCellSettingsDialog
     {
         private sealed class ForceRun
         {
@@ -23,7 +23,7 @@ namespace Azom.UI
             public double PreviousHid;
 
             public ForceRun(MBoosterDeviceController controller, IMBoosterPedalConfig cfg,
-                int axis, byte unit, string? profile, int raw, int min, int max, float[] curve)
+                int axis, byte unit, string? profile, int raw, int min, int max, float[] curve, int factor)
             {
                 Controller = controller;
                 Config = cfg;
@@ -38,7 +38,7 @@ namespace Azom.UI
                 for (int i = 0; i < curve.Length; i++)
                     if (Math.Abs(curve[i] - (i + 1) * 20) > 0.01) Linear = false;
                 Fit = new LoadCellCalibration(MozaMBoosterProtocol.DecodeThresholdKg(raw),
-                    min / 100.0, max / 100.0, cfg.LoadCellFactor10000 / 10000.0);
+                    min / 100.0, max / 100.0, factor / 10000.0);
                 LastForce = Start;
             }
 
@@ -54,11 +54,48 @@ namespace Azom.UI
         private ForceRun? _forceRun;
 
         private ForceCalibrationDialog? _forceDialog;
+        private Target? _temporaryTarget;
+        private Target? _restoreTarget;
+        private long _restoreDeadline;
+        private int _originalRatio;
+
+        private void RestoreRatio()
+        {
+            var p = _temporaryTarget;
+            if (p == null) return;
+            _temporaryTarget = null;
+            var c = p.Controller;
+            try
+            {
+                // Never undo a new profile's setting or address another pedal.
+                if (Current(p) && c.SendFloatWrite(RatioRegister, _originalRatio, p.Unit, force: true))
+                {
+                    c.SendRead(RatioRegister, p.Unit);
+                    _restoreTarget = p;
+                    _restoreDeadline = Stopwatch.GetTimestamp() + 2 * Stopwatch.Frequency;
+                    return;
+                }
+            }
+            catch (Exception ex) { MozaLog.Warn($"[AZOM] Restoring Sensor Ratio failed: {ex.Message}"); }
+            ForceFixEditStatus.Text = $"Reconnect the brake and verify Sensor Ratio ({_originalRatio}%).";
+        }
+
+        private void CheckRestoredRatio(Target p)
+        {
+            if (_restoreTarget == null) return;
+            if (p != _restoreTarget || p.Controller.UnitHoldsFloat(p.Unit, RatioRegister, _originalRatio))
+                _restoreTarget = null;
+            else if (Stopwatch.GetTimestamp() >= _restoreDeadline)
+            {
+                _restoreTarget = null;
+                ForceFixEditStatus.Text = $"The pedal did not confirm Sensor Ratio. Check that it is set to {_originalRatio}%.";
+            }
+        }
 
         private void ForceFixAuto_Click(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents || _forceDialog != null) return;
-            var dialog = new ForceCalibrationDialog { Owner = Window.GetWindow(this) };
+            var dialog = new ForceCalibrationDialog { Owner = this };
             _forceDialog = dialog;
             dialog.Retry += StartForceCalibration;
             dialog.Accept += AcceptForceCalibration;
@@ -70,9 +107,10 @@ namespace Azom.UI
             }
             finally
             {
+                RestoreRatio();
                 _forceRun = null;
                 _forceDialog = null;
-                if (IsLoaded) RefreshForceFix(PeekMBoosterEffectTarget());
+                if (Pedal != null && IsLoaded) RefreshInfo(Pedal);
             }
         }
 
@@ -89,23 +127,34 @@ namespace Azom.UI
 
         private void StartForceCalibration()
         {
+            RestoreRatio();
             _forceRun = null;
-            var cfg = PeekMBoosterEffectTarget();
-            var c = CurrentMBoosterController();
-            int axis = _mboosterEffectPedalIndex;
             _forceDialog?.Waiting();
             ForceFixEditStatus.Text = "";
-            RefreshForceFix(cfg);
-            if (cfg == null || c == null || !c.IsConnected || !c.OwnsSingletonRegisters(axis) ||
-                !c.TryCalibDeviceForAxis(axis, out byte dev) || MBoosterSelectedPedalRole() != MBoosterRole.Brake ||
-                cfg.SensorOutputRatioPct != 100 || cfg.MaxThresholdKg <= 0)
+            var p = Pedal;
+            if (p == null || !Current(p) || p.Config.MaxThresholdKg <= 0 || Busy(p.Controller))
             {
-                FailForceFixCalibration("Выбери активную педаль Brake, Sensor Ratio 100% и Max Threshold выше нуля.", "Select a connected brake, 100% Load Cell and a positive Max Threshold.");
+                FailForceFixCalibration("Проверь подключение тормоза, Max Threshold и отключи Brake Fade.", "Check the brake connection and Max Threshold. Stop Brake Fade before calibration.");
                 return;
             }
-
-            // Read only. No temporary writes to flash, even with compensation
-            // or Automatic deadzone already enabled on this profile.
+            var c = p.Controller;
+            var cfg = p.Config;
+            CheckRestoredRatio(p);
+            if (_restoreTarget != null)
+            {
+                FailForceFixCalibration("Подожди возврата Sensor Ratio и повтори.", "Wait for Sensor Ratio to be restored, then retry.");
+                return;
+            }
+            int axis = p.Axis;
+            byte dev = p.Unit;
+            int ratio = c.OutputRegisterValue(dev, RatioRegister);
+            if (ratio < 0 || ratio > 100 || !c.UnitHoldsFloat(dev, RatioRegister, ratio) ||
+                (cfg.SensorOutputRatioPct >= 0 && cfg.SensorOutputRatioPct != ratio))
+            {
+                c.SendRead(RatioRegister, dev);
+                FailForceFixCalibration("Дождись подтверждения Sensor Ratio педалью и повтори.", "Wait for the pedal to confirm Sensor Ratio, then retry.");
+                return;
+            }
             foreach (string field in new[] { "threshold", "angle-ratio", "min", "max", "y1", "y2", "y3", "y4", "y5" })
                 c.SendRead("mbooster-brake-" + field, dev);
             int raw = c.OutputRegisterValue(dev, "mbooster-brake-threshold");
@@ -121,33 +170,47 @@ namespace Azom.UI
                     FailForceFixCalibration("Кривая не должна идти вниз или оставаться на одном уровне. Выбери Linear в Sim Input Mapping.", "The mapping must rise at every point. Choose Linear in Sim Input Mapping.");
                     return;
                 }
+            if (raw != MozaMBoosterProtocol.EncodeThresholdKg(c.ThresholdKg(cfg, MBoosterRole.Brake, dev)))
+            {
+                FailForceFixCalibration("Проверь порог на устройстве.", "Wait for Device to match Effective, then retry.");
+                return;
+            }
             _forceRun = new ForceRun(c, cfg, axis, dev, _plugin.MBoosterSettingsProfileName,
-                raw, min, max, curve);
+                raw, min, max, curve, _plugin.LoadCellPreference(p.Serial, cfg).Factor10000);
+            // A mixed (or angle-only) HID report cannot identify the force
+            // scale. Isolate that channel without editing the profile or curve.
+            if (ratio != 100)
+            {
+                _temporaryTarget = p;
+                _originalRatio = ratio;
+                if (!c.SendFloatWrite(RatioRegister, 100, dev, force: true))
+                {
+                    FailForceFixCalibration("Педаль не ответила.", "Could not isolate the load cell. Reconnect and retry.");
+                    return;
+                }
+                c.SendRead(RatioRegister, dev);
+            }
         }
 
         private bool SameForceTarget(ForceRun run) =>
-            _mboosterEffectPedalIndex == run.Axis &&
+            Pedal is Target p && Current(p) && p.Axis == run.Axis &&
             _plugin.MBoosterSettingsProfileName == run.Profile &&
-            ReferenceEquals(CurrentMBoosterController(), run.Controller) &&
-            ReferenceEquals(PeekMBoosterEffectTarget(), run.Config) &&
-            MBoosterSelectedPedalRole() == MBoosterRole.Brake &&
-            run.Controller.OwnsSingletonRegisters(run.Axis) &&
-            run.Controller.TryCalibDeviceForAxis(run.Axis, out byte dev) && dev == run.Unit;
+            ReferenceEquals(p.Controller, run.Controller) &&
+            ReferenceEquals(p.Config, run.Config) && p.Unit == run.Unit;
 
         private (string Ru, string En)? ForceRunProblem(ForceRun run, bool hid)
         {
             var c = run.Controller;
             if (!hid || !c.IsConnected || !c.IsAxisConnected(run.Axis))
                 return ("Нет сигнала BRAKE. Проверь подключение педали и повтори.", "Brake disconnected. Reconnect and retry.");
-            if (_mboosterCalRunner?.Snapshot().IsRunning == true ||
-                MBoosterBrakeFadeTestToggle.IsChecked == true || c.BrakeFadeStatus.Fade01 > 0)
+            if (Busy(c))
                 return ("Останови Motor Cal., Travel Cal. и Brake Fade перед замером.", "Stop motor or travel calibration and Brake Fade before measuring.");
             int Read(string field) => c.OutputRegisterValue(run.Unit, "mbooster-brake-" + field);
             var cfg = run.Config;
-            if (cfg.SensorOutputRatioPct != 100 || !c.UnitHoldsFloat(run.Unit, "mbooster-brake-angle-ratio", 100) ||
+            if (!c.UnitHoldsFloat(run.Unit, RatioRegister, 100) ||
                 Read("threshold") != run.ThresholdRaw ||
-                MozaMBoosterProtocol.EncodeThresholdKg(MBoosterLoadCell.DeviceKg(cfg, MBoosterRole.Brake)) != run.ThresholdRaw)
-                return ("Проверь Sensor Ratio 100% и дождись совпадения Device с Effective Threshold.", "Check Sensor Ratio and wait for Device to match Effective Threshold, then retry.");
+                MozaMBoosterProtocol.EncodeThresholdKg(c.ThresholdKg(cfg, MBoosterRole.Brake, run.Unit)) != run.ThresholdRaw)
+                return ("Педаль не подтвердила параметры замера. Повтори попытку.", "The pedal did not confirm the calibration settings. Retry.");
             if (Read("min") != run.Min || Read("max") != run.Max ||
                 (cfg.Min >= 0 && cfg.Min != run.Min) || (cfg.Max >= 0 && cfg.Max != run.Max))
                 return ("Диапазон педали отличается от Sim Input Mapping. Дождись обновления и повтори.", "The pedal range differs from Sim Input Mapping. Wait for the update and retry.");
@@ -182,6 +245,7 @@ namespace Azom.UI
                 if (fit.Phase == LoadCellCalibration.Stage.Failed)
                 {
                     _forceDialog.UpdateReading(fit, 0, run.Config.MaxThresholdKg);
+                    RestoreRatio();
                     _forceRun = null;
                 }
                 return;
@@ -200,7 +264,7 @@ namespace Azom.UI
             }
             // Use this physical axis, not the merged output of multiple pedals.
             // A routed pedal sends its HID reports through the wheelbase.
-            double brake = run.Controller.IsRouted ? _data.BrakeHidTenths / 10.0 :
+            double brake = run.Controller.IsRouted ? _plugin.Data.BrakeHidTenths / 10.0 :
                 run.Controller.AxisPedalPosition(run.Axis) * 100;
             var sample = run.Controller.LastPressureWeight(run.Unit);
             long previous = run.LastHid;
@@ -214,7 +278,7 @@ namespace Azom.UI
             double kg = UiHelpers.PitHouseKg(sample.Newtons);
             fit.Add(sample.Ticks / (double)Stopwatch.Frequency, kg, run.Unmap(paired));
             _forceDialog.UpdateReading(fit, paired, run.Config.MaxThresholdKg);
-            if (fit.Phase == LoadCellCalibration.Stage.Failed) _forceRun = null;
+            if (fit.Phase == LoadCellCalibration.Stage.Failed) { RestoreRatio(); _forceRun = null; }
         }
 
         private void AcceptForceCalibration()
@@ -222,28 +286,25 @@ namespace Azom.UI
             var run = _forceRun;
             if (run == null || run.Fit.Phase != LoadCellCalibration.Stage.Result) return;
             if (!SameForceTarget(run)) { CloseForceFixCalibration(); return; }
-            var problem = ForceRunProblem(run, _plugin.HidReader != null && _data.IsHidConnected);
+            var problem = ForceRunProblem(run, _plugin.HidReader != null && _plugin.Data.IsHidConnected);
             if (problem != null) { FailForceFixCalibration(problem.Value.Ru, problem.Value.En); return; }
-            var cfg = run.Config;
-            bool wasEnabled = cfg.LoadCellCompensation;
-            cfg.LoadCellFactor10000 = run.Fit.Factor;
-            cfg.LoadCellCompensation = run.Fit.Factor != 10000;
-            _plugin.SaveSettings();
+            bool enabled = run.Fit.Factor != 10000;
+            Commit(Pedal!, enabled, run.Fit.Factor, enabled
+                ? "Calibration saved for this pedal. Compensation is ON."
+                : "Calibration saved for this pedal. Compensation is OFF.");
             CloseForceFixCalibration();
-            SetFactorText(cfg, cfg.LoadCellCompensation ? "Calibration saved. Compensation is ON." :
-                "Calibration saved. Compensation is OFF.");
-            if (cfg.LoadCellCompensation || wasEnabled)
-                PushMBoosterThreshold(cfg, restore: !cfg.LoadCellCompensation);
         }
 
         private void FailForceFixCalibration(string ru, string en)
         {
+            RestoreRatio();
             _forceRun = null;
             _forceDialog?.Stop(ru, en);
         }
 
         private void CloseForceFixCalibration()
         {
+            RestoreRatio();
             _forceRun = null;
             _forceDialog?.Close();
         }
