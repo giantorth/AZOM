@@ -52,10 +52,10 @@ namespace Azom.Sdk.Resources.Pedal
         public static void Register(CoapResourceRegistry r, MozaData data, HardwareApplier hw)
         {
             // Scalar.
-            r.Bind(ClutchOutDirUri,      new PedalClutchOutDirResource(data, hw));
-            r.Bind(BrakeOutDirUri,       new PedalBrakeOutDirResource(data, hw));
-            r.Bind(AccOutDirUri,         new PedalAccOutDirResource(data, hw));
-            r.Bind(BrakePressCombineUri, new PedalBrakePressCombineResource(data, hw));
+            r.Bind(ClutchOutDirUri,      Scalars.Pedal(data, hw, "ClutchOutDir", d => d.PedalsClutchDir, "pedals-clutch-dir"));
+            r.Bind(BrakeOutDirUri,       Scalars.Pedal(data, hw, "BrakeOutDir", d => d.PedalsBrakeDir, "pedals-brake-dir"));
+            r.Bind(AccOutDirUri,         Scalars.Pedal(data, hw, "AccOutDir", d => d.PedalsThrottleDir, "pedals-throttle-dir"));
+            r.Bind(BrakePressCombineUri, Scalars.Pedal(data, hw, "BrakePressCombine", d => d.PedalsBrakeAngleRatio, "pedals-brake-angle-ratio", asFloat: true));
 
             // Non-linear curves.
             r.Bind(ClutchNonLinearUri,   new PedalClutchNonLinearResource(data, hw));

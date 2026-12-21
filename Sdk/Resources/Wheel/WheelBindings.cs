@@ -55,20 +55,20 @@ namespace Azom.Sdk.Resources.Wheel
             // touch data + hw.
             _ = catalog;
 
-            r.Bind(ShiftIndicatorBrightnessUri, new WheelShiftIndicatorBrightnessResource(data, hw));
-            r.Bind(ClutchPaddleAxisModeUri,     new WheelClutchPaddleAxisModeResource(data, hw));
-            r.Bind(ClutchPaddleCombinePosUri,   new WheelClutchPaddleCombinePosResource(data, hw));
-            r.Bind(KnobModeUri,                 new WheelKnobModeResource(data, hw));
-            r.Bind(JoystickHatswitchModeUri,    new WheelJoystickHatswitchModeResource(data, hw));
-            r.Bind(ShiftIndicatorSwitchUri,     new WheelShiftIndicatorSwitchResource(data, hw));
-            r.Bind(ShiftIndicatorModeUri,       new WheelShiftIndicatorModeResource(data, hw));
+            r.Bind(ShiftIndicatorBrightnessUri, Scalars.Wheel(data, hw, "ShiftIndicatorBrightness", d => d.WheelRpmBrightness, "wheel-rpm-brightness"));
+            r.Bind(ClutchPaddleAxisModeUri,     Scalars.Wheel(data, hw, "ClutchPaddleAxisMode", d => d.WheelPaddlesMode, "wheel-paddles-mode", getOffset: 1));
+            r.Bind(ClutchPaddleCombinePosUri,   Scalars.Wheel(data, hw, "ClutchPaddleCombinePos", null, null));
+            r.Bind(KnobModeUri,                 Scalars.Wheel(data, hw, "KnobMode", d => d.WheelKnobMode, "wheel-knob-mode"));
+            r.Bind(JoystickHatswitchModeUri,    Scalars.Wheel(data, hw, "JoystickHatswitchMode", null, null));
+            r.Bind(ShiftIndicatorSwitchUri,     Scalars.Wheel(data, hw, "ShiftIndicatorSwitch", d => d.WheelRpmIndicatorMode, "wheel-rpm-indicator-mode", getOffset: 1));
+            r.Bind(ShiftIndicatorModeUri,       Scalars.Wheel(data, hw, "ShiftIndicatorMode", d => d.WheelRpmDisplayMode, "wheel-set-rpm-display-mode"));
             r.Bind(ShiftIndicatorColorUri,      new WheelShiftIndicatorColorResource(data, hw));
             r.Bind(ShiftIndicatorLightRpmUri,   new WheelShiftIndicatorLightRpmResource(data, hw));
-            r.Bind(SpeedUnitUri,                new WheelSpeedUnitResource(data, hw));
-            r.Bind(TemperatureUnitUri,          new WheelTemperatureUnitResource(data, hw));
-            r.Bind(ScreenBrightnessUri,         new WheelScreenBrightnessResource(data, hw));
+            r.Bind(SpeedUnitUri,                Scalars.Wheel(data, hw, "SpeedUnit", null, null));
+            r.Bind(TemperatureUnitUri,          Scalars.Wheel(data, hw, "TemperatureUnit", null, null));
+            r.Bind(ScreenBrightnessUri,         Scalars.Wheel(data, hw, "ScreenBrightness", null, null));
             r.Bind(ScreenUIListUri,             new WheelScreenUIListResource(data, hw));
-            r.Bind(ScreenCurrentUIUri,          new WheelScreenCurrentUIResource(data, hw));
+            r.Bind(ScreenCurrentUIUri,          Scalars.Wheel(data, hw, "ScreenCurrentUI", null, null));
         }
     }
 }
