@@ -22,6 +22,9 @@ namespace Azom.Hardware
         // or disappear at runtime, so neither can be cached at construction.
         private bool DashboardUsbConnected => _plugin.DashboardUsbConnected;
         private byte Cm2TargetDeviceId => _plugin.Cm2TargetDeviceId;
+        // The CM2's command channel: its own USB lane, or the primary when it sits
+        // behind the wheelbase.
+        private MozaDeviceManager Cm2Pipe => DashboardUsbConnected ? _dashboardManager.DeviceManager : _deviceManager;
 
         /// <summary>
         /// Push the CM2's RPM LED bitmask. Routed to the CM2's connection +
@@ -35,10 +38,7 @@ namespace Azom.Hardware
             // Stream lane (latest-wins, coalescing) — keep the per-frame CM2 LED
             // bitmask off the throttled one-shot FIFO so a shared-bus value stream
             // can't starve it. Idempotent end-state, safe to coalesce.
-            if (DashboardUsbConnected)
-                return _dashboardManager.WriteSettingForDeviceStream(
-                    "dash-send-telemetry", Cm2TargetDeviceId, bitmask, StreamKind.DashRpmBitmask);
-            return _deviceManager.WriteSettingForDeviceStream(
+            return Cm2Pipe.WriteSettingForDeviceStream(
                 "dash-send-telemetry", Cm2TargetDeviceId, bitmask, StreamKind.DashRpmBitmask);
         }
 
@@ -50,10 +50,7 @@ namespace Azom.Hardware
         /// </summary>
         internal bool WriteDashFlagColors(byte[] rgb18)
         {
-            if (DashboardUsbConnected)
-                return _dashboardManager.WriteArrayForDeviceStream(
-                    "dash-flag-colors", Cm2TargetDeviceId, rgb18, StreamKind.DashFlagColors);
-            return _deviceManager.WriteArrayForDeviceStream(
+            return Cm2Pipe.WriteArrayForDeviceStream(
                 "dash-flag-colors", Cm2TargetDeviceId, rgb18, StreamKind.DashFlagColors);
         }
 
@@ -72,16 +69,10 @@ namespace Azom.Hardware
             var slot = (StreamKind)((int)StreamKind.DashRpmColor0 + index);
             bool inRange = index >= 0
                 && (int)slot <= (int)StreamKind.DashRpmColor9;
-            if (DashboardUsbConnected)
-                return inRange
-                    ? _dashboardManager.WriteArrayForDeviceStream(
-                        $"cm2-indicator-color{index + 1}", Cm2TargetDeviceId, rgb, slot)
-                    : _dashboardManager.WriteArrayForDevice(
-                        $"cm2-indicator-color{index + 1}", Cm2TargetDeviceId, rgb);
-
+            string command = DashboardUsbConnected ? $"cm2-indicator-color{index + 1}" : $"dash-rpm-color{index + 1}";
             return inRange
-                ? _deviceManager.WriteArrayForDeviceStream($"dash-rpm-color{index + 1}", Cm2TargetDeviceId, rgb, slot)
-                : _deviceManager.WriteArrayForDevice($"dash-rpm-color{index + 1}", Cm2TargetDeviceId, rgb);
+                ? Cm2Pipe.WriteArrayForDeviceStream(command, Cm2TargetDeviceId, rgb, slot)
+                : Cm2Pipe.WriteArrayForDevice(command, Cm2TargetDeviceId, rgb);
         }
 
         /// <summary>New-firmware CM2 live LED colour chunk (group 0x32 cmd 13 00,
@@ -91,23 +82,16 @@ namespace Azom.Hardware
         {
             var slot = (StreamKind)((int)StreamKind.DashRpmColor0 + chunkIdx);
             bool inRange = chunkIdx >= 0 && (int)slot <= (int)StreamKind.DashRpmColor9;
-            if (DashboardUsbConnected)
-                return inRange
-                    ? _dashboardManager.WriteArrayForDeviceStream("cm2-live-colors", Cm2TargetDeviceId, chunk, slot)
-                    : _dashboardManager.WriteArrayForDevice("cm2-live-colors", Cm2TargetDeviceId, chunk);
             return inRange
-                ? _deviceManager.WriteArrayForDeviceStream("cm2-live-colors", Cm2TargetDeviceId, chunk, slot)
-                : _deviceManager.WriteArrayForDevice("cm2-live-colors", Cm2TargetDeviceId, chunk);
+                ? Cm2Pipe.WriteArrayForDeviceStream("cm2-live-colors", Cm2TargetDeviceId, chunk, slot)
+                : Cm2Pipe.WriteArrayForDevice("cm2-live-colors", Cm2TargetDeviceId, chunk);
         }
 
         /// <summary>New-firmware CM2 live LED bitmask (group 0x32 cmd 14 00, 8-byte
         /// active(u32 LE) + window(u32 LE) form) addressed to the CM2.</summary>
         internal bool WriteCm2LiveLedBitmask(byte[] activeWindow8)
         {
-            if (DashboardUsbConnected)
-                return _dashboardManager.WriteArrayForDeviceStream(
-                    "cm2-live-bitmask", Cm2TargetDeviceId, activeWindow8, StreamKind.DashRpmBitmask);
-            return _deviceManager.WriteArrayForDeviceStream(
+            return Cm2Pipe.WriteArrayForDeviceStream(
                 "cm2-live-bitmask", Cm2TargetDeviceId, activeWindow8, StreamKind.DashRpmBitmask);
         }
 
@@ -132,13 +116,9 @@ namespace Azom.Hardware
         /// These mirror the per-frame WriteDash* LED routing.
         /// </summary>
         internal bool WriteCm2Config(string commandName, int value) =>
-            DashboardUsbConnected
-                ? _dashboardManager.WriteSettingForDevice(commandName, Cm2TargetDeviceId, value)
-                : _deviceManager.WriteSettingForDevice(commandName, Cm2TargetDeviceId, value);
+            Cm2Pipe.WriteSettingForDevice(commandName, Cm2TargetDeviceId, value);
 
         internal bool WriteCm2Config(string commandName, byte[] payload) =>
-            DashboardUsbConnected
-                ? _dashboardManager.WriteArrayForDevice(commandName, Cm2TargetDeviceId, payload)
-                : _deviceManager.WriteArrayForDevice(commandName, Cm2TargetDeviceId, payload);
+            Cm2Pipe.WriteArrayForDevice(commandName, Cm2TargetDeviceId, payload);
     }
 }

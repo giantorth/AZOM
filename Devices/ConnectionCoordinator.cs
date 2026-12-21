@@ -22,9 +22,9 @@ namespace Azom.Devices
         private readonly MozaSerialConnection _connection;
         private readonly MozaDeviceManager _deviceManager;
         private readonly MozaAb9DeviceManager _ab9Manager;
-        private readonly MozaDashboardDeviceManager _dashboardManager;
-        private readonly MozaHubDeviceManager _hubManager;
-        private readonly MozaBaseDeviceManager _baseManager;
+        private readonly DeviceLane _dashboardManager;
+        private readonly DeviceLane _hubManager;
+        private readonly DeviceLane _baseManager;
         private readonly DeviceProber _hubDeviceProber;
         private readonly DeviceProber _baseDeviceProber;
 
@@ -35,9 +35,9 @@ namespace Azom.Devices
             MozaSerialConnection connection,
             MozaDeviceManager deviceManager,
             MozaAb9DeviceManager ab9Manager,
-            MozaDashboardDeviceManager dashboardManager,
-            MozaHubDeviceManager hubManager,
-            MozaBaseDeviceManager baseManager,
+            DeviceLane dashboardManager,
+            DeviceLane hubManager,
+            DeviceLane baseManager,
             DeviceProber hubDeviceProber,
             DeviceProber baseDeviceProber)
         {

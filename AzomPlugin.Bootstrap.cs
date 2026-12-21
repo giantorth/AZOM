@@ -499,7 +499,7 @@ namespace Azom
 
                 // Dedicated connection for a standalone-USB CM2 (PID 0x0025), so it
                 // works even when a base holds the wheelbase connection.
-                _dashboardManager = new MozaDashboardDeviceManager();
+                _dashboardManager = DeviceLane.Dashboard();
                 if (!string.IsNullOrEmpty(_settings.LastDashboardPort))
                     _dashboardManager.Connection.LastPortName = _settings.LastDashboardPort;
                 if (!string.IsNullOrEmpty(_settings.LastDashboardDeviceId))
@@ -513,7 +513,7 @@ namespace Azom
                 // (pedals / handbrake / port status) in parallel. Like the dashboard
                 // manager it's a fresh instance each Init (not part of the
                 // persistent-connection reuse, which is wheel-session-scoped).
-                _hubManager = new MozaHubDeviceManager();
+                _hubManager = DeviceLane.Hub();
                 if (!string.IsNullOrEmpty(_settings.LastHubPort))
                     _hubManager.Connection.LastPortName = _settings.LastHubPort;
                 if (!string.IsNullOrEmpty(_settings.LastHubDeviceId))
@@ -525,7 +525,7 @@ namespace Azom
                 // base pipe that only comes up AFTER the primary has migrated to
                 // the hub (PrimaryBoundToHub), carrying base-only telemetry on the
                 // base port so motor temps / FFB / ambient survive the migration.
-                _baseManager = new MozaBaseDeviceManager();
+                _baseManager = DeviceLane.Wheelbase();
                 if (!string.IsNullOrEmpty(_settings.LastBaseAuxPort))
                     _baseManager.Connection.LastPortName = _settings.LastBaseAuxPort;
                 if (!string.IsNullOrEmpty(_settings.LastBaseAuxDeviceId))
@@ -699,21 +699,12 @@ namespace Azom
                         try { PendingResponses.TickRetransmits(conn.SendDeviceCommand); }
                         catch (Exception ex) { MozaLog.Warn($"[AZOM] PendingResponseTracker tick failed: {ex.Message}"); }
                     }
-                    if (_hubManager != null && _hubManager.IsConnected)
-                    {
-                        try { _hubManager.PendingResponses?.TickRetransmits(_hubManager.Connection.SendDeviceCommand); }
-                        catch (Exception ex) { MozaLog.Warn($"[AZOM] Hub PendingResponseTracker tick failed: {ex.Message}"); }
-                    }
-                    if (_baseManager != null && _baseManager.IsConnected)
-                    {
-                        try { _baseManager.PendingResponses?.TickRetransmits(_baseManager.Connection.SendDeviceCommand); }
-                        catch (Exception ex) { MozaLog.Warn($"[AZOM] Base-aux PendingResponseTracker tick failed: {ex.Message}"); }
-                    }
-                    if (_dashboardManager != null && _dashboardManager.IsConnected)
-                    {
-                        try { _dashboardManager.PendingResponses.TickRetransmits(_dashboardManager.Connection.SendDeviceCommand); }
-                        catch (Exception ex) { MozaLog.Warn($"[AZOM] Dashboard PendingResponseTracker tick failed: {ex.Message}"); }
-                    }
+                    try { _hubManager?.TickRetransmits(); }
+                    catch (Exception ex) { MozaLog.Warn($"[AZOM] Hub PendingResponseTracker tick failed: {ex.Message}"); }
+                    try { _baseManager?.TickRetransmits(); }
+                    catch (Exception ex) { MozaLog.Warn($"[AZOM] Base-aux PendingResponseTracker tick failed: {ex.Message}"); }
+                    try { _dashboardManager?.TickRetransmits(); }
+                    catch (Exception ex) { MozaLog.Warn($"[AZOM] Dashboard PendingResponseTracker tick failed: {ex.Message}"); }
                     // Each standalone-peripheral pipe retransmits its own tracked
                     // reads on its own Send (same per-pipe isolation as the hub).
                     try { _peripheralRegistry?.TickRetransmits(); }

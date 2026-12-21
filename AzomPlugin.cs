@@ -108,16 +108,16 @@ namespace Azom
         private MozaData _data = null!;
         private MozaDeviceManager _deviceManager = null!;
         private MozaAb9DeviceManager _ab9Manager = null!;
-        private MozaDashboardDeviceManager _dashboardManager = null!;
+        private DeviceLane _dashboardManager = null!;
         // Dedicated connection for a Universal Hub when a wheelbase is also
         // present (base = primary, hub enumerates its own peripherals).
-        private MozaHubDeviceManager _hubManager = null!;
+        private DeviceLane _hubManager = null!;
         // Dedicated connection for the wheelbase AFTER a base→hub primary
         // migration (broken base + wheel on hub): keeps base-only traffic
         // (temps/state/FFB/ambient) on the base port while the primary drives the
         // wheel over the hub. The mirror of _hubManager. Dormant (never opens)
         // while the base IS the primary — gated on PrimaryBoundToHub.
-        private MozaBaseDeviceManager _baseManager = null!;
+        private DeviceLane _baseManager = null!;
         private MozaMBoosterRegistry? _mboosterRegistry;
         // Pedal-haptics units (bus device 0x1F). See AzomPlugin.PedalHaptics.cs.
         private Devices.PedalHaptics.MozaPedalHapticsRegistry? _pedalHapticsRegistry;

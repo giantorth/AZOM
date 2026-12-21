@@ -191,7 +191,7 @@ namespace Azom.Devices
     /// Owns a dedicated <see cref="MozaSerialConnection"/> for one MOZA
     /// peripheral plugged STRAIGHT into the PC (its own USB CDC port + PID),
     /// rather than reaching the plugin through a wheelbase or Universal Hub.
-    /// It is the pedals/handbrake analogue of <see cref="MozaHubDeviceManager"/>:
+    /// It is the pedals/handbrake analogue of <see cref="DeviceLane.Hub"/>:
     /// its own connection + <see cref="MozaDeviceManager"/> + dedicated
     /// <see cref="PendingResponseTracker"/> + a secondary
     /// <see cref="DeviceProber"/> (<c>drivesTelemetry:false</c>) so detection
@@ -220,7 +220,7 @@ namespace Azom.Devices
         private readonly MozaSerialConnection _connection;
         private readonly MozaDeviceManager _deviceManager;
         // Dedicated tracker so this peripheral's tracked reads retransmit on
-        // ITS pipe, never the primary (mirrors MozaHubDeviceManager).
+        // ITS pipe, never the primary (mirrors the hub's DeviceLane).
         private readonly PendingResponseTracker _pending = new PendingResponseTracker();
         private readonly DeviceProber _prober;
 

@@ -21,7 +21,7 @@ namespace Azom.Hardware
         private readonly DeviceDetectionState _detectionState;
         // Dedicated pipe for a standalone-USB CM2 dashboard — the CM2 write
         // routing in HardwareApplier.Cm2.cs picks between this and _deviceManager.
-        private readonly MozaDashboardDeviceManager _dashboardManager;
+        private readonly DeviceLane _dashboardManager;
 
         public HardwareApplier(
             AzomPlugin plugin,
@@ -29,7 +29,7 @@ namespace Azom.Hardware
             MozaDeviceManager deviceManager,
             MozaAb9DeviceManager ab9Manager,
             DeviceDetectionState detectionState,
-            MozaDashboardDeviceManager dashboardManager)
+            DeviceLane dashboardManager)
         {
             _plugin = plugin;
             _data = data;
