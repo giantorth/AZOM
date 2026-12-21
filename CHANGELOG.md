@@ -47,6 +47,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **Dash, wheelbase ambient and FCS LED settings no longer revert on a SimHub restart or game switch;** the copy SimHub keeps with the device is read once, only into settings still unset.
 - **Old-protocol wheels such as the ES keep their sleep, idle and multi-dial settings from 1.x;** they were filed under a page the plugin never reads.
+- **AB9 engine vibration stops if game data stops arriving;** like the wheelbase LFE and S12.
 - **An unplugged wheelbase no longer reports as connected;** `AzomPlugin.BaseConnected` stayed true after the wheelbase's USB link dropped.
 - **Auto-standby waits while you work on the wheel, dash, FCS or HMA150 device page;** as it already did on the plugin page and the wheelbase and mBooster pages.
 - **Pedals plugged into an S12 read their settings paced;** as USB pedals do, instead of 27 reads at once through the S12.

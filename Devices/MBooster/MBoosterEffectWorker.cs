@@ -22,16 +22,13 @@ namespace Azom.Devices.MBooster
     /// harmless (older tick gets dropped, newer tick lands) and, being per
     /// axis, identical for every pedal in a chain.
     /// </summary>
-    internal sealed class MBoosterEffectWorker : IDisposable
+    internal sealed class MBoosterEffectWorker : Haptics.HapticsWorkerBase
     {
         // Motor loop @ 50 Hz (20 ms period — protocol note § 4).
         private const int TickPeriodMs = 20;
         internal const double TickPeriodSec = 0.020;
         // Keepalive @ ~2 Hz — 25 ticks × 20 ms = 500 ms (protocol note § 3 / § 4).
         private const int KeepaliveTickInterval = 25;
-        // Feed stopped (game exit, plugin dormant) → game-driven effects silent.
-        private const long FeedStaleMs = 250;
-        private static readonly long FeedStaleTicks = Stopwatch.Frequency * FeedStaleMs / 1000;
 
         // Per-effect maximum scale at user IntensityPct = 100, per protocol note § 4
         // ("Suggested defaults: 0.01 / 0.10 / 0.15 / 0.10"). The note treats those
@@ -97,15 +94,11 @@ namespace Azom.Devices.MBooster
         // to "always 0" if the caller didn't wire one up.
         private readonly Func<string, double> _customEffectFormulaEvaluator;
 
-        private Thread? _thread;
-        private volatile bool _stop;
-
         // Latest telemetry snapshot — published from AzomPlugin.DataUpdate via the
         // registry. Read via Volatile.Read; struct itself is small (≤ ~64 B).
         // We can't make `MBoosterTelemetrySnapshot` volatile so use a holder.
         private MBoosterTelemetrySnapshot _latest = MBoosterTelemetrySnapshot.Empty;
         private readonly object _telemetryLock = new object();
-        private long _lastFrameTicks;
 
         // Per-effect synthesis state.
         private EffectState _abs;
@@ -345,6 +338,7 @@ namespace Azom.Devices.MBooster
             bool isPrimary = true,
             MBoosterShakeItSink? shakeItSink = null,
             Func<bool>? rescaleEffects = null)
+            : base(TickPeriodMs, "MozaMBoosterEffect-" + MBoosterDeviceController.ShortIdentity(device.Identity))
         {
             _device = device;
             _settingsLookup = settingsLookup;
@@ -357,32 +351,14 @@ namespace Azom.Devices.MBooster
             _tickErrorPrefix = $"[AZOM/mBooster] worker tick ({MBoosterDeviceController.ShortIdentity(device.Identity)} axis {pedalAxisIndex})";
         }
 
-        public void Start()
-        {
-            _stop = false;
-            if (_thread != null && _thread.IsAlive) return;
-            _thread = new Thread(Loop)
-            {
-                Name = "MozaMBoosterEffect-" + MBoosterDeviceController.ShortIdentity(_device.Identity),
-                IsBackground = true,
-            };
-            _thread.Start();
-        }
+        protected override string TickErrorPrefix => _tickErrorPrefix;
 
-        /// <summary>Signal the loop to exit without joining — lets a controller stop
-        /// all its workers first so the joins in <see cref="Stop"/> overlap instead of
-        /// costing up to a second each in series.</summary>
-        public void RequestStop() => _stop = true;
-
-        public void Stop()
+        // Covers a clean disconnect/shutdown while connected. What an abrupt exit
+        // (or a restore that can't go out) leaves stays in the persisted override
+        // record and is undone on the next connect — see
+        // MBoosterDeviceController.ServiceBrakeFadeLeftovers.
+        protected override void OnStopped()
         {
-            _stop = true;
-            try { _thread?.Join(1000); } catch { }
-            _thread = null;
-            // Covers a clean disconnect/shutdown while connected. What an
-            // abrupt exit (or a restore that can't go out) leaves stays in the
-            // persisted override record and is undone on the next connect —
-            // see MBoosterDeviceController.ServiceBrakeFadeLeftovers.
             lock (_outputLock) RestoreBrakeFade();
             PublishBrakeFadeStatus(default);
         }
@@ -445,12 +421,10 @@ namespace Azom.Devices.MBooster
             _device.SetBrakeFadeLive(_pedalAxisIndex, o);
         }
 
-        public void Dispose() => Stop();
-
         public void PostFrame(in MBoosterTelemetrySnapshot snap)
         {
             lock (_telemetryLock) _latest = snap;
-            Interlocked.Exchange(ref _lastFrameTicks, Stopwatch.GetTimestamp());
+            NoteFeed(snap.GameActive);
         }
 
         /// <summary>Turn one built-in sustained test toggle on/off. See <see cref="_testMask"/>.</summary>
@@ -587,13 +561,10 @@ namespace Azom.Devices.MBooster
             else _customEffectTestSustained.TryRemove(effectId, out _);
         }
 
-        private void Loop()
-            => PacedWorkerLoop.Run(TickPeriodMs, () => _stop, IsActive, Tick, _tickErrorPrefix);
-
         // False exactly when Tick is a no-op; the loop idles instead of ticking.
-        private bool IsActive() => !_isShuttingDown() && _device.IsConnected;
+        protected override bool IsActive() => !_isShuttingDown() && _device.IsConnected;
 
-        private void Tick()
+        protected override void Tick()
         {
             if (_isShuttingDown()) return;
             if (!_device.IsConnected) return;
@@ -607,8 +578,7 @@ namespace Azom.Devices.MBooster
 
             MBoosterTelemetrySnapshot snap;
             lock (_telemetryLock) snap = _latest;
-            if (!snap.GameActive || Stopwatch.GetTimestamp() - Interlocked.Read(ref _lastFrameTicks) > FeedStaleTicks)
-                snap = snap.WithoutGame();
+            if (!FeedLive) snap = snap.WithoutGame();
 
             // Vibration source flipped: stop what the old one left latched.
             bool shakeItRouted = _shakeItSink?.Routed == true;

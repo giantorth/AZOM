@@ -26,10 +26,9 @@ namespace Azom.Devices.PedalHaptics
     /// Only runs while Options routes the S12 to the plugin tab; ShakeIt owns the
     /// scheduler otherwise and this posts nothing.
     /// </summary>
-    internal sealed class PedalHapticsEffectWorker : IDisposable
+    internal sealed class PedalHapticsEffectWorker : Haptics.HapticsWorkerBase
     {
         private const int TickPeriodMs = 20;
-        private const long FeedStaleMs = 250;
 
         private const int Pedals = MozaPedalHapticsProtocol.PedalCount;
         private const int Slots = MozaPedalHapticsProtocol.SlotsPerPedal;
@@ -49,13 +48,6 @@ namespace Azom.Devices.PedalHaptics
         private readonly Func<string, double> _evalFormula;
         private readonly Func<bool> _routedToTab;
         private readonly Func<bool> _isShuttingDown;
-
-        private Thread? _thread;
-        private volatile bool _stop;
-
-        private volatile bool _latestGameActive;
-        private long _lastFrameTicks;
-        private long _feedStaleTicks;
 
         private struct ChannelState
         {
@@ -85,6 +77,7 @@ namespace Azom.Devices.PedalHaptics
             Func<string, double> evalFormula,
             Func<bool> routedToTab,
             Func<bool> isShuttingDown)
+            : base(TickPeriodMs, "MozaPedalHaptics")
         {
             _registry = registry;
             _lookup = lookup;
@@ -93,29 +86,10 @@ namespace Azom.Devices.PedalHaptics
             _isShuttingDown = isShuttingDown;
         }
 
-        public void Start()
-        {
-            _stop = false;
-            _feedStaleTicks = Stopwatch.Frequency * FeedStaleMs / 1000;
-            _thread = new Thread(Loop) { Name = "MozaPedalHaptics", IsBackground = true };
-            _thread.Start();
-        }
-
-        public void Stop()
-        {
-            _stop = true;
-            try { _thread?.Join(1000); } catch { }
-            _thread = null;
-        }
-
-        public void Dispose() => Stop();
+        protected override string TickErrorPrefix => "[AZOM/PedalHaptics] tick";
 
         /// <summary>Feed liveness from the SimHub data thread (game running and not paused/in-menu).</summary>
-        public void PostFrame(bool gameActive)
-        {
-            _latestGameActive = gameActive;
-            Interlocked.Exchange(ref _lastFrameTicks, Stopwatch.GetTimestamp());
-        }
+        public void PostFrame(bool gameActive) => NoteFeed(gameActive);
 
         /// <summary>Play one channel's test pattern on its ticked pedals.</summary>
         public void PostTest(PedalHapticsEffectSlot slot)
@@ -133,10 +107,7 @@ namespace Azom.Devices.PedalHaptics
             return r;
         }
 
-        private void Loop()
-            => PacedWorkerLoop.Run(TickPeriodMs, () => _stop, IsActive, Tick, "[AZOM/PedalHaptics] tick");
-
-        private bool IsActive()
+        protected override bool IsActive()
         {
             if (_isShuttingDown()) return false;
             var reg = _registry();
@@ -144,7 +115,7 @@ namespace Azom.Devices.PedalHaptics
             return (_routedToTab() && reg.AnyReady) || _posting;
         }
 
-        private void Tick()
+        protected override void Tick()
         {
             var reg = _registry();
             if (reg == null || _isShuttingDown()) return;
@@ -157,8 +128,7 @@ namespace Azom.Devices.PedalHaptics
                 return;
             }
 
-            bool feedLive = _latestGameActive &&
-                (Stopwatch.GetTimestamp() - Interlocked.Read(ref _lastFrameTicks)) <= _feedStaleTicks;
+            bool feedLive = FeedLive;
             var settings = _lookup() ?? DefaultSettings;
             long now = Stopwatch.GetTimestamp();
 
