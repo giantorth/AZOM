@@ -36,12 +36,8 @@ namespace Azom.Devices.Led
     /// (telemetry effects on the `leds` channel) and individual-exclusive (effects
     /// on `rawState`, merged over the array via ApplyOverrides).
     /// </summary>
-    internal class MozaDashLedDeviceManager : ILedDeviceManager
+    internal class MozaDashLedDeviceManager : LedDriverBase
     {
-        private LedDeviceState _lastState = SimHubLedCompat.CreateState(
-            Array.Empty<Color>(), Array.Empty<Color>(), Array.Empty<Color>(),
-            Array.Empty<Color>(), Array.Empty<Color>(), Array.Empty<Color>(),
-            1.0, 1.0, 1.0, 1.0);
 
         private int _lastBitmask = -1;
 
@@ -117,13 +113,13 @@ namespace Azom.Devices.Led
         // black" (everLit=no, sends=0) from "colors produced but writes dropped"
         // (everLit=yes, sends>0). Counters are cumulative per driver instance;
         // the host-drive latch resets separately.
-        internal static MozaDashLedDeviceManager? Latest { get; private set; }
+        // The newest dash driver: the diagnostics source, and the only one whose
+        // keepalive runs (a CM2 and a CM1 page would otherwise both replay).
+        internal static MozaDashLedDeviceManager? Latest => Newest<MozaDashLedDeviceManager>();
         private bool _everLit;
         private long _lastNonBlackUtcTicks;
         private long _lastBitmaskSendUtcTicks;
         private int _bitmaskSends, _rpmColorSends, _flagSends;
-
-        public MozaDashLedDeviceManager() { Latest = this; }
 
         internal (bool Engaged, bool EverLit, long LastNonBlackTicks, int LastBitmask,
                   long LastBitmaskSendTicks, int BitmaskSends, int RpmColorSends, int FlagSends,
@@ -132,56 +128,8 @@ namespace Azom.Devices.Led
              Interlocked.Read(ref _lastBitmaskSendUtcTicks), _bitmaskSends, _rpmColorSends, _flagSends,
              Interlocked.Read(ref _lastDisplayUtcTicks));
 
-        public LedModuleSettings LedModuleSettings { get; set; } = null!;
 
-        public LedDeviceState LastState => _lastState;
-
-        private bool _wasConnected;
-
-        // The AzomPlugin instance last seen: a SimHub plugin reload swaps it while this
-        // driver lives on (see MozaLedDeviceManager.UpdateConnectionState).
-        private AzomPlugin? _lastPluginInstance;
-
-        public event EventHandler? BeforeDisplay;
-        public event EventHandler? AfterDisplay;
-        public event EventHandler? OnConnect;
-#pragma warning disable CS0067 // Required by ILedDeviceManager interface
-        public event EventHandler? OnError;
-#pragma warning restore CS0067
-        public event EventHandler? OnDisconnect;
-
-        /// <summary>
-        /// Check current detection state and fire OnConnect/OnDisconnect if it changed.
-        /// Called from device extension's DataUpdate() every frame.
-        /// </summary>
-        internal void UpdateConnectionState()
-        {
-            // Plugin reload: the outgoing End() cleared the dash on the still-open
-            // wire, so treat it like a reconnect, as on the wheel.
-            var plugin = AzomPlugin.Instance;
-            if (plugin != null && !ReferenceEquals(plugin, _lastPluginInstance))
-            {
-                if (_lastPluginInstance != null) ResetCachedLedState();
-                _lastPluginInstance = plugin;
-            }
-
-            bool connected = IsConnected();
-            if (connected == _wasConnected) return;
-            _wasConnected = connected;
-
-            if (connected)
-            {
-                OnConnect?.Invoke(this, EventArgs.Empty);
-            }
-            else
-            {
-                ResetCachedLedState();
-                OnDisconnect?.Invoke(this, EventArgs.Empty);
-            }
-        }
-
-        // Drop every cached frame, latch and keepalive stamp (detection loss, plugin reload).
-        private void ResetCachedLedState()
+        protected override void ResetCachedLedState()
         {
             _lastBitmask = -1;
             Interlocked.Exchange(ref _lastSendUtcTicks, 0L);
@@ -208,270 +156,186 @@ namespace Azom.Devices.Led
             Array.Clear(_lastFlagRgb, 0, _lastFlagRgb.Length);
         }
 
-        public bool IsConnected() => AzomPlugin.Instance?.IsDashDetected ?? false;
+        public override bool IsConnected() => AzomPlugin.Instance?.IsDashDetected ?? false;
 
-        public string GetSerialNumber() => "MOZA-DASH-VIRTUAL";
+        public override string GetSerialNumber() => "MOZA-DASH-VIRTUAL";
 
-        public string GetFirmwareVersion() => "1.0";
+        public override string GetFirmwareVersion() => "1.0";
 
-        public object GetDriverInstance() => this;
-
-        // Set by SimHub's Close(), cleared by the next Display(). SimHub calls Close()
-        // every tick its LED module isn't running and later resumes Display() on this
-        // same instance, so Close() pauses the keepalive rather than dropping Latest.
-        private volatile bool _hostClosed;
-
-        public void Close() { _hostClosed = true; }
-
-        /// <summary>Clear the Latest static so this driver (and the SimHub
-        /// LedModuleSettings it references) isn't pinned for the process lifetime.
-        /// Called by the dash extension's End(), never by SimHub.</summary>
-        internal void Release()
+        protected override void Render(in LedFrame frame)
         {
-            if (ReferenceEquals(Latest, this)) Latest = null;
-        }
+            var ledColors = frame.Leds;
+            var rawColors = frame.Raw;
+            var overrideColors = frame.Override;
 
-        public void ResetDetection() { }
+            // CM2 rim is a wheel-style 16-LED strip in physical order
+            // [flag 1-3][RPM 1-10][flag 4-6]. SimHub feeds one telemetry array
+            // in that order, driven by two firmware paths:
+            //   RPM  → 10-bit on/off bitmask (41 FD DE) + live indicator colours
+            //          (0B 00); the bitmask lights each set bit in its colour.
+            //   Flag → live 6×RGB colour array (32 08 00), black = off; flags do
+            //          NOT use the bitmask (cm2t.pcapng: flags lit, bitmask 0).
+            //
+            // Combined AND individual modes are handled like the wheel LED
+            // manager: in SimHub's "Individual LEDs (exclusive)" mode the `leds`
+            // channel is empty and only `rawState` carries colour, so we merge
+            // rawState over the telemetry array first (ApplyOverrides — a no-op
+            // in combined mode), then overrideState (dashboard "Device LEDs
+            // override" components) on top, and then process the single merged
+            // array by position.
 
-        public void SerialPortCanBeScanned(object sender, SerialDashController.ScanArgs e) { }
+            var plugin = AzomPlugin.Instance;
+            if (plugin == null || !plugin.Data.IsConnected || !plugin.IsDashDetected)
+                return;
 
-        public IPhysicalMapper GetPhysicalMapper() => new NeutralLedsMapper();
-
-        public ILedDriverBase? GetLedDriver() => null;
-
-        /// <summary>
-        /// SimHub &lt;= 9.11.x <c>ILedDeviceManager.Display</c>, which has no
-        /// <c>overrideState</c> channel. Declared alongside the current overload so one
-        /// DLL serves both host generations — the CLR binds an implicitly-implemented
-        /// interface method by name and signature at type-load time, so each SimHub
-        /// build picks the overload its own interface declares. Dead code on 9.12+.
-        /// Drop this once 9.11.x is no longer supported (see SimHubLedCompat).
-        ///
-        /// <c>virtual</c> is load-bearing, not style: the CLR fills an interface slot only
-        /// from a public *virtual* method (ECMA-335 II.12.2). Roslyn marks the overload
-        /// matching the compile-time interface virtual automatically, but this one matches
-        /// no interface we compile against, so without the keyword it stays non-virtual and
-        /// 9.11.x still fails type load with the error this whole shim exists to avoid.
-        /// </summary>
-        public virtual void Display(
-            Func<Color[]> leds,
-            Func<Color[]> buttons,
-            Func<Color[]> encoders,
-            Func<Color[]> matrix,
-            Func<Color[]> rawState,
-            bool forceRefresh,
-            Func<object>? extraData = null,
-            double rpmBrightness = 1.0,
-            double buttonsBrightness = 1.0,
-            double encodersBrightness = 1.0,
-            double matrixBrightness = 1.0)
-            => Display(leds, buttons, encoders, matrix, rawState, SimHubLedCompat.NoOverrides,
-                forceRefresh, extraData,
-                rpmBrightness, buttonsBrightness, encodersBrightness, matrixBrightness);
-
-        public void Display(
-            Func<Color[]> leds,
-            Func<Color[]> buttons,
-            Func<Color[]> encoders,
-            Func<Color[]> matrix,
-            Func<Color[]> rawState,
-            Func<Color[]> overrideState,
-            bool forceRefresh,
-            Func<object>? extraData = null,
-            double rpmBrightness = 1.0,
-            double buttonsBrightness = 1.0,
-            double encodersBrightness = 1.0,
-            double matrixBrightness = 1.0)
-        {
-            BeforeDisplay?.Invoke(this, EventArgs.Empty);
-            _hostClosed = false;
-
-            try
+            // Dashboard upload standing the pipeline down (see the same
+            // guard, and why it is not the raw in-flight flag, in
+            // MozaLedDeviceManager). On resume, drop the change-detection
+            // caches: the dash firmware blanked its strip once the keepalive
+            // stopped, so an unchanged frame must still be re-sent.
+            if (UploadProgressLedBar.IsStandDownActive)
             {
-                var ledColors = leds?.Invoke() ?? Array.Empty<Color>();
-                var buttonColors = buttons?.Invoke() ?? Array.Empty<Color>();
-                var encoderColors = encoders?.Invoke() ?? Array.Empty<Color>();
-                var matrixColors = matrix?.Invoke() ?? Array.Empty<Color>();
-                var rawColors = rawState?.Invoke() ?? Array.Empty<Color>();
-                var overrideColors = overrideState?.Invoke() ?? Array.Empty<Color>();
-
-                _lastState = SimHubLedCompat.CreateState(
-                    ledColors, buttonColors, encoderColors, matrixColors, rawColors, overrideColors,
-                    rpmBrightness, buttonsBrightness, encodersBrightness, matrixBrightness);
-
-                // CM2 rim is a wheel-style 16-LED strip in physical order
-                // [flag 1-3][RPM 1-10][flag 4-6]. SimHub feeds one telemetry array
-                // in that order, driven by two firmware paths:
-                //   RPM  → 10-bit on/off bitmask (41 FD DE) + live indicator colours
-                //          (0B 00); the bitmask lights each set bit in its colour.
-                //   Flag → live 6×RGB colour array (32 08 00), black = off; flags do
-                //          NOT use the bitmask (cm2t.pcapng: flags lit, bitmask 0).
-                //
-                // Combined AND individual modes are handled like the wheel LED
-                // manager: in SimHub's "Individual LEDs (exclusive)" mode the `leds`
-                // channel is empty and only `rawState` carries colour, so we merge
-                // rawState over the telemetry array first (ApplyOverrides — a no-op
-                // in combined mode), then overrideState (dashboard "Device LEDs
-                // override" components) on top, and then process the single merged
-                // array by position.
-
-                var plugin = AzomPlugin.Instance;
-                if (plugin == null || !plugin.Data.IsConnected || !plugin.IsDashDetected)
-                    return;
-
-                // Dashboard upload standing the pipeline down (see the same
-                // guard, and why it is not the raw in-flight flag, in
-                // MozaLedDeviceManager). On resume, drop the change-detection
-                // caches: the dash firmware blanked its strip once the keepalive
-                // stopped, so an unchanged frame must still be re-sent.
-                if (UploadProgressLedBar.IsStandDownActive)
-                {
-                    _uploadPaused = true;
-                    return;
-                }
-                if (_uploadPaused)
-                {
-                    _uploadPaused = false;
-                    _lastBitmask = -1;
-                    _lastFlagPrimed = false;
-                    _rpmColorsPrimed = false;
-                    _newColorsPrimed = false;
-                    Interlocked.Exchange(ref _lastSendUtcTicks, 0L);
-                    Interlocked.Exchange(ref _lastFlagSendUtcTicks, 0L);
-                }
-
-                if (rawColors.Length > 0)
-                    ledColors = MozaLedDeviceManager.ApplyOverrides(ledColors, rawColors, 0, TotalLedCount);
-                if (overrideColors.Length > 0)
-                    ledColors = MozaLedDeviceManager.ApplyOverrides(ledColors, overrideColors, 0, TotalLedCount);
-
-                if (ledColors.Length == 0)
-                    return;
-
-                var now = DateTime.UtcNow;
-                bool gameActive = plugin.IsGameActive;
-                // Source clock for TickKeepalive() and the Diagnostics tab: the last
-                // frame SimHub's LED pipeline actually handed us.
-                Interlocked.Exchange(ref _lastDisplayUtcTicks, now.Ticks);
-
-                // Host-drive latch maintenance: re-earned per game-active phase,
-                // level-triggered on any non-black LED so feed stalls self-heal.
-                if (gameActive != _prevGameActive)
-                {
-                    _prevGameActive = gameActive;
-                    _hostDriveEngaged = false;
-                }
-                int scanLen = Math.Min(ledColors.Length, TotalLedCount);
-                for (int i = 0; i < scanLen; i++)
-                {
-                    var c = ledColors[i];
-                    if (c.R > 0 || c.G > 0 || c.B > 0)
-                    {
-                        _hostDriveEngaged = true;
-                        _everLit = true;
-                        Interlocked.Exchange(ref _lastNonBlackUtcTicks, now.Ticks);
-                        break;
-                    }
-                }
-
-                // 2026-06 "indicator" meter firmware: the autonomous RPM ramp and
-                // the legacy 41 FD DE / 32 0B / 32 08 live registers are gone —
-                // drive the 16-LED strip like a new-protocol wheel rim instead:
-                // group-0 live colour chunks (3F 19 00) + windowed active bitmask
-                // (3F 1A 00) addressed to the CM2. Best-effort mirror of the
-                // wheel wire pending a PitHouse capture of this firmware.
-                if (plugin.Cm2HasNewLedFirmware)
-                {
-                    DisplayNewEra(plugin, ledColors, now);
-                    return;
-                }
-
-                // Split flag/RPM/flag by position. Full 16-LED array → flags at
-                // [0,1,2] + [13,14,15], RPM at [3..12]. A short array (pre-detection
-                // / transition) → no flags, RPM from index 0.
-                bool hasFlags = ledColors.Length >= TotalLedCount;
-                int flagLeft = hasFlags ? FlagLeftCount : 0;
-
-                var rpmColors = new Color[RpmLedCount];
-                int rpmAvail = Math.Max(0, Math.Min(RpmLedCount, ledColors.Length - flagLeft));
-                for (int i = 0; i < rpmAvail; i++)
-                    rpmColors[i] = ledColors[flagLeft + i];
-
-                // ── RPM colours → live indicator register (0B 00), before the bitmask
-                // so an LED is never lit a frame before its colour lands. Change-gated;
-                // live register, no throttle. ──
-                SyncRpmColors(plugin, rpmColors);
-
-                // ── RPM bar: 10-bit on/off bitmask. PitHouse re-sends per frame
-                // (cm2.pcapng); we send on change + the keepalive so a held value
-                // doesn't blank. ──
-                int bitmask = 0;
-                for (int i = 0; i < RpmLedCount; i++)
-                {
-                    if (rpmColors[i].R > 0 || rpmColors[i].G > 0 || rpmColors[i].B > 0)
-                        bitmask |= (1 << i);
-                }
-                bool bitmaskChanged = bitmask != _lastBitmask;
-                if (bitmask != 0) Interlocked.Exchange(ref _lastLitUtcTicks, now.Ticks);
-                // Until the host-drive latch engages, send nothing — the firmware's
-                // autonomous ramp owns the LEDs and a zero mask would blank it.
-                // The cadence half of this lives in TickKeepalive(); here we only
-                // forward changes.
-                if (_hostDriveEngaged && bitmaskChanged)
-                {
-                    _lastBitmask = bitmask;
-                    Interlocked.Exchange(ref _lastSendUtcTicks, now.Ticks);
-                    plugin.HardwareApplier.WriteDashLedBitmask(bitmask);
-                    Interlocked.Increment(ref _bitmaskSends);
-                    Interlocked.Exchange(ref _lastBitmaskSendUtcTicks, now.Ticks);
-                }
-
-                // ── Flag LEDs: live 6×RGB colour array (32 08 00), black = off.
-                // Flags 0-2 are the left block (LEDs 1-3), 3-5 the right (LEDs 14-16).
-                // Send on change + ~12.5 Hz keepalive while any flag is lit (matches
-                // PitHouse; a slower 1 Hz refresh made solid flags blink). ──
-                var rgb = new byte[FlagLedCount * 3];
-                if (hasFlags)
-                {
-                    for (int i = 0; i < FlagLedCount; i++)
-                    {
-                        int srcIdx = i < FlagLeftCount ? i : RpmLedCount + i; // 0,1,2, 13,14,15
-                        var c = ledColors[srcIdx];
-                        rgb[i * 3] = c.R;
-                        rgb[i * 3 + 1] = c.G;
-                        rgb[i * 3 + 2] = c.B;
-                    }
-                }
-
-                bool flagsChanged = !_lastFlagPrimed;
-                if (!flagsChanged)
-                {
-                    for (int i = 0; i < rgb.Length; i++)
-                        if (rgb[i] != _lastFlagRgb[i]) { flagsChanged = true; break; }
-                }
-                // The ~12.5 Hz refresh while a flag is lit lives in TickKeepalive();
-                // here we only forward changes. A fully-off flag array is still sent
-                // once via flagsChanged, then left quiet so the dash can idle instead
-                // of being held awake by all-black flag refreshes.
-                if (_hostDriveEngaged && hasFlags && flagsChanged)
-                {
-                    Array.Copy(rgb, _lastFlagRgb, rgb.Length);
-                    _lastFlagPrimed = true;
-                    Interlocked.Exchange(ref _lastFlagSendUtcTicks, now.Ticks);
-                    plugin.HardwareApplier.WriteDashFlagColors(rgb);
-                    Interlocked.Increment(ref _flagSends);
-                }
-
-                // Dashboard brightness is stored config (set via plugin UI slider →
-                // ApplySavedDashSettings on connect). Don't forward SimHub's per-frame
-                // rpmBrightness here — SimHub passes 0 during scene transitions / no-game
-                // states, which would blank the dashboard. SimHub brightness applies to
-                // wheel RPM + button LEDs only.
+                _uploadPaused = true;
+                return;
             }
-            finally
+            if (_uploadPaused)
             {
-                AfterDisplay?.Invoke(this, EventArgs.Empty);
+                _uploadPaused = false;
+                _lastBitmask = -1;
+                _lastFlagPrimed = false;
+                _rpmColorsPrimed = false;
+                _newColorsPrimed = false;
+                Interlocked.Exchange(ref _lastSendUtcTicks, 0L);
+                Interlocked.Exchange(ref _lastFlagSendUtcTicks, 0L);
             }
+
+            if (rawColors.Length > 0)
+                ledColors = MozaLedDeviceManager.ApplyOverrides(ledColors, rawColors, 0, TotalLedCount);
+            if (overrideColors.Length > 0)
+                ledColors = MozaLedDeviceManager.ApplyOverrides(ledColors, overrideColors, 0, TotalLedCount);
+
+            if (ledColors.Length == 0)
+                return;
+
+            var now = DateTime.UtcNow;
+            bool gameActive = plugin.IsGameActive;
+            // Source clock for TickKeepalive() and the Diagnostics tab: the last
+            // frame SimHub's LED pipeline actually handed us.
+            Interlocked.Exchange(ref _lastDisplayUtcTicks, now.Ticks);
+
+            // Host-drive latch maintenance: re-earned per game-active phase,
+            // level-triggered on any non-black LED so feed stalls self-heal.
+            if (gameActive != _prevGameActive)
+            {
+                _prevGameActive = gameActive;
+                _hostDriveEngaged = false;
+            }
+            int scanLen = Math.Min(ledColors.Length, TotalLedCount);
+            for (int i = 0; i < scanLen; i++)
+            {
+                var c = ledColors[i];
+                if (c.R > 0 || c.G > 0 || c.B > 0)
+                {
+                    _hostDriveEngaged = true;
+                    _everLit = true;
+                    Interlocked.Exchange(ref _lastNonBlackUtcTicks, now.Ticks);
+                    break;
+                }
+            }
+
+            // 2026-06 "indicator" meter firmware: the autonomous RPM ramp and
+            // the legacy 41 FD DE / 32 0B / 32 08 live registers are gone —
+            // drive the 16-LED strip like a new-protocol wheel rim instead:
+            // group-0 live colour chunks (3F 19 00) + windowed active bitmask
+            // (3F 1A 00) addressed to the CM2. Best-effort mirror of the
+            // wheel wire pending a PitHouse capture of this firmware.
+            if (plugin.Cm2HasNewLedFirmware)
+            {
+                DisplayNewEra(plugin, ledColors, now);
+                return;
+            }
+
+            // Split flag/RPM/flag by position. Full 16-LED array → flags at
+            // [0,1,2] + [13,14,15], RPM at [3..12]. A short array (pre-detection
+            // / transition) → no flags, RPM from index 0.
+            bool hasFlags = ledColors.Length >= TotalLedCount;
+            int flagLeft = hasFlags ? FlagLeftCount : 0;
+
+            var rpmColors = new Color[RpmLedCount];
+            int rpmAvail = Math.Max(0, Math.Min(RpmLedCount, ledColors.Length - flagLeft));
+            for (int i = 0; i < rpmAvail; i++)
+                rpmColors[i] = ledColors[flagLeft + i];
+
+            // ── RPM colours → live indicator register (0B 00), before the bitmask
+            // so an LED is never lit a frame before its colour lands. Change-gated;
+            // live register, no throttle. ──
+            SyncRpmColors(plugin, rpmColors);
+
+            // ── RPM bar: 10-bit on/off bitmask. PitHouse re-sends per frame
+            // (cm2.pcapng); we send on change + the keepalive so a held value
+            // doesn't blank. ──
+            int bitmask = 0;
+            for (int i = 0; i < RpmLedCount; i++)
+            {
+                if (rpmColors[i].R > 0 || rpmColors[i].G > 0 || rpmColors[i].B > 0)
+                    bitmask |= (1 << i);
+            }
+            bool bitmaskChanged = bitmask != _lastBitmask;
+            if (bitmask != 0) Interlocked.Exchange(ref _lastLitUtcTicks, now.Ticks);
+            // Until the host-drive latch engages, send nothing — the firmware's
+            // autonomous ramp owns the LEDs and a zero mask would blank it.
+            // The cadence half of this lives in TickKeepalive(); here we only
+            // forward changes.
+            if (_hostDriveEngaged && bitmaskChanged)
+            {
+                _lastBitmask = bitmask;
+                Interlocked.Exchange(ref _lastSendUtcTicks, now.Ticks);
+                plugin.HardwareApplier.WriteDashLedBitmask(bitmask);
+                Interlocked.Increment(ref _bitmaskSends);
+                Interlocked.Exchange(ref _lastBitmaskSendUtcTicks, now.Ticks);
+            }
+
+            // ── Flag LEDs: live 6×RGB colour array (32 08 00), black = off.
+            // Flags 0-2 are the left block (LEDs 1-3), 3-5 the right (LEDs 14-16).
+            // Send on change + ~12.5 Hz keepalive while any flag is lit (matches
+            // PitHouse; a slower 1 Hz refresh made solid flags blink). ──
+            var rgb = new byte[FlagLedCount * 3];
+            if (hasFlags)
+            {
+                for (int i = 0; i < FlagLedCount; i++)
+                {
+                    int srcIdx = i < FlagLeftCount ? i : RpmLedCount + i; // 0,1,2, 13,14,15
+                    var c = ledColors[srcIdx];
+                    rgb[i * 3] = c.R;
+                    rgb[i * 3 + 1] = c.G;
+                    rgb[i * 3 + 2] = c.B;
+                }
+            }
+
+            bool flagsChanged = !_lastFlagPrimed;
+            if (!flagsChanged)
+            {
+                for (int i = 0; i < rgb.Length; i++)
+                    if (rgb[i] != _lastFlagRgb[i]) { flagsChanged = true; break; }
+            }
+            // The ~12.5 Hz refresh while a flag is lit lives in TickKeepalive();
+            // here we only forward changes. A fully-off flag array is still sent
+            // once via flagsChanged, then left quiet so the dash can idle instead
+            // of being held awake by all-black flag refreshes.
+            if (_hostDriveEngaged && hasFlags && flagsChanged)
+            {
+                Array.Copy(rgb, _lastFlagRgb, rgb.Length);
+                _lastFlagPrimed = true;
+                Interlocked.Exchange(ref _lastFlagSendUtcTicks, now.Ticks);
+                plugin.HardwareApplier.WriteDashFlagColors(rgb);
+                Interlocked.Increment(ref _flagSends);
+            }
+
+            // Dashboard brightness is stored config (set via plugin UI slider →
+            // ApplySavedDashSettings on connect). Don't forward SimHub's per-frame
+            // rpmBrightness here — SimHub passes 0 during scene transitions / no-game
+            // states, which would blank the dashboard. SimHub brightness applies to
+            // wheel RPM + button LEDs only.
         }
 
         // New-firmware live window = the full 16-LED strip. The CM2 rim is one
@@ -543,9 +407,9 @@ namespace Azom.Devices.Led
         /// (<c>DashRpmColor0..9</c> = 29..38, <c>DashRpmBitmask</c> = 39), so an
         /// interleave with Display() cannot invert them.</para>
         /// </summary>
-        internal void TickKeepalive()
+        internal override void TickKeepalive()
         {
-            if (AzomPlugin.IsShuttingDown || _hostClosed) return;
+            if (AzomPlugin.IsShuttingDown || HostClosed || !ReferenceEquals(Latest, this)) return;
 
             var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.Data.IsConnected || !plugin.IsDashDetected) return;

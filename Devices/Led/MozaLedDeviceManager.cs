@@ -36,7 +36,7 @@ namespace Azom.Devices.Led
     /// This implementation captures the computed LED colors from Display() and forwards them
     /// to MOZA hardware via the plugin's serial protocol.
     /// </summary>
-    internal class MozaLedDeviceManager : ILedDeviceManager
+    internal class MozaLedDeviceManager : LedDriverBase
     {
         // ===== Cross-instance LED driver registry =====
         //
@@ -45,11 +45,9 @@ namespace Azom.Devices.Led
         // ever "live" — the one whose ExpectedDevice matches the currently
         // connected wheel — but the static writers (HardwareApplier, UI handlers) need
         // to invalidate the *live* one's cache without knowing which instance that is.
-        // The registry plus IsLiveAnywhere() / InvalidateLiveCacheAny() give them a
-        // single chokepoint that DTRT regardless of which driver is currently
-        // forwarding frames.
-        private static readonly List<MozaLedDeviceManager> s_instances = new List<MozaLedDeviceManager>();
-        private static readonly object s_instancesLock = new object();
+        // The LedDriverBase registry plus IsLiveAnywhere() / InvalidateLiveCacheAny()
+        // give them a single chokepoint that DTRT regardless of which driver is
+        // currently forwarding frames.
 
         // Last UTC tick at which any live (non-keepalive) wire frame went out from any
         // MozaLedDeviceManager. Used by HardwareApplier and UI handlers to gate static
@@ -98,32 +96,8 @@ namespace Azom.Devices.Led
         /// </summary>
         internal static void InvalidateLiveCacheAny(LedKind kind)
         {
-            lock (s_instancesLock)
-            {
-                foreach (var inst in s_instances)
-                    inst.InvalidateLiveCache(kind);
-            }
-        }
-
-        /// <summary>
-        /// Drive every registered driver's keepalive. Called from the plugin's LED
-        /// keepalive timer — the re-feed must survive SimHub's LED pipeline going quiet,
-        /// which is the whole reason it no longer rides <c>Display()</c>. Each instance
-        /// re-checks <see cref="IsConnected"/>, so the model-specific drivers that aren't
-        /// the attached wheel no-op. The registry snapshot is taken under the lock and
-        /// released before ticking: HardwareApplier and UI handlers take the same lock,
-        /// and emitting under it would couple them to the wire.
-        /// </summary>
-        internal static void TickKeepaliveAll()
-        {
-            MozaLedDeviceManager[] snapshot;
-            lock (s_instancesLock)
-            {
-                if (s_instances.Count == 0) return;
-                snapshot = s_instances.ToArray();
-            }
-            foreach (var inst in snapshot)
-                inst.TickKeepalive();
+            foreach (var inst in Drivers<MozaLedDeviceManager>())
+                inst.InvalidateLiveCache(kind);
         }
 
         /// <summary>
@@ -134,13 +108,7 @@ namespace Azom.Devices.Led
                          double KnobFedSec, int Skips, int KnobActiveMask, bool RpmOwned,
                          bool BtnOwned, bool HostClosed)? LiveKeepaliveSnapshot()
         {
-            MozaLedDeviceManager[] snapshot;
-            lock (s_instancesLock)
-            {
-                if (s_instances.Count == 0) return null;
-                snapshot = s_instances.ToArray();
-            }
-            foreach (var inst in snapshot)
+            foreach (var inst in Drivers<MozaLedDeviceManager>())
             {
                 if (!inst.IsConnected()) continue;
                 long now = DateTime.UtcNow.Ticks;
@@ -153,7 +121,7 @@ namespace Azom.Devices.Led
                         Volatile.Read(ref inst._lastKnobBitmask),
                         Volatile.Read(ref inst._rpmOwned),
                         Volatile.Read(ref inst._btnOwned),
-                        inst._hostClosed);
+                        inst.HostClosed);
             }
             return null;
         }
@@ -182,46 +150,16 @@ namespace Azom.Devices.Led
         private static string DashFlagColorCommand(int i)
             => i < s_dashFlagColorCommands.Length ? s_dashFlagColorCommands[i] : "dash-flag-color" + (i + 1);
 
-        private void RegisterInstance()
-        {
-            lock (s_instancesLock)
-            {
-                if (!s_instances.Contains(this)) s_instances.Add(this);
-            }
-        }
-
-        private void UnregisterInstance()
-        {
-            lock (s_instancesLock)
-            {
-                s_instances.Remove(this);
-            }
-        }
-
         private void NoteLiveSend()
         {
             Interlocked.Exchange(ref s_lastLiveSendUtcTicks, DateTime.UtcNow.Ticks);
         }
 
-        public MozaLedDeviceManager()
-        {
-            RegisterInstance();
-        }
-
-        // Set by SimHub's Close(), cleared by the next Display(). SimHub calls Close()
-        // every tick its LED module isn't running (device disabled, monitor-off suspend,
-        // primary device missing) and later resumes Display() on this same instance, so
-        // Close() pauses the keepalive rather than dropping us from the registry.
-        private volatile bool _hostClosed;
 
         private Color[]? _lastLeds;
         private Color[]? _lastButtons;
         private readonly Color[] _lastFlagColors = new Color[MozaDeviceConstants.FlagLedCount];
         private bool _lastFlagColorsPrimed;
-        private LedDeviceState _lastState = SimHubLedCompat.CreateState(
-            Array.Empty<Color>(), Array.Empty<Color>(), Array.Empty<Color>(),
-            Array.Empty<Color>(), Array.Empty<Color>(), Array.Empty<Color>(),
-            1.0, 1.0, 1.0, 1.0);
 
         private Color[]? _lastKnobs;
 
@@ -344,69 +282,11 @@ namespace Azom.Devices.Led
         /// </summary>
         public WheelDeviceRef? ExpectedDevice { get; set; }
 
-        public LedModuleSettings LedModuleSettings { get; set; } = null!;
-
-        public LedDeviceState LastState => _lastState;
-
-        private bool _wasConnected;
-
-        // The AzomPlugin instance this driver last saw. SimHub's game-switch plugin
-        // reload builds a new AzomPlugin, but this driver is owned by the device
-        // extension and survives — so a reload is invisible to _wasConnected.
-        private AzomPlugin? _lastPluginInstance;
 
         // Last-seen firmware LED mode per group, for the live-cache invalidation edge.
         private int _lastButtonsLedMode = int.MinValue;
         private int _lastKnobLedMode = int.MinValue;
 
-        public event EventHandler? BeforeDisplay;
-        public event EventHandler? AfterDisplay;
-        public event EventHandler? OnConnect;
-#pragma warning disable CS0067 // Required by ILedDeviceManager interface
-        public event EventHandler? OnError;
-#pragma warning restore CS0067
-        public event EventHandler? OnDisconnect;
-
-        /// <summary>
-        /// Check current detection state and fire OnConnect/OnDisconnect if it changed.
-        /// Called from device extension's DataUpdate() every frame.
-        /// </summary>
-        internal void UpdateConnectionState()
-        {
-            // Plugin-reload edge. SimHub swaps in a new AzomPlugin on a game switch
-            // while this driver (and its device extension) lives on, and the outgoing
-            // End() blanked the wheel LEDs on the still-open wire via
-            // HardwareApplier.ClearLedsOnHardware. Every cache below therefore
-            // describes a state the wheel no longer holds, and the change-detection
-            // guards in Display() would suppress the first re-send. Detection never
-            // dropped, so _wasConnected sees no edge — key off plugin identity
-            // instead and treat it exactly like a reconnect. Null (the window
-            // between End() and Init()) is not an edge.
-            var plugin = AzomPlugin.Instance;
-            if (plugin != null && !ReferenceEquals(plugin, _lastPluginInstance))
-            {
-                if (_lastPluginInstance != null)
-                {
-                    MozaLog.Debug("[AZOM] LED driver: plugin instance changed (reload) — re-arming LED caches");
-                    ResetCachedLedState();
-                }
-                _lastPluginInstance = plugin;
-            }
-
-            bool connected = IsConnected();
-            if (connected == _wasConnected) return;
-            _wasConnected = connected;
-
-            if (connected)
-            {
-                OnConnect?.Invoke(this, EventArgs.Empty);
-            }
-            else
-            {
-                ResetCachedLedState();
-                OnDisconnect?.Invoke(this, EventArgs.Empty);
-            }
-        }
 
         /// <summary>
         /// Drop every cached LED frame / bitmask / keepalive stamp so the next
@@ -415,7 +295,7 @@ namespace Azom.Devices.Led
         /// Called on a detection-loss edge and on a plugin-reload edge — both leave
         /// these caches describing hardware state that no longer holds.
         /// </summary>
-        private void ResetCachedLedState()
+        protected override void ResetCachedLedState()
         {
             _lastLeds = null;
             _lastButtons = null;
@@ -455,7 +335,7 @@ namespace Azom.Devices.Led
 
         /// <summary>Drives the attached wheel's LEDs: its own device, or device 1 of its
         /// model standing in (see <see cref="IsDeviceConnected"/>).</summary>
-        public bool IsConnected() => IsDeviceConnected(AzomPlugin.Instance, ExpectedDevice, standIn: true);
+        public override bool IsConnected() => IsDeviceConnected(AzomPlugin.Instance, ExpectedDevice, standIn: true);
 
         /// <summary>The attached wheel is this driver's own device (no stand-in).</summary>
         internal bool IsAttached() => IsDeviceConnected(AzomPlugin.Instance, ExpectedDevice);
@@ -522,7 +402,7 @@ namespace Azom.Devices.Led
 
         // Surfaced on the LEDs tab's connection status. ES wheels answer no serial
         // read, so fall back to the MCU UID as the base does.
-        public string GetSerialNumber()
+        public override string GetSerialNumber()
         {
             var d = AzomPlugin.Instance?.Data;
             if (d == null) return "";
@@ -533,7 +413,7 @@ namespace Azom.Devices.Led
         }
 
         // Wheel and display MCUs run separate firmware; SimHub has one field for both.
-        public string GetFirmwareVersion()
+        public override string GetFirmwareVersion()
         {
             var p = AzomPlugin.Instance;
             var d = p?.Data;
@@ -546,13 +426,7 @@ namespace Azom.Devices.Led
             return $"{wheel} (display {d.DisplayFwVersionText})";
         }
 
-        public object GetDriverInstance() => this;
 
-        public void Close() { _hostClosed = true; }
-
-        /// <summary>Drop this driver from the keepalive registry. Called by the owning
-        /// extension's End(), never by SimHub (see <see cref="_hostClosed"/>).</summary>
-        internal void Release() { UnregisterInstance(); }
 
         // Allocation-free Color[] equality. SequenceEqual allocates two
         // enumerators per call; this runs on every Display() frame.
@@ -622,10 +496,7 @@ namespace Azom.Devices.Led
         /// <see cref="NoteCleared"/>.</summary>
         internal static void NoteClearedAny()
         {
-            MozaLedDeviceManager[] snapshot;
-            lock (s_instancesLock)
-                snapshot = s_instances.ToArray();
-            foreach (var inst in snapshot)
+            foreach (var inst in Drivers<MozaLedDeviceManager>())
                 inst.NoteCleared();
         }
 
@@ -650,60 +521,13 @@ namespace Azom.Devices.Led
             }
         }
 
-        public void ResetDetection() { }
 
-        public void SerialPortCanBeScanned(object sender, SerialDashController.ScanArgs e) { }
 
-        public IPhysicalMapper GetPhysicalMapper() => new NeutralLedsMapper();
 
-        public ILedDriverBase? GetLedDriver() => null;
 
-        /// <summary>
-        /// SimHub &lt;= 9.11.x <c>ILedDeviceManager.Display</c>, which has no
-        /// <c>overrideState</c> channel. Declared alongside the current overload so one
-        /// DLL serves both host generations — the CLR binds an implicitly-implemented
-        /// interface method by name and signature at type-load time, so each SimHub
-        /// build picks the overload its own interface declares. Dead code on 9.12+.
-        /// Drop this once 9.11.x is no longer supported (see SimHubLedCompat).
-        ///
-        /// <c>virtual</c> is load-bearing, not style: the CLR fills an interface slot only
-        /// from a public *virtual* method (ECMA-335 II.12.2). Roslyn marks the overload
-        /// matching the compile-time interface virtual automatically, but this one matches
-        /// no interface we compile against, so without the keyword it stays non-virtual and
-        /// 9.11.x still fails type load with the error this whole shim exists to avoid.
-        /// </summary>
-        public virtual void Display(
-            Func<Color[]> leds,
-            Func<Color[]> buttons,
-            Func<Color[]> encoders,
-            Func<Color[]> matrix,
-            Func<Color[]> rawState,
-            bool forceRefresh,
-            Func<object>? extraData = null,
-            double rpmBrightness = 1.0,
-            double buttonsBrightness = 1.0,
-            double encodersBrightness = 1.0,
-            double matrixBrightness = 1.0)
-            => Display(leds, buttons, encoders, matrix, rawState, SimHubLedCompat.NoOverrides,
-                forceRefresh, extraData,
-                rpmBrightness, buttonsBrightness, encodersBrightness, matrixBrightness);
 
-        public void Display(
-            Func<Color[]> leds,
-            Func<Color[]> buttons,
-            Func<Color[]> encoders,
-            Func<Color[]> matrix,
-            Func<Color[]> rawState,
-            Func<Color[]> overrideState,
-            bool forceRefresh,
-            Func<object>? extraData = null,
-            double rpmBrightness = 1.0,
-            double buttonsBrightness = 1.0,
-            double encodersBrightness = 1.0,
-            double matrixBrightness = 1.0)
+        protected override void Render(in LedFrame frame)
         {
-            BeforeDisplay?.Invoke(this, EventArgs.Empty);
-            _hostClosed = false;
 
             // Released in the finally below. Taken just before the send region so the
             // keepalive timer can't interleave its replay between a colour chunk and the
@@ -712,16 +536,14 @@ namespace Azom.Devices.Led
 
             try
             {
-                var ledColors = leds?.Invoke() ?? Array.Empty<Color>();
-                var buttonColors = buttons?.Invoke() ?? Array.Empty<Color>();
-                var encoderColors = encoders?.Invoke() ?? Array.Empty<Color>();
-                var matrixColors = matrix?.Invoke() ?? Array.Empty<Color>();
-                var rawColors = rawState?.Invoke() ?? Array.Empty<Color>();
-                var overrideColors = overrideState?.Invoke() ?? Array.Empty<Color>();
-
-                _lastState = SimHubLedCompat.CreateState(
-                    ledColors, buttonColors, encoderColors, matrixColors, rawColors, overrideColors,
-                    rpmBrightness, buttonsBrightness, encodersBrightness, matrixBrightness);
+                var ledColors = frame.Leds;
+                var buttonColors = frame.Buttons;
+                var encoderColors = frame.Encoders;
+                var rawColors = frame.Raw;
+                var overrideColors = frame.Override;
+                double rpmBrightness = frame.RpmBrightness, buttonsBrightness = frame.ButtonsBrightness;
+                double encodersBrightness = frame.EncodersBrightness;
+                bool forceRefresh = frame.ForceRefresh;
 
                 var plugin = AzomPlugin.Instance;
                 if (plugin == null || !plugin.Data.IsConnected)
@@ -1323,7 +1145,6 @@ namespace Azom.Devices.Led
             finally
             {
                 if (emitLockHeld) Monitor.Exit(_emitLock);
-                AfterDisplay?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -1349,9 +1170,9 @@ namespace Azom.Devices.Led
         /// 8 s stall mid-race against a 100 s setting). Every guard Display() applies
         /// above its old keepalive block is therefore re-evaluated here.</para>
         /// </summary>
-        internal void TickKeepalive()
+        internal override void TickKeepalive()
         {
-            if (AzomPlugin.IsShuttingDown || _hostClosed) return;
+            if (AzomPlugin.IsShuttingDown || HostClosed) return;
 
             var plugin = AzomPlugin.Instance;
             if (plugin == null || !plugin.Data.IsConnected) return;

@@ -424,15 +424,8 @@ namespace Azom
         /// </summary>
         private void TickLedKeepalive()
         {
-            try { Devices.Led.MozaLedDeviceManager.TickKeepaliveAll(); }
-            catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel LED keepalive tick failed: {ex.Message}"); }
-
-            try { Devices.Led.MozaDashLedDeviceManager.Latest?.TickKeepalive(); }
-            catch (Exception ex) { MozaLog.Warn($"[AZOM] Dash LED keepalive tick failed: {ex.Message}"); }
-
-            // Base ambient strips + FCS button LEDs.
-            try { Devices.Led.MozaMaskLedDeviceManager.TickKeepaliveAll(); }
-            catch (Exception ex) { MozaLog.Warn($"[AZOM] Base/FCS LED keepalive tick failed: {ex.Message}"); }
+            // Wheel, dash rim, base ambient strips, FCS button LEDs; each driver guards its own.
+            Devices.Led.LedDriverBase.TickKeepaliveAll();
         }
 
         // Display-UID re-asks this wheel session; 12 × 5 s ≈ a tracked read's 60 s sunset.

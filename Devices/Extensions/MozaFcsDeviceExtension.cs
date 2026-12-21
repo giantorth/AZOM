@@ -21,8 +21,6 @@ namespace Azom.Devices.Extensions
 
         protected override string LogLabel => "fcs";
         protected override MozaFcsLedDeviceManager CreateDriver() => new MozaFcsLedDeviceManager();
-        protected override void UpdateDriverConnection(MozaFcsLedDeviceManager driver) => driver.UpdateConnectionState();
-        protected override void ReleaseDriver(MozaFcsLedDeviceManager driver) => driver.Release();
 
         // The generated definition declares six button LEDs; set the module count too
         // (the wheel extension does the same).

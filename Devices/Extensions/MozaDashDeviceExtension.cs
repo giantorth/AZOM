@@ -22,9 +22,6 @@ namespace Azom.Devices.Extensions
 
         protected override string LogLabel => "dash";
         protected override MozaDashLedDeviceManager CreateDriver() => new MozaDashLedDeviceManager();
-        protected override void UpdateDriverConnection(MozaDashLedDeviceManager driver) => driver.UpdateConnectionState();
-        // Release clears the Latest diagnostics static.
-        protected override void ReleaseDriver(MozaDashLedDeviceManager driver) => driver.Release();
 
         public override void Init(PluginManager pluginManager)
         {

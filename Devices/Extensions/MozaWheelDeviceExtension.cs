@@ -20,14 +20,9 @@ namespace Azom.Devices.Extensions
     /// then bridges computed LED colors to MOZA hardware via the plugin's serial protocol.
     /// Also provides per-game profile persistence through GetSettings()/SetSettings().
     /// </summary>
-    internal class MozaWheelDeviceExtension : DeviceExtension
+    internal class MozaWheelDeviceExtension : MozaLedDeviceExtensionBase<MozaLedDeviceManager>
     {
         private MozaWheelExtensionSettings _settings = new MozaWheelExtensionSettings();
-        private MozaLedDeviceManager? _ledDriver;
-        private bool _driverInjected;
-        // Injection target + SimHub's original driver, restored in End().
-        private LedModuleSettings? _injectedSettings;
-        private object? _originalDriver;
         // Last applied button count, used to detect when the source-of-truth
         // WheelModelInfo has changed and a fresh apply is needed. -1 = never
         // applied. Replaces a prior bool latch that one-shot-set the count
@@ -68,70 +63,21 @@ namespace Azom.Devices.Extensions
             pluginManager.AttachDelegate(
                 LinkedDevice.DeviceDescriptor.Name + "_MozaWheelActive",
                 this.GetType(),
-                () => _ledDriver?.IsAttached() ?? false);
+                () => LedDriver?.IsAttached() ?? false);
         }
 
-        // Latched when the host has no DeviceDriver setter: DataUpdate retries the
-        // injection at 60 Hz until _driverInjected, and each attempt used to
-        // construct a manager (registered in a static list) before finding out.
-        private bool _injectionGaveUp;
+        protected override string LogLabel => "wheel";
 
-        private string DeviceName => LinkedDevice?.DeviceDescriptor?.Name ?? "?";
+        protected override MozaLedDeviceManager CreateDriver() => new MozaLedDeviceManager { ExpectedDevice = _device };
 
-        /// <summary>
-        /// Find the LedModuleDevice sub-device and replace its DeviceDriver
-        /// with our MozaLedDeviceManager that always reports connected.
-        /// This enables SimHub's LED effects configuration UI.
-        /// </summary>
-        private void InjectLedDriver()
+        // Button / knob LED counts are THIS extension's model (resolved from
+        // DeviceTypeID), not whichever wheel happens to be attached. See ResolveModelInfo().
+        protected override void OnInjected(LedModuleDevice lmd)
         {
-            if (_driverInjected || _injectionGaveUp) return;
-
-            try
-            {
-                foreach (var instance in LinkedDevice.GetInstances())
-                {
-                    if (instance is LedModuleDevice lmd && lmd.ledModuleSettings != null)
-                    {
-                        if (!LedDriverInjection.CanInject)
-                        {
-                            _injectionGaveUp = true;
-                            MozaLog.Warn("[AZOM] Could not find DeviceDriver setter on LedModuleSettings");
-                            return;
-                        }
-
-                        _ledDriver = new MozaLedDeviceManager();
-                        _ledDriver.ExpectedDevice = _device;
-                        _ledDriver.LedModuleSettings = lmd.ledModuleSettings;
-
-                        {
-                            _injectedSettings = lmd.ledModuleSettings;
-                            _originalDriver = LedDriverInjection.Swap(lmd.ledModuleSettings, _ledDriver);
-                            _driverInjected = true;
-
-                            // Expose button LEDs — count is THIS extension's model
-                            // (resolved from DeviceTypeID), not whichever wheel happens
-                            // to be attached right now. See ResolveModelInfo().
-                            var modelInfoNow = ResolveModelInfo();
-                            if (modelInfoNow != null)
-                                ApplyCounts(lmd.ledModuleSettings, modelInfoNow);
-
-                            AzomPlugin.DeviceExtensionActive = true;
-
-                            MozaLog.Debug("[AZOM] Injected virtual LED driver — effects UI should be available");
-                        }
-                        return;
-                    }
-                }
-                // Retried every DataUpdate until injected, so repeat-suppressed.
-                MozaLog.DebugIfChanged("wheel-ext-nolmd:" + DeviceName,
-                    $"[AZOM] No LedModuleDevice found on device instance ({DeviceName})");
-            }
-            catch (Exception ex)
-            {
-                MozaLog.ErrorIfChanged("wheel-ext-inject:" + DeviceName,
-                    $"[AZOM] Error injecting LED driver ({DeviceName}): {ex.Message}");
-            }
+            var modelInfoNow = ResolveModelInfo();
+            if (modelInfoNow != null)
+                ApplyCounts(lmd.ledModuleSettings, modelInfoNow);
+            AzomPlugin.DeviceExtensionActive = true;
         }
 
         public override void End(PluginManager pluginManager)
@@ -144,28 +90,16 @@ namespace Azom.Devices.Extensions
             AzomPlugin.WheelDeviceExtensionEnded(_device);
             MozaLog.Debug("[AZOM] Device extension ended");
 
-            // Restore SimHub's original driver, then drop ours from the static
-            // instance registry so neither is retained for the process lifetime
-            // after the device detaches; reset the latch so a re-attach
-            // re-injects a fresh driver.
-            LedDriverInjection.Restore(_injectedSettings, _ledDriver, _originalDriver);
-            _injectedSettings = null;
-            _originalDriver = null;
-            try { _ledDriver?.Release(); } catch { }
-            _ledDriver = null;
-            _driverInjected = false;
+            // Restore SimHub's original driver, then drop ours from the registry so
+            // neither is retained after the device detaches; a re-attach re-injects.
+            RestoreLedDriver();
         }
 
         public override void DataUpdate(PluginManager pluginManager, ref GameData data)
         {
-            // LED forwarding happens in MozaLedDeviceManager.Display() —
-            // SimHub calls it directly as part of its LED pipeline.
-            // Inject here (not Init) so LedModuleDevice.SetSettings() has already run.
-            if (!_driverInjected)
-                InjectLedDriver();
-
-            // Notify SimHub when detection state changes so it resumes/pauses Display() calls
-            _ledDriver?.UpdateConnectionState();
+            // LED forwarding happens in MozaLedDeviceManager.Display() — SimHub calls
+            // it directly as part of its LED pipeline.
+            base.DataUpdate(pluginManager, ref data);
 
             // Re-apply counts whenever the resolved WheelModelInfo's layout
             // changes. For known-model extensions the resolved info is fixed
@@ -173,7 +107,7 @@ namespace Azom.Devices.Extensions
             // __old__ extensions the resolved info changes with the currently
             // attached wheel, so this loop handles wheel hot-swap re-binding
             // without a separate watchdog.
-            if (_driverInjected)
+            if (LedDriver != null)
             {
                 var modelInfo = ResolveModelInfo();
                 if (modelInfo != null

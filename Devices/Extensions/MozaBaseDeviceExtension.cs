@@ -28,14 +28,9 @@ namespace Azom.Devices.Extensions
     /// that receives ShakeIt's mixed output, and the sub-device is then dropped
     /// (<see cref="TakeOverConnectionSubDevice"/>). See MozaBaseHapticsBridge.
     /// </summary>
-    internal class MozaBaseDeviceExtension : DeviceExtension
+    internal class MozaBaseDeviceExtension : MozaLedDeviceExtensionBase<MozaBaseLedDeviceManager>
     {
         private MozaBaseExtensionSettings _settings = new MozaBaseExtensionSettings();
-        private MozaBaseLedDeviceManager? _ledDriver;
-        private bool _driverInjected;
-        // Injection target + SimHub's original driver, restored in End().
-        private LedModuleSettings? _injectedSettings;
-        private object? _originalDriver;
 
         // Haptics composite: the connection sub-device we took over, our manager,
         // and SimHub's original — the manager restored in End().
@@ -44,10 +39,6 @@ namespace Azom.Devices.Extensions
         private object? _originalConnectionManager;
         // Set once a connection sub-device was found and the takeover tried.
         private bool _connectionSwapAttempted;
-        // Same latch for the LED driver swap: without it a host with no
-        // DeviceDriver setter never satisfied ledsDone and InjectDrivers built a
-        // fresh manager on every 60 Hz frame.
-        private bool _ledSwapAttempted;
         // TryEarlyProviderInstall does six reflective reads per call; ~1 Hz is
         // plenty for a re-assert that only matters after a profile switch.
         private int _providerInstallTick = ProviderInstallEveryNFrames;
@@ -97,66 +88,20 @@ namespace Azom.Devices.Extensions
             AzomPlugin.Instance?.BaseSettingsHome?.Settle();
         }
 
-        /// <summary>
-        /// Find the LedModuleDevice sub-device and replace its DeviceDriver
-        /// with our MozaBaseLedDeviceManager that gates connection on the
-        /// runtime base-ambient detection flag.
-        /// </summary>
-        private void InjectDrivers()
-        {
-            if (_driverInjected) return;
+        protected override string LogLabel => "base";
 
-            // Init normally took it over already; retried for a composite that
-            // wasn't finished then.
-            TakeOverConnectionSubDevice();
+        // Connection gated on the runtime base-ambient detection flag.
+        protected override MozaBaseLedDeviceManager CreateDriver()
+            => new MozaBaseLedDeviceManager { ExpectedModelPrefix = _modelPrefix };
 
-            bool sawLeds = false;
-            try
-            {
-                foreach (var instance in LinkedDevice.GetInstances())
-                {
-                    if (!sawLeds && instance is LedModuleDevice lmd && lmd.ledModuleSettings != null)
-                    {
-                        sawLeds = true;
-                        if (!_ledSwapAttempted)
-                        {
-                            _ledSwapAttempted = true;
-                            if (LedDriverInjection.CanInject)
-                            {
-                                _ledDriver = new MozaBaseLedDeviceManager();
-                                _ledDriver.LedModuleSettings = lmd.ledModuleSettings;
-                                _ledDriver.ExpectedModelPrefix = _modelPrefix;
-                                _injectedSettings = lmd.ledModuleSettings;
-                                _originalDriver = LedDriverInjection.Swap(lmd.ledModuleSettings, _ledDriver);
-                                MozaLog.Debug("[AZOM] Injected virtual LED driver for wheel base ambient strip");
-                            }
-                            else
-                            {
-                                MozaLog.Warn("[AZOM] Could not find DeviceDriver setter on LedModuleSettings (base ambient)");
-                            }
-                        }
-                        continue;
-                    }
-                }
+        // Init normally took the connection sub-device over already; retried for a
+        // composite that wasn't finished then.
+        protected override void BeforeInject() => TakeOverConnectionSubDevice();
 
-                // Latch only once everything this composite offers is in hand.
-                // GetInstances() can be empty before SimHub finishes composing the
-                // device, so an empty pass retries on the next tick rather than
-                // giving up (the pre-haptics behaviour).
-                bool ledsDone = !sawLeds || _ledSwapAttempted;
-                if (!(sawLeds || _connectionSwapAttempted) || !ledsDone)
-                    return;
-
-                _driverInjected = true;
-                if (!sawLeds)
-                    MozaLog.Debug("[AZOM] Wheelbase device has no LED module (haptics-only definition)");
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Error($"[AZOM] Error injecting wheelbase drivers: {ex.Message}");
-                _driverInjected = true;   // don't retry a throwing path every frame
-            }
-        }
+        // A composite with a connection sub-device but no LED module is a
+        // haptics-only definition. GetInstances() can be empty before SimHub finishes
+        // composing the device, so a pass with neither keeps retrying.
+        protected override bool NoLedModuleIsFinal => _connectionSwapAttempted;
 
         /// <summary>
         /// Install the LFE channels provider as early as SimHub lets us.
@@ -570,12 +515,7 @@ namespace Azom.Devices.Extensions
 
             // Restore SimHub's original driver and drop ours so neither
             // outlives the extension.
-            LedDriverInjection.Restore(_injectedSettings, _ledDriver, _originalDriver);
-            _injectedSettings = null;
-            _originalDriver = null;
-            try { _ledDriver?.Release(); } catch { }
-            _ledDriver = null;
-            _ledSwapAttempted = false;
+            RestoreLedDriver();
 
             LedDriverInjection.RestoreConnectionManager(
                 _connectionDevice, _connectionManager, _originalConnectionManager);
@@ -592,18 +532,11 @@ namespace Azom.Devices.Extensions
             _legacyImportTick = 0;
             _hapticsRestoreSettled = false;
             _hapticsRestoreTick = 0;
-
-            _driverInjected = false;
         }
 
         public override void DataUpdate(PluginManager pluginManager, ref GameData data)
         {
-            // Inject here (not Init) so LedModuleDevice.SetSettings() has already run.
-            if (!_driverInjected)
-                InjectDrivers();
-
-            // Notify SimHub when detection state changes so it resumes/pauses Display() calls
-            _ledDriver?.UpdateConnectionState();
+            base.DataUpdate(pluginManager, ref data);
 
             // Haptics composite only (the motors sub-device comes with
             // HapticsFeature). Looked up here rather than in the one-shot
