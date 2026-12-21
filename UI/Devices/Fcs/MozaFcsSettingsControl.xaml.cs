@@ -24,7 +24,6 @@ namespace Azom.Devices.Ui
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
 
-        private readonly DevicePageHost _host;
         private DispatcherTimer? _liveTimer;
         private ActiveButtonsRenderer? _activeButtons;
         private Border[]? _colorSwatches;
@@ -73,7 +72,7 @@ namespace Azom.Devices.Ui
                 BuildModeRows();
                 _colorSwatches = BuildColorRow();
             }
-            _host = new DevicePageHost(this, () => _plugin, "FCS", Refresh);
+            new DevicePageHost(this, () => _plugin, "FCS", Refresh);
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }

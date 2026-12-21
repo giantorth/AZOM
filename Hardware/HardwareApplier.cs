@@ -88,12 +88,6 @@ namespace Azom.Hardware
         /// when the key has never been seen.</summary>
         internal (long? Cached, long? Desired) WheelCfgDiag(string key) => s_wheelCfg.Diag(key);
 
-        /// <summary>Peek the change gate WITHOUT recording — for "should I call the writer"
-        /// decisions where the writer itself owns the gate (see
-        /// <see cref="WriteKnobRingColors"/>). Recording here would consume the change and
-        /// make the writer's own gate return false.</summary>
-        private bool WheelCfgDiffers(string key, long value) => s_wheelCfg.Differs(key, value);
-
         /// <summary>
         /// Prime the wheel write cache with a value the WHEEL ITSELF reported, so a
         /// profile that already matches the device writes nothing.

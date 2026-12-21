@@ -31,9 +31,7 @@ namespace Azom.Devices.Ui
     public partial class DashboardManagementControl : UserControl
     {
         private AzomPlugin? _plugin;
-        private MozaDeviceManager? _device;
         private MozaData? _data;
-        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
 
@@ -175,9 +173,7 @@ namespace Azom.Devices.Ui
         {
             _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
-            _device = _plugin.DeviceManager;
             _data = _plugin.Data;
-            _settings = _plugin.Settings;
 
             // Re-subscribe to dashboard events when plugin instance changes (Refresh tick self-heals on reload).
             if (subscribe && !ReferenceEquals(_dashEventSubscribedPlugin, _plugin))

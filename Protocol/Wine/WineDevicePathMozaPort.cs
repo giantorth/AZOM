@@ -47,14 +47,12 @@ namespace Azom.Protocol
         private readonly object _gate = new object();
         private IntPtr _handle = INVALID_HANDLE;
         private volatile bool _closed;
-        private readonly string _path;
 
         /// <summary>Open and configure the device. Throws on failure (the caller
         /// classifies it exactly like a SerialPort open failure). The caller must
         /// have run <see cref="WarmUpEndpoint"/> for this attempt.</summary>
         public WineDevicePathMozaPort(string devicePath)
         {
-            _path = devicePath;
             MozaLog.Debug("[AZOM] WineDevicePathPort: CreateFile");
             IntPtr h = CreateFileW(devicePath, GENERIC_READ | GENERIC_WRITE, 0, IntPtr.Zero,
                 OPEN_EXISTING, 0, IntPtr.Zero);

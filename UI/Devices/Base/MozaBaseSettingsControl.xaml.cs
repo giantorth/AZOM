@@ -14,13 +14,9 @@ namespace Azom.Devices.Ui
     public partial class MozaBaseSettingsControl : UserControl
     {
         private AzomPlugin? _plugin;
-        private MozaDeviceManager? _device;
         private MozaData? _data;
-        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
-
-        private readonly DevicePageHost _host;
 
         // Per-LED swatch rows, rebuilt when the resolved strip length changes (it
         // is unknown until the base model name arrives) or when the active idle
@@ -50,17 +46,14 @@ namespace Azom.Devices.Ui
             }
             DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, DeviceProfileList);
 
-            _host = new DevicePageHost(this, () => _plugin, "Base", Refresh, refreshOnLoad: true);
+            new DevicePageHost(this, () => _plugin, "Base", Refresh, refreshOnLoad: true);
         }
-
 
         private bool ResolvePlugin()
         {
             _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
-            _device = _plugin.DeviceManager;
             _data = _plugin.Data;
-            _settings = _plugin.Settings;
             return true;
         }
 
@@ -116,7 +109,6 @@ namespace Azom.Devices.Ui
                     BrightnessValue.Text = $"{(int)BrightnessSlider.Value}";
                     SleepTimeoutSlider.Value = Clamp(data.BaseAmbientSleepTimeout, 0, (int)SleepTimeoutSlider.Maximum);
                     SleepTimeoutValue.Text = $"{(int)SleepTimeoutSlider.Value}";
-
 
                     RefreshEffectRows();
                     RefreshPerLedSwatches();

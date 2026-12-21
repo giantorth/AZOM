@@ -26,12 +26,9 @@ namespace Azom.Devices.Ui
         private AzomPlugin? _plugin;
         private MozaDeviceManager? _device;
         private MozaData? _data;
-        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
         private bool _swatchesBuilt;
-
-        private readonly DevicePageHost _host;
 
         /// <summary>
         /// Wheel device this control's device instance represents (resolved from the
@@ -65,11 +62,10 @@ namespace Azom.Devices.Ui
                     BuildColorSwatches();
             }
 
-            _host = new DevicePageHost(this, () => _plugin, "Wheel", RefreshWheel);
+            new DevicePageHost(this, () => _plugin, "Wheel", RefreshWheel);
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }
-
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
@@ -191,7 +187,6 @@ skipReadByMode:
             if (_plugin == null) return false;
             _device = _plugin.DeviceManager;
             _data = _plugin.Data;
-            _settings = _plugin.Settings;
             return true;
         }
 

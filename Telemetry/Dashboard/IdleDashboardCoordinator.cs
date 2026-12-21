@@ -39,7 +39,6 @@ namespace Azom.Telemetry
         // Serialises engage/disengage across PollStatus, the game-start nudge, the UI
         // and the profile-apply holds. Reentrant (Hold* runs inside a tick's restore).
         private readonly object _tickLock = new object();
-        private readonly object _settingsLock = new object();
 
         private sealed class NameEngagement
         {

@@ -14,14 +14,10 @@ namespace Azom.Devices.Ui
     public partial class MozaDashSettingsControl : UserControl
     {
         private AzomPlugin? _plugin;
-        private MozaDeviceManager? _device;
         private MozaData? _data;
-        private AzomPluginSettings? _settings;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
         private bool _suppressEvents => _suppressor.Suppressed;
         private bool _swatchesBuilt;
-
-        private readonly DevicePageHost _host;
 
         // Color swatch references
         private readonly Border[] _dashRpmColorSwatches = new Border[10];
@@ -45,17 +41,14 @@ namespace Azom.Devices.Ui
                 ResolvePlugin();
             }
 
-            _host = new DevicePageHost(this, () => _plugin, "Dash", RefreshDash);
+            new DevicePageHost(this, () => _plugin, "Dash", RefreshDash);
         }
-
 
         private bool ResolvePlugin()
         {
             _plugin = AzomPlugin.Instance;
             if (_plugin == null) return false;
-            _device = _plugin.DeviceManager;
             _data = _plugin.Data;
-            _settings = _plugin.Settings;
             return true;
         }
 

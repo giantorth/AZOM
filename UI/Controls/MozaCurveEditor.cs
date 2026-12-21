@@ -766,7 +766,6 @@ namespace MozaControls
         private const double PadTop = 14;
         private const double PadBottom = 32;
         private const double XLabelWidth = 32;      // Width of each X-axis label TextBlock
-        private const double YLabelWidth = 26;      // Width of each Y-axis label TextBlock
         private const double XLabelTopOffset = 4;   // Pixels below plot bottom
         // Draggable node diameter. Big enough to host the current value
         // (e.g. "100", "400") at FontMono 11pt inside the circle while

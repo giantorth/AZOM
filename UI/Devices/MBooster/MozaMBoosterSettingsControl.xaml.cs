@@ -17,7 +17,6 @@ namespace Azom.Devices.Ui
     public partial class MozaMBoosterSettingsControl : UserControl
     {
         private AzomPlugin? _plugin;
-        private readonly DevicePageHost _host;
 
         public MozaMBoosterSettingsControl()
         {
@@ -25,9 +24,8 @@ namespace Azom.Devices.Ui
             DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, DeviceProfileList);
             _plugin = AzomPlugin.Instance;
 
-            _host = new DevicePageHost(this, () => _plugin, "mBooster", Refresh, refreshOnLoad: true);
+            new DevicePageHost(this, () => _plugin, "mBooster", Refresh, refreshOnLoad: true);
         }
-
 
         private void Refresh()
         {
