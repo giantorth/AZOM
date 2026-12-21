@@ -72,6 +72,7 @@ namespace Azom.Integration
         private readonly ComboBox _useCalibrated = new ComboBox { MinWidth = 140, Margin = new Thickness(8, 0, 0, 0) };
         private readonly StackPanel _useCalibratedRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
         private readonly TitledSlider _trigger;
+        private readonly UIElement _bitePointSection;
         private readonly IClutchBitePointSettings _effect;
         private bool _refreshing;
 
@@ -117,8 +118,9 @@ namespace Azom.Integration
             var root = new StackPanel();
             root.Children.Add(EditorSections.Section(Strings.Section_ShakeItClutch,
                 sourceRow, _sourceFormulaText, _hidPicker));
-            root.Children.Add(EditorSections.Section(Strings.Section_BitePoint,
-                header, _useCalibratedRow, _trigger));
+            _bitePointSection = EditorSections.Section(Strings.Section_BitePoint,
+                header, _useCalibratedRow, _trigger);
+            root.Children.Add(_bitePointSection);
             Content = root;
 
             _reset.Click += (s, e) =>
@@ -152,6 +154,12 @@ namespace Azom.Integration
             _timer.Tick += (s, e) => Refresh();
             Loaded += (s, e) => { Refresh(); _timer.Start(); };
             Unloaded += (s, e) => _timer.Stop();
+        }
+
+        /// <summary>Show the Bite Point section; the Clutch section always shows.</summary>
+        public bool ShowsBitePoint
+        {
+            set => _bitePointSection.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void EditFormula()

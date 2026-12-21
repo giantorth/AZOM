@@ -26,6 +26,7 @@ All notable changes to the AZOM plugin are documented here.
 - **PitHouse preset import is an icon beside the profile selector, replacing the Import tab;** the wheelbase and mBooster device pages import into their own profiles while they hold those settings.
 - **The Hub tab is merged into the Status tab;** devices are listed as a tree under the wheelbase, hub, S12 or mBooster they connect through, with each occupied hub port and its link loss, and the chained and passive pedals behind each mBooster.
 - **Connection off releases every MOZA device;** the CM2 dash, HMA150, mBooster, S12, standalone pedals, handbrake, shifters, FCS and HID inputs are let go too, not only the wheelbase, AB9 and hub.
+- **Clutch Engine Vibration plays at engine RPM and only in gear;** Frequency picks Engine RPM (default) or the Min/Max Range, and Min pedal travel keeps it still with no foot on the pedal.
 
 ## Fixed
 

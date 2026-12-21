@@ -1238,5 +1238,7 @@ namespace Azom.Resources
         public static string DeviceStatus_FirmwareUpdate => Get("DeviceStatus_FirmwareUpdate");
         public static string Button_Tare => Get("Button_Tare");
         public static string SliderLabel_PauseHapticsWithoutWheel => Get("SliderLabel_PauseHapticsWithoutWheel");
+        public static string SliderLabel_MinPedalTravel => Get("SliderLabel_MinPedalTravel");
+        public static string Option_EngineFrequencyRpm => Get("Option_EngineFrequencyRpm");
     }
 }

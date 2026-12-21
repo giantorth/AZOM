@@ -124,6 +124,9 @@ namespace Azom
         /// <summary>The bite point in use (0..100) for the current game, vehicle and source, -1 when uncalibrated.</summary>
         internal int CurrentClutchBitePointPct => _currentClutchBitePointPct;
 
+        /// <summary>The game reports a gear: not neutral ("N"/"0") and not empty.</summary>
+        internal static bool IsInGear(string? gear) => !string.IsNullOrEmpty(gear) && gear != "N" && gear != "0";
+
         /// <summary>Whether a standing start can be measured now. Any thread.</summary>
         internal BitePointCalState BitePointCalibrationState => (BitePointCalState)_bitePointCalState;
 
@@ -511,8 +514,7 @@ namespace Azom
 
             bool hasClutch = TryGetBitePointClutchPosition(out double clutch01);
             UpdateAutoBiteFeel(gameKey, data.GameRunning && !data.GamePaused, hasClutch ? clutch01 : double.NaN);
-            string? gear = nd?.Gear;
-            bool inGear = !string.IsNullOrEmpty(gear) && gear != "N" && gear != "0";
+            bool inGear = IsInGear(nd?.Gear);
             bool inGame = key != null && data.GameRunning && !data.GamePaused && nd != null;
             bool ready = inGame && hasClutch && inGear;
             double speedKmh = nd?.SpeedKmh ?? double.NaN;
