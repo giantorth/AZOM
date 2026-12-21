@@ -1,5 +1,6 @@
 using System;
 using Azom.Protocol;
+using Azom.Telemetry.Sessions;
 
 namespace Azom.Telemetry.Frames
 {
@@ -144,21 +145,10 @@ namespace Azom.Telemetry.Frames
                 byte ab2 = (byte)(0x07 + 2 * page);
                 byte ab4 = (byte)(0x05 + 2 * page);
 
-                var configFrame = new byte[] { MozaProtocol.MessageStart, 0x0A, MozaProtocol.TelemetrySendGroup,
-                    MozaProtocol.DeviceWheel, 0x7C, 0x27, 0x0F, 0x80, b2, 0x00, b4, 0x00, 0xFE, 0x01, 0x00 };
-                configFrame[14] = MozaProtocol.CalculateWireChecksum(configFrame);
-
-                var activateFrame = new byte[] { MozaProtocol.MessageStart, 0x0A, MozaProtocol.TelemetrySendGroup,
-                    MozaProtocol.DeviceWheel, 0x7C, 0x23, 0x46, 0x80, ab2, 0x00, ab4, 0x00, 0xFE, 0x01, 0x00 };
-                activateFrame[14] = MozaProtocol.CalculateWireChecksum(activateFrame);
-
-                var configFrame2 = new byte[] { MozaProtocol.MessageStart, 0x06, MozaProtocol.TelemetrySendGroup,
-                    MozaProtocol.DeviceWheel, 0x7C, 0x27, 0x0F, 0x00, z, 0x00, 0x00 };
-                configFrame2[10] = MozaProtocol.CalculateWireChecksum(configFrame2);
-
-                frames[page * 3 + 0] = configFrame;
-                frames[page * 3 + 1] = activateFrame;
-                frames[page * 3 + 2] = configFrame2;
+                frames[page * 3 + 0] = SessionFrames.PortOpen(MozaProtocol.DeviceWheel, b2, b4);
+                frames[page * 3 + 1] = SessionFrames.PortActivate(MozaProtocol.DeviceWheel, ab2, ab4);
+                frames[page * 3 + 2] = MozaFrame.Build(MozaProtocol.TelemetrySendGroup, MozaProtocol.DeviceWheel,
+                    0x7C, 0x27, 0x0F, 0x00, z, 0x00);
             }
 
             _cachedDisplayConfigFrames = frames;

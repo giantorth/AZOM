@@ -775,27 +775,12 @@ namespace Azom.Telemetry.Sessions
             _sender.ConnectionRef.Send(BuildSessionCloseFrame(session));
         }
 
+        // 7C 00 <session> 00 00 00 — len 6: a shorter frame declaring len 6 made the
+        // wheel/sim over-read into the next frame and break the read loop. Targets
+        // the active dashboard device (wheel 0x17 / CM2 0x14|0x12), as
+        // SendSessionOpen does — closing on the wheel left a CM2's stale sessions open.
         private byte[] BuildSessionCloseFrame(byte session)
-        {
-            // Length byte is the payload count (cmd + data, not incl. group/dev/cksum).
-            // Payload is 6 bytes: 7C 00 <session> 00 <ack_lo> <ack_hi>. Must match
-            // len=6 — a shorter frame with len=6 caused the wheel/sim to over-read
-            // and corrupt the next frame in the stream, breaking the read loop.
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x06,
-                // Target the active dashboard device (wheel 0x17 / CM2 0x14|0x12),
-                // matching SendSessionOpen — closing on the wheel left a CM2's
-                // stale sessions open and spammed the wheel with rejected cmds.
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x00,          // type=0x00 (end marker)
-                0x00, 0x00,             // ack_seq = 0 (LE)
-                0x00                    // checksum placeholder
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
-            return frame;
-        }
+            => SessionFrames.End(_sender.TargetDeviceId, session, 0);
 
         internal void SendSessionOpen(byte session, byte port)
         {
@@ -806,21 +791,7 @@ namespace Azom.Telemetry.Sessions
         }
 
         private byte[] BuildSessionOpenFrame(byte session, byte port)
-        {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x81,          // session byte + type (channel open)
-                port, 0x00,             // seq = port (LE)
-                port, 0x00,             // session_id = port (LE)
-                0xFD, 0x02,             // receive_window = 765 (LE)
-                0x00                    // checksum placeholder
-            };
-            frame[14] = MozaProtocol.CalculateWireChecksum(frame);
-            return frame;
-        }
+            => SessionFrames.Open(_sender.TargetDeviceId, session, port);
 
         /// <summary>
         /// Send the paired PORT-OPEN + FT-ACTIVATE control frames that make the
@@ -835,31 +806,8 @@ namespace Azom.Telemetry.Sessions
         /// </summary>
         internal void SendFileTransferActivate(byte ftSession)
         {
-            var portOpen = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x27, 0x0F, 0x80,
-                0x05, 0x00,             // port 5
-                0x03, 0x00,             // session 3
-                0xFE, 0x01,
-                0x00                    // checksum placeholder
-            };
-            portOpen[14] = MozaProtocol.CalculateWireChecksum(portOpen);
-            _sender.ConnectionRef.Send(portOpen);
-
-            var ftActivate = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x23, 0x46, 0x80,
-                (byte)(ftSession + 2), 0x00,
-                ftSession, 0x00,
-                0xFE, 0x01,
-                0x00                    // checksum placeholder
-            };
-            ftActivate[14] = MozaProtocol.CalculateWireChecksum(ftActivate);
-            _sender.ConnectionRef.Send(ftActivate);
+            _sender.ConnectionRef.Send(SessionFrames.PortOpen(_sender.TargetDeviceId, 0x05, 0x03));
+            _sender.ConnectionRef.Send(SessionFrames.PortActivate(_sender.TargetDeviceId, (byte)(ftSession + 2), ftSession));
         }
 
         internal void SendSessionAck(byte session, ushort ackSeq)
@@ -873,17 +821,7 @@ namespace Azom.Telemetry.Sessions
                 Interlocked.Increment(ref _suppressedAckCount);
                 return;
             }
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x05,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0xFC, 0x00,
-                session,
-                (byte)(ackSeq & 0xFF),
-                (byte)(ackSeq >> 8),
-                0x00
-            };
-            frame[9] = MozaProtocol.CalculateWireChecksum(frame);
+            var frame = SessionFrames.Ack(_sender.TargetDeviceId, session, ackSeq);
             // Priority lane: acks must not get buried behind tier-def bursts in
             // the one-shot FIFO. Wheel times out sessions whose acks lag past
             // ~1 s and silently drops them (observed root cause of issue #43
@@ -911,36 +849,13 @@ namespace Azom.Telemetry.Sessions
         /// seq hole that pins the wheel's cumulative ack forever).</returns>
         internal byte[] SendSessionPrime(byte session, ushort seq)
         {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x01,                  // type=0x01 (data chunk)
-                (byte)(seq & 0xFF),
-                (byte)(seq >> 8),
-                0x00, 0x00,                     // ack_seq = 0
-                0x00, 0x00,                     // 2 bytes of empty data (matches Pithouse)
-                0x00                            // checksum placeholder
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
+            // Data chunk with ack_seq 0 + 2 empty data bytes (matches Pithouse).
+            var frame = SessionFrames.Data(_sender.TargetDeviceId, session, seq, new byte[4]);
             _sender.ConnectionRef.Send(frame);
             return frame;
         }
 
         internal void SendSessionEnd(byte session, ushort seq)
-        {
-            var end = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x06,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x00,
-                (byte)(seq & 0xFF), (byte)((seq >> 8) & 0xFF),
-                0x00
-            };
-            end[end.Length - 1] = MozaProtocol.CalculateWireChecksum(end);
-            _sender.ConnectionRef.Send(end);
-        }
+            => _sender.ConnectionRef.Send(SessionFrames.End(_sender.TargetDeviceId, session, seq));
     }
 }
