@@ -102,19 +102,11 @@ namespace Azom.Devices
             && (MozaUsbIds.IsHubPid(_connection.DiscoveredPid)
                 || (_connection.DiscoveredPid == null && _connection.HubProbeSucceeded));
 
-        /// <summary>
-        /// Save a lane's durable device identity beside its port name. Called on
-        /// both the success and the stale-clear path of every lane: the connection
-        /// nulls its id together with its port name, so one unconditional call
-        /// keeps the two in step. Preferred over the port name on reconnect,
-        /// because the port name only holds until the device is replugged.
-        /// </summary>
-        private void PersistDeviceId(MozaSerialConnection conn, Func<string> get, Action<string> set)
+        /// <summary>Save <paramref name="saved"/>'s port and device id after a connect attempt.</summary>
+        private void PersistLanePort(SavedLanePort saved, MozaSerialConnection conn, bool connected)
         {
-            string id = conn.LastDeviceId ?? "";
-            if (get() == id) return;
-            set(id);
-            _plugin.ScheduleSave();
+            if (saved.Persist(conn, connected, _plugin.Settings))
+                _plugin.ScheduleSave();
         }
 
         internal void TryConnect()
@@ -165,30 +157,8 @@ namespace Azom.Devices
                     // forward frames. A wheelbase-bound primary skips this.
                     if (PrimaryBoundToHub)
                         _deviceManager.ReadSetting("hub-port2-loss");
-
-                    // Persist successful port for next launch
-                    var port = _connection.LastPortName;
-                    if (!string.IsNullOrEmpty(port) && _plugin.Settings.LastWheelbasePort != port)
-                    {
-                        _plugin.Settings.LastWheelbasePort = port!;
-                        _plugin.ScheduleSave();
-                    }
                 }
-                else if (!string.IsNullOrEmpty(_plugin.Settings.LastWheelbasePort)
-                         && string.IsNullOrEmpty(_connection.LastPortName))
-                {
-                    // Connect() cleared the cached port (stale / wrong
-                    // device after USB port change). Wipe the persisted
-                    // setting so we don't repeat the stale-port check on
-                    // every reconnect tick.
-                    MozaLog.Info(
-                        $"[AZOM] Cleared stale saved port {_plugin.Settings.LastWheelbasePort}");
-                    _plugin.Settings.LastWheelbasePort = "";
-                    _plugin.ScheduleSave();
-                }
-                PersistDeviceId(_connection,
-                    () => _plugin.Settings.LastWheelbaseDeviceId,
-                    v => _plugin.Settings.LastWheelbaseDeviceId = v);
+                PersistLanePort(SavedLanePort.Wheelbase, _connection, _connection.IsConnected);
             }
             finally
             {
@@ -273,26 +243,8 @@ namespace Azom.Devices
                 // Once per connect so a diagnostics bundle carries the answer even
                 // if the user never opens the AB9 tab's status card.
                 _ab9Manager.RequestStatusProbe();
-
-                // Persist successful port for next launch
-                var port = _ab9Manager.Connection.LastPortName;
-                if (!string.IsNullOrEmpty(port) && _plugin.Settings.LastAb9Port != port)
-                {
-                    _plugin.Settings.LastAb9Port = port!;
-                    _plugin.ScheduleSave();
-                }
             }
-            else if (!string.IsNullOrEmpty(_plugin.Settings.LastAb9Port)
-                     && string.IsNullOrEmpty(_ab9Manager.Connection.LastPortName))
-            {
-                MozaLog.Info(
-                    $"[AZOM/AB9] Cleared stale saved port {_plugin.Settings.LastAb9Port}");
-                _plugin.Settings.LastAb9Port = "";
-                _plugin.ScheduleSave();
-            }
-            PersistDeviceId(_ab9Manager.Connection,
-                () => _plugin.Settings.LastAb9DeviceId,
-                v => _plugin.Settings.LastAb9DeviceId = v);
+            PersistLanePort(SavedLanePort.Ab9, _ab9Manager.Connection, _ab9Manager.IsConnected);
         }
 
         /// <summary>Open the standalone CM2's dedicated port (PID 0x0025) and, on the
@@ -304,23 +256,8 @@ namespace Azom.Devices
             if (_dashboardManager.TryConnect())
             {
                 MarkStandaloneDashboardDetectedFromUsb("dashboard USB connect");
-                var port = _dashboardManager.Connection.LastPortName;
-                if (!string.IsNullOrEmpty(port) && _plugin.Settings.LastDashboardPort != port)
-                {
-                    _plugin.Settings.LastDashboardPort = port!;
-                    _plugin.ScheduleSave();
-                }
             }
-            else if (!string.IsNullOrEmpty(_plugin.Settings.LastDashboardPort)
-                     && string.IsNullOrEmpty(_dashboardManager.Connection.LastPortName))
-            {
-                MozaLog.Info($"[AZOM] Cleared stale saved dashboard port {_plugin.Settings.LastDashboardPort}");
-                _plugin.Settings.LastDashboardPort = "";
-                _plugin.ScheduleSave();
-            }
-            PersistDeviceId(_dashboardManager.Connection,
-                () => _plugin.Settings.LastDashboardDeviceId,
-                v => _plugin.Settings.LastDashboardDeviceId = v);
+            PersistLanePort(SavedLanePort.Dashboard, _dashboardManager.Connection, _dashboardManager.IsConnected);
         }
 
         /// <summary>
@@ -332,26 +269,9 @@ namespace Azom.Devices
         internal void TryConnectHub()
         {
             if (_hubManager == null) return;
-            if (_hubManager.TryConnect())
-            {
-                var port = _hubManager.Connection.LastPortName;
-                if (!string.IsNullOrEmpty(port) && _plugin.Settings.LastHubPort != port)
-                {
-                    _plugin.Settings.LastHubPort = port!;
-                    _plugin.ScheduleSave();
-                }
-                PollHubPeripherals();
-            }
-            else if (!string.IsNullOrEmpty(_plugin.Settings.LastHubPort)
-                     && string.IsNullOrEmpty(_hubManager.Connection.LastPortName))
-            {
-                MozaLog.Info($"[AZOM] Cleared stale saved hub port {_plugin.Settings.LastHubPort}");
-                _plugin.Settings.LastHubPort = "";
-                _plugin.ScheduleSave();
-            }
-            PersistDeviceId(_hubManager.Connection,
-                () => _plugin.Settings.LastHubDeviceId,
-                v => _plugin.Settings.LastHubDeviceId = v);
+            bool connected = _hubManager.TryConnect();
+            PersistLanePort(SavedLanePort.Hub, _hubManager.Connection, connected);
+            if (connected) PollHubPeripherals();
         }
 
         /// <summary>
@@ -364,26 +284,9 @@ namespace Azom.Devices
         internal void TryConnectBase()
         {
             if (_baseManager == null) return;
-            if (_baseManager.TryConnect())
-            {
-                var port = _baseManager.Connection.LastPortName;
-                if (!string.IsNullOrEmpty(port) && _plugin.Settings.LastBaseAuxPort != port)
-                {
-                    _plugin.Settings.LastBaseAuxPort = port!;
-                    _plugin.ScheduleSave();
-                }
-                PollBaseAux();
-            }
-            else if (!string.IsNullOrEmpty(_plugin.Settings.LastBaseAuxPort)
-                     && string.IsNullOrEmpty(_baseManager.Connection.LastPortName))
-            {
-                MozaLog.Info($"[AZOM] Cleared stale saved base-aux port {_plugin.Settings.LastBaseAuxPort}");
-                _plugin.Settings.LastBaseAuxPort = "";
-                _plugin.ScheduleSave();
-            }
-            PersistDeviceId(_baseManager.Connection,
-                () => _plugin.Settings.LastBaseAuxDeviceId,
-                v => _plugin.Settings.LastBaseAuxDeviceId = v);
+            bool connected = _baseManager.TryConnect();
+            PersistLanePort(SavedLanePort.BaseAux, _baseManager.Connection, connected);
+            if (connected) PollBaseAux();
         }
 
         /// <summary>Clear all base→hub migration state — the grace-window stamp,

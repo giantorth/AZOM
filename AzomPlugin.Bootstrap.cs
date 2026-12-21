@@ -432,10 +432,7 @@ namespace Azom
                                || MozaUsbIds.IsHubPid(pid)
                                || !MozaUsbIds.IsKnownMozaPid(pid),
                         MozaProbeTarget.BaseAndHub);
-                    if (!string.IsNullOrEmpty(_settings.LastWheelbasePort))
-                        _connection.LastPortName = _settings.LastWheelbasePort;
-                    if (!string.IsNullOrEmpty(_settings.LastWheelbaseDeviceId))
-                        _connection.LastDeviceId = _settings.LastWheelbaseDeviceId;
+                    SavedLanePort.Wheelbase.Restore(_connection, _settings);
                     s_persistentConnection = _connection;
                 }
 
@@ -491,19 +488,13 @@ namespace Azom
                 }
 
                 _ab9Manager = new MozaAb9DeviceManager();
-                if (!string.IsNullOrEmpty(_settings.LastAb9Port))
-                    _ab9Manager.Connection.LastPortName = _settings.LastAb9Port;
-                if (!string.IsNullOrEmpty(_settings.LastAb9DeviceId))
-                    _ab9Manager.Connection.LastDeviceId = _settings.LastAb9DeviceId;
+                SavedLanePort.Ab9.Restore(_ab9Manager.Connection, _settings);
                 _ab9Manager.MessageReceived += OnAb9MessageReceived;
 
                 // Dedicated connection for a standalone-USB CM2 (PID 0x0025), so it
                 // works even when a base holds the wheelbase connection.
                 _dashboardManager = DeviceLane.Dashboard();
-                if (!string.IsNullOrEmpty(_settings.LastDashboardPort))
-                    _dashboardManager.Connection.LastPortName = _settings.LastDashboardPort;
-                if (!string.IsNullOrEmpty(_settings.LastDashboardDeviceId))
-                    _dashboardManager.Connection.LastDeviceId = _settings.LastDashboardDeviceId;
+                SavedLanePort.Dashboard.Restore(_dashboardManager.Connection, _settings);
                 _dashboardManager.MessageReceived += OnDashboardMessageReceived;
                 _dashboardManager.Connection.Disconnected += OnDashboardDisconnected;
 
@@ -514,10 +505,7 @@ namespace Azom
                 // manager it's a fresh instance each Init (not part of the
                 // persistent-connection reuse, which is wheel-session-scoped).
                 _hubManager = DeviceLane.Hub();
-                if (!string.IsNullOrEmpty(_settings.LastHubPort))
-                    _hubManager.Connection.LastPortName = _settings.LastHubPort;
-                if (!string.IsNullOrEmpty(_settings.LastHubDeviceId))
-                    _hubManager.Connection.LastDeviceId = _settings.LastHubDeviceId;
+                SavedLanePort.Hub.Restore(_hubManager.Connection, _settings);
                 _hubManager.MessageReceived += OnHubMessageReceived;
                 _hubManager.Connection.Disconnected += OnHubDisconnected;
 
@@ -526,10 +514,7 @@ namespace Azom
                 // the hub (PrimaryBoundToHub), carrying base-only telemetry on the
                 // base port so motor temps / FFB / ambient survive the migration.
                 _baseManager = DeviceLane.Wheelbase();
-                if (!string.IsNullOrEmpty(_settings.LastBaseAuxPort))
-                    _baseManager.Connection.LastPortName = _settings.LastBaseAuxPort;
-                if (!string.IsNullOrEmpty(_settings.LastBaseAuxDeviceId))
-                    _baseManager.Connection.LastDeviceId = _settings.LastBaseAuxDeviceId;
+                SavedLanePort.BaseAux.Restore(_baseManager.Connection, _settings);
                 _baseManager.MessageReceived += OnBaseMessageReceived;
                 _baseManager.Connection.Disconnected += OnBaseDisconnected;
 

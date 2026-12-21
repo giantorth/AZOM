@@ -68,10 +68,8 @@ namespace Azom
             }
             _motionController = new MozaMotionController(() => IsShuttingDown);
             s_persistentMotionController = _motionController;
-            if (!string.IsNullOrEmpty(_settings.LastMotionPort))
-                _motionController.LastPortName = _settings.LastMotionPort;
-            if (!string.IsNullOrEmpty(_settings.LastMotionDeviceId))
-                _motionController.LastDeviceId = _settings.LastMotionDeviceId;        }
+            Devices.SavedLanePort.Motion.Restore(_motionController.Connection, _settings);
+        }
 
         /// <summary>Reconnect-tick hook; same authoritative-device-source gate as the other dedicated lanes.</summary>
         private void TryConnectMotion()
@@ -99,13 +97,8 @@ namespace Azom
             Integration.Motion.MotionIntegration.PresetAxisLimits(
                 _pluginManager, _settings.MotionAxisLimitsPresetSetups, lane, ScheduleSave);
 
-            if (!lane.IsConnected) return;
-            bool dirty = false;
-            string port = lane.LastPortName ?? "";
-            if (port.Length != 0 && _settings.LastMotionPort != port) { _settings.LastMotionPort = port; dirty = true; }
-            string id = lane.LastDeviceId ?? "";
-            if (_settings.LastMotionDeviceId != id) { _settings.LastMotionDeviceId = id; dirty = true; }
-            if (dirty) ScheduleSave();
+            if (Devices.SavedLanePort.Motion.Persist(lane.Connection, lane.IsConnected, _settings))
+                ScheduleSave();
         }
 
         /// <summary>Profile effect percentages → the lane's desired values (null = leave the controller's).</summary>
