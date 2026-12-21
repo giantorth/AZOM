@@ -1181,4 +1181,8 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Libertado para a atualização de firmware.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>TARA</value></data>
   <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Pausar a háptica da base ao remover o volante</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Curso mínimo do pedal (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Rotação do motor</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixa</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Fração da rotação (%)</value></data>
 </root>

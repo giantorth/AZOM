@@ -196,15 +196,18 @@ Every submission waits for approval.
 
 1. The Worker queues the bundle and triggers validation.
 2. The Action validates and screens, uploads every image of a passing bundle (previews and
-   `Resource/MD5`), then reports the verdict to the Worker. The Worker posts a review ping:
-   first preview, verdict, similarity hits. The review page shows every image; approve is
-   refused until all the verdict counted have been uploaded.
+   `Resource/MD5`), then reports the verdict to the Worker. The Worker posts a compact ping:
+   first preview, one summary line, problems (refused mappings grouped by reason), similarity
+   hits and the description's links whole; the title links to the review page. The review page
+   shows every image; approve is refused until all the verdict counted have been uploaded.
 3. Maintainer approves or rejects from a CLI that mirrors `bugreports.py`
    (`list | show | approve | reject <sid> [reason] | takedown <id>`), or from the ping's link to a
    confirm page that POSTs. No GET has side effects (link unfurlers would trigger them).
 4. Approve → the Action re-validates, publishes, regenerates `index.json` and tells the Worker
    to drop the queued copy.
 5. Reject → queued copy deleted; the reason stays readable through the submission's status.
+   A workflow refusal keeps the queued copy (R2 expires it after 60 days), so a validator fix
+   can be revalidated against it; the maintainer's reject with a reason makes it final.
 
 Nothing unapproved ever enters the repo, so a rejected upload leaves no trace in git. A PR-based
 queue would leave one: `refs/pull/N/head` survives branch deletion.
@@ -266,7 +269,7 @@ a transport failure. The multipart builder and edge-block check are shared (`UI/
 States: `validating` → `review` (or `rejected` by the workflow) → `publishing` → `published`;
 `failed` when a workflow run fails. The workflow, not the plugin, supplies the review images
 (`POST /actions/image/<sid>/<name>`, raw body, before the verdict). Admin and workflow routes
-are token-gated and documented with the Worker (`worker/share/README.md`, outside git), as is its self-test (76 checks, playing the
+are token-gated and documented with the Worker (`worker/share/README.md`, outside git), as is its self-test (109 checks, playing the
 workflow with the same requests and `catalog.py` commands as `share.yml`).
 
 - **GitHub credential**: a GitHub App installed only on the catalog repo with Contents read &
@@ -310,8 +313,9 @@ hex:
   Install → download (SHA-256 checked against the index) → the same Import dialog, then the
   opening tab selects it / uploads as for a file import. The action reads Install, Update or
   Reinstall from the installed sidecars' id + version. Dashboards this PC owns get **Withdraw**.
-  **My submissions** lists this PC's submissions; ones not yet final are refreshed from
-  `/status`, with problems and duplicate verdicts shown as localized text.
+  **My submissions** lists this PC's submissions; ones not yet final (a validator refusal isn't:
+  the maintainer can revalidate it) are refreshed from `/status`, with problems and duplicate
+  verdicts shown as localized text.
 - Imports land in a plugin-owned library folder,
   `%LOCALAPPDATA%\MozaSimHubPlugin\SharedDashboards\<Name>\`: `<Name>.mzdash`, `Resource/MD5/`,
   `1.png…`, and an `azom-share.json` sidecar (id, version, sha256, imported mappings). It's added

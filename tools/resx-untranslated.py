@@ -34,7 +34,7 @@ SKIP = {"qps-ploc"}
 BRAND_VALUES = {
     # Company / product names
     "AB9", "mBooster", "AZOM", "GitHub", "Bluetooth", "SimHub ShakeIt",
-    "HGP", "SGP",
+    "HBP", "HGP", "SGP",
     # Acronyms left untranslated across all our locales
     "ABS", "RPM", "SDK", "MCU", "MOSFET", "MD5:", "LEDs", "LEDS", "D-Pad",
     # Acronym + hardware index

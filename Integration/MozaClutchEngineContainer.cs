@@ -30,20 +30,30 @@ namespace Azom.Integration
         BelowBitePoint,
         // Only with the pedal (nearly) fully released.
         Released,
-        // Regardless of the clutch; no clutch source needed.
+        // Regardless of the bite point; a clutch source is needed only for Min pedal travel.
         Always,
     }
 
+    /// <summary>How <see cref="MozaClutchEngineContainer"/> sets its tone from RPM.</summary>
+    public enum MozaEngineFrequencyMode
+    {
+        // The engine's revolutions per second (RPM ÷ 60).
+        EngineRpm,
+        // Min frequency at 0 RPM to Max frequency at redline.
+        Range,
+    }
+
     /// <summary>
-    /// Engine vibration played only while the clutch is closed, so the engine is
-    /// felt through the pedal when it's connected to the drivetrain, or always if
-    /// chosen. Clutch position and bite point are the ones Clutch Bite Point uses
-    /// (AzomPlugin.MBoosterBitePoint.cs).
+    /// Engine vibration played only in gear with the clutch closed, so the engine
+    /// is felt through the pedal when it's connected to the drivetrain, or in gear
+    /// regardless of the clutch if chosen. Below Min pedal travel it stays off, so
+    /// a pedal with no foot on it is still. Clutch position and bite point are the
+    /// ones Clutch Bite Point uses (AzomPlugin.MBoosterBitePoint.cs).
     ///
-    /// RPM drives pitch and strength alike: the tone runs from Min frequency at
-    /// 0 RPM to Max frequency at redline (SimHub's tone renderer plays a
-    /// CustomEffect's TargetFrequency), strength from Idle strength to full; the
-    /// effect gain scales it.
+    /// RPM drives pitch and strength alike: the tone is the engine's revolutions
+    /// per second, or runs from Min frequency at 0 RPM to Max frequency at redline
+    /// (SimHub's tone renderer plays a CustomEffect's TargetFrequency); strength
+    /// runs from Idle strength to full at redline; the effect gain scales it.
     ///
     /// An output plays one tone at a time, so roughness can't be layered over it;
     /// it modulates that tone instead. One signal swings the frequency by up to ±
@@ -55,27 +65,26 @@ namespace Azom.Integration
     /// saved effects.
     /// </summary>
     [ShakeItContainerMetadata(101, "Clutch Engine Vibration",
-        "Engine vibration while the clutch is closed",
+        "Engine vibration while in gear with the clutch closed",
         "AZOM", OutputMode.Any)]
     public class MozaClutchEngineContainer : EffectsContainerBase<MozaFiringToneOutput>, IClutchBitePointSettings
     {
         private const int DefaultIntensityPct = 50;
-        public const int FrequencyMinHz = 5, FrequencyMaxHz = 250;
         public const int MinFrequencyDefaultHz = 20, MaxFrequencyDefaultHz = 100;
         public const int IdleStrengthDefaultPct = 50;
         public const int RoughnessRateMinHz = 1, RoughnessRateMaxHz = 25, RoughnessRateDefaultHz = 12;
         public const int FrequencyRoughnessDefaultPct = 10;
         public const int IntensityRoughnessDefaultPct = 30;
         public const int WhiteNoiseDefaultPct = 50;
-        // Below this RPM the engine counts as off.
-        private const double EngineOffRpm = 100;
         // Pedal travel counted as fully released (Released mode).
         private const double ReleasedLevel = 0.05;
-        // Extra travel on the way out of a closed state, so a pedal resting on the edge doesn't chatter.
+        // Extra travel on the way out of a closed or pressed state, so a pedal resting on the edge doesn't chatter.
         private const double Hysteresis = 0.01;
 
         // SimHub data thread only.
         private bool _closed;
+        // Past Min pedal travel.
+        private bool _pressed;
         private long _lastRoughTicks;
         private double _roughPhaseRad;
         private readonly Random _random = new Random();
@@ -95,10 +104,15 @@ namespace Azom.Integration
         /// <summary>Fade only: clutch travel (%) either side of the bite point the fade spans.</summary>
         public int WidthPct { get; set; } = MBoosterUiConstants.BitePointWidthDefaultPct;
 
-        /// <summary>Tone at 0 RPM, rising linearly to <see cref="MaxFrequencyHz"/> at redline.</summary>
+        /// <summary>Clutch travel (%) below which it stays off; 0 = no minimum.</summary>
+        public int MinPedalTravelPct { get; set; }
+
+        public MozaEngineFrequencyMode FrequencyMode { get; set; } = MozaEngineFrequencyMode.EngineRpm;
+
+        /// <summary>Range only: tone at 0 RPM, rising linearly to <see cref="MaxFrequencyHz"/> at redline.</summary>
         public int MinFrequencyHz { get; set; } = MinFrequencyDefaultHz;
 
-        /// <summary>Tone at redline.</summary>
+        /// <summary>Range only: tone at redline.</summary>
         public int MaxFrequencyHz { get; set; } = MaxFrequencyDefaultHz;
 
         /// <summary>Strength (%) at 0 RPM, rising to 100 at redline.</summary>
@@ -133,7 +147,7 @@ namespace Azom.Integration
 
         public override void SetAudioDefaults(MozaFiringToneOutput output)
         {
-            output.Frequency = FrequencyMinHz;
+            output.Frequency = MozaFiringToneOutput.FrequencyMinHz;
             output.UseHighFrequency = false;
             output.UseWhiteNoise = false;
             output.UsePrehemptiveMode = false;
@@ -141,7 +155,7 @@ namespace Azom.Integration
 
         public override void ProcessEffects(GameData data, CalibratedFeedbackData calibratedFeedback, bool parentEnabled)
         {
-            if (!IsEnabled || !parentEnabled) _closed = false;
+            if (!IsEnabled || !parentEnabled) ResetState();
             base.ProcessEffects(data, calibratedFeedback, parentEnabled);
         }
 
@@ -149,42 +163,35 @@ namespace Azom.Integration
         /// <returns>Strength 0..1 for this ShakeIt frame.</returns>
         internal double Evaluate(GameData data, out double frequencyHz)
         {
-            double minHz = ClampFrequency(MinFrequencyHz);
-            frequencyHz = minHz;
+            frequencyHz = ToneHz(0, 0);
             var plugin = AzomPlugin.Instance;
             var nd = data?.NewData;
-            bool always = ClosedMode == MozaClutchClosedMode.Always;
-            double pos = 0;
-            if (data == null || !data.GameRunning || nd == null || plugin == null
-                || (!always && !plugin.TryGetBitePointClutchPosition(out pos)))
+            if (data == null || !data.GameRunning || nd == null || plugin == null)
             {
-                _closed = false;
+                ResetState();
                 return 0;
             }
+            double pedal = PedalFactor(plugin);
             double rpm = nd.Rpms;
-            if (double.IsNaN(rpm) || rpm < EngineOffRpm) return 0;
+            if (pedal <= 0 || double.IsNaN(rpm) || rpm < EngineVibrationMath.EngineOffRpm || !AzomPlugin.IsInGear(nd.Gear)) return 0;
 
-            double closed = 1;
-            if (!always)
-            {
-                int calibrated = plugin.CurrentClutchBitePointPct;
-                double bite = Clamp01((UseCalibratedBitePoint && calibrated >= 0 ? calibrated : TriggerLevelPct) / 100.0);
-                closed = ClosedFactor(Clamp01(pos), bite);
-                if (closed <= 0) return 0;
-            }
-
-            double rpmFraction = EngineVibrationMath.RedlineFraction(rpm, nd.MaxRpm);
             double rough = RoughnessSignal();
-            double toneHz = minHz + (ClampFrequency(MaxFrequencyHz) - minHz) * rpmFraction;
-            frequencyHz = ClampFrequency(toneHz * (1 + Clamp01(FrequencyRoughnessPct / 100.0) * rough));
+            frequencyHz = MozaFiringToneOutput.ClampFrequency(ToneHz(rpm, nd.MaxRpm) * (1 + Clamp01(FrequencyRoughnessPct / 100.0) * rough));
 
             double idle = Clamp01(IdleStrengthPct / 100.0);
-            double strength = idle + (1 - idle) * rpmFraction;
+            double strength = idle + (1 - idle) * EngineVibrationMath.RedlineFraction(rpm, nd.MaxRpm);
             double intensity = 1 - Clamp01(IntensityRoughnessPct / 100.0) * (1 - rough) / 2;
-            return strength * closed * intensity;
+            return strength * pedal * intensity;
         }
 
-        private static double ClampFrequency(double hz) => Math.Max(FrequencyMinHz, Math.Min(FrequencyMaxHz, hz));
+        // The tone before roughness.
+        private double ToneHz(double rpm, double maxRpm)
+        {
+            if (FrequencyMode == MozaEngineFrequencyMode.EngineRpm)
+                return MozaFiringToneOutput.ClampFrequency(EngineVibrationMath.RevolutionsPerSecond(rpm));
+            double minHz = MozaFiringToneOutput.ClampFrequency(MinFrequencyHz);
+            return minHz + (MozaFiringToneOutput.ClampFrequency(MaxFrequencyHz) - minHz) * EngineVibrationMath.RedlineFraction(rpm, maxRpm);
+        }
 
         // -1..1 for this frame: the roughness sine blended toward a fresh random value by White noise.
         private double RoughnessSignal()
@@ -196,6 +203,29 @@ namespace Azom.Integration
             _roughPhaseRad = EngineVibrationMath.AdvancePhase(_roughPhaseRad, rateHz, dt);
             double noise = Clamp01(WhiteNoisePct / 100.0);
             return (1 - noise) * Math.Sin(_roughPhaseRad) + noise * (2 * _random.NextDouble() - 1);
+        }
+
+        // 0..1 from the clutch: 0 below Min pedal travel, else how closed it is (1 in Always).
+        private double PedalFactor(AzomPlugin plugin)
+        {
+            bool always = ClosedMode == MozaClutchClosedMode.Always;
+            double min = Math.Max(0, Math.Min(100, MinPedalTravelPct)) / 100.0;
+            if (always && min <= 0) return 1;
+            if (!plugin.TryGetBitePointClutchPosition(out double pos))
+            {
+                ResetState();
+                return 0;
+            }
+            pos = Clamp01(pos);
+            double closed = 1;
+            if (!always)
+            {
+                int calibrated = plugin.CurrentClutchBitePointPct;
+                closed = ClosedFactor(pos, Clamp01((UseCalibratedBitePoint && calibrated >= 0 ? calibrated : TriggerLevelPct) / 100.0));
+            }
+            // Strictly above on the way out, so a released pedal (0) always stops it.
+            _pressed = min <= 0 || (_pressed ? pos > min - Hysteresis : pos >= min);
+            return _pressed ? closed : 0;
         }
 
         // 1 with the clutch closed, 0 open; Fade ramps across the bite zone.
@@ -220,28 +250,61 @@ namespace Azom.Integration
         }
 
         // ShakeIt stopped evaluating the effect (out of game on shakers).
-        internal void OnIdle() => _closed = false;
+        internal void OnIdle() => ResetState();
+
+        private void ResetState()
+        {
+            _closed = false;
+            _pressed = false;
+        }
 
         protected override UserControl GetEditControl()
         {
             // Width only shapes the Fade ramp.
             var width = Slider(Strings.SliderLabel_BiteWidth, nameof(WidthPct),
                 MBoosterUiConstants.BitePointWidthMinPct, MBoosterUiConstants.BitePointWidthMaxPct);
-            // The bite point is unused when the effect always runs.
+            // The bite point is unused when the effect always runs; the clutch still serves Min pedal travel.
             var calibration = new MozaClutchBitePointCalibrationView(this);
             void ShowForMode()
             {
                 width.Visibility = ClosedMode == MozaClutchClosedMode.Fade ? Visibility.Visible : Visibility.Collapsed;
-                calibration.Visibility = ClosedMode == MozaClutchClosedMode.Always ? Visibility.Collapsed : Visibility.Visible;
+                calibration.ShowsBitePoint = ClosedMode != MozaClutchClosedMode.Always;
             }
             ShowForMode();
 
+            var minFrequency = Slider(Strings.SliderLabel_MinFrequencyHz, nameof(MinFrequencyHz),
+                MozaFiringToneOutput.FrequencyMinHz, MozaFiringToneOutput.FrequencyMaxHz);
+            var maxFrequency = Slider(Strings.SliderLabel_MaxFrequencyHz, nameof(MaxFrequencyHz),
+                MozaFiringToneOutput.FrequencyMinHz, MozaFiringToneOutput.FrequencyMaxHz);
+            void ShowForFrequency()
+            {
+                var range = FrequencyMode == MozaEngineFrequencyMode.Range ? Visibility.Visible : Visibility.Collapsed;
+                minFrequency.Visibility = range;
+                maxFrequency.Visibility = range;
+            }
+            ShowForFrequency();
+
             var panel = new StackPanel();
             panel.Children.Add(calibration);
-            panel.Children.Add(EditorSections.Section(Strings.Label_ClutchClosed, ClosedModePicker(ShowForMode), width));
+            panel.Children.Add(EditorSections.Section(Strings.Label_ClutchClosed,
+                EditorSections.Picker(Strings.SliderLabel_Mode, (int)ClosedMode, i =>
+                    {
+                        ClosedMode = (MozaClutchClosedMode)i;
+                        ShowForMode();
+                    },
+                    Strings.Option_ClutchClosedFade, Strings.Option_ClutchClosedBelowBite,
+                    Strings.Option_ClutchClosedReleased, Strings.Option_ClutchClosedAlways),
+                width,
+                Slider(Strings.SliderLabel_MinPedalTravel, nameof(MinPedalTravelPct), 0, 100)));
             panel.Children.Add(EditorSections.Section(Strings.Section_ShakeItEngine,
-                Slider(Strings.SliderLabel_MinFrequencyHz, nameof(MinFrequencyHz), FrequencyMinHz, FrequencyMaxHz),
-                Slider(Strings.SliderLabel_MaxFrequencyHz, nameof(MaxFrequencyHz), FrequencyMinHz, FrequencyMaxHz),
+                EditorSections.Picker(Strings.SliderLabel_Frequency, (int)FrequencyMode, i =>
+                    {
+                        FrequencyMode = (MozaEngineFrequencyMode)i;
+                        ShowForFrequency();
+                    },
+                    Strings.Option_EngineFrequencyRpm, Strings.SliderLabel_Range),
+                minFrequency,
+                maxFrequency,
                 Slider(Strings.SliderLabel_IdleStrength, nameof(IdleStrengthPct), 0, 100)));
             panel.Children.Add(EditorSections.Section(Strings.Section_ShakeItRoughness,
                 Slider(Strings.SliderLabel_RoughnessRateHz, nameof(RoughnessRateHz), RoughnessRateMinHz, RoughnessRateMaxHz),
@@ -249,26 +312,6 @@ namespace Azom.Integration
                 Slider(Strings.SliderLabel_IntensityRoughness, nameof(IntensityRoughnessPct), 0, 100),
                 Slider(Strings.SliderLabel_WhiteNoise, nameof(WhiteNoisePct), 0, 100)));
             return new UserControl { Content = panel, DataContext = this };
-        }
-
-        private FrameworkElement ClosedModePicker(Action changed)
-        {
-            var combo = new ComboBox { MinWidth = 160, Margin = new Thickness(8, 0, 0, 0) };
-            combo.Items.Add(Strings.Option_ClutchClosedFade);
-            combo.Items.Add(Strings.Option_ClutchClosedBelowBite);
-            combo.Items.Add(Strings.Option_ClutchClosedReleased);
-            combo.Items.Add(Strings.Option_ClutchClosedAlways);
-            combo.SelectedIndex = (int)ClosedMode;
-            combo.SelectionChanged += (s, e) =>
-            {
-                if (combo.SelectedIndex < 0) return;
-                ClosedMode = (MozaClutchClosedMode)combo.SelectedIndex;
-                changed();
-            };
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-            row.Children.Add(new TextBlock { Text = Strings.SliderLabel_Mode, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.Add(combo);
-            return row;
         }
 
         private static TitledSlider Slider(string title, string path, double min, double max, double step = 1)
@@ -293,12 +336,17 @@ namespace Azom.Integration
     }
 
     /// <summary>
-    /// Tone output of <see cref="MozaClutchEngineContainer"/>: the effect sets the
-    /// frequency (CustomEffect.TargetFrequency), so the stock frequency controls
-    /// are hidden, as SimHub's own NoToneOutput hides them.
+    /// Tone output of <see cref="MozaClutchEngineContainer"/> and
+    /// <see cref="MozaClutchBitePointContainer"/>: the effect sets the frequency
+    /// (CustomEffect.TargetFrequency), so the stock frequency controls are
+    /// hidden, as SimHub's own NoToneOutput hides them.
     /// </summary>
     public class MozaFiringToneOutput : ToneOutput
     {
+        public const int FrequencyMinHz = 5, FrequencyMaxHz = 250;
+
+        public static double ClampFrequency(double hz) => Math.Max(FrequencyMinHz, Math.Min(FrequencyMaxHz, hz));
+
         protected override UserControl GetEditControl() => null!;
 
         protected override UserControl GetTitleControl() => null!;

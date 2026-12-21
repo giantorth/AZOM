@@ -1182,4 +1182,8 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Libéré pour la mise à jour du firmware.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>TARE</value></data>
   <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Suspendre l'haptique de la base si le volant est retiré</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Course minimale de la pédale (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Régime moteur</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixe</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Fraction du régime (%)</value></data>
 </root>

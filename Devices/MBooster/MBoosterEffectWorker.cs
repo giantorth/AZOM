@@ -1316,10 +1316,15 @@ namespace Azom.Devices.MBooster
                 return;
             }
 
-            double freqHz = ClampBitePointFreq(effects?.BitePoint?.FrequencyHz ?? MBoosterUiConstants.BitePointFreqMinHz);
+            double fixedHz = ClampBitePointFreq(effects?.BitePoint?.FrequencyHz ?? MBoosterUiConstants.BitePointFreqMinHz);
+            double freqHz = Math.Max(MBoosterUiConstants.BitePointFreqMinHz, Math.Min(MBoosterUiConstants.BitePointRpmFreqMaxHz,
+                MBoosterUiConstants.BitePointToneHz(effects?.BitePoint?.BitePointFrequencyMode ?? MBoosterBitePointFrequencyMode.Fixed,
+                    fixedHz, snap.Rpm,
+                    effects?.BitePoint?.BitePointRpmFractionPct ?? MBoosterUiConstants.BitePointRpmFractionDefaultPct)));
             double smoothness01 = Clamp01((effects?.BitePoint?.SmoothnessPct ?? 100) / 100.0);
             st.SmoothnessRequest01 = smoothness01;
-            st.PulseRateHz = BitePointPulseRate(effects?.BitePoint, freqHz);
+            // A never-set Pulse rate follows the set Frequency, as the card shows it.
+            st.PulseRateHz = BitePointPulseRate(effects?.BitePoint, fixedHz);
             int triggerPct = (effects?.BitePoint?.UseCalibratedBitePoint ?? true) && snap.ClutchBitePointPct >= 0
                 ? snap.ClutchBitePointPct
                 : effects?.BitePoint?.TriggerLevelPct ?? (int)MBoosterUiConstants.BitePointTriggerMinPct;

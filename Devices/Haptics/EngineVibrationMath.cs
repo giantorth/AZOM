@@ -20,6 +20,12 @@ namespace Azom.Devices.Haptics
         /// <see cref="MBoosterEffectWorker"/>'s Engine effect both use.</summary>
         public const double DefaultRedlineRpm = 8000.0;
 
+        /// <summary>Below this RPM the engine counts as off.</summary>
+        public const double EngineOffRpm = 100.0;
+
+        /// <summary>The engine's revolutions per second: a tone that matches RPM directly.</summary>
+        public static double RevolutionsPerSecond(double rpm) => rpm / 60.0;
+
         /// <summary>
         /// RPM as a fraction of redline, clamped to at most 1 so an over-rev
         /// can't exceed the redline pitch/period. <paramref name="maxRpm"/>

@@ -1179,4 +1179,8 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Bork Awoo Grr!</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>YAP!!</value></data>
   <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Paws Woof Grr Yip!</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Least paw-press (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Vroom-rate!</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Stay!</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Vroom slice (%)</value></data>
 </root>

@@ -41,6 +41,7 @@ namespace Azom.Resources
                 { "nb", new ResourceManager("Azom.Resources.Strings.nb", typeof(Strings).Assembly) },
                 { "pt", new ResourceManager("Azom.Resources.Strings.pt", typeof(Strings).Assembly) },
                 { "ru", new ResourceManager("Azom.Resources.Strings.ru", typeof(Strings).Assembly) },
+                { "th", new ResourceManager("Azom.Resources.Strings.th", typeof(Strings).Assembly) },
                 { "vi", new ResourceManager("Azom.Resources.Strings.vi", typeof(Strings).Assembly) },
                 { "zh-Hans", new ResourceManager("Azom.Resources.Strings.zh-Hans", typeof(Strings).Assembly) },
                 { "qps-ploc", new ResourceManager("Azom.Resources.Strings.qps-ploc", typeof(Strings).Assembly) },
@@ -1237,5 +1238,9 @@ namespace Azom.Resources
         public static string DeviceStatus_FirmwareUpdate => Get("DeviceStatus_FirmwareUpdate");
         public static string Button_Tare => Get("Button_Tare");
         public static string SliderLabel_PauseHapticsWithoutWheel => Get("SliderLabel_PauseHapticsWithoutWheel");
+        public static string SliderLabel_MinPedalTravel => Get("SliderLabel_MinPedalTravel");
+        public static string Option_EngineFrequencyRpm => Get("Option_EngineFrequencyRpm");
+        public static string Option_FrequencyFixed => Get("Option_FrequencyFixed");
+        public static string SliderLabel_RpmFraction => Get("SliderLabel_RpmFraction");
     }
 }

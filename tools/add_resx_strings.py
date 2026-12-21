@@ -36,6 +36,7 @@ LOCALES = {
     "Strings.pt.resx": "pt",
     "Strings.qps-ploc.resx": "qps-ploc",
     "Strings.ru.resx": "ru",
+    "Strings.th.resx": "th",
     "Strings.vi.resx": "vi",
     "Strings.zh-Hans.resx": "zh-Hans",
 }

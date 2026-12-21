@@ -22,9 +22,10 @@ namespace Azom.UI.DashboardShare
         /// <summary>The validator's findings, as code + args (localized when shown).</summary>
         public List<ShareProblemRecord> Problems { get; set; } = new List<ShareProblemRecord>();
 
-        /// <summary>Nothing more will happen to it on the service's side.</summary>
+        /// <summary>Nothing more will happen to it on the service's side. A validator refusal
+        /// (no reason) isn't: the maintainer can revalidate it.</summary>
         [JsonIgnore]
-        public bool Final => State == "published" || State == "rejected";
+        public bool Final => State == "published" || (State == "rejected" && !string.IsNullOrEmpty(Reason));
     }
 
     internal sealed class ShareProblemRecord

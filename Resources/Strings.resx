@@ -1189,4 +1189,8 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Released for the firmware update.</value></data>
   <data name="Button_Tare" xml:space="preserve"><value>TARE</value></data>
   <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Pause base haptics when wheel removed</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Min pedal travel (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Engine RPM</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixed</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>RPM fraction (%)</value></data>
 </root>
