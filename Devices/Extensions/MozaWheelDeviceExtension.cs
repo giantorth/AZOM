@@ -257,7 +257,7 @@ namespace Azom.Devices.Extensions
             var dp = plugin.DeviceProfiles;
             var g = dp?.WheelPageGuidFor(_device);
             var profile = g.HasValue ? dp!.WheelStore(g.Value, seed: false)?.CurrentProfile : null;
-            _settings.CaptureFromCurrent(settings, plugin.Data, profile, _device);
+            _settings.CaptureFromCurrent(settings, plugin.Data, profile, _device, g);
         }
 
         public override void SetSettings(JToken settings, bool isDefault)

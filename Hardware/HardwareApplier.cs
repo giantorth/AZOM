@@ -2112,7 +2112,7 @@ namespace Azom.Hardware
             var pageGuid = dp?.WheelPageGuidFor(device);
             if (pageGuid.HasValue)
                 profile = dp!.WheelStore(pageGuid.Value, seed: true)?.CurrentProfile;
-            extSettings.ApplyTo(settings!, _data, profile, device);
+            extSettings.ApplyTo(settings!, _data, profile, device, pageGuid);
 
             // Hardware writes gated on model match — other-model extensions
             // must not poke the active wheel's hardware.
