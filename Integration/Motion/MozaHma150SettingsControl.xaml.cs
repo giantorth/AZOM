@@ -53,6 +53,7 @@ namespace Azom.Integration.Motion
             _timer.Tick += (_, __) => Refresh();
             Loaded += (_, __) => { Hold(); BuildZoneRows(); BuildEffectRows(); SyncCrestSlider(); Refresh(); _timer.Start(); };
             Unloaded += (_, __) => { _timer.Stop(); Unhold(); };
+            Azom.UI.UserActivity.Track(this, () => AzomPlugin.Instance);
         }
 
         private void Hold()

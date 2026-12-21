@@ -31,11 +31,7 @@ namespace Azom.Devices.Ui
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
 
-            // Interaction counts as activity, so auto-standby never powers the
-            // base down mid-configuration (the plugin pane does the same).
-            PreviewMouseDown  += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
-            PreviewKeyDown    += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
-            PreviewMouseWheel += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
+            UserActivity.Track(this, () => _plugin);
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)

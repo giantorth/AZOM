@@ -104,13 +104,9 @@ namespace Azom.UI
             Loaded   += OnLoadedStartTimers;
             Unloaded += OnUnloadedStopTimers;
 
-            // Any interaction with the settings pane counts as activity, so
-            // auto-standby never powers the wheel down mid-configuration.
             // Preview (tunneling) events fire on the root first regardless of
             // which child handles them.
-            PreviewMouseDown  += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
-            PreviewKeyDown    += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
-            PreviewMouseWheel += (s, ev) => _plugin?.Standby?.NotifyUserActivity();
+            UserActivity.Track(this, () => _plugin);
         }
 
         private void OnSteeringAngleTick(object? sender, EventArgs e)

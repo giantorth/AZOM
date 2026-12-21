@@ -77,6 +77,7 @@ namespace Azom.Devices.Ui
             _refreshTimer.Tick += OnRefreshTick;
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
+            UserActivity.Track(this, () => _plugin);
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
