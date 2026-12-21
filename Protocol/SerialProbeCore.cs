@@ -73,15 +73,9 @@ namespace Azom.Protocol
 
         // Pre-built probe frames. Base: grp 0x2B dev 0x13 cmd 2. Hub: grp 0x64
         // dev 0x12 cmd 3. AB9: grp 0x09 dev 0x12 (identity).
-        private static readonly byte[] BaseProbeFrame = BuildProbe(new byte[] { 0x7E, 0x03, 0x2B, 0x13, 0x02, 0x00, 0x00, 0x00 });
-        private static readonly byte[] HubProbeFrame  = BuildProbe(new byte[] { 0x7E, 0x03, 0x64, 0x12, 0x03, 0x00, 0x00, 0x00 });
-        private static readonly byte[] Ab9ProbeFrame  = BuildProbe(new byte[] { 0x7E, 0x00, 0x09, 0x12, 0x00 });
-
-        private static byte[] BuildProbe(byte[] frame)
-        {
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
+        private static readonly byte[] BaseProbeFrame = MozaFrame.Build(0x2B, 0x13, 0x02, 0x00, 0x00);
+        private static readonly byte[] HubProbeFrame  = MozaFrame.Build(0x64, 0x12, 0x03, 0x00, 0x00);
+        private static readonly byte[] Ab9ProbeFrame  = MozaFrame.Build(0x09, 0x12);
 
         /// <summary>
         /// Open <paramref name="portName"/>, send the probe for

@@ -279,18 +279,7 @@ namespace Azom.Devices
         }
 
         private void SendRawProbe(byte group, byte deviceId, byte[]? payload)
-        {
-            int payloadLen = payload?.Length ?? 0;
-            var frame = new byte[4 + payloadLen + 1];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)payloadLen;
-            frame[2] = group;
-            frame[3] = deviceId;
-            if (payload != null)
-                System.Buffer.BlockCopy(payload, 0, frame, 4, payloadLen);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            _connection.SendDeviceCommand(frame);
-        }
+            => _connection.SendDeviceCommand(MozaFrame.Build(group, deviceId, payload ?? Array.Empty<byte>()));
 
         /// <summary>
         /// PitHouse-style empty presence probe: <c>7e 00 00 deviceId chk</c>. The

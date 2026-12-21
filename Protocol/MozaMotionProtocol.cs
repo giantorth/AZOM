@@ -162,20 +162,6 @@ namespace Azom.Protocol
 
         public static byte PortDevice(int port) => (byte)(0x13 + port);
 
-        /// <summary>Build an unstuffed frame <c>7E len group dev payload chk</c>.</summary>
-        public static byte[] Build(byte group, byte device, params byte[] payload)
-        {
-            payload ??= Array.Empty<byte>();
-            var frame = new byte[payload.Length + 5];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)payload.Length;
-            frame[2] = group;
-            frame[3] = device;
-            Array.Copy(payload, 0, frame, 4, payload.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
-
         private static void PutF32(byte[] dst, int offset, float value) => FloatBits.WriteF32BE(dst, offset, value);
 
         public static float GetF32(byte[] src, int offset) => FloatBits.ReadF32BE(src, offset);
@@ -184,27 +170,27 @@ namespace Azom.Protocol
 
         /// <summary><c>7E 05 1E 12 03 [mode] 00 00 00</c>, e.g. self-check <c>7e051e120307000000ca</c>.</summary>
         public static byte[] BuildSetMode(MotionMode mode)
-            => Build(GroupWrite, DeviceController, CmdMode, (byte)mode, 0, 0, 0);
+            => MozaFrame.Build(GroupWrite, DeviceController, CmdMode, (byte)mode, 0, 0, 0);
 
         /// <summary><c>7e051f120300000000c4</c> → <c>9F 21 03 [target] [current] 00 [flags]</c>.</summary>
         public static byte[] BuildModePoll()
-            => Build(GroupRead, DeviceController, CmdMode, 0, 0, 0, 0);
+            => MozaFrame.Build(GroupRead, DeviceController, CmdMode, 0, 0, 0, 0);
 
         /// <summary><c>7e01211201c0</c> → 13-byte controller status.</summary>
         public static byte[] BuildControllerStatus()
-            => Build(GroupStatus, DeviceController, StatusController);
+            => MozaFrame.Build(GroupStatus, DeviceController, StatusController);
 
         /// <summary><c>7e0221120201c3</c> (port 1) → 13-byte port status.</summary>
         public static byte[] BuildPortStatus(int port)
-            => Build(GroupStatus, DeviceController, StatusPort, (byte)port);
+            => MozaFrame.Build(GroupStatus, DeviceController, StatusPort, (byte)port);
 
         /// <summary><c>7e01211203c2</c> → <c>A1 21 03 [sub]</c>.</summary>
         public static byte[] BuildRunStateRead()
-            => Build(GroupStatus, DeviceController, StatusRunState);
+            => MozaFrame.Build(GroupStatus, DeviceController, StatusRunState);
 
         /// <summary><c>7e032012020100c3</c> (stop), <c>…0300c5</c> (run); acked with an empty <c>A0 21</c>.</summary>
         public static byte[] BuildRunState(MotionRunState sub, byte arg = 0)
-            => Build(GroupRunState, DeviceController, 0x02, (byte)sub, arg);
+            => MozaFrame.Build(GroupRunState, DeviceController, 0x02, (byte)sub, arg);
 
         /// <summary>Identify-port: the actuator on <paramref name="port"/> signals.</summary>
         public static byte[] BuildIdentifyPort(int port)
@@ -212,25 +198,25 @@ namespace Azom.Protocol
 
         /// <summary>Empty group-0x06 frame to a port id; populated ports answer with their UID.</summary>
         public static byte[] BuildPresence(byte device)
-            => Build(GroupPresence, device);
+            => MozaFrame.Build(GroupPresence, device);
 
         /// <summary>Unsolicited <c>0E 21 03 01 [code] 00 01</c> is acked with <c>0E 12 04 01 [code] 01</c> (<c>7e040e1204010401b9</c>).</summary>
         public static byte[] BuildNotificationAck(byte b1, byte code, byte b3)
-            => Build(MozaProtocol.FirmwareDebugGroup, DeviceController, NotificationAckSub, b1, code, b3);
+            => MozaFrame.Build(MozaProtocol.FirmwareDebugGroup, DeviceController, NotificationAckSub, b1, code, b3);
 
         // ------------------------------------------------------------ configuration
 
         /// <summary><c>7e031f12000000bf</c> → <c>9F 21 00 [supported] [ports]</c>.</summary>
         public static byte[] BuildCountsRead()
-            => Build(GroupRead, DeviceController, 0x00, 0, 0);
+            => MozaFrame.Build(GroupRead, DeviceController, 0x00, 0, 0);
 
         /// <summary><c>7e051f120201000000c4</c> → <c>9F 21 02 [port] 00 [role] 00</c>.</summary>
         public static byte[] BuildPortRoleRead(int port)
-            => Build(GroupRead, DeviceController, CmdPortRole, (byte)port, 0, 0, 0);
+            => MozaFrame.Build(GroupRead, DeviceController, CmdPortRole, (byte)port, 0, 0, 0);
 
         /// <summary><c>1E 12 02 [port] 01 [role] 00</c>, echoed on <c>9E 21</c>.</summary>
         public static byte[] BuildPortRoleWrite(int port, MotionCorner role)
-            => Build(GroupWrite, DeviceController, CmdPortRole, (byte)port, 0x01, (byte)role, 0);
+            => MozaFrame.Build(GroupWrite, DeviceController, CmdPortRole, (byte)port, 0x01, (byte)role, 0);
 
         /// <summary><c>1E 12 05 [slot] [f32 intensity] [f32 smoothness]</c>, both 0..1.</summary>
         public static byte[] BuildEffectSlot(byte slot, float intensity, float smoothness)
@@ -240,7 +226,7 @@ namespace Azom.Protocol
             p[1] = slot;
             PutF32(p, 2, intensity);
             PutF32(p, 6, smoothness);
-            return Build(GroupWrite, DeviceController, p);
+            return MozaFrame.Build(GroupWrite, DeviceController, p);
         }
 
         /// <summary><c>1E 12 06 [f32 intensity] [f32 smoothness]</c>.</summary>
@@ -250,7 +236,7 @@ namespace Azom.Protocol
             p[0] = CmdRoadDetail;
             PutF32(p, 1, intensity);
             PutF32(p, 5, smoothness);
-            return Build(GroupWrite, DeviceController, p);
+            return MozaFrame.Build(GroupWrite, DeviceController, p);
         }
 
         /// <summary>
@@ -258,7 +244,7 @@ namespace Azom.Protocol
         /// to the request's length, so the request carries both float slots.
         /// </summary>
         public static byte[] BuildEffectSlotRead(byte slot)
-            => Build(GroupRead, DeviceController, CmdEffectSlot, slot, 0, 0, 0, 0, 0, 0, 0, 0);
+            => MozaFrame.Build(GroupRead, DeviceController, CmdEffectSlot, slot, 0, 0, 0, 0, 0, 0, 0, 0);
 
         /// <summary>
         /// Manual Motion Test setpoint, mode 2 only: <c>1E 12 07 [axis] [f32 −1..+1]</c>, e.g. pitch
@@ -271,16 +257,16 @@ namespace Azom.Protocol
             p[0] = CmdManualSetpoint;
             p[1] = axis;
             PutF32(p, 2, Math.Max(-1f, Math.Min(1f, value)));
-            return Build(GroupWrite, DeviceController, p);
+            return MozaFrame.Build(GroupWrite, DeviceController, p);
         }
 
         /// <summary><c>7e091f12060000000000000000cb</c> → <c>9F 21 06 [f32][f32]</c>.</summary>
         public static byte[] BuildRoadDetailRead()
-            => Build(GroupRead, DeviceController, CmdRoadDetail, 0, 0, 0, 0, 0, 0, 0, 0);
+            => MozaFrame.Build(GroupRead, DeviceController, CmdRoadDetail, 0, 0, 0, 0, 0, 0, 0, 0);
 
         /// <summary><c>7e061f12040000000000c6</c> (idx 0) → <c>9F 21 04 [idx] [f32]</c>.</summary>
         public static byte[] BuildGlobalRead(byte index)
-            => Build(GroupRead, DeviceController, CmdGlobal, index, 0, 0, 0, 0);
+            => MozaFrame.Build(GroupRead, DeviceController, CmdGlobal, index, 0, 0, 0, 0);
 
         /// <summary>
         /// <c>1E 12 04 [idx] [f32]</c>. Captured for idx 1 (haptic intensity); idx 0 (Max
@@ -292,12 +278,12 @@ namespace Azom.Protocol
             p[0] = CmdGlobal;
             p[1] = index;
             PutF32(p, 2, value);
-            return Build(GroupWrite, DeviceController, p);
+            return MozaFrame.Build(GroupWrite, DeviceController, p);
         }
 
         /// <summary><c>7e091f12080000000000000000cd</c> → <c>9F 21 08 [f32 L1] [f32 L2]</c> (mm).</summary>
         public static byte[] BuildRigDimensionsRead()
-            => Build(GroupRead, DeviceController, CmdRigDimensions, 0, 0, 0, 0, 0, 0, 0, 0);
+            => MozaFrame.Build(GroupRead, DeviceController, CmdRigDimensions, 0, 0, 0, 0, 0, 0, 0, 0);
 
         /// <summary><c>1E 12 08 [f32 L1] [f32 L2]</c> — inferred from the read, never captured.</summary>
         public static byte[] BuildRigDimensionsWrite(float lengthMm, float widthMm)
@@ -306,12 +292,12 @@ namespace Azom.Protocol
             p[0] = CmdRigDimensions;
             PutF32(p, 1, lengthMm);
             PutF32(p, 5, widthMm);
-            return Build(GroupWrite, DeviceController, p);
+            return MozaFrame.Build(GroupWrite, DeviceController, p);
         }
 
         /// <summary><c>7e021e120a01c8</c>.</summary>
         public static byte[] BuildDeviceType()
-            => Build(GroupWrite, DeviceController, CmdDeviceType, 0x01);
+            => MozaFrame.Build(GroupWrite, DeviceController, CmdDeviceType, 0x01);
 
         /// <summary><c>1E 12 0B [zone] [param] [value…]</c>: zones 0–3 take one byte, zones 4–6 an RGB triple.</summary>
         public static byte[] BuildLightingWrite(byte zone, byte param, params byte[] value)
@@ -321,7 +307,7 @@ namespace Azom.Protocol
             p[1] = zone;
             p[2] = param;
             Array.Copy(value, 0, p, 3, value.Length);
-            return Build(GroupWrite, DeviceController, p);
+            return MozaFrame.Build(GroupWrite, DeviceController, p);
         }
 
         /// <summary>
@@ -330,26 +316,26 @@ namespace Azom.Protocol
         /// </summary>
         public static byte[] BuildLightingRead(byte zone, byte param)
             => zone < 4
-                ? Build(GroupRead, DeviceController, CmdLighting, zone, 0, 0)
-                : Build(GroupRead, DeviceController, CmdLighting, zone, param, 0, 0, 0);
+                ? MozaFrame.Build(GroupRead, DeviceController, CmdLighting, zone, 0, 0)
+                : MozaFrame.Build(GroupRead, DeviceController, CmdLighting, zone, param, 0, 0, 0);
 
         /// <summary>Controller identity probes MM sends at enrol, in capture order.</summary>
         public static byte[][] BuildIdentityProbes() => new[]
         {
-            Build(0x06, DeviceController),
-            Build(0x04, DeviceController, 0, 0, 0, 0),
-            Build(0x05, DeviceController, 0, 0, 0, 0),
-            Build(0x02, DeviceController, 0),
-            Build(0x09, DeviceController),
-            Build(0x07, DeviceController, 1),
-            Build(0x08, DeviceController, 1),
-            Build(0x0F, DeviceController, 1),
-            Build(0x10, DeviceController, 0),
-            Build(0x10, DeviceController, 1),
-            Build(0x11, DeviceController, 0),
-            Build(0x11, DeviceController, 1),
-            Build(0x11, DeviceController, 4),
-            Build(0x08, DeviceController, 2),
+            MozaFrame.Build(0x06, DeviceController),
+            MozaFrame.Build(0x04, DeviceController, 0, 0, 0, 0),
+            MozaFrame.Build(0x05, DeviceController, 0, 0, 0, 0),
+            MozaFrame.Build(0x02, DeviceController, 0),
+            MozaFrame.Build(0x09, DeviceController),
+            MozaFrame.Build(0x07, DeviceController, 1),
+            MozaFrame.Build(0x08, DeviceController, 1),
+            MozaFrame.Build(0x0F, DeviceController, 1),
+            MozaFrame.Build(0x10, DeviceController, 0),
+            MozaFrame.Build(0x10, DeviceController, 1),
+            MozaFrame.Build(0x11, DeviceController, 0),
+            MozaFrame.Build(0x11, DeviceController, 1),
+            MozaFrame.Build(0x11, DeviceController, 4),
+            MozaFrame.Build(0x08, DeviceController, 2),
         };
 
         // ------------------------------------------------------------ game stream
@@ -375,7 +361,7 @@ namespace Azom.Protocol
             p[50] = f.ThrottlePercent;
             p[51] = 0;
             p[52] = f.Flags;
-            return Build(GroupStream, DeviceController, p);
+            return MozaFrame.Build(GroupStream, DeviceController, p);
         }
 
         /// <summary>Engine vibration fundamental (Hz) for an engine speed, as Motion Manager streams it.</summary>
@@ -435,7 +421,7 @@ namespace Azom.Protocol
             p[48] = 0x00;
             p[49] = 0x00;
             p[50] = 0x64;
-            return Build(GroupStream, DeviceController, p);
+            return MozaFrame.Build(GroupStream, DeviceController, p);
         }
 
         /// <summary>Record <paramref name="k"/> of the <c>0x22/09</c> payload: <c>[id][gain f32][freq f32]</c>.</summary>

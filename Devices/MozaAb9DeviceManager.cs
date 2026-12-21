@@ -212,18 +212,7 @@ namespace Azom.Devices
         }
 
         private void SendRawProbe(byte group, byte[]? payload)
-        {
-            int payloadLen = payload?.Length ?? 0;
-            var frame = new byte[4 + payloadLen + 1];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)payloadLen;
-            frame[2] = group;
-            frame[3] = MozaProtocol.DeviceAb9;
-            if (payload != null)
-                System.Buffer.BlockCopy(payload, 0, frame, 4, payloadLen);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            _connection.Send(frame);
-        }
+            => _connection.Send(MozaFrame.Build(group, MozaProtocol.DeviceAb9, payload ?? Array.Empty<byte>()));
 
         /// <summary>
         /// Push the mechanical layout (5+R / 6+R / 7+R / Sequential) to the AB9.
@@ -461,15 +450,7 @@ namespace Azom.Devices
         private void SendAb9Read(byte cmdId)
         {
             if (!_connection.IsConnected) return;
-            // Wire: 7E 01 1E 12 <cmdId> <chk>
-            var frame = new byte[6];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = 0x01;
-            frame[2] = 0x1E;
-            frame[3] = MozaProtocol.DeviceAb9;
-            frame[4] = cmdId;
-            frame[5] = MozaProtocol.CalculateWireChecksum(frame, 5);
-            _connection.Send(frame);
+            _connection.Send(MozaFrame.Build(0x1E, MozaProtocol.DeviceAb9, cmdId));
         }
 
         // Status registers ride group 0x2B (BuildReadMessage emits the base's
@@ -639,15 +620,7 @@ namespace Azom.Devices
 
         private void SendFfbControl(byte[] payload)
         {
-            // Wire: 7E <len> 20 12 <payload...> <chk>
-            var frame = new byte[5 + payload.Length];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)payload.Length;
-            frame[2] = 0x20;
-            frame[3] = MozaProtocol.DeviceAb9;
-            System.Buffer.BlockCopy(payload, 0, frame, 4, payload.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            _connection.Send(frame);
+            _connection.Send(MozaFrame.Build(0x20, MozaProtocol.DeviceAb9, payload));
         }
 
         // ===== Host-rendered engine vibration (Group 0x20 / cmd 0x0A 0x05) =====
@@ -699,11 +672,8 @@ namespace Azom.Devices
             if (periodTicks < MinPeriodTicks) periodTicks = MinPeriodTicks;
             if (periodTicks > MaxPeriodTicks) periodTicks = MaxPeriodTicks;
 
-            var frame = new byte[24];
-            frame[0] = MozaProtocol.MessageStart; // 0x7E
-            frame[1] = 0x13;                      // length = cmd(2) + payload(17)
-            frame[2] = 0x20;                      // group: FFB
-            frame[3] = MozaProtocol.DeviceAb9;    // dev id 0x12
+            // Group 0x20 (FFB); length = cmd(2) + payload(17).
+            var frame = MozaFrame.Create(0x20, MozaProtocol.DeviceAb9, 0x13);
             frame[4] = 0x0A;                      // set-periodic report
             frame[5] = EffectIndex(Ab9Effect.EngineVib);
             frame[6] = (byte)(slot >> 8);
@@ -714,7 +684,7 @@ namespace Azom.Devices
             frame[17] = (byte)(periodTicks & 0xFF);
             frame[18] = 0x04;                     // type tag
             // frame[19..22] trailing zeros
-            frame[23] = MozaProtocol.CalculateWireChecksum(frame, 23);
+            MozaFrame.Seal(frame);
             _connection.SendStream(StreamKind.Ab9EngineVibration, frame);
             return true;
         }
@@ -808,11 +778,7 @@ namespace Azom.Devices
             // the amp16 high slot — capping effective amp16 in the
             // 0x0400..0x0423 range regardless of slider value. That was the
             // root cause of the binary engine-vib-intensity report.
-            var frame = new byte[27];
-            frame[0]  = MozaProtocol.MessageStart;
-            frame[1]  = 0x16;
-            frame[2]  = 0x20;
-            frame[3]  = MozaProtocol.DeviceAb9;
+            var frame = MozaFrame.Create(0x20, MozaProtocol.DeviceAb9, 0x16);
             frame[4]  = 0x0B;
             frame[5]  = effectIdx;
             // frame[6..8] zero (3 bytes — payload[2..4])
@@ -827,7 +793,7 @@ namespace Azom.Devices
             frame[22] = (byte)(amplitude >> 8);
             frame[23] = (byte)(amplitude & 0xFF);
             // frame[24..25] zero (2 bytes trailing — payload[20..21])
-            frame[26] = MozaProtocol.CalculateWireChecksum(frame, 26);
+            MozaFrame.Seal(frame);
             return frame;
         }
 
@@ -862,11 +828,7 @@ namespace Azom.Devices
         {
             // Wire: 7E 0B 20 12 08 XX [mag_hi mag_lo] 00 64 04 00 00 00 00 <chk>
             //       len 0x0B = 11 = payload (2 report+idx + 9)
-            var frame = new byte[16];
-            frame[0]  = MozaProtocol.MessageStart;
-            frame[1]  = 0x0B;
-            frame[2]  = 0x20;
-            frame[3]  = MozaProtocol.DeviceAb9;
+            var frame = MozaFrame.Create(0x20, MozaProtocol.DeviceAb9, 0x0B);
             frame[4]  = 0x08;
             frame[5]  = effectIdx;
             frame[6]  = (byte)((ushort)magnitude >> 8);
@@ -875,7 +837,7 @@ namespace Azom.Devices
             frame[9]  = 0x64;
             frame[10] = 0x04;
             // frame[11..14] zero
-            frame[15] = MozaProtocol.CalculateWireChecksum(frame, 15);
+            MozaFrame.Seal(frame);
             return frame;
         }
 
@@ -897,15 +859,7 @@ namespace Azom.Devices
         {
             if (!_connection.IsConnected) return false;
             // Wire: 7E 03 20 12 0D XX 01 <chk>
-            var frame = new byte[8];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = 0x03;
-            frame[2] = 0x20;
-            frame[3] = MozaProtocol.DeviceAb9;
-            frame[4] = 0x0D;
-            frame[5] = EffectIndex(effect);
-            frame[6] = 0x01;
-            frame[7] = MozaProtocol.CalculateWireChecksum(frame, 7);
+            var frame = MozaFrame.Build(0x20, MozaProtocol.DeviceAb9, 0x0D, EffectIndex(effect), 0x01);
 
             // Route each periodic start to its own lane so back-to-back same-kind
             // pushes don't coalesce, while still letting stale ones drop if the
@@ -995,11 +949,7 @@ namespace Azom.Devices
             if (!_connection.IsConnected) return false;
             ushort raw = (ushort)Math.Round(intensity0to100 / 100.0 * MaxGearShiftIntensityRaw);
 
-            var frame = new byte[24];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = 0x13;
-            frame[2] = 0x20;
-            frame[3] = MozaProtocol.DeviceAb9;
+            var frame = MozaFrame.Create(0x20, MozaProtocol.DeviceAb9, 0x13);
             frame[4] = 0x0A;
             frame[5] = EffectIndex(Ab9Effect.ShiftRumble);
             frame[6] = (byte)(raw >> 8);
@@ -1010,7 +960,7 @@ namespace Azom.Devices
             frame[17] = 0x64;
             frame[18] = 0x04;
             // frame[19..22] zero
-            frame[23] = MozaProtocol.CalculateWireChecksum(frame, 23);
+            MozaFrame.Seal(frame);
             _connection.Send(frame);
             return true;
         }

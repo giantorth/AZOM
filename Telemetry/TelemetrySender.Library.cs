@@ -292,7 +292,7 @@ namespace Azom.Telemetry
             // (usb-capture/pithouse-re.md § Dashboard upload group 0x40)
             // identify 0x0B as the upload-finalize verb. Without it the
             // uploaded dash stays parked in disabledManager.
-            try { _connection.Send(BuildGroup40Bytes(new byte[] { 0x0B, 0x00 })); }
+            try { _connection.Send(Group40(new byte[] { 0x0B, 0x00 })); }
             catch (Exception ex)
             { MozaLog.Debug($"[AZOM] finalize-upload 0x40/0x0B send failed: {ex.Message}"); }
 

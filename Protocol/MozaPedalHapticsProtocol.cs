@@ -309,15 +309,10 @@ namespace Azom.Protocol
             ushort duration, ushort frequency, ushort strength)
         {
             bool ext = addressing == PedalHapticsAddressing.Extended;
-            int len = ext ? FrameLenExtended : FrameLenUsb;
-            var frame = new byte[len];
+            var frame = MozaFrame.Create(GroupVibration, ext ? AddressExtended : AddressUsb,
+                ext ? PayloadLenExtended : PayloadLenUsb);
 
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = ext ? PayloadLenExtended : PayloadLenUsb;
-            frame[2] = GroupVibration;
-            frame[3] = ext ? AddressExtended : AddressUsb;
-
-            int p = 4;
+            int p = MozaFrame.PayloadOffset;
             if (ext) frame[p++] = ExtendedId;
 
             frame[p + 0] = CmdVibration;
@@ -328,9 +323,7 @@ namespace Azom.Protocol
             WriteU16(frame, p + 5, duration);
             WriteU16(frame, p + 7, frequency);
             WriteU16(frame, p + 9, strength);
-
-            frame[len - 1] = MozaProtocol.CalculateWireChecksum(frame, len - 1);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         // Response matching -------------------------------------------------

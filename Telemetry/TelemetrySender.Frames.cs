@@ -38,15 +38,7 @@ namespace Azom.Telemetry
 
             for (byte slot = 0x01; slot <= 0x05; slot++)
             {
-                var frame = new byte[]
-                {
-                    MozaProtocol.MessageStart, 0x03,
-                    0x64, MozaProtocol.DeviceMain,
-                    0x01, slot, 0x00,
-                    0x00, // checksum placeholder
-                };
-                frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
-                _connection.Send(frame);
+                _connection.Send(MozaFrame.Build(0x64, MozaProtocol.DeviceMain, 0x01, slot, 0x00));
             }
         }
 
@@ -76,25 +68,14 @@ namespace Azom.Telemetry
             // (rs21_parameter.db [64,40,0/1]). The wheel retains the last loaded
             // dashboard across disconnections; Pithouse reads the current state before
             // setting 28:02 (telemetry channel mode: 01=multi-channel, 00=RPM only).
-            _connection.Send(BuildGroup40Frame3(0x28, 0x00, 0x00));
-            _connection.Send(BuildGroup40Frame3(0x28, 0x01, 0x00));
-            _connection.Send(BuildGroup40Frame(0x09, 0x00));
+            _connection.Send(Group40(0x28, 0x00, 0x00));
+            _connection.Send(Group40(0x28, 0x01, 0x00));
+            _connection.Send(Group40(0x09, 0x00));
             _connection.Send(_frames.ModeFrame);
         }
 
-        private byte[] BuildChannelEnableFrame(byte page, byte channelIndex)
-        {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 5,
-                MozaProtocol.TelemetryModeGroup, MozaProtocol.DeviceWheel,
-                0x1E, page,
-                channelIndex, 0x00, 0x00,
-                0x00,
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
+        private static byte[] BuildChannelEnableFrame(byte page, byte channelIndex)
+            => Group40(0x1E, page, channelIndex, 0x00, 0x00);
 
         // Game-start handshake: PitHouse re-fires a small set of frames within
         // ~1.5 s of the first game-tick frame. Mirroring this lets the wheel
@@ -124,75 +105,18 @@ namespace Azom.Telemetry
             // 0x40/0x17 27 02 01 00 — channel-mode set companion to the
             // existing 28 02 01 00 read (cached _cachedModeFrame). PitHouse
             // emits both at game start.
-            _connection.Send(BuildGroup40Frame4(0x27, 0x02, 0x01, 0x00));
+            _connection.Send(Group40(0x27, 0x02, 0x01, 0x00));
         }
 
         // 7E 03 28 13 [cmd] 00 00 [cs] — base-param read (group 0x28 / DeviceBase).
-        private byte[] BuildBaseRead(byte cmd)
-        {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x03,
-                0x28, MozaProtocol.DeviceBase,
-                cmd, 0x00, 0x00,
-                0x00,
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
+        private static byte[] BuildBaseRead(byte cmd) => MozaFrame.Build(0x28, MozaProtocol.DeviceBase, cmd, 0x00, 0x00);
 
         // 7E 03 2B 13 [cmd] [a] [b] [cs] — base-set on group 0x2B.
-        private byte[] BuildBaseSet2B(byte cmd, byte a, byte b)
-        {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x03,
-                0x2B, MozaProtocol.DeviceBase,
-                cmd, a, b,
-                0x00,
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
+        private static byte[] BuildBaseSet2B(byte cmd, byte a, byte b) => MozaFrame.Build(0x2B, MozaProtocol.DeviceBase, cmd, a, b);
 
-        private byte[] BuildGroup40Frame4(byte cmd1, byte cmd2, byte cmd3, byte cmd4)
-        {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x04,
-                MozaProtocol.TelemetryModeGroup, MozaProtocol.DeviceWheel,
-                cmd1, cmd2, cmd3, cmd4,
-                0x00,
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
-
-        private byte[] BuildGroup40Frame(byte cmd1, byte cmd2)
-        {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 2,
-                MozaProtocol.TelemetryModeGroup, MozaProtocol.DeviceWheel,
-                cmd1, cmd2,
-                0x00,
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
-
-        private byte[] BuildGroup40Frame3(byte cmd1, byte cmd2, byte cmd3)
-        {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 3,
-                MozaProtocol.TelemetryModeGroup, MozaProtocol.DeviceWheel,
-                cmd1, cmd2, cmd3,
-                0x00,
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
+        // 7E len 40 17 [payload] [cs] — the wheel's telemetry-mode group.
+        private static byte[] Group40(params byte[] payload)
+            => MozaFrame.Build(MozaProtocol.TelemetryModeGroup, MozaProtocol.DeviceWheel, payload);
 
         // Cached frame construction lives in Frames/TelemetryFrameCache.cs.
 
@@ -242,8 +166,8 @@ namespace Azom.Telemetry
             // Past-preamble guard: only valid once we've reached Active.
             if (_state != TelemetryState.Active) return;
             if (!_connection.IsConnected) return;
-            _connection.Send(BuildGroup40Frame3(0x28, 0x00, 0x00));
-            _connection.Send(BuildGroup40Frame3(0x28, 0x01, 0x00));
+            _connection.Send(Group40(0x28, 0x00, 0x00));
+            _connection.Send(Group40(0x28, 0x01, 0x00));
         }
 
         // Widget-state poll cycle. Per bridge capture
@@ -307,25 +231,25 @@ namespace Azom.Telemetry
             {
                 frame = slot switch
                 {
-                    0 => BuildGroup40Bytes(new byte[] { 0x1B, 0x00, 0xFF, 0x00, 0x00 }),
-                    1 => BuildGroup40Bytes(new byte[] { 0x1B, 0x01, 0xFF, 0x00, 0x00 }),
-                    2 => BuildGroup40Bytes(new byte[] { 0x1B, 0x03, 0xFF, 0x00, 0x00 }),
-                    3 => BuildGroup40Bytes(new byte[] { 0x1C, 0x00, 0x00 }),
-                    4 => BuildGroup40Bytes(new byte[] { 0x1C, 0x01, 0x00 }),
-                    5 => BuildGroup40Bytes(new byte[] { 0x1C, 0x03, 0x00 }),
-                    6 => BuildGroup40Bytes(new byte[] { 0x1D, 0x00, 0x00 }),
-                    7 => BuildGroup40Bytes(new byte[] { 0x1D, 0x01, 0x00 }),
-                    8 => BuildGroup40Bytes(new byte[] { 0x1D, 0x03, 0x00 }),
-                    9 => BuildGroup40Bytes(new byte[] { 0x20, 0x00 }),
-                    10 => BuildGroup40Bytes(new byte[] { 0x21, 0x00, 0x00 }),
-                    11 => BuildGroup40Bytes(new byte[] { 0x27, 0x00, 0x00, 0x00, 0x00, 0x00 }),
-                    12 => BuildGroup40Bytes(new byte[] { 0x28, 0x00, 0x00 }),
+                    0 => Group40(new byte[] { 0x1B, 0x00, 0xFF, 0x00, 0x00 }),
+                    1 => Group40(new byte[] { 0x1B, 0x01, 0xFF, 0x00, 0x00 }),
+                    2 => Group40(new byte[] { 0x1B, 0x03, 0xFF, 0x00, 0x00 }),
+                    3 => Group40(new byte[] { 0x1C, 0x00, 0x00 }),
+                    4 => Group40(new byte[] { 0x1C, 0x01, 0x00 }),
+                    5 => Group40(new byte[] { 0x1C, 0x03, 0x00 }),
+                    6 => Group40(new byte[] { 0x1D, 0x00, 0x00 }),
+                    7 => Group40(new byte[] { 0x1D, 0x01, 0x00 }),
+                    8 => Group40(new byte[] { 0x1D, 0x03, 0x00 }),
+                    9 => Group40(new byte[] { 0x20, 0x00 }),
+                    10 => Group40(new byte[] { 0x21, 0x00, 0x00 }),
+                    11 => Group40(new byte[] { 0x27, 0x00, 0x00, 0x00, 0x00, 0x00 }),
+                    12 => Group40(new byte[] { 0x28, 0x00, 0x00 }),
                     // Byte-identical to the wheel-knob-signal-mode0 READ frame
                     // (MozaCommandDatabase sub-id { 42, 0 } + 1 payload byte), so the
                     // reply resolves to that command name — see the seed-once note in
                     // MozaData.StoreKnobSignalMode. Kept: the wheel answers it 86 % of
                     // the time and it is part of the engagement conversation.
-                    13 => BuildGroup40Bytes(new byte[] { 0x2A, 0x00, 0x00 }),
+                    13 => Group40(new byte[] { 0x2A, 0x00, 0x00 }),
                     _ => null,
                 };
             }
@@ -334,7 +258,7 @@ namespace Azom.Telemetry
                 int s = slot - 14;
                 byte sub = (byte)((s / 5) == 0 ? 0x00 : (s / 5) == 1 ? 0x01 : 0x03);
                 byte b4 = (byte)(0x02 + (s % 5));
-                frame = BuildGroup40Bytes(new byte[] { 0x1E, sub, b4, 0x00, 0x00 });
+                frame = Group40(new byte[] { 0x1E, sub, b4, 0x00, 0x00 });
             }
             else if (slot < 43)
             {
@@ -344,20 +268,20 @@ namespace Azom.Telemetry
                 // RPM-LED group stops responding to telemetry-mode writes
                 // (see field-block comment near _ledStatePollGroup1).
                 byte b5 = (byte)(0x02 + (slot - 29));
-                frame = BuildGroup40Bytes(new byte[] { 0x1F, 0x00, 0xFF, b5, 0x00, 0x00, 0x00 });
+                frame = Group40(new byte[] { 0x1F, 0x00, 0xFF, b5, 0x00, 0x00, 0x00 });
             }
             else if (slot < 57)
             {
                 // 1F 01 FF XX — Button color reads (indices 2-15). Same
                 // keepalive role as the RPM-bar reads above.
                 byte b5 = (byte)(0x02 + (slot - 43));
-                frame = BuildGroup40Bytes(new byte[] { 0x1F, 0x01, 0xFF, b5, 0x00, 0x00, 0x00 });
+                frame = Group40(new byte[] { 0x1F, 0x01, 0xFF, b5, 0x00, 0x00, 0x00 });
             }
             else if (slot < 61)
             {
                 // grp 0x1F dev 0x12 cmd 4f08-4f0b — LED state reads
                 byte cmd2 = (byte)(0x08 + (slot - 57));
-                frame = BuildGenericFrame(0x1F, 0x12, new byte[] { 0x4F, cmd2, 0x00 });
+                frame = MozaFrame.Build(0x1F, 0x12, new byte[] { 0x4F, cmd2, 0x00 });
             }
             else
             {
@@ -392,40 +316,13 @@ namespace Azom.Telemetry
                 bool liveActive = Devices.Led.MozaLedDeviceManager.IsLiveAnywhere();
                 frame = s switch
                 {
-                    0 => liveActive ? null : BuildGenericFrame(0x3F, 0x17, new byte[] { 0x1A, 0x01, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }),
-                    1 => liveActive ? null : BuildGenericFrame(0x3F, 0x17, new byte[] { 0x1A, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }),
+                    0 => liveActive ? null : MozaFrame.Build(0x3F, 0x17, new byte[] { 0x1A, 0x01, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }),
+                    1 => liveActive ? null : MozaFrame.Build(0x3F, 0x17, new byte[] { 0x1A, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }),
                     _ => null,
                 };
             }
 
             if (frame != null) _connection.Send(frame);
-        }
-
-        // Build any group/dev frame from raw payload bytes. Wire layout is
-        // [start, length, grp, dev, payload..., checksum] — total = payload.Length + 5.
-        private byte[] BuildGenericFrame(byte grp, byte dev, byte[] payload)
-        {
-            var frame = new byte[payload.Length + 5];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)payload.Length;
-            frame[2] = grp;
-            frame[3] = dev;
-            Array.Copy(payload, 0, frame, 4, payload.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
-
-        // Build grp=0x40 dev=0x17 frame from raw payload bytes.
-        private byte[] BuildGroup40Bytes(byte[] payload)
-        {
-            var frame = new byte[payload.Length + 5];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)payload.Length;
-            frame[2] = 0x40;
-            frame[3] = MozaProtocol.DeviceWheel;
-            Array.Copy(payload, 0, frame, 4, payload.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
         }
 
         private void SendDisplayConfig()

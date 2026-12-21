@@ -862,12 +862,7 @@ namespace Azom.Telemetry
             MozaLog.Debug($"[AZOM] phase-marker phaseId=0x{phaseId:X2} ({phaseId})");
         }
 
-        private static byte[] BuildPhaseMarkerFrame(byte phaseId)
-        {
-            var f = new byte[] { 0x7e, 0x03, 0x55, 0x55, 0x4d, 0x4b, phaseId, 0x00 };
-            f[7] = MozaProtocol.CalculateWireChecksum(f, f.Length - 1);
-            return f;
-        }
+        private static byte[] BuildPhaseMarkerFrame(byte phaseId) => MozaFrame.Build(0x55, 0x55, 0x4d, 0x4b, phaseId);
 
         // ProtocolVersion / UploadWireFormat / AutoFallbackWireFormat removed —
         // read from _policy directly (e.g. _policy.Encoding for V0 vs V2,

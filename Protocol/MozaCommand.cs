@@ -25,35 +25,24 @@ namespace Azom.Protocol
         }
 
         /// <summary>Offset of the value payload in a built frame (after <c>7E len group dev cmd…</c>).</summary>
-        internal int PayloadOffset => 4 + CommandId.Length;
+        internal int PayloadOffset => MozaFrame.PayloadOffset + CommandId.Length;
 
         // Exact-size frame with header + command id filled and a zeroed payload;
-        // the trailing checksum slot is set by SealFrame.
+        // the trailing checksum slot is set by MozaFrame.Seal.
         private byte[] NewFrame(byte group, byte deviceId, int payloadLength)
         {
-            var frame = new byte[4 + CommandId.Length + payloadLength + 1];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)(CommandId.Length + payloadLength);
-            frame[2] = group;
-            frame[3] = deviceId;
-            Buffer.BlockCopy(CommandId, 0, frame, 4, CommandId.Length);
+            var frame = MozaFrame.Create(group, deviceId, CommandId.Length + payloadLength);
+            Buffer.BlockCopy(CommandId, 0, frame, MozaFrame.PayloadOffset, CommandId.Length);
             return frame;
         }
 
         /// <summary>
         /// Write frame with a zeroed <paramref name="payloadLength"/>-byte payload at
         /// <see cref="PayloadOffset"/>, for callers that fill it in place; finish with
-        /// <see cref="SealFrame"/>. Null when the command is not writable.
+        /// <see cref="MozaFrame.Seal"/>. Null when the command is not writable.
         /// </summary>
         internal byte[]? NewWriteFrame(byte deviceId, int payloadLength)
             => WriteGroup == 0xFF ? null : NewFrame(WriteGroup, deviceId, payloadLength);
-
-        /// <summary>Set the trailing wire checksum of a frame from <see cref="NewWriteFrame"/>.</summary>
-        internal static byte[] SealFrame(byte[] frame)
-        {
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
 
         public byte[]? BuildReadMessage(byte deviceId)
         {
@@ -61,7 +50,7 @@ namespace Azom.Protocol
                 return null;
 
             // The PayloadBytes zeros are the array's default.
-            return SealFrame(NewFrame(ReadGroup, deviceId, PayloadBytes));
+            return MozaFrame.Seal(NewFrame(ReadGroup, deviceId, PayloadBytes));
         }
 
         public byte[]? BuildWriteMessage(byte deviceId, byte[] payload)
@@ -71,7 +60,7 @@ namespace Azom.Protocol
                 return null;
 
             Buffer.BlockCopy(payload, 0, frame, PayloadOffset, payload.Length);
-            return SealFrame(frame);
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>
@@ -89,7 +78,7 @@ namespace Azom.Protocol
                 frame[o + i] = (byte)(value & 0xFF);
                 value >>= 8;
             }
-            return SealFrame(frame);
+            return MozaFrame.Seal(frame);
         }
 
         public static int ParseIntValue(byte[] data, int byteCount)
@@ -131,7 +120,7 @@ namespace Azom.Protocol
                 return null;
 
             FloatBits.WriteF32BE(frame, PayloadOffset, value);
-            return SealFrame(frame);
+            return MozaFrame.Seal(frame);
         }
     }
 }

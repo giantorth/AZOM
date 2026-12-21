@@ -494,7 +494,7 @@ namespace Azom.Protocol
             z.TurnPos += n;
             z.Frames++;
             z.ColorEntries += n;
-            return frame == null ? null : MozaCommand.SealFrame(frame);
+            return frame == null ? null : MozaFrame.Seal(frame);
         }
 
         private static byte[]? BuildMask(LedZoneLayout layout, int idx, int active, int window)
@@ -508,14 +508,14 @@ namespace Azom.Protocol
                     if (frame == null) return null;
                     PutLe32(frame, cmd.PayloadOffset, active);
                     PutLe32(frame, cmd.PayloadOffset + 4, window);
-                    return MozaCommand.SealFrame(frame);
+                    return MozaFrame.Seal(frame);
                 }
                 case LedMaskEncoding.ActiveLe4:
                 {
                     var frame = cmd.NewWriteFrame(layout.DeviceId, 4);
                     if (frame == null) return null;
                     PutLe32(frame, cmd.PayloadOffset, active);
-                    return MozaCommand.SealFrame(frame);
+                    return MozaFrame.Seal(frame);
                 }
                 case LedMaskEncoding.ActiveWindowU8:
                 {
@@ -523,7 +523,7 @@ namespace Azom.Protocol
                     if (frame == null) return null;
                     frame[cmd.PayloadOffset] = (byte)active;
                     frame[cmd.PayloadOffset + 1] = (byte)window;
-                    return MozaCommand.SealFrame(frame);
+                    return MozaFrame.Seal(frame);
                 }
                 default:
                     return cmd.BuildWriteInt(layout.DeviceId, active);

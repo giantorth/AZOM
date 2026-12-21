@@ -90,17 +90,12 @@ namespace Azom.Protocol
         /// </summary>
         public static byte[] BuildErrorAckFrame(ushort code, byte device)
         {
-            var frame = new byte[9];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = 0x04;
-            frame[2] = MozaProtocol.FirmwareDebugGroup;
-            frame[3] = device;
+            var frame = MozaFrame.Create(MozaProtocol.FirmwareDebugGroup, device, 4);
             frame[4] = ErrorAckSub;
             frame[5] = (byte)(code >> 8);
             frame[6] = (byte)(code & 0xFF);
             frame[7] = 0x01;
-            frame[8] = MozaProtocol.CalculateWireChecksum(frame, 8);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         // ParamK constants per protocol note § 3 "Effect types" table.
@@ -150,11 +145,8 @@ namespace Azom.Protocol
             // <paramref name="device"/> selects WHICH pedal's motor on a chained
             // mBooster — capture-verified the chain exposes motors at device ids
             // 0x12 (host) / 0x1d / 0x1e (PitHouse keepalives all three).
-            var frame = new byte[14];
-            frame[0]  = MozaProtocol.MessageStart;
-            frame[1]  = MotorPayloadLen;        // 0x09
-            frame[2]  = GroupMotorWrite;        // 0x24
-            frame[3]  = device;                 // 0x12 host / 0x1d / 0x1e chained
+            // Group 0x24 to 0x12 host / 0x1d / 0x1e chained.
+            var frame = MozaFrame.Create(GroupMotorWrite, device, MotorPayloadLen);
             frame[4]  = CmdMotorWrite;          // 0xb1
             frame[5]  = (byte)effect;
             frame[6]  = enable ? (byte)1 : (byte)0;
@@ -164,8 +156,7 @@ namespace Azom.Protocol
             frame[10] = (byte)(freqU16 & 0xFF); // freq low
             frame[11] = (byte)(ampU16 >> 8);    // amp high
             frame[12] = (byte)(ampU16 & 0xFF);  // amp low
-            frame[13] = MozaProtocol.CalculateWireChecksum(frame, 13);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>
@@ -208,11 +199,7 @@ namespace Azom.Protocol
         /// </summary>
         public static byte[] BuildRoadTextureFrame(bool enable, ushort intensityRaw, ushort smoothnessRaw, ushort noiseRaw, byte device = DeviceMotor)
         {
-            var frame = new byte[14];
-            frame[0]  = MozaProtocol.MessageStart;
-            frame[1]  = MotorPayloadLen;
-            frame[2]  = GroupMotorWrite;
-            frame[3]  = device;
+            var frame = MozaFrame.Create(GroupMotorWrite, device, MotorPayloadLen);
             frame[4]  = CmdMotorWrite;
             frame[5]  = (byte)MBoosterEffectId.RoadTexture;
             frame[6]  = enable ? (byte)1 : (byte)0;
@@ -222,8 +209,7 @@ namespace Azom.Protocol
             frame[10] = (byte)(noiseRaw & 0xFF);
             frame[11] = (byte)(intensityRaw >> 8);
             frame[12] = (byte)(intensityRaw & 0xFF);
-            frame[13] = MozaProtocol.CalculateWireChecksum(frame, 13);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>
@@ -259,11 +245,7 @@ namespace Azom.Protocol
         /// </summary>
         public static byte[] BuildGForceFrame(bool enable, ushort responseSpeedRaw, ushort forwardRaw, ushort backwardRaw, byte device = DeviceMotor)
         {
-            var frame = new byte[14];
-            frame[0]  = MozaProtocol.MessageStart;
-            frame[1]  = MotorPayloadLen;
-            frame[2]  = GroupMotorWrite;
-            frame[3]  = device;
+            var frame = MozaFrame.Create(GroupMotorWrite, device, MotorPayloadLen);
             frame[4]  = CmdMotorWrite;
             frame[5]  = (byte)MBoosterEffectId.GForce;
             frame[6]  = enable ? (byte)1 : (byte)0;
@@ -273,8 +255,7 @@ namespace Azom.Protocol
             frame[10] = (byte)(forwardRaw & 0xFF);
             frame[11] = (byte)(backwardRaw >> 8);
             frame[12] = (byte)(backwardRaw & 0xFF);
-            frame[13] = MozaProtocol.CalculateWireChecksum(frame, 13);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>
@@ -283,19 +264,10 @@ namespace Azom.Protocol
         /// is open. If we stop sending it the motor will eventually drop connection
         /// state and may stop responding to writes until the link is re-established.
         /// </summary>
-        public static byte[] BuildKeepalive(byte device = DeviceMotor)
-        {
-            var frame = new byte[5];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = 0x00;
-            frame[2] = 0x00;
-            frame[3] = device;
-            frame[4] = MozaProtocol.CalculateWireChecksum(frame, 4);
-            // CalculateWireChecksum yields 0x9d for device 0x12, 0xa8 for 0x1d,
-            // 0xa9 for 0x1e — the three motor device ids a chained mBooster
-            // exposes (all keepalived by PitHouse; capture-verified).
-            return frame;
-        }
+        // Checksum 0x9d for device 0x12, 0xa8 for 0x1d, 0xa9 for 0x1e — the three
+        // motor device ids a chained mBooster exposes (all keepalived by PitHouse;
+        // capture-verified).
+        public static byte[] BuildKeepalive(byte device = DeviceMotor) => MozaFrame.Build(0x00, device);
 
         /// <summary>
         /// The motor/keepalive device ids a chained mBooster exposes — host at
@@ -539,11 +511,7 @@ namespace Azom.Protocol
             double seg3Pressed, double seg3Released,
             byte device = DeviceMotor)
         {
-            var frame = new byte[26]; // 7e + len + group + device + 21 payload + checksum
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = SegmentedDampingPayloadLen;
-            frame[2] = GroupMotorWrite;
-            frame[3] = device;
+            var frame = MozaFrame.Create(GroupMotorWrite, device, SegmentedDampingPayloadLen);
             frame[4] = CmdSegmentedDamping;
 
             ushort[] fields =
@@ -565,8 +533,7 @@ namespace Azom.Protocol
                 frame[off++] = (byte)(f >> 8);
                 frame[off++] = (byte)(f & 0xFF);
             }
-            frame[25] = MozaProtocol.CalculateWireChecksum(frame, 25);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>

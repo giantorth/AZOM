@@ -52,7 +52,7 @@ namespace UnitTests
             }
 
             // HMA150 motion.
-            yield return ("motion build", () => MozaMotionProtocol.Build(0x1E, 0x12, 0x03, 0x7E));
+            yield return ("motion build", () => MozaFrame.Build(0x1E, 0x12, 0x03, 0x7E));
             yield return ("motion set mode", () => MozaMotionProtocol.BuildSetMode(MotionMode.TravelSelfCheck));
             yield return ("motion mode poll", () => MozaMotionProtocol.BuildModePoll());
             yield return ("motion controller status", () => MozaMotionProtocol.BuildControllerStatus());

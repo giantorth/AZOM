@@ -88,11 +88,7 @@ namespace Azom.Protocol
             ushort int16,
             byte device = MozaProtocol.DeviceBase)
         {
-            var f = new byte[15];
-            f[0] = MozaProtocol.MessageStart;   // 0x7e
-            f[1] = 0x0A;                         // length = cmd + 9 payload
-            f[2] = Group;                        // 0x2d
-            f[3] = device;                       // 0x13 base
+            var f = MozaFrame.Create(Group, device, 10);   // cmd + 9 payload
             f[4] = Cmd;                          // 0x77
             f[5] = 0x00;                         // p0 const
             f[6] = (byte)id;                     // p1 effect id
@@ -103,8 +99,7 @@ namespace Azom.Protocol
             f[11] = (byte)(freq16 & 0xFF);       // p6 freq low
             f[12] = (byte)(int16 >> 8);          // p7 intensity high
             f[13] = (byte)(int16 & 0xFF);        // p8 intensity low
-            f[14] = MozaProtocol.CalculateWireChecksum(f, 14);
-            return f;
+            return MozaFrame.Seal(f);
         }
 
         /// <summary>
