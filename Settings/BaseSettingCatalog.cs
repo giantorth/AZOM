@@ -379,6 +379,12 @@ namespace Azom.Settings
                 Unit = "%",
             };
 
+        private static System.Collections.Generic.Dictionary<string, NumericSetting>? s_numericByName;
+
+        /// <summary>The steppable setting named <paramref name="name"/>.</summary>
+        internal static NumericSetting NumericNamed(string name)
+            => (s_numericByName ??= Numeric.ToDictionary(n => n.Name, StringComparer.Ordinal))[name];
+
         /// <summary>
         /// On/off settings. Each row generates one <c>AZOM.&lt;Name&gt;</c>
         /// bool property plus <c>On</c>/<c>Off</c>/<c>Toggle</c> actions.
