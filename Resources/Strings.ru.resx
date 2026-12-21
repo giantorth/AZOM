@@ -117,8 +117,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Частота</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>ПЕРЕКЛЮЧЕНИЕ ПЕРЕДАЧ</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Интенсивность вибрации</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>ПЕДАЛИ MBOOSTER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// эффекты формируются хостом · роль и положение по устройству</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Роль</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Отключено</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Газ</value></data>
@@ -475,11 +473,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Остановлено</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Работает (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Менеджер заглушки</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>идёт захват… (постоянный захват включён — нажмите «Стоп», когда будете готовы)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>идёт захват… (откройте другую вкладку и используйте устройство, затем вернитесь, чтобы остановить)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>экспортировано в {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Калибровка отправлена</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Калибровка — потяните до конца, затем отпустите</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Готово</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Отправитель телеметрии недоступен (плагин не инициализирован).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Сначала выберите файл .mzdash или запись из библиотеки.</value></data>
@@ -513,7 +508,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — подтвердите удаление</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Отправитель телеметрии недоступен.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>Время ожидания completelyRemove(«{0}») истекло. Панель может всё ещё находиться на руле.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ПАПКА</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>ПРЕСЕТ</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>ПРОФИЛЬ</value></data>
@@ -526,7 +520,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>в этом пресете нет сопоставимых настроек</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>все {0} настроек уже совпадают — применять нечего</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} из {1} настроек будут изменены</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>остановлено — захвачено кадров: {0}</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP-архив (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Интерполяция</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Калибровка лепестков</value></data>

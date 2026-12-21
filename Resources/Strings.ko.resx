@@ -117,8 +117,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>주파수</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>기어 변속</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>진동 강도</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>mBooster 페달</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// 호스트 렌더링 효과 · 장치별 역할 + 위치</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>역할</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>사용 안 함</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>스로틀</value></data>
@@ -474,11 +472,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>중지됨</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>실행 중 (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>스텁 관리자</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>캡처 중… (상시 캡처가 켜져 있음 — 준비되면 중지를 클릭하세요)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>캡처 중… (다른 탭을 열어 장치를 사용한 뒤 돌아와 중지하세요)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>{0}(으)로 내보냄</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>보정 전송됨</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>보정 중 — 끝까지 당긴 후 멈추세요</value></data>
   <data name="Status_Done" xml:space="preserve"><value>완료</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>텔레메트리 송신기를 사용할 수 없음 (플러그인이 초기화되지 않음).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>먼저 .mzdash 파일이나 라이브러리 항목을 선택하세요.</value></data>
@@ -512,7 +507,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — 삭제 확인</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>텔레메트리 송신기를 사용할 수 없습니다.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove("{0}")가 시간 초과되었습니다. 대시보드가 여전히 휠에 남아 있을 수 있습니다.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>폴더</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>프리셋</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>프로필</value></data>
@@ -525,7 +519,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>이 프리셋에 매핑 가능한 설정이 없습니다</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>{0}개 설정이 이미 일치합니다 — 적용할 항목이 없습니다</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{1}개 중 {0}개 설정이 변경됩니다</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>중지됨 — {0}개 프레임 캡처됨</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP 보관 파일 (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>보간</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>패들 보정</value></data>

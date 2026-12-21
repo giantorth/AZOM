@@ -117,8 +117,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Συχνότητα</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>ΑΛΛΑΓΗ ΤΑΧΥΤΗΤΑΣ</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Ένταση Δόνησης</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>ΠΕΝΤΆΛ MBOOSTER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// host-rendered εφφέ · ρόλος + θέση ανά συσκευή</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Ρόλος</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Απενεργοποιημένο</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Γκάζι</value></data>
@@ -474,11 +472,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Σταματημένο</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Εκτελείται (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Διαχειριστής stub</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>Καταγραφή… (η συνεχής καταγραφή είναι ενεργή — κάντε κλικ στο Διακοπή όταν είστε έτοιμοι)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>Καταγραφή… (ανοίξτε άλλη καρτέλα και χρησιμοποιήστε τη συσκευή, μετά επιστρέψτε για διακοπή)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>εξαγωγή στο {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Η βαθμονόμηση στάλθηκε</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Βαθμονόμηση — τραβήξτε πλήρως και μετά σταματήστε</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Έτοιμο</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Ο αποστολέας τηλεμετρίας δεν είναι διαθέσιμος (το πρόσθετο δεν αρχικοποιήθηκε).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Επιλέξτε πρώτα ένα αρχείο .mzdash ή μια καταχώριση βιβλιοθήκης.</value></data>
@@ -512,7 +507,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — επιβεβαίωση διαγραφής</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Ο αποστολέας τηλεμετρίας δεν είναι διαθέσιμος.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>Το completelyRemove(«{0}») έληξε. Το ταμπλό μπορεί να εξακολουθεί να υπάρχει στο τιμόνι.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ΦΑΚΕΛΟΣ</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>ΠΡΟΕΠΙΛΟΓΗ</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>ΠΡΟΦΙΛ</value></data>
@@ -525,7 +519,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>καμία αντιστοιχίσιμη ρύθμιση σε αυτή την προεπιλογή</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>και οι {0} ρυθμίσεις ταιριάζουν ήδη — δεν υπάρχει τίποτα προς εφαρμογή</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} από {1} ρυθμίσεις θα αλλάξουν</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>σταμάτησε — καταγράφηκαν {0} πλαίσια</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>Αρχείο ZIP (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Παρεμβολή</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Βαθμονόμηση πτερυγίων</value></data>

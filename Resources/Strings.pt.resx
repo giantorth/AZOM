@@ -119,8 +119,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Frequência</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>TROCA DE MARCHA</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Intensidade da vibração</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>PEDAIS MBOOSTER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value></value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Função</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Desativado</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Acelerador</value></data>
@@ -494,11 +492,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Parado</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Em execução (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Gerenciador de stub</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>capturando… (captura automática ativa — clique em Parar quando quiser)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>capturando… (abra outra aba e use o dispositivo, depois volte para parar)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>exportado para {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Calibração enviada</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Calibrando — puxe totalmente e depois pare</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Concluído</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Emissor de telemetria indisponível (plugin não inicializado).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Escolha primeiro um arquivo .mzdash ou item da biblioteca.</value></data>
@@ -532,7 +527,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — confirmar exclusão</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Emissor de telemetria indisponível.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove("{0}") expirou. O painel ainda pode estar presente no volante.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>PASTA</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>PREDEFINIÇÃO</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>PERFIL</value></data>
@@ -545,7 +539,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>nenhuma configuração mapeável neste preset</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>todas as {0} configurações já correspondem — nada a aplicar</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} de {1} configurações serão alteradas</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>parado — {0} quadros capturados</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>Arquivo ZIP (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Interpolação</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Calibração dos paddles</value></data>

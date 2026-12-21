@@ -125,8 +125,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Bark!</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>BORK!!</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Howl!</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>ARF!!</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value></value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Rrrf!</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Arf!</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Yap!</value></data>
@@ -500,11 +498,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Awoo!</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Ruff {0} Ruff!</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Yip Bork!</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>Snarf Rrrf Snarf!</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>Bork Rrrf Yip Yowl!</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>Bark {0}!</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Grrowl!</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Howl Howl!</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Wan!</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Grr Woof!</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Wroof Ruff Grrowl!</value></data>
@@ -530,7 +525,6 @@
   <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>Grr Bork Wuff {0} Grrowl Grrowl Howl {1} Boof Grrowl Yowl {2}!</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Wroof!</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Yowff!</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>Snarf Yowff Yap Bark {0} Grr Howl Awoo Yowff!</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ARF!!</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>ARF!!</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>RUFF!!</value></data>
@@ -543,7 +537,6 @@
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>Arf Grr!</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>Rrrf Yowl Yowl {0} Grr Wan Yap!</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} Bork Ruff {1} Yip Ruff!</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>Yowff {0} Grrowl!</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>Rrrf!</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Wuff!</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Yowl!</value></data>
