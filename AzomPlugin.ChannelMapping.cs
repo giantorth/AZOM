@@ -76,8 +76,8 @@ namespace Azom
         }
 
         // Dashboard binding state moved to DashboardBindingCoordinator.
-        internal bool IsPendingDashboardApply => _dashboardBindingCoordinator?.IsPendingDashboardApply ?? false;
-        internal string? PendingDashboardApplyDescription => _dashboardBindingCoordinator?.PendingDashboardApplyDescription;
+        internal bool IsPendingDashboardApply(bool cm2) => _dashboardBindingCoordinator?.IsPendingDashboardApply(cm2) ?? false;
+        internal string? PendingDashboardApplyDescription(bool cm2) => _dashboardBindingCoordinator?.PendingDashboardApplyDescription(cm2);
 
         // ===== ConnectionCoordinator forwarders =====
         // Multi-connection management + hub/base pipes live in

@@ -76,10 +76,11 @@ namespace Azom.Telemetry
         private string? _lastAppliedDashboardKey;
 
         // Throttle for "deferring (key=X): reason" log lines AND text for the
-        // UI status label while a pending apply is waiting. Independent of
-        // _pending so the very first defer from ApplyProfile (which happens
-        // BEFORE SetPendingDashboardKey is called) can dedupe its own log line.
-        private string? _lastApplyDeferReason;
+        // UI status label while a pending apply is waiting, one per lane.
+        // Independent of _pending so the very first defer from ApplyProfile (which
+        // happens BEFORE SetPendingDashboardKey is called) can dedupe its own log line.
+        private string? _wheelDeferReason;
+        private string? _cm2DeferReason;
 
         // One-shot latch for the "telemetry disabled for this wheel" skip line in
         // StartTelemetryIfReady. That method has 9 call sites, several event-driven,
@@ -102,22 +103,20 @@ namespace Azom.Telemetry
             _detectionState = detectionState;
         }
 
-        public bool IsPendingDashboardApply
+        /// <summary>A profile-driven apply is waiting on the wheel lane, or on the CM2's.</summary>
+        public bool IsPendingDashboardApply(bool cm2)
         {
-            get { lock (_stateLock) { return _pending != null; } }
+            lock (_stateLock) { return (cm2 ? _pendingCm2 : _pending) != null; }
         }
 
-        /// <summary>Short description of why the pending profile-driven apply is
+        /// <summary>Short description of why that lane's pending profile-driven apply is
         /// waiting, for the UI status label. Null when no apply is pending.</summary>
-        public string? PendingDashboardApplyDescription
+        public string? PendingDashboardApplyDescription(bool cm2)
         {
-            get
+            lock (_stateLock)
             {
-                lock (_stateLock)
-                {
-                    if (_pending == null) return null;
-                    return _lastApplyDeferReason;
-                }
+                if ((cm2 ? _pendingCm2 : _pending) == null) return null;
+                return cm2 ? _cm2DeferReason : _wheelDeferReason;
             }
         }
 
@@ -216,19 +215,24 @@ namespace Azom.Telemetry
         /// <summary>Record a defer reason for the log throttle / UI status.
         /// Returns true if the reason changed and the caller should emit a
         /// Debug log line.</summary>
-        private bool RecordDeferReason(string reason)
+        private bool RecordDeferReason(bool cm2, string reason)
         {
             lock (_stateLock)
             {
-                if (_lastApplyDeferReason == reason) return false;
-                _lastApplyDeferReason = reason;
+                if ((cm2 ? _cm2DeferReason : _wheelDeferReason) == reason) return false;
+                if (cm2) _cm2DeferReason = reason;
+                else _wheelDeferReason = reason;
                 return true;
             }
         }
 
-        private void ClearDeferReason()
+        private void ClearDeferReason(bool cm2)
         {
-            lock (_stateLock) { _lastApplyDeferReason = null; }
+            lock (_stateLock)
+            {
+                if (cm2) _cm2DeferReason = null;
+                else _wheelDeferReason = null;
+            }
         }
 
         /// <summary>Apply telemetry settings from the active wheel overlay to the TelemetrySender.</summary>
@@ -537,14 +541,14 @@ namespace Azom.Telemetry
             {
                 string reason = $"sender={(sender == null ? "null" : (sender.IsActive ? "Active" : "not-Active"))} " +
                                 $"cooldown={sender?.IsInSilenceCooldown}";
-                if (RecordDeferReason(reason))
+                if (RecordDeferReason(cm2: false, reason))
                     MozaLog.Debug($"[AZOM] ApplyTelemetryDashboardFromProfile deferring (key={key}): {reason}");
                 return false;
             }
             if (state == null || state.ConfigJsonList == null || state.ConfigJsonList.Count == 0)
             {
                 string reason = $"state={(state == null ? "null" : $"listCount={state.ConfigJsonList?.Count ?? -1}")}";
-                if (RecordDeferReason("wheel state not yet available — " + reason))
+                if (RecordDeferReason(cm2: false, "wheel state not yet available — " + reason))
                     MozaLog.Debug($"[AZOM] ApplyTelemetryDashboardFromProfile deferring (key={key}): wheel state not yet available — {reason}");
                 return false;
             }
@@ -552,11 +556,11 @@ namespace Azom.Telemetry
             var hold = _plugin.IdleDashboards?.HoldWheel() ?? IdleDashboardCoordinator.Hold.Proceed;
             if (hold == IdleDashboardCoordinator.Hold.Defer)
             {
-                if (RecordDeferReason("idle dashboard: game state not known yet"))
+                if (RecordDeferReason(cm2: false, "idle dashboard: game state not known yet"))
                     MozaLog.Debug($"[AZOM] ApplyTelemetryDashboardFromProfile deferring (key={key}): game state not known yet");
                 return false;
             }
-            ClearDeferReason();
+            ClearDeferReason(cm2: false);
             if (hold == IdleDashboardCoordinator.Hold.Held)
             {
                 MozaLog.Info($"[AZOM] Profile dashboard {key} held — idle dashboard showing");
@@ -760,25 +764,25 @@ namespace Azom.Telemetry
             {
                 string reason = $"cm2Sender={(cm2 == null ? "null" : (cm2.IsActive ? "Active" : "not-Active"))} " +
                                 $"cooldown={cm2?.IsInSilenceCooldown}";
-                if (RecordDeferReason(reason))
+                if (RecordDeferReason(cm2: true, reason))
                     MozaLog.Debug($"[AZOM] ApplyTelemetryDashboardFromProfile deferring to CM2 lane (key={key}): {reason}");
                 return false;
             }
             var state = cm2.WheelState;
             if (state == null || state.ConfigJsonList == null || state.ConfigJsonList.Count == 0)
             {
-                if (RecordDeferReason("CM2 catalog not yet advertised"))
+                if (RecordDeferReason(cm2: true, "CM2 catalog not yet advertised"))
                     MozaLog.Debug($"[AZOM] ApplyTelemetryDashboardFromProfile deferring to CM2 lane (key={key}): no CM2 catalog yet");
                 return false;
             }
             var hold = _plugin.IdleDashboards?.HoldCm2() ?? IdleDashboardCoordinator.Hold.Proceed;
             if (hold == IdleDashboardCoordinator.Hold.Defer)
             {
-                if (RecordDeferReason("CM2 idle dashboard: game state not known yet"))
+                if (RecordDeferReason(cm2: true, "CM2 idle dashboard: game state not known yet"))
                     MozaLog.Debug($"[AZOM] ApplyTelemetryDashboardFromProfile deferring to CM2 lane (key={key}): game state not known yet");
                 return false;
             }
-            ClearDeferReason();
+            ClearDeferReason(cm2: true);
             if (hold == IdleDashboardCoordinator.Hold.Held)
             {
                 MozaLog.Info($"[AZOM] CM2 profile dashboard {key} held — idle dashboard showing");
@@ -1320,7 +1324,7 @@ namespace Azom.Telemetry
                 if (now - snap.LastRetryWarnUtc >= RetryWarnInterval)
                 {
                     MozaLog.Warn($"[AZOM] Profile dashboard apply still pending after {newCount} retries " +
-                                 $"(key={snap.Key}, reason={_lastApplyDeferReason ?? "?"})");
+                                 $"(key={snap.Key}, reason={_wheelDeferReason ?? "?"})");
                     _pending = snap.With(retryCount: newCount, lastRetryWarnUtc: now);
                 }
                 else

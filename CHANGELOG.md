@@ -39,6 +39,7 @@ All notable changes to the AZOM plugin are documented here.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is now detected at startup.
 - **A lit CM2 rim stays lit with no game running;** it went dark 45 s after SimHub stopped sending LED frames, while a wheel stayed lit.
 - **Clear LEDs and plugin shutdown turn off a USB-connected CM2's rim;** the all-off went to the wheelbase pipe.
+- **The CM2 dashboard page shows its own pending switch;** a wheel switch still waiting no longer locks the CM2 selector or shows the wheel's reason.
 
 ### Wheelbase, wheel and accessories
 

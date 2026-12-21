@@ -781,7 +781,7 @@ namespace Azom.Devices.Ui
             // IsPendingDashboardApply stays true across the full switch transient so the
             // combo doesn't flicker.
             bool inCooldown = active?.IsInSilenceCooldown ?? false;
-            bool pendingApply = _plugin?.IsPendingDashboardApply ?? false;
+            bool pendingApply = _plugin?.IsPendingDashboardApply(IsCm2Target) ?? false;
             bool senderReady = active != null && active.IsActive && !inCooldown && !pendingApply;
             // FSR V1 renders via its standalone 0x42 driver, not the tier-def sender — that
             // sender never goes Active, so gate the selector + status on the driver instead.
@@ -809,7 +809,7 @@ namespace Azom.Devices.Ui
                     : "Connecting to wheel…";
             else if (pendingApply)
             {
-                string? why = _plugin?.PendingDashboardApplyDescription;
+                string? why = _plugin?.PendingDashboardApplyDescription(IsCm2Target);
                 DashboardTelemetryCard.Subtitle = string.IsNullOrEmpty(why)
                     ? "Switching dashboard…"
                     : $"Switching dashboard… ({why})";
