@@ -24,7 +24,7 @@ namespace Azom.Devices.Extensions
     ///
     /// When the definition also declares HapticsFeature, the composite carries a
     /// StandardProtocolConnectionDevice: its manager is swapped for
-    /// <see cref="MozaBaseConnectionManager"/>, which supplies the motors driver
+    /// a <see cref="MozaHapticsConnectionManager"/>, which supplies the motors driver
     /// that receives ShakeIt's mixed output, and the sub-device is then dropped
     /// (<see cref="TakeOverConnectionSubDevice"/>). See MozaBaseHapticsBridge.
     /// </summary>
@@ -35,7 +35,7 @@ namespace Azom.Devices.Extensions
         // Haptics composite: the connection sub-device we took over, our manager,
         // and SimHub's original — the manager restored in End().
         private object? _connectionDevice;
-        private MozaBaseConnectionManager? _connectionManager;
+        private MozaHapticsConnectionManager? _connectionManager;
         private object? _originalConnectionManager;
         // Set once a connection sub-device was found and the takeover tried.
         private bool _connectionSwapAttempted;
@@ -484,7 +484,7 @@ namespace Azom.Devices.Extensions
                     return;
                 _connectionSwapAttempted = true;
 
-                var manager = (MozaBaseConnectionManager)MozaBaseHapticsBridge.CreateConnectionManager();
+                var manager = (MozaHapticsConnectionManager)MozaBaseHapticsBridge.CreateConnectionManager();
                 var (device, previous) = LedDriverInjection.TakeOverConnectionDevice(LinkedDevice, manager);
                 if (device == null)
                 {

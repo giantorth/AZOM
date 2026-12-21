@@ -194,10 +194,10 @@ namespace SimHubInterfaceTest
 
             string backing = Const(injection, "ManagerBackingField");
             var connection = HostType("SimHub.Plugins.OutputPlugins.CommonDevices.Devices.StandardProtocolConnectionDevice", "SimHub.Plugins");
-            var ourManager = PluginType("Azom.Devices.Haptics.MozaBaseConnectionManager");
+            var ourManager = PluginType("Azom.Devices.Haptics.MozaHapticsConnectionManager");
             var managerField = backing == null ? null : Try(() => connection?.GetField(backing, NonPublicInstance));
             Check(A, managerField != null && ourManager != null && managerField.FieldType.IsAssignableFrom(ourManager),
-                $"StandardProtocolConnectionDevice.{backing} exists and takes MozaBaseConnectionManager",
+                $"StandardProtocolConnectionDevice.{backing} exists and takes MozaHapticsConnectionManager",
                 managerField == null ? null : $"declared {managerField.FieldType}", backing);
 
             var settings = HostType("SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules.LedModuleSettings", "SimHub.Plugins");

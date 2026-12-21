@@ -28,7 +28,7 @@ namespace Azom.Devices.Haptics
     /// and the LED module stops being driven — so a haptics definition would go
     /// dark unless the plugin makes that connection report connected.
     ///
-    /// <see cref="MozaBaseConnectionManager"/> is what gets swapped in for it. Its
+    /// the shared <see cref="MozaHapticsConnectionManager"/> is what gets swapped in for it. Its
     /// GetDriverInstance() answers the motors extension's lazily-resolved
     /// <see cref="IMotorsDriver"/>, so the values reach the plugin and no HID report
     /// ever leaves SimHub. The extension then drops the connection sub-device
@@ -208,7 +208,17 @@ namespace Azom.Devices.Haptics
         }
 
         /// <summary>Build the replacement manager. Separate from the type so callers can construct it lazily inside a guard.</summary>
-        public static object CreateConnectionManager() => new MozaBaseConnectionManager();
+        // Connected on the base pipe's state, NOT LFE readiness: the motors driver
+        // carries the narrower LFE gate.
+        public static object CreateConnectionManager() => new MozaHapticsConnectionManager(
+            () =>
+            {
+                var plugin = AzomPlugin.Instance;
+                return plugin != null
+                    && plugin.DetectionState.BaseDetected
+                    && plugin.DeviceManager?.IsConnected == true;
+            },
+            new MozaBaseMotorsDriver());
 
         // StandardProtocolMotorsDeviceExtension keeps its hosted ShakeIt plugin in
         // a private field; everything past it is public.
@@ -340,75 +350,6 @@ namespace Azom.Devices.Haptics
         }
     }
 
-    /// <summary>
-    /// Stand-in for SimHub's StandardProtocolConnectionDevice manager: never touches
-    /// HID and hands out the motors driver. The extension drops the connection
-    /// sub-device once this is in, so nothing ticks it or reads its state.
-    ///
-    /// Implements <see cref="IConnectableLedDeviceManager"/> deliberately: should
-    /// the sub-device stay, StandardProtocolConnectionDevice.DataUpdate would
-    /// otherwise call Display() with six empty colour arrays every tick.
-    /// </summary>
-    internal sealed class MozaBaseConnectionManager : ILedDeviceManager, IConnectableLedDeviceManager
-    {
-        private readonly MozaBaseMotorsDriver _motors = new MozaBaseMotorsDriver();
-
-        public LedModuleSettings? LedModuleSettings { get; set; }
-        public LedDeviceState? LastState { get; private set; }
-
-#pragma warning disable CS0067 // Required by ILedDeviceManager; this sub-device renders nothing
-        public event EventHandler? BeforeDisplay;
-        public event EventHandler? AfterDisplay;
-        public event EventHandler? OnError;
-        public event EventHandler? OnConnect;
-        public event EventHandler? OnDisconnect;
-#pragma warning restore CS0067
-
-        // Base pipe state, NOT LFE readiness; the motors driver carries the
-        // narrower LFE gate.
-        public bool IsConnected()
-        {
-            var plugin = AzomPlugin.Instance;
-            return plugin != null
-                && plugin.DetectionState.BaseDetected
-                && plugin.DeviceManager?.IsConnected == true;
-        }
-
-        public void EnsureConnected() { }
-
-        public void Display(Func<Color[]> leds, Func<Color[]> buttons, Func<Color[]> encoders,
-            Func<Color[]> matrix, Func<Color[]> rawState, Func<Color[]> overrideState, bool forceRefresh,
-            Func<object>? extraData = null, double rpmBrightness = 1.0, double buttonsBrightness = 1.0,
-            double encodersBrightness = 1.0, double matrixBrightness = 1.0)
-        {
-            // The connection sub-device owns no pixels — the LED module's own
-            // injected driver does. Nothing to do.
-        }
-
-        public string GetSerialNumber() => AzomPlugin.ScreenId(BaseSerialNumber());
-        public string GetFirmwareVersion() => AzomPlugin.Instance?.Data?.BaseFwVersionText ?? "";
-        public object GetDriverInstance() => _motors;
-        public void Close() => _motors.Clear();
-        public void ResetDetection() { }
-        public void SerialPortCanBeScanned(object sender, SerialDashController.ScanArgs e) { }
-        public IPhysicalMapper GetPhysicalMapper() => new NeutralLedsMapper();
-
-        /// <summary>Hex MCU UID — the closest thing the base has to a serial number.</summary>
-        internal static string BaseSerialNumber()
-        {
-            var uid = AzomPlugin.Instance?.Data?.BaseMcuUid;
-            if (uid == null || uid.Length == 0) return "";
-            return BitConverter.ToString(uid).Replace("-", "");
-        }
-        public ILedDriverBase? GetLedDriver() => null;
-    }
-
-    /// <summary>
-    /// Sink for SimHub's ShakeIt motors mixer. The three MotorStates slots map onto
-    /// the base's three LFE oscillators (wire ids 1/2/0, summed in firmware); the
-    /// values go to <see cref="BaseLfeEffectWorker"/> through the plugin so the
-    /// worker stays the single wire owner.
-    /// </summary>
     internal sealed class MozaBaseMotorsDriver : IMotorsDriver
     {
         // Narrower than the connection manager's gate: this one drives the Haptics
@@ -416,7 +357,14 @@ namespace Azom.Devices.Haptics
         // needs firmware >= 1.2.10.10.
         public bool IsConnected => AzomPlugin.Instance?.IsBaseLfeHapticsReady == true;
 
-        public string SerialNumber => AzomPlugin.ScreenId(MozaBaseConnectionManager.BaseSerialNumber());
+        public string SerialNumber => AzomPlugin.ScreenId(BaseSerialNumber());
+
+        internal static string BaseSerialNumber()
+        {
+            var uid = AzomPlugin.Instance?.Data?.BaseMcuUid;
+            if (uid == null || uid.Length == 0) return "";
+            return BitConverter.ToString(uid).Replace("-", "");
+        }
         public string FirmwareVersion => AzomPlugin.Instance?.Data?.BaseFwVersionText ?? "";
 
         public bool SendMotors(MotorStates states, bool forceRefresh)

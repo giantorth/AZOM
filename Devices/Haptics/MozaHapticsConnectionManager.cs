@@ -10,12 +10,11 @@ using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
 namespace Azom.Devices.Haptics
 {
     /// <summary>
-    /// Stand-in for SimHub's StandardProtocolConnectionDevice manager on a
-    /// haptics-only definition (S12, mBooster). Reports the device's real
-    /// readiness, never touches HID, and hands out the motors driver.
-    ///
-    /// Haptics-only definitions have no LED sub-device to keep alive, so unlike
-    /// the wheelbase one gate serves both the connection and the motors driver.
+    /// Stand-in for SimHub's StandardProtocolConnectionDevice manager on every
+    /// definition with a Haptics section (wheelbase, S12, mBooster). Reports the
+    /// device's readiness through the gate it is given, never touches HID, and hands
+    /// out the motors driver. The wheelbase gates the connection on its pipe and the
+    /// motors driver on LFE readiness; the haptics-only devices use one gate for both.
     ///
     /// Implements <see cref="IConnectableLedDeviceManager"/> deliberately:
     /// without it, StandardProtocolConnectionDevice.DataUpdate calls Display()
