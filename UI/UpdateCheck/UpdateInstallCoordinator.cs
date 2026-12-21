@@ -105,6 +105,25 @@ namespace Azom.UI.UpdateCheck
         /// once at the end. Must be called on the UI thread so the captured
         /// context marshals the events back to it.
         /// </summary>
+        /// <summary>A banner's Install button: install the latest release unless one is
+        /// installing or no asset is known; <paramref name="onStarting"/> paints the banner first.</summary>
+        public async Task InstallLatestAsync(AzomPluginSettings? s, Action onStarting)
+        {
+            if (s == null || string.IsNullOrEmpty(s.LastSeenAssetUrl) || InstallInProgress) return;
+            onStarting();
+            await RunInstallAsync(s);
+        }
+
+        /// <summary>A banner's Restart button: ask SimHub to relaunch so the installed DLL
+        /// loads. Disabled while the request goes out so a double-click can't fire two
+        /// exits; re-enabled when it couldn't be issued, so the user can retry.</summary>
+        public static void RestartSimHub(System.Windows.Controls.Button? button)
+        {
+            if (button != null) button.IsEnabled = false;
+            bool ok = AzomPlugin.Instance?.RestartSimHub() ?? false;
+            if (!ok && button != null) button.IsEnabled = true;
+        }
+
         public async Task RunInstallAsync(AzomPluginSettings? s)
         {
             if (s == null) return;

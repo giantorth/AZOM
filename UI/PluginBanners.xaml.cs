@@ -257,20 +257,10 @@ namespace Azom.UI
         }
 
         private async void HeaderUpdateInstall_Click(object sender, RoutedEventArgs e)
-        {
-            var s = AzomPlugin.Instance?.Settings;
-            if (s == null || string.IsNullOrEmpty(s.LastSeenAssetUrl)) return;
-            if (UpdateInstallCoordinator.Instance.InstallInProgress) return;
-            SetHeaderState_Installing();
-            await UpdateInstallCoordinator.Instance.RunInstallAsync(s);
-        }
+            => await UpdateInstallCoordinator.Instance.InstallLatestAsync(AzomPlugin.Instance?.Settings, SetHeaderState_Installing);
 
         private void HeaderUpdateRestart_Click(object sender, RoutedEventArgs e)
-        {
-            if (HeaderUpdateRestartButton != null) HeaderUpdateRestartButton.IsEnabled = false;
-            bool ok = AzomPlugin.Instance?.RestartSimHub() ?? false;
-            if (!ok && HeaderUpdateRestartButton != null) HeaderUpdateRestartButton.IsEnabled = true;
-        }
+            => UpdateInstallCoordinator.RestartSimHub(HeaderUpdateRestartButton);
 
         private void HeaderUpdateNotes_Click(object sender, RoutedEventArgs e) => OpenReleaseNotes();
 

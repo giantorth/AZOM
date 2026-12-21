@@ -827,28 +827,12 @@ namespace Azom.UI
         // coordinator owns the download/swap; progress + completion come back
         // via OnAboutInstallProgress / OnAboutInstallCompleted.
         private async void UpdateBanner_Install_Click(object sender, RoutedEventArgs e)
-        {
-            var s = _plugin?.Settings;
-            if (s == null || string.IsNullOrEmpty(s.LastSeenAssetUrl)) return;
-            if (UpdateInstallCoordinator.Instance.InstallInProgress) return;
-            SetBannerState_Installing();
-            await UpdateInstallCoordinator.Instance.RunInstallAsync(s);
-        }
+            => await UpdateInstallCoordinator.Instance.InstallLatestAsync(_plugin?.Settings, SetBannerState_Installing);
 
         // ----- Restart flow (one-click, post-install) -----
 
-        private void UpdateBanner_Restart_Click(object sender, RoutedEventArgs e) => DoRestart();
-
-        // Asks SimHub to exit and relaunch so the freshly-installed DLL loads.
-        // Disables the Restart button first so a double-click can't fire two
-        // exit requests; re-enables it if the request couldn't be issued so the
-        // user can retry or restart manually.
-        private void DoRestart()
-        {
-            if (UpdateBannerRestartButton != null) UpdateBannerRestartButton.IsEnabled = false;
-            bool ok = _plugin?.RestartSimHub() ?? false;
-            if (!ok && UpdateBannerRestartButton != null) UpdateBannerRestartButton.IsEnabled = true;
-        }
+        private void UpdateBanner_Restart_Click(object sender, RoutedEventArgs e)
+            => UpdateInstallCoordinator.RestartSimHub(UpdateBannerRestartButton);
 
         // ----- Shared install coordinator callbacks (About-card painting) -----
 
