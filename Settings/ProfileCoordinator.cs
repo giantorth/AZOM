@@ -426,11 +426,9 @@ namespace Azom.Settings
                     ApplyCm2SavedDashboard(_plugin.DeviceProfiles?.Cm2DashboardProfile);
             }
 
-            // Telemetry-enable state is wheel-level, not profile-level — see
-            // the design comment on WheelTelemetryEnabledByPageGuid: "Whether
-            // telemetry runs for a wheel is a wheel-level decision; the per-
-            // game decision (which dashboard, which mzdash) stays on the
-            // profile's WheelOverride." A SimHub profile change doesn't
+            // Telemetry-enable state is wheel-level, not profile-level
+            // (DevicePageSettings.TelemetryEnabled); which dashboard and which
+            // mzdash stay on the profile. A SimHub profile change doesn't
             // change which physical wheel is attached, so re-evaluating
             // ProfileTelemetryEnabled here is incorrect — the state should
             // only change in response to user toggle (SetTelemetryEnabled)
@@ -620,31 +618,21 @@ namespace Azom.Settings
             get
             {
                 var g = _plugin.GetCurrentWheelPageGuid();
-                if (!g.HasValue || _plugin.Settings?.WheelTelemetryEnabledByPageGuid == null) return false;
-                if (_plugin.Settings.WheelTelemetryEnabledByPageGuid.TryGetValue(g.Value, out var v))
+                var s = _plugin.Settings;
+                if (!g.HasValue || s == null) return false;
+                if (s.Page(g.Value)?.TelemetryEnabled is bool v)
                     return v;
                 // IsFsr1DisplayWheel is load-bearing: FSR V1 carries hasDisplay:false
                 // in WheelModelInfo (its screen rides the group-0x42 Fsr1DisplayDriver,
                 // not the tier-def sender) yet that driver gates on this same property.
                 if (_plugin.WheelModelInfo?.HasDisplay == true || _plugin.IsFsr1DisplayWheel)
                     return true;
-                return _plugin.Settings.TelemetryEnabledDefaultForNewWheels;
+                return s.TelemetryEnabledDefaultForNewWheels;
             }
             set
             {
                 var g = _plugin.GetCurrentWheelPageGuid();
-                if (!g.HasValue) return;
-                var s = _plugin.Settings;
-                if (s == null) return;
-                // COW swap: the save debounce serializes this dict off-thread.
-                lock (_pageBundleSwapLock)
-                {
-                    var next = s.WheelTelemetryEnabledByPageGuid == null
-                        ? new Dictionary<Guid, bool>()
-                        : new Dictionary<Guid, bool>(s.WheelTelemetryEnabledByPageGuid);
-                    next[g.Value] = value;
-                    s.WheelTelemetryEnabledByPageGuid = next;
-                }
+                if (g.HasValue) _plugin.Settings?.EditPage(g.Value, p => p.TelemetryEnabled = value);
             }
         }
 
@@ -673,25 +661,13 @@ namespace Azom.Settings
             get
             {
                 var s = _plugin.Settings;
-                if (s?.WheelTelemetryEnabledByPageGuid == null) return false;
-                if (s.WheelTelemetryEnabledByPageGuid.TryGetValue(AzomPlugin.Cm2PageGuid, out var v))
+                if (s == null) return false;
+                if (s.Page(AzomPlugin.Cm2PageGuid)?.TelemetryEnabled is bool v)
                     return v;
                 if (_plugin.GetCurrentWheelPageGuid().HasValue) return ActiveTelemetryEnabled;
                 return true;
             }
-            set
-            {
-                var s = _plugin.Settings;
-                if (s == null) return;
-                lock (_pageBundleSwapLock)
-                {
-                    var next = s.WheelTelemetryEnabledByPageGuid == null
-                        ? new Dictionary<Guid, bool>()
-                        : new Dictionary<Guid, bool>(s.WheelTelemetryEnabledByPageGuid);
-                    next[AzomPlugin.Cm2PageGuid] = value;
-                    s.WheelTelemetryEnabledByPageGuid = next;
-                }
-            }
+            set => _plugin.Settings?.EditPage(AzomPlugin.Cm2PageGuid, p => p.TelemetryEnabled = value);
         }
 
         /// <summary>The wheel screen's current dashboard name (cache key / builtin name):
@@ -735,46 +711,23 @@ namespace Azom.Settings
             get
             {
                 var g = _plugin.GetCurrentWheelPageGuid();
-                if (!g.HasValue || _plugin.Settings?.WheelMzdashFolderByPageGuid == null) return "";
-                return _plugin.Settings.WheelMzdashFolderByPageGuid.TryGetValue(g.Value, out var folder)
-                    ? folder ?? "" : "";
+                return g.HasValue ? _plugin.Settings?.Page(g.Value)?.MzdashFolder ?? "" : "";
             }
             set
             {
                 var g = _plugin.GetCurrentWheelPageGuid();
-                if (!g.HasValue) return;
-                var s = _plugin.Settings;
-                if (s == null) return;
-                lock (_pageBundleSwapLock)
-                {
-                    var next = s.WheelMzdashFolderByPageGuid == null
-                        ? new Dictionary<Guid, string>()
-                        : new Dictionary<Guid, string>(s.WheelMzdashFolderByPageGuid);
-                    next[g.Value] = value ?? "";
-                    s.WheelMzdashFolderByPageGuid = next;
-                }
+                if (g.HasValue) _plugin.Settings?.EditPage(g.Value, p => p.MzdashFolder = value ?? "");
             }
         }
 
         /// <summary>Steering Wheel Inertia stored for a wheel page; -1 when none.</summary>
         internal int GetWheelNaturalInertia(Guid pageGuid)
-        {
-            var dict = _plugin.Settings?.WheelNaturalInertiaByPageGuid;
-            return dict != null && dict.TryGetValue(pageGuid, out var v) ? v : -1;
-        }
+            => _plugin.Settings?.Page(pageGuid)?.NaturalInertia ?? -1;
 
         internal void SetWheelNaturalInertia(Guid pageGuid, int value)
         {
-            var s = _plugin.Settings;
-            if (s == null || value < 0) return;
-            lock (_pageBundleSwapLock)
-            {
-                var cur = s.WheelNaturalInertiaByPageGuid;
-                if (cur != null && cur.TryGetValue(pageGuid, out var prev) && prev == value) return;
-                var next = cur == null ? new Dictionary<Guid, int>() : new Dictionary<Guid, int>(cur);
-                next[pageGuid] = value;
-                s.WheelNaturalInertiaByPageGuid = next;
-            }
+            if (value < 0) return;
+            _plugin.Settings?.EditPage(pageGuid, p => p.NaturalInertia = value);
         }
 
         /// <summary>Record a user-set Steering Wheel Inertia for the attached wheel.
@@ -791,39 +744,28 @@ namespace Azom.Settings
         /// </summary>
         internal WheelSleepSettings? ActiveWheelSleep
         {
-            get
-            {
-                var g = _plugin.GetCurrentWheelPageGuid();
-                if (!g.HasValue || _plugin.Settings?.WheelSleepByPageGuid == null) return null;
-                return _plugin.Settings.WheelSleepByPageGuid.TryGetValue(g.Value, out var v) ? v : null;
-            }
+            get => ActivePage()?.Sleep;
         }
 
-        // Guards the copy-on-write swaps below. The bundles are seeded on the
-        // serial read thread while the UI reads the dicts and the save debounce
-        // JSON-serializes them — in-place Add would resize a dict mid-enumeration.
-        private readonly object _pageBundleSwapLock = new object();
+        // The current wheel page's settings; null when no wheel is identified or it has none.
+        private DevicePageSettings? ActivePage()
+        {
+            var g = _plugin.GetCurrentWheelPageGuid();
+            return g.HasValue ? _plugin.Settings?.Page(g.Value) : null;
+        }
 
-        /// <summary>Get-or-create the per-page sleep bundle. Null only if no wheel identified.</summary>
-        internal WheelSleepSettings? GetOrCreateActiveWheelSleep()
+        // Get-or-create on the current wheel page, atomic against every other page edit
+        // (the bundles are seeded on the serial read thread). Null only if no wheel is identified.
+        private T? GetOrCreateOnActivePage<T>(Func<DevicePageSettings, T> getOrCreate) where T : class
         {
             var g = _plugin.GetCurrentWheelPageGuid();
             var settings = _plugin.Settings;
-            if (!g.HasValue || settings == null) return null;
-            lock (_pageBundleSwapLock)
-            {
-                var dict = settings.WheelSleepByPageGuid;
-                if (dict != null && dict.TryGetValue(g.Value, out var bundle) && bundle != null)
-                    return bundle;
-                bundle = new WheelSleepSettings();
-                var next = dict == null
-                    ? new Dictionary<Guid, WheelSleepSettings>()
-                    : new Dictionary<Guid, WheelSleepSettings>(dict);
-                next[g.Value] = bundle;
-                settings.WheelSleepByPageGuid = next;
-                return bundle;
-            }
+            return g.HasValue && settings != null ? settings.EditPage(g.Value, getOrCreate) : null;
         }
+
+        /// <summary>Get-or-create the per-page sleep bundle. Null only if no wheel identified.</summary>
+        internal WheelSleepSettings? GetOrCreateActiveWheelSleep()
+            => GetOrCreateOnActivePage(p => p.Sleep ??= new WheelSleepSettings());
 
         /// <summary>
         /// Idle effect/speed bundle for the current wheel page (shared across profiles).
@@ -831,66 +773,22 @@ namespace Azom.Settings
         /// </summary>
         internal WheelIdleSettings? ActiveWheelIdle
         {
-            get
-            {
-                var g = _plugin.GetCurrentWheelPageGuid();
-                if (!g.HasValue || _plugin.Settings?.WheelIdleByPageGuid == null) return null;
-                return _plugin.Settings.WheelIdleByPageGuid.TryGetValue(g.Value, out var v) ? v : null;
-            }
+            get => ActivePage()?.Idle;
         }
 
         /// <summary>Get-or-create the per-page idle bundle. Null only if no wheel identified.</summary>
         internal WheelIdleSettings? GetOrCreateActiveWheelIdle()
-        {
-            var g = _plugin.GetCurrentWheelPageGuid();
-            var settings = _plugin.Settings;
-            if (!g.HasValue || settings == null) return null;
-            lock (_pageBundleSwapLock)
-            {
-                var dict = settings.WheelIdleByPageGuid;
-                if (dict != null && dict.TryGetValue(g.Value, out var bundle) && bundle != null)
-                    return bundle;
-                bundle = new WheelIdleSettings();
-                var next = dict == null
-                    ? new Dictionary<Guid, WheelIdleSettings>()
-                    : new Dictionary<Guid, WheelIdleSettings>(dict);
-                next[g.Value] = bundle;
-                settings.WheelIdleByPageGuid = next;
-                return bundle;
-            }
-        }
+            => GetOrCreateOnActivePage(p => p.Idle ??= new WheelIdleSettings());
 
         /// <summary>Multi-mode dial bundle for the current wheel page; null = no opinion.</summary>
         internal WheelMultiDialSettings? ActiveWheelMultiDial
         {
-            get
-            {
-                var g = _plugin.GetCurrentWheelPageGuid();
-                if (!g.HasValue || _plugin.Settings?.WheelMultiDialByPageGuid == null) return null;
-                return _plugin.Settings.WheelMultiDialByPageGuid.TryGetValue(g.Value, out var v) ? v : null;
-            }
+            get => ActivePage()?.MultiDial;
         }
 
         /// <summary>Get-or-create the per-page multi-mode dial bundle. Null only if no wheel identified.</summary>
         internal WheelMultiDialSettings? GetOrCreateActiveWheelMultiDial()
-        {
-            var g = _plugin.GetCurrentWheelPageGuid();
-            var settings = _plugin.Settings;
-            if (!g.HasValue || settings == null) return null;
-            lock (_pageBundleSwapLock)
-            {
-                var dict = settings.WheelMultiDialByPageGuid;
-                if (dict != null && dict.TryGetValue(g.Value, out var bundle) && bundle != null)
-                    return bundle;
-                bundle = new WheelMultiDialSettings();
-                var next = dict == null
-                    ? new Dictionary<Guid, WheelMultiDialSettings>()
-                    : new Dictionary<Guid, WheelMultiDialSettings>(dict);
-                next[g.Value] = bundle;
-                settings.WheelMultiDialByPageGuid = next;
-                return bundle;
-            }
-        }
+            => GetOrCreateOnActivePage(p => p.MultiDial ??= new WheelMultiDialSettings());
 
         /// <summary>
         /// Adopt the wheel's reported dial labels when none are saved. Returns true

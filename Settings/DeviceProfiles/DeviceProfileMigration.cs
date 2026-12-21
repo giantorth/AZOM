@@ -446,16 +446,17 @@ namespace Azom.Settings
                 if (l.Cm1FieldMappings != null && l.Cm1FieldMappings.ContainsKey(cm1))
                     found.Dashes.Add(cm1);
             }
-            AddWheels(settings.WheelSleepByPageGuid);
-            AddWheels(settings.WheelIdleByPageGuid);
-            AddWheels(settings.WheelMzdashFolderByPageGuid);
-            AddWheels(settings.Fsr1ActiveDashboardByWheelGuid);
-            if (settings.WheelTelemetryEnabledByPageGuid != null)
-                foreach (var g in settings.WheelTelemetryEnabledByPageGuid.Keys)
+            foreach (var kv in settings.DevicePages)
+            {
+                var page = kv.Value;
+                if (page.Sleep != null || page.Idle != null || page.MzdashFolder != null || page.Fsr1ActiveDashboard != null)
+                    AddWheel(kv.Key);
+                if (page.TelemetryEnabled != null)
                 {
-                    if (g == cm2) found.Dashes.Add(cm2);
-                    else AddWheel(g);
+                    if (kv.Key == cm2) found.Dashes.Add(cm2);
+                    else AddWheel(kv.Key);
                 }
+            }
 
             // Devices added in SimHub but not necessarily connected now.
             try

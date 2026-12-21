@@ -9,7 +9,7 @@ Everything per wheel is keyed by the **page GUID**, which is the model's definit
 | Keyed by page GUID | Where |
 |---|---|
 | Device profile store | `AzomPluginSettings.DeviceProfiles.Wheels` |
-| Per-wheel settings | `AzomPluginSettings.*ByPageGuid` + `Fsr1ActiveDashboardByWheelGuid` |
+| Per-wheel settings | `AzomPluginSettings.DevicePages[page]` (`DevicePageSettings`) |
 | SimHub LED effects | the model definition's instance, `PluginsData/Common/Devices/<InstanceId>/settings.json` |
 | Control Mapper variant | friendly name (`MozaVariantProvider.ComputeCurrentVariant`) |
 
@@ -112,12 +112,11 @@ Variant = friendly name for device 1, so existing mappings keep working; `"<frie
 Copy of device 1 into device n:
 
 - **Profile store**: cloned with the same ProfileIds and game links, so per-game switching picks the same profile on both (as the split's `NewWithIdentityOf` does).
-- **Per-page dicts**: copy only keys device 1 has; absent stays "no opinion". One list in one place, with a reflection check that every `Dictionary<Guid, …>` on `AzomPluginSettings` is in it or explicitly excluded:
-  - `DeviceProfiles.Wheels`
-  - `WheelMzdashFolderByPageGuid`, `WheelTelemetryEnabledByPageGuid`
-  - `WheelSleepByPageGuid`, `WheelIdleByPageGuid`, `WheelMultiDialByPageGuid`, `WheelNaturalInertiaByPageGuid`, `WheelGlobalLedByPageGuid`
-  - `Fsr1ActiveDashboardByWheelGuid`, `IdleDashboardByPageGuid`, `IdleDashboardIndexByPageGuid`, `IdleDashboardWhenNotDrivingByPageGuid`
-  - Excluded: `Cm1ActiveDashboardByGuid` (dash). The legacy `MozaProfile.*ByPageGuid` fields are pre-split and only read by the split and the knob repair.
+- **Per-page settings** (`DevicePageSettings`, `Settings/WheelPageData.cs`): copy only the members device 1 has; absent stays "no opinion", and a member device n already has is kept. One list in one place, with a reflection check (tests/simhub-interface) that every `DevicePageSettings` member is in it or explicitly excluded, and that `DevicePages` is the only `Dictionary<Guid, …>` on `AzomPluginSettings`:
+  - `MzdashFolder`, `TelemetryEnabled`
+  - `Sleep`, `Idle`, `MultiDial`, `NaturalInertia`, `GlobalLed`
+  - `Fsr1ActiveDashboard`, `IdleDashboard`, `IdleDashboardIndex`, `IdleDashboardWhenNotDriving`
+  - Excluded: `Cm1ActiveDashboard` (dash), `ExtensionDrained` (per device instance). The legacy `MozaProfile.*ByPageGuid` fields are pre-split and only read by the split and the knob repair.
 - **SimHub LED effects**: device n's `defaults.json` = device 1's saved `Settings.LEDS` (read via `SimHubDeviceRoster`; handle both saved shapes), else AZOM Default Effects. SimHub applies it when the user adds the device. `EnsureLedDefaults` must not regenerate a cloned file back to the defaults.
 
 ## UI

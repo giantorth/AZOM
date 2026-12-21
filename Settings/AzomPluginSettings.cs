@@ -58,7 +58,7 @@ namespace Azom.Settings
     /// Persisted plugin settings. Saved/loaded via SimHub's ReadCommonSettings/SaveCommonSettings.
     /// Stores values that the wheel doesn't retain between sessions.
     /// </summary>
-    public class AzomPluginSettings
+    public partial class AzomPluginSettings
     {
         /// <summary>
         /// Defaults for an install with no settings file yet — the ONE place the code
@@ -692,33 +692,6 @@ namespace Azom.Settings
         // before shutdown).
         public bool WheelExtensionDrained { get; set; } = false;
 
-        // Dash, base and FCS device pages whose SimHub device JSON has been drained
-        // into their profiles (HardwareApplier.DrainExtensionOnce) — the same rule as
-        // WheelExtensionDrained, kept per page. Copy-on-write: replaced, never
-        // mutated, as the save debounce serializes it concurrently.
-        public HashSet<Guid> DrainedExtensionPages { get; set; } = new HashSet<Guid>();
-
-        internal bool IsExtensionDrained(Guid page) => DrainedExtensionPages?.Contains(page) == true;
-
-        internal void MarkExtensionDrained(Guid page)
-        {
-            var next = DrainedExtensionPages == null ? new HashSet<Guid>() : new HashSet<Guid>(DrainedExtensionPages);
-            if (next.Add(page)) DrainedExtensionPages = next;
-        }
-
-        // Per-wheel-page mzdash folder library. Keyed by SimHub page DescriptorUniqueId
-        // GUID. Shared across all profiles — every game using the same wheel sees
-        // the same folder. Set per-wheel-page, not per-game, so the user maintains
-        // one folder per physical wheel.
-        public Dictionary<Guid, string> WheelMzdashFolderByPageGuid { get; set; }
-            = new Dictionary<Guid, string>();
-
-        // Per-wheel-page "is telemetry on for this wheel". Keyed by SimHub page GUID,
-        // shared across profiles. Whether telemetry runs for a wheel is a wheel-level
-        // decision; the per-game decision (which dashboard, which mzdash) stays on
-        // the profile's WheelOverride.
-        public Dictionary<Guid, bool> WheelTelemetryEnabledByPageGuid { get; set; }
-            = new Dictionary<Guid, bool>();
 
         // Wheelbase-LFE presets (named snapshots of the 3 slots). Global library,
         // applied to the active profile's BaseLfe on load. The factory presets are
@@ -731,7 +704,7 @@ namespace Azom.Settings
         public int BaseLfePresetsSeedVersion { get; set; } = 0;
 
         // Default telemetry-enable state for a wheel page that has no explicit entry
-        // in WheelTelemetryEnabledByPageGuid yet (dict-missing = "no opinion"). Fresh
+        // in DevicePages yet (absent = "no opinion"). Fresh
         // installs set this true via the ReadCommonSettings create-if-not-found factory
         // so new users get dashboard telemetry on out of the box; existing users'
         // on-disk JSON lacks the field, so it deserializes to false.
@@ -742,33 +715,6 @@ namespace Azom.Settings
         // (see ProfileCoordinator.ActiveTelemetryEnabled).
         public bool TelemetryEnabledDefaultForNewWheels { get; set; } = false;
 
-        // Per-wheel-page sleep-light settings (firmware preference, not per-game).
-        // Schema v8 moved these off WheelOverride / MozaProfile baseline. Each
-        // entry holds mode / timeout (minutes) / speed (ms) / packed RGB color.
-        // Absence = wheel keeps its currently-stored value.
-        public Dictionary<Guid, WheelSleepSettings> WheelSleepByPageGuid { get; set; }
-            = new Dictionary<Guid, WheelSleepSettings>();
-
-        // Per-wheel-page idle-effect/speed settings (telemetry-area RPM LEDs,
-        // buttons, knob). Schema v9 moved these off WheelOverride / MozaProfile
-        // baseline because the idle animation is a property of the wheel, not
-        // the game — same as the sleep-light bundle above. Each entry holds the
-        // three effect IDs (cmd 0x1D [group]) and the three per-group speeds
-        // (cmd 0x1E [group] [BE u16 ms]).
-        public Dictionary<Guid, WheelIdleSettings> WheelIdleByPageGuid { get; set; }
-            = new Dictionary<Guid, WheelIdleSettings>();
-
-        // Per-wheel-page multi-mode thumb dial (wheel cmd 0x28 + session FF kind=18
-        // labels). A property of the rim, shared across profiles.
-        public Dictionary<Guid, WheelMultiDialSettings> WheelMultiDialByPageGuid { get; set; }
-            = new Dictionary<Guid, WheelMultiDialSettings>();
-
-        // Per-wheel-page Steering Wheel Inertia (hands-off protection, base cmd 0x13,
-        // raw 100..4000). It describes the rim, so it follows the attached wheel and
-        // is shared across profiles; the Hands-off Protection toggle stays on the
-        // profile. Absence = base keeps its stored value (seeded from it on first apply).
-        public Dictionary<Guid, int> WheelNaturalInertiaByPageGuid { get; set; }
-            = new Dictionary<Guid, int>();
 
         // ===== Dashboard Telemetry =====
         public bool TelemetryEnabled { get; set; } = false;
@@ -802,11 +748,6 @@ namespace Azom.Settings
         /// The device-page settings live here, not on <see cref="ProfileStore"/>.</summary>
         public DeviceProfileRegistry DeviceProfiles { get; set; } = new DeviceProfileRegistry();
 
-        /// <summary>Per-wheel-page LED settings shared by every profile, for the RPM /
-        /// Buttons / Knobs tabs whose "Global settings" toggle is on (the toggles live
-        /// here too). Absent = every tab uses the active device profile.</summary>
-        public Dictionary<Guid, WheelGlobalLedSettings> WheelGlobalLedByPageGuid { get; set; }
-            = new Dictionary<Guid, WheelGlobalLedSettings>();
 
         /// <summary>One-shot sentinel for <c>DeviceProfileMigration.Run</c>. True on new
         /// installs (nothing to split); the initializer stays false for upgrades.</summary>
@@ -860,17 +801,6 @@ namespace Azom.Settings
         public string ShareAuthorName { get; set; } = "";
         public string LastShareDirectory { get; set; } = "";
 
-        /// <summary>
-        /// FSR V1 active built-in dashboard/page index (0..18), keyed by wheel-page
-        /// GUID. The plugin selects it by sending the group-0x32 cmd-0x81 index write
-        /// (<see cref="Azom.Telemetry.Display.Fsr1DisplayEmitter.BuildSelect"/>); the
-        /// wheel also changes it via its HID button combo and reports it back. Absent
-        /// = default 0. Per-wheel (not per-game) — the wheel shows one dashboard.
-        /// </summary>
-        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore,
-            DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
-        public Dictionary<Guid, int> Fsr1ActiveDashboardByWheelGuid { get; set; }
-            = new Dictionary<Guid, int>();
 
         // NOTE: the CM1-vs-CM2 verdict is intentionally NOT persisted. It's a
         // statement about what's physically on the bus right now and is re-derived
@@ -880,28 +810,7 @@ namespace Azom.Settings
         // stale value left in an existing settings file is ignored and dropped on
         // the next save.
 
-        /// <summary>CM1 selected dashboard page index (1-based), per dash GUID. Set via the
-        /// 0x32/0x81 select command and reported back by the dash's Param-6 log. Absent = 1.</summary>
-        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore,
-            DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
-        public Dictionary<Guid, int> Cm1ActiveDashboardByGuid { get; set; }
-            = new Dictionary<Guid, int>();
 
-        /// <summary>Dashboard shown while no game runs, per device page (wheel page GUID,
-        /// <c>Cm2PageGuid</c>): a dashboard name from that device's list. Per device, not
-        /// per profile. Absent = off. See <c>IdleDashboardCoordinator</c>.</summary>
-        public Dictionary<Guid, string> IdleDashboardByPageGuid { get; set; }
-            = new Dictionary<Guid, string>();
-
-        /// <summary>Index form of <see cref="IdleDashboardByPageGuid"/> for the fixed-page
-        /// screens: FSR V1 (wheel page GUID, 0..18) and CM1 (<c>Cm1PageGuid</c>, 1-based).</summary>
-        public Dictionary<Guid, int> IdleDashboardIndexByPageGuid { get; set; }
-            = new Dictionary<Guid, int>();
-
-        /// <summary>Pages whose idle dashboard also shows in game while not driving
-        /// (paused, menus, replay, spectating). Absent = only when no game runs.</summary>
-        public Dictionary<Guid, bool> IdleDashboardWhenNotDrivingByPageGuid { get; set; }
-            = new Dictionary<Guid, bool>();
 
         // --- MOZA Multi-Function Stalks: truck-sim keyboard emulation ---
 
@@ -921,7 +830,7 @@ namespace Azom.Settings
 
     /// <summary>
     /// Per-wheel-page sleep-light bundle stored on
-    /// <see cref="AzomPluginSettings.WheelSleepByPageGuid"/>. Wraps the
+    /// <see cref="DevicePageSettings.Sleep"/>. Wraps the
     /// four wheel sleep-light fields into one dict-value so the JSON shape
     /// stays compact and adding a future field doesn't require a new dict.
     /// All fields use -1 (or null for the color array) as the "not set"
@@ -942,7 +851,7 @@ namespace Azom.Settings
 
     /// <summary>
     /// Per-wheel-page idle-effect + idle-speed bundle stored on
-    /// <see cref="AzomPluginSettings.WheelIdleByPageGuid"/>. Wraps the
+    /// <see cref="DevicePageSettings.Idle"/>. Wraps the
     /// three telemetry/buttons/knob effect IDs and the three matching
     /// per-group speed values (ms) into one dict-value, mirroring the
     /// per-page sleep bundle (<see cref="WheelSleepSettings"/>).
@@ -984,7 +893,7 @@ namespace Azom.Settings
 
     /// <summary>
     /// Per-wheel-page multi-mode thumb dial stored on
-    /// <see cref="AzomPluginSettings.WheelMultiDialByPageGuid"/>. -1 / null = no
+    /// <see cref="DevicePageSettings.MultiDial"/>. -1 / null = no
     /// opinion (the wheel keeps its own value). Replace <see cref="Labels"/> with a
     /// new list rather than editing it — readers may hold the old one.
     /// </summary>

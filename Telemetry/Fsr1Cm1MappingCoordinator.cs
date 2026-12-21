@@ -151,10 +151,7 @@ namespace Azom.Telemetry
         private int RawActiveFsr1Index()
         {
             var g = _plugin.GetCurrentWheelPageGuid();
-            if (g.HasValue && _plugin.Settings?.Fsr1ActiveDashboardByWheelGuid != null
-                && _plugin.Settings.Fsr1ActiveDashboardByWheelGuid.TryGetValue(g.Value, out var i))
-                return i;
-            return 0;
+            return g.HasValue ? _plugin.Settings?.Page(g.Value)?.Fsr1ActiveDashboard ?? 0 : 0;
         }
 
         /// <summary>
@@ -174,16 +171,13 @@ namespace Azom.Telemetry
             var g = _plugin.GetCurrentWheelPageGuid();
             if (g.HasValue && _plugin.Settings != null)
             {
-                // COW: written from the UI and the serial read thread (Param-6 follow)
-                // while the save debounce serializes the dict.
-                var cur = _plugin.Settings.Fsr1ActiveDashboardByWheelGuid;
-                changed = cur == null || !cur.TryGetValue(g.Value, out var prev) || prev != index;
-                if (changed)
+                // Written from the UI and the serial read thread (Param-6 follow).
+                changed = _plugin.Settings.EditPage(g.Value, p =>
                 {
-                    var next = cur == null ? new Dictionary<Guid, int>() : new Dictionary<Guid, int>(cur);
-                    next[g.Value] = index;
-                    _plugin.Settings.Fsr1ActiveDashboardByWheelGuid = next;
-                }
+                    if (p.Fsr1ActiveDashboard == index) return false;
+                    p.Fsr1ActiveDashboard = index;
+                    return true;
+                });
                 if (changed && !sendToWheel) _plugin.SaveSettings(); // host path saves after queuing below
             }
             // Dedupe: the wheel PERSISTS the index to EEPROM (Table 7 Param 6) on every
@@ -337,10 +331,8 @@ namespace Azom.Telemetry
         /// <summary>The stored CM1 page (the in-game pick), default 1.</summary>
         internal int StoredCm1Index()
         {
-            if (_plugin.Settings?.Cm1ActiveDashboardByGuid != null
-                && _plugin.Settings.Cm1ActiveDashboardByGuid.TryGetValue(AzomPlugin.Cm1PageGuid, out var i))
-                return i;
-            return Cm1DisplayEmitter.MinDashboardIndex;
+            return _plugin.Settings?.Page(AzomPlugin.Cm1PageGuid)?.Cm1ActiveDashboard
+                ?? Cm1DisplayEmitter.MinDashboardIndex;
         }
 
         /// <summary>Set the CM1 active dashboard page. <paramref name="sendToWheel"/> true
@@ -357,15 +349,12 @@ namespace Azom.Telemetry
             bool changed = true;   // no settings → can't dedupe, emit
             if (_plugin.Settings != null)
             {
-                var cur = _plugin.Settings.Cm1ActiveDashboardByGuid;
-                changed = cur == null || !cur.TryGetValue(AzomPlugin.Cm1PageGuid, out var prev) || prev != index;
-                if (changed)
+                changed = _plugin.Settings.EditPage(AzomPlugin.Cm1PageGuid, p =>
                 {
-                    // COW, as for the FSR1 index above.
-                    var next = cur == null ? new Dictionary<Guid, int>() : new Dictionary<Guid, int>(cur);
-                    next[AzomPlugin.Cm1PageGuid] = index;
-                    _plugin.Settings.Cm1ActiveDashboardByGuid = next;
-                }
+                    if (p.Cm1ActiveDashboard == index) return false;
+                    p.Cm1ActiveDashboard = index;
+                    return true;
+                });
                 if (changed && !sendToWheel) _plugin.SaveSettings();
             }
             // Dedupe as for the FSR1: the dash persists the index (Table 7 Param 6).

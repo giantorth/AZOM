@@ -33,7 +33,7 @@ namespace Azom.Settings
 
     /// <summary>
     /// One wheel page's LED settings shared by every profile, per tab, keyed by page
-    /// GUID on <see cref="AzomPluginSettings.WheelGlobalLedByPageGuid"/>. A tab whose
+    /// GUID on <see cref="AzomPluginSettings.DevicePages"/> (<see cref="DevicePageSettings.GlobalLed"/>). A tab whose
     /// toggle is on reads and writes these instead of the active device profile; the
     /// toggles themselves live here too, never on a profile.
     /// </summary>

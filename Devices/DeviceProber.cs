@@ -122,7 +122,7 @@ namespace Azom.Devices
 
             // Sleep-light (idle breathing) settings — read only on wheels that
             // implement the feature. Captured into MozaData and seeded into the
-            // per-wheel-page WheelSleepByPageGuid bundle via
+            // per-wheel-page DevicePageSettings.Sleep bundle via
             // SeedSleepBundleFromResponse. Deferred here (rather than the
             // model-blind NewWheelCoreReadCommands) so they can be gated on
             // HasSleepLight: the legacy bare-"CS" wheel lacks these parameters,

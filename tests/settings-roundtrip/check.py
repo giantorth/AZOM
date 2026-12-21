@@ -34,7 +34,7 @@ def from_legacy(d):
     return sorted(line(p, m, v) for k, m in LEGACY.items() for p, v in (d.get(k) or {}).items())
 
 def from_pages(d):
-    return sorted(line(p, m, v) for p, s in d["DevicePages"].items()
+    return sorted(line(p, m, s[m]) for p, s in d["DevicePages"].items()
                   for m in LEGACY.values() if s.get(m) is not None)
 
 def main():

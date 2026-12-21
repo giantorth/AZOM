@@ -27,10 +27,10 @@ namespace Azom.Settings
         public int WheelKnobLedMode { get; set; } = -1;
         public int WheelButtonsLedMode { get; set; } = -1;
         // NOTE: WheelSleep* (mode / timeout / speed / color) live on
-        // AzomPluginSettings.WheelSleepByPageGuid — sleep is a firmware
+        // DevicePageSettings.Sleep — sleep is a firmware
         // preference, not a per-game-per-wheel decision. WheelIdleEffect /
         // WheelButtonsIdleEffect / WheelKnobIdleEffect and the matching *SpeedMs
-        // fields live on AzomPluginSettings.WheelIdleByPageGuid for the same reason.
+        // fields live on DevicePageSettings.Idle for the same reason.
 
         // Brightness (-1 = use profile baseline)
         public int WheelRpmBrightness { get; set; } = -1;
@@ -75,8 +75,7 @@ namespace Azom.Settings
         public string? TelemetryProfileName { get; set; }
         public string? TelemetryMzdashPath { get; set; }
         // Telemetry enable and mzdash folder are per-wheel-page (shared across
-        // games): AzomPluginSettings.WheelTelemetryEnabledByPageGuid /
-        // WheelMzdashFolderByPageGuid.
+        // games): DevicePageSettings.TelemetryEnabled / MzdashFolder.
 
         public WheelOverride Clone() => SettingsCopy.Deep(this);
     }
@@ -520,7 +519,7 @@ namespace Azom.Settings
         public int Spring { get; set; } = -1;               // raw = percent * 10
         public int SpeedDamping { get; set; } = -1;
         public int SpeedDampingPoint { get; set; } = -1;
-        // Steering Wheel Inertia is per wheel: AzomPluginSettings.WheelNaturalInertiaByPageGuid.
+        // Steering Wheel Inertia is per wheel: DevicePageSettings.NaturalInertia.
         public int SoftLimitStiffness { get; set; } = -1;   // raw uses formula
         public int SoftLimitStrength { get; set; } = -1;    // % of max: 50/75/100
         public int SoftLimitRetain { get; set; } = -1;      // 0 = off, 20 = on
@@ -555,10 +554,10 @@ namespace Azom.Settings
         public int WheelKnobLedMode { get; set; } = -1;
         public int WheelButtonsLedMode { get; set; } = -1;
         // NOTE: WheelSleep* (mode / timeout / speed / color) live on
-        // AzomPluginSettings.WheelSleepByPageGuid (sleep is a wheel-level, not
+        // DevicePageSettings.Sleep (sleep is a wheel-level, not
         // per-game, preference). WheelIdleEffect / WheelButtonsIdleEffect /
         // WheelKnobIdleEffect and the matching *SpeedMs fields live on
-        // AzomPluginSettings.WheelIdleByPageGuid for the same reason.
+        // DevicePageSettings.Idle for the same reason.
         public int WheelRpmBrightness { get; set; } = -1;
         public int WheelButtonsBrightness { get; set; } = -1;
         public int WheelFlagsBrightness { get; set; } = -1;
@@ -799,9 +798,9 @@ namespace Azom.Settings
             WheelTelemetryMode = p.WheelTelemetryMode;
             WheelKnobLedMode = p.WheelKnobLedMode;
             WheelButtonsLedMode = p.WheelButtonsLedMode;
-            // Idle effect/speed moved to per-wheel-page AzomPluginSettings.WheelIdleByPageGuid
+            // Idle effect/speed moved to per-wheel-page DevicePageSettings.Idle
             // in schema v9 — not copied per profile.
-            // WheelSleep* now lives on AzomPluginSettings.WheelSleepByPageGuid
+            // WheelSleep* now lives on DevicePageSettings.Sleep
             // (per-wheel, shared across profiles) — not copied here.
             WheelRpmBrightness = p.WheelRpmBrightness; WheelButtonsBrightness = p.WheelButtonsBrightness;
             WheelFlagsBrightness = p.WheelFlagsBrightness;

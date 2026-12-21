@@ -10,9 +10,9 @@ namespace Azom.Telemetry
     /// Idle dashboard: a per-device dashboard shown while no game is open (optionally
     /// also in game while not driving: paused, menus, replay, spectating, or no
     /// telemetry between stages), stored per
-    /// device page (<see cref="AzomPluginSettings.IdleDashboardByPageGuid"/> /
-    /// <see cref="AzomPluginSettings.IdleDashboardIndexByPageGuid"/> /
-    /// <see cref="AzomPluginSettings.IdleDashboardWhenNotDrivingByPageGuid"/>), never on
+    /// device page (<see cref="DevicePageSettings.IdleDashboard"/> /
+    /// <see cref="DevicePageSettings.IdleDashboardIndex"/> /
+    /// <see cref="DevicePageSettings.IdleDashboardWhenNotDriving"/>), never on
     /// a profile.
     ///
     /// <para>One lane per screen: the tier-def wheel, the CM2, the FSR V1 wheel and the
@@ -115,15 +115,11 @@ namespace Azom.Telemetry
 
         internal string? IdleName(Guid page)
         {
-            var d = _plugin.Settings?.IdleDashboardByPageGuid;
-            return d != null && d.TryGetValue(page, out var v) && !string.IsNullOrEmpty(v) ? v : null;
+            var v = _plugin.Settings?.Page(page)?.IdleDashboard;
+            return string.IsNullOrEmpty(v) ? null : v;
         }
 
-        internal int IdleIndex(Guid page)
-        {
-            var d = _plugin.Settings?.IdleDashboardIndexByPageGuid;
-            return d != null && d.TryGetValue(page, out var v) ? v : -1;
-        }
+        internal int IdleIndex(Guid page) => _plugin.Settings?.Page(page)?.IdleDashboardIndex ?? -1;
 
         /// <summary>Save a tier-def screen's idle dashboard (null = off). Takes effect at
         /// once while idle; otherwise it waits for idle.</summary>
@@ -131,16 +127,7 @@ namespace Azom.Telemetry
         {
             var s = _plugin.Settings;
             if (s == null) return;
-            lock (_settingsLock)
-            {
-                // COW: the save debounce serializes this dict off-thread.
-                var next = s.IdleDashboardByPageGuid == null
-                    ? new Dictionary<Guid, string>()
-                    : new Dictionary<Guid, string>(s.IdleDashboardByPageGuid);
-                if (string.IsNullOrEmpty(name)) next.Remove(page);
-                else next[page] = name!;
-                s.IdleDashboardByPageGuid = next;
-            }
+            s.EditPage(page, p => p.IdleDashboard = string.IsNullOrEmpty(name) ? null : name);
             if (page == AzomPlugin.Cm2PageGuid) _cm2Yielded = false;
             else _wheelYielded = false;
             MozaLog.Info($"[AZOM] Idle dashboard ({Describe(page)}) set to {(string.IsNullOrEmpty(name) ? "off" : "'" + name + "'")}");
@@ -148,26 +135,14 @@ namespace Azom.Telemetry
             RequestTick();
         }
 
-        internal bool WhenNotDriving(Guid page)
-        {
-            var d = _plugin.Settings?.IdleDashboardWhenNotDrivingByPageGuid;
-            return d != null && d.TryGetValue(page, out var v) && v;
-        }
+        internal bool WhenNotDriving(Guid page) => _plugin.Settings?.Page(page)?.IdleDashboardWhenNotDriving == true;
 
         /// <summary>Also show the page's idle dashboard in game while not driving.</summary>
         internal void SetWhenNotDriving(Guid page, bool on)
         {
             var s = _plugin.Settings;
             if (s == null) return;
-            lock (_settingsLock)
-            {
-                var next = s.IdleDashboardWhenNotDrivingByPageGuid == null
-                    ? new Dictionary<Guid, bool>()
-                    : new Dictionary<Guid, bool>(s.IdleDashboardWhenNotDrivingByPageGuid);
-                if (on) next[page] = true;
-                else next.Remove(page);
-                s.IdleDashboardWhenNotDrivingByPageGuid = next;
-            }
+            s.EditPage(page, p => p.IdleDashboardWhenNotDriving = on ? true : (bool?)null);
             if (page == AzomPlugin.Cm2PageGuid) _cm2Yielded = false;
             else if (page == AzomPlugin.Cm1PageGuid) _cm1Yielded = false;
             else _wheelYielded = _fsr1Yielded = false;
@@ -181,15 +156,7 @@ namespace Azom.Telemetry
         {
             var s = _plugin.Settings;
             if (s == null) return;
-            lock (_settingsLock)
-            {
-                var next = s.IdleDashboardIndexByPageGuid == null
-                    ? new Dictionary<Guid, int>()
-                    : new Dictionary<Guid, int>(s.IdleDashboardIndexByPageGuid);
-                if (index < 0) next.Remove(page);
-                else next[page] = index;
-                s.IdleDashboardIndexByPageGuid = next;
-            }
+            s.EditPage(page, p => p.IdleDashboardIndex = index < 0 ? null : index);
             if (page == AzomPlugin.Cm1PageGuid) _cm1Yielded = false;
             else _fsr1Yielded = false;
             MozaLog.Info($"[AZOM] Idle dashboard ({Describe(page)}) set to {(index < 0 ? "off" : "page index " + index)}");
@@ -723,12 +690,16 @@ namespace Azom.Telemetry
         internal string? DescribeState()
         {
             var parts = new List<string>();
-            var names = _plugin.Settings?.IdleDashboardByPageGuid;
-            if (names != null)
-                foreach (var kv in names) parts.Add($"{Describe(kv.Key)}='{kv.Value}'{NotDrivingTag(kv.Key)}");
-            var idx = _plugin.Settings?.IdleDashboardIndexByPageGuid;
-            if (idx != null)
-                foreach (var kv in idx) parts.Add($"{Describe(kv.Key)}=#{kv.Value}{NotDrivingTag(kv.Key)}");
+            var pages = _plugin.Settings?.DevicePages;
+            if (pages != null)
+            {
+                foreach (var kv in pages)
+                    if (kv.Value.IdleDashboard is string name)
+                        parts.Add($"{Describe(kv.Key)}='{name}'{NotDrivingTag(kv.Key)}");
+                foreach (var kv in pages)
+                    if (kv.Value.IdleDashboardIndex is int index)
+                        parts.Add($"{Describe(kv.Key)}=#{index}{NotDrivingTag(kv.Key)}");
+            }
             var w = _wheel;
             var f = _fsr1;
             string engaged = string.Join(" ", new[]

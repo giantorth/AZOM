@@ -353,9 +353,7 @@ namespace Azom.Settings
         /// has ever gone global.</summary>
         internal WheelGlobalLedSettings? WheelGlobalLed(Guid? pageGuid)
         {
-            if (!pageGuid.HasValue) return null;
-            var dict = _plugin.Settings?.WheelGlobalLedByPageGuid;
-            return dict != null && dict.TryGetValue(pageGuid.Value, out var g) ? g : null;
+            return pageGuid.HasValue ? _plugin.Settings?.Page(pageGuid.Value)?.GlobalLed : null;
         }
 
         internal bool IsWheelLedGlobal(Guid? pageGuid, WheelLedGroup group) =>
@@ -373,17 +371,11 @@ namespace Azom.Settings
             if (settings == null) return;
             lock (_lock)
             {
-                var dict = settings.WheelGlobalLedByPageGuid;
-                if (dict == null || !dict.TryGetValue(pageGuid, out var g) || g == null)
+                var g = settings.Page(pageGuid)?.GlobalLed;
+                if (g == null)
                 {
                     if (!on) return;
-                    g = new WheelGlobalLedSettings();
-                    // COW: the save debounce serializes this dict off-thread.
-                    var next = dict != null
-                        ? new Dictionary<Guid, WheelGlobalLedSettings>(dict)
-                        : new Dictionary<Guid, WheelGlobalLedSettings>();
-                    next[pageGuid] = g;
-                    settings.WheelGlobalLedByPageGuid = next;
+                    g = settings.EditPage(pageGuid, p => p.GlobalLed ??= new WheelGlobalLedSettings());
                 }
                 if (g.IsGlobal(group) == on) return;
                 if (on && !g.IsSeeded(group))

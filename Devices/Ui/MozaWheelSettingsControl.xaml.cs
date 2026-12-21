@@ -944,7 +944,7 @@ skipReadByMode:
         }
 
         // Idle-effect handlers commit to the per-wheel-page idle bundle on
-        // AzomPluginSettings.WheelIdleByPageGuid (schema v9). Idle animation
+        // DevicePageSettings.Idle (schema v9). Idle animation
         // is a property of the wheel, not the game — same reasoning as the
         // sleep-light bundle below.
         private void WheelIdleEffectCombo_Changed(object sender, SelectionChangedEventArgs e)
