@@ -42,6 +42,16 @@ buffer drains empty, seq tracking resets as after `Clear()` (`HighWaterSeq`
 back to -1, so the next burst's first chunk is accepted at any seq). Callers
 therefore read the ack seq (`HighWaterSeq`) **before** decoding.
 
+**Out-of-order chunks.** A chunk above a hole (`seq > HighWaterSeq + 1`) is held,
+not dropped, and `HighWaterSeq` stays at the hole so the cumulative ack makes the
+wheel resend it. The chunk that fills the hole appends every held chunk it
+unblocks, so the next ack covers them and the wheel resends nothing it already
+delivered (bundle VG9V7XB2: one chunk 15 ms late cost a 1.27 s re-burst of the
+twenty above it). When the filler is itself the start of a wheel re-burst, the
+rest of that re-burst follows; for 2 s a chunk with the seq and bytes of one the
+hole closed over is a duplicate, not a restart. While a hole is open, an emptied
+buffer keeps its seq.
+
 Session 0x03 tile-server parsing is **not** part of the reassembler — it is a
 separate path owned by `TelemetrySender` (`_tileServerParser` →
 `TileServerStateParser`), invoked independently.

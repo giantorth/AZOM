@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using Azom.Telemetry.Frames;
@@ -49,6 +50,22 @@ namespace Azom.Telemetry.Sessions
         // seq > HighWaterSeq is unacked; the wheel auto-retransmits from
         // the first unacked seq on its outstanding-ack timer (~1.3 s).
         private int _lastSeq = -1;
+        // Chunks that arrived above an open hole (CRC trailer stripped), by seq. The
+        // chunk that fills the hole appends them in order, so the cumulative ack
+        // covers them and the wheel re-sends nothing it already delivered — the
+        // inbound side of SessionLifecycle.GapAwareCatalogAckSeq (bundle VG9V7XB2:
+        // seq 0x0b landed after 0x0c..0x15, and dropping those cost a re-burst).
+        private readonly Dictionary<int, byte[]> _ahead = new Dictionary<int, byte[]>();
+        private int _aheadBytes;
+        private const int MaxAheadChunks = 256;
+        // The chunks a hole just closed over (filler included), by seq. When the
+        // hole took past the wheel's retransmit timer to fill, the re-burst that
+        // filled it carries the rest of that window right behind: a seq below the
+        // high-water mark, which would otherwise read as a restart. Matched by seq
+        // AND bytes, so a genuine restart landing on the same seqs is not swallowed.
+        private readonly Dictionary<int, byte[]> _recentDrain = new Dictionary<int, byte[]>();
+        private long _recentDrainUntilUtcTicks;
+        private static readonly long ReburstWindowTicks = TimeSpan.TicksPerSecond * 2;
         private string _gapTag = "";
         // UTC ticks of the last forward gap; drives the soft-watchdog
         // escalation from passive-wait to prime+open-request.
@@ -64,9 +81,9 @@ namespace Azom.Telemetry.Sessions
         /// <summary>Highest contiguously-received seq, suitable for sending as
         /// a cumulative ACK. -1 before the first chunk after a
         /// <see cref="Clear"/> or after <see cref="TryDecompress"/> drains the
-        /// buffer, so read it before decoding. Out-of-order chunks are dropped (caller acks
-        /// this value so the wheel retransmits the missing seq), so the
-        /// high-water mark is also the most-recently-accepted seq.</summary>
+        /// buffer, so read it before decoding. Chunks above a hole are held until it
+        /// fills (caller acks this value meanwhile, so the wheel retransmits the
+        /// missing seq), then the mark jumps past them.</summary>
         public int HighWaterSeq { get { lock (_lock) return _lastSeq; } }
 
         /// <summary>UTC ticks of the most recent forward-gap observation
@@ -95,9 +112,9 @@ namespace Azom.Telemetry.Sessions
             /// chunk accepted as the first chunk of the new burst.</summary>
             Restart,
             /// <summary>Forward gap (seq &gt; HighWaterSeq+1). Buffer
-            /// preserved, HighWaterSeq unchanged, chunk bytes DROPPED. Caller
-            /// must ack HighWaterSeq (not seq) so the wheel knows to
-            /// retransmit. If the wheel doesn't retransmit within its
+            /// preserved, HighWaterSeq unchanged, chunk held until the hole
+            /// fills. Caller must ack HighWaterSeq (not seq) so the wheel knows
+            /// to retransmit. If the wheel doesn't retransmit within its
             /// auto-retransmit window, the caller should escalate via a
             /// prime+open-request or similar.</summary>
             GapDetected,
@@ -140,17 +157,20 @@ namespace Azom.Telemetry.Sessions
         /// BufferOverflow have different meanings).
         ///
         /// Three non-monotonic cases:
-        ///   - <c>seq == _lastSeq</c> → <see cref="ChunkInsertResult.Duplicate"/>.
-        ///     Wheel retransmit because our inbound ack got lost. Bytes
-        ///     already in buffer; do not re-append. Re-ack confirms receipt.
-        ///   - <c>seq &lt; _lastSeq</c> → <see cref="ChunkInsertResult.Restart"/>.
+        ///   - <c>seq == _lastSeq</c>, or a re-send of a chunk a hole just closed
+        ///     over (see <see cref="_recentDrain"/>) →
+        ///     <see cref="ChunkInsertResult.Duplicate"/>. Wheel retransmit
+        ///     because our inbound ack hadn't reached it. Bytes already in
+        ///     buffer; do not re-append. Re-ack confirms receipt.
+        ///   - <c>seq &lt; _lastSeq</c> otherwise → <see cref="ChunkInsertResult.Restart"/>.
         ///     Wheel restarted its outbound seq counter for a new logical
         ///     message (RPC reply, dir-listing burst, post-prime+open). Clear
         ///     in-progress buffer and accept this chunk as first of new burst.
         ///   - <c>seq &gt; _lastSeq + 1</c> → <see cref="ChunkInsertResult.GapDetected"/>.
         ///     True forward gap. Buffer preserved, HighWaterSeq unchanged,
-        ///     this chunk's bytes DROPPED. Caller acks HighWaterSeq → wheel
-        ///     retransmits from <c>HighWaterSeq + 1</c>.
+        ///     this chunk held. Caller acks HighWaterSeq → wheel retransmits
+        ///     from <c>HighWaterSeq + 1</c>; the chunk that fills the hole
+        ///     appends every held chunk it unblocks.
         ///
         /// First chunk after <see cref="Clear"/> accepts any seq.
         /// <paramref name="tag"/> is a free-form label included in warning
@@ -165,6 +185,7 @@ namespace Azom.Telemetry.Sessions
             int netLen = chunk.Length - 4;
             lock (_lock)
             {
+                if (IsReburstLocked(seq, chunk, netLen)) return ChunkInsertResult.Duplicate;
                 bool wasRestart = false;
                 if (_lastSeq != -1 && seq != _lastSeq + 1)
                 {
@@ -173,7 +194,7 @@ namespace Azom.Telemetry.Sessions
 
                     if (seq == _lastSeq)
                     {
-                        // Wheel retransmit of the previous chunk (its inbound
+                        // Wheel retransmit of a chunk we hold (its inbound
                         // ack-receipt timer fired before our ack reached it).
                         // Bytes already in buffer; re-ack at the call site
                         // re-affirms receipt to the wheel.
@@ -194,12 +215,12 @@ namespace Azom.Telemetry.Sessions
                     {
                         // Forward gap. PRESERVE the buffer — the wheel will
                         // auto-retransmit from HighWaterSeq+1 once its
-                        // outstanding-ack timer fires. We drop THIS chunk's
-                        // bytes because appending out-of-order corrupts the
-                        // zlib stream; when the wheel retransmits, it will
-                        // re-send this seq too (verified in PitHouse capture
-                        // bridge-20260514-204307.jsonl: wheel re-bursts the
-                        // full unacked window, not just the missing chunk).
+                        // outstanding-ack timer fires (it re-bursts the full
+                        // unacked window, not just the missing chunk: PitHouse
+                        // capture bridge-20260514-204307.jsonl). Appending out of
+                        // order would corrupt the zlib stream, so THIS chunk is
+                        // held until the hole fills.
+                        HoldAheadLocked(seq, chunk, netLen);
                         long nowTicks = System.DateTime.UtcNow.Ticks;
                         // 0 = no gap since the last forward progress: new episode, always log.
                         bool newEpisode = _lastForwardGapUtcTicks == 0;
@@ -214,7 +235,7 @@ namespace Azom.Telemetry.Sessions
                             MozaLog.Warn(
                                 $"[AZOM] Reassembler forward gap{tagSuffix}: " +
                                 $"got seq={seq}, expected {_lastSeq + 1} ({missing} chunk(s) missing); " +
-                                $"preserving {_count}B buffer, dropping out-of-order chunk — " +
+                                $"preserving {_count}B buffer, holding out-of-order chunk — " +
                                 $"caller must ack HighWaterSeq={_lastSeq} so wheel retransmits{sup}");
                         }
                         else
@@ -226,17 +247,33 @@ namespace Azom.Telemetry.Sessions
                 }
                 if (_count + netLen > MaxBufferBytes)
                 {
-                    if (!_overflowLogged)
-                    {
-                        MozaLog.Warn($"[AZOM] SessionDataReassembler exceeded {MaxBufferBytes} bytes ({_count}+{netLen}); dropping buffer");
-                        _overflowLogged = true;
-                    }
-                    ResetBufferLocked();
-                    _lastSeq = -1;
+                    OverflowLocked(netLen);
                     return ChunkInsertResult.BufferOverflow;
                 }
                 AppendLocked(chunk, netLen);
                 _lastSeq = seq;
+                // Close the hole over every held chunk this one unblocks.
+                if (_ahead.ContainsKey(seq + 1))
+                {
+                    _recentDrain.Clear();
+                    var filler = new byte[netLen];
+                    Buffer.BlockCopy(chunk, 0, filler, 0, netLen);
+                    _recentDrain[seq] = filler;
+                    _recentDrainUntilUtcTicks = System.DateTime.UtcNow.Ticks + ReburstWindowTicks;
+                    while (_ahead.TryGetValue(_lastSeq + 1, out var held))
+                    {
+                        _ahead.Remove(_lastSeq + 1);
+                        _aheadBytes -= held.Length;
+                        if (_count + held.Length > MaxBufferBytes)
+                        {
+                            OverflowLocked(held.Length);
+                            return ChunkInsertResult.BufferOverflow;
+                        }
+                        AppendLocked(held, held.Length);
+                        _lastSeq++;
+                        _recentDrain[_lastSeq] = held;
+                    }
+                }
                 if (!string.IsNullOrEmpty(tag)) _gapTag = tag;
                 // Forward progress resumed — clear the gap timestamp so the
                 // tick-driven watchdog (DisplayWatchdog gap retransmit) doesn't
@@ -264,6 +301,41 @@ namespace Azom.Telemetry.Sessions
             _pendingEnd = 0;
             _missLength = -1;
             if (_buf.Length > ShrinkAboveBytes) _buf = new byte[InitialCapacity];
+            _ahead.Clear();
+            _aheadBytes = 0;
+        }
+
+        private void OverflowLocked(int netLen)
+        {
+            if (!_overflowLogged)
+            {
+                MozaLog.Warn($"[AZOM] SessionDataReassembler exceeded {MaxBufferBytes} bytes ({_count}+{netLen}); dropping buffer");
+                _overflowLogged = true;
+            }
+            ResetBufferLocked();
+            _lastSeq = -1;
+        }
+
+        // Keep a chunk that arrived above the hole. Past the caps it is dropped and
+        // the wheel's re-burst brings it again.
+        private void HoldAheadLocked(int seq, byte[] chunk, int netLen)
+        {
+            if (_ahead.TryGetValue(seq, out var prev)) { _ahead.Remove(seq); _aheadBytes -= prev.Length; }
+            if (_ahead.Count >= MaxAheadChunks || _count + _aheadBytes + netLen > MaxBufferBytes) return;
+            var copy = new byte[netLen];
+            Buffer.BlockCopy(chunk, 0, copy, 0, netLen);
+            _ahead[seq] = copy;
+            _aheadBytes += netLen;
+        }
+
+        private bool IsReburstLocked(int seq, byte[] chunk, int netLen)
+        {
+            if (_recentDrain.Count == 0) return false;
+            if (System.DateTime.UtcNow.Ticks > _recentDrainUntilUtcTicks) { _recentDrain.Clear(); return false; }
+            if (!_recentDrain.TryGetValue(seq, out var held) || held.Length != netLen) return false;
+            for (int i = 0; i < netLen; i++)
+                if (chunk[i] != held[i]) return false;
+            return true;
         }
 
         private void AppendLocked(byte[] src, int count)
@@ -354,7 +426,8 @@ namespace Azom.Telemetry.Sessions
                     RemoveHeadLocked(end);
                     _pendingEnd = 0;
                     _missLength = -1;
-                    if (_count == 0)
+                    // A hole still open keeps the seq: the held chunks continue from it.
+                    if (_count == 0 && _ahead.Count == 0)
                     {
                         _overflowLogged = false;
                         _lastSeq = -1;

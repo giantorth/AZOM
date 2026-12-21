@@ -41,6 +41,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Clear LEDs and plugin shutdown turn off a USB-connected CM2's rim;** the all-off went to the wheelbase pipe.
 - **The CM2 dashboard page shows its own pending switch;** a wheel switch still waiting no longer locks the CM2 selector or shows the wheel's reason.
 - **CM1 dashboard picks write its memory less;** picking the page it already shows sends nothing, and quick picks send only the last one, as on the FSR1.
+- **A late chunk from the wheel no longer costs a resend;** chunks that arrived ahead of it are kept, for the dashboard list, dashboard switches and uploads alike.
 
 ### Wheelbase, wheel and accessories
 

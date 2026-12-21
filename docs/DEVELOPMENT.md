@@ -641,3 +641,14 @@ tests/simhub-interface/simhub-interface-test --contract \
 ```
 
 Exit code 0 pass, 1 failures, 2 setup error; `--report <file.md>` appends a markdown summary (the update PR body is built from these) and `--expect-version` guards against testing the wrong install.
+
+### Unit tests
+
+[`tests/unit`](../tests/unit/) runs host-free plugin logic natively on Linux: the project links the plugin sources under test (no SimHub, WPF or serial port) and `Stubs.cs` stands in for `MozaLog`. Every `public static void Test*` method is a test.
+
+```bash
+cd tests/unit && dotnet run -c Release            # all tests
+cd tests/unit && dotnet run -c Release -- Reassembler   # filter by Class.Method substring
+```
+
+`UNIT_LOG=1` echoes the plugin's log lines to stderr.
