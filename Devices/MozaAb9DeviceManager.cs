@@ -275,17 +275,11 @@ namespace Azom.Devices
         // apply may write it. Only acted on once the AB9 has answered some read.
         private const double ReadbackGraceMs = 15_000.0;
 
-        // Leaf lock: readbacks land on the serial dispatch thread, applies on the
-        // UI/profile thread. No I/O under it.
-        private readonly object _cfgLock = new object();
-        private readonly Dictionary<string, int> _cfgKnown = new Dictionary<string, int>(StringComparer.Ordinal);
-        private readonly HashSet<string> _cfgPending = new HashSet<string>(StringComparer.Ordinal);
-        // Latest profile value for a setting still awaiting its readback.
-        private readonly Dictionary<string, int> _cfgWanted = new Dictionary<string, int>(StringComparer.Ordinal);
+        // The shared write-on-change cache, this AB9's own, reset per port session.
+        private const string CfgDevice = "ab9";
+        private readonly Hardware.ReadbackReconcileCache _cfg = new Hardware.ReadbackReconcileCache(ReadbackGraceMs);
         private int _cfgGeneration = -1;
-        private long _cfgArmedTicks;
-        private bool _cfgAnsweredAny;
-        private bool _cfgSilentLogged;
+        private readonly object _cfgGenerationLock = new object();
 
         public bool ApplyModeIfChanged(Ab9Mode mode) =>
             ApplyIfChanged("ab9-mode", (byte)mode);
@@ -313,88 +307,42 @@ namespace Azom.Devices
         {
             if (readName == null || value < 0) return;
             if (!ReadbackToWrite.TryGetValue(readName, out var command)) return;
-            int? reconcile = null;
-            lock (_cfgLock)
-            {
-                SyncCfgGeneration();
-                _cfgKnown[command] = value;
-                _cfgAnsweredAny = true;
-                if (_cfgPending.Remove(command) && _cfgWanted.TryGetValue(command, out var wanted))
-                {
-                    _cfgWanted.Remove(command);
-                    if (wanted != value)
-                    {
-                        _cfgKnown[command] = wanted;
-                        reconcile = wanted;
-                    }
-                }
-            }
-            if (reconcile.HasValue)
-                WriteCfg(command, reconcile.Value);
+            SyncCfgGeneration();
+            if (_cfg.Prime(CfgDevice, command, value, out var wanted)
+                && wanted.HasValue && _cfg.Changed(CfgDevice, command, wanted.Value))
+                WriteCfg(command, (int)wanted.Value);
         }
 
         // Arms the reconcile for a fresh port session. Called as the read burst
         // goes out, so every pending setting has a readback on the way.
         private void ArmCfgReconcile()
         {
-            lock (_cfgLock)
+            lock (_cfgGenerationLock)
             {
-                ResetCfg(_connection.IoGeneration);
-                _cfgArmedTicks = DateTime.UtcNow.Ticks;
-                foreach (var command in ReadbackToWrite.Values)
-                    _cfgPending.Add(command);
+                _cfgGeneration = _connection.IoGeneration;
+                _cfg.Forget(CfgDevice);
+                _cfg.Arm(CfgDevice, ReadbackToWrite.Values);
             }
         }
 
         private bool ApplyIfChanged(string command, int value)
         {
             if (!_connection.IsConnected) return false;
-            bool write, logSilent = false;
-            lock (_cfgLock)
-            {
-                SyncCfgGeneration();
-                if (_cfgPending.Contains(command))
-                {
-                    bool withinGrace = (DateTime.UtcNow.Ticks - _cfgArmedTicks)
-                        < (long)(ReadbackGraceMs * TimeSpan.TicksPerMillisecond);
-                    if (withinGrace || !_cfgAnsweredAny)
-                    {
-                        // The readback reconciles it; hold the latest profile value.
-                        _cfgWanted[command] = value;
-                        if (!withinGrace && !_cfgSilentLogged)
-                            logSilent = _cfgSilentLogged = true;
-                        write = false;
-                    }
-                    else
-                    {
-                        // A talking device dropped this one reply: fall through.
-                        _cfgPending.Remove(command);
-                        _cfgWanted.Remove(command);
-                        write = !_cfgKnown.TryGetValue(command, out var known) || known != value;
-                    }
-                }
-                else
-                {
-                    write = !_cfgKnown.TryGetValue(command, out var known) || known != value;
-                }
-                if (write) _cfgKnown[command] = value;
-            }
-            if (logSilent)
-                MozaLog.Info($"[AZOM/AB9] {_modelName} has not answered any settings read — " +
-                    "holding back its profile writes (a device whose stored values can't be " +
-                    "read is not written blind); the AB9 tab still applies changes on request");
-            return write && WriteCfg(command, value);
+            SyncCfgGeneration();
+            // The readback reconciles it; the latest profile value is held for it.
+            if (_cfg.Pending(CfgDevice, command, () =>
+                    MozaLog.Info($"[AZOM/AB9] {_modelName} has not answered any settings read — " +
+                        "holding back its profile writes (a device whose stored values can't be " +
+                        "read is not written blind); the AB9 tab still applies changes on request"),
+                    wanted: value))
+                return false;
+            return _cfg.Changed(CfgDevice, command, value) && WriteCfg(command, value);
         }
 
         private void NoteUserWrite(string command, int value)
         {
-            lock (_cfgLock)
-            {
-                SyncCfgGeneration();
-                _cfgKnown[command] = value;
-                _cfgPending.Remove(command);
-                _cfgWanted.Remove(command);
-            }
+            SyncCfgGeneration();
+            _cfg.NoteUserWrite(CfgDevice, command, value);
         }
 
         private bool WriteCfg(string command, int value) =>
@@ -402,22 +350,16 @@ namespace Azom.Devices
                 ? SendGearShiftVibrationIntensityRaw(value)
                 : WriteSliderRaw(command, (byte)value);
 
-        // Caller holds _cfgLock.
+        // A new port session starts from nothing known.
         private void SyncCfgGeneration()
         {
-            int generation = _connection.IoGeneration;
-            if (generation != _cfgGeneration) ResetCfg(generation);
-        }
-
-        // Caller holds _cfgLock.
-        private void ResetCfg(int generation)
-        {
-            _cfgGeneration = generation;
-            _cfgKnown.Clear();
-            _cfgPending.Clear();
-            _cfgWanted.Clear();
-            _cfgAnsweredAny = false;
-            _cfgSilentLogged = false;
+            lock (_cfgGenerationLock)
+            {
+                int generation = _connection.IoGeneration;
+                if (generation == _cfgGeneration) return;
+                _cfgGeneration = generation;
+                _cfg.Forget(CfgDevice);
+            }
         }
 
         /// <summary>
