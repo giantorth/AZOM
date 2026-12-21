@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
 using System.Text;
 using System.Threading;
 using Azom.Protocol;
@@ -258,44 +256,7 @@ namespace Azom.Telemetry.Sessions
             root["id"] = id;
             string json = root.ToString(Newtonsoft.Json.Formatting.None);
             byte[] uncompressed = Encoding.UTF8.GetBytes(json);
-            byte[] compressed = ZlibCompress(uncompressed);
-            var env = new byte[9 + compressed.Length];
-            env[0] = 0x00;
-            // comp_size = zlib length + 4 (protocol-wide PitHouse convention —
-            // see ConfigJsonClient.BuildConfigJsonReply and
-            // TileServerStateBuilder). The wheel slices the zlib region as
-            // comp_size − 4; the bare length truncates the stream and the
-            // wheel silently drops the message.
-            uint c = (uint)compressed.Length + 4;
-            env[1] = (byte)(c & 0xFF); env[2] = (byte)((c >> 8) & 0xFF);
-            env[3] = (byte)((c >> 16) & 0xFF); env[4] = (byte)((c >> 24) & 0xFF);
-            uint u = (uint)uncompressed.Length;
-            env[5] = (byte)(u & 0xFF); env[6] = (byte)((u >> 8) & 0xFF);
-            env[7] = (byte)((u >> 16) & 0xFF); env[8] = (byte)((u >> 24) & 0xFF);
-            Array.Copy(compressed, 0, env, 9, compressed.Length);
-            return env;
-        }
-
-        private static byte[] ZlibCompress(byte[] data)
-        {
-            using var output = new MemoryStream();
-            output.WriteByte(0x78);
-            output.WriteByte(0x9C);
-            using (var deflate = new DeflateStream(
-                output, CompressionLevel.Optimal, leaveOpen: true))
-                deflate.Write(data, 0, data.Length);
-            uint a = 1, b = 0;
-            for (int i = 0; i < data.Length; i++)
-            {
-                a = (a + data[i]) % 65521;
-                b = (b + a) % 65521;
-            }
-            uint adler = (b << 16) | a;
-            output.WriteByte((byte)((adler >> 24) & 0xFF));
-            output.WriteByte((byte)((adler >> 16) & 0xFF));
-            output.WriteByte((byte)((adler >> 8) & 0xFF));
-            output.WriteByte((byte)(adler & 0xFF));
-            return output.ToArray();
+            return Zlib.Envelope(uncompressed);
         }
     }
 }

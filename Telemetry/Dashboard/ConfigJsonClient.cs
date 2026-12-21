@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
 using System.Text;
 using Azom.Protocol;
 using Azom.Telemetry.Sessions;
@@ -329,27 +327,12 @@ namespace Azom.Telemetry.Dashboard
         {
             string json = BuildReplyJson(dashboards, id);
             byte[] uncompressed = Encoding.UTF8.GetBytes(json);
-            byte[] compressed = CompressZlib(uncompressed);
-            // Same 9-byte envelope as device→host state blobs on session 0x09:
-            //   [flag:1B=0x00] [comp_size:u32 LE] [uncomp_size:u32 LE] [zlib]
-            // comp_size = zlib length + 4 — PitHouse's convention everywhere in
-            // this protocol (also the bundle preamble's total_compressed field).
-            // The wheel slices the zlib region as comp_size − 4; emitting the
-            // bare zlib length truncates the stream by 4 bytes wheel-side and
-            // it silently DISCARDS the reply — which is why the host's library
-            // list never drove dashboard enablement (byte-diff vs PitHouse
-            // reply, bridge-enable-toggle-20260816: PH comp=208 for a 204 B
-            // zlib; ours was comp=263 for 263 B).
-            var env = new byte[9 + compressed.Length];
-            env[0] = 0x00;
-            uint c = (uint)compressed.Length + 4;
-            env[1] = (byte)(c & 0xFF); env[2] = (byte)((c >> 8) & 0xFF);
-            env[3] = (byte)((c >> 16) & 0xFF); env[4] = (byte)((c >> 24) & 0xFF);
-            uint u = (uint)uncompressed.Length;
-            env[5] = (byte)(u & 0xFF); env[6] = (byte)((u >> 8) & 0xFF);
-            env[7] = (byte)((u >> 16) & 0xFF); env[8] = (byte)((u >> 24) & 0xFF);
-            Array.Copy(compressed, 0, env, 9, compressed.Length);
-            return env;
+            // The 9-byte envelope of device→host state blobs on session 0x09. Its
+            // comp_size convention is what made the wheel discard earlier replies,
+            // so the host's library list never drove dashboard enablement (byte-diff
+            // vs PitHouse reply, bridge-enable-toggle-20260816: PH comp=208 for a
+            // 204 B zlib; ours was comp=263 for 263 B) — see Zlib.Envelope.
+            return Zlib.Envelope(uncompressed);
         }
 
         private static string BuildReplyJson(IReadOnlyList<string> dashboards, int id)
@@ -369,32 +352,6 @@ namespace Azom.Telemetry.Dashboard
                 ["id"] = id,
             };
             return root.ToString(Formatting.None);
-        }
-
-        private static byte[] CompressZlib(byte[] data)
-        {
-            using var output = new MemoryStream();
-            output.WriteByte(0x78);
-            output.WriteByte(0x9C);
-            using (var deflate = new DeflateStream(output, CompressionLevel.Optimal, leaveOpen: true))
-                deflate.Write(data, 0, data.Length);
-            uint adler = Adler32(data);
-            output.WriteByte((byte)((adler >> 24) & 0xFF));
-            output.WriteByte((byte)((adler >> 16) & 0xFF));
-            output.WriteByte((byte)((adler >> 8) & 0xFF));
-            output.WriteByte((byte)(adler & 0xFF));
-            return output.ToArray();
-        }
-
-        private static uint Adler32(byte[] data)
-        {
-            uint a = 1, b = 0;
-            for (int i = 0; i < data.Length; i++)
-            {
-                a = (a + data[i]) % 65521;
-                b = (b + a) % 65521;
-            }
-            return (b << 16) | a;
         }
     }
 }

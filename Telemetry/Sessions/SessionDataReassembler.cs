@@ -547,7 +547,7 @@ namespace Azom.Telemetry.Sessions
             byte[]? r = Inflate(data, offset + 2, zlibLength - 6);
             if (r == null) return null;
             if (expectedLength >= 0 && r.Length != expectedLength) return null;
-            return Adler32(r, 0, r.Length) == ReadU32BE(data, offset + zlibLength - 4) ? r : null;
+            return Zlib.Adler32(r, 0, r.Length) == ReadU32BE(data, offset + zlibLength - 4) ? r : null;
         }
 
         /// <summary>
@@ -562,7 +562,7 @@ namespace Azom.Telemetry.Sessions
             end = 0;
             byte[]? r = Inflate(buf, offset + 2, len - offset - 2);
             if (r == null || r.Length == 0) return null;
-            uint adler = Adler32(r, 0, r.Length);
+            uint adler = Zlib.Adler32(r, 0, r.Length);
             for (int p = offset + 4; p + 4 <= len; p++)
             {
                 if (ReadU32BE(buf, p) != adler) continue;
@@ -574,28 +574,6 @@ namespace Azom.Telemetry.Sessions
 
         private static uint ReadU32BE(byte[] b, int at)
             => (uint)((b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3]);
-
-        /// <summary>zlib Adler-32 (RFC 1950).</summary>
-        internal static uint Adler32(byte[] data, int offset, int count)
-        {
-            const uint Mod = 65521;
-            // Largest n such that 255n(n+1)/2 + (n+1)(Mod-1) fits in a uint.
-            const int Nmax = 5552;
-            uint a = 1, b = 0;
-            int stop = offset + count;
-            while (offset < stop)
-            {
-                int n = Math.Min(Nmax, stop - offset);
-                for (int k = 0; k < n; k++)
-                {
-                    a += data[offset++];
-                    b += a;
-                }
-                a %= Mod;
-                b %= Mod;
-            }
-            return (b << 16) | a;
-        }
 
         // The real stream sits right after its envelope/prefix; a buffer that
         // keeps failing past this many candidates is garbage, and

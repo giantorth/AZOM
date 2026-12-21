@@ -21,6 +21,7 @@
     <Compile Include="../../Protocol/MozaProtocol.cs" Link="Linked/MozaProtocol.cs" />
     <Compile Include="../../Protocol/MozaFrame.cs" Link="Linked/MozaFrame.cs" />
     <Compile Include="../../Telemetry/Sessions/SessionFrames.cs" Link="Linked/SessionFrames.cs" />
+    <Compile Include="../../Telemetry/Sessions/Zlib.cs" Link="Linked/Zlib.cs" />
     <Compile Include="../../Protocol/MozaCommand.cs" Link="Linked/MozaCommand.cs" />
     <Compile Include="../../Protocol/MozaCommandDatabase.cs" Link="Linked/MozaCommandDatabase.cs" />
     <Compile Include="../../Protocol/MozaMBoosterProtocol.cs" Link="Linked/MozaMBoosterProtocol.cs" />
