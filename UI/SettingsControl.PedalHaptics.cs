@@ -260,32 +260,11 @@ namespace Azom.UI
         {
             if ((sender as FrameworkElement)?.Tag is not string tag || !TryS12Channel(tag, out var ch)) return;
             string param = tag.Substring(tag.IndexOf(':') + 1);
-            var engine = _plugin.ChannelFormulaEngine;
-            if (engine == null)
-            {
-                MozaLog.Warn("[AZOM] S12 formula editor unavailable (SimHub engine not loaded)");
-                return;
-            }
             var fx = (_plugin.Settings?.ProfileStore?.CurrentProfile?.PedalHaptics ?? new PedalHapticsSettings()).Get(ch.Slot);
-            var ev = LfeMakeExpression(GetS12Formula(fx, param));
-            var working = new ExpressionValue { UseJavascript = ev.UseJavascript, Expression = ev.Expression, PreExpression = ev.PreExpression };
-            var data = new DashboardBindingData
-            {
-                Formula = working,
-                Mode = string.IsNullOrWhiteSpace(working.Expression) ? BindingMode.None : BindingMode.Formula,
-                TargetPropertyName = tag,
-                TargetType = typeof(double),
-            };
-            try
-            {
-                var editor = new BindingEditor(engine) { DataContext = data };
-                var result = await editor.ShowDialogWindowAsync(this);
-                if ((int)result != 1) return;
-                string formula = data.Mode == BindingMode.Formula ? LfeSerializeExpression(data.Formula) : "";
-                UpdateS12Effect(ch.Slot, f => SetS12Formula(f, param, formula));
-                RefreshDisplay(this, EventArgs.Empty);
-            }
-            catch (Exception ex) { MozaLog.Warn("[AZOM] S12 formula editor failed: " + ex.Message); }
+            string? formula = await FormulaEditing.EditAsync(this, _plugin.ChannelFormulaEngine, GetS12Formula(fx, param), tag);
+            if (formula == null) return;
+            UpdateS12Effect(ch.Slot, f => SetS12Formula(f, param, formula));
+            RefreshDisplay(this, EventArgs.Empty);
         }
 
         private static string GetS12Formula(PedalHapticsEffect fx, string param) => param switch

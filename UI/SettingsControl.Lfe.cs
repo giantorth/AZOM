@@ -561,33 +561,12 @@ namespace Azom.UI
         private async void BaseLfeFx_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not string tag) return;
-            var engine = _plugin.ChannelFormulaEngine;
-            if (engine == null)
-            {
-                MozaLog.Warn("[AZOM] LFE formula editor unavailable (SimHub engine not loaded)");
-                return;
-            }
             var lfe = _plugin.Settings?.ProfileStore?.CurrentProfile?.BaseLfe ?? new BaseLfeSettings();
-            var ev = LfeMakeExpression(GetLfeFormula(lfe, tag));
-            var working = new ExpressionValue { UseJavascript = ev.UseJavascript, Expression = ev.Expression, PreExpression = ev.PreExpression };
-            var data = new DashboardBindingData
-            {
-                Formula = working,
-                Mode = string.IsNullOrWhiteSpace(working.Expression) ? BindingMode.None : BindingMode.Formula,
-                TargetPropertyName = tag,
-                TargetType = typeof(double),
-            };
-            try
-            {
-                var editor = new BindingEditor(engine) { DataContext = data };
-                var result = await editor.ShowDialogWindowAsync(this);
-                if ((int)result != 1) return;
-                string formula = data.Mode == BindingMode.Formula ? LfeSerializeExpression(data.Formula) : "";
-                _plugin.UpdateActiveProfile(p => SetLfeFormula(p.BaseLfe ??= new BaseLfeSettings(), tag, formula));
-                _plugin.SaveSettings();
-                RefreshDisplay(this, EventArgs.Empty);
-            }
-            catch (Exception ex) { MozaLog.Warn("[AZOM] LFE formula editor failed: " + ex.Message); }
+            string? formula = await FormulaEditing.EditAsync(this, _plugin.ChannelFormulaEngine, GetLfeFormula(lfe, tag), tag);
+            if (formula == null) return;
+            _plugin.UpdateActiveProfile(p => SetLfeFormula(p.BaseLfe ??= new BaseLfeSettings(), tag, formula));
+            _plugin.SaveSettings();
+            RefreshDisplay(this, EventArgs.Empty);
         }
 
         private static BaseLfeChannel LfeChannelForTag(BaseLfeSettings lfe, string tag)
@@ -611,31 +590,6 @@ namespace Azom.UI
             else if (tag.EndsWith("frequency", StringComparison.Ordinal)) ch.FrequencyFormula = formula;
             else if (tag.EndsWith("intensity", StringComparison.Ordinal)) ch.IntensityFormula = formula;
             else ch.SmoothnessFormula = formula;
-        }
-
-        // Stored-string <-> ExpressionValue (mirror MBoosterCustomEffectRow).
-        private static ExpressionValue LfeMakeExpression(string? stored)
-        {
-            var ev = new ExpressionValue();
-            var s = (stored ?? "").Trim();
-            if (s.Length == 0) { ev.UseJavascript = false; ev.Expression = ""; }
-            else if (s.StartsWith("js:", StringComparison.OrdinalIgnoreCase)) { ev.UseJavascript = true; ev.Expression = s.Substring(3); }
-            else { ev.UseJavascript = false; ev.Expression = global::Azom.Telemetry.NCalcExpressionEvaluator.LooksLikeExpression(s) ? s : "[" + s + "]"; }
-            return ev;
-        }
-        private static string LfeSerializeExpression(ExpressionValue ev)
-        {
-            var expr = (ev?.Expression ?? "").Trim();
-            if (expr.Length == 0) return "";
-            if (ev!.UseJavascript) return "js:" + expr;
-            if (expr.Length >= 2 && expr[0] == '[' && expr[expr.Length - 1] == ']')
-            {
-                var inner = expr.Substring(1, expr.Length - 2);
-                if (inner.IndexOf('[') < 0 && inner.IndexOf(']') < 0
-                    && !global::Azom.Telemetry.NCalcExpressionEvaluator.LooksLikeExpression(inner))
-                    return inner;
-            }
-            return expr;
         }
 
     }

@@ -275,45 +275,17 @@ namespace Azom.UI
             row.CancelEdit();
         }
 
-        // Advanced edit: SimHub's own BindingEditor against the shared engine and a
-        // throwaway copy of the row's formula; copied back through the row on OK so it
-        // serializes into SimHubProperty and fires the persist listener.
+        // Advanced edit: SimHub's own BindingEditor against the shared engine; the result
+        // goes back through the row so it serializes into SimHubProperty and fires the
+        // persist listener.
         private async void AdvancedEditMapping_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not ChannelMappingRow row) return;
             var engine = row.Engine;
             if (engine == null) return;   // engine failed to construct — ƒ(x) is a no-op
 
-            var src = row.Expression;
-            var working = new ExpressionValue
-            {
-                UseJavascript = src.UseJavascript,
-                Expression = src.Expression,
-                PreExpression = src.PreExpression,
-            };
-
-            var data = new DashboardBindingData
-            {
-                Formula = working,
-                Mode = string.IsNullOrWhiteSpace(working.Expression) ? BindingMode.None : BindingMode.Formula,
-                TargetPropertyName = row.Name,
-                TargetType = typeof(double),
-            };
-
-            try
-            {
-                var editor = new BindingEditor(engine) { DataContext = data };
-                var result = await editor.ShowDialogWindowAsync(this);
-                if ((int)result != 1) return; // not OK
-                if (data.Mode == BindingMode.Formula)
-                    row.ApplyEditedFormula(data.Formula?.Expression, data.Formula?.UseJavascript ?? false);
-                else
-                    row.ApplyEditedFormula("", false);
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn("[AZOM] master mapper formula editor failed: " + ex.Message);
-            }
+            string? formula = await FormulaEditing.EditAsync(this, engine, row.SimHubProperty, row.Name);
+            if (formula != null) row.ApplyEditedFormula(formula);
         }
 
         private void RevertMapping_Click(object sender, RoutedEventArgs e)

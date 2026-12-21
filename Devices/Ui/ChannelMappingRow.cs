@@ -5,6 +5,8 @@ using Azom.Telemetry;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
 
+using Azom.UI;
+
 namespace Azom.Devices.Ui
 {
     /// <summary>
@@ -123,7 +125,7 @@ namespace Azom.Devices.Ui
                 if (_expression != null && !_syncingExpression)
                 {
                     _syncingExpression = true;
-                    try { ApplyStoredToExpression(_expression, v); }
+                    try { FormulaEditing.ApplyTo(_expression, v); }
                     finally { _syncingExpression = false; }
                 }
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SimHubProperty)));
@@ -164,7 +166,7 @@ namespace Azom.Devices.Ui
         {
             get
             {
-                if (_expression == null) _expression = MakeExpression(_simHubProperty);
+                if (_expression == null) _expression = FormulaEditing.ToExpression(_simHubProperty);
                 return _expression;
             }
         }
@@ -179,66 +181,13 @@ namespace Azom.Devices.Ui
         /// current) and serialize it once into SimHubProperty (firing persistence).
         /// A sole <c>[property]</c> is unwrapped to a bare path; JavaScript is
         /// <c>js:</c>-prefixed.</summary>
-        public void ApplyEditedFormula(string? expression, bool useJavascript)
+        public void ApplyEditedFormula(string stored)
         {
             var ev = Expression;
             _syncingExpression = true;
-            try
-            {
-                ev.UseJavascript = useJavascript;
-                ev.Expression = expression ?? "";
-            }
+            try { FormulaEditing.ApplyTo(ev, stored); }
             finally { _syncingExpression = false; }
-            SimHubProperty = SerializeExpression(ev);
-        }
-
-        // Build a fresh ExpressionValue from a stored mapping string.
-        private static ExpressionValue MakeExpression(string? stored)
-        {
-            var ev = new ExpressionValue();
-            ApplyStoredToExpression(ev, stored);
-            return ev;
-        }
-
-        // Mutate an existing ExpressionValue in place to match a stored string
-        // (the FormulaPicker holds a reference to this object, so we must not swap
-        // it). A bare property path is WRAPPED as [path] so the NCalc editor sees
-        // a valid single-property formula — existing mappings persisted before
-        // this feature are bare paths and would otherwise be invalid NCalc. A
-        // string that already looks like a formula (brackets/operators/js:) is
-        // used verbatim. UseJavascript's setter flips the interpreter for us.
-        private static void ApplyStoredToExpression(ExpressionValue ev, string? stored)
-        {
-            var s = (stored ?? "").Trim();
-            if (s.Length == 0) { ev.UseJavascript = false; ev.Expression = ""; return; }
-            if (s.StartsWith("js:", StringComparison.OrdinalIgnoreCase))
-            {
-                ev.UseJavascript = true;
-                ev.Expression = s.Substring(3);
-                return;
-            }
-            ev.UseJavascript = false;
-            ev.Expression = NCalcExpressionEvaluator.LooksLikeExpression(s) ? s : "[" + s + "]";
-        }
-
-        // Serialize an ExpressionValue back to the persisted string form. A sole
-        // [property] reference is UNWRAPPED to its bare path so existing mappings
-        // keep their plain stored form (and the resolver's fast GetPropertyValue
-        // path); a real formula ([a]+[b], functions, js:, …) is stored verbatim
-        // (js:-prefixed for JavaScript so MakeExpression restores the interpreter).
-        private static string SerializeExpression(ExpressionValue ev)
-        {
-            var expr = (ev.Expression ?? "").Trim();
-            if (expr.Length == 0) return "";
-            if (ev.UseJavascript) return "js:" + expr;
-            if (expr.Length >= 2 && expr[0] == '[' && expr[expr.Length - 1] == ']')
-            {
-                var inner = expr.Substring(1, expr.Length - 2);
-                if (inner.IndexOf('[') < 0 && inner.IndexOf(']') < 0
-                    && !NCalcExpressionEvaluator.LooksLikeExpression(inner))
-                    return inner;
-            }
-            return expr;
+            SimHubProperty = FormulaEditing.Serialize(ev);
         }
 
         // ── Simple editor: property list (pencil) ──────────────────────────

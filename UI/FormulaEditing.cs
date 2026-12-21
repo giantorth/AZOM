@@ -19,7 +19,8 @@ namespace Azom.UI
     {
         /// <summary>Open SimHub's formula editor on a stored formula.</summary>
         /// <returns>The new stored formula ("" when cleared), or null when cancelled or unavailable.</returns>
-        public static async Task<string?> EditAsync(DependencyObject owner, NCalcEngineBase? engine, string? stored, string name)
+        public static async Task<string?> EditAsync(DependencyObject owner, NCalcEngineBase? engine, string? stored, string name,
+            Action? onFailed = null)
         {
             if (engine == null)
             {
@@ -43,6 +44,7 @@ namespace Azom.UI
             catch (Exception ex)
             {
                 MozaLog.Warn("[AZOM] Formula editor failed: " + ex.Message);
+                onFailed?.Invoke();
                 return null;
             }
         }
@@ -51,16 +53,24 @@ namespace Azom.UI
         public static ExpressionValue ToExpression(string? stored)
         {
             var ev = new ExpressionValue();
+            ApplyTo(ev, stored);
+            return ev;
+        }
+
+        /// <summary><see cref="ToExpression"/> in place, for an expression something else holds
+        /// a reference to (a FormulaPicker). UseJavascript's setter flips the interpreter.</summary>
+        public static void ApplyTo(ExpressionValue ev, string? stored)
+        {
             var s = (stored ?? "").Trim();
-            if (s.Length == 0) return ev;
+            if (s.Length == 0) { ev.UseJavascript = false; ev.Expression = ""; return; }
             if (s.StartsWith("js:", StringComparison.OrdinalIgnoreCase))
             {
                 ev.UseJavascript = true;
                 ev.Expression = s.Substring(3);
-                return ev;
+                return;
             }
+            ev.UseJavascript = false;
             ev.Expression = NCalcExpressionEvaluator.LooksLikeExpression(s) ? s : "[" + s + "]";
-            return ev;
         }
 
         /// <summary>An editor expression as a stored formula; a sole <c>[property]</c> is unwrapped.</summary>

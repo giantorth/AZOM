@@ -1655,38 +1655,11 @@ namespace Azom.Devices.Ui
                 return;
             }
 
-            // Work on a throwaway ExpressionValue so the dialog never mutates the row's
-            // live Expression mid-edit; copy back only on OK.
-            var src = row.Expression;
-            var working = new ExpressionValue();
-            working.UseJavascript = src.UseJavascript;
-            working.Expression = src.Expression;
-            working.PreExpression = src.PreExpression;
-
-            var data = new DashboardBindingData
-            {
-                Formula = working,
-                Mode = string.IsNullOrWhiteSpace(working.Expression) ? BindingMode.None : BindingMode.Formula,
-                TargetPropertyName = row.Name,
-                TargetType = typeof(double),
-            };
-
-            try
-            {
-                var editor = new BindingEditor(engine) { DataContext = data };
-                var result = await editor.ShowDialogWindowAsync(this);
-                if ((int)result != 1) return; // not OK
-                if (data.Mode == BindingMode.Formula)
-                    row.ApplyEditedFormula(data.Formula?.Expression, data.Formula?.UseJavascript ?? false);
-                else
-                    row.ApplyEditedFormula("", false); // cleared
-                TelemetryMappingStatus.Text = $"Saved at {DateTime.Now:HH:mm:ss}";
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn("[AZOM] formula editor failed: " + ex.Message);
-                TelemetryMappingStatus.Text = "Formula editor failed (see log)";
-            }
+            string? formula = await FormulaEditing.EditAsync(this, engine, row.SimHubProperty, row.Name,
+                onFailed: () => TelemetryMappingStatus.Text = "Formula editor failed (see log)");
+            if (formula == null) return;
+            row.ApplyEditedFormula(formula);
+            TelemetryMappingStatus.Text = $"Saved at {DateTime.Now:HH:mm:ss}";
         }
 
         // Revert one field to its catalog default: clear the stored override and
