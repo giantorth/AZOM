@@ -112,6 +112,21 @@ namespace Azom.Hardware
         }
 
         /// <summary>
+        /// All CM2 rim LEDs off on the CM2's own pipe and firmware path, and the live
+        /// driver told so its keepalive doesn't replay them. Part of
+        /// <see cref="ClearLedsOnHardware"/>.
+        /// </summary>
+        private void ClearDashLeds()
+        {
+            if (_plugin.Cm2HasNewLedFirmware)
+                WriteCm2LiveLedBitmask(Devices.Led.MozaLedDeviceManager.BuildWindowedBitmaskBytes(
+                    0, Devices.Led.MozaDashLedDeviceManager.NewEraStripWindow));
+            else
+                WriteDashLedBitmask(0);
+            Devices.Led.MozaDashLedDeviceManager.Latest?.NoteCleared();
+        }
+
+        /// <summary>
         /// Route a one-shot CM2 meter-config write (group 0x32: modes, thresholds,
         /// indicator brightness, stored idle colours) to the CM2's OWN pipe + device.
         /// These mirror the per-frame WriteDash* LED routing.

@@ -2748,6 +2748,8 @@ namespace Azom.Hardware
         /// <summary>Send all-off to wheel and dash LEDs via the device manager.</summary>
         public void ClearLedsOnHardware()
         {
+            // The CM2 may sit on its own USB pipe, up while the primary isn't.
+            ClearDashLeds();
             if (_plugin.Connection == null || !_plugin.Connection.IsConnected) return;
             var modelInfo = _plugin.WheelModelInfo;
             int rpmCount = modelInfo?.RpmLedCount ?? 0;
@@ -2762,7 +2764,6 @@ namespace Azom.Hardware
                 _deviceManager.WriteArray("wheel-send-knob-telemetry",
                     MozaLedDeviceManager.BuildWindowedBitmaskBytes(0, 0));
             _deviceManager.WriteSetting("wheel-old-send-telemetry", 0);
-            _deviceManager.WriteSetting("dash-send-telemetry", 0);
             // The live pipeline's caches must agree with what the wheel now shows, or the
             // keepalive replays the frame this just cleared — and the LED lane must not
             // re-light it with work it still had pending.

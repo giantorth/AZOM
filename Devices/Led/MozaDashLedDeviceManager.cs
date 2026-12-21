@@ -60,17 +60,18 @@ namespace Azom.Devices.Led
         // get a fresh dash-send-telemetry frame within a few seconds, even when the
         // value is unchanged. PitHouse re-sends the bitmask every telemetry frame
         // (cm2.pcapng: ~21/s, including FD DE 00000000 when static); we re-send the
-        // last bitmask at 1 Hz when nothing changes — same pattern the wheel uses
+        // last bitmask at the wheel's keepalive cadence when nothing changes
         // (MozaLedDeviceManager.KeepaliveIntervalSeconds).
         //
         // UTC ticks (0 = never) behind Interlocked, not DateTime: Display() stamps them
         // on SimHub's LED thread and TickKeepalive() on the plugin's keepalive timer, and
         // a DateTime is a 64-bit struct that tears on x86.
         private long _lastSendUtcTicks;
-        private const double KeepaliveIntervalSeconds = 1.0;
-        // Keep the bitmask keepalive running for this long after the bar last had a
-        // lit bit, then pause so the dash can idle/sleep. A brief all-off lull does
-        // not drop engagement; only sustained idle lets the stream go quiet.
+        private const double KeepaliveIntervalSeconds = MozaLedDeviceManager.KeepaliveIntervalSeconds;
+        // Keep the bitmask keepalive running while the bar is lit and for this long
+        // after it last had a lit bit, then pause so the dash can idle/sleep. A brief
+        // all-off lull does not drop engagement; only sustained idle lets the stream
+        // go quiet.
         private const double KeepaliveHoldSeconds = 45.0;
         private long _lastLitUtcTicks;
         // Last time Display() reached the send region — the last frame SimHub's LED
@@ -137,6 +138,10 @@ namespace Azom.Devices.Led
 
         private bool _wasConnected;
 
+        // The AzomPlugin instance last seen: a SimHub plugin reload swaps it while this
+        // driver lives on (see MozaLedDeviceManager.UpdateConnectionState).
+        private AzomPlugin? _lastPluginInstance;
+
         public event EventHandler? BeforeDisplay;
         public event EventHandler? AfterDisplay;
         public event EventHandler? OnConnect;
@@ -151,6 +156,15 @@ namespace Azom.Devices.Led
         /// </summary>
         internal void UpdateConnectionState()
         {
+            // Plugin reload: the outgoing End() cleared the dash on the still-open
+            // wire, so treat it like a reconnect, as on the wheel.
+            var plugin = AzomPlugin.Instance;
+            if (plugin != null && !ReferenceEquals(plugin, _lastPluginInstance))
+            {
+                if (_lastPluginInstance != null) ResetCachedLedState();
+                _lastPluginInstance = plugin;
+            }
+
             bool connected = IsConnected();
             if (connected == _wasConnected) return;
             _wasConnected = connected;
@@ -161,18 +175,37 @@ namespace Azom.Devices.Led
             }
             else
             {
-                _lastBitmask = -1;
-                Interlocked.Exchange(ref _lastSendUtcTicks, 0L);
-                Interlocked.Exchange(ref _lastLitUtcTicks, 0L);
-                _lastFlagPrimed = false;
-                Interlocked.Exchange(ref _lastFlagSendUtcTicks, 0L);
-                _rpmColorsPrimed = false;
-                _newColorsPrimed = false;
-                _hostDriveEngaged = false;
-                _prevGameActive = false;
-                _uploadPaused = false;
+                ResetCachedLedState();
                 OnDisconnect?.Invoke(this, EventArgs.Empty);
             }
+        }
+
+        // Drop every cached frame, latch and keepalive stamp (detection loss, plugin reload).
+        private void ResetCachedLedState()
+        {
+            _lastBitmask = -1;
+            Interlocked.Exchange(ref _lastSendUtcTicks, 0L);
+            Interlocked.Exchange(ref _lastLitUtcTicks, 0L);
+            _lastFlagPrimed = false;
+            Interlocked.Exchange(ref _lastFlagSendUtcTicks, 0L);
+            _rpmColorsPrimed = false;
+            _newColorsPrimed = false;
+            _hostDriveEngaged = false;
+            _prevGameActive = false;
+            _uploadPaused = false;
+        }
+
+        /// <summary>
+        /// The rim was just cleared outside the live pipeline
+        /// (<see cref="Hardware.HardwareApplier.ClearLedsOnHardware"/>). Make the caches
+        /// describe that, so the keepalive doesn't replay what the clear removed and the
+        /// next lit frame goes out through the normal change check.
+        /// </summary>
+        internal void NoteCleared()
+        {
+            if (_lastBitmask > 0) _lastBitmask = 0;
+            _newColorsPrimed = false;
+            Array.Clear(_lastFlagRgb, 0, _lastFlagRgb.Length);
         }
 
         public bool IsConnected() => AzomPlugin.Instance?.IsDashDetected ?? false;
@@ -370,7 +403,7 @@ namespace Azom.Devices.Led
                 SyncRpmColors(plugin, rpmColors);
 
                 // ── RPM bar: 10-bit on/off bitmask. PitHouse re-sends per frame
-                // (cm2.pcapng); we send on change + 1 Hz keepalive so a held value
+                // (cm2.pcapng); we send on change + the keepalive so a held value
                 // doesn't blank. ──
                 int bitmask = 0;
                 for (int i = 0; i < RpmLedCount; i++)
@@ -449,7 +482,7 @@ namespace Azom.Devices.Led
         // band 0x1FF8, but that capture never drives a flag LED (its colour chunks
         // touch only indices 3-12) — it is no evidence that flags light by colour
         // alone. Confirmed on hardware: colour without an active bit stays dark.
-        private const int NewEraStripWindow = (1 << TotalLedCount) - 1; // 0xFFFF, 16 LEDs
+        internal const int NewEraStripWindow = (1 << TotalLedCount) - 1; // 0xFFFF, 16 LEDs
 
         /// <summary>
         /// 2026-06 indicator-firmware live path (decoded from cm2(1).pcapng): the
@@ -525,10 +558,12 @@ namespace Azom.Devices.Led
             int holdSec = plugin.Settings?.WheelKeepaliveTimeoutSec ?? (int)KeepaliveHoldSeconds;
             bool gameActive = plugin.IsGameActive;
             // While a game is actively feeding telemetry the dash must stay live for the
-            // whole session and only idle once the game closes; otherwise hold for
-            // holdSec past the last lit bit, then let the firmware take the strip back.
+            // whole session and only idle once the game closes. A lit bar is held as on
+            // the wheel; otherwise hold for holdSec past the last lit bit, then let the
+            // firmware take the strip back.
+            bool lit = _lastBitmask > 0;
             bool withinHold = WithinTicks(nowTicks, Interlocked.Read(ref _lastLitUtcTicks), holdSec);
-            if (gameActive || withinHold)
+            if (gameActive || lit || withinHold)
             {
                 if (_lastBitmask >= 0
                     && DueAfterTicks(nowTicks, Interlocked.Read(ref _lastSendUtcTicks), KeepaliveIntervalSeconds))

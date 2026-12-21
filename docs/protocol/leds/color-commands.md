@@ -350,6 +350,9 @@ Plugin behaviour (`Devices/Led/MozaLedDeviceManager.cs`, `TickKeepalive`):
   ownership is inferred from the rule above, not separately captured.
 - An out-of-band static write (`0x1F`, `0x27`) repaints the frame buffer. The plugin marks the
   section for resend and re-feeds on the next keepalive tick rather than waiting for SimHub.
+- The CM2 rim (`MozaDashLedDeviceManager`) and the mask strips (base ambient, FCS) use the same
+  0.75 s cadence and the same game-active / lit / hold rule, and drop their caches on a plugin
+  reload as on a disconnect.
 
 Old-protocol ES rims have no windowed bitmask: they enter telemetry mode on an all-on then
 all-off pulse of `wheel-old-send-telemetry` (`0x3FF`, `0`). The plugin repeats that pulse before

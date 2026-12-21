@@ -314,8 +314,8 @@ namespace Azom.Devices.Led
         // The firmware drops live-LED ownership 1000 ms after the last feed. Scheduling
         // the feed AT 1.0 s guaranteed a late arrival once Display() sampling jitter was
         // added (+98 ms observed), reverting the knob ring to stored colours ~0.7x/s.
-        // Must satisfy: interval + jitter < 1000 ms.
-        private const double KeepaliveIntervalSeconds = 0.75;
+        // Must satisfy: interval + jitter < 1000 ms. Shared by the dash and mask drivers.
+        internal const double KeepaliveIntervalSeconds = 0.75;
         // The 1000 ms ownership lapse above, as a threshold for "the feed stopped".
         private const double LiveOwnershipTimeoutMs = 1000.0;
         // Default per-section hold (seconds) when the wheel page has no explicit

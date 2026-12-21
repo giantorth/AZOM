@@ -18,8 +18,9 @@ namespace Azom.Devices.Led
     /// button LEDs. Subclasses supply the source channel, strip geometry, wire layout
     /// and gates.
     ///
-    /// Bitmask keepalive at 1 Hz from the plugin's LED timer (survives SimHub's LED
-    /// pipeline going quiet). Idle handoff: when SimHub stops feeding colours (game
+    /// Bitmask keepalive from the plugin's LED timer at the wheel's cadence
+    /// (<see cref="MozaLedDeviceManager.KeepaliveIntervalSeconds"/>; survives SimHub's
+    /// LED pipeline going quiet). Idle handoff: when SimHub stops feeding colours (game
     /// exit delivers an empty array) one release mask goes out, then the driver stays
     /// quiet so the firmware's standby animation resumes.
     /// </summary>
@@ -43,7 +44,7 @@ namespace Azom.Devices.Led
         // UTC ticks (0 = never) behind Interlocked.
         private long _lastSendUtcTicks;
         private long _lastLitUtcTicks;
-        private const double KeepaliveIntervalSeconds = 1.0;
+        private const double KeepaliveIntervalSeconds = MozaLedDeviceManager.KeepaliveIntervalSeconds;
         // Default hold past the last lit bit when the page has no explicit
         // WheelKeepaliveTimeoutSec, matching the wheel and dash drivers.
         private const int KeepaliveHoldSeconds = 45;
@@ -107,6 +108,10 @@ namespace Azom.Devices.Led
 
         private bool _wasConnected;
 
+        // The AzomPlugin instance last seen: a SimHub plugin reload swaps it while this
+        // driver lives on (see MozaLedDeviceManager.UpdateConnectionState).
+        private AzomPlugin? _lastPluginInstance;
+
         public event EventHandler? BeforeDisplay;
         public event EventHandler? AfterDisplay;
         public event EventHandler? OnConnect;
@@ -121,6 +126,14 @@ namespace Azom.Devices.Led
         /// </summary>
         internal void UpdateConnectionState()
         {
+            // Plugin reload: treated like a reconnect, as on the wheel.
+            var plugin = AzomPlugin.Instance;
+            if (plugin != null && !ReferenceEquals(plugin, _lastPluginInstance))
+            {
+                if (_lastPluginInstance != null) ResetCachedLedState();
+                _lastPluginInstance = plugin;
+            }
+
             bool connected = IsConnected();
             if (connected == _wasConnected) return;
             _wasConnected = connected;
@@ -131,6 +144,16 @@ namespace Azom.Devices.Led
             }
             else
             {
+                ResetCachedLedState();
+                OnDisconnect?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        // Drop every cached bitmask and keepalive stamp (detection loss, plugin reload).
+        private void ResetCachedLedState()
+        {
+            lock (_emitLock)
+            {
                 var plugin = AzomPlugin.Instance;
                 var leds = plugin != null ? Pipe(plugin)?.Leds : null;
                 for (int s = 0; s < _lastBitmask.Length; s++)
@@ -139,9 +162,9 @@ namespace Azom.Devices.Led
                     leds?.Drop(StripZone(s));
                 }
                 _wasActive = false;
+                _uploadPaused = false;
                 Interlocked.Exchange(ref _lastSendUtcTicks, 0L);
                 Interlocked.Exchange(ref _lastLitUtcTicks, 0L);
-                OnDisconnect?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -247,7 +270,7 @@ namespace Azom.Devices.Led
 
                 // Dashboard upload standing the pipeline down. On resume, drop the
                 // change detection: the firmware reclaimed the strips once the 1 Hz
-                // bitmask stopped, so an unchanged frame must still be re-sent.
+                // keepalive stopped, so an unchanged frame must still be re-sent.
                 if (HonorsUploadStandDown && UploadProgressLedBar.IsStandDownActive)
                 {
                     _uploadPaused = true;
@@ -311,7 +334,7 @@ namespace Azom.Devices.Led
         }
 
         /// <summary>
-        /// Re-send each strip's last bitmask at 1 Hz from the LED keepalive timer: while
+        /// Re-send each strip's last bitmask from the LED keepalive timer: while
         /// a game is active, while a strip is lit, or within the hold since the last lit
         /// bit; otherwise the firmware takes the strips back. Nothing after the release.
         /// </summary>
