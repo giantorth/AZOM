@@ -35,7 +35,7 @@ static class Program
             if (count != test.Samples) throw new Exception("Duplicate sample counted");
             time += 0.10;
         }
-        for (int i = 0; i < 8; i++) Sample(rest, factor);
+        for (int i = 0; i < 40; i++) Sample(rest, factor);
         double top = Math.Min(14.5, threshold * (min + 0.85 * (max - min))) / factor;
         for (int i = 1; i <= steps; i++) Sample(rest + (top - rest) * i / steps, factor, i);
         for (int i = steps - 1; i >= 0; i--) Sample(rest + (top - rest) * i / steps, returnFactor ?? factor, i);
@@ -74,24 +74,24 @@ static class Program
         invalid.Add(0, double.NaN, 0);
         Check(invalid.Phase == Phase.Failed, "Invalid pressure");
         var reversal = new LoadCellCalibration(15, 0, 1);
-        for (int i = 0; i < 8; i++) reversal.Add(i * 0.1, 0, 0);
-        reversal.Add(0.8, 6, 0.4);
-        reversal.Add(0.85, 6, 0.4);
-        reversal.Add(0.9, 2, 0.12);
-        reversal.Add(1, 1, 0.06);
+        for (int i = 0; i < 40; i++) reversal.Add(i * 0.1, 0, 0);
+        reversal.Add(4, 6, 0.4);
+        reversal.Add(4.05, 6, 0.4);
+        reversal.Add(4.1, 2, 0.12);
+        reversal.Add(4.2, 1, 0.06);
         Check(reversal.Phase == Phase.Release, "Early reversal starts release");
         Check(reversal.Guide <= reversal.Position + 0.01, "Guide follows the early turn");
-        for (int i = 11; i < 18; i++) reversal.Add(i * 0.1, 0, 0);
+        for (int i = 43; i < 50; i++) reversal.Add(i * 0.1, 0, 0);
         Check(reversal.Phase == Phase.More, "Early return preserves partial pass");
 
         double t = 0;
         var held = new LoadCellCalibration(15, 0, 1);
-        void Hold(double kg, int count = 1)
+        void Hold(double kg, int count = 1, double interval = 0.1)
         {
-            for (int j = 0; j < count; j++) held.Add(t += 0.1, kg, 0.9153 * kg / 15);
+            for (int j = 0; j < count; j++) held.Add(t += interval, kg, 0.9153 * kg / 15);
         }
-        Hold(0, 9);
-        Hold(6, 250);
+        Hold(0, 40);
+        Hold(6, 250, 0.015);
         Check(held.Guide <= held.Position + 0.131, "Pacer waits during a pause");
         double before = held.Guide;
         Hold(5.4);
@@ -104,7 +104,7 @@ static class Program
         int first = held.Samples;
         t += 10;
         held.Continue();
-        Hold(0, 9);
+        Hold(0, 40);
         for (int i = 1; i <= 82; i++) Hold(i * 0.15);
         for (int i = 81; i >= 0; i--) Hold(i * 0.15);
         Hold(0, 8);
@@ -113,7 +113,7 @@ static class Program
 
         var dz = new LoadCellCalibration(27.459, 0.22, 1, 0.9153);
         void Pedal(double kg) => dz.Add(t += 0.1, kg, Math.Max(0.22, kg / 30));
-        for (int i = 0; i < 12; i++) Pedal(4.6);
+        for (int i = 0; i < 40; i++) Pedal(4.6);
         Check(dz.GoalKg == 15 && !dz.Moving, "Wait for movement, cap goal at 15 kg");
         Pedal(5.4);
         Check(dz.InDeadzone && dz.Position > 0 && dz.Samples == 0, "Motion is visible before BRAKE rises");
@@ -130,7 +130,76 @@ static class Program
         var high = new LoadCellCalibration(15, 0, 1);
         for (int i = 0; i < 15; i++) high.Add(i * 0.1, 4.6, 0.28);
         Check(high.Phase == Phase.Rest && high.RestOutputHigh, "Explain high BRAKE at rest");
-        for (int i = 15; i < 25; i++) high.Add(i * 0.1, 0, 0);
+        for (int i = 15; i < 56; i++) high.Add(i * 0.1, 0, 0);
         Check(high.Phase == Phase.Press && !high.RestOutputHigh, "Wait for foot off then start");
+
+        var run = new LoadCellCalibration(27.459, 0.22, 1);
+        void Feed(double kg, int samples = 1)
+        {
+            for (int i = 0; i < samples; i++) run.Add(t += 0.1, kg, Math.Max(0.22, kg / 30));
+        }
+        Feed(0, 8);
+        Check(run.Phase == Phase.Countdown && run.CountdownLeft == 3, "Countdown begins after a stable baseline");
+        Feed(0, 10);
+        Check(run.CountdownLeft == 2, "Two seconds left");
+        Feed(0, 10);
+        Check(run.CountdownLeft == 1, "One second left");
+        Feed(9, 4);
+        Check(run.CountdownLeft == 0 && run.Phase == Phase.Countdown && run.Samples == 0 &&
+              run.Guide == 0, "Early press pauses countdown without changing the baseline");
+        Feed(0, 26);
+        Check(run.Phase == Phase.Countdown && run.RestKg == 0, "Restart the full countdown after an early press");
+        Feed(0, 18);
+        Check(run.Phase == Phase.Press && run.Guide == 0 && run.Samples == 0, "Pacer stays at start until the driver moves");
+        Feed(10, 6);
+        Check(run.Guide > 0 && run.Guide < 0.02, "Sudden pressure cannot pull the pacer forward");
+        Feed(14.6);
+        Check(run.Phase == Phase.Press, "One near-target spike does not trigger release");
+        Feed(14.6);
+        Check(run.Phase == Phase.Release, "14.6 of 15 kg prompts release without needing to hit 14.85");
+        Feed(0, 8);
+        Check(run.Phase == Phase.More && run.Problem == Issue.Samples, "Fast tap offers another pass");
+
+        run = new LoadCellCalibration(27.459, 0.22, 1);
+        Feed(0, 40);
+        for (int i = 1; i <= 146; i++) Feed(i / 10.0);
+        Check(run.Press.Enough && run.Phase == Phase.Release, "Full sweep turns near goal with enough samples");
+        for (int i = 145; i >= 0; i--) Feed(i / 10.0);
+        Feed(0, 6);
+        Expect(run, 9153, 1, "Near-target release preserves accuracy");
+
+        run = new LoadCellCalibration(27.459, 0.22, 1);
+        Feed(0, 40);
+        Feed(9, 26);
+        Check(run.IdleWarning > 0 && run.Phase == Phase.Press, "Warn before pausing a stalled press");
+        Feed(10);
+        Check(run.IdleWarning == 0, "Further movement clears the pause warning");
+        for(int i = 0; i < 56; i++) Feed(i % 2 == 0 ? 9.95 : 10.05);
+        Check(run.Phase == Phase.More && run.Problem == Issue.Stalled && run.DownstrokeProblem,
+            "Sensor noise and fresh readings do not reset the idle timeout");
+        int kept = run.Samples;
+        t += 50;
+        run.Continue();
+        Feed(5, 10);
+        Check(run.Phase == Phase.Rest, "Continued pass cannot redefine a held pedal as rest");
+        Feed(0, 40);
+        Check(run.Samples == kept && run.Phase == Phase.Press, "Continue keeps samples and resets timers");
+        for (int i = 1; i <= 75; i++) Feed(i / 5.0);
+        Feed(6, 55);
+        Check(run.Phase == Phase.More && run.Problem == Issue.Stalled && !run.DownstrokeProblem,
+            "Release times out even with BRAKE at zero above resting force");
+        run.Continue();
+        Feed(0, 40);
+        for (int i = 1; i <= 75; i++) Feed(i / 5.0);
+        for (int i = 74; i >= 0; i--) Feed(i / 5.0);
+        Feed(0, 8);
+        Expect(run, 9153, 1, "Successful calibration after both timeouts");
+        run = new LoadCellCalibration(27.459, 0.22, 1);
+        Feed(0, 145);
+        Check(run.Phase == Phase.More && run.Problem == Issue.Stalled && run.Samples == 0,
+            "Idle start times out without producing a result");
+        run = new LoadCellCalibration(27.459, 0.22, 1);
+        Feed(14, 110);
+        Check(run.Phase == Phase.Failed && run.Problem == Issue.RestTimeout, "Unstable baseline times out");
     }
 }

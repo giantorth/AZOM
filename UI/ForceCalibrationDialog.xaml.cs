@@ -132,6 +132,19 @@ namespace Azom.UI
             }
             if (f?.Phase == Phase.More)
             {
+                CommitButton.Content = L("Продолжить", "Continue");
+                if (f.Problem == Issue.Stalled)
+                {
+                    ActionTitle.Text = f.DownstrokeProblem
+                        ? L("Нажатие приостановлено", "Press paused")
+                        : L("Отпускание приостановлено", "Release paused");
+                    ActionText.Text = L("Сними ногу с тормоза и нажми «Продолжить». После отсчёта повтори нажатие и отпускание.",
+                        "Take your foot off the brake and choose Continue. After the countdown, press and release again.");
+                    ReviewTitle.Text = L("Движение остановилось", "No further pedal movement");
+                    ReviewText.Text = L("Замеры сохранены в этом окне. Настройки не изменились. Чтобы очистить замеры, нажми «Заново».",
+                        "Your samples are still here. Settings are unchanged. Choose Restart to clear the samples.");
+                    return;
+                }
                 ActionTitle.Text = L("Нужен ещё один проход", "One more pass needed");
                 ActionText.Text = L("Собранные замеры сохранены в этом окне. Нажми «Продолжить» и повтори движение.",
                     "Choose Continue to keep your samples and try another press and release.");
@@ -145,7 +158,6 @@ namespace Azom.UI
                         $"Move more slowly in that direction. Follow the green band for about {Seconds} seconds.")
                     : L("Часть шкалы пропущена. Веди точку плавно через весь диапазон. Удерживать одно усилие не нужно.",
                         "Some sections were skipped. Move the white dot smoothly across the entire scale without pausing.");
-                CommitButton.Content = L("Продолжить", "Continue");
                 return;
             }
 
@@ -171,7 +183,21 @@ namespace Azom.UI
                 }
                 return;
             }
-            bool press = f!.Phase == Phase.Press;
+            if (f!.Phase == Phase.Countdown)
+            {
+                bool early = f.CountdownLeft == 0;
+                ActionTitle.Text = early ? L("Убери ногу с тормоза", "Take your foot off the brake") :
+                    L("Приготовься    ", "Get ready    ") + f.CountdownLeft;
+                ActionText.Text = L($"После отсчёта плавно нажми до {Kg(f.GoalKg)} примерно за {Seconds} секунд. Затем отпусти по команде.",
+                    $"After the countdown, press gently to {Kg(f.GoalKg)} over about {Seconds} seconds. Release when prompted.");
+                Coach.Foreground = early ? Attention : Go;
+                Coach.Text = early ? L("Рано. Отсчёт начнётся снова, когда ты отпустишь педаль.",
+                    "Too early. The countdown will restart when you release the pedal.") :
+                    L("Пока не нажимай. Дождись команды «Нажимай».", "Keep your foot off the pedal until you see “Press”.");
+                PlaceMarkers();
+                return;
+            }
+            bool press = f.Phase == Phase.Press;
             ActionTitle.Text = press ? L("Нажимай до ", "Press to ") + Kg(f.GoalKg)
                 : L("Теперь плавно отпускай", "Now release gently");
             ActionText.Text = press
@@ -180,6 +206,16 @@ namespace Azom.UI
                 : L($"Веди белую точку влево внутри зелёной зоны примерно {Seconds} секунд. В конце полностью сними ногу.",
                     $"Keep the white dot inside the green band as it moves left. Take about {Seconds} seconds, then lift your foot off the pedal.");
             if (f.ReturningToRest) Coach.Text = L("Проверяем возврат в покой…", "Checking the resting force…");
+            else if (f.IdleWarning > 0)
+            {
+                Coach.Foreground = Attention;
+                Coach.Text = press
+                    ? L($"Плавно добавь усилие. Пауза через {f.IdleWarning} с.", $"Gently increase pressure. Pausing in {f.IdleWarning} s.")
+                    : L($"Плавно отпусти педаль до конца. Пауза через {f.IdleWarning} с.", $"Ease off completely. Pausing in {f.IdleWarning} s.");
+            }
+            else if (press && !f.Moving)
+                Coach.Text = L("Начинай плавно нажимать. Зелёная зона тронется вместе с тобой.",
+                    "Start pressing gently. The green band will move when you do.");
             else if (!press && f.InDeadzone)
             {
                 Coach.Text = L("Тормоз уже на нуле. Датчик ещё считывает усилие. Сними ногу полностью.",
@@ -237,6 +273,11 @@ namespace Azom.UI
             string phase = f.DownstrokeProblem ? UpName.Text : DownName.Text;
             switch (f.Problem)
             {
+                case Issue.RestTimeout:
+                    ReviewTitle.Text = L("Не удалось определить усилие в покое", "Could not confirm the resting force");
+                    ReviewText.Text = L("Полностью сними ногу с тормоза и нажми «Заново». Если BRAKE остаётся высоким, проверь Deadzone и Max Threshold.",
+                        "Lift your foot off the brake and choose Restart. If BRAKE stays high, check Deadzone and Max Threshold.");
+                    break;
                 case Issue.Mismatch:
                     ReviewTitle.Text = L($"Нажатие {f.PressFactor:F4}   ·   Отпускание {f.ReleaseFactor:F4}",
                         $"Press {f.PressFactor:F4}   ·   Release {f.ReleaseFactor:F4}");

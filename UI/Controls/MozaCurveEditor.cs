@@ -1372,8 +1372,7 @@ namespace MozaControls
             {
                 if (segments.Length > 0 && force >= YMin && force <= YMax)
                 {
-                    // A horizontal guide always shows the measured force. Only
-                    // estimate the corresponding travel on a rising curve.
+                    // A vertical guide needs a unique travel value for this force.
                     double plotH = axisBottomY - PadTop;
                     double y = axisBottomY - (force - YMin) / Math.Max(1, YMax - YMin) * plotH;
                     bool rising = y <= segments[0].p1.Y && y >= segments[segments.Length - 1].p2.Y;
@@ -1387,15 +1386,11 @@ namespace MozaControls
                             break;
                         }
                     }
-                    Point p = default;
-                    bool showDot = rising && TryFirstPointReaching(force, segments, plotH, out p);
-                    var guide = new LineGeometry(new Point(PadLeft, y), new Point(segments[segments.Length - 1].p2.X, y));
-                    guide.Freeze();
-                    SetValue(LiveGuideLineGeometryKey, guide);
-                    SetValue(LiveMarkerLeftKey, showDot ? p.X - MarkerHalf : -10000.0);
-                    SetValue(LiveMarkerTopKey, showDot ? p.Y - MarkerHalf : -10000.0);
-                    SetValue(LiveMarkerVisibleKey, Visibility.Visible);
-                    placed = true;
+                    if (rising && TryFirstPointReaching(force, segments, plotH, out Point p))
+                    {
+                        PlaceLiveMarker(p, axisBottomY);
+                        placed = true;
+                    }
                 }
             }
             else if (!double.IsNaN(liveX) && segments.Length > 0)
@@ -1491,13 +1486,7 @@ namespace MozaControls
                     double markerX = CubicBezierPoint(seg.p1.X, seg.c1.X, seg.c2.X, seg.p2.X, finalT);
                     double markerY = CubicBezierPoint(seg.p1.Y, seg.c1.Y, seg.c2.Y, seg.p2.Y, finalT);
 
-                    SetValue(LiveMarkerVisibleKey, Visibility.Visible);
-                    SetValue(LiveMarkerLeftKey, markerX - MarkerHalf);
-                    SetValue(LiveMarkerTopKey, markerY - MarkerHalf);
-
-                    var guide = new LineGeometry(new Point(markerX, axisBottomY), new Point(markerX, markerY));
-                    guide.Freeze();
-                    SetValue(LiveGuideLineGeometryKey, guide);
+                    PlaceLiveMarker(new Point(markerX, markerY), axisBottomY);
                     placed = true;
                 }
             }
@@ -1509,6 +1498,16 @@ namespace MozaControls
                 SetValue(LiveMarkerTopKey, -10000.0);
                 SetValue(LiveGuideLineGeometryKey, null);
             }
+        }
+
+        private void PlaceLiveMarker(Point marker, double axisBottomY)
+        {
+            SetValue(LiveMarkerVisibleKey, Visibility.Visible);
+            SetValue(LiveMarkerLeftKey, marker.X - MarkerHalf);
+            SetValue(LiveMarkerTopKey, marker.Y - MarkerHalf);
+            var guide = new LineGeometry(new Point(marker.X, axisBottomY), marker);
+            guide.Freeze();
+            SetValue(LiveGuideLineGeometryKey, guide);
         }
 
         // EndpointRangeMode: output holds at 0 left of the start and at the

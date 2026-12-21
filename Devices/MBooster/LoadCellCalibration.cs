@@ -8,10 +8,12 @@ namespace Azom.Devices.MBooster
     // Only the part with a measurable output can identify the gain.
     internal sealed class LoadCellCalibration
     {
-        internal enum Stage { Rest, Press, Release, More, Result, Failed }
-        internal enum Issue { None, Settings, Range, Sensor, Gap, Samples, Coverage, Scatter, Offset, Mismatch, Scale }
+        internal enum Stage { Rest, Countdown, Press, Release, More, Result, Failed }
+        internal enum Issue { None, Settings, Range, Sensor, Gap, Samples, Coverage, Scatter, Offset, Mismatch, Scale, RestTimeout, Stalled }
         internal const int Required = 16, Sections = 8, RequiredSections = 6;
         internal const double Seconds = 7;
+        internal const int CountdownSeconds = 3;
+        private const double StartTimeout = 10, IdleTimeout = 5, StageLimit = 25;
         private const double RestToleranceKg = 0.4;
         internal Stage Phase { get; private set; }
         internal Issue Problem { get; private set; }
@@ -28,6 +30,8 @@ namespace Azom.Devices.MBooster
         internal bool ReturningToRest => Phase == Stage.Release && _steadyFrom >= 0;
         internal bool InDeadzone { get; private set; }
         internal bool TooFast { get; private set; }
+        internal int CountdownLeft { get; private set; }
+        internal int IdleWarning { get; private set; }
         internal int Readings { get; private set; }
         internal int Samples => Press.Count + Release.Count;
         internal int Factor { get; private set; }
@@ -54,7 +58,8 @@ namespace Azom.Devices.MBooster
 
         private readonly double _threshold, _min, _max, _estimate;
         private double _last = -1, _steadyFrom = -1, _restOutput, _peak, _guideTime, _pace;
-        private double _lowKg, _lastMotion, _lastPosition, _restSum;
+        private double _lowKg, _lastMotion, _lastPosition, _restSum, _initialRest;
+        private double _phaseStart, _readyAt, _movingSince, _lastProgress, _bestProgress;
         private int _steadySamples, _reverseCount;
         private bool _additional;
 
@@ -86,6 +91,8 @@ namespace Azom.Devices.MBooster
             _last = -1;
             _steadyFrom = -1;
             _steadySamples = 0;
+            RestOutputHigh = Moving = TooFast = false;
+            IdleWarning = 0;
             Problem = Issue.None;
             Phase = Stage.Rest;
         }
@@ -104,6 +111,7 @@ namespace Azom.Devices.MBooster
                 Fail(Issue.Gap, time - _last);
                 return;
             }
+            if (_last < 0) _phaseStart = time;
             _last = time;
             double previousKg = CurrentKg;
             CurrentKg = kg;
@@ -112,9 +120,11 @@ namespace Azom.Devices.MBooster
             Readings++;
             if (Phase == Stage.Rest)
             {
+                if (time - _phaseStart >= StartTimeout) { Fail(Issue.RestTimeout); return; }
                 RestOutputHigh = fraction > _min + 0.18;
                 if (_steadyFrom < 0 || Math.Abs(kg - RestKg) > RestToleranceKg ||
-                    Math.Abs(fraction - _restOutput) > 0.015 || RestOutputHigh)
+                    Math.Abs(fraction - _restOutput) > 0.015 || RestOutputHigh ||
+                    (_additional && kg > _initialRest + RestToleranceKg))
                 {
                     _steadyFrom = time;
                     _steadySamples = 0;
@@ -127,6 +137,7 @@ namespace Azom.Devices.MBooster
                 RestKg = _restSum / _steadySamples;
                 if (!_additional)
                 {
+                    _initialRest = RestKg;
                     DeadzoneKg = _min * _threshold / _estimate;
                     _lowKg = Math.Max(RestKg, DeadzoneKg);
                     double low = Math.Max(_min, _restOutput);
@@ -137,8 +148,29 @@ namespace Azom.Devices.MBooster
                     Fail(Issue.Range);
                     return;
                 }
-                Begin(Stage.Press, time);
+                Phase = Stage.Countdown;
+                _phaseStart = time;
+                _readyAt = time + CountdownSeconds;
+                CountdownLeft = CountdownSeconds;
+                Guide = 0;
                 return;
+            }
+            if (Phase == Stage.Countdown)
+            {
+                // Keep the original resting force if the driver starts early.
+                // Re-arm only after the foot is off. Never fit a countdown sample.
+                if (time - _phaseStart >= StartTimeout) { Fail(Issue.RestTimeout); return; }
+                if (_readyAt < 0 || time < _readyAt)
+                {
+                    if (kg > RestKg + RestToleranceKg || fraction > _restOutput + 0.025)
+                        _readyAt = -1;
+                    else if (_readyAt < 0)
+                        _readyAt = time + CountdownSeconds;
+                    CountdownLeft = _readyAt < 0 ? 0 : (int)Math.Ceiling(_readyAt - time);
+                    return;
+                }
+                CountdownLeft = 0;
+                Begin(Stage.Press, time);
             }
 
             // Do not count stationary zero-output readings as evidence of a
@@ -159,7 +191,11 @@ namespace Azom.Devices.MBooster
                 _reverseCount = _peak - kg > Math.Max(0.6, (GoalKg - RestKg) * 0.10) ? _reverseCount + 1 : 0;
                 // Allow a little overshoot or an early turn. A short attempt
                 // can be completed in another pass without losing either side.
-                if (kg >= GoalKg - 0.15 || fraction >= _max - 0.015 || _reverseCount >= 2)
+                // A short plateau at 14.6 kg is enough for a 15 kg target.
+                // Scale the tolerance down for short sweeps above the deadzone.
+                double tolerance = Math.Min(0.5, (GoalKg - _lowKg) * 0.08);
+                if (kg >= GoalKg - 0.15 || _peak >= GoalKg - tolerance ||
+                    fraction >= _max - 0.015 || _reverseCount >= 2)
                     Begin(Stage.Release, time);
             }
             else
@@ -173,6 +209,7 @@ namespace Azom.Devices.MBooster
                 else _steadyFrom = -1;
             }
             UpdateGuide(time);
+            CheckProgress(time);
         }
 
         private void Begin(Stage phase, double time)
@@ -180,12 +217,35 @@ namespace Azom.Devices.MBooster
             Phase = phase;
             _steadyFrom = -1;
             _reverseCount = 0;
-            _peak = CurrentKg;
-            _lastMotion = _guideTime = time;
+            _peak = phase == Stage.Press ? RestKg : CurrentKg;
+            _lastMotion = _guideTime = _lastProgress = _phaseStart = time;
             _lastPosition = Position;
-            _pace = phase == Stage.Press ? 0.06 : 1 - Position;
+            _bestProgress = 0;
+            _pace = phase == Stage.Press ? 0 : 1 - Position;
+            IdleWarning = 0;
             Moving = TooFast = false;
             Guide = phase == Stage.Press ? _pace : Position;
+        }
+
+        private void CheckProgress(double time)
+        {
+            bool press = Phase == Stage.Press;
+            // After overshooting the goal the cursor is clamped, but the
+            // sensor still sees the user easing off above the top of the scale.
+            double progress = press ? Position : (_peak - CurrentKg) / (GoalKg - RestKg);
+            // Count new ground, not sample count or jitter around a held force.
+            if (progress >= _bestProgress + 0.02)
+            {
+                _bestProgress = progress;
+                _lastProgress = time;
+            }
+            double limit = press && !Moving ? StartTimeout : IdleTimeout;
+            double remaining = Math.Min(limit - (time - _lastProgress), StageLimit - (time - _phaseStart));
+            IdleWarning = remaining <= 3 ? (int)Math.Ceiling(remaining) : 0;
+            if (remaining > 0 || ReturningToRest) return;
+            DownstrokeProblem = press;
+            Problem = Issue.Stalled;
+            Phase = Stage.More;
         }
 
         private void UpdateGuide(double time)
@@ -194,14 +254,16 @@ namespace Azom.Devices.MBooster
             if (!Moving)
             {
                 Moving = up ? CurrentKg > RestKg + 0.25 : CurrentKg < _peak - 0.2;
-                _guideTime = _lastMotion = time;
+                _guideTime = _lastMotion = _movingSince = time;
                 _lastPosition = Position;
                 return;
             }
             double distance = up ? Position : 1 - Position;
-            // Start when the user moves. Never let the pacing cue run away
-            // during a pause, or make the driver reverse to catch it.
-            double next = Math.Max(distance - 0.16, _pace + (time - _guideTime) / Seconds);
+            // Accelerate gently from rest. A fast foot must not pull the
+            // pacer forward. Discard elapsed travel when waiting for the foot.
+            const double ramp = 1.5;
+            double Travel(double t) => (t < ramp ? t * t / (2 * ramp) : t - ramp / 2) / (Seconds - ramp / 2);
+            double next = _pace + Travel(time - _movingSince) - Travel(_guideTime - _movingSince);
             _pace = Math.Max(_pace, Math.Min(1, Math.Min(distance + 0.13, next)));
             _guideTime = time;
             Guide = up ? _pace : 1 - _pace;
