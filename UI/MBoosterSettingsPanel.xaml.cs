@@ -198,7 +198,7 @@ namespace Azom.UI
             {
                 // Don't leave a departed device's live dot or reading on the demo panel.
                 MBoosterInputCurveEditor.LiveX = double.NaN;
-                MBoosterInputCurveEditor.LiveForceY = double.NaN;
+                ShowBrakeReadouts(false);
                 MBoosterPedalFeelLiveLabel.Text = Strings.Label_InputForce;
                 MBoosterTareButton.IsEnabled = false;
                 return;
@@ -212,9 +212,9 @@ namespace Azom.UI
             MBoosterTareButton.IsEnabled = !double.IsNaN(kg);
             MBoosterCurveEditor.LiveX = double.NaN;
 
-            // A pure load-cell brake can reach full HID output anywhere on
-            // the feel curve. Keep that output in the trace and show the
-            // independent force sample here, even after HID saturation.
+            // Both scales use the same force sample. The hardware threshold
+            // may already include compensation, so use the displayed nominal
+            // threshold here. Only the trace shows the actual mapped output.
             if (selected.AxisRole(idx) == MBoosterRole.Brake && selected.OwnsSingletonRegisters(idx))
             {
                 float ratio = cfg?.SensorOutputRatioPct ?? -1;
@@ -222,14 +222,17 @@ namespace Azom.UI
                     ratio = selected.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
                 if (ratio == 100)
                 {
-                    MBoosterInputCurveEditor.LiveX = double.NaN;
-                    MBoosterInputCurveEditor.LiveForceY = kg;
-                    MBoosterPedalFeelLiveLabel.Text = BrakeForceText(kg, cfg?.MaxForceKg ?? -1);
+                    ShowBrakeReadouts(true);
+                    var editor = MBoosterInputCurveEditor;
+                    SetBrakeReading(kg, editor.SpanLow, MBoosterMaxThresholdSlider.Value,
+                        BrakeInputPct, BrakeInputKg, BrakeInputLimit);
+                    editor.LiveX = SetBrakeReading(kg, editor.SpanLow, editor.SpanHigh,
+                        BrakeTravelPct, BrakeTravelKg, BrakeTravelLimit);
                     return;
                 }
             }
 
-            MBoosterInputCurveEditor.LiveForceY = double.NaN;
+            ShowBrakeReadouts(false);
             // The HID reading is the unit's output, after its Sim Input
             // Mapping; the Pedal Feel X axis is travel before it. Read back
             // through the mapping when the angle sensor alone drives it, else
@@ -244,13 +247,25 @@ namespace Azom.UI
             MBoosterPedalFeelLiveLabel.Text = text;
         }
 
-        private static string BrakeForceText(double kg, double maxForceKg)
+        private void ShowBrakeReadouts(bool show)
         {
-            // A stale sample must never silently turn back into an HID %.
-            // An unset Max Force has no known denominator. Keep kg visible.
-            if (double.IsNaN(kg)) return Strings.Label_InputForce;
-            string percent = maxForceKg > 0 ? $"{100.0 * kg / maxForceKg:F1}% · " : "";
-            return $"{Strings.Label_InputForce}: {percent}{kg:F1} kg";
+            MBoosterBrakeReadouts.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            MBoosterPedalFeelLiveLabel.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private static double SetBrakeReading(double kg, double deadzone, double limit,
+            TextBlock percentText, TextBlock kgText, TextBlock limitText)
+        {
+            // Keep kg absolute, including preload. Only the percentage starts
+            // at the deadzone. Missing data must not look like a released pedal.
+            double capped = Math.Max(0, Math.Min(kg, limit));
+            double pct = limit > deadzone
+                ? 100 * (Math.Max(deadzone, capped) - deadzone) / (limit - deadzone)
+                : double.NaN;
+            percentText.Text = double.IsNaN(pct) ? "—" : $"{pct:F1}%";
+            kgText.Text = double.IsNaN(capped) ? "—" : $"{capped:F1}";
+            limitText.Text = $"/ {limit:0.#} kg";
+            return pct;
         }
 
         // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
@@ -262,7 +277,7 @@ namespace Azom.UI
         /// from its unit while the readout is on screen; NaN until it reports.</summary>
         private double PollMBoosterLiveForceKg(MBoosterDeviceController c, int axis)
         {
-            if ((_forceRun == null && !MBoosterPedalFeelLiveLabel.IsVisible) || !c.OwnsSingletonRegisters(axis)
+            if ((_forceRun == null && !MBoosterLiveHeader.IsVisible) || !c.OwnsSingletonRegisters(axis)
                 || !c.TryCalibDeviceForAxis(axis, out byte dev))
                 return double.NaN;
             long now = System.Diagnostics.Stopwatch.GetTimestamp();

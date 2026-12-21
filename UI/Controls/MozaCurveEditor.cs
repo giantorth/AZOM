@@ -346,14 +346,6 @@ namespace MozaControls
                     (d, e) => ((MozaCurveEditor)d).OnLiveXChanged()));
         public double LiveX { get => (double)GetValue(LiveXProperty); set => SetValue(LiveXProperty, value); }
 
-        // Optional Y-axis observation in kg. Only the mBooster load-cell
-        // display supplies it. Other editors continue to track LiveX.
-        public static readonly DependencyProperty LiveForceYProperty =
-            DependencyProperty.Register(nameof(LiveForceY), typeof(double), typeof(MozaCurveEditor),
-                new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender,
-                    (d, e) => ((MozaCurveEditor)d).OnLiveXChanged()));
-        public double LiveForceY { get => (double)GetValue(LiveForceYProperty); set => SetValue(LiveForceYProperty, value); }
-
         // Yellow dot ON the spline where it first reaches this Y value, in
         // axis units (Pedal Feel: Max Threshold's kg). NaN (default) hides
         // it, as does a curve that never reaches it.
@@ -1367,33 +1359,7 @@ namespace MozaControls
             double liveX = LiveX;
             bool placed = false;
 
-            double force = LiveForceY;
-            if (!double.IsNaN(force))
-            {
-                if (segments.Length > 0 && force >= YMin && force <= YMax)
-                {
-                    // A vertical guide needs a unique travel value for this force.
-                    double plotH = axisBottomY - PadTop;
-                    double y = axisBottomY - (force - YMin) / Math.Max(1, YMax - YMin) * plotH;
-                    bool rising = y <= segments[0].p1.Y && y >= segments[segments.Length - 1].p2.Y;
-                    foreach (var s in segments)
-                    {
-                        // Screen Y decreases as force increases. Ordered Bezier
-                        // controls guarantee a unique crossing on this segment.
-                        if (s.p1.Y <= s.p2.Y || s.p1.Y < s.c1.Y || s.c1.Y < s.c2.Y || s.c2.Y < s.p2.Y)
-                        {
-                            rising = false;
-                            break;
-                        }
-                    }
-                    if (rising && TryFirstPointReaching(force, segments, plotH, out Point p))
-                    {
-                        PlaceLiveMarker(p, axisBottomY);
-                        placed = true;
-                    }
-                }
-            }
-            else if (!double.IsNaN(liveX) && segments.Length > 0)
+            if (!double.IsNaN(liveX) && segments.Length > 0)
             {
                 bool haveTarget;
                 double targetPixelX = 0;
@@ -1486,7 +1452,13 @@ namespace MozaControls
                     double markerX = CubicBezierPoint(seg.p1.X, seg.c1.X, seg.c2.X, seg.p2.X, finalT);
                     double markerY = CubicBezierPoint(seg.p1.Y, seg.c1.Y, seg.c2.Y, seg.p2.Y, finalT);
 
-                    PlaceLiveMarker(new Point(markerX, markerY), axisBottomY);
+                    SetValue(LiveMarkerVisibleKey, Visibility.Visible);
+                    SetValue(LiveMarkerLeftKey, markerX - MarkerHalf);
+                    SetValue(LiveMarkerTopKey, markerY - MarkerHalf);
+
+                    var guide = new LineGeometry(new Point(markerX, axisBottomY), new Point(markerX, markerY));
+                    guide.Freeze();
+                    SetValue(LiveGuideLineGeometryKey, guide);
                     placed = true;
                 }
             }
@@ -1498,16 +1470,6 @@ namespace MozaControls
                 SetValue(LiveMarkerTopKey, -10000.0);
                 SetValue(LiveGuideLineGeometryKey, null);
             }
-        }
-
-        private void PlaceLiveMarker(Point marker, double axisBottomY)
-        {
-            SetValue(LiveMarkerVisibleKey, Visibility.Visible);
-            SetValue(LiveMarkerLeftKey, marker.X - MarkerHalf);
-            SetValue(LiveMarkerTopKey, marker.Y - MarkerHalf);
-            var guide = new LineGeometry(new Point(marker.X, axisBottomY), marker);
-            guide.Freeze();
-            SetValue(LiveGuideLineGeometryKey, guide);
         }
 
         // EndpointRangeMode: output holds at 0 left of the start and at the

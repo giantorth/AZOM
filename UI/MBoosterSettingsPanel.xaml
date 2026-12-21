@@ -359,16 +359,43 @@
                                      curve editor in the middle column. Wraps onto 2 lines instead. -->
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DeadzoneKg}" Style="{StaticResource SliderLabel}"
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <!-- A pure load-cell brake shows % of Max Force and live
-                                     kg. Other modes keep position %. Tare sets Deadzone
-                                     to the live reading. -->
-                                <Grid Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                <!-- Keep one visible polling target when switching between
+                                     the normal position and the two load-cell readouts. -->
+                                <Grid Grid.Row="0" Grid.Column="1" x:Name="MBoosterLiveHeader" HorizontalAlignment="Center" Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" x:Name="MBoosterPedalFeelLiveLabel" Text="{x:Static res:Strings.Label_InputForce}" Style="{StaticResource SliderLabel}"
                                                MinWidth="0" TextAlignment="Center" VerticalAlignment="Center" Margin="0"/>
+                                    <Grid x:Name="MBoosterBrakeReadouts" Visibility="Collapsed" VerticalAlignment="Center"
+                                          ToolTip="Input reaches 100% at Max Threshold, before Sim Input Mapping.&#10;Travel reaches 100% at Max Force and moves the white marker.&#10;Both percentages start at Deadzone. BRAKE shows the actual output.">
+                                        <Grid.Resources>
+                                            <Style x:Key="ForceReading" TargetType="TextBlock" BasedOn="{StaticResource LabelText}">
+                                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                                                <Setter Property="FontSize" Value="14"/>
+                                                <Setter Property="TextAlignment" Value="Right"/>
+                                            </Style>
+                                        </Grid.Resources>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto" MinWidth="56"/>
+                                            <ColumnDefinition Width="Auto" MinWidth="51"/>
+                                            <ColumnDefinition Width="Auto" MinWidth="64"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" MinHeight="20"/>
+                                            <RowDefinition Height="Auto" MinHeight="20"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Input" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Column="1" x:Name="BrakeInputPct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
+                                        <TextBlock Grid.Column="2" x:Name="BrakeInputKg" Style="{StaticResource ForceReading}"/>
+                                        <TextBlock Grid.Column="3" x:Name="BrakeInputLimit" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Row="1" Text="Travel" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="BrakeTravelPct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="2" x:Name="BrakeTravelKg" Style="{StaticResource ForceReading}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="3" x:Name="BrakeTravelLimit" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
+                                    </Grid>
                                     <Button Grid.Column="1" x:Name="MBoosterTareButton" Content="{x:Static res:Strings.Button_Tare}" Padding="10,2" Margin="8,0,0,0"
                                             VerticalAlignment="Center" IsEnabled="False" Click="MBoosterTare_Click"/>
                                 </Grid>
