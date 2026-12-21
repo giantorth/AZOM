@@ -1,13 +1,9 @@
-using System;
-using System.Linq;
 using System.Windows.Controls;
 using GameReaderCommon;
 using Newtonsoft.Json.Linq;
 using SimHub.Plugins;
-using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
 using Azom.Devices.Haptics;
-using Azom.Devices.Led;
 using Azom.Resources;
 
 namespace Azom.Devices.Extensions
@@ -31,17 +27,10 @@ namespace Azom.Devices.Extensions
     /// </summary>
     internal class MozaMBoosterDeviceExtension : DeviceExtension
     {
-        private const int ProviderInstallEveryNFrames = 60;
-        private int _providerInstallTick = ProviderInstallEveryNFrames;
-
-        // Set once a connection sub-device was found and the takeover tried.
-        private bool _connectionSwapAttempted;
+        private readonly HapticsTakeover _haptics;
         private bool _registeredActive;
 
-        private object? _motorsDevice;
-        private object? _connectionDevice;
-        private MozaHapticsConnectionManager? _connectionManager;
-        private object? _originalConnectionManager;
+        public MozaMBoosterDeviceExtension() => _haptics = new HapticsTakeover(() => LinkedDevice, "mBooster");
 
         public override string ExtentionTabTitle => Strings.TabHeader_Configuration;
 
@@ -61,91 +50,21 @@ namespace Azom.Devices.Extensions
             AzomPlugin.Instance?.MBoosterSettingsHome?.Settle();
         }
 
-        /// <summary>See <see cref="LedDriverInjection.TakeOverConnectionDevice"/>.
-        /// Retried from DataUpdate for a composite that wasn't finished at Init.</summary>
+        // Retried from DataUpdate for a composite that wasn't finished at Init.
         private void TakeOverConnectionSubDevice()
-        {
-            if (_connectionSwapAttempted) return;
-            // The manager binds 9.12-era SimHub/BA63 members.
-            if (!MozaMBoosterHapticsBridge.IsSupported) return;
-            try
-            {
-                if (!(LinkedDevice is CompositeDeviceInstance composite)
-                    || !composite.Devices.Any(d => LedDriverInjection.IsConnectionDevice(d)))
-                    return;
-                _connectionSwapAttempted = true;
+            => _haptics.TakeOverConnection(MozaMBoosterHapticsBridge.CreateConnectionManager, dropSubDevice: true);
 
-                var manager = (MozaHapticsConnectionManager)MozaMBoosterHapticsBridge.CreateConnectionManager();
-                var (device, previous) = LedDriverInjection.TakeOverConnectionDevice(LinkedDevice, manager);
-                if (device == null)
-                {
-                    MozaLog.Warn("[AZOM] Could not take over the mBooster connection manager");
-                    return;
-                }
-                _connectionDevice = device;
-                _connectionManager = manager;
-                _originalConnectionManager = previous;
-                MozaLog.Info("[AZOM] Took over the mBooster device's connection manager and removed its Connection tab");
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn($"[AZOM] Could not take over the mBooster connection sub-device: {ex.Message}");
-            }
-        }
-
-        private void TryInstallProvider()
-        {
-            try
-            {
-                if (_motorsDevice == null)
-                    _motorsDevice = FindMotorsDevice();
-                if (_motorsDevice == null) return;
-
-                MozaMBoosterHapticsBridge.TryInstallChannelsProvider(_motorsDevice);
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[AZOM] mBooster provider install skipped: {ex.Message}");
-            }
-        }
-
-        private object? FindMotorsDevice()
-        {
-            try
-            {
-                foreach (var instance in LinkedDevice.GetInstances())
-                {
-                    if (MozaBaseHapticsBridge.IsMotorsDeviceExtension(instance))
-                        return instance;
-                }
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[AZOM] Could not locate the mBooster Haptics sub-device: {ex.Message}");
-            }
-            return null;
-        }
+        private void TryInstallProvider() => _haptics.InstallProvider(MozaMBoosterHapticsBridge.TryInstallChannelsProvider);
 
         public override void DataUpdate(PluginManager pluginManager, ref GameData data)
         {
             TakeOverConnectionSubDevice();
-
-            if (++_providerInstallTick >= ProviderInstallEveryNFrames)
-            {
-                _providerInstallTick = 0;
-                TryInstallProvider();
-            }
+            _haptics.TickProviderInstall(MozaMBoosterHapticsBridge.TryInstallChannelsProvider);
         }
 
         public override void End(PluginManager pluginManager)
         {
-            LedDriverInjection.RestoreConnectionManager(
-                _connectionDevice, _connectionManager, _originalConnectionManager);
-            _connectionDevice = null;
-            _connectionManager = null;
-            _originalConnectionManager = null;
-            _connectionSwapAttempted = false;
-            _motorsDevice = null;
+            _haptics.Release();
 
             if (_registeredActive)
             {
