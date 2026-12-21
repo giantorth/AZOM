@@ -21,7 +21,7 @@ namespace Azom.Devices.MBooster
     ///
     /// Reference: <c>docs/MozamBooster — Protocol Note.md</c>.
     /// </summary>
-    public sealed class MBoosterDeviceController : IDisposable
+    public sealed class MBoosterDeviceController : IPeripheralLane
     {
         private readonly MozaSerialConnection _connection;
         // One effect worker per possible HID axis slot (0/1/2). Each resolves

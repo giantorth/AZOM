@@ -19,21 +19,12 @@ namespace Azom.Devices.MBooster
     /// reconnects so the profile's per-device settings (role, per-effect
     /// knobs) stick across replug.
     /// </summary>
-    public sealed class MozaMBoosterRegistry : IDisposable
+    // Lanes keep first-seen order, so role-merge resolves collisions
+    // deterministically (first-wins). The lock-free Snapshot serves the 60 Hz
+    // DataUpdate fan-out and the per-HID-report merge, which then never hold the
+    // lock across the settings lookup and the workers' locks.
+    public sealed class MozaMBoosterRegistry : PeripheralLaneRegistry<MBoosterDeviceController>
     {
-        // identity → controller (one per physical mBooster)
-        private readonly Dictionary<string, MBoosterDeviceController> _byIdentity =
-            new Dictionary<string, MBoosterDeviceController>(StringComparer.OrdinalIgnoreCase);
-        // Enumeration order (matches first-seen ordering) so role-merge
-        // can deterministically resolve collisions (first-wins).
-        private readonly List<MBoosterDeviceController> _order =
-            new List<MBoosterDeviceController>();
-        // Copy-on-write mirror of _order for the 60 Hz DataUpdate fan-out and the
-        // per-HID-report merge: iterating it needs no lock, so those paths no
-        // longer hold _lock across the settings lookup and the workers' locks.
-        // Rebuilt wherever _order changes (under _lock).
-        private volatile MBoosterDeviceController[] _orderSnapshot = System.Array.Empty<MBoosterDeviceController>();
-        private readonly object _lock = new object();
 
         // HID (identity, containerId) → paired lane, copy-on-write so the per-axis
         // HID path needs no lock. Every pairing rung depends only on the set of
@@ -42,12 +33,8 @@ namespace Azom.Devices.MBooster
         private volatile Dictionary<(string, string), MBoosterDeviceController> _hidPairings =
             new Dictionary<(string, string), MBoosterDeviceController>();
 
-        // Lock-free fast-path counter for the DataUpdate hot path. Updated
-        // only on Refresh() add/drop, which happens on the reconnect timer
-        // (5s cadence). Reading is a volatile int load — no lock, no alloc.
-        private int _controllerCount;
         /// <summary>True iff at least one controller is registered. Lock-free; safe to call from DataUpdate.</summary>
-        public bool HasControllers => Volatile.Read(ref _controllerCount) > 0;
+        public bool HasControllers => HasLanes;
 
         /// <summary>True when a lane has answered and its pipe is up. Lock-free;
         /// SimHub polls it every frame through the ShakeIt device's IsConnected.</summary>
@@ -55,7 +42,7 @@ namespace Azom.Devices.MBooster
         {
             get
             {
-                foreach (var c in _orderSnapshot)
+                foreach (var c in Snapshot)
                     if (c.Detected && c.IsConnected) return true;
                 return false;
             }
@@ -66,7 +53,7 @@ namespace Azom.Devices.MBooster
         {
             get
             {
-                foreach (var c in _orderSnapshot)
+                foreach (var c in Snapshot)
                     if (c.Detected) return c;
                 return null;
             }
@@ -95,7 +82,7 @@ namespace Azom.Devices.MBooster
         {
             // One worker per motor device id, each gated on its own axis.
             int workerAxes = MozaMBoosterProtocol.MotorDeviceIds.Length;
-            foreach (var c in _orderSnapshot)
+            foreach (var c in Snapshot)
             {
                 if (!c.IsConnected) continue;
                 var s = c.CurrentSettings;
@@ -157,8 +144,8 @@ namespace Azom.Devices.MBooster
         {
             get
             {
-                lock (_lock)
-                    return _order.Any(c => c.IsRouted && c.HostDeviceId == MozaProtocol.DevicePedals);
+                lock (Lock)
+                    return OrderLocked.Any(c => c.IsRouted && c.HostDeviceId == MozaProtocol.DevicePedals);
             }
         }
 
@@ -178,7 +165,7 @@ namespace Azom.Devices.MBooster
             if (c == null) return false;
             int role = PassiveRoleIndex(c, axisIndex);
             if (role < 0 || PedalSlotHoldsPlainPedals()) return false;
-            foreach (var d in _orderSnapshot)
+            foreach (var d in Snapshot)
             {
                 int n = d.AxisSlotCount;
                 for (int a = 0; a < n; a++)
@@ -195,7 +182,7 @@ namespace Azom.Devices.MBooster
         {
             var result = new (MBoosterDeviceController, int)?[3];
             if (PedalSlotHoldsPlainPedals()) return result;
-            foreach (var d in _orderSnapshot)
+            foreach (var d in Snapshot)
             {
                 int n = d.AxisSlotCount;
                 for (int a = 0; a < n; a++)
@@ -211,7 +198,7 @@ namespace Azom.Devices.MBooster
         private bool PedalSlotHoldsPlainPedals()
         {
             if (!(_pedalSlotDetected?.Invoke() ?? false)) return false;
-            foreach (var c in _orderSnapshot)
+            foreach (var c in Snapshot)
                 if (c.IsRouted && c.HostDeviceId == MozaProtocol.DevicePedals) return false;
             return true;
         }
@@ -231,8 +218,8 @@ namespace Azom.Devices.MBooster
         {
             get
             {
-                lock (_lock)
-                    return new ReadOnlyCollection<MBoosterDeviceController>(_order.ToList());
+                lock (Lock)
+                    return new ReadOnlyCollection<MBoosterDeviceController>(OrderLocked.ToList());
             }
         }
 
@@ -283,6 +270,7 @@ namespace Azom.Devices.MBooster
             Func<string, MBoosterBrakeFadeOverride[]?>? brakeFadeOverridesLookup = null,
             Action<MBoosterDeviceController>? onBrakeFadeOverridesChanged = null,
             Func<bool>? rescaleEffects = null)
+            : base(MozaUsbIds.IsMBoosterPid, "[AZOM/mBooster]")
         {
             _shakeItSink = shakeItSink;
             _rescaleEffects = rescaleEffects;
@@ -315,170 +303,18 @@ namespace Azom.Devices.MBooster
         {
             if (_isShuttingDown() || DeviceIoGate.IsHeld) return;
 
-            var ports = MozaPortDiscovery.Instance.EnumerateMatching(MozaUsbIds.IsMBoosterPid);
-
-            // Map current identities → port info for quick add/drop diff.
-            var currentByIdentity = new Dictionary<string, MozaPortDiscovery.PortInfo>(StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < ports.Count; i++)
-            {
-                var p = ports[i];
-                // Identity falls back to "port:<COMx>" if the registry gave us
-                // no instance ID — keeps the controller distinct from siblings
-                // while making the limitation visible in the UI.
-                string id = !string.IsNullOrEmpty(p.InstanceId)
-                    ? p.InstanceId
-                    : "port:" + p.PortName;
-                currentByIdentity[id] = p;
-            }
-
-            List<MBoosterDeviceController>? added = null;
-            List<MBoosterDeviceController>? removed = null;
-
-            lock (_lock)
-            {
-                // Add new ones.
-                foreach (var kvp in currentByIdentity)
-                {
-                    if (_byIdentity.ContainsKey(kvp.Key)) continue;
-                    var c = new MBoosterDeviceController(
-                        identity: kvp.Key,
-                        portName: kvp.Value.PortName,
-                        settingsLookup: () => _settingsLookup(kvp.Key),
-                        isShuttingDown: _isShuttingDown,
-                        customEffectFormulaEvaluator: _customEffectFormulaEvaluator,
-                        containerId: kvp.Value.ContainerId,
-                        shakeItSink: _shakeItSink,
-                        rescaleEffects: _rescaleEffects);
-                    if (_settingsReady != null) c.SettingsGate = () => _settingsReady(c);
-                    c.ChainUnitSerialResolved += ser =>
-                    {
-                        try { _onChainUnitSerialResolved?.Invoke(c.Identity, ser); }
-                        catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnChainUnitSerialResolved: {ex.Message}"); }
-                    };
-                    // Wire rising-edge detection to the plugin-level handler
-                    // (applies profile, reads calibration, etc.).
-                    c.DetectedRisingEdge += () => OnControllerDetected(c);
-                    c.FirmwareLogLine += line => OnFirmwareLogLine(c, line);
-                    // Forward the serial-interrogation result so the plugin can
-                    // re-key per-device settings from the transport identity to
-                    // the stable serial (settings follow the physical unit).
-                    c.SerialResolved += (id, ser) =>
-                    {
-                        try { _onSerialResolved?.Invoke(id, ser); }
-                        catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnSerialResolved: {ex.Message}"); }
-                    };
-                    // Forward live connectivity so the plugin can persist it
-                    // (the seed for the NEXT controller) and heal stale roles.
-                    c.ConnectivityResolved += conn =>
-                    {
-                        try { _onConnectivityResolved?.Invoke(c.Identity, conn); }
-                        catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnConnectivityResolved: {ex.Message}"); }
-                    };
-                    // Same for the host/remote locality of each role — the seed
-                    // for the NEXT controller's role→unit map.
-                    c.ChainRolesResolved += loc =>
-                    {
-                        try { _onChainRolesResolved?.Invoke(c.Identity, loc); }
-                        catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnChainRolesResolved: {ex.Message}"); }
-                    };
-                    // And the active/passive types — the seed for the NEXT
-                    // controller's tab placement.
-                    c.AxisTypesResolved += types =>
-                    {
-                        try { _onAxisTypesResolved?.Invoke(c.Identity, types); }
-                        catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnAxisTypesResolved: {ex.Message}"); }
-                    };
-                    c.RoutingResolved += _ => OnControllerRoutingResolved(c);
-                    // Arm phantom-axis protection immediately from the persisted
-                    // last-known connectivity (live diagnostic overrides later).
-                    try { c.SeedConnectedAxes(_connectivitySeedLookup?.Invoke(kvp.Key)); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Connectivity seed: {ex.Message}"); }
-                    try { c.SeedChainRoles(_chainRolesSeedLookup?.Invoke(kvp.Key)); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Chain-roles seed: {ex.Message}"); }
-                    try { c.SeedAxisTypes(_axisTypesSeedLookup?.Invoke(kvp.Key)); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Pedal-types seed: {ex.Message}"); }
-                    WireBrakeFadeOverrides(c);
-                    _byIdentity[kvp.Key] = c;
-                    _order.Add(c);
-                    (added ??= new List<MBoosterDeviceController>()).Add(c);
-                }
-
-                // Drop stale ones. Routed lanes have no USB port to diff
-                // against — their lifecycle follows the owning base/hub pipe.
-                var toRemove = new List<string>();
-                foreach (var kvp in _byIdentity)
-                {
-                    if (kvp.Value.IsRouted) continue;
-                    if (!currentByIdentity.ContainsKey(kvp.Key))
-                        toRemove.Add(kvp.Key);
-                }
-                foreach (var key in toRemove)
-                {
-                    var c = _byIdentity[key];
-                    _byIdentity.Remove(key);
-                    _order.Remove(c);
-                    (removed ??= new List<MBoosterDeviceController>()).Add(c);
-                }
-
-                // Publish the new count for the lock-free hot-path gate.
-                _orderSnapshot = _order.ToArray();
-                Volatile.Write(ref _controllerCount, _order.Count);
-                if (added != null || removed != null) ClearHidPairingsLocked();
-            }
-
-            // Connect newcomers + dispose removed (outside the lock — Connect
-            // may block briefly and we don't want to hold the registry lock).
-            if (added != null)
-            {
-                foreach (var c in added)
-                {
-                    MozaLog.Info($"[AZOM/mBooster] Discovered {MBoosterDeviceController.ShortIdentity(c.Identity)} on {c.PortName}");
-                    try { c.TryConnect(); }
-                    catch (Exception ex) { MozaLog.Warn($"[AZOM/mBooster] Connect failed for {c.Identity}: {ex.Message}"); }
-                }
-            }
-            if (removed != null)
-            {
-                foreach (var c in removed)
-                {
-                    MozaLog.Info($"[AZOM/mBooster] Removed {MBoosterDeviceController.ShortIdentity(c.Identity)} (port gone from registry)");
-                    try { c.Dispose(); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Dispose: {ex.Message}"); }
-                    // A running calibration expects exactly this: its own soft
-                    // reboot takes the port away. Tell the runner so it can't
-                    // miss the drop.
-                    try { CalibrationRunnerOrNull?.OnDeviceRemoved(c); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] runner OnDeviceRemoved: {ex.Message}"); }
-                }
-            }
-
-            // Reconnect any healthy-port-but-disconnected controllers (port
-            // wedged, restored on next attempt). Snapshot under the lock, then
-            // connect outside it: SerialPort.Open can block ~600ms under Wine
-            // and must not stall other _lock holders (the telemetry/HID fan-out
-            // takes _lock every tick).
-            List<MBoosterDeviceController>? toReconnect = null;
-            lock (_lock)
-            {
-                foreach (var c in _order)
-                    if (!c.IsConnected)
-                        (toReconnect ??= new List<MBoosterDeviceController>()).Add(c);
-            }
-            if (toReconnect != null)
-            {
-                foreach (var c in toReconnect)
-                {
-                    try { c.TryConnect(); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Reconnect: {ex.Message}"); }
-                }
-            }
+            SyncUsbLanes();
+            // A healthy port whose controller dropped (wedged) reopens on the next try.
+            ReconnectDropped();
 
             // Routed lanes: re-elicit detection after the owning pipe comes
             // back (a USB lane does this from its own TryConnect; a routed
             // lane never opens the shared pipe itself). Runs on the same 5 s
             // cadence and stops as soon as an mbooster-* response re-latches.
             List<MBoosterDeviceController>? toNudge = null;
-            lock (_lock)
+            lock (Lock)
             {
-                foreach (var c in _order)
+                foreach (var c in OrderLocked)
                     if (c.IsRouted && c.IsConnected && !c.Detected)
                         (toNudge ??= new List<MBoosterDeviceController>()).Add(c);
             }
@@ -505,50 +341,11 @@ namespace Azom.Devices.MBooster
         public void AddRoutedLane(MBoosterDeviceController c)
         {
             if (c == null || !c.IsRouted) return;
-            lock (_lock)
+            lock (Lock)
             {
-                if (_byIdentity.ContainsKey(c.Identity)) return;
-                if (_settingsReady != null) c.SettingsGate = () => _settingsReady(c);
-                c.ChainUnitSerialResolved += ser =>
-                {
-                    try { _onChainUnitSerialResolved?.Invoke(c.Identity, ser); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnChainUnitSerialResolved: {ex.Message}"); }
-                };
-                c.DetectedRisingEdge += () => OnControllerDetected(c);
-                c.FirmwareLogLine += line => OnFirmwareLogLine(c, line);
-                c.SerialResolved += (id, ser) =>
-                {
-                    try { _onSerialResolved?.Invoke(id, ser); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnSerialResolved: {ex.Message}"); }
-                };
-                c.ConnectivityResolved += conn =>
-                {
-                    try { _onConnectivityResolved?.Invoke(c.Identity, conn); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnConnectivityResolved: {ex.Message}"); }
-                };
-                c.ChainRolesResolved += loc =>
-                {
-                    try { _onChainRolesResolved?.Invoke(c.Identity, loc); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnChainRolesResolved: {ex.Message}"); }
-                };
-                c.AxisTypesResolved += types =>
-                {
-                    try { _onAxisTypesResolved?.Invoke(c.Identity, types); }
-                    catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnAxisTypesResolved: {ex.Message}"); }
-                };
-                c.RoutingResolved += _ => OnControllerRoutingResolved(c);
-                try { c.SeedConnectedAxes(_connectivitySeedLookup?.Invoke(c.Identity)); }
-                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Connectivity seed: {ex.Message}"); }
-                try { c.SeedChainRoles(_chainRolesSeedLookup?.Invoke(c.Identity)); }
-                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Chain-roles seed: {ex.Message}"); }
-                try { c.SeedAxisTypes(_axisTypesSeedLookup?.Invoke(c.Identity)); }
-                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Pedal-types seed: {ex.Message}"); }
-                WireBrakeFadeOverrides(c);
-                _byIdentity[c.Identity] = c;
-                _order.Add(c);
-                _orderSnapshot = _order.ToArray();
-                Volatile.Write(ref _controllerCount, _order.Count);
-                ClearHidPairingsLocked();
+                if (ByIdentityLocked.ContainsKey(c.Identity)) return;
+                Wire(c);
+                AddLocked(c);
             }
             MozaLog.Info($"[AZOM/mBooster] Routed lane registered: {MBoosterDeviceController.ShortIdentity(c.Identity)} ({c.PortName}, dev 0x{c.HostDeviceId:x2})");
             c.StartWorkers();
@@ -560,6 +357,86 @@ namespace Azom.Devices.MBooster
                 try { _onSerialResolved?.Invoke(c.Identity, c.Serial!); }
                 catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnSerialResolved replay: {ex.Message}"); }
             }
+        }
+
+        protected override MBoosterDeviceController? CreateUsbLane(string identity, MozaPortDiscovery.PortInfo port)
+        {
+            var c = new MBoosterDeviceController(
+                identity: identity,
+                portName: port.PortName,
+                settingsLookup: () => _settingsLookup(identity),
+                isShuttingDown: _isShuttingDown,
+                customEffectFormulaEvaluator: _customEffectFormulaEvaluator,
+                containerId: port.ContainerId,
+                shakeItSink: _shakeItSink,
+                rescaleEffects: _rescaleEffects);
+            Wire(c);
+            return c;
+        }
+
+        /// <summary>
+        /// Hook a lane (USB or routed) to the plugin: settings gate, detection edge,
+        /// firmware log, the serial / connectivity / chain-role / axis-type results the
+        /// plugin persists (the seeds for the NEXT controller), and those seeds, armed
+        /// now so phantom-axis protection holds before the live diagnostic lands.
+        /// </summary>
+        private void Wire(MBoosterDeviceController c)
+        {
+            if (_settingsReady != null) c.SettingsGate = () => _settingsReady(c);
+            c.ChainUnitSerialResolved += ser =>
+            {
+                try { _onChainUnitSerialResolved?.Invoke(c.Identity, ser); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnChainUnitSerialResolved: {ex.Message}"); }
+            };
+            // Applies the profile, reads calibration, etc.
+            c.DetectedRisingEdge += () => OnControllerDetected(c);
+            c.FirmwareLogLine += line => OnFirmwareLogLine(c, line);
+            // Re-keys per-device settings from the transport identity to the stable
+            // serial (settings follow the physical unit).
+            c.SerialResolved += (id, ser) =>
+            {
+                try { _onSerialResolved?.Invoke(id, ser); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnSerialResolved: {ex.Message}"); }
+            };
+            c.ConnectivityResolved += conn =>
+            {
+                try { _onConnectivityResolved?.Invoke(c.Identity, conn); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnConnectivityResolved: {ex.Message}"); }
+            };
+            c.ChainRolesResolved += loc =>
+            {
+                try { _onChainRolesResolved?.Invoke(c.Identity, loc); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnChainRolesResolved: {ex.Message}"); }
+            };
+            c.AxisTypesResolved += types =>
+            {
+                try { _onAxisTypesResolved?.Invoke(c.Identity, types); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnAxisTypesResolved: {ex.Message}"); }
+            };
+            c.RoutingResolved += _ => OnControllerRoutingResolved(c);
+            try { c.SeedConnectedAxes(_connectivitySeedLookup?.Invoke(c.Identity)); }
+            catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Connectivity seed: {ex.Message}"); }
+            try { c.SeedChainRoles(_chainRolesSeedLookup?.Invoke(c.Identity)); }
+            catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Chain-roles seed: {ex.Message}"); }
+            try { c.SeedAxisTypes(_axisTypesSeedLookup?.Invoke(c.Identity)); }
+            catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Pedal-types seed: {ex.Message}"); }
+            WireBrakeFadeOverrides(c);
+        }
+
+        protected override void OnLanesChangedLocked() => ClearHidPairingsLocked();
+
+        protected override void OnDiscovered(MBoosterDeviceController c)
+            => MozaLog.Info($"[AZOM/mBooster] Discovered {MBoosterDeviceController.ShortIdentity(c.Identity)} on {c.PortName}");
+
+        protected override void OnPortGone(MBoosterDeviceController c)
+            => MozaLog.Info($"[AZOM/mBooster] Removed {MBoosterDeviceController.ShortIdentity(c.Identity)} (port gone from registry)");
+
+        // A running calibration expects exactly this: its own soft reboot takes the
+        // port away. Tell the runner so it can't miss the drop.
+        protected override void OnRemoved(MBoosterDeviceController c)
+        {
+            try { CalibrationRunnerOrNull?.OnDeviceRemoved(c); }
+            catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] runner OnDeviceRemoved: {ex.Message}"); }
         }
 
         /// <summary>Persisted Brake Fade overrides in and out — see
@@ -627,7 +504,7 @@ namespace Azom.Devices.MBooster
             lock (_latestTelemetryLock) _latestTelemetry = snap;
             // Snapshot iteration — no registry lock across the settings lookup
             // (its own lock) and PostTelemetry (each worker's lock).
-            var order = _orderSnapshot;
+            var order = Snapshot;
             {
                 for (int i = 0; i < order.Length; i++)
                 {
@@ -703,9 +580,9 @@ namespace Azom.Devices.MBooster
             (string, string) key)
         {
             MBoosterDeviceController? c;
-            lock (_lock)
+            lock (Lock)
             {
-                if (!_byIdentity.TryGetValue(identity, out c))
+                if (!ByIdentityLocked.TryGetValue(identity, out c))
                 {
                     // Container-ID rung: the HID + CDC interfaces of one physical
                     // device share a Container ID, so this pairs them even when
@@ -715,7 +592,7 @@ namespace Azom.Devices.MBooster
                     // prefix + single-device rungs exactly as before.
                     c = FindByContainerIdLocked(containerId);
                     if (c == null) c = FindByInstancePrefixLocked(identity);
-                    if (c == null && _byIdentity.Count == 1)
+                    if (c == null && ByIdentityLocked.Count == 1)
                     {
                         // Real-hardware logs show the HID and CDC interfaces of
                         // the same physical mBooster can get entirely unrelated
@@ -724,7 +601,7 @@ namespace Azom.Devices.MBooster
                         // prefix matching can't always pair them. With exactly
                         // one mBooster registered there's no ambiguity: it must
                         // be this one.
-                        using (var e = _byIdentity.GetEnumerator())
+                        using (var e = ByIdentityLocked.GetEnumerator())
                         {
                             e.MoveNext();
                             c = e.Current.Value;
@@ -1196,7 +1073,7 @@ namespace Azom.Devices.MBooster
         {
             string prefix = InstancePrefix(hidIdentity);
             if (prefix.Length == 0) return null;
-            foreach (var kvp in _byIdentity)
+            foreach (var kvp in ByIdentityLocked)
             {
                 if (string.Equals(InstancePrefix(kvp.Key), prefix, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1220,7 +1097,7 @@ namespace Azom.Devices.MBooster
         private MBoosterDeviceController? FindByContainerIdLocked(string containerId)
         {
             if (string.IsNullOrEmpty(containerId)) return null;
-            foreach (var kvp in _byIdentity)
+            foreach (var kvp in ByIdentityLocked)
             {
                 var c = kvp.Value;
                 if (!string.IsNullOrEmpty(c.ContainerId) &&
@@ -1309,7 +1186,7 @@ namespace Azom.Devices.MBooster
             lock (_unmatchedHidLogged)
                 isNew = _unmatchedHidLogged.Add(hidIdentity);
             if (!isNew) return;
-            string known = _byIdentity.Count == 0 ? "(none)" : string.Join(", ", _byIdentity.Keys);
+            string known = ByIdentityLocked.Count == 0 ? "(none)" : string.Join(", ", ByIdentityLocked.Keys);
             MozaLog.Warn(
                 $"[AZOM/mBooster] HID axis identity '{hidIdentity}' matched no known CDC device " +
                 $"(known CDC identities: [{known}]) — position will not update for this device. " +
@@ -1334,7 +1211,7 @@ namespace Azom.Devices.MBooster
             // First-wins iteration over the copy-on-write snapshot (runs per HID
             // report; the list itself only changes on the 5 s reconnect tick). Each
             // lane hosts up to 3 pedal axes; every axis routes independently by role.
-            var order = _orderSnapshot;
+            var order = Snapshot;
             {
                 for (int i = 0; i < order.Length; i++)
                 {
@@ -1528,39 +1405,10 @@ namespace Azom.Devices.MBooster
         public MBoosterDeviceController? FindByIdentity(string identity)
         {
             if (string.IsNullOrEmpty(identity)) return null;
-            lock (_lock)
+            lock (Lock)
             {
-                _byIdentity.TryGetValue(identity, out var c);
+                ByIdentityLocked.TryGetValue(identity, out var c);
                 return c;
-            }
-        }
-
-        /// <summary>
-        /// Close and drop every USB lane, the same as their ports vanishing. Not
-        /// terminal: the next <see cref="Refresh"/> rediscovers them. Routed lanes
-        /// stay — they hold no port, and their owner's pipe is closed separately.
-        /// </summary>
-        public void ReleaseUsbLanes()
-        {
-            List<MBoosterDeviceController> removed;
-            lock (_lock)
-            {
-                removed = _order.Where(c => !c.IsRouted).ToList();
-                if (removed.Count == 0) return;
-                foreach (var c in removed)
-                {
-                    _byIdentity.Remove(c.Identity);
-                    _order.Remove(c);
-                }
-                _orderSnapshot = _order.ToArray();
-                Volatile.Write(ref _controllerCount, _order.Count);
-                ClearHidPairingsLocked();
-            }
-            foreach (var c in removed)
-            {
-                MozaLog.Info($"[AZOM/mBooster] Released {MBoosterDeviceController.ShortIdentity(c.Identity)} on {c.PortName}");
-                try { c.Dispose(); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Dispose: {ex.Message}"); }
-                try { CalibrationRunnerOrNull?.OnDeviceRemoved(c); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] runner OnDeviceRemoved: {ex.Message}"); }
             }
         }
 
@@ -1572,29 +1420,16 @@ namespace Azom.Devices.MBooster
         public void SetRoutedEffectsSuspended(bool on)
         {
             MBoosterDeviceController[] routed;
-            lock (_lock) routed = _order.Where(c => c.IsRouted).ToArray();
+            lock (Lock) routed = OrderLocked.Where(c => c.IsRouted).ToArray();
             foreach (var c in routed) c.SetEffectsSuspended(on);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             MBoosterCalibrationRunner? runner;
             lock (_calibrationRunnerLock) { runner = _calibrationRunner; _calibrationRunner = null; }
             try { runner?.Dispose(); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] runner Dispose: {ex.Message}"); }
-
-            List<MBoosterDeviceController> all;
-            lock (_lock)
-            {
-                all = _order.ToList();
-                _order.Clear();
-                _orderSnapshot = System.Array.Empty<MBoosterDeviceController>();
-                _byIdentity.Clear();
-                ClearHidPairingsLocked();
-            }
-            foreach (var c in all)
-            {
-                try { c.Dispose(); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Dispose {c.Identity}: {ex.Message}"); }
-            }
+            base.Dispose();
         }
     }
 }

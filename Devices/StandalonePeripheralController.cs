@@ -209,7 +209,7 @@ namespace Azom.Devices
     /// connection NEVER writes scan bytes to unclassified COM ports. The
     /// peripheral PIDs are registered, so the registry always classifies them.
     /// </summary>
-    internal sealed class StandalonePeripheralController : IDisposable
+    internal sealed class StandalonePeripheralController : IPeripheralLane
     {
         private readonly StandalonePeripheralDescriptor _desc;
         private readonly AzomPlugin _plugin;
@@ -234,6 +234,7 @@ namespace Azom.Devices
         public string PortName { get; private set; }
         public MozaDeviceCategory Category => _desc.Category;
         public bool IsConnected => _connection.IsConnected;
+        public bool IsRouted => false;
         public MozaSerialConnection Connection => _connection;
         public DeviceLane Lane => _lane;
         /// <summary>Which shifter model this lane is, or Unknown for pedals/handbrake.</summary>

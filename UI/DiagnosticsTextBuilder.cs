@@ -260,11 +260,11 @@ namespace Azom.UI
             // Directly-USB-attached peripherals get their own lanes, which the three
             // fixed slots above don't cover — without this a pedals-only rig reads as
             // "everything disconnected" while its CRP2 is happily answering on COM7.
-            var lanes = plugin.PeripheralRegistry?.Snapshot();
-            if (lanes != null && lanes.Count > 0)
+            var lanes = plugin.PeripheralRegistry?.Snapshot;
+            if (lanes != null && lanes.Length > 0)
             {
                 var live = new List<string>();
-                for (int i = 0; i < lanes.Count; i++)
+                for (int i = 0; i < lanes.Length; i++)
                 {
                     var c = lanes[i];
                     if (!c.IsConnected) continue;
@@ -325,15 +325,15 @@ namespace Azom.UI
         /// </summary>
         public static string BuildStandalonePeripherals(AzomPlugin plugin, MozaData data)
         {
-            var lanes = plugin.PeripheralRegistry?.Snapshot();
-            if (lanes == null || lanes.Count == 0)
+            var lanes = plugin.PeripheralRegistry?.Snapshot;
+            if (lanes == null || lanes.Length == 0)
                 return "(no directly-USB-attached peripherals — this lane claims the pedals / handbrake / " +
                        "HGP / SGP / FCS PIDs from the registry; a unit behind a wheelbase or hub is a relayed " +
                        "sub-device on that pipe instead)";
 
             var sb = new StringBuilder();
-            sb.AppendLine($"Discovered:     {lanes.Count} dedicated lane(s)");
-            for (int i = 0; i < lanes.Count; i++)
+            sb.AppendLine($"Discovered:     {lanes.Length} dedicated lane(s)");
+            for (int i = 0; i < lanes.Length; i++)
             {
                 var c = lanes[i];
                 string port = c.Connection.LastPortName ?? c.PortName;
