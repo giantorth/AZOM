@@ -692,6 +692,20 @@ namespace Azom.Settings
         // before shutdown).
         public bool WheelExtensionDrained { get; set; } = false;
 
+        // Dash, base and FCS device pages whose SimHub device JSON has been drained
+        // into their profiles (HardwareApplier.DrainExtensionOnce) — the same rule as
+        // WheelExtensionDrained, kept per page. Copy-on-write: replaced, never
+        // mutated, as the save debounce serializes it concurrently.
+        public HashSet<Guid> DrainedExtensionPages { get; set; } = new HashSet<Guid>();
+
+        internal bool IsExtensionDrained(Guid page) => DrainedExtensionPages?.Contains(page) == true;
+
+        internal void MarkExtensionDrained(Guid page)
+        {
+            var next = DrainedExtensionPages == null ? new HashSet<Guid>() : new HashSet<Guid>(DrainedExtensionPages);
+            if (next.Add(page)) DrainedExtensionPages = next;
+        }
+
         // Per-wheel-page mzdash folder library. Keyed by SimHub page DescriptorUniqueId
         // GUID. Shared across all profiles — every game using the same wheel sees
         // the same folder. Set per-wheel-page, not per-game, so the user maintains

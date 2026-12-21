@@ -2152,12 +2152,28 @@ namespace Azom.Hardware
         {
             MozaLog.Debug("[AZOM] Applying dash device extension settings");
 
-            var settings = _plugin.Settings;
             var dp = _plugin.DeviceProfiles;
-            extSettings.ApplyTo(settings!, _data, dp?.DashProfileFor(dashPageGuid));
+            var profile = dp?.DashProfileFor(dashPageGuid);
+            if (profile != null) DrainExtensionOnce(dashPageGuid, () => extSettings.DrainInto(profile));
             if (dp?.CurrentDashPageGuid == dashPageGuid)
                 ApplyDashToHardware();
             _plugin.PersistSettings();
+        }
+
+        /// <summary>
+        /// SimHub hands each device extension its saved JSON on every start and game
+        /// switch. The plugin's profiles are the store; that JSON only mirrors them
+        /// (GetSettings) and lags whenever SimHub skips a save, so it is drained into a
+        /// page's profile once, fill-only, and ignored after that — as the wheels'
+        /// (<see cref="MozaWheelExtensionSettings"/>, <c>WheelExtensionDrained</c>).
+        /// </summary>
+        private void DrainExtensionOnce(Guid page, Action drain)
+        {
+            var settings = _plugin.Settings;
+            if (settings == null || page == Guid.Empty || settings.IsExtensionDrained(page)) return;
+            drain();
+            settings.MarkExtensionDrained(page);
+            MozaLog.Info($"[AZOM] Device JSON drained into the profile of page {page}");
         }
 
         /// <param name="basePageGuid">The extension's own base page, or null for the
@@ -2166,11 +2182,10 @@ namespace Azom.Hardware
         {
             MozaLog.Debug("[AZOM] Applying base ambient device extension settings");
 
-            var settings = _plugin.Settings;
             var dp = _plugin.DeviceProfiles;
             var g = basePageGuid ?? dp?.CurrentBasePageGuid;
             var profile = g.HasValue ? dp?.BaseStore(g.Value, seed: true)?.CurrentProfile : null;
-            extSettings.ApplyTo(settings!, _data, profile);
+            if (profile != null) DrainExtensionOnce(g!.Value, () => extSettings.DrainInto(profile));
             if (g.HasValue && dp?.CurrentBasePageGuid == g)
                 ApplyBaseAmbientToHardware();
             _plugin.PersistSettings();

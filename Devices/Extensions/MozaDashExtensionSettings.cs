@@ -64,39 +64,18 @@ namespace Azom.Devices.Extensions
         }
 
         /// <summary>
-        /// Apply these settings into the active profile (single source of truth)
-        /// and mirror colors / indicator modes into <paramref name="data"/> so the
-        /// UI sees them immediately. Does NOT write to hardware — caller routes
-        /// through <c>ApplyDashToHardware</c> after this.
+        /// One-time migration of this device JSON into the page's profile, FILL-ONLY:
+        /// a value lands only where the profile is still unset. Brightness is never
+        /// unset (<see cref="BrightnessMax"/>), so it stays the profile's. Indicator and
+        /// display modes are device-read state and are not carried. Called once per page
+        /// (<c>HardwareApplier.ApplyDashExtensionSettings</c>).
         /// </summary>
-        public void ApplyTo(AzomPluginSettings settings, MozaData data, MozaDashProfile? profile = null)
+        internal void DrainInto(MozaDashProfile profile)
         {
-            // Indicator/display modes are device-read state — UI binds to _data.
-            if (DashRpmIndicatorMode   >= 0) data.DashRpmIndicatorMode   = DashRpmIndicatorMode;
-            if (DashFlagsIndicatorMode >= 0) data.DashFlagsIndicatorMode = DashFlagsIndicatorMode;
-            if (DashRpmDisplayMode     >= 0) data.DashRpmDisplayMode     = DashRpmDisplayMode;
-
-            // Colors → _data for swatch display, profile for persistence.
-            MozaProfile.UnpackColorsInto(DashRpmColors,      data.DashRpmColors);
-            MozaProfile.UnpackColorsInto(DashRpmBlinkColors, data.DashRpmBlinkColors);
-            MozaProfile.UnpackColorsInto(DashFlagColors,     data.DashFlagColors);
-
-            // Brightness / colors → profile (no flat-field mirror; the profile is
-            // the only persisted store).
-            if (profile == null) return;
-            if (DashRpmBrightness     >= 0) profile.DashRpmBrightness     = DashRpmBrightness;
-            if (DashFlagsBrightness   >= 0) profile.DashFlagsBrightness   = DashFlagsBrightness;
-            if (DashDisplayBrightness >= 0) profile.DashDisplayBrightness = DashDisplayBrightness;
-            if (DashDisplayStandbyMin >= 0) profile.DashDisplayStandbyMin = DashDisplayStandbyMin;
-            if (DashRpmColors      != null) profile.DashRpmColors      = (int[])DashRpmColors.Clone();
-            if (DashRpmBlinkColors != null) profile.DashRpmBlinkColors = (int[])DashRpmBlinkColors.Clone();
-            if (DashFlagColors     != null) profile.DashFlagColors     = (int[])DashFlagColors.Clone();
-
-            // _data brightness mirror for UI feedback (apply path will refresh too).
-            if (DashRpmBrightness     >= 0) data.DashRpmBrightness     = DashRpmBrightness;
-            if (DashFlagsBrightness   >= 0) data.DashFlagsBrightness   = DashFlagsBrightness;
-            if (DashDisplayBrightness >= 0) data.DashDisplayBrightness = DashDisplayBrightness;
-            if (DashDisplayStandbyMin >= 0) data.DashDisplayStandbyMin = DashDisplayStandbyMin;
+            if (profile.DashDisplayStandbyMin < 0 && DashDisplayStandbyMin >= 0) profile.DashDisplayStandbyMin = DashDisplayStandbyMin;
+            if (profile.DashRpmColors      == null && DashRpmColors      != null) profile.DashRpmColors      = (int[])DashRpmColors.Clone();
+            if (profile.DashRpmBlinkColors == null && DashRpmBlinkColors != null) profile.DashRpmBlinkColors = (int[])DashRpmBlinkColors.Clone();
+            if (profile.DashFlagColors     == null && DashFlagColors     != null) profile.DashFlagColors     = (int[])DashFlagColors.Clone();
         }
     }
 }

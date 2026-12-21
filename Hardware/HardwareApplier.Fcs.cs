@@ -153,7 +153,8 @@ namespace Azom.Hardware
         public void ApplyFcsExtensionSettings(MozaFcsExtensionSettings extSettings)
         {
             var profile = _plugin.ActiveFcsProfile;
-            extSettings.ApplyTo(_data, profile);
+            if (profile != null)
+                DrainExtensionOnce(Settings.DeviceProfileCoordinator.FcsPageGuid, () => extSettings.DrainInto(profile));
             ApplyFcsToHardware();
             _plugin.PersistSettings();
         }
