@@ -102,37 +102,6 @@ namespace Azom.Telemetry
 
         // ── Property/TierDef accessors ───────────────────────────────────
 
-        /// <summary>Lock guarding the read-emit-write cycle on
-        /// <see cref="Session02OutboundSeq"/>. Callers that mutate the seq
-        /// via the property MUST hold this lock for the entire
-        /// read-chunk-send-write region — the property's setter is a bare
-        /// assignment because locking only the assignment leaves the
-        /// read-then-emit window unprotected, which is what actually races.
-        /// In-class writers (TickEmitValueFrames, Stop reset) and external
-        /// writers (PropertyPushQueue, TierDefinitionEmitter) all conform.</summary>
-        internal object Session02SeqLock => _session02SeqLock;
-
-        /// <summary>Next outbound seq for session 0x02 (telemetry / FlagByte).
-        /// MUST be read AND written under <see cref="Session02SeqLock"/> —
-        /// see the lock's doc-comment for the why.</summary>
-        internal int Session02OutboundSeq
-        {
-            get => _session02OutboundSeq;
-            set => _session02OutboundSeq = value;
-        }
-
-        /// <summary>Lock guarding the read-emit-write cycle on
-        /// <see cref="Session01OutboundSeq"/>. Same contract as
-        /// <see cref="Session02SeqLock"/>; see its doc-comment.</summary>
-        internal object Session01SeqLock => _session01SeqLock;
-
-        /// <summary>Next outbound seq for session 0x01 (mgmt). MUST be read
-        /// AND written under <see cref="Session01SeqLock"/>.</summary>
-        internal int Session01OutboundSeq
-        {
-            get => _session01OutboundSeq;
-            set => _session01OutboundSeq = value;
-        }
         internal global::Azom.Telemetry.Sessions.SessionRetransmitter Retransmitter => _retransmitter;
         internal void SendAndTrackChunkInternal(byte[] frame) => SendAndTrackChunk(frame);
         internal MultiStreamProfile? ProfileRef => _profile;

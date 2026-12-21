@@ -100,7 +100,7 @@ namespace Azom.Telemetry
             // so SimHub property resolution (PluginManager.GetPropertyValue
             // — can hit slow paths under load) doesn't block UI-thread
             // brightness/dashboard-switch property pushes that contend for
-            // _session02SeqLock. Holding the lock over IO-bound work was
+            // Session02Seq.Lock. Holding the lock over IO-bound work was
             // observable as a UI freeze during teardown.
             int nowTickMs = Environment.TickCount;
             if (_v0LastValue == null || _v0LastValue.Length < catalog.Count)
@@ -161,9 +161,9 @@ namespace Azom.Telemetry
             // of our per-channel value frame train. Lock scope is now bounded
             // to the chunking + send, not the value-resolution loop above.
             bool anySent = false;
-            lock (_session02SeqLock)
+            lock (Session02Seq.Lock)
             {
-                int seq = _session02OutboundSeq;
+                int seq = Session02Seq.Next;
                 foreach (var vframe in prebuilt)
                 {
                     var frames = TierDefinitionBuilder.ChunkMessage(vframe, FlagByte, ref seq, _targetDeviceId);
@@ -171,7 +171,7 @@ namespace Azom.Telemetry
                     {
                         if (_state == TelemetryState.Idle || !_connection.IsConnected)
                         {
-                            _session02OutboundSeq = seq;
+                            Session02Seq.Next = seq;
                             if (anySent) _framesSent++;
                             return;
                         }
@@ -179,7 +179,7 @@ namespace Azom.Telemetry
                     }
                     anySent = true;
                 }
-                _session02OutboundSeq = seq;
+                Session02Seq.Next = seq;
             }
             if (anySent) _framesSent++;
         }
@@ -213,10 +213,10 @@ namespace Azom.Telemetry
         /// than discarding legitimately in-flight sends.</summary>
         internal void SeedSession09OutboundSeq(int openSeq)
         {
-            lock (_session09SeqLock)
+            lock (_session09Seq.Lock)
             {
                 if (_session09SeqSeeded && _session09SeedOpenSeq == openSeq) return;
-                _session09OutboundSeq = openSeq + 3;
+                _session09Seq.Next = openSeq + 3;
                 _session09SeedOpenSeq = openSeq;
                 _session09SeqSeeded = true;
                 // Inside the lock: dropping outside it can discard a chunk a
@@ -247,14 +247,14 @@ namespace Azom.Telemetry
         /// session-liveness traffic only.</summary>
         internal void SendSession09CounterPrime()
         {
-            // Reserve seq + emit under _session09SeqLock so a concurrent
+            // Reserve seq + emit under _session09Seq.Lock so a concurrent
             // MaybeSendConfigJsonReply (read-thread) can't slip its multi-chunk
             // train in between this seq reservation and the wire send.
-            lock (_session09SeqLock)
+            lock (_session09Seq.Lock)
             {
-                int seq = _session09OutboundSeq;
+                int seq = _session09Seq.Next;
                 var frame = _sessionLife.SendSessionPrime(0x09, (ushort)seq);
-                _session09OutboundSeq = seq + 1;
+                _session09Seq.Next = seq + 1;
                 if (_session09SeqSeeded)
                     _retransmitter.Track(frame, anyDevice: true);
             }

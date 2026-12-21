@@ -201,12 +201,12 @@ namespace Azom.Telemetry
             // 2-3 duplicate copies aren't needed.
             const int ReplyCopies = 1;
             int chunkCount;
-            // Hold _session09SeqLock across the entire read-chunk-send-write
+            // Hold _session09Seq.Lock across the entire read-chunk-send-write
             // so SendSession09Keepalive (timer thread) can't slip a ++seq in
             // mid-emission and break the wheel's gap detector. Early-return
             // on disconnect still persists the partial advance — any frames
             // already on the wire have consumed those seqs wheel-side.
-            lock (_session09SeqLock)
+            lock (_session09Seq.Lock)
             {
                 if (!_session09SeqSeeded)
                     MozaLog.Warn(
@@ -218,7 +218,7 @@ namespace Azom.Telemetry
                     // Counter holds the NEXT seq; ChunkMessage advances it past
                     // the last chunk. Never skip a seq — the wheel's rx ack pins
                     // at the hole and nothing behind it is accepted.
-                    int firstSeq = _session09OutboundSeq;
+                    int firstSeq = _session09Seq.Next;
                     int seq = firstSeq;
                     var frames = TierDefinitionBuilder.ChunkMessage(reply, session, ref seq, _targetDeviceId);
                     chunkCount = frames.Count;
@@ -228,7 +228,7 @@ namespace Azom.Telemetry
                         if (_state == TelemetryState.Idle || !_connection.IsConnected)
                         {
                             // Only the frames actually sent consumed seqs.
-                            _session09OutboundSeq = firstSeq + sent;
+                            _session09Seq.Next = firstSeq + sent;
                             MozaLog.Info(
                                 $"[AZOM] configJson reply ABORTED mid-send sess=0x{session:X2} " +
                                 $"(state={_state}, connected={_connection.IsConnected}) — " +
@@ -240,7 +240,7 @@ namespace Azom.Telemetry
                         SendAndTrackConfigChunk(frame);
                         sent++;
                     }
-                    _session09OutboundSeq = seq;
+                    _session09Seq.Next = seq;
                 }
             }
             _session09ReplySent = true;
@@ -591,10 +591,10 @@ namespace Azom.Telemetry
                 MozaLog.Debug(
                     $"[AZOM] RPC \"{method}\" → sess=0x{sess:X2} " +
                     $"({envelope.Length}B envelope, state={_state})");
-                lock (_session09SeqLock)
+                lock (_session09Seq.Lock)
                 {
                     // Counter holds the NEXT seq — see MaybeSendConfigJsonReply.
-                    int firstSeq = _session09OutboundSeq;
+                    int firstSeq = _session09Seq.Next;
                     int seq = firstSeq;
                     var frames = TierDefinitionBuilder.ChunkMessage(envelope, sess, ref seq, _targetDeviceId);
                     int sent = 0;
@@ -602,13 +602,13 @@ namespace Azom.Telemetry
                     {
                         if (_state == TelemetryState.Idle || !_connection.IsConnected)
                         {
-                            _session09OutboundSeq = firstSeq + sent;
+                            _session09Seq.Next = firstSeq + sent;
                             return false;
                         }
                         SendAndTrackConfigChunk(frame);
                         sent++;
                     }
-                    _session09OutboundSeq = seq;
+                    _session09Seq.Next = seq;
                 }
                 return true;
             });

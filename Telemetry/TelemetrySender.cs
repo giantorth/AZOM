@@ -181,24 +181,20 @@ namespace Azom.Telemetry
         /// seq to use when sending V0 per-channel value frames in active phase.
         /// V2 telemetry uses group=0x43 cmd=0x7d23 directly (no session seq).
         /// </summary>
-        internal int _session02OutboundSeq;
+        /// Written by the timer thread (V0 value frames), the UI thread (brightness /
+        /// dashboard-switch property pushes) and background StartInner (session-init
+        /// handshake, tier-def); its lock also covers PropertyPushQueue's coalescing index.
+        internal readonly Sessions.SessionSeqCounter Session02Seq = new Sessions.SessionSeqCounter();
 
-        // Guard for the read-chunk-send-write of _session02OutboundSeq +
-        // _propertyPushLastSeqs. Without it, the timer thread (V0 value
-        // frames), the UI thread (brightness / dashboard switch property
-        // pushes), and background StartInner (session-init handshake,
-        // tier-def) can race: two threads reading the same seq each emit
-        // their N frames, and whichever finishes last overwrites the
-        // higher value with a lower one. The wheel keys retransmit
-        // suppression per literal seq, so a regression makes it drop
-        // chunks as duplicates and the upstream message stays stuck.
-        internal readonly object _session02SeqLock = new object();
+        /// <summary>Outbound seq for session 0x01 (mgmt). The tier-def rides the session
+        /// <see cref="ResolveTierDefSession"/> returns: 0x01 unless the wheel's real
+        /// catalog lands on the flag session.</summary>
+        internal readonly Sessions.SessionSeqCounter Session01Seq = new Sessions.SessionSeqCounter();
 
-        // Same rationale as _session02SeqLock but for the mgmt session.
-        // SendTierDefinition targets the session ResolveTierDefSession()
-        // returns (0x01 unless the wheel's real catalog lands on the flag
-        // session).
-        private readonly object _session01SeqLock = new object();
+        /// <summary>The counter of <paramref name="session"/> when it is the tier-def
+        /// session or its FF mirror: the flag session's (0x02) or the mgmt session's.</summary>
+        internal Sessions.SessionSeqCounter TierDefCounter(byte session)
+            => session == FlagByte && FlagByte != 0 ? Session02Seq : Session01Seq;
 
         // Per-chunk retransmit until fc:00 ack drains the queue.
         // See docs/protocol/sessions/chunk-format.md.
@@ -432,11 +428,6 @@ namespace Azom.Telemetry
         // True once ResolveAutoPolicy has run this Start() cycle. Reset per StartInner.
         private bool _autoResolutionDone;
 
-        /// <summary>
-        /// Outbound seq for session 0x01 (mgmt). Tier-def subscription rides
-        /// here; session 0x02 is reserved for value frames + wheel state.
-        /// </summary>
-        private int _session01OutboundSeq;
 
         /// <summary>
         /// Forces a specific session number for dashboard upload. 0 = auto
@@ -579,19 +570,14 @@ namespace Azom.Telemetry
         // and a SKIPPED seq pins the wheel's cumulative rx ack at the hole so
         // nothing behind it is ever accepted. Seeded by
         // SeedSession09OutboundSeq from the wheel's 0x81 device-init.
-        private int _session09OutboundSeq;
+        private readonly Sessions.SessionSeqCounter _session09Seq = new Sessions.SessionSeqCounter();
         private volatile bool _session09SeqSeeded;
         private int _session09SeedOpenSeq = -1;
 
-        // Guard for the read-chunk-send-write of _session09OutboundSeq.
-        // Without it, MaybeSendConfigJsonReply (runs on the serial-read thread
-        // via TelemetryInboundDispatcher when the wheel completes a sess=0x09
-        // configJson chunk burst) races SendSession09Keepalive (runs on the
-        // System.Timers ThreadPool tick via OnTimerElapsed → TickEmitSlowPath).
-        // The reply is a multi-chunk emission so its read-modify-write window
-        // is wide enough to interleave with a keepalive ++seq, producing seq
-        // skew that the wheel sees as a gap.
-        private readonly object _session09SeqLock = new object();
+        // _session09Seq's lock: MaybeSendConfigJsonReply (serial-read thread, when the
+        // wheel completes a sess=0x09 configJson burst) races SendSession09Keepalive
+        // (timer tick via TickEmitSlowPath); the reply's multi-chunk window is wide
+        // enough to interleave a keepalive ++seq, a seq skew the wheel sees as a gap.
 
         private bool _session09ReplySent;
         public WheelDashboardState? WheelState => _configJson.LastState;

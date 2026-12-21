@@ -821,13 +821,10 @@ namespace Azom.Telemetry
             // behaviour is unchanged. Mirrors SendTierDefinition's session/seq
             // selection so chunks share the per-session seq + lock.
             byte session = ResolveTierDefSession();
-            bool onFlagByte = session == FlagByte && FlagByte != 0;
-            object seqLock = onFlagByte ? _session02SeqLock : _session01SeqLock;
-            lock (seqLock)
+            var counter = TierDefCounter(session);
+            lock (counter.Lock)
             {
-                int seq = onFlagByte
-                    ? Math.Max(2, _session02OutboundSeq)
-                    : Math.Max(2, _session01OutboundSeq);
+                int seq = Math.Max(2, counter.Next);
                 var frames = Frames.TierDefinitionBuilder.ChunkMessage(
                     msg, session, ref seq, deviceId: _targetDeviceId);
                 // SendAndTrackChunk instead of Send: strings ride the tier-def
@@ -838,8 +835,7 @@ namespace Azom.Telemetry
                 // protection only fires when one actually gets lost.
                 foreach (var f in frames)
                     SendAndTrackChunk(f);
-                if (onFlagByte) _session02OutboundSeq = seq;
-                else _session01OutboundSeq = seq;
+                counter.Next = seq;
             }
         }
 

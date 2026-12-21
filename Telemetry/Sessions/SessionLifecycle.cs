@@ -603,7 +603,7 @@ namespace Azom.Telemetry.Sessions
             // and SendTierDefinition (Math.Max(2, seq+1)) produce
             // correct first-use values.
             // Under the seq lock for consistency with the tick-thread writers.
-            lock (_sender._session02SeqLock) { _sender._session02OutboundSeq = TelemSession + 1; } // port=2 → first data seq=3
+            lock (_sender.Session02Seq.Lock) { _sender.Session02Seq.Next = TelemSession + 1; } // port=2 → first data seq=3
 
             if (telemetryPort != 0)
             {

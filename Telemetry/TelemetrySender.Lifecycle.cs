@@ -669,9 +669,9 @@ namespace Azom.Telemetry
             // Reset the outbound seq counters under their guarding locks so a
             // tick still mid-burst can't clobber the reset (separate, non-nested
             // leaf locks — no ordering deadlock; each section is a field write).
-            lock (_session09SeqLock)
+            lock (_session09Seq.Lock)
             {
-                _session09OutboundSeq = 0;
+                _session09Seq.Next = 0;
                 _session09SeqSeeded = false;
                 _session09SeedOpenSeq = -1;
             }
@@ -679,8 +679,8 @@ namespace Azom.Telemetry
             // canonical dashboard list to the wheel.
             _session09ReplySent = false;
             _watchdog.Reset();
-            lock (_session02SeqLock) { _session02OutboundSeq = 0; }
-            lock (_session01SeqLock) { _session01OutboundSeq = 0; }
+            lock (Session02Seq.Lock) { Session02Seq.Next = 0; }
+            lock (Session01Seq.Lock) { Session01Seq.Next = 0; }
             // Reset 0x0a seq for symmetry — fresh Start re-opens 0x0a from
             // zero wheel-side. Prevents stale-seq retransmits re-emitting
             // into a new session. See docs/protocol/sessions/chunk-format.md.
@@ -701,7 +701,7 @@ namespace Azom.Telemetry
             // Take the seq lock so this Clear can't race a mid-flight
             // enumeration of the property-push dict. Pre-fix the unsynchronised
             // narrow window made the race invisible, but the new
-            // _session02SeqLock holds the dict-touching code longer and
+            // Session02Seq.Lock holds the dict-touching code longer and
             // expanded the window enough to surface ConcurrentModification
             // exceptions during Stop+Start cycles under load.
             _propertyPushQueue.Clear();
