@@ -132,10 +132,12 @@ namespace Azom.Telemetry.Lifecycle
             // before redirecting the uploader's ActiveSession (don't let
             // NoteDeviceInit re-point to a session DashboardDownloader has claimed).
             _sender.Dispatcher.DispatchOpen(session, openSeq);
-            // The wheel re-inits its keepalive sessions mid-connection (0x03
-            // during an upload on the 2026-08 W17).
+            // A device-init restarts the wheel's seq at open-seq + 1, also
+            // mid-connection (0x03 during an upload on the 2026-08 W17).
             if (session == 0x03 || session == 0x0b)
                 _sender.ResetTileServerSeq(session);
+            else if (session == 0x09 || session == 0x0a)
+                _sender.ConfigJson.ResetSession(session);
             if (session >= 0x04 && session <= 0x0b
                 && _sender.Dispatcher.GetOwner(session) == null)
             {

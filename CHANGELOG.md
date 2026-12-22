@@ -45,6 +45,7 @@ All notable changes to the AZOM plugin are documented here.
 - **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.
 - **The wheel's dashboard list survives the wheel reporting on both of its library sessions;** the two reports reset each other.
 - **A cancelled dashboard upload closes on the first try;** its close followed a gap the wheel ignores.
+- **Deleting or uploading a dashboard no longer makes the wheel reconnect;** a chunk the wheel sent twice stalled its dashboard list.
 
 ### Wheelbase, wheel and accessories
 

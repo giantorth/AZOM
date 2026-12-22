@@ -105,6 +105,49 @@ namespace UnitTests
             Assert.Equal(text, Text(r.TryDecompress()), "message");
         }
 
+        // VQG40JE0 / 4YHV5HB4: after the re-burst behind a filled hole, the wheel sent
+        // the first chunk past it once more after newer ones. Read as a restart it
+        // cleared the buffer and pinned the ack below what the wheel had acked.
+        public static void TestResendPastReburstIsDuplicate()
+        {
+            string text = Payload(900);
+            var chunks = Chunks(Message(text), 32);
+            Assert.True(chunks.Count >= 20, "enough chunks");
+            var r = new SessionDataReassembler();
+            for (int i = 0; i < 6; i++) r.Insert(10 + i, chunks[i]);
+            r.Insert(18, chunks[8]);
+            r.Insert(19, chunks[9]);
+            Assert.Equal(R.Contiguous, r.Insert(16, chunks[6]), "late 16");
+            r.Insert(20, chunks[10]);
+            Assert.Equal(R.Contiguous, r.Insert(17, chunks[7]), "late 17 drains");
+            Assert.Equal(20, r.HighWaterSeq, "drained");
+            for (int i = 8; i <= 10; i++)
+                Assert.Equal(R.Duplicate, r.Insert(10 + i, chunks[i]), $"re-burst {i}");
+            for (int i = 11; i <= 15; i++)
+                Assert.Equal(R.Contiguous, r.Insert(10 + i, chunks[i]), $"new {i}");
+            Assert.Equal(R.Duplicate, r.Insert(21, chunks[11]), "first chunk past the re-burst, again");
+            Assert.Equal(25, r.HighWaterSeq, "mark kept");
+            for (int i = 16; i < chunks.Count; i++)
+                Assert.Equal(R.Contiguous, r.Insert(10 + i, chunks[i]), $"tail {i}");
+            Assert.Equal(text, Text(r.TryDecompress()), "message");
+        }
+
+        // A late copy of a decoded message's chunk is not the next message's start.
+        public static void TestResendAfterDecodeIsDuplicate()
+        {
+            string first = Payload(300);
+            var a = Chunks(Message(first), 32);
+            var r = new SessionDataReassembler();
+            for (int i = 0; i < a.Count; i++) r.Insert(10 + i, a[i]);
+            Assert.Equal(first, Text(r.TryDecompress()), "first message");
+            Assert.Equal(R.Duplicate, r.Insert(10 + a.Count - 3, a[a.Count - 3]), "late copy");
+            string second = Payload(300, seed: 4);
+            var b = Chunks(Message(second), 32, trailer: 0x33);
+            for (int i = 0; i < b.Count; i++)
+                r.Insert(10 + a.Count + i, b[i]);
+            Assert.Equal(second, Text(r.TryDecompress()), "second message");
+        }
+
         // A different message restarting on seqs the drain covered is a restart, not a
         // duplicate: the bytes differ.
         public static void TestRestartOnDrainedSeqsIsNotSwallowed()

@@ -86,5 +86,25 @@ namespace UnitTests
             Assert.True(Encoding.UTF8.GetString(others[0]).Contains("\"id\":10"), "reply body");
             client.HardReset();
         }
+
+        // A re-opened session restarts at open-seq + 1 (open-seq 9 every time in
+        // VQG40JE0), so an unchanged list comes again on the same seqs and bytes.
+        public static void TestDeviceInitTakesRepeatedPush()
+        {
+            var state = Zlib.Envelope(Encoding.UTF8.GetBytes(
+                "{\"TitleId\":1,\"configJsonList\":[\"Core\"],\"rootDirPath\":\"/home/moza\"}"));
+            var chunks = Chunks(state, 8);
+            var client = new ConfigJsonClient { CacheKey = 0xED };
+            client.HardReset();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) client.ResetSession(0x09);
+                var last = ConfigJsonClient.ChunkResult.Buffered;
+                for (int i = 0; i < chunks.Count; i++)
+                    last = client.OnChunk(0x09, 10 + i, chunks[i], out _);
+                Assert.Equal(ConfigJsonClient.ChunkResult.StateReady, last, $"pass {pass}");
+            }
+            client.HardReset();
+        }
     }
 }

@@ -316,6 +316,10 @@ namespace Azom.Telemetry.Dashboard
             _inbox0a.Clear();
         }
 
+        /// <summary>Drop one config session's reassembly state: a device-init
+        /// restarts the wheel's seq on it at open-seq + 1.</summary>
+        public void ResetSession(byte session) => (session == 0x0a ? _inbox0a : _inbox09).Clear();
+
         /// <summary>
         /// Full reset: clears reassembly buffer AND <see cref="LastState"/>.
         /// Call only when the cached state is known stale (wheel hot-swap,

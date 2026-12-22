@@ -58,14 +58,18 @@ namespace Azom.Telemetry.Sessions
         private readonly Dictionary<int, byte[]> _ahead = new Dictionary<int, byte[]>();
         private int _aheadBytes;
         private const int MaxAheadChunks = 256;
-        // The chunks a hole just closed over (filler included), by seq. When the
-        // hole took past the wheel's retransmit timer to fill, the re-burst that
-        // filled it carries the rest of that window right behind: a seq below the
-        // high-water mark, which would otherwise read as a restart. Matched by seq
-        // AND bytes, so a genuine restart landing on the same seqs is not swallowed.
-        private readonly Dictionary<int, byte[]> _recentDrain = new Dictionary<int, byte[]>();
-        private long _recentDrainUntilUtcTicks;
-        private static readonly long ReburstWindowTicks = TimeSpan.TicksPerSecond * 2;
+        // The last RecentChunks accepted chunks (CRC trailer stripped), slot = seq
+        // mod ring size. The wheel re-sends chunks it already delivered: the rest
+        // of a re-burst behind a filled hole, and then the first chunk past it once
+        // more after newer ones (bundles VQG40JE0, 4YHV5HB4). Below the high-water
+        // mark that would read as a restart. Matched by seq AND bytes, so a genuine
+        // restart landing on the same seqs is not swallowed.
+        private const int RecentChunks = 256;
+        private readonly int[] _recentSeq = new int[RecentChunks];
+        private readonly byte[]?[] _recentBytes = new byte[RecentChunks][];
+        private bool _recentAny;
+        private long _recentUntilUtcTicks;
+        private static readonly long ResendWindowTicks = TimeSpan.TicksPerSecond * 2;
         private string _gapTag = "";
         // UTC ticks of the last forward gap; drives the soft-watchdog
         // escalation from passive-wait to prime+open-request.
@@ -103,13 +107,13 @@ namespace Azom.Telemetry.Sessions
             /// <summary>Chunk had seq == HighWaterSeq+1; bytes appended,
             /// HighWaterSeq advanced.</summary>
             Contiguous,
-            /// <summary>Chunk had seq == HighWaterSeq; bytes already in
-            /// buffer (wheel retransmit because our ack didn't reach it).
+            /// <summary>Chunk already accepted (seq == HighWaterSeq, or a
+            /// recent chunk re-sent with the same bytes); nothing appended.
             /// Caller should still re-ack to confirm receipt.</summary>
             Duplicate,
             /// <summary>Wheel restarted its outbound seq counter for a new
-            /// burst (seq &lt; HighWaterSeq). Buffer was cleared and this
-            /// chunk accepted as the first chunk of the new burst.</summary>
+            /// burst (seq &lt; HighWaterSeq, not a recent chunk's bytes). Buffer
+            /// was cleared and this chunk accepted as the first of the new burst.</summary>
             Restart,
             /// <summary>Forward gap (seq &gt; HighWaterSeq+1). Buffer
             /// preserved, HighWaterSeq unchanged, chunk held until the hole
@@ -157,11 +161,11 @@ namespace Azom.Telemetry.Sessions
         /// BufferOverflow have different meanings).
         ///
         /// Three non-monotonic cases:
-        ///   - <c>seq == _lastSeq</c>, or a re-send of a chunk a hole just closed
-        ///     over (see <see cref="_recentDrain"/>) →
+        ///   - <c>seq == _lastSeq</c>, or a re-send of a recently accepted chunk
+        ///     (see <see cref="_recentBytes"/>) →
         ///     <see cref="ChunkInsertResult.Duplicate"/>. Wheel retransmit
-        ///     because our inbound ack hadn't reached it. Bytes already in
-        ///     buffer; do not re-append. Re-ack confirms receipt.
+        ///     because our inbound ack hadn't reached it. Bytes already
+        ///     accepted; do not re-append. Re-ack confirms receipt.
         ///   - <c>seq &lt; _lastSeq</c> otherwise → <see cref="ChunkInsertResult.Restart"/>.
         ///     Wheel restarted its outbound seq counter for a new logical
         ///     message (RPC reply, dir-listing burst, post-prime+open). Clear
@@ -185,7 +189,7 @@ namespace Azom.Telemetry.Sessions
             int netLen = chunk.Length - 4;
             lock (_lock)
             {
-                if (IsReburstLocked(seq, chunk, netLen)) return ChunkInsertResult.Duplicate;
+                if (IsRecentResendLocked(seq, chunk, netLen)) return ChunkInsertResult.Duplicate;
                 bool wasRestart = false;
                 if (_lastSeq != -1 && seq != _lastSeq + 1)
                 {
@@ -252,27 +256,20 @@ namespace Azom.Telemetry.Sessions
                 }
                 AppendLocked(chunk, netLen);
                 _lastSeq = seq;
+                RememberLocked(seq, chunk, netLen);
                 // Close the hole over every held chunk this one unblocks.
-                if (_ahead.ContainsKey(seq + 1))
+                while (_ahead.TryGetValue(_lastSeq + 1, out var held))
                 {
-                    _recentDrain.Clear();
-                    var filler = new byte[netLen];
-                    Buffer.BlockCopy(chunk, 0, filler, 0, netLen);
-                    _recentDrain[seq] = filler;
-                    _recentDrainUntilUtcTicks = System.DateTime.UtcNow.Ticks + ReburstWindowTicks;
-                    while (_ahead.TryGetValue(_lastSeq + 1, out var held))
+                    _ahead.Remove(_lastSeq + 1);
+                    _aheadBytes -= held.Length;
+                    if (_count + held.Length > MaxBufferBytes)
                     {
-                        _ahead.Remove(_lastSeq + 1);
-                        _aheadBytes -= held.Length;
-                        if (_count + held.Length > MaxBufferBytes)
-                        {
-                            OverflowLocked(held.Length);
-                            return ChunkInsertResult.BufferOverflow;
-                        }
-                        AppendLocked(held, held.Length);
-                        _lastSeq++;
-                        _recentDrain[_lastSeq] = held;
+                        OverflowLocked(held.Length);
+                        return ChunkInsertResult.BufferOverflow;
                     }
+                    AppendLocked(held, held.Length);
+                    _lastSeq++;
+                    RememberLocked(_lastSeq, held, held.Length);
                 }
                 if (!string.IsNullOrEmpty(tag)) _gapTag = tag;
                 // Forward progress resumed — clear the gap timestamp so the
@@ -303,6 +300,7 @@ namespace Azom.Telemetry.Sessions
             if (_buf.Length > ShrinkAboveBytes) _buf = new byte[InitialCapacity];
             _ahead.Clear();
             _aheadBytes = 0;
+            ClearRecentLocked();
         }
 
         private void OverflowLocked(int netLen)
@@ -328,14 +326,36 @@ namespace Azom.Telemetry.Sessions
             _aheadBytes += netLen;
         }
 
-        private bool IsReburstLocked(int seq, byte[] chunk, int netLen)
+        // Valid while chunks keep arriving; survives the drain-empty seq reset so a
+        // late copy of a decoded message's chunk is not taken as the next burst.
+        private void RememberLocked(int seq, byte[] src, int count)
         {
-            if (_recentDrain.Count == 0) return false;
-            if (System.DateTime.UtcNow.Ticks > _recentDrainUntilUtcTicks) { _recentDrain.Clear(); return false; }
-            if (!_recentDrain.TryGetValue(seq, out var held) || held.Length != netLen) return false;
-            for (int i = 0; i < netLen; i++)
-                if (chunk[i] != held[i]) return false;
+            int i = seq & (RecentChunks - 1);
+            var slot = _recentBytes[i];
+            if (slot == null || slot.Length != count) _recentBytes[i] = slot = new byte[count];
+            Buffer.BlockCopy(src, 0, slot, 0, count);
+            _recentSeq[i] = seq;
+            _recentAny = true;
+            _recentUntilUtcTicks = System.DateTime.UtcNow.Ticks + ResendWindowTicks;
+        }
+
+        private bool IsRecentResendLocked(int seq, byte[] chunk, int netLen)
+        {
+            if (!_recentAny) return false;
+            if (System.DateTime.UtcNow.Ticks > _recentUntilUtcTicks) { ClearRecentLocked(); return false; }
+            int i = seq & (RecentChunks - 1);
+            var held = _recentBytes[i];
+            if (held == null || _recentSeq[i] != seq || held.Length != netLen) return false;
+            for (int k = 0; k < netLen; k++)
+                if (chunk[k] != held[k]) return false;
             return true;
+        }
+
+        private void ClearRecentLocked()
+        {
+            if (!_recentAny) return;
+            for (int i = 0; i < RecentChunks; i++) _recentSeq[i] = -1;
+            _recentAny = false;
         }
 
         private void AppendLocked(byte[] src, int count)
