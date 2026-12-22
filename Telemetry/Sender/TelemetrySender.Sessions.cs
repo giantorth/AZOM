@@ -223,7 +223,29 @@ namespace Azom.Telemetry
         }
         internal byte SubscriptionResponseSessionField => _subscriptionResponseSession;
         internal System.Collections.Generic.List<byte[]> SubscriptionResponseChunksList => _subscriptionResponseChunks;
-        internal System.Collections.Generic.Dictionary<byte, int> TileServerHighestSeqMap => _tileServerHighestSeq;
+        /// <summary>False for a tile-server chunk at or behind the session's
+        /// high-water seq (a retransmit). u16 serial order, so a counter wrap
+        /// reads as forward.</summary>
+        internal bool IsNewTileServerChunk(byte session, int seq)
+        {
+            lock (_tileServerHighestSeq)
+            {
+                if (_tileServerHighestSeq.TryGetValue(session, out int prev))
+                {
+                    int ahead = (ushort)(seq - prev);
+                    if (ahead == 0 || ahead >= 0x8000) return false;
+                }
+                _tileServerHighestSeq[session] = seq;
+                return true;
+            }
+        }
+
+        /// <summary>A device-init restarts the session's seq; forget the old
+        /// high-water mark or every chunk below it is dropped until Stop.</summary>
+        internal void ResetTileServerSeq(byte session)
+        {
+            lock (_tileServerHighestSeq) _tileServerHighestSeq.Remove(session);
+        }
         internal int IncrementCatalogCrcRejects() => Interlocked.Increment(ref _catalogCrcRejects);
         internal int IncrementTileServerCrcRejects() => Interlocked.Increment(ref _tileServerCrcRejects);
         internal void SendSessionAckInternal(byte session, ushort ackSeq) => _sessionLife.SendSessionAck(session, ackSeq);

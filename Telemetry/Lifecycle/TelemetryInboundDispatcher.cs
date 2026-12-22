@@ -136,6 +136,10 @@ namespace Azom.Telemetry.Lifecycle
             // before redirecting the uploader's ActiveSession (don't let
             // NoteDeviceInit re-point to a session DashboardDownloader has claimed).
             _sender.Dispatcher.DispatchOpen(session, openSeq);
+            // The wheel re-inits its keepalive sessions mid-connection (0x03
+            // during an upload on the 2026-08 W17).
+            if (session == 0x03 || session == 0x0b)
+                _sender.ResetTileServerSeq(session);
             if (session >= 0x04 && session <= 0x0b
                 && _sender.Dispatcher.GetOwner(session) == null)
             {
@@ -369,14 +373,7 @@ namespace Azom.Telemetry.Lifecycle
                     {
                         // Seq dedup: skip retransmits so parser buffer doesn't
                         // accumulate duplicate copies.
-                        bool isNew;
-                        var seqMap = _sender.TileServerHighestSeqMap;
-                        lock (seqMap)
-                        {
-                            isNew = !seqMap.TryGetValue(session, out int prev) || seq > prev;
-                            if (isNew) seqMap[session] = seq;
-                        }
-                        if (isNew)
+                        if (_sender.IsNewTileServerChunk(session, seq))
                         {
                             byte[] net = new byte[netLen];
                             Array.Copy(chunkPayload, 0, net, 0, netLen);

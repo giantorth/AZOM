@@ -397,7 +397,7 @@ namespace Azom.Telemetry
 
         // Per-session highest seen seq for tile-server sess=0x03 / 0x0b. Dedup
         // retransmits so the parser buffer doesn't accumulate duplicate bytes
-        // (breaks sentinel-scan alignment).
+        // (breaks sentinel-scan alignment). See IsNewTileServerChunk.
         private readonly System.Collections.Generic.Dictionary<byte, int> _tileServerHighestSeq
             = new System.Collections.Generic.Dictionary<byte, int>();
 
