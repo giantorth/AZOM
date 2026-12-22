@@ -10,8 +10,9 @@ namespace Azom.UI
     /// Clutch bite point calibration section of the mBooster Clutch Bite Point card
     /// (per game and car, learned from standing starts; see AzomPlugin.MBoosterBitePoint.cs).
     /// No clutch source picker: the card's effect reads the mBooster clutch (AzomPlugin.BitePointSource).
-    /// Trigger Input Level shows the calibrated value while the calibration is in
-    /// use, else the fallback.
+    /// Trigger Input Level shows the Pedal Feel's Manual bite point while set, which
+    /// the effect then uses, or the calibrated value while the calibration is in
+    /// use, both read-only, else the fallback.
     /// </summary>
     public partial class MBoosterSettingsPanel
     {
@@ -28,11 +29,15 @@ namespace Azom.UI
             if (MBoosterBiteCalValuePanel.Visibility != vis) MBoosterBiteCalValuePanel.Visibility = vis;
 
             var fx = PeekMBoosterEffectTarget();
+            double manual = _plugin.ClutchBiteManualPct;
+            bool showsManual = !double.IsNaN(manual);
+            MBoosterBitePointSource.IsEnabled = !showsManual;
             bool showsCalibration = BiteTriggerShowsCalibration(fx, out _);
-            int shown = showsCalibration ? info.Pct : fx?.BitePoint?.TriggerLevelPct ?? 50;
+            int shown = showsManual ? (int)Math.Round(manual, MidpointRounding.AwayFromZero)
+                : showsCalibration ? info.Pct : fx?.BitePoint?.TriggerLevelPct ?? 50;
             // The calibrated value is read-only here; Manual makes it editable.
-            MBoosterBitePointTriggerLevel.IsEnabled = !showsCalibration;
-            MBoosterBitePointTriggerLevelValue.IsEnabled = !showsCalibration;
+            MBoosterBitePointTriggerLevel.IsEnabled = !showsCalibration && !showsManual;
+            MBoosterBitePointTriggerLevelValue.IsEnabled = !showsCalibration && !showsManual;
             // Don't fight a drag.
             if ((int)Math.Round(MBoosterBitePointTriggerLevel.Value) != shown && !MBoosterBitePointTriggerLevel.IsMouseCaptureWithin)
             {

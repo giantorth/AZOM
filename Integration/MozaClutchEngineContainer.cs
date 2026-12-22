@@ -220,8 +220,8 @@ namespace Azom.Integration
             double closed = 1;
             if (!always)
             {
-                int calibrated = plugin.CurrentClutchBitePointPct;
-                closed = ClosedFactor(pos, Clamp01((UseCalibratedBitePoint && calibrated >= 0 ? calibrated : TriggerLevelPct) / 100.0));
+                closed = ClosedFactor(pos, MBoosterBitePointTrigger.BitePoint01(plugin.ClutchBiteManualPct,
+                    plugin.CurrentClutchBitePointPct, UseCalibratedBitePoint, TriggerLevelPct));
             }
             // Strictly above on the way out, so a released pedal (0) always stops it.
             _pressed = min <= 0 || (_pressed ? pos > min - Hysteresis : pos >= min);

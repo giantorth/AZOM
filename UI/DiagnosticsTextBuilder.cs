@@ -405,7 +405,8 @@ namespace Azom.UI
             sb.AppendLine(
                 $"Bite point:     {(plugin.CurrentClutchBitePointPct < 0 ? "—" : plugin.CurrentClutchBitePointPct + "%")} " +
                 $"({biteSource}{(biteChosen != biteSource ? ", chosen " + biteChosen : "")}) = " +
-                $"{BitePct(biteOutput)} clutch pedal output = {BitePct(biteTravel)} travel");
+                $"{BitePct(biteOutput)} clutch pedal output = {BitePct(biteTravel)} travel; " +
+                $"manual {BitePct(plugin.ClutchBiteManualPct)}");
             for (int i = 0; i < devs.Count; i++)
             {
                 var d = devs[i];
@@ -571,7 +572,7 @@ namespace Azom.UI
                     $"inCurveY={(cfg.InputCurveY != null ? "set" : "—")} " +
                     $"inCurveX={(cfg.InputCurveX != null ? "set" : "—")} " +
                     $"inCurveEnd={FmtPct(cfg.InputCurveEndY)} " +
-                    $"autoBite={(cfg.AutoBiteFeel is { } ab ? $"{(ab.Enabled ? "on" : "off")}(w{ab.WidthPct}/b{ab.BeforePct}/a{ab.AfterPct}/e{ab.EndPct})" : "—")}");
+                    $"autoBite={(cfg.AutoBiteFeel is { } ab ? $"{(!ab.Enabled ? "off" : ab.Manual ? $"manual@{ab.ManualBitePct}" : "on")}(w{ab.WidthPct}/b{ab.BeforePct}/a{ab.AfterPct}/e{ab.EndPct})" : "—")}");
             }
         }
 

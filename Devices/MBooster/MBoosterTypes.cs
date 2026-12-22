@@ -157,6 +157,8 @@ namespace Azom.Devices.MBooster
         public const int AutoBiteBeforeDefaultPct = 50;
         public const int AutoBiteAfterDefaultPct = 40;
         public const int AutoBiteEndDefaultPct = 40;
+        // Manual's bite point (travel %) when picked with no calibrated one to start from.
+        public const int AutoBiteManualDefaultPct = 50;
 
         /// <summary>
         /// The ripple rate a Bite Point with no Pulse rate set plays: before the
@@ -1177,9 +1179,10 @@ namespace Azom.Devices.MBooster
         // docs/protocol/devices/mbooster.md "Segmented Damping".
         public MBoosterSegmentedDampingSettings SegmentedDamping { get; set; } = new MBoosterSegmentedDampingSettings();
 
-        // Automatic bite point: while on, a clutch pedal's Pedal Feel curve is
-        // MBoosterAutoBiteCurve's template peaking at the calibrated bite point
-        // instead of InputCurveY/X/EndY, which stay as they are. Null = never set.
+        // Automatic bite point: while On or Manual, a clutch pedal's Pedal Feel
+        // curve is MBoosterAutoBiteCurve's template peaking at the calibrated
+        // (On) or the set (Manual) bite point instead of InputCurveY/X/EndY,
+        // which stay as they are. Null = never set.
         public MBoosterAutoBiteFeel? AutoBiteFeel { get; set; } = null;
 
         // Automatic deadzone: while on, the UI keeps Min (the Sim Input
@@ -1310,6 +1313,9 @@ namespace Azom.Devices.MBooster
         public readonly bool GearIsNeutral;
         // The current game's calibrated clutch bite point, 0..100; -1 when uncalibrated.
         public readonly int ClutchBitePointPct;
+        // The Pedal Feel's Manual bite point in the clutch source's units,
+        // 0..100; NaN when not set (AzomPlugin.ClutchBiteManualPct).
+        public readonly double ClutchBiteManualPct;
         // Bite Point trigger input: true = the worker's own pedal position, else
         // BitePointClutch01 (0..1, NaN when the configured source has no value).
         public readonly bool BitePointUsesOwnPedal;
@@ -1324,10 +1330,11 @@ namespace Azom.Devices.MBooster
             double vehicleSpeedMs, double wheelLock01, double wheelSpin01,
             double suspensionHeaveG, double longitudinalG,
             double brakeTempC, string? brakeTempUnit, int gearShiftSeq, bool gearIsNeutral, int clutchBitePointPct,
-            bool bitePointUsesOwnPedal, double bitePointClutch01, Func<double>? bitePointLiveClutch01)
+            double clutchBiteManualPct, bool bitePointUsesOwnPedal, double bitePointClutch01, Func<double>? bitePointLiveClutch01)
         {
             BitePointLiveClutch01 = bitePointLiveClutch01;
             ClutchBitePointPct = clutchBitePointPct;
+            ClutchBiteManualPct = clutchBiteManualPct;
             BitePointUsesOwnPedal = bitePointUsesOwnPedal;
             BitePointClutch01 = bitePointClutch01;
             GameRunning = gameRunning;
@@ -1350,6 +1357,6 @@ namespace Azom.Devices.MBooster
         }
 
         public static readonly MBoosterTelemetrySnapshot Empty =
-            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, true, double.NaN, null);
+            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, double.NaN, true, double.NaN, null);
     }
 }

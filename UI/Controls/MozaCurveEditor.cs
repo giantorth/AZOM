@@ -8,6 +8,27 @@ using System.Windows.Media;
 namespace MozaControls
 {
     /// <summary>
+    /// Takes over a <see cref="MozaCurveEditor"/>'s points while something else
+    /// draws the curve (see <see cref="MozaCurveEditor.DragOwner"/>).
+    /// </summary>
+    public interface ICurveDragOwner
+    {
+        /// <param name="point">Node index, or <see cref="MozaCurveEditor.EndPoint"/>.</param>
+        bool CanDrag(int point);
+
+        /// <summary>A drag of <paramref name="point"/> starts; the ones after
+        /// belong to it even if the nodes are renumbered meanwhile.</summary>
+        void BeginDrag(int point);
+
+        /// <param name="dataX">Pointer X, 0..100 across the plot, unclamped; Shift snaps it.</param>
+        /// <param name="storedY">Pointer Y as a node value (a span percentage in
+        /// span mode), clamped; Shift snaps it. NaN on a collapsed span.</param>
+        void Drag(double dataX, double storedY);
+
+        void EndDrag();
+    }
+
+    /// <summary>
     /// Draggable-node line graph. Used for the 5-point output curves on the
     /// Base / Handbrake / Pedals tabs, and (with the MozaEqualizerLineStyle
     /// variants in Themes/MozaTheme.xaml) for the 6/10-band FFB equalizer.
@@ -346,6 +367,30 @@ namespace MozaControls
                     (d, e) => ((MozaCurveEditor)d).OnLiveXChanged()));
         public double LiveX { get => (double)GetValue(LiveXProperty); set => SetValue(LiveXProperty, value); }
 
+        /// <summary><see cref="ICurveDragOwner"/>'s id for the top-right end point.</summary>
+        public const int EndPoint = -1;
+
+        // Opacity of a point the drag owner holds, as the start point's.
+        private const double LockedPointOpacity = 0.45;
+
+        private ICurveDragOwner? _dragOwner;
+
+        /// <summary>
+        /// Set while something else owns the points (Pedal Feel's Automatic bite
+        /// point): only those it allows can be grabbed, the rest are dimmed, and
+        /// a drag goes to it instead of moving the point. Setting it, even to the
+        /// same owner, redraws for points it now allows or holds.
+        /// </summary>
+        public ICurveDragOwner? DragOwner
+        {
+            get => _dragOwner;
+            set
+            {
+                _dragOwner = value;
+                Recompute();
+            }
+        }
+
         // Yellow dot ON the spline where it first reaches this Y value, in
         // axis units (Pedal Feel: Max Threshold's kg). NaN (default) hides
         // it, as does a curve that never reaches it.
@@ -539,6 +584,12 @@ namespace MozaControls
         public static readonly DependencyProperty AnchorEndValueProperty = AnchorEndValueKey.DependencyProperty;
         public string AnchorEndValue => (string)GetValue(AnchorEndValueProperty);
 
+        private static readonly DependencyPropertyKey AnchorEndOpacityKey =
+            DependencyProperty.RegisterReadOnly(nameof(AnchorEndOpacity), typeof(double),
+                typeof(MozaCurveEditor), new PropertyMetadata(1.0));
+        public static readonly DependencyProperty AnchorEndOpacityProperty = AnchorEndOpacityKey.DependencyProperty;
+        public double AnchorEndOpacity => (double)GetValue(AnchorEndOpacityProperty);
+
         // 10 node centre positions exposed individually for Canvas-positioned ellipses
         private static readonly DependencyPropertyKey[] NodeXKeys = new DependencyPropertyKey[10];
         private static readonly DependencyPropertyKey[] NodeYKeys = new DependencyPropertyKey[10];
@@ -556,6 +607,10 @@ namespace MozaControls
         // 10 in-circle value labels (stringified current Y value, integer)
         private static readonly DependencyPropertyKey[] NodeValueKeys = new DependencyPropertyKey[10];
         public static readonly DependencyProperty[] NodeValueProperties = new DependencyProperty[10];
+
+        // 10 node opacities: dimmed while the drag owner holds the node.
+        private static readonly DependencyPropertyKey[] NodeOpacityKeys = new DependencyPropertyKey[10];
+        public static readonly DependencyProperty[] NodeOpacityProperties = new DependencyProperty[10];
 
         // Y-axis labels (text + Canvas.Top position) — 5 slots for the classic
         // ranges, 6 for the 10-band EQ's 0-500-in-100s axis.
@@ -599,6 +654,10 @@ namespace MozaControls
                 NodeValueKeys[i] = DependencyProperty.RegisterReadOnly($"Node{i + 1}Value", typeof(string),
                     typeof(MozaCurveEditor), new PropertyMetadata(string.Empty));
                 NodeValueProperties[i] = NodeValueKeys[i].DependencyProperty;
+
+                NodeOpacityKeys[i] = DependencyProperty.RegisterReadOnly($"Node{i + 1}Opacity", typeof(double),
+                    typeof(MozaCurveEditor), new PropertyMetadata(1.0));
+                NodeOpacityProperties[i] = NodeOpacityKeys[i].DependencyProperty;
             }
             for (int i = 0; i < 6; i++)
             {
@@ -676,6 +735,17 @@ namespace MozaControls
         public string Node9Value => (string)GetValue(NodeValueProperties[8]);
         public string Node10Value => (string)GetValue(NodeValueProperties[9]);
 
+        public double Node1Opacity => (double)GetValue(NodeOpacityProperties[0]);
+        public double Node2Opacity => (double)GetValue(NodeOpacityProperties[1]);
+        public double Node3Opacity => (double)GetValue(NodeOpacityProperties[2]);
+        public double Node4Opacity => (double)GetValue(NodeOpacityProperties[3]);
+        public double Node5Opacity => (double)GetValue(NodeOpacityProperties[4]);
+        public double Node6Opacity => (double)GetValue(NodeOpacityProperties[5]);
+        public double Node7Opacity => (double)GetValue(NodeOpacityProperties[6]);
+        public double Node8Opacity => (double)GetValue(NodeOpacityProperties[7]);
+        public double Node9Opacity => (double)GetValue(NodeOpacityProperties[8]);
+        public double Node10Opacity => (double)GetValue(NodeOpacityProperties[9]);
+
         public string YAxisLabel0 => (string)GetValue(YAxisLabelProperties[0]);
         public string YAxisLabel1 => (string)GetValue(YAxisLabelProperties[1]);
         public string YAxisLabel2 => (string)GetValue(YAxisLabelProperties[2]);
@@ -746,6 +816,8 @@ namespace MozaControls
         // kept separate rather than encoded as a negative _dragNode so every
         // existing `_dragNode >= 0` / `< 0` test keeps its meaning.
         private bool _dragEndAnchor;
+        // The drag owner the drag in progress went to (see DragOwner).
+        private ICurveDragOwner? _ownedDrag;
         private Canvas? _canvas;
 
         // Drag modifiers: Ctrl scales pointer motion by FineDragFactor, Shift
@@ -782,14 +854,20 @@ namespace MozaControls
         {
             if (_canvas == null) return;
             var p = e.GetPosition(_canvas);
-            _dragNode = FindClosestNode(p);
+            var owner = _dragOwner;
+            _dragNode = FindClosestNode(p, owner);
             // The end anchor sits right next to the last node's own hit area,
             // so whichever centre the pointer is actually nearer wins.
-            _dragEndAnchor = HitEndAnchorCloser(p, _dragNode);
+            _dragEndAnchor = HitEndAnchorCloser(p, _dragNode, owner);
             if (_dragEndAnchor) _dragNode = -1;
             if (_dragNode >= 0 || _dragEndAnchor)
             {
                 _canvas.CaptureMouse();
+                if (owner != null)
+                {
+                    _ownedDrag = owner;
+                    owner.BeginDrag(_dragEndAnchor ? EndPoint : _dragNode);
+                }
                 _lastPointer = p;
                 if (FineModifier)
                 {
@@ -826,11 +904,15 @@ namespace MozaControls
         // released outside the canvas).
         private void EndDrag()
         {
+            var owned = _ownedDrag;
+            _ownedDrag = null;
             _dragNode = -1;
             _dragEndAnchor = false;
+            owned?.EndDrag();
         }
 
-        private int FindClosestNode(Point p)
+        // Nearest node within grabbing distance that the owner lets go of; -1 for none.
+        private int FindClosestNode(Point p, ICurveDragOwner? owner)
         {
             int n = ClampedNodeCount();
             int best = -1;
@@ -840,6 +922,7 @@ namespace MozaControls
             double bestDist = r * r;
             for (int i = 0; i < n; i++)
             {
+                if (owner != null && !owner.CanDrag(i)) continue;
                 // NodeXProperties stores the Border's top-left — re-centre
                 // before measuring distance so the hit area is concentric
                 // with the visible circle.
@@ -855,9 +938,10 @@ namespace MozaControls
 
         // True when the vertically draggable end anchor is both hit and nearer
         // to the pointer than <paramref name="bestNode"/> (-1 = no node hit).
-        private bool HitEndAnchorCloser(Point p, int bestNode)
+        private bool HitEndAnchorCloser(Point p, int bestNode, ICurveDragOwner? owner)
         {
             if (!EndAnchorGrabbable || AnchorEndVisible != Visibility.Visible) return false;
+            if (owner != null && !owner.CanDrag(EndPoint)) return false;
             double r = NodeHalf + 4.0;
             double cx = AnchorEndLeft + NodeHalf;
             double cy = AnchorEndTop + NodeHalf;
@@ -867,6 +951,16 @@ namespace MozaControls
             double nx = (double)GetValue(NodeXProperties[bestNode]) + NodeHalf;
             double ny = (double)GetValue(NodeYProperties[bestNode]) + NodeHalf;
             return d < (p.X - nx) * (p.X - nx) + (p.Y - ny) * (p.Y - ny);
+        }
+
+        // Pointer X → data X: 0..100 across the plot (its 0.98 compression
+        // undone), unclamped.
+        private double PointerToDataX(Point p, bool snap)
+        {
+            double w = _canvas?.ActualWidth ?? ActualWidth;
+            double plotW = Math.Max(1, w - PadLeft - PadRight);
+            double dataX = (p.X - PadLeft) / (0.98 * plotW) * 100.0;
+            return snap ? Snap(dataX) : dataX;
         }
 
         // Pointer Y → axis units.
@@ -905,6 +999,12 @@ namespace MozaControls
         {
             bool snap = SnapModifier;
 
+            if (_ownedDrag != null)
+            {
+                _ownedDrag.Drag(PointerToDataX(p, snap), TryPointerToStoredY(p, snap, out double owned) ? owned : double.NaN);
+                return;
+            }
+
             // Top-right anchor: vertical only, writes EndY (see
             // AnchorEndDraggableInY).
             if (_dragEndAnchor)
@@ -934,11 +1034,7 @@ namespace MozaControls
                 && !(LockFirstNodeX && _dragNode == 0)
                 && !(EndpointRangeMode && !isEndpoint))
             {
-                double w = _canvas?.ActualWidth ?? ActualWidth;
-                double plotW = Math.Max(1, w - PadLeft - PadRight);
-                double x01 = (p.X - PadLeft) / (0.98 * plotW);
-                double dataX = x01 * 100.0;
-                if (snap) dataX = Snap(dataX);
+                double dataX = PointerToDataX(p, snap);
 
                 double lo, hi;
                 if (EndpointRangeMode)
@@ -1136,6 +1232,12 @@ namespace MozaControls
                 SetValue(NodeYKeys[i], -10000.0);
                 SetValue(NodeValueKeys[i], string.Empty);
             }
+
+            // Points the drag owner holds are dimmed (see DragOwner).
+            var owner = _dragOwner;
+            for (int i = 0; i < 10; i++)
+                SetValue(NodeOpacityKeys[i], owner != null && i < nodeCount && !owner.CanDrag(i) ? LockedPointOpacity : 1.0);
+            SetValue(AnchorEndOpacityKey, owner != null && !owner.CanDrag(EndPoint) ? LockedPointOpacity : 1.0);
 
             // ---- Catmull-Rom spline ----
             // `real` holds every point the visible curve actually passes

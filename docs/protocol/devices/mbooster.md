@@ -2414,6 +2414,13 @@ through `PushFeelCurveResync`. Shown for an active pedal with the Clutch role
 (`MBoosterAutoBitePanel`); stored per pedal as `AutoBiteFeel` (null = never
 set). Pit House has no equivalent.
 
+**Modes** (`MBoosterAutoBiteMode`): Off, On, Manual, stored as `Enabled` +
+`Manual`, so a profile from before Manual reads as On. On peaks at the
+calibrated bite point, placed as below. Manual peaks at `ManualBitePct`, a
+travel position set on the graph: no calibration, source or mapping is
+involved in its curve. Picked the first time, it starts where On's peak is,
+else at 50 %.
+
 **Shape** (`MBoosterAutoBiteCurve`, Y in % of the Deadzone→Max Force span):
 a ramp from the Deadzone start point up to *Before* at `bite − Width`, 100 %
 (Max Force, so the slider sets the peak height) at the bite point, *After*
@@ -2476,7 +2483,7 @@ The graph's live dot goes back through the same mapping (see
 the clutch held at the bite point it sits on the peak.
 
 **Writes.** `AzomPlugin.ResolveMBoosterFeelCurve` picks the automatic curve
-when it applies (on, active Clutch, bite point known in travel), else the
+when it applies (On or Manual, active Clutch, bite point known in travel), else the
 stored `InputCurveY/X/EndY`, which are never overwritten. Every feel push
 goes through it: the UI's coalesced push, the Travel push, the connect and
 profile apply, and the data thread. The data thread checks every 250 ms and
@@ -2496,6 +2503,28 @@ locked): with load cell in the blend, output would dip after the force peak,
 and the bite point placed by that output would move with the curve it drives.
 Angle only also makes the output a function of travel alone, which is what
 lets the mapping be inverted.
+
+**Graph.** While the template is shown, the editor's `DragOwner`
+(`ICurveDragOwner`, `UI/MBoosterSettingsPanel.AutoBite.cs`) takes its drags,
+by the point the drag started on (the nodes renumber as the peak or Width
+moves): the node below the peak sets Width from its distance to the peak
+(within the 1..99 the end gaps leave) and Before from its height, the node
+above Width and After, the last point End, and on Manual the peak the bite
+point (X only; it stays at 100 %). The sliders follow. The other three nodes
+are held and dimmed, as is the whole stored curve while On has no bite point.
+
+**Clutch effects on Manual.** The mBooster tab's Bite Point and ShakeIt's
+Clutch Bite Point and Clutch Engine Vibration trigger at Manual's bite point
+instead of their own Calibrated/Manual pick
+(`MBoosterBitePointTrigger.BitePoint01`); their Trigger Input Level shows it,
+read-only. That takes it into the clutch source's units
+(`AzomPlugin.ClutchBiteManualPct`, data thread): its travel through the Sim
+Input Mapping (`OutputMappingOutputAt`, the inverse of
+`OutputMappingTravelAt`) is the pedal's output, what the *mBooster pedal*
+source reads; any other source goes back through the game's
+`MBoosterBitePointPedalMap` (`TryUnmap`: the first crossing between
+neighbouring seen bins that `TryMap` would interpolate across). Until the map
+covers it, the effects keep their own pick.
 
 ### Pedal Feel default curve shape and node X domain — REVISED (mBooster "Deadzone slider does nothing" report)
 
@@ -3702,7 +3731,7 @@ equivalent of `ImportPlan.TouchedMBoosters`.
 - 50 Hz effect worker — [`Devices/MBooster/MBoosterEffectWorker.cs`](../../../Devices/MBooster/MBoosterEffectWorker.cs)
 - Multi-device registry — [`Devices/MBooster/MozaMBoosterRegistry.cs`](../../../Devices/MBooster/MozaMBoosterRegistry.cs)
 - Calibration routines — [`Devices/MBooster/MBoosterCalibrationRunner.cs`](../../../Devices/MBooster/MBoosterCalibrationRunner.cs), UI in [`UI/SettingsControl.MBoosterCal.cs`](../../../UI/SettingsControl.MBoosterCal.cs)
-- Automatic bite point — [`AzomPlugin.MBoosterAutoBiteFeel.cs`](../../../AzomPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/SettingsControl.MBoosterAutoBite.cs`](../../../UI/SettingsControl.MBoosterAutoBite.cs)
+- Automatic bite point — [`AzomPlugin.MBoosterAutoBiteFeel.cs`](../../../AzomPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/MBoosterSettingsPanel.AutoBite.cs`](../../../UI/MBoosterSettingsPanel.AutoBite.cs)
 - Byte-exact frame expectations — [`tools/cmd-frame-mbooster-cal.txt`](../../../tools/cmd-frame-mbooster-cal.txt), checked with [`tools/cmd-frame`](../../../tools/cmd-frame) (`tools/cmd-frame --check tools/cmd-frame-mbooster-cal.txt`)
 - HID extension — [`Protocol/MozaHidReader.cs`](../../../Protocol/MozaHidReader.cs) (`MozaHidClass.MBooster` path)
 - Profile storage — [`Settings/MozaProfile.cs`](../../../Settings/MozaProfile.cs) (`MBoosterSettings` dict)
