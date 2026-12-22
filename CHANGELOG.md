@@ -44,6 +44,7 @@ All notable changes to the AZOM plugin are documented here.
 - **A late chunk from the wheel no longer costs a resend;** chunks that arrived ahead of it are kept, for the dashboard list, dashboard switches and uploads alike.
 - **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.
 - **The wheel's dashboard list survives the wheel reporting on both of its library sessions;** the two reports reset each other.
+- **A cancelled dashboard upload closes on the first try;** its close followed a gap the wheel ignores.
 
 ### Wheelbase, wheel and accessories
 

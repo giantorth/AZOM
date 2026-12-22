@@ -148,7 +148,11 @@ namespace Azom.Telemetry.Dashboard
         private readonly ManualResetEventSlim _endReceived = new(false);
 
         private int _inboundSeq;
-        private int _outboundSeq;
+        // Next free host seq on the upload session: data chunks and the
+        // closing END take it in order, never skipping one.
+        private int _outboundSeq = LegacyFirstSeq;
+        // Legacy wire formats send data from seq 1; Type02 rebases to open-seq + 3.
+        private const int LegacyFirstSeq = 1;
         private int _inboundMsgCount;
 
         // Dir-listing reassembler — wheel pushes a zlib-compressed directory
@@ -868,7 +872,7 @@ namespace Azom.Telemetry.Dashboard
             lock (_ftDeviceOpen) _ftDeviceOpen.Clear();
             ActiveSession = 0x04;
             _inboundSeq = 0;
-            _outboundSeq = 0;
+            _outboundSeq = LegacyFirstSeq;
             _inboundMsgCount = 0;
             _dirListingRefreshed = false;
             try { _inbox.Clear(); } catch { }
@@ -1107,15 +1111,7 @@ namespace Azom.Telemetry.Dashboard
         /// so the caller can advance <see cref="_outboundSeq"/>.
         /// </summary>
         private void EmitSubMsg(byte[] subMsg, byte sess, ref int seq, int interFrameDelayMs)
-        {
-            var frames = TierDefinitionBuilder.ChunkMessage(subMsg, sess, ref seq, _getTargetDevice());
-            foreach (var frame in frames)
-            {
-                if (ShouldStop()) return;
-                _sendAndTrackChunk(frame);
-                if (interFrameDelayMs > 0) Thread.Sleep(interFrameDelayMs);
-            }
-        }
+            => EmitSubMsgCapturing(subMsg, sess, ref seq, interFrameDelayMs);
 
         /// <summary>
         /// Variant of <see cref="EmitSubMsg"/> that returns the pre-built wire
@@ -1131,11 +1127,18 @@ namespace Azom.Telemetry.Dashboard
         /// </summary>
         private List<byte[]> EmitSubMsgCapturing(byte[] subMsg, byte sess, ref int seq, int interFrameDelayMs)
         {
+            int firstSeq = seq;
             var frames = TierDefinitionBuilder.ChunkMessage(subMsg, sess, ref seq, _getTargetDevice());
-            foreach (var frame in frames)
+            for (int i = 0; i < frames.Count; i++)
             {
-                if (ShouldStop()) return frames;
-                _sendAndTrackChunk(frame);
+                if (ShouldStop())
+                {
+                    // Only sent frames consume seqs: the END that closes a
+                    // stopped attempt must not land above a hole.
+                    seq = firstSeq + i;
+                    return frames;
+                }
+                _sendAndTrackChunk(frames[i]);
                 if (interFrameDelayMs > 0) Thread.Sleep(interFrameDelayMs);
             }
             return frames;
@@ -1252,13 +1255,12 @@ namespace Azom.Telemetry.Dashboard
                         (reclaimed ? " (stale-session close tried)" : "") + " — aborting upload");
                     return UploadOutcome.NoFtSession;
                 }
-                // Rebase outbound seq: EmitSubMsg starts at _outboundSeq + 1,
-                // and the first data chunk must go out at open-seq + 3. The
-                // inbound reassembler was reset by NoteDeviceInit.
-                _outboundSeq = openSeq + 2;
+                // Rebase outbound seq: the first data chunk must go out at
+                // open-seq + 3. The inbound reassembler was reset by NoteDeviceInit.
+                _outboundSeq = openSeq + 3;
                 MozaLog.Debug(
                     $"[AZOM] FT session 0x{uploadSess:X2} acquired (open-seq={openSeq}); " +
-                    $"first data chunk at seq {_outboundSeq + 1}");
+                    $"first data chunk at seq {_outboundSeq}");
             }
             else
             {
@@ -1318,7 +1320,7 @@ namespace Azom.Telemetry.Dashboard
             const int ProgressAckTimeoutMs = 60000;
             const int CompleteAckTimeoutMs = 60000;
 
-            int seq1 = _outboundSeq + 1;
+            int seq1 = _outboundSeq;
             var sm1Frames = EmitSubMsgCapturing(upload.SubMsg1PathRegistration, uploadSess, ref seq1, InterFrameDelayMs);
             _outboundSeq = seq1;
 
