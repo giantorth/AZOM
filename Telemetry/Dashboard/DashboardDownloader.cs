@@ -290,7 +290,7 @@ namespace Azom.Telemetry.Dashboard
                     while (sent < windowLimit)
                     {
                         _getConnection().Send(frames[sent]);
-                        _retransmitter.Track(frames[sent], anyDevice: true);
+                        _retransmitter.Track(frames[sent]);
                         sent++;
                     }
 

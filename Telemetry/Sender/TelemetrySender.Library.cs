@@ -237,7 +237,7 @@ namespace Azom.Telemetry
                         }
                         // Ack-tracked: the wheel fc-acks config-session chunks
                         // (lazily) and retransmits on dup-acks.
-                        SendAndTrackConfigChunk(frame);
+                        SendAndTrackChunk(frame);
                         sent++;
                     }
                     _session09Seq.Next = seq;
@@ -605,7 +605,7 @@ namespace Azom.Telemetry
                             _session09Seq.Next = firstSeq + sent;
                             return false;
                         }
-                        SendAndTrackConfigChunk(frame);
+                        SendAndTrackChunk(frame);
                         sent++;
                     }
                     _session09Seq.Next = seq;

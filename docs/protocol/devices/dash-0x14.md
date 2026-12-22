@@ -24,7 +24,10 @@ The CM2 (USB PID `0x0025`) connects in one of two topologies:
   model `S09 Display` (HW/SW `RS21-W08`, device type `01-02-08-06`).
 - **The CM2 is driven by the group-`0x43` telemetry session pipeline** — tier
   definitions on session `0x01`, value frames on session `0x02`, routed by
-  FlagByte. It acks host session opens with `fc:00` on sessions `0x01`/`0x02`.
+  FlagByte. It acks host session opens with `fc:00` on sessions `0x01`/`0x02`,
+  and acks every host data chunk there with a seq-bearing `fc:00` within ~6-12 ms
+  (`cm2.pcapng`, `cm2(1).pcapng`, base-bridged at `0x14`), so the plugin
+  retransmit-tracks CM2 chunks like the wheel's.
   For a base-bridged CM2 the whole pipeline targets dev `0x14`; PitHouse runs the
   session + value stream there and `0x14` answers with b2h session chunks
   (`cm2.pcapng` 2026-06-08).

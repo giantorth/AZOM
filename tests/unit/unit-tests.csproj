@@ -34,6 +34,7 @@
     <Compile Include="../../Telemetry/Display/Cm1DashboardCatalog.cs" Link="Linked/Cm1DashboardCatalog.cs" />
     <Compile Include="../../Telemetry/Display/Fsr1DisplayEmitter.cs" Link="Linked/Fsr1DisplayEmitter.cs" />
     <Compile Include="../../Telemetry/Display/Fsr1DashboardCatalog.cs" Link="Linked/Fsr1DashboardCatalog.cs" />
+    <Compile Include="../../Telemetry/Sessions/SessionRetransmitter.cs" Link="Linked/SessionRetransmitter.cs" />
   </ItemGroup>
 
 </Project>

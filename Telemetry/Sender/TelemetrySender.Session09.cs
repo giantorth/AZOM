@@ -256,7 +256,7 @@ namespace Azom.Telemetry
                 var frame = _sessionLife.SendSessionPrime(0x09, (ushort)seq);
                 _session09Seq.Next = seq + 1;
                 if (_session09SeqSeeded)
-                    _retransmitter.Track(frame, anyDevice: true);
+                    _retransmitter.Track(frame);
             }
         }
     }

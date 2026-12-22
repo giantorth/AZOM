@@ -87,9 +87,9 @@ namespace Azom.Telemetry
         /// Context C a denominator: "no inbound on this lane" is only evidence
         /// of a dead binding once we have actually driven the lane.
         ///
-        /// Covers the telemetry chunk wrappers (this, <see cref="SendRawFrame"/>
-        /// and the upload's <see cref="SendAndTrackTransferChunk"/>). The
-        /// downloader / RPC lanes send straight through the connection and are
+        /// Covers <see cref="SendAndTrackChunk"/> (telemetry, config session,
+        /// upload) and <see cref="SendRawFrame"/>. The downloader lane and the
+        /// 0x09 counter prime send straight through the connection and are
         /// not counted.</summary>
         private void NoteOutboundChunk(byte[] frame)
         {
@@ -100,27 +100,6 @@ namespace Azom.Telemetry
             {
                 BumpSessionCount(frame[6], outbound: true);
             }
-        }
-
-        /// <summary>Config-session variant: tracked regardless of target
-        /// device so CM2 config sends get retransmit protection too (the
-        /// broad wheel-only gate in Track stays for value-frame paths).</summary>
-        private void SendAndTrackConfigChunk(byte[] frame)
-        {
-            _connection.Send(frame);
-            _retransmitter.Track(frame, anyDevice: true);
-        }
-
-        /// <summary>File-transfer variant (dashboard upload): tracked regardless
-        /// of target device. The upload's flow control, frontier retransmits
-        /// and stall abort all run off the retransmit queue, so an untracked
-        /// CM2 chunk would leave the transfer with no window and no recovery.
-        /// The CM2 fc:00-acks data chunks cumulatively like the wheel.</summary>
-        private void SendAndTrackTransferChunk(byte[] frame)
-        {
-            NoteOutboundChunk(frame);
-            _connection.Send(frame);
-            _retransmitter.Track(frame, anyDevice: true);
         }
 
         /// <summary>

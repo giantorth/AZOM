@@ -1018,7 +1018,7 @@ namespace Azom.Telemetry
                 sendSessionAck: _sessionLife.SendSessionAck,
                 sendSessionEnd: _sessionLife.SendSessionEnd,
                 sendStaleSessionClose: _sessionLife.SendSessionClose,
-                sendAndTrackChunk: SendAndTrackTransferChunk,
+                sendAndTrackChunk: SendAndTrackChunk,
                 sendSessionOpen: _sessionLife.SendSessionOpen,
                 sendFileTransferActivate: _sessionLife.SendFileTransferActivate,
                 getRetransmitBacklog: () => Retransmitter.QueueSize,
