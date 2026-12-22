@@ -844,10 +844,11 @@ namespace Azom.Devices.Ui
                         System.Threading.Thread.Sleep(1500);
                     }
 
-                    // Arm BEFORE the verb: SendRpcCall blocks its full 2 s
-                    // timeout (sess=0x09 has no reply route) while the wheel's
-                    // confirm delta lands ~0.6 s in, so arming afterwards makes
-                    // the confirm hook miss the very delta it waits for.
+                    // Arm BEFORE the verb: SendRpcCall can block its full 2 s
+                    // timeout (the wheel answers with a state push, not a
+                    // reply) while the wheel's confirm delta lands ~0.6 s in,
+                    // so arming afterwards makes the confirm hook miss the
+                    // very delta it waits for.
                     ts.RemoveDashboardFromLibrary(dirName, id);
                     byte[]? reply = ts.SendRpcCall("completelyRemove", id);
                     MozaLog.Info(

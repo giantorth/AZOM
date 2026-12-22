@@ -676,10 +676,9 @@ namespace Azom.Telemetry
         }
 
         // RPC on 0x09/0x0a (host→device management). See RpcCallChannel.
-        // _session0aInbox is shared with the configJson handler (0x09/0x0a
-        // share reassembly machinery).
+        // Replies are reassembled by _configJson and routed back via
+        // ConfigJsonClient.OtherMessage.
         private RpcCallChannel _rpc = null!;
-        private readonly SessionDataReassembler _session0aInbox = new();
         // Session 0x03 inbound: 12-byte envelope tile-server state parser.
         private readonly TileServerStateParser _tileServerParser = new();
         public TileServerState? TileServerState => _tileServerParser.LastState;
@@ -1009,6 +1008,10 @@ namespace Azom.Telemetry
                 connection,
                 shouldAbort: () => _state == TelemetryState.Idle || !_connection.IsConnected,
                 getTargetDevice: () => _targetDeviceId);
+            _configJson.OtherMessage = blob =>
+            {
+                if (_rpc.HasWaiters) _rpc.HandleReply(blob);
+            };
             _uploader = new WheelUploadCoordinator(
                 connection,
                 shouldAbort: () => _state == TelemetryState.Idle || !_connection.IsConnected,

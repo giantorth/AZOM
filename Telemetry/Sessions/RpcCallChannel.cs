@@ -15,10 +15,9 @@ namespace Azom.Telemetry.Sessions
     /// same session in the same envelope and are routed back to the waiter by integer
     /// <c>id</c>.
     ///
-    /// Reassembly of the inbound chunk stream is owned by <c>TelemetrySender</c> (it
-    /// shares <see cref="SessionDataReassembler"/> with the configJson handler and
-    /// other session-0x0a observers); this class consumes already-decompressed blobs
-    /// via <see cref="HandleReply"/>.
+    /// Reassembly of the inbound chunk stream is owned by <c>ConfigJsonClient</c>
+    /// (one reassembler per config session, 0x09 and 0x0a); this class consumes the
+    /// already-decompressed non-state blobs via <see cref="HandleReply"/>.
     /// </summary>
     internal sealed class RpcCallChannel : IDisposable
     {
@@ -86,10 +85,8 @@ namespace Azom.Telemetry.Sessions
         /// </summary>
         /// <param name="sendEnvelope">Optional transport override: chunk + send
         /// the RPC envelope on the caller's session with the caller's seq
-        /// counter, returning false to abort. When the override targets a
-        /// session whose inbound stream is not routed to
-        /// <see cref="HandleReply"/> (e.g. the configJson session 0x09, whose
-        /// blobs feed the state parser), the call returns null after
+        /// counter, returning false to abort. The wheel often answers with a
+        /// state push and no direct reply, so the call can return null after
         /// <paramref name="timeoutMs"/> even when the wheel accepted it —
         /// callers must treat null as "no direct reply", not failure.
         /// Default (null) keeps the legacy session-0x0a path.</param>

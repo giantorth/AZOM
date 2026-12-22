@@ -35,6 +35,12 @@
     <Compile Include="../../Telemetry/Display/Fsr1DisplayEmitter.cs" Link="Linked/Fsr1DisplayEmitter.cs" />
     <Compile Include="../../Telemetry/Display/Fsr1DashboardCatalog.cs" Link="Linked/Fsr1DashboardCatalog.cs" />
     <Compile Include="../../Telemetry/Sessions/SessionRetransmitter.cs" Link="Linked/SessionRetransmitter.cs" />
+    <Compile Include="../../Telemetry/Dashboard/ConfigJsonClient.cs" Link="Linked/ConfigJsonClient.cs" />
+    <Compile Include="../../Telemetry/Dashboard/WheelDashboardState.cs" Link="Linked/WheelDashboardState.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 
 </Project>

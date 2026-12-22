@@ -20,7 +20,17 @@ namespace Azom.Telemetry.Dashboard
     /// </summary>
     public sealed class ConfigJsonClient
     {
-        private readonly SessionDataReassembler _deviceInbox = new();
+        // One reassembler per config session: 0x09 and 0x0a carry independent
+        // seq spaces, and a wheel whose 0x0a was primed pushes on both.
+        private readonly SessionDataReassembler _inbox09 = new();
+        private readonly SessionDataReassembler _inbox0a = new();
+        private const string Tag09 = "sess=0x09";
+        private const string Tag0a = "sess=0x0a";
+
+        /// <summary>Receives every decoded config-session message that is not a
+        /// state blob — the wheel's RPC replies, which ride the same session.
+        /// Set by the owning sender.</summary>
+        public Action<byte[]>? OtherMessage { get; set; }
         private WheelDashboardState? _lastState;
 
         // Cross-instance cache. The wheel's dashboard library (ConfigJsonList,
@@ -73,13 +83,14 @@ namespace Azom.Telemetry.Dashboard
         /// list lands rather than stopping on a stale cache.</summary>
         internal WheelDashboardState? LiveState => _lastState;
 
-        /// <summary>UTC ticks of the most recent forward gap on the device
-        /// inbox, or 0 if none observed. Used by the gap-recovery watchdog
-        /// to decide when to escalate from passive (wait for wheel auto-
-        /// retransmit) to active (prime+open-request).</summary>
-        public long LastForwardGapUtcTicks => _deviceInbox.LastForwardGapUtcTicks;
+        /// <summary>UTC ticks of the most recent forward gap still open on
+        /// either config session, or 0 if none. Used by the gap-recovery
+        /// watchdog to decide when to escalate from passive (wait for wheel
+        /// auto-retransmit) to active (prime+open-request).</summary>
+        public long LastForwardGapUtcTicks =>
+            Math.Max(_inbox09.LastForwardGapUtcTicks, _inbox0a.LastForwardGapUtcTicks);
 
-        /// <summary>Result of an <see cref="OnChunk(int, byte[], out int, string)"/> call.</summary>
+        /// <summary>Result of an <see cref="OnChunk(byte, int, byte[], out int)"/> call.</summary>
         public enum ChunkResult
         {
             /// <summary>Chunk accepted; no complete state yet (more chunks expected).</summary>
@@ -211,7 +222,8 @@ namespace Azom.Telemetry.Dashboard
         }
 
         /// <summary>
-        /// Feed one device→host config-session chunk payload. Detects when a
+        /// Feed one device→host chunk payload from config session
+        /// <paramref name="session"/> (0x09 or 0x0a). Detects when a
         /// chunk seq is missing and signals the
         /// caller to re-handshake — without this, a single dropped chunk under
         /// Wine SerialPort R/W contention silently corrupts the zlib stream and
@@ -220,24 +232,28 @@ namespace Azom.Telemetry.Dashboard
         /// is kept and <paramref name="ackSeq"/> is the pre-gap seq to ack so the
         /// wheel retransmits from the gap.
         /// </summary>
-        public ChunkResult OnChunk(int seq, byte[] chunkPayload, out int ackSeq, string tag = "sess=0x09")
+        public ChunkResult OnChunk(byte session, int seq, byte[] chunkPayload, out int ackSeq)
         {
-            bool accepted = _deviceInbox.AddChunk(seq, chunkPayload, tag);
+            var inbox = session == 0x0a ? _inbox0a : _inbox09;
+            bool accepted = inbox.AddChunk(seq, chunkPayload, session == 0x0a ? Tag0a : Tag09);
             // Cumulative ack value (pre-gap on a forward gap, -1 = none). Read
             // before decoding: draining the buffer resets the high-water mark,
             // but the chunk that completed the message still needs its ack.
-            ackSeq = _deviceInbox.HighWaterSeq;
+            ackSeq = inbox.HighWaterSeq;
             if (!accepted)
                 return ChunkResult.GapDetected;
             // One chunk can complete more than one message: the wheel packs the
-            // next message's head behind the previous one. Non-state messages
-            // (RPC replies) are consumed by TryDecompress and skipped here.
+            // next message's head behind the previous one.
             var result = ChunkResult.Buffered;
             byte[]? decomp;
-            while ((decomp = _deviceInbox.TryDecompress()) != null)
+            while ((decomp = inbox.TryDecompress()) != null)
             {
                 var state = WheelStateParser.Parse(decomp, out var missing);
-                if (state == null) continue;
+                if (state == null)
+                {
+                    OtherMessage?.Invoke(decomp);
+                    continue;
+                }
                 // TitleId=4 pushes are deltas — merge into the prior state so the
                 // cached inventory doesn't collapse to the last delta.
                 lock (s_stateLock)
@@ -296,7 +312,8 @@ namespace Azom.Telemetry.Dashboard
         /// </summary>
         public void ClearBuffer()
         {
-            _deviceInbox.Clear();
+            _inbox09.Clear();
+            _inbox0a.Clear();
         }
 
         /// <summary>
@@ -307,7 +324,7 @@ namespace Azom.Telemetry.Dashboard
         /// </summary>
         public void HardReset()
         {
-            _deviceInbox.Clear();
+            ClearBuffer();
             lock (s_stateLock)
             {
                 _lastState = null;

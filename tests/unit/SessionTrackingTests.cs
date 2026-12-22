@@ -1,9 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Text;
+using Azom.Telemetry.Dashboard;
 using Azom.Telemetry.Sessions;
 
 namespace UnitTests
 {
-    /// <summary>Retransmit tracking per target device.</summary>
+    /// <summary>Retransmit tracking per target device, and per-session config
+    /// reassembly (0x09 and 0x0a run separate seq spaces).</summary>
     public static class SessionTrackingTests
     {
         private static byte[] DataFrame(byte device, byte session, int seq)
@@ -29,6 +33,58 @@ namespace UnitTests
             var r = new SessionRetransmitter();
             r.Track(frame);
             Assert.Equal(0, r.QueueSize, "queue");
+        }
+
+        // Chunk payloads as the dispatcher hands them over: slice + 4-byte CRC trailer.
+        private static List<byte[]> Chunks(byte[] msg, int size)
+        {
+            var list = new List<byte[]>();
+            for (int i = 0; i < msg.Length; i += size)
+            {
+                int n = Math.Min(size, msg.Length - i);
+                var c = new byte[n + 4];
+                Array.Copy(msg, i, c, 0, n);
+                list.Add(c);
+            }
+            return list;
+        }
+
+        // A wheel pushing on both config sessions: interleaving must not read as a
+        // restart of either stream, each ack is its own session's high-water mark, and
+        // the RPC reply reaches OtherMessage.
+        public static void TestConfigSessionsReassembleSeparately()
+        {
+            var state = Zlib.Envelope(Encoding.UTF8.GetBytes(
+                "{\"TitleId\":1,\"configJsonList\":[\"Core\",\"Grids\"],\"rootDirPath\":\"/home/moza\"}"));
+            var reply = Zlib.Envelope(Encoding.UTF8.GetBytes("{\"completelyRemove()\":\"\",\"id\":10}"));
+            var s09 = Chunks(state, 8);
+            var s0a = Chunks(reply, 8);
+            Assert.True(s09.Count > 2 && s0a.Count > 2, "both span several chunks");
+
+            var client = new ConfigJsonClient { CacheKey = 0xEE };
+            client.HardReset();
+            var others = new List<byte[]>();
+            client.OtherMessage = others.Add;
+            bool ready = false;
+            for (int i = 0; i < Math.Max(s09.Count, s0a.Count); i++)
+            {
+                if (i < s09.Count)
+                {
+                    var res = client.OnChunk(0x09, 100 + i, s09[i], out int ack);
+                    Assert.Equal(100 + i, ack, $"0x09 ack {i}");
+                    ready |= res == ConfigJsonClient.ChunkResult.StateReady;
+                }
+                if (i < s0a.Count)
+                {
+                    client.OnChunk(0x0a, 5 + i, s0a[i], out int ack);
+                    Assert.Equal(5 + i, ack, $"0x0a ack {i}");
+                }
+            }
+            Assert.True(ready, "0x09 state decoded");
+            Assert.Equal("Core,Grids", string.Join(",", client.LastState!.ConfigJsonList), "configJsonList");
+            Assert.Equal(1, others.Count, "RPC replies routed");
+            Assert.True(Encoding.UTF8.GetString(others[0]).Contains("\"id\":10"), "reply body");
+            client.HardReset();
         }
     }
 }

@@ -201,7 +201,6 @@ namespace Azom.Telemetry
         internal WheelUploadCoordinator Uploader => _uploader;
         internal ConfigJsonClient ConfigJson => _configJson;
         internal RpcCallChannel Rpc => _rpc;
-        internal SessionDataReassembler Session0aInbox => _session0aInbox;
         internal TileServerStateParser TileServerParser => _tileServerParser;
         internal ManualResetEventSlim AckReceived => _sessionLife.AckReceived;
         internal ManualResetEventSlim MgmtResponseEvent => _mgmtResponseEvent;

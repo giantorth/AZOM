@@ -721,7 +721,6 @@ namespace Azom.Telemetry
             // A high-water mark left from this session would silently drop every
             // next-session tile-server chunk at or below it as a retransmit.
             lock (_tileServerHighestSeq) _tileServerHighestSeq.Clear();
-            try { _session0aInbox.Clear(); } catch { }
             // Reset so StartTelemetryIfReady() won't skip us on re-enable
             _framesSent = 0;
 

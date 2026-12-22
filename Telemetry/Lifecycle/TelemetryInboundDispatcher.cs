@@ -16,10 +16,6 @@ namespace Azom.Telemetry.Lifecycle
     {
         private readonly TelemetrySender _sender;
 
-        // Reassembler log tags, shared so the per-chunk path doesn't format them.
-        private const string Sess09Tag = "sess=0x09";
-        private const string Sess0aTag = "sess=0x0a";
-
         public TelemetryInboundDispatcher(TelemetrySender sender)
         {
             _sender = sender;
@@ -268,9 +264,9 @@ namespace Azom.Telemetry.Lifecycle
             // configJson state push. Older firmware: 0x09. 2026-04+: 0x0a —
             // the modern session with live reconciliation (PitHouse uses it
             // exclusively). When both primes get answered the wheel pushes on
-            // BOTH; latch onto 0x0a at the first sight of it and stop feeding
-            // 0x09 chunks into the shared reassembler (two interleaved seq
-            // spaces corrupt it). Wheels that never speak 0x0a stay on 0x09.
+            // BOTH, each in its own seq space, so ConfigJsonClient reassembles
+            // them separately. RPC replies ride the same sessions and leave
+            // through ConfigJsonClient.OtherMessage.
             if (session == 0x09 || session == 0x0a)
             {
                 if (session == 0x09) _sender._session09InboundSeq = seq;
@@ -290,8 +286,7 @@ namespace Azom.Telemetry.Lifecycle
                 // gap that stays at the pre-gap value, so the wheel sees the
                 // missing-chunk ack window and auto-retransmits.
                 _sender.Watchdog.NoteConfigJsonChunkArrived();
-                var result = _sender.ConfigJson.OnChunk(
-                    seq, chunkPayload, out int ackSeq, session == 0x09 ? Sess09Tag : Sess0aTag);
+                var result = _sender.ConfigJson.OnChunk(session, seq, chunkPayload, out int ackSeq);
                 if (ackSeq >= 0)
                     _sender.SendSessionAckInternal(session, (ushort)ackSeq);
 
@@ -334,21 +329,6 @@ namespace Azom.Telemetry.Lifecycle
                 else if (result == ConfigJsonClient.ChunkResult.GapDetected)
                 {
                     _sender.Watchdog.HandleConfigJsonGap(session, seq);
-                }
-            }
-
-            // Session 0x0a: RPC reply channel. Ack already sent above (shared
-            // handler with configJson); don't double-ack. Own reassembler: the
-            // configJson one is shared with 0x09. TryDecompress consumes each
-            // complete message and keeps the next one's head if it rode along.
-            if (session == 0x0a
-                && _sender.Session0aInbox.AddChunk(seq, chunkPayload, Sess0aTag))
-            {
-                byte[]? replyBlob;
-                while ((replyBlob = _sender.Session0aInbox.TryDecompress()) != null)
-                {
-                    if (_sender.Rpc.HasWaiters)
-                        _sender.Rpc.HandleReply(replyBlob);
                 }
             }
 
