@@ -666,38 +666,9 @@ namespace Azom
                 _deviceManager.ReadSettings(StatusPollCommands);
 
             // Device detection probes — only sent until each device is found.
-            //
-            // Dash / handbrake / pedals use PitHouse-style empty presence
-            // probes (`0x00 dev=<id>` → `0x80 dev=<swap>`). They are not
-            // tracked by PendingResponseTracker, so an absent device costs one
-            // 5-byte frame per tick instead of a retransmitted settings read.
-            // OnPresenceProbeAck (from OnMessageReceived) flips DetectionState
-            // and starts the per-device settings read batch.
-            //
-            // Hub stays on the cmd-specific read path because hub shares
-            // device id 0x12 with the wheelbase main controller — an empty
-            // probe to 0x12 always ACKs from the base and can't distinguish.
             if (!DetectionState.NewWheelDetected && !DetectionState.OldWheelDetected)
                 _deviceManager.ProbeWheelDetection();
-            // Bridged dash: probed every tick, detected or not — the ACK is its liveness
-            // heartbeat for the miss counter above (a standalone-USB CM2 has no 0x14).
-            _deviceManager.SendPresenceProbe(MozaProtocol.DeviceDash);
-            // Also re-probe when the flag rode a persistent-wire reload but End()
-            // cleared the owner: the ACK is the only thing that re-points it (and,
-            // for pedals, re-arms the routed-mBooster probe — see MarkPedalsDetected).
-            // Closes as soon as an owner is recorded. HGP/SGP need no equivalent —
-            // their gate below is already owner-keyed.
-            if (!DetectionState.HandbrakeDetected || DetectionState.HandbrakeOwner == null)
-                _deviceManager.SendPresenceProbe(MozaProtocol.DeviceHandbrake);
-            if (!DetectionState.PedalsDetected || DetectionState.PedalsOwner == null)
-                _deviceManager.SendPresenceProbe(MozaProtocol.DevicePedals);
-            // HGP/SGP attached to the base's peripheral port (dev 0x1A). A shifter on
-            // its own USB port is found by MozaStandalonePeripheralRegistry instead;
-            // one behind the Universal Hub answers on the dedicated hub pipe. Gate on
-            // THIS pipe's slot being unresolved — a standalone HGP/SGP elsewhere must
-            // not suppress the base-slot probe (both can be attached at once).
-            if (DetectionState.ShifterModelForOwner(_deviceManager) == Devices.ShifterModelKind.Unknown)
-                _deviceManager.SendPresenceProbe(MozaProtocol.DeviceHPattern);
+            SendPeripheralPresenceProbes();
             // No hub port-status poll on the wheelbase connection — a Universal Hub
             // is found by the dedicated hub connection on its own port, never by
             // sending hub commands to a device we already know is a wheelbase.
@@ -820,6 +791,41 @@ namespace Azom
                 _deviceManager.ReadSettings(DeviceProber.HubReadCommands);
             else if (_connectionCoordinator?.PrimaryBoundToHub == true)
                 _deviceManager.ReadSetting("hub-port2-loss");
+        }
+
+        /// <summary>
+        /// PitHouse-style empty presence probes (<c>0x00 dev=&lt;id&gt;</c> →
+        /// <c>0x80 dev=&lt;swap&gt;</c>) for the dash, handbrake, pedals and shifter
+        /// behind the primary pipe; sent each poll tick and at connect. Untracked, so an
+        /// absent device costs one 5-byte frame instead of a retransmitted settings
+        /// read. OnPresenceProbeAck flips DetectionState and starts the device's
+        /// settings reads.
+        ///
+        /// Hub stays on the cmd-specific read path because hub shares device id 0x12
+        /// with the wheelbase main controller — an empty probe to 0x12 always ACKs
+        /// from the base and can't distinguish.
+        /// </summary>
+        internal void SendPeripheralPresenceProbes()
+        {
+            // Bridged dash: probed every tick, detected or not — the ACK is its liveness
+            // heartbeat for the dash miss counter (a standalone-USB CM2 has no 0x14).
+            _deviceManager.SendPresenceProbe(MozaProtocol.DeviceDash);
+            // Also re-probe when the flag rode a persistent-wire reload but End()
+            // cleared the owner: the ACK is the only thing that re-points it (and,
+            // for pedals, re-arms the routed-mBooster probe — see MarkPedalsDetected).
+            // Closes as soon as an owner is recorded. HGP/SGP need no equivalent —
+            // their gate below is already owner-keyed.
+            if (!DetectionState.HandbrakeDetected || DetectionState.HandbrakeOwner == null)
+                _deviceManager.SendPresenceProbe(MozaProtocol.DeviceHandbrake);
+            if (!DetectionState.PedalsDetected || DetectionState.PedalsOwner == null)
+                _deviceManager.SendPresenceProbe(MozaProtocol.DevicePedals);
+            // HGP/SGP attached to the base's peripheral port (dev 0x1A). A shifter on
+            // its own USB port is found by MozaStandalonePeripheralRegistry instead;
+            // one behind the Universal Hub answers on the dedicated hub pipe. Gate on
+            // THIS pipe's slot being unresolved — a standalone HGP/SGP elsewhere must
+            // not suppress the base-slot probe (both can be attached at once).
+            if (DetectionState.ShifterModelForOwner(_deviceManager) == Devices.ShifterModelKind.Unknown)
+                _deviceManager.SendPresenceProbe(MozaProtocol.DeviceHPattern);
         }
 
         internal int _unmatched;   // Interlocked (two dispatch threads increment it)

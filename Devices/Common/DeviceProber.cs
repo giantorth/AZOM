@@ -426,6 +426,8 @@ namespace Azom.Devices
             if (!_plugin.DashIsCm1 && DeviceDefinitionDeployer.DeployDashboard(_connection.DiscoveredPid))
                 _plugin.DeviceDefinitionDeployed = true;
             _plugin.HardwareApplier.ApplyDashToHardware();
+            // The Dash tab's RPM indicator mode shows the dash's stored value.
+            _deviceManager.ReadSetting("dash-rpm-indicator-mode");
             MozaLog.Info(bridgedDash
                 ? "[AZOM] Dashboard detected (bridged dash at 0x14 — provisionally deployed the CM2 profile, probing display identity)"
                 : "[AZOM] Dashboard detected");

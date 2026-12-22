@@ -346,6 +346,9 @@ namespace Azom.Devices
         /// <summary>
         /// Send detection probes for all candidate wheel IDs simultaneously.
         /// Much faster than cycling through IDs one at a time (~2s vs ~12s worst case).
+        /// Untracked: all ids but the wheel's go unanswered (see
+        /// docs/protocol/identity/wheel-probe-sequence.md), and the callers re-send
+        /// each poll tick until a wheel locks.
         /// </summary>
         public void ProbeWheelDetection()
         {
@@ -363,9 +366,9 @@ namespace Azom.Devices
 
             foreach (var id in WheelIdCandidates)
             {
-                ReadSettingForDevice("wheel-telemetry-mode", id);
+                ReadSettingUntracked("wheel-telemetry-mode", id);
                 if (full || id == MozaProtocol.DeviceBase)
-                    ReadSettingForDevice("wheel-rpm-value1", id);
+                    ReadSettingUntracked("wheel-rpm-value1", id);
             }
             if (!full) return;
 
@@ -374,8 +377,8 @@ namespace Azom.Devices
             // group but not the telemetry-mode / rpm-value settings groups. Only
             // the new-protocol wheel ids (0x17, 0x15); the base (0x13) answers this
             // as base-model-name and ES (0x18) via es-wheel-model-name.
-            ReadSettingForDevice("wheel-model-name", MozaProtocol.DeviceWheel);
-            ReadSettingForDevice("wheel-model-name", MozaProtocol.DeviceWheel15);
+            ReadSettingUntracked("wheel-model-name", MozaProtocol.DeviceWheel);
+            ReadSettingUntracked("wheel-model-name", MozaProtocol.DeviceWheel15);
         }
 
         /// <summary>
@@ -384,6 +387,7 @@ namespace Azom.Devices
         /// answering there after the rim comes off, so the poll-miss watchdog never
         /// fires. A wheel locked on 0x15/0x17 goes silent when removed and the
         /// watchdog re-detects; Pit House sends no reads to the empty ids (herve069).
+        /// Untracked like <see cref="ProbeWheelDetection"/>; PollStatus re-sends it.
         /// </summary>
         public void ProbeOtherWheelIds()
         {
@@ -392,8 +396,8 @@ namespace Azom.Devices
             foreach (var id in WheelIdCandidates)
             {
                 if (id == _wheelDeviceId) continue;
-                ReadSettingForDevice("wheel-telemetry-mode", id);
-                ReadSettingForDevice("wheel-rpm-value1", id);
+                ReadSettingUntracked("wheel-telemetry-mode", id);
+                ReadSettingUntracked("wheel-rpm-value1", id);
             }
         }
 
@@ -424,19 +428,6 @@ namespace Azom.Devices
         private static readonly int[] ReadRetryBackoffMs =
             { 200, 400, 800, 1600, 3200, 6400, 10000 };
 
-        public bool ReadSettingForDevice(string commandName, byte deviceId)
-        {
-            if (!_connection.IsConnected) return false;
-            var cmd = MozaCommandDatabase.Get(commandName);
-            if (cmd == null) return false;
-            var msg = cmd.BuildReadMessage(deviceId);
-            if (msg == null) return false;
-            _connection.SendDeviceCommand(msg);
-            Tracker?.Track(
-                cmd.Name, msg, ReadRetryBackoffMs);
-            return true;
-        }
-
         public bool ReadSetting(string commandName)
         {
             if (!_connection.IsConnected) return false;
@@ -457,13 +448,16 @@ namespace Azom.Devices
         /// backoff, so re-tracking one name faster than its own backoff piles
         /// retransmits on top of the poll. A dropped reply here should cost one
         /// graph sample, not start a retry storm — the next tick re-asks anyway.
+        /// Also for the wheel-id probes, which name one command across several ids.
         /// </summary>
-        public bool ReadSettingUntracked(string commandName)
+        /// <param name="deviceId">Explicit target id; null addresses the command's
+        /// DeviceType as usual.</param>
+        public bool ReadSettingUntracked(string commandName, byte? deviceId = null)
         {
             if (!_connection.IsConnected) return false;
             var cmd = MozaCommandDatabase.Get(commandName);
             if (cmd == null) return false;
-            var msg = cmd.BuildReadMessage(GetDeviceId(cmd.DeviceType));
+            var msg = cmd.BuildReadMessage(deviceId ?? GetDeviceId(cmd.DeviceType));
             if (msg == null) return false;
             _connection.SendDeviceCommand(msg);
             return true;

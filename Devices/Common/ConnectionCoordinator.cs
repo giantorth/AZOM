@@ -144,9 +144,9 @@ namespace Azom.Devices
                     if (!PrimaryBoundToHub)
                         _deviceManager.ReadSettings(AzomPlugin.StatusPollCommands);
                     _deviceManager.ProbeWheelDetection();
-                    _deviceManager.ReadSetting("dash-rpm-indicator-mode");
-                    _deviceManager.ReadSetting("handbrake-direction");
-                    _deviceManager.ReadSetting("pedals-throttle-dir");
+                    // Settings reads only once a device answers its probe: absent
+                    // ones would sit in the pending tracker for 60 s.
+                    _plugin.SendPeripheralPresenceProbes();
                     // Hub detection normally belongs to the dedicated hub connection
                     // (its own port). The exception is the hub-ONLY case: the primary
                     // is itself bound to the hub, the dedicated hub connection can't
@@ -625,8 +625,6 @@ namespace Azom.Devices
             if (r.Name == "wheel-telemetry-mode" || r.Name == "wheel-rpm-value1")
             {
                 Interlocked.CompareExchange(ref _hubWheelSeenUtcTicks, DateTime.UtcNow.Ticks, 0);
-                // Ack the tracked probe so it stops retransmitting on the hub pipe.
-                _hubManager.PendingResponses?.NoteResponse(r.Name);
                 return;
             }
 

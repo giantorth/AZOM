@@ -19,13 +19,12 @@ namespace Azom.Protocol
     /// session; with sunset it stops after 60 s and PollStatus retracks become
     /// silent no-ops. <see cref="Clear"/> is called on serial disconnect and
     /// wheel hot-swap so a different hardware variant gets fresh attempts. A
-    /// response for a sunset name lifts it: names are shared across device IDs,
-    /// so probes to absent IDs can sunset a name the attached device answers.
+    /// response for a sunset name lifts it.
     ///
     /// Re-tracking the same <c>expectedName</c> while still pending replaces
-    /// the frame — callers that probe multiple device IDs with the same command
-    /// name (<c>ProbeWheelDetection</c>) rely on that — but keeps the entry's
-    /// age and attempt count, so a name re-polled every few seconds still sunsets.
+    /// the frame but keeps the entry's age and attempt count, so a name
+    /// re-polled every few seconds still sunsets. Keyed by name only, so a read
+    /// fanned out to several device IDs must go untracked.
     /// </summary>
     public sealed class PendingResponseTracker
     {
