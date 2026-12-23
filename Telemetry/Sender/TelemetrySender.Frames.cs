@@ -246,9 +246,10 @@ namespace Azom.Telemetry
                     12 => Group40(new byte[] { 0x28, 0x00, 0x00 }),
                     // Byte-identical to the wheel-knob-signal-mode0 READ frame
                     // (MozaCommandDatabase sub-id { 42, 0 } + 1 payload byte), so the
-                    // reply resolves to that command name — see the seed-once note in
-                    // MozaData.StoreKnobSignalMode. Kept: the wheel answers it 86 % of
-                    // the time and it is part of the engagement conversation.
+                    // reply resolves to that command name, which is why that answer
+                    // never sets a mode (MozaData.NoteKnobSignalModeAnswer). Kept: the
+                    // wheel answers it 86 % of the time and it is part of the
+                    // engagement conversation.
                     13 => Group40(new byte[] { 0x2A, 0x00, 0x00 }),
                     _ => null,
                 };

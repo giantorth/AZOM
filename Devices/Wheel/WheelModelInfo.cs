@@ -70,6 +70,13 @@ namespace Azom.Devices
         public int KnobEncoderCount { get; }
 
         /// <summary>
+        /// Firmware takes per-encoder signal mode (<c>2A [N]</c>) on a rim the plugin never
+        /// reads, so no read answer can report it. Elsewhere the <c>2A</c> answers or the
+        /// heartbeat <c>RotaryMode</c> lines do.
+        /// </summary>
+        public bool PerEncoderSignalMode { get; }
+
+        /// <summary>
         /// Per-knob individual LED counts for the Group 3 (Rotary) ring LEDs.
         /// Array length == KnobCount. Null when the wheel has no per-LED ring control.
         /// CS Pro: [12,12,12,12] (48 total). KS Pro: [12,12,8,12,12] (56 total).
@@ -325,13 +332,12 @@ namespace Azom.Devices
             // wheel never answers that probe); the 0x42 sender is started instead via
             // the explicit AzomPlugin.IsFsr1DisplayWheel bypass. The 10 RPM + 10
             // button LEDs use the standard group-0x3F SimHub LED path unchanged.
-            // knobEncoderCount 5 is owner-confirmed, but this rim reads NOTHING back
-            // (BuildNewWheelLedReadCommands returns empty for FSR1 — its param store
-            // wedges), so wheel-knob-signal-mode never answers and the UI cannot know
-            // whether the firmware supports per-knob mode. It therefore offers the
-            // legacy wheel-wide All-Rotaries selector rather than five chips. Writes
-            // still go out on user edit, which is PitHouse's own model for this rim.
-            ("FSR",     "FSR V1",     new WheelModelInfo(10, 10, false, null, 0, hasDisplay: false, knobEncoderCount: 5)),
+            // knobEncoderCount 5 is owner-confirmed. This rim reads nothing back
+            // (BuildNewWheelLedReadCommands returns empty for FSR1, as its param store
+            // wedges), so per-encoder support is catalogued: its heartbeat logs
+            // RotaryMode 0..4 and the legacy 0A write only flips Param 19 bit 6
+            // (bundle M4VYS6J6). Writes go out on user edit only, PitHouse's model.
+            ("FSR",     "FSR V1",     new WheelModelInfo(10, 10, false, null, 0, hasDisplay: false, knobEncoderCount: 5, perEncoderSignalMode: true)),
             // VGS (Vision GS): has the display-rotation IMU — supportsDisplayRotation:true
             // exposes the off/smooth/immediate rotation-mode control (session-0x02 FF
             // kind=5 push). Verified from VGS PitHouse captures.
@@ -394,8 +400,9 @@ namespace Azom.Devices
             ("ES",      "ES",         new WheelModelInfo(10, 0,  false, null, 0, hasDisplay: false, hasSleepLight: false, knobEncoderCount: 0)),
         };
 
-        public WheelModelInfo(int rpmLedCount, int buttonLedCount, bool hasFlagLeds, int[]? buttonLedMap, int knobCount = 0, int[]? knobRingLeds = null, bool? hasDisplay = null, int browSegmentSize = 0, bool hasSleepLight = true, int maxLedFps = 0, bool usesLegacyRpmTelemetry = false, int[]? knobSignalModeOrder = null, bool supportsDisplayRotation = false, int knobEncoderCount = -1, bool supportsMultiDial = false, int[]? multiDialKnobs = null, string[]? multiDialThumbWheels = null, (int Left, int Right)[]? multiDialFixedPairs = null, int[]? knobRingRotation = null, bool legacyParamStore = false, bool buttonLedsDimmingOnly = false)
+        public WheelModelInfo(int rpmLedCount, int buttonLedCount, bool hasFlagLeds, int[]? buttonLedMap, int knobCount = 0, int[]? knobRingLeds = null, bool? hasDisplay = null, int browSegmentSize = 0, bool hasSleepLight = true, int maxLedFps = 0, bool usesLegacyRpmTelemetry = false, int[]? knobSignalModeOrder = null, bool supportsDisplayRotation = false, int knobEncoderCount = -1, bool supportsMultiDial = false, int[]? multiDialKnobs = null, string[]? multiDialThumbWheels = null, (int Left, int Right)[]? multiDialFixedPairs = null, int[]? knobRingRotation = null, bool legacyParamStore = false, bool buttonLedsDimmingOnly = false, bool perEncoderSignalMode = false)
         {
+            PerEncoderSignalMode = perEncoderSignalMode;
             LegacyParamStore = legacyParamStore;
             ButtonLedsDimmingOnly = buttonLedsDimmingOnly;
             KnobRingRotation = knobRingRotation;

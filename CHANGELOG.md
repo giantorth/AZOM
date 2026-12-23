@@ -63,6 +63,9 @@ All notable changes to the AZOM plugin are documented here.
 - **The CS V2P wheel is named MOZA CS V2P instead of MOZA CS V2;** with individual wheel recognition on, its Control Mapper mappings need to be made again.
 - **A device page's value box takes a comma decimal and snaps to the slider's step;** it rejected "5,5" and rounded fractional settings to whole numbers.
 - **No pending-response warning at connect for devices that aren't attached;** the wheel probes and the dash, handbrake and pedal reads retried for a minute.
+- **FSR V1 knobs each get their own Button/Knob selector;** its single All Rotaries switch never changed them.
+- **Knob Button/Knob selectors show the mode each knob is really in;** taken from the wheel's own report, as the value read back could be wrong.
+- **A new profile's multi-mode dial starts from the wheel's own setting again;** since 1.7.8 it started unset.
 
 ### mBooster pedals
 

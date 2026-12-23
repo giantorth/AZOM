@@ -12,10 +12,11 @@ namespace Azom.Devices
     /// </summary>
     internal sealed class MultiDialCoordinator
     {
-        // Wheel heartbeat line carrying Table 2 Param 62. Anchored on the line end
-        // so a line split across log frames can't yield a truncated number.
+        // Wheel heartbeat line carrying Table 2 Param 62. Lines arrive joined and
+        // without the '\n'; anchored on the end so a merged line can't yield a
+        // truncated number.
         private static readonly Regex s_rotaryMultiFunctionRe =
-            new Regex(@"RotaryMultiFunction\s+(\d+)\s*[\r\n]", RegexOptions.Compiled);
+            new Regex(@"RotaryMultiFunction\s+(\d+)\s*$", RegexOptions.Compiled);
 
         private readonly AzomPlugin _plugin;
         private readonly ProfileCoordinator _profiles;

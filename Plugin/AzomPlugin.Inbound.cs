@@ -48,9 +48,16 @@ namespace Azom
             // switches. See docs/protocol/devices/wheel-0x17.md § Group 0x42.
             if (fromWheel && IsFsr1DisplayWheel)
                 _fsr1Cm1Mapping.TryFollowFsr1DashboardLog(text);
-            // Wheel heartbeat reports the multi-mode dial word (Table 2 Param 62).
+            // Wheel heartbeat reports the multi-mode dial word (Table 2 Param 62) and
+            // each encoder's signal mode (Param 19).
             if (fromWheel)
+            {
                 _multiDial.FollowHeartbeat(text);
+                // RotaryMode is the signal mode's only trustworthy readback, so it (not
+                // the 2A read) primes the write cache.
+                if (_data != null && _data.FollowRotaryModeHeartbeat(text, out int fw, out int mode))
+                    _hardwareApplier.PrimeWheelCfgFromDevice($"wheel-knob-signal-mode{fw}", mode, readCommand: null);
+            }
             // Logged alongside the 3f 71 08 03 calibration result handled below.
             if (fromWheel && text.Contains("Paddle Calib Success"))
                 _data?.NotePaddleCalibResult(0x03);

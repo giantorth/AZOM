@@ -112,13 +112,17 @@ namespace Azom.Hardware
         /// UI. The plugin wrote 8-12 of them per connect. On the FSR1 — whose param
         /// store wedges into an unrecoverable read-failure storm (wheel-0x17.md
         /// § Param-store wedge) — that difference is the whole ballgame.
+        ///
+        /// <paramref name="readCommand"/> null = the wheel reports this key on its own
+        /// (heartbeat <c>RotaryMode</c>); its next report is the verify, so nothing is re-read.
         /// </summary>
-        internal void PrimeWheelCfgFromDevice(string key, long deviceValue, string readCommand)
+        internal void PrimeWheelCfgFromDevice(string key, long deviceValue, string? readCommand)
         {
             var p = s_wheelCfg.Prime(key, deviceValue, WheelCfgIdentity());
             switch (p.Action)
             {
                 case CfgPrimeAction.Verify:
+                    if (readCommand == null) return;
                     // Don't fight a write that hasn't had time to land — but don't trust it
                     // either: re-read once it should have, so a write that never reached the
                     // wheel is caught (bundle TPEA51GB: the telemetry sender's start flushed the
@@ -147,8 +151,9 @@ namespace Azom.Hardware
                 catch (System.Exception ex) { MozaLog.Warn($"[AZOM] wheel-cfg re-assert '{key}': {ex.Message}"); }
             });
             // Confirm the re-assert landed; a miss re-asserts again, up to the cache's budget.
-            ScheduleCfgVerify(key, readCommand,
-                WheelCfgFlushDelayMs + DeviceCfgCache.AdoptQuietMs + DeviceCfgCache.VerifySlackMs, ReadWheelCfg);
+            if (readCommand != null)
+                ScheduleCfgVerify(key, readCommand,
+                    WheelCfgFlushDelayMs + DeviceCfgCache.AdoptQuietMs + DeviceCfgCache.VerifySlackMs, ReadWheelCfg);
         }
 
         private void ReadWheelCfg(string readCommand) => _deviceManager.ReadSetting(readCommand);
@@ -381,10 +386,11 @@ namespace Azom.Hardware
         /// The FSR1 is the one wheel we deliberately read NOTHING back from — its param
         /// store wedges into a permanent read-failure storm (wheel-0x17.md § Param-store
         /// wedge), so <c>DeviceProber.BuildNewWheelLedReadCommands</c> returns an empty
-        /// list for it. That makes <see cref="PrimeWheelCfgFromDevice"/> inert here (it
-        /// can only prime keys the wheel reports), so every connect re-asserted the whole
-        /// idle/sleep-light family from the profile — 8 commands, 2 of which reached
-        /// flash, on a wheel that bricks its display from exactly that wear.
+        /// list for it. That leaves <see cref="PrimeWheelCfgFromDevice"/> only the
+        /// heartbeat's RotaryMode keys here (it can only prime keys the wheel reports), so
+        /// every connect re-asserted the whole idle/sleep-light family from the profile —
+        /// 8 commands, 2 of which reached flash, on a wheel that bricks its display from
+        /// exactly that wear.
         ///
         /// PitHouse's own behaviour is the model: it never writes this family on connect
         /// and only writes when the user changes a control. The wheel persists the values
@@ -1101,7 +1107,8 @@ namespace Azom.Hardware
                 // capability evidence here — it lives in this wheel page's store, so a
                 // value >= 0 means the user set it on THIS
                 // rim's page, which only happens when the UI offered the control,
-                // which only happens when the wheel answered the read. Same reasoning
+                // which only happens when the wheel showed that capability (or is
+                // catalogued with it, WheelModelInfo.PerEncoderSignalMode). Same reasoning
                 // as the paddle/clutch/stick block below. A capability gate would
                 // also mis-fire on ordering: DeviceProber issues the signal-mode
                 // reads just BEFORE the first-sight ApplyProfile, so the answers land

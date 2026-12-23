@@ -738,8 +738,12 @@ namespace Azom.UI
                 if ((knobSigMask & (1 << k)) != 0) swept = k + 1;
             string catEnc = model.KnobEncoderCount >= 0
                 ? model.KnobEncoderCount.ToString(CultureInfo.InvariantCulture) : "—";
+            // per-knob = five selectors vs the legacy All-Rotaries one (0A, which only
+            // flips Param 19 bit 6 on per-encoder firmware).
+            string perKnob = d.WheelKnobSignalModeSupported ? "yes"
+                           : model.PerEncoderSignalMode ? "catalog" : "no";
             sb.AppendLine($"Knob encoders:  catalog={catEnc} swept={swept} mask=0x{knobSigMask:X2} "
-                          + $"knob-mode={(d.WheelKnobModeSupported ? "yes" : "no")}");
+                          + $"per-knob={perKnob} knob-mode={(d.WheelKnobModeSupported ? "yes" : "no")}");
             int mask = plugin.DetectionState?.WheelLedGroupMask ?? 0;
             var present = new List<string>();
             for (int g = 2; g <= 4; g++) if ((mask & (1 << g)) != 0) present.Add(g.ToString(CultureInfo.InvariantCulture));
@@ -765,7 +769,7 @@ namespace Azom.UI
                              : ""));
             // Per-encoder BUTTON/KNOB signal mode (0=Buttons, 1=Knob). Four views, because
             // they are known to disagree: the profile's wish (overlay), the wheel's own
-            // 2A [fw] readback (data), and what the write cache thinks is in the register.
+            // heartbeat RotaryMode report (data), and what the write cache thinks is in the register.
             // `fw` is the firmware index the write addresses — it is NOT the logical knob
             // on CS Pro / KS Pro (WheelModelInfo.KnobSignalModeOrder). The wheel stores all
             // of them in one bitmask it also logs as "Table 2, Param 19 Written: N" in the

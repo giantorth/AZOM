@@ -221,6 +221,13 @@ namespace Azom.Devices.Ui
         private bool HasKnobEncoders()
             => ResolveKnobEncoderCount() > 0 || (_data?.WheelKnobModeSupported ?? false);
 
+        // Per-encoder BUTTON/KNOB instead of the legacy All-Rotaries selector: the wheel
+        // showed it (2A answers, heartbeat RotaryMode), or the model is catalogued with
+        // it because the plugin never reads that rim (FSR V1).
+        private bool PerKnobSignalMode()
+            => (_data?.WheelKnobSignalModeSupported ?? false)
+               || (_plugin?.WheelModelInfo?.PerEncoderSignalMode ?? false);
+
         // Which segment a mouse event landed on, or -1 if it missed the items.
         private static int SegmentIndexFromSource(SegmentedControl chip, object source)
         {
@@ -248,7 +255,7 @@ namespace Azom.Devices.Ui
         internal void SyncKnobSignalChips()
         {
             if (!_wiKnobsBuilt || _wiKnobSignalSets == null || _data == null) return;
-            bool perKnob = _data.WheelKnobSignalModeSupported;
+            bool perKnob = PerKnobSignalMode();
             int encoderCount = ResolveKnobEncoderCount();
             var ov = _plugin?.ActiveWheelProfile;
             var model = _plugin?.WheelModelInfo;

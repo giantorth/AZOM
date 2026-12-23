@@ -279,7 +279,7 @@ namespace Azom.Devices.Ui
                     WiClutchPointSlider.Value = Math.Max(0, Math.Min(100, clutchPoint));
                     WiClutchPointValue.Text   = $"{clutchPoint}%";
 
-                    bool perKnob = _data.WheelKnobSignalModeSupported;
+                    bool perKnob = PerKnobSignalMode();
                     // Legacy "All Rotaries" panel: visible only when the wheel HAS
                     // encoders but does NOT support per-knob signal mode. Without the
                     // encoder check, a wheel that answered neither read would still

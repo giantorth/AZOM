@@ -385,9 +385,10 @@ namespace Azom
         // otherwise indistinguishable — and that distinction is what decides whether the
         // legacy All-Rotaries selector is offered on a wheel with no per-knob support.
         public volatile bool WheelKnobModeSupported;
-        // Per-rotary-encoder signal mode (newer firmware). 0=Buttons, 1=Knob. -1 = unknown/no response yet.
+        // Per-rotary-encoder signal mode by logical knob, from the wheel heartbeat
+        // (FollowRotaryModeHeartbeat). 0=Buttons, 1=Knob. -1 = not reported yet.
         public readonly int[] WheelKnobSignalModes = { -1, -1, -1, -1, -1 };
-        // True once at least one per-knob response has arrived, indicating firmware supports [42, N].
+        // True once the wheel answered a [42, N] read or logged a per-encoder RotaryMode.
         public volatile bool WheelKnobSignalModeSupported;
 
         // Bit n set => the wheel answered wheel-knob-signal-mode for LOGICAL knob n,
@@ -414,31 +415,47 @@ namespace Azom
                          ref _wheelKnobSignalModeMask, prev | bit, prev) != prev);
         }
 
-        // Store a wheel-knob-signal-mode{firmwareIndex} response into the slot for
-        // the LOGICAL knob it controls. Most wheels are identity; the KS Pro
-        // firmware addresses signal modes in a different order than its LED groups
-        // (firmware 0..4 → physical knobs 1,5,4,2,3), so map through the model's
-        // KnobSignalModeOrder. WheelModelName is always resolved before signal-mode
-        // reads are issued (DeviceProber gates them on the known model).
-        //
-        // SEED-ONCE: the value slot is filled only while still -1. The telemetry
-        // widget poll emits `40 17 2A 00 00` (TelemetrySender.Frames.cs), which is
-        // byte-identical to the wheel-knob-signal-mode0 read, so its reply lands
-        // here every cycle and would otherwise rewrite logical knob 0 behind the
-        // user's back. The readback is untrustworthy anyway: bundle WDCZXZ83 has the
-        // wheel reporting fw0=1 nine seconds before a write proved that bit clear
-        // in its own Table 2 Param 19 mask (docs/protocol/devices/wheel-0x17.md).
-        // The capability latches below stay unconditional — they only record that
-        // the encoder answered at all.
-        private void StoreKnobSignalMode(int firmwareIndex, int value)
+        // A wheel-knob-signal-mode{firmwareIndex} answer proves the encoder index is
+        // configurable. Its VALUE is not the mode (wheel-0x17.md § rotary-signal-mode:
+        // WDCZXZ83 / 9YB420DH contradict the heartbeat and Param 19), and the telemetry
+        // widget poll `40 17 2A 00 00` (TelemetrySender.Frames.cs) is byte-identical to
+        // the fw-0 read, so its reply lands here every cycle. The mode comes from
+        // FollowRotaryModeHeartbeat. The firmware index maps to the LOGICAL knob through
+        // KnobSignalModeOrder (KS Pro fw 0..4 → knobs 1,5,4,2,3); WheelModelName is
+        // resolved before these reads go out (DeviceProber gates them on the model).
+        private void NoteKnobSignalModeAnswer(int firmwareIndex)
         {
             int logical = Devices.WheelModelInfo.FromModelName(WheelModelName)
                 .SignalModeLogicalKnob(firmwareIndex);
-            if (logical >= 0 && logical < WheelKnobSignalModes.Length
-                && WheelKnobSignalModes[logical] < 0)
-                WheelKnobSignalModes[logical] = value;
             SetKnobSignalModePresent(logical);
             WheelKnobSignalModeSupported = true;
+        }
+
+        // Heartbeat line "RotaryMode <fw>:<v>" (wheel_diag.c Release Heartbeat Log, once a
+        // minute, one per firmware index): the wheel's real Param 19 bit, which tracks
+        // every write, so it overwrites. Lines arrive joined, without the '\n'.
+        private static readonly System.Text.RegularExpressions.Regex s_rotaryModeRe =
+            new System.Text.RegularExpressions.Regex(@"RotaryMode\s+(\d+):([01])\s*$",
+                System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>True when <paramref name="line"/> was a RotaryMode report, with its
+        /// firmware index and mode for the write-cache prime.</summary>
+        public bool FollowRotaryModeHeartbeat(string line, out int firmwareIndex, out int mode)
+        {
+            firmwareIndex = mode = -1;
+            if (line.IndexOf("RotaryMode", System.StringComparison.Ordinal) < 0) return false;
+            // The fw → logical map needs the model; a heartbeat before it is skipped.
+            string model = WheelModelName;
+            if (string.IsNullOrEmpty(model)) return false;
+            var m = s_rotaryModeRe.Match(line);
+            if (!m.Success || !int.TryParse(m.Groups[1].Value, out int fw)) return false;
+            int logical = Devices.WheelModelInfo.FromModelName(model).SignalModeLogicalKnob(fw);
+            if (logical < 0 || logical >= WheelKnobSignalModes.Length) return false;
+            firmwareIndex = fw;
+            mode = m.Groups[2].Value[0] - '0';
+            WheelKnobSignalModes[logical] = mode;
+            WheelKnobSignalModeSupported = true;
+            return true;
         }
         public volatile int WheelStickMode;
         // True when firmware uses the new 1-byte stick mode (0=none,1=left,2=right,3=both).
@@ -1228,11 +1245,11 @@ namespace Azom
                 case "wheel-paddles-mode":           WheelPaddlesMode = value - 1; break; // raw 1/2/3 → display 0/1/2
                 case "wheel-clutch-point":           WheelClutchPoint = value; break;
                 case "wheel-knob-mode":              WheelKnobMode = value; WheelKnobModeSupported = true; break;
-                case "wheel-knob-signal-mode0":      StoreKnobSignalMode(0, value); break;
-                case "wheel-knob-signal-mode1":      StoreKnobSignalMode(1, value); break;
-                case "wheel-knob-signal-mode2":      StoreKnobSignalMode(2, value); break;
-                case "wheel-knob-signal-mode3":      StoreKnobSignalMode(3, value); break;
-                case "wheel-knob-signal-mode4":      StoreKnobSignalMode(4, value); break;
+                case "wheel-knob-signal-mode0":      NoteKnobSignalModeAnswer(0); break;
+                case "wheel-knob-signal-mode1":      NoteKnobSignalModeAnswer(1); break;
+                case "wheel-knob-signal-mode2":      NoteKnobSignalModeAnswer(2); break;
+                case "wheel-knob-signal-mode3":      NoteKnobSignalModeAnswer(3); break;
+                case "wheel-knob-signal-mode4":      NoteKnobSignalModeAnswer(4); break;
                 case "wheel-stick-mode":             WheelStickMode = value; break;
                 case "wheel-rpm-indicator-mode":     WheelRpmIndicatorMode = value - 1; break; // raw 1/2/3 → display 0/1/2
                 case "wheel-get-rpm-display-mode":  WheelRpmDisplayMode = value; break;
@@ -1656,9 +1673,8 @@ namespace Azom
             WheelDevicePresence = 0;
             // Knob-encoder capability is per-rim and must not survive a swap: a CS Pro's
             // four answers would otherwise draw four selectors on a 2-encoder rim. The
-            // per-knob signal-mode VALUES clear with it, because StoreKnobSignalMode is
-            // seed-once — left set, the previous rim's modes would pin this mirror for
-            // the rest of the session and the new rim's own sweep could never fill it.
+            // per-knob signal-mode VALUES clear with it, or the previous rim's modes
+            // would show until the new rim's first heartbeat (up to a minute).
             // The overlay stays the truth for any knob the user has actually set.
             System.Threading.Interlocked.Exchange(ref _wheelKnobSignalModeMask, 0);
             for (int i = 0; i < WheelKnobSignalModes.Length; i++)

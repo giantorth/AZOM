@@ -151,11 +151,8 @@ namespace Azom
                 ["wheel-paddles-mode"]            = "wheel-paddles-mode",
                 ["wheel-clutch-point"]            = "wheel-clutch-point",
                 ["wheel-knob-mode"]               = "wheel-knob-mode",
-                ["wheel-knob-signal-mode0"]       = "wheel-knob-signal-mode0",
-                ["wheel-knob-signal-mode1"]       = "wheel-knob-signal-mode1",
-                ["wheel-knob-signal-mode2"]       = "wheel-knob-signal-mode2",
-                ["wheel-knob-signal-mode3"]       = "wheel-knob-signal-mode3",
-                ["wheel-knob-signal-mode4"]       = "wheel-knob-signal-mode4",
+                // Not wheel-knob-signal-modeN: that read isn't the mode (wheel-0x17.md
+                // § rotary-signal-mode). The heartbeat RotaryMode primes those keys.
             };
 
         private static bool TryPrimableWheelCfgKey(string name, out string cacheKey) =>
