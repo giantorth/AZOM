@@ -9,7 +9,7 @@
   - **`0x0E/03` notification codes** `00 01 03 04 0D` (not mode numbers).
   - **`0x27` per-actuator block** (8 floats, first ≈ 1000) and **`0x1F/09`** (always 0): meaning unknown.
   - **`0x22/09` record 0** (265 Hz, gain 0.00018, constant) — which haptic effect; and the gain ↔ slider mapping of the engine harmonics (sliders were never moved under capture).
-  - **Lighting table `0x1E/0B`** parameter names: the lighting page was never exercised; only the shape (3 global bytes + 3 zones × 8 params with RGB values) is known.
+  - **Lighting table `0x1E/0B`**: the lighting page was never exercised; what colour zones 4, 5 and 6 each stand for and the meaning of the zone 0–2 bytes are unknown (zones 4–6 hold one RGB value per actuator port).
   - **Mode 2 as a streaming target**: only discrete `0x1E/07` slider setpoints were captured (9 frames / 73 s). The plugin now streams setpoints on change at up to 10 Hz per axis while SimHub's Manual control or Hop-in is active, and the controller (fw 2.35) follows with its own slow ramp; whether it accepts and smooths a stream at game rates is still untested — relevant to any host-side-cueing integration (e.g. SimHub's Motion plugin, [`../simhub.md`](../simhub.md) § Motion plugin).
   - **HID interface** of the controller: enumerated, never used by Motion Manager. Report descriptor not captured.
 -

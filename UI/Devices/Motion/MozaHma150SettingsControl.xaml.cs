@@ -24,10 +24,9 @@ namespace Azom.Integration.Motion
         private static readonly MotionCorner[] Corners =
             { MotionCorner.FrontLeft, MotionCorner.FrontRight, MotionCorner.RearLeft, MotionCorner.RearRight };
 
-        // Lighting: global brightness is zone 3 param 1; zones 4–6 carry their colour in params 3–6.
+        // Lighting: global brightness is zone 3 param 1; zones 4–6 carry one colour per actuator port, param = port.
         private const byte BrightnessZone = 3, BrightnessParam = 1;
         private static readonly byte[] ColorZones = { 4, 5, 6 };
-        private const byte ColorParamFirst = 3, ColorParamLast = 6;
 
         private readonly DispatcherTimer _timer;
         private readonly Dictionary<int, ComboBox> _cornerCombos = new Dictionary<int, ComboBox>();
@@ -77,7 +76,9 @@ namespace Azom.Integration.Motion
             var lane = Lane;
             if (lane == null) return;
             lane.ReadLighting(BrightnessZone, BrightnessParam);
-            foreach (var zone in ColorZones) lane.ReadLighting(zone, ColorParamFirst);
+            foreach (var zone in ColorZones)
+                for (byte port = 1; port <= MozaMotionProtocol.PortCount; port++)
+                    lane.ReadLighting(zone, port);
         }
 
         private void Refresh()
@@ -140,7 +141,7 @@ namespace Azom.Integration.Motion
                 _tactileBox!.Text = tactile >= 0 ? tactile.ToString(CultureInfo.CurrentCulture)
                     : s.HapticIntensity.HasValue ? (s.HapticIntensity.Value * 100).ToString("0", CultureInfo.CurrentCulture) : "";
             }
-            RefreshLighting(lane);
+            RefreshLighting(lane, s);
             // The rig length comes from the controller, read after connecting or rewritten by Apply.
             ShowMcPivot();
         }
@@ -412,12 +413,19 @@ namespace Azom.Integration.Motion
             }
         }
 
-        private void RefreshLighting(MozaMotionController? lane)
+        /// <summary>The zone's colour on the first populated port; null until read.</summary>
+        private static byte[]? ZoneColor(MozaMotionController lane, MotionControllerSnapshot? s, byte zone)
+        {
+            var port = s?.Ports.FirstOrDefault(p => p.Present == true);
+            return port == null ? null : lane.GetLighting(zone, (byte)port.Port);
+        }
+
+        private void RefreshLighting(MozaMotionController? lane, MotionControllerSnapshot? s)
         {
             if (lane == null) return;
             foreach (var kv in _zoneSwatches)
             {
-                var v = lane.GetLighting(kv.Key, ColorParamFirst);
+                var v = ZoneColor(lane, s, kv.Key);
                 if (v != null && v.Length >= 3)
                     kv.Value.Background = Devices.Ui.WheelUiHelpers.GetCachedBrush(v[0], v[1], v[2]);
             }
@@ -436,12 +444,14 @@ namespace Azom.Integration.Motion
         {
             var lane = Lane;
             if (lane == null) return;
-            var current = lane.GetLighting(zone, ColorParamFirst) ?? new byte[] { 0, 0, 0 };
+            var current = ZoneColor(lane, lane.Snapshot(), zone);
+            if (current == null || current.Length < 3) current = new byte[] { 0, 0, 0 };
             var dialog = new UI.ColorPickerDialog(current[0], current[1], current[2]) { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() != true) return;
             var rgb = new[] { dialog.SelectedR, dialog.SelectedG, dialog.SelectedB };
-            for (byte p = ColorParamFirst; p <= ColorParamLast; p++)
-                lane.WriteLighting(zone, p, rgb);
+            // Empty ports get black, as Motion Manager writes them.
+            foreach (var p in lane.Snapshot().Ports)
+                lane.WriteLighting(zone, (byte)p.Port, p.Present == false ? new byte[3] : rgb);
         }
 
         private void PortSelfTest_Click(object sender, RoutedEventArgs e)
