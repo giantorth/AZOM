@@ -23,10 +23,9 @@ using static Azom.Devices.Haptics.HapticsMath;
 namespace Azom.Integration
 {
     /// <summary>
-    /// ShakeIt port of the mBooster tab's Bite Point
-    /// (<c>MBoosterEffectWorker.UpdateBitePointRequest</c>): same trigger, waveform,
-    /// tone and 20 ms phase steps. The effect gain is Intensity; the mBooster worker
-    /// scales gain by the same 0.10 ceiling. The tone is Frequency, or with Engine
+    /// A pulse as the clutch passes its bite point (<see cref="MBoosterBitePointTrigger"/>),
+    /// rippling in 20 ms phase steps. The effect gain is Intensity; the mBooster worker
+    /// scales gain by its 0.10 ceiling. The tone is Frequency, or with Engine
     /// RPM a fraction of the engine's revolutions per second (SimHub's tone
     /// renderer plays a CustomEffect's TargetFrequency). Also offered to bass shakers and plain
     /// motors (OutputMode.Any).
@@ -85,8 +84,8 @@ namespace Azom.Integration
 
         /// <summary>
         /// Ripple rate, Hz. Before it existed the ripple played the tone's beat
-        /// against 50 Hz; set it to that (MBoosterUiConstants.BitePointLegacyPulseRateHz,
-        /// 10 for 40 Hz) for the old output.
+        /// against 50 Hz; set it to that
+        /// (10 for 40 Hz) for the old output.
         /// </summary>
         public int PulseRateHz { get; set; } = MBoosterUiConstants.BitePointPulseRateDefaultHz;
 

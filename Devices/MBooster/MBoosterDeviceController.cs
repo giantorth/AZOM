@@ -3389,11 +3389,10 @@ namespace Azom.Devices.MBooster
         public void SetThresholdTestActive(bool on, int pedalIndex = 0) =>
             SetTestActive(MBoosterTestEffect.Threshold, on, pedalIndex);
 
-        /// <summary>Turn Bite Point's (Clutch-only) sustained test toggle on/off for
-        /// pedal <paramref name="pedalIndex"/> — same live-tracking and always-allow-off
-        /// semantics as SetThresholdTestActive.</summary>
-        public void SetBitePointTestActive(bool on, int pedalIndex = 0) =>
-            SetTestActive(MBoosterTestEffect.BitePoint, on, pedalIndex);
+        /// <summary>Turn the Pedal Feel segment effects' (Clutch-only) sustained test
+        /// toggle on/off for pedal <paramref name="pedalIndex"/>.</summary>
+        public void SetSegmentTestActive(bool on, int pedalIndex = 0) =>
+            SetTestActive(MBoosterTestEffect.SegmentEffects, on, pedalIndex);
 
         /// <summary>
         /// Forces Travel End and Max Threshold to their full-fade values

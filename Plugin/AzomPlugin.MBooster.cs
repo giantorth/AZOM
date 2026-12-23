@@ -238,6 +238,7 @@ namespace Azom
                 && c.NaturalFrictionPct < 0
                 && c.DampingPressPct < 0 && c.DampingReleasePct < 0
                 && c.AutoBiteFeel == null && !c.AutoDeadzone
+                && (c.SegmentEffects == null || c.SegmentEffects.Count == 0)
                 && c.SegmentedDamping.Divider1Pressed < 0 && c.SegmentedDamping.Divider2Pressed < 0
                 && c.SegmentedDamping.Seg1Pressed < 0 && c.SegmentedDamping.Seg2Pressed < 0 && c.SegmentedDamping.Seg3Pressed < 0
                 && c.SegmentedDamping.Divider1Released < 0 && c.SegmentedDamping.Divider2Released < 0
@@ -346,6 +347,8 @@ namespace Azom
                      || fa.WidthPct != into.AutoBiteFeel.WidthPct || fa.BeforePct != into.AutoBiteFeel.BeforePct
                      || fa.AfterPct != into.AutoBiteFeel.AfterPct || fa.EndPct != into.AutoBiteFeel.EndPct))
                 conflicts.Add(label + "AutoBiteFeel");
+            if (into.SegmentEffects == null) into.SegmentEffects = from.SegmentEffects;
+            else if (from.SegmentEffects != null) conflicts.Add(label + "SegmentEffects");
             // A bool has no unset state: on in either copy stays on.
             into.AutoDeadzone |= from.AutoDeadzone;
 

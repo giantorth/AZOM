@@ -1235,5 +1235,12 @@ namespace Azom.Resources
         public static string Option_EngineFrequencyRpm => Get("Option_EngineFrequencyRpm");
         public static string Option_FrequencyFixed => Get("Option_FrequencyFixed");
         public static string SliderLabel_RpmFraction => Get("SliderLabel_RpmFraction");
+        public static string Label_SegmentEffects => Get("Label_SegmentEffects");
+        public static string SliderLabel_BuildUp => Get("SliderLabel_BuildUp");
+        public static string SliderLabel_JudderRateHz => Get("SliderLabel_JudderRateHz");
+        public static string SliderLabel_JudderDepth => Get("SliderLabel_JudderDepth");
+        public static string SliderLabel_FrictionRoughness => Get("SliderLabel_FrictionRoughness");
+        public static string SliderLabel_HoldStrength => Get("SliderLabel_HoldStrength");
+        public static string SliderLabel_EngineLoad => Get("SliderLabel_EngineLoad");
     }
 }

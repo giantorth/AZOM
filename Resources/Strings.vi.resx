@@ -1179,4 +1179,11 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Vòng tua động cơ</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Cố định</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Tỉ lệ vòng tua (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Hiệu ứng đoạn</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Tăng dần (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Tần số giật (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Độ giật (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Độ nhám (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Độ mạnh khi giữ yên (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Tải động cơ (%)</value></data>
 </root>

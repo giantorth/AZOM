@@ -1178,4 +1178,11 @@ Id: {2}</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>엔진 회전수</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>고정</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>회전수 비율 (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>구간 효과</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>점진 증가 (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>저더 주기 (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>저더 (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>거칠기 (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>정지 시 강도 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>엔진 부하 (%)</value></data>
 </root>

@@ -16,6 +16,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Wheelbase haptics pause while the wheel is off;** LFE and the gearshift bump stop when an attached wheel is removed and resume when it's back (Options, on by default).
 - **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
 - **mBooster Automatic bite point Manual mode;** drag the Pedal Feel peak to set the bite point the clutch effects trigger at, and the points beside it and the last point for Width, Before, After and End.
+- **mBooster clutch effects on Pedal Feel segments;** click a segment of the graph to set how it feels on Press and on Release, so the engine is felt grabbing at the bite point, with ShakeIt as the vibration source too.
 
 ## Changed
 
@@ -28,7 +29,9 @@ All notable changes to the AZOM plugin are documented here.
 - **The Hub tab is merged into the Status tab;** devices are listed as a tree under the wheelbase, hub, S12 or mBooster they connect through, with each occupied hub port and its link loss, and the chained and passive pedals behind each mBooster.
 - **Connection off releases every MOZA device;** the CM2 dash, HMA150, mBooster, S12, standalone pedals, handbrake, shifters, FCS and HID inputs are let go too, not only the wheelbase, AB9 and hub.
 - **Clutch Engine Vibration plays at engine RPM and only in gear;** Frequency picks Engine RPM (default) or the Min/Max Range, and Min pedal travel keeps it still with no foot on the pedal.
-- **Clutch Bite Point can follow engine RPM;** Frequency picks Fixed or Engine RPM, played at a set RPM fraction, on the mBooster tab and in the ShakeIt effect, whose tone moves from SimHub's output into the effect.
+- **Clutch Bite Point can follow engine RPM;** Frequency picks Fixed or Engine RPM, played at a set RPM fraction, in the ShakeIt effect, whose tone moves from SimHub's output into the effect.
+- **mBooster Clutch Bite Point card is replaced by the Pedal Feel segment effects;** calibration status and reset move under Automatic bite point, and the pulse's settings aren't carried over.
+- **mBooster Automatic bite point's End of travel defaults to 100 %;** the pedal returns faster.
 
 ## Fixed
 

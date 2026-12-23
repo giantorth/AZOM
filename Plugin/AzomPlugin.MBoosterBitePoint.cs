@@ -68,7 +68,6 @@ namespace Azom
         // Effective source last applied by SyncBitePointSource, as int; -1 = none yet.
         private int _bitePointAppliedSource = -1;
         // Handed to the mBooster workers so a HID clutch is read live each motor tick.
-        private Func<double>? _bitePointLiveClutch;
 
         /// <summary>The calibration in use as the UI shows it.</summary>
         internal readonly struct BitePointInfo
@@ -490,12 +489,6 @@ namespace Azom
             if (string.IsNullOrEmpty(vehicle)) vehicle = nd?.CarModel;
             if (!string.IsNullOrEmpty(vehicle)) _currentBitePointVehicle = vehicle;
         }
-
-        /// <summary>The worker's live clutch reader for the current source; null = use the snapshot value.</summary>
-        internal Func<double>? BitePointLiveClutchReader =>
-            BitePointSource == MBoosterBitePointSource.HidAxis
-                ? _bitePointLiveClutch ??= () => TryGetBitePointClutchPosition(out double p) ? p : double.NaN
-                : null;
 
         /// <summary>Data thread: read the clutch source, refresh the current value, learn from standing starts.</summary>
         private void UpdateClutchBitePoint(PluginManager pluginManager, ref GameData data)

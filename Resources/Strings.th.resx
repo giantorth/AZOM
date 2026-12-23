@@ -1178,4 +1178,11 @@ Id: {2}</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>รอบเครื่องยนต์</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>คงที่</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>สัดส่วนรอบเครื่อง (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>เอฟเฟกต์ของช่วง</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>การเพิ่มแรงทีละน้อย (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>อัตราการสั่นกระตุก (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>การสั่นกระตุก (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>ความหยาบ (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>ความแรงเมื่อหยุดนิ่ง (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>ภาระเครื่องยนต์ (%)</value></data>
 </root>

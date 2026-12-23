@@ -54,6 +54,7 @@ namespace Azom.UI
             {
                 InitializeComponent();
                 BindCurveEditors();
+                MBoosterInputCurveEditor.LineClicked += OnMBoosterFeelLineClicked;
             }
             _trace = new PedalTrace(MBoosterPedalTraceViz);
             if (hostScrolls) UnwrapBody();

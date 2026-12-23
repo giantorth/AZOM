@@ -1178,4 +1178,11 @@ Id: {2}</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Στροφές κινητήρα</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Σταθερή</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Ποσοστό στροφών (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Εφέ τμήματος</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Κλιμάκωση (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Ρυθμός τραντάγματος (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Τράνταγμα (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Τραχύτητα (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Ένταση σε ακινησία (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Φορτίο κινητήρα (%)</value></data>
 </root>

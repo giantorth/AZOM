@@ -1179,4 +1179,11 @@ Id: {2}</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>发动机转速</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>固定</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>转速比例 (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>分段效果</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>渐强 (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>抖动频率 (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>抖动 (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>粗糙度 (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>静止时强度 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>发动机负载 (%)</value></data>
 </root>

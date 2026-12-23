@@ -1186,4 +1186,11 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Engine RPM</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixed</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>RPM fraction (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Segment effects</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Build-up (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Judder rate (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Judder (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Roughness (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Strength when still (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Engine load (%)</value></data>
 </root>

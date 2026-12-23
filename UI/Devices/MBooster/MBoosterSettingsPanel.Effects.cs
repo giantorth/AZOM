@@ -280,6 +280,7 @@ namespace Azom.UI
             // Same gate as AzomPlugin.TryAutoBiteFeelCurve.
             bool clutchFeel = isClutch && (CurrentMBoosterController()?.IsAxisMotorized(_mboosterEffectPedalIndex) ?? false);
             MBoosterAutoBitePanel.Visibility = clutchFeel ? Visibility.Visible : Visibility.Collapsed;
+            MBoosterSegmentPanel.Visibility = clutchFeel ? Visibility.Visible : Visibility.Collapsed;
 
             // Max Force/Deadzone slider bounds are role-scoped: Throttle and
             // Clutch are both much lighter springs than a brake's load cell,
@@ -330,13 +331,6 @@ namespace Azom.UI
             MBoosterLockupCard.Visibility = brakeOnlyEffectVisibility;
             MBoosterThresholdCard.Visibility = brakeOnlyEffectVisibility;
             MBoosterBrakeFadeCard.Visibility = brakeOnlyEffectVisibility;
-
-            // Bite Point is the opposite — Clutch-only (tactile feedback at
-            // the clutch's engagement point has no meaning for Brake or
-            // Throttle), hidden for both of those and shown only for
-            // Clutch. See MBoosterEffectWorker.UpdateBitePointRequest for
-            // the matching worker-level role gate.
-            MBoosterBitePointCard.Visibility = isClutch ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // Force every device-gated mBooster panel visible for the no-hardware
@@ -355,6 +349,7 @@ namespace Azom.UI
             MBoosterEffectsPassiveNote.Visibility = Visibility.Collapsed;
             MBoosterLoadCellPanel.Visibility = Visibility.Visible;
             MBoosterAutoBitePanel.Visibility = Visibility.Visible;
+            MBoosterSegmentPanel.Visibility = Visibility.Visible;
             MBoosterTravelEndstopPanel.Visibility = Visibility.Visible;
             MBoosterDeadzoneMaxForcePanel.Visibility = Visibility.Visible;
             MBoosterNaturalFrictionPanel.Visibility = Visibility.Visible;
@@ -363,7 +358,6 @@ namespace Azom.UI
             MBoosterLockupCard.Visibility = Visibility.Visible;
             MBoosterThresholdCard.Visibility = Visibility.Visible;
             MBoosterBrakeFadeCard.Visibility = Visibility.Visible;
-            MBoosterBitePointCard.Visibility = Visibility.Visible;
             // No real role to resolve without hardware — Brake-shaped bounds
             // are as good a demo default as any (matches this panel's other
             // "show everything" choices above).
@@ -740,185 +734,6 @@ namespace Azom.UI
         {
             if (_suppressEvents) return;
             CurrentMBoosterController()?.SetThresholdTestActive(MBoosterThresholdTestToggle.IsChecked == true, _mboosterEffectPedalIndex);
-        }
-
-        // Bite Point (Clutch-only) — tactile feedback while the clutch is
-        // near its bite point. See MBoosterEffectWorker.UpdateBitePointRequest
-        // for the zone logic and the hard Clutch-role gate.
-        private void MBoosterBitePointEnable_Changed(object sender, RoutedEventArgs e)
-        {
-            if (_suppressEvents) return;
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).Enabled = MBoosterBitePointEnable.IsChecked == true;
-            _plugin.SaveSettings();
-        }
-        // Fallback bite point (%), MBoosterEffectSettings.TriggerLevelPct. While
-        // the calibration is in use the slider shows it read-only
-        // (RefreshMBoosterBiteCal), so edits here only ever reach the fallback.
-        private void MBoosterBitePointTriggerLevel_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max((int)MBoosterUiConstants.BitePointTriggerMinPct, Math.Min((int)MBoosterUiConstants.BitePointTriggerMaxPct, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointTriggerLevelValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null || BiteTriggerShowsCalibration(s, out _) || !double.IsNaN(_plugin.ClutchBiteManualPct)) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).TriggerLevelPct = v;
-            _plugin.SaveSettings();
-        }
-        // Fire passing the bite point pressing, releasing or both. See
-        // MBoosterEffectSettings.BitePointDirection.
-        private void MBoosterBitePointDirection_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            if (_suppressEvents || MBoosterBitePointDirection.SelectedIndex < 0) return;
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointDirection =
-                (Devices.MBooster.MBoosterBitePointDirection)MBoosterBitePointDirection.SelectedIndex;
-            _plugin.SaveSettings();
-        }
-        // Clutch travel (%) either side of the bite point that triggers the
-        // pulse. See MBoosterEffectSettings.BitePointWidthPct.
-        private void MBoosterBitePointWidth_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max(MBoosterUiConstants.BitePointWidthMinPct, Math.Min(MBoosterUiConstants.BitePointWidthMaxPct, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointWidthValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointWidthPct = v;
-            _plugin.SaveSettings();
-        }
-        // Shortest and longest pulse (ms). See MBoosterBitePointTrigger.
-        private void MBoosterBitePointMinLength_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max(MBoosterUiConstants.BitePointMinLengthMinMs, Math.Min(MBoosterUiConstants.BitePointMinLengthMaxMs, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointMinLengthValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointMinLengthMs = v;
-            _plugin.SaveSettings();
-        }
-        private void MBoosterBitePointMaxLength_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max(MBoosterUiConstants.BitePointMaxLengthMinMs, Math.Min(MBoosterUiConstants.BitePointMaxLengthMaxMs, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointMaxLengthValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointMaxLengthMs = v;
-            _plugin.SaveSettings();
-        }
-        // Prediction. See MBoosterBitePointTrigger.
-        private void MBoosterBitePointPredict_Changed(object sender, RoutedEventArgs e)
-        {
-            if (_suppressEvents) return;
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointPredict = MBoosterBitePointPredict.IsChecked == true;
-            _plugin.SaveSettings();
-        }
-        // The set Frequency or the engine's RPM. See
-        // MBoosterEffectSettings.BitePointFrequencyMode.
-        private void MBoosterBitePointFrequencyMode_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            if (_suppressEvents || MBoosterBitePointFrequencyMode.SelectedIndex < 0) return;
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointFrequencyMode =
-                (Devices.MBooster.MBoosterBitePointFrequencyMode)MBoosterBitePointFrequencyMode.SelectedIndex;
-            _plugin.SaveSettings();
-            ShowBitePointRpmFraction();
-        }
-        // RPM fraction only shapes the Engine RPM tone.
-        private void ShowBitePointRpmFraction() =>
-            MBoosterBitePointRpmFractionRow.Visibility = MBoosterBitePointFrequencyMode.SelectedIndex ==
-                (int)Devices.MBooster.MBoosterBitePointFrequencyMode.EngineRpm ? Visibility.Visible : Visibility.Collapsed;
-        // Share (%) of the engine's revolutions per second the Engine RPM tone
-        // plays. See MBoosterEffectSettings.BitePointRpmFractionPct.
-        private void MBoosterBitePointRpmFraction_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max(MBoosterUiConstants.BitePointRpmFractionMinPct, Math.Min(MBoosterUiConstants.BitePointRpmFractionMaxPct, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointRpmFractionValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointRpmFractionPct = v;
-            _plugin.SaveSettings();
-        }
-        // Fixed vibration frequency (2-100Hz), also Engine RPM's while the engine
-        // is off. See MBoosterEffectSettings.FrequencyHz and
-        // MBoosterEffectWorker.UpdateBitePointRequest.
-        private void MBoosterBitePointFrequencySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max((int)MBoosterUiConstants.BitePointFreqMinHz, Math.Min((int)MBoosterUiConstants.BitePointFreqMaxHz, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointFrequencyValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).FrequencyHz = v;
-            _plugin.SaveSettings();
-            // A never-set Pulse rate follows Frequency (the legacy beat).
-            if (s.BitePoint.BitePointPulseRateHz == null)
-                using (_suppressor.Begin()) ShowBitePointPulseRate(s.BitePoint);
-        }
-        // Smoothness ripple rate (Hz). See MBoosterEffectSettings.BitePointPulseRateHz.
-        private void MBoosterBitePointPulseRate_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max(MBoosterUiConstants.BitePointPulseRateMinHz, Math.Min(MBoosterUiConstants.BitePointPulseRateMaxHz, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointPulseRateValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).BitePointPulseRateHz = v;
-            _plugin.SaveSettings();
-        }
-        // The Pulse rate in effect: the set value, else the one derived from
-        // Frequency (shown as a magnitude; the worker keeps its sign).
-        private void ShowBitePointPulseRate(MBoosterEffectSettings? bite)
-        {
-            double toneHz = Math.Max(MBoosterUiConstants.BitePointFreqMinHz, Math.Min(MBoosterUiConstants.BitePointFreqMaxHz,
-                bite?.FrequencyHz ?? MBoosterUiConstants.BitePointFreqMinHz));
-            int rate = (int)Math.Round(bite?.BitePointPulseRateHz
-                ?? Math.Abs(MBoosterUiConstants.BitePointLegacyPulseRateHz(toneHz)));
-            MBoosterBitePointPulseRate.Value = rate;
-            SetValueText(MBoosterBitePointPulseRateValue, rate.ToString());
-        }
-        // Pulse modulation depth — same ripple-depth control as ABS's
-        // Smoothness (MBoosterEffectSynthesizer.SynthesizeBitePoint uses
-        // the identical formula). See MBoosterEffectSettings.SmoothnessPct.
-        private void MBoosterBitePointSmoothness_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointSmoothnessValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).SmoothnessPct = v;
-            _plugin.SaveSettings();
-        }
-        private void MBoosterBitePointIntensity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents) return;
-            int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
-            MBoosterBitePointIntensityValue.Text = v.ToString();
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            (s.BitePoint ??= new MBoosterEffectSettings()).IntensityPct = v;
-            _plugin.SaveSettings();
-        }
-        // Sustained test toggle — skips the Enabled/GameRunning gates
-        // (there's no live game session needed to test a pedal-position
-        // trigger), but shares the SAME zone and Clutch-role gate as the real
-        // path, vibrating at the live Frequency/Intensity/Smoothness slider
-        // values while the clutch is near the bite point. See
-        // MBoosterDeviceController.SetBitePointTestActive and
-        // MBoosterTestEffect.BitePoint.
-        private void MBoosterBitePointTestToggle_Changed(object sender, RoutedEventArgs e)
-        {
-            if (_suppressEvents) return;
-            CurrentMBoosterController()?.SetBitePointTestActive(MBoosterBitePointTestToggle.IsChecked == true, _mboosterEffectPedalIndex);
         }
 
         private void MBoosterEngineEnable_Changed(object sender, RoutedEventArgs e)

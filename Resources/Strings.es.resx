@@ -1184,4 +1184,11 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>RPM del motor</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fija</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Fracción de RPM (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Efectos de segmento</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Aumento gradual (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Frecuencia de trepidación (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Trepidación (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Aspereza (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Fuerza en reposo (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Carga del motor (%)</value></data>
 </root>

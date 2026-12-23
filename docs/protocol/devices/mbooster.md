@@ -864,7 +864,9 @@ Options › mBooster vibrations picks the source: the plugin's mBooster tab or
 SimHub ShakeIt (`AzomPluginSettings.MBoosterHapticsSource`, global, not per
 profile). Exactly one drives the vibrations; G-Force and Brake Fade stay
 plugin-driven in both modes because ShakeIt has no equivalent for a travel
-offset or a calibration override.
+offset or a calibration override, and so do the clutch's
+[segment effects](#segment-effects--a-clutch-on-the-pedal-feel-graph), which
+belong to the Pedal Feel graph.
 
 **Device.** One haptics-only definition, `MOZA mBooster Pedals`
 (`DeviceDefinitionDeployer.MBooster.cs`), deployed once a unit answers and
@@ -2432,12 +2434,13 @@ a ramp from the Deadzone start point up to *Before* at `bite − Width`, 100 %
 (Max Force, so the slider sets the peak height) at the bite point, *After*
 at `bite + Width`, then a straight line to *End* at the last point (100 %
 travel). Defaults: Width ±8 % of travel, Before 50 %, After 40 %, End
-40 % (flat). Three nodes take `bite − Width`,
+100 % (the force at the floor sets how fast the pedal returns; user,
+2026-12-23). Three nodes take `bite − Width`,
 `bite`, `bite + Width` (clamped to 1..99 so the editor's 1-unit gaps to
 the end points hold; the bite point is held to 2..98). The other three
 split between the two sides in proportion to each side's length, evenly
-spaced, X whole. Bite 35 → X `14 27 35 43 62 81`, Y `25.93 50 100 40 40 40`,
-last point 40. The peak is a node, so it lands at the bite point whether the
+spaced, X whole. Bite 35 → X `14 27 35 43 62 81`, Y `25.93 50 100 40 60 80`,
+last point 100. The peak is a node, so it lands at the bite point whether the
 unit interpolates between nodes linearly or by spline (which it does is
 not known).
 
@@ -2448,7 +2451,7 @@ output gets it lower in travel by reshaping the mapping, and the peak has
 to follow). The source
 (`AzomPlugin.BitePointSource`) is the *mBooster pedal* while the plugin tab
 drives the vibrations and a connected, motorized pedal holds the Clutch role
-(the tab's Clutch Bite Point card has no picker); otherwise it is the ShakeIt
+(the tab has no picker); otherwise it is the ShakeIt
 editor's pick (`MBoosterBitePointSource`). AZOM places the bite point in two
 steps.
 
@@ -2519,8 +2522,7 @@ above Width and After, the last point End, and on Manual the peak the bite
 point (X only; it stays at 100 %). The sliders follow. The other three nodes
 are held and dimmed, as is the whole stored curve while On has no bite point.
 
-**Clutch effects on Manual.** The mBooster tab's Bite Point and ShakeIt's
-Clutch Bite Point and Clutch Engine Vibration trigger at Manual's bite point
+**Clutch effects on Manual.** ShakeIt's Clutch Bite Point and Clutch Engine Vibration trigger at Manual's bite point
 instead of their own Calibrated/Manual pick
 (`MBoosterBitePointTrigger.BitePoint01`); their Trigger Input Level shows it,
 read-only. That takes it into the clutch source's units
@@ -2531,6 +2533,145 @@ source reads; any other source goes back through the game's
 `MBoosterBitePointPedalMap` (`TryUnmap`: the first crossing between
 neighbouring seen bins that `TryMap` would interpolate across). Until the map
 covers it, the effects keep their own pick.
+
+### Segment effects — a clutch on the Pedal Feel graph
+
+Plugin-side only: vibrations set on stretches of the Pedal Feel graph and played
+as Engine-slot frames (effect id 4), like every effect without a verified id of
+its own. The curve gives the pedal's static force; these give what moves on top
+of it. Clutch role, active pedal, whichever source drives the other vibrations
+(plugin tab or ShakeIt). Pit House has no equivalent.
+
+#### How a clutch works, and what reaches the foot
+
+*This describes a typical dry single-plate, diaphragm-spring car clutch. It is
+general mechanics, not a measurement of a car or of the mBooster.*
+
+**Parts.** The flywheel turns with the engine. The clutch disc sits between it
+and the pressure plate, splined to the gearbox input shaft, with friction
+facings on both sides, a wavy cushion spring between the facings, and torsion
+springs in its hub. A diaphragm spring in the cover clamps the pressure plate
+onto the disc. The pedal pushes a release bearing, by cable or hydraulics,
+against the diaphragm's fingers, which pivots the spring and lifts the plate.
+Pedal released = clamped, engine and gearbox locked together; pedal pressed =
+free. The most torque the clutch can carry is clamp force × friction × facing
+radius × 2 faces. It slips whenever the engine asks for more, or while the two
+sides turn at different speeds.
+
+**Pressing (disengaging):**
+
+1. *Free play.* The first few percent only take up slack against the return
+   spring. Light, and nothing vibrates.
+2. *Loading the diaphragm.* The bearing meets the turning fingers and force
+   climbs steeply. The clamp starts to fall, but still carries more than the
+   engine makes, so nothing slips. A faint engine-speed vibration arrives
+   through the bearing.
+3. *Break-away, the bite point.* The clamp falls below the engine's torque and
+   the facings begin to slip. The lock that joined engine and car opens: the
+   firing pulses, until now carried into the car's mass, work against a rubbing
+   joint and come back through plate, fingers and bearing. The engine is felt
+   coming alive under the foot, with a dry rasp from the facings. The cushion
+   spring lets go gradually, so this builds over a few percent of travel.
+4. *Over the hump.* A diaphragm spring is non-linear: past its peak it takes
+   less force to push further. The pedal gives way just as the disc comes free,
+   and the rasp fades with the last contact.
+5. *Clear.* The plate is off the disc; on to the stop there is spring force and
+   bearing hum only.
+
+**Releasing (engaging)** is not the same path backwards:
+
+1. *Spring return.* The diaphragm pushes the foot back. Friction in the linkage
+   and the fingers now works against the spring instead of with it, so the
+   returning force is lower than the pressing force at the same travel
+   (hysteresis).
+2. *First touch.* The facings meet the flywheel at the full speed difference.
+   Engine-speed vibration appears, light at first.
+3. *The grab.* Each percent of travel clamps harder. The disc drags the
+   gearbox, and the car, up to speed, and the engine is pulled down: its note
+   drops, and the vibration drops with it. This is the strongest moment, and it
+   is stronger the more torque the engine makes.
+4. *Judder.* Dry facings grip better the slower they slip, so they stick, wind
+   up the driveline, break loose and stick again — roughly 5–20 Hz, set by the
+   driveline's torsional stiffness. The torque builds slowly and lets go
+   suddenly. Hot, worn or oily facings do it more.
+5. *Lock-up.* The speeds match and slip ends. Rasp and judder stop, and the
+   pedal goes light through the last of its travel.
+
+Held at the bite (creeping, a hill start) the slip, and so the vibration, goes
+on without any pedal movement. In neutral the disc has nothing to pull but the
+gearbox shaft, so there is hardly any grab. With the engine off nothing turns
+and there is no vibration at all.
+
+#### Model
+
+| What happens | Property | Strength / signal |
+|---|---|---|
+| Clamp crossing the engine's torque near the bite | Build-up | `1 − b + b · smoothstep(near)` |
+| Firing pulses through the slipping joint | Frequency: Engine RPM × RPM fraction | tone, live RPM, so the drag-down is heard in it |
+| Stick-slip | Judder rate, Judder | grip rises over ¾ of a cycle, lets go in ¼; depth `j` |
+| Uneven facings | Roughness | ~22 keyframes/s noise takes up to `r` off |
+| Slip at a held pedal | Strength when still | `h + (1 − h) · moving` |
+| Torque through the clutch | Engine load | `1 − l + l · torque`; torque = 0 in neutral, else `0.5 + 0.5 · throttle` |
+
+They multiply with Intensity and the 0.10 amplitude ceiling of the other
+effects. `near` is 1 at the segment's nearest travel to the bite point and 0 at
+its farthest, so a segment before the bite rises toward its end and one after it
+toward its start. With no bite point known, the end the pedal is moving to
+stands in for it.
+
+**Press** and **Release** are the same model with different defaults, set
+separately on every segment. Each plays only on its own stroke:
+
+| | Intensity | Build-up | Judder | Roughness | Still | Load |
+|---|---|---|---|---|---|---|
+| Press | 60 | 70 | 10 Hz, 30 % | 35 | 60 | 50 |
+| Release | 80 | 85 | 8 Hz, 60 % | 15 | 100 | 70 |
+
+The defaults are chosen from the description above, not tuned on hardware.
+
+**Limits.** The hysteresis between the two directions is not modelled here: the
+feel curve is a stored register family and isn't rewritten per stroke. Segmented
+Damping has separate press and release values for that. Frames go out at 50 Hz,
+so judder stops at 20 Hz.
+
+#### Segments
+
+`MBoosterSegmentFeel`. The stored curve has seven, the lines between its eight
+points. So does the automatic bite point curve, but its nodes renumber as the
+peak or Width moves, so its lines are counted outward from the peak: Before→peak,
+peak→After, then up to four on each side (five in all). Moving the peak can take
+a line from one side to the other; an effect on the outermost line of the side
+that lost one is kept but doesn't play until the line is back. The two sets are
+stored side by side in `SegmentEffects`, and only the shown curve's play. A click in the plot that
+grabs no point selects the segment above or below it (white). A segment with an
+effect on is drawn as a wave, the stronger one's where both are on: its height is
+the Intensity, and it tightens with the frequency (2..100 Hz, by ratio; Engine RPM
+as at 3000 rpm) (`MozaCurveEditor.ShowLines`).
+
+#### Playback
+
+`MBoosterEffectWorker.UpdateSegmentRequest`, every 20 ms:
+
+- Travel is the HID reading taken back through the Sim Input Mapping, as for the
+  graph's [live dot](#live-position-indicator-on-the-curves).
+- The direction turns only once the travel, smoothed over 30 ms, is 2 % back from
+  its farthest point (`MBoosterPedalMotion`): the motor shakes the pedal it reads,
+  and a lower threshold let a Release effect start on a press and keep itself
+  going. A held pedal keeps the way it last moved, and one at rest (below 1 %)
+  counts as pressing. In Test too.
+- It plays for the stretch from the last reading to one tick ahead of the pedal,
+  so a stab through a narrow segment is felt, for at least 60 ms.
+- One frame fits per tick, so of several matching effects the strongest plays. A
+  Gear Shift pulse from the plugin tab overrides it. With
+  ShakeIt as the source it plays over the ShakeIt tone, which returns once the
+  segment effect ends.
+- It needs a running game and an engine above 100 rpm. Test needs neither: it
+  uses idle RPM without an engine, and full torque.
+
+**Calibration.** The bite point's status and reset sit under *Automatic bite
+point* on the Pedal Feel card. The plugin tab has no bite point pulse of its own;
+ShakeIt's Clutch Bite Point has one (`MBoosterBitePointTrigger`), with prediction
+as a toggle, since it can drive other hardware.
 
 ### Pedal Feel default curve shape and node X domain — REVISED (mBooster "Deadzone slider does nothing" report)
 
@@ -3738,6 +3879,7 @@ equivalent of `ImportPlan.TouchedMBoosters`.
 - Multi-device registry — [`Devices/MBooster/MozaMBoosterRegistry.cs`](../../../Devices/MBooster/MozaMBoosterRegistry.cs)
 - Calibration routines — [`Devices/MBooster/MBoosterCalibrationRunner.cs`](../../../Devices/MBooster/MBoosterCalibrationRunner.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.Cal.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.Cal.cs)
 - Automatic bite point — [`Plugin/AzomPlugin.MBoosterAutoBiteFeel.cs`](../../../Plugin/AzomPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.AutoBite.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.AutoBite.cs)
+- Segment effects — model and settings in [`Devices/MBooster/MBoosterSegmentFeel.cs`](../../../Devices/MBooster/MBoosterSegmentFeel.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.SegmentEffects.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.SegmentEffects.cs), tests in [`tests/unit/SegmentFeelTests.cs`](../../../tests/unit/SegmentFeelTests.cs)
 - Byte-exact frame expectations — [`tools/cmd-frame-mbooster-cal.txt`](../../../tools/cmd-frame-mbooster-cal.txt), checked with [`tools/cmd-frame`](../../../tools/cmd-frame) (`tools/cmd-frame --check tools/cmd-frame-mbooster-cal.txt`)
 - HID extension — [`Protocol/Hid/MozaHidReader.cs`](../../../Protocol/Hid/MozaHidReader.cs) (`MozaHidClass.MBooster` path)
 - Profile storage — [`Settings/Common/MozaProfile.cs`](../../../Settings/Common/MozaProfile.cs) (`MBoosterSettings` dict)

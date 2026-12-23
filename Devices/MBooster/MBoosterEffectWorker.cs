@@ -64,10 +64,11 @@ namespace Azom.Devices.MBooster
         // ProcessGearShiftEffect) — same cap as the other Engine-slot
         // reusers.
         private const double GearShiftScaleMax = 0.10;
-        // Bite Point (Clutch-only) shares Engine's wire shape too (see
-        // ProcessBitePointEffect) — same cap as the other Engine-slot
-        // reusers.
-        private const double BitePointScaleMax = 0.10;
+        // Pedal Feel segment effects (Clutch-only) share Engine's wire shape
+        // too — same cap as the other Engine-slot reusers.
+        private const double SegmentScaleMax = 0.10;
+        // Shortest segment effect, so a stab through a narrow segment is felt.
+        private const double SegmentMinSec = 0.06;
         // Fixed one-shot pulse duration for Gear Shift — the only mBooster
         // effect that's a genuine self-terminating pulse rather than a
         // level-triggered continuous effect. See UpdateGearShiftRequest.
@@ -110,15 +111,16 @@ namespace Azom.Devices.MBooster
         private EffectState _engine;
         private EffectState _roadTexture;
         private EffectState _gforce;
-        private EffectState _bitePoint;
+        private EffectState _segment;
         // ShakeIt's tone for this pedal's role, on Engine's wire slot.
         private EffectState _shakeIt;
         private readonly MBoosterShakeItSink? _shakeItSink;
         // Source seen by the last tick; an edge silences what the old source left playing.
         private bool _shakeItRouted;
         private bool _thresholdLatched; // hysteresis flag for the Threshold effect (doc § 4)
-        // Bite Point (Clutch-only) trigger around the bite point; see UpdateBitePointRequest.
-        private MBoosterBitePointTrigger _bitePointTrigger;
+        // Pedal Feel segment effects; see UpdateSegmentRequest.
+        private MBoosterPedalMotion _segmentMotion;
+        private double _segmentHoldSec;
         // Debounce countdown for the Gear Shift effect, decremented each
         // tick by TickPeriodSec — separate from EffectState.ElapsedSec
         // (which resets every time the pulse (re)activates) since the
@@ -327,6 +329,8 @@ namespace Azom.Devices.MBooster
             // Pulse rate); 0 Hz for every other effect, so it never moves.
             public double PulsePhaseRad;
             public double PulseRateHz;
+            public double JudderDepth01; // segment effects only
+            public double Roughness01;   // segment effects only
         }
 
         public MBoosterEffectWorker(
@@ -513,7 +517,7 @@ namespace Azom.Devices.MBooster
             if (_gforce.Active && !keepGForce) mask |= 1 << (int)MBoosterEffectId.GForce;
             // Engine's wire slot carries every effect without a verified id of its own.
             bool engine = _engine.Active || _tc.Active || _wheelSpin.Active || _gearShift.Active
-                          || _bitePoint.Active || _shakeIt.Active;
+                          || _segment.Active || _shakeIt.Active;
             if (!engine)
                 foreach (var st in _customEffectStates.Values)
                     if (st.Active) { engine = true; break; }
@@ -536,7 +540,9 @@ namespace Azom.Devices.MBooster
             ResetEffectState(ref _engine);
             ResetEffectState(ref _roadTexture);
             if (!keepGForce) ResetEffectState(ref _gforce);
-            ResetEffectState(ref _bitePoint);
+            ResetEffectState(ref _segment);
+            _segmentMotion.Reset();
+            _segmentHoldSec = 0;
             ResetEffectState(ref _shakeIt);
             _customEffectStates.Clear();
         }
@@ -647,7 +653,7 @@ namespace Azom.Devices.MBooster
                     UpdateThresholdRequest(effects, brakeSignal, snap, ref _threshold);
                     UpdateRoadTextureRequest(effects, snap, ref _roadTexture);
                     UpdateGForceRequest(effects, snap, ref _gforce);
-                    UpdateBitePointRequest(effects, snap, role, ref _bitePoint);
+                    UpdateSegmentRequest(effects, snap, role, ref _segment);
 
                     // G-Force is a travel offset on its own lane, not part of the ladder below.
                     ProcessGForceEffect(effects, ref _gforce);
@@ -689,22 +695,21 @@ namespace Azom.Devices.MBooster
                     ProcessEffect(MBoosterEffectId.Abs,       ref _abs);
                     ProcessEffect(MBoosterEffectId.Lockup,    ref _lockup);
                     ProcessEffect(MBoosterEffectId.Threshold, ref _threshold);
-                    // Traction Control, Wheel Spin, Gear Shift, and Bite Point —
-                    // same wheel-slip-adjacent cue tier as ABS/Lockup/Threshold,
-                    // emitted last so they always win over ambient vibration.
-                    // None has a verified wire effect-type of its own (unlike
-                    // ABS's confirmed type 1), so — like Custom Effects — all
-                    // four reuse Engine's already-verified frame shape (effect
-                    // type 4) rather than an invented, unconfirmed protocol ID
-                    // (see each one's Process*/UpdateBitePointRequest method
-                    // for details). Bite Point is additionally hard-gated to
-                    // the Clutch role inside UpdateBitePointRequest itself, so
-                    // it stays silent here (IntensityRequest 0) on any other
-                    // role regardless of this ordering.
+                    // Traction Control, Wheel Spin, the segment effects and Gear
+                    // Shift — same wheel-slip-adjacent cue tier as ABS/Lockup/
+                    // Threshold, emitted last so they always win over ambient
+                    // vibration. None has a verified wire effect-type of its own
+                    // (unlike ABS's confirmed type 1), so — like Custom Effects —
+                    // all four reuse Engine's already-verified frame shape (effect
+                    // type 4) rather than an invented, unconfirmed protocol ID.
+                    // The segment effects are hard-gated to the Clutch role in
+                    // UpdateSegmentRequest.
                     ProcessTractionControlEffect(ref _tc);
                     ProcessWheelSpinEffect(ref _wheelSpin);
+                    // A held clutch keeps its segment effects playing, so they go
+                    // before the short Gear Shift pulse.
+                    ProcessSegmentEffect(ref _segment);
                     ProcessGearShiftEffect(ref _gearShift);
-                    ProcessBitePointEffect(ref _bitePoint);
                 }
             }
             else
@@ -1259,119 +1264,85 @@ namespace Azom.Devices.MBooster
             return hz;
         }
 
-        // Bite Point (Clutch-only) — tactile feedback while the clutch is
-        // within BitePointWidthPct of the bite point, for at least/most the
-        // configured pulse lengths (MBoosterBitePointTrigger).
-        // The bite point is the Pedal Feel's Manual bite point, else the
-        // current game's calibration or the Trigger Input Level fallback
-        // (MBoosterBitePointTrigger.BitePoint01); the clutch position comes
-        // from the configured source (this pedal's own HID, game telemetry or a formula — see
-        // Plugin/AzomPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
-        // so the effect is inert on any other role even if a saved profile has
-        // it configured — stronger than Threshold/ABS/Lockup's UI-only role
-        // hiding (UpdateMBoosterConfigVisibilityForRole), matching Brake Fade's
-        // worker-level role restriction (the PedalRole check in Tick()).
-        private void UpdateBitePointRequest(IMBoosterEffects? effects, in MBoosterTelemetrySnapshot snap, MBoosterRole role, ref EffectState st)
+        // Pedal Feel segment effects (Clutch-only): the strongest one whose
+        // segment the pedal is in, or passed since the last tick, while it
+        // travels that effect's way. Travel is read back through the Sim Input
+        // Mapping, as the graph's live dot is.
+        private void UpdateSegmentRequest(IMBoosterPedalConfig? cfg, in MBoosterTelemetrySnapshot snap, MBoosterRole role, ref EffectState st)
         {
-            if (role != MBoosterRole.Clutch)
+            var list = cfg?.SegmentEffects;
+            bool test = TestOn(MBoosterTestEffect.SegmentEffects);
+            // An engine that isn't turning has nothing to slip against. A test
+            // without one plays at idle.
+            double rpm = snap.Rpm;
+            bool running = rpm >= EngineVibrationMath.EngineOffRpm;
+            if (test && !running) rpm = Math.Max(snap.IdleRpm, 500);
+            if (cfg == null || list == null || list.Count == 0 || role != MBoosterRole.Clutch
+                || !(test || (snap.GameActive && running)))
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
-                _bitePointTrigger.Reset();
+                _segmentMotion.Reset();
+                _segmentHoldSec = 0;
                 return;
             }
 
-            double fixedHz = ClampBitePointFreq(effects?.BitePoint?.FrequencyHz ?? MBoosterUiConstants.BitePointFreqMinHz);
-            double freqHz = Math.Max(MBoosterUiConstants.BitePointFreqMinHz, Math.Min(MBoosterUiConstants.BitePointRpmFreqMaxHz,
-                MBoosterUiConstants.BitePointToneHz(effects?.BitePoint?.BitePointFrequencyMode ?? MBoosterBitePointFrequencyMode.Fixed,
-                    fixedHz, snap.Rpm,
-                    effects?.BitePoint?.BitePointRpmFractionPct ?? MBoosterUiConstants.BitePointRpmFractionDefaultPct)));
-            double smoothness01 = Clamp01((effects?.BitePoint?.SmoothnessPct ?? 100) / 100.0);
-            st.SmoothnessRequest01 = smoothness01;
-            // A never-set Pulse rate follows the set Frequency, as the card shows it.
-            st.PulseRateHz = BitePointPulseRate(effects?.BitePoint, fixedHz);
-            double triggerLevel = MBoosterBitePointTrigger.BitePoint01(snap.ClutchBiteManualPct, snap.ClutchBitePointPct,
-                effects?.BitePoint?.UseCalibratedBitePoint ?? true,
-                effects?.BitePoint?.TriggerLevelPct ?? (int)MBoosterUiConstants.BitePointTriggerMinPct);
-            int widthPct = Math.Max(MBoosterUiConstants.BitePointWidthMinPct, Math.Min(MBoosterUiConstants.BitePointWidthMaxPct,
-                effects?.BitePoint?.BitePointWidthPct ?? MBoosterUiConstants.BitePointWidthDefaultPct));
-            double width01 = widthPct / 100.0;
-            int minMs = Math.Max(MBoosterUiConstants.BitePointMinLengthMinMs, Math.Min(MBoosterUiConstants.BitePointMinLengthMaxMs,
-                effects?.BitePoint?.BitePointMinLengthMs ?? MBoosterUiConstants.BitePointMinLengthDefaultMs));
-            int maxMs = Math.Max(MBoosterUiConstants.BitePointMaxLengthMinMs, Math.Min(MBoosterUiConstants.BitePointMaxLengthMaxMs,
-                effects?.BitePoint?.BitePointMaxLengthMs ?? MBoosterUiConstants.BitePointMaxLengthDefaultMs));
-            var direction = effects?.BitePoint?.BitePointDirection ?? MBoosterBitePointDirection.Both;
-            bool predict = effects?.BitePoint?.BitePointPredict ?? false;
-            long now = Stopwatch.GetTimestamp();
+            double output = PedalHid() * 100.0;
+            double travel = MBoosterCurveMath.PedalTravelPct(cfg, _device, _pedalAxisIndex, output);
+            _segmentMotion.Update(double.IsNaN(travel) ? output : travel, TickPeriodSec);
 
-            double sourcePos = snap.BitePointUsesOwnPedal ? PedalHid()
-                : snap.BitePointLiveClutch01?.Invoke() ?? snap.BitePointClutch01;
-            if (double.IsNaN(sourcePos))
+            int peakNode = -1;
+            if (MBoosterCurveMath.TryAutoBiteFeelCurve(cfg, _device, _pedalAxisIndex, snap.ClutchBiteOutputPct,
+                    out _, out float[] x, out _, out double bite))
             {
-                // The configured clutch source has no value (no game, empty formula).
-                st.IntensityRequest = 0;
-                st.FreqHz = 0;
-                _bitePointTrigger.Reset();
-                return;
+                peakNode = MBoosterAutoBiteCurve.PeakNode(bite, cfg.AutoBiteFeel!.WidthPct);
+                bite = MBoosterAutoBiteCurve.PeakX(bite);
             }
-            double pedalPos = Clamp01(sourcePos);
-
-            // Sustained test toggle uses the same trigger as real gameplay, so
-            // moving the pedal through the bite point previews it. The trigger is
-            // shared with the real path below since only one runs per tick.
-            if (TestOn(MBoosterTestEffect.BitePoint))
+            else
             {
-                if (!_bitePointTrigger.Update(pedalPos, triggerLevel, width01, minMs / 1000.0, maxMs / 1000.0, direction, predict, now))
+                x = MBoosterCurveMath.FeelCurveXPct(cfg);
+                bite = MBoosterCurveMath.AutoBiteTravelPct(cfg, _device, _pedalAxisIndex, snap.ClutchBiteOutputPct);
+            }
+
+            double torque01 = test ? 1.0 : snap.GearIsNeutral ? 0.0 : 0.5 + 0.5 * Clamp01(snap.Throttle);
+            MBoosterSegmentEffect? best = null;
+            double strength = 0;
+            if (Math.Max(_segmentMotion.From, _segmentMotion.To) >= MBoosterPedalMotion.RestPct)
+            {
+                foreach (var e in list)
                 {
-                    st.IntensityRequest = 0;
-                    st.FreqHz = 0;
-                    return;
+                    if (e == null || !e.Enabled || !MBoosterSegmentFeel.Plays(e.Kind, _segmentMotion.Direction)
+                        || !MBoosterSegmentFeel.TryBounds(e.Segment, peakNode, x, out double lo, out double hi)
+                        || !MBoosterSegmentFeel.TryReach(lo, hi, _segmentMotion.From, _segmentMotion.To, bite,
+                            _segmentMotion.Direction < 0, out double near01))
+                        continue;
+                    double v = MBoosterSegmentFeel.Strength(e, near01, _segmentMotion.Moving01, torque01);
+                    if (v <= strength) continue;
+                    strength = v;
+                    best = e;
                 }
-                double testScale = ((effects?.BitePoint?.IntensityPct ?? 0) / 100.0) * BitePointScaleMax;
-                st.IntensityRequest = Clamp01(testScale);
-                st.FreqHz = freqHz;
-                return;
             }
 
-            if (effects?.BitePoint == null || !effects.BitePoint.Enabled)
+            if (best == null)
             {
-                st.IntensityRequest = 0;
-                st.FreqHz = 0;
-                _bitePointTrigger.Reset();
-                return;
-            }
-
-            // Same GameActive gate Engine/ABS/Lockup/Threshold use — even
-            // though the trigger signal itself is raw pedal position (not
-            // telemetry), the effect still shouldn't fire outside an active
-            // driving session (menu, garage, replay).
-            if (!snap.GameActive)
-            {
-                st.IntensityRequest = 0;
-                st.FreqHz = 0;
-                _bitePointTrigger.Reset();
-                return;
-            }
-
-            if (!_bitePointTrigger.Update(pedalPos, triggerLevel, width01, minMs / 1000.0, maxMs / 1000.0, direction, predict, now))
-            {
+                _segmentHoldSec -= TickPeriodSec;
+                if (_segmentHoldSec > 0) return;
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
                 return;
             }
-            st.FreqHz = freqHz;
-            double bitePointScale = (effects.BitePoint.IntensityPct / 100.0) * BitePointScaleMax;
-            st.IntensityRequest = Clamp01(bitePointScale);
+            _segmentHoldSec = SegmentMinSec;
+            st.IntensityRequest = Clamp01(strength) * SegmentScaleMax;
+            st.FreqHz = Math.Max(MBoosterUiConstants.BitePointFreqMinHz, Math.Min(MBoosterUiConstants.BitePointRpmFreqMaxHz,
+                MBoosterUiConstants.BitePointToneHz(best.FrequencyMode, ClampBitePointFreq(best.FrequencyHz), rpm, best.RpmFractionPct)));
+            st.PulseRateHz = Math.Max(0, Math.Min(MBoosterUiConstants.SegmentJudderRateMaxHz, best.JudderRateHz));
+            st.JudderDepth01 = st.PulseRateHz > 0 ? MBoosterSegmentFeel.Pct(best.JudderDepthPct) : 0;
+            st.Roughness01 = MBoosterSegmentFeel.Pct(best.RoughnessPct);
         }
 
-        // Explicit Pulse rate, else the rate the ripple played before the setting existed.
-        private static double BitePointPulseRate(MBoosterEffectSettings? bite, double toneHz)
-        {
-            float? rate = bite?.BitePointPulseRateHz;
-            if (rate == null) return MBoosterUiConstants.BitePointLegacyPulseRateHz(toneHz);
-            return Math.Max(MBoosterUiConstants.BitePointPulseRateMinHz,
-                Math.Min(MBoosterUiConstants.BitePointPulseRateMaxHz, (double)rate.Value));
-        }
+        private void ProcessSegmentEffect(ref EffectState st) =>
+            ProcessEffect(MBoosterEffectId.Engine, ref st,
+                s => MBoosterEffectSynthesizer.SynthesizeClutch(s.IntensityRequest, s.PulsePhaseRad, s.JudderDepth01, s.Roughness01, s.ElapsedSec));
 
         private static double ClampBitePointFreq(double hz)
         {
@@ -1806,14 +1777,18 @@ namespace Azom.Devices.MBooster
         /// vibration) still runs from the plugin on its own lane, and the
         /// pedal's role channel plays as a constant amplitude + frequency on
         /// Engine's wire slot — ShakeIt has already mixed the effects, so no
-        /// host-side waveform.
+        /// host-side waveform. The Pedal Feel segment effects are part of the
+        /// pedal's feel, not of the vibration source: they play here too, over
+        /// the ShakeIt tone.
         /// </summary>
-        private void TickShakeItMode(IMBoosterEffects? effects, in MBoosterTelemetrySnapshot snap, MBoosterRole role)
+        private void TickShakeItMode(IMBoosterPedalConfig? effects, in MBoosterTelemetrySnapshot snap, MBoosterRole role)
         {
             UpdateGForceRequest(effects, snap, ref _gforce);
             UpdateShakeItRequest(role, ref _shakeIt);
+            UpdateSegmentRequest(effects, snap, role, ref _segment);
             ProcessGForceEffect(effects, ref _gforce);
             ProcessEffect(MBoosterEffectId.Engine, ref _shakeIt, ShakeItSynthesizer);
+            ProcessSegmentEffect(ref _segment);
         }
 
         private static readonly Func<EffectState, double> ShakeItSynthesizer = s => s.IntensityRequest;
@@ -2009,20 +1984,6 @@ namespace Azom.Devices.MBooster
         private void ProcessGearShiftEffect(ref EffectState st) =>
             ProcessEffect(MBoosterEffectId.Engine, ref st,
                 s => MBoosterEffectSynthesizer.SynthesizeGearShift(s.IntensityRequest, s.PhaseRad, s.ElapsedSec, GearShiftPulseDurationSec));
-
-        /// <summary>
-        /// Activation-edge + frame-emission path for Bite Point (Clutch-
-        /// only) — same Engine-wire-slot reuse rationale as Traction
-        /// Control/Wheel Spin/Gear Shift (no verified wire effect type of
-        /// its own), using <see cref="MBoosterEffectSynthesizer.SynthesizeBitePoint"/>
-        /// for the waveform. Competes with the real Engine effect and any
-        /// active Custom Effects/Traction Control/Wheel Spin/Gear Shift for
-        /// that one wire slot — see the ordering note at this method's call
-        /// site in Tick().
-        /// </summary>
-        private void ProcessBitePointEffect(ref EffectState st) =>
-            ProcessEffect(MBoosterEffectId.Engine, ref st,
-                s => MBoosterEffectSynthesizer.SynthesizeBitePoint(s.IntensityRequest, s.PulsePhaseRad, s.SmoothnessRequest01));
 
         // ===== Helpers ====================================================
 

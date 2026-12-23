@@ -228,11 +228,7 @@ namespace Azom
                     brakeTempUnit: tempUnit,
                     gearShiftSeq: _gearshift?.MBoosterShiftSeq ?? 0,
                     gearIsNeutral: gearIsNeutral,
-                    clutchBitePointPct: _currentClutchBitePointPct,
-                    clutchBiteManualPct: ClutchBiteManualPct,
-                    bitePointUsesOwnPedal: BitePointSource == MBoosterBitePointSource.MBoosterPedal,
-                    bitePointClutch01: BitePointSourceClutch01,
-                    bitePointLiveClutch01: BitePointLiveClutchReader);
+                    clutchBiteOutputPct: ClutchBiteOutputPct);
                 _mboosterRegistry.OnDataUpdate(snap);
             }
 

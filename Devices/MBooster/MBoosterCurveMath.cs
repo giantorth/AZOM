@@ -421,6 +421,56 @@ namespace Azom.Devices.MBooster
             return result;
         }
 
+        /// <summary>The Pedal Feel nodes' X in % of travel: the stored ones, else
+        /// evenly spaced.</summary>
+        internal static float[] FeelCurveXPct(IMBoosterPedalConfig cfg) =>
+            cfg.InputCurveX is { } x && x.Length == MBoosterUiConstants.PedalFeelNodeCount
+                ? x : Array.ConvertAll(FeelCurveFractions, f => (float)(f * 100.0));
+
+        /// <summary>A bite point in this clutch pedal's output
+        /// (<paramref name="outputPct"/>, its HID reading) in its travel (0..100):
+        /// where its Sim Input Mapping first reaches it. NaN when unknown, when the
+        /// mapping never gets there, or for a pedal without the Clutch role.</summary>
+        internal static double ClutchBiteTravelPct(IMBoosterPedalConfig cfg, MBoosterDeviceController c, int axis, double outputPct)
+        {
+            if (double.IsNaN(outputPct) || c.AxisRole(axis) != MBoosterRole.Clutch
+                || !ResolveOutputMapping(cfg, c, axis, out int min, out int max, out float[] curve))
+                return double.NaN;
+            return OutputMappingTravelAt(min, max, curve, outputPct);
+        }
+
+        /// <summary>The bite point the automatic curve peaks at in this clutch
+        /// pedal's travel (0..100): Manual's, else the calibrated one
+        /// (<see cref="ClutchBiteTravelPct"/>).</summary>
+        internal static double AutoBiteTravelPct(IMBoosterPedalConfig cfg, MBoosterDeviceController c, int axis, double outputPct)
+        {
+            var p = cfg.AutoBiteFeel;
+            if (p == null || !p.IsManual) return ClutchBiteTravelPct(cfg, c, axis, outputPct);
+            return c.AxisRole(axis) == MBoosterRole.Clutch ? p.ManualBiteTravelPct() : double.NaN;
+        }
+
+        /// <summary>
+        /// The automatic bite point curve for this pedal when it applies:
+        /// Automatic bite point On or Manual, an active clutch, and the bite point
+        /// known in pedal travel.
+        /// </summary>
+        /// <param name="outputPct">The calibrated bite point in the pedal's output; NaN when unknown.</param>
+        /// <param name="bite">The bite point it peaks at, travel 0..100 (<see cref="AutoBiteTravelPct"/>).</param>
+        internal static bool TryAutoBiteFeelCurve(IMBoosterPedalConfig cfg, MBoosterDeviceController c, int axis, double outputPct,
+            out float[] y, out float[] x, out float endY, out double bite)
+        {
+            y = x = Array.Empty<float>();
+            endY = -1;
+            bite = double.NaN;
+            var p = cfg.AutoBiteFeel;
+            if (p == null || !p.Enabled) return false;
+            if (c.AxisRole(axis) != MBoosterRole.Clutch || !c.IsAxisMotorized(axis)) return false;
+            bite = AutoBiteTravelPct(cfg, c, axis, outputPct);
+            if (double.IsNaN(bite)) return false;
+            MBoosterAutoBiteCurve.Build(bite, p.WidthPct, p.BeforePct, p.AfterPct, p.EndPct, out y, out x, out endY);
+            return true;
+        }
+
         /// <summary>Whether the profile sets any part of the 8-value feel curve
         /// family (Deadzone, Max Force, nodes, last point). Without one, a push
         /// would write defaults over the unit's own values.</summary>

@@ -1023,6 +1023,9 @@
                 <Path Stroke="{StaticResource AmberBrush}" StrokeThickness="1.5"
                       StrokeDashArray="4 3" Opacity="0.85"
                       Data="{Binding ReferenceLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
+                <!-- The line picked out under the curve (see MozaCurveEditor.ShowLines) -->
+                <Path Stroke="White" StrokeThickness="7" Opacity="0.55" Fill="{x:Null}"
+                      Data="{Binding SelectedLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <!-- Curve -->
                 <Path Stroke="{TemplateBinding AccentBrush}" StrokeThickness="{TemplateBinding CurveStrokeThickness}"
                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"

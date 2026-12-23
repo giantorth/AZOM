@@ -574,6 +574,11 @@ namespace Azom.UI
                     $"inCurveX={(cfg.InputCurveX != null ? "set" : "—")} " +
                     $"inCurveEnd={FmtPct(cfg.InputCurveEndY)} " +
                     $"autoBite={(cfg.AutoBiteFeel is { } ab ? $"{(!ab.Enabled ? "off" : ab.Manual ? $"manual@{ab.ManualBitePct}" : "on")}(w{ab.WidthPct}/b{ab.BeforePct}/a{ab.AfterPct}/e{ab.EndPct})" : "—")}");
+                if (cfg.SegmentEffects is { Count: > 0 } segments)
+                    sb.AppendLine("             segmentEffects: " + string.Join(" ", segments.Where(e => e != null).Select(e =>
+                        $"{e.Segment}/{e.Kind}={(e.Enabled ? "on" : "off")}(i{e.IntensityPct} b{e.BuildUpPct} " +
+                        $"{(e.FrequencyMode == MBoosterBitePointFrequencyMode.EngineRpm ? $"rpm{e.RpmFractionPct}%" : $"{e.FrequencyHz}Hz")} " +
+                        $"j{e.JudderRateHz}Hz/{e.JudderDepthPct} r{e.RoughnessPct} h{e.HoldPct} l{e.EngineLoadPct})")));
             }
         }
 

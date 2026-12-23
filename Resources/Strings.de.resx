@@ -1179,4 +1179,11 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Motordrehzahl</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fest</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Drehzahlanteil (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Segmenteffekte</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Aufbau (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Rupffrequenz (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Rupfen (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rauheit (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Stärke bei Stillstand (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorlast (%)</value></data>
 </root>

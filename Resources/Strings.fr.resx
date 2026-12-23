@@ -1179,4 +1179,11 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Régime moteur</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixe</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Fraction du régime (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Effets de segment</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Montée progressive (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Fréquence de broutement (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Broutement (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rugosité (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Force à l'arrêt (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Charge moteur (%)</value></data>
 </root>

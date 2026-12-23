@@ -52,6 +52,7 @@ namespace Azom.UI
             MBoosterAutoBiteMode.SelectedIndex = p?.Enabled != true ? AutoBiteOff : p.Manual ? AutoBiteManual : AutoBiteOn;
             SeedAutoBiteSliders(p);
             ApplyMBoosterAutoBiteState(fx, showCurve: true);
+            OpenMBoosterSegment(fx);
         }
 
         private void SeedAutoBiteSliders(MBoosterAutoBiteFeel? p)
@@ -97,6 +98,7 @@ namespace Azom.UI
             _mboosterAutoBiteShown = active;
             // After the curve, so the held points match it.
             MBoosterInputCurveEditor.DragOwner = active ? _autoBiteGraph ??= new AutoBiteGraph(this) : null;
+            ShowMBoosterSegments(fx);
         }
 
         /// <summary>After a Sim Input Mapping edit: the automatic curve's peak

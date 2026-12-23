@@ -10,7 +10,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Standalone test harness: never part of the plugin build or the sln. -->
     <IsPackable>false</IsPackable>
-    <NoWarn>$(NoWarn);CS1591;CS1574</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CS1574;CS0649</NoWarn>
   </PropertyGroup>
 
   <!-- Plugin sources under test, linked rather than copied so the tests run the
@@ -37,6 +37,16 @@
     <Compile Include="../../Telemetry/Sessions/SessionRetransmitter.cs" Link="Linked/SessionRetransmitter.cs" />
     <Compile Include="../../Telemetry/Dashboard/ConfigJsonClient.cs" Link="Linked/ConfigJsonClient.cs" />
     <Compile Include="../../Telemetry/Dashboard/WheelDashboardState.cs" Link="Linked/WheelDashboardState.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterSegmentFeel.cs" Link="Linked/MBoosterSegmentFeel.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterAutoBiteFeel.cs" Link="Linked/MBoosterAutoBiteFeel.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterEffectSynthesizer.cs" Link="Linked/MBoosterEffectSynthesizer.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterTypes.cs" Link="Linked/MBoosterTypes.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterTravelArc.cs" Link="Linked/MBoosterTravelArc.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterBitePointTrigger.cs" Link="Linked/MBoosterBitePointTrigger.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterBitePointTravel.cs" Link="Linked/MBoosterBitePointTravel.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterBitePointDetector.cs" Link="Linked/MBoosterBitePointDetector.cs" />
+    <Compile Include="../../Devices/Haptics/EngineVibrationMath.cs" Link="Linked/EngineVibrationMath.cs" />
+    <Compile Include="../../Settings/Common/SettingsCopy.cs" Link="Linked/SettingsCopy.cs" />
   </ItemGroup>
 
   <ItemGroup>

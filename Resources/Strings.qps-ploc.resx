@@ -1176,4 +1176,11 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Vroom-rate!</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Stay!</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Vroom slice (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Leash-bit wiggles!</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Growl-up (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Shake-shake speed (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Shake-shake (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruffness (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Sit-stay strength (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Vroom-pull (%)</value></data>
 </root>

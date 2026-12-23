@@ -1179,4 +1179,11 @@ Id: {2}</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Обороты двигателя</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Фиксированная</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Доля оборотов (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Эффекты участка</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Нарастание (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Частота рывков (Гц)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Рывки (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Шероховатость (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Сила при удержании (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Нагрузка двигателя (%)</value></data>
 </root>

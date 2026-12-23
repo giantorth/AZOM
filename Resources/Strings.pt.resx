@@ -1178,4 +1178,11 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Rotação do motor</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixa</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Fração da rotação (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Efeitos do segmento</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Aumento gradual (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Frequência de trepidação (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Trepidação (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Aspereza (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Força em repouso (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Carga do motor (%)</value></data>
 </root>

@@ -1184,4 +1184,11 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Motorturtall</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fast</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Turtallsandel (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Segmenteffekter</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Oppbygging (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Ristefrekvens (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Risting (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruhet (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Styrke i ro (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorbelastning (%)</value></data>
 </root>
