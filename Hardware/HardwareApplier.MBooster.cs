@@ -246,9 +246,10 @@ namespace Azom.Hardware
                     _plugin.PushResolvedFeelCurve(cfg, controller, axis, dev, guard: MBoosterFeelPushGuard.IfSet);
             }
 
-            // Lane-wide; lives on the host unit only.
-            if (s.SleepMinutes >= 0)
-                controller.SendIntWrite("mbooster-sleep-minutes", s.SleepMinutes, controller.HostDeviceId);
+            // Lane-wide, on the host unit only; global, not from the profile.
+            int sleepMinutes = _plugin.MBoosterSleepMinutes(controller.Identity);
+            if (sleepMinutes >= 0)
+                controller.SendIntWrite("mbooster-sleep-minutes", sleepMinutes, controller.HostDeviceId);
         }
 
         /// <summary>One pedal's config: master flat fields (axis 0, or the

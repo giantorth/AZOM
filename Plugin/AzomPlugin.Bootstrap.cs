@@ -211,6 +211,14 @@ namespace Azom
                     MigrateMBoosterOutputCurveToDevice();
                 }
 
+                // The mBooster sleep timeout moved off the profiles.
+                if (!_settings.MBoosterSleepMinutesMadeGlobal)
+                {
+                    _settings.MBoosterSleepMinutesMadeGlobal = true;
+                    MigrateMBoosterSleepToGlobal();
+                    _profileCoordinator.PersistSettings();
+                }
+
                 // Saved knob palettes that are entirely black were laundered from an
                 // unseeded _data mirror, not chosen — null them once so the wheel's
                 // own stored colours show and nothing re-writes black on apply.

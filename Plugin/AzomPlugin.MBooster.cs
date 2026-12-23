@@ -189,7 +189,6 @@ namespace Azom
         {
             return s.Role == global::Azom.Devices.MBooster.MBoosterRole.Disabled
                 && s.AxisRoles == null
-                && s.SleepMinutes < 0
                 && IsUntouchedPedalConfig(s)
                 && PedalRowsAllUntouched(s);
         }
@@ -273,10 +272,6 @@ namespace Azom
 
             if (into.AxisRoles == null) into.AxisRoles = from.AxisRoles;
             else if (from.AxisRoles != null) conflicts.Add("AxisRoles");
-
-            if (into.SleepMinutes < 0) into.SleepMinutes = from.SleepMinutes;
-            else if (from.SleepMinutes >= 0 && from.SleepMinutes != into.SleepMinutes)
-                conflicts.Add("SleepMinutes");
 
             MergeMBoosterPedalConfig(from, into, conflicts, "");
 
@@ -390,6 +385,7 @@ namespace Azom
             _mboosterSerialByIdentity[identity] = "mbooster:" + serial;
             try
             {
+                RekeyMBoosterSleep(identity, "mbooster:" + serial);
                 var controller = _mboosterRegistry?.FindByIdentity(identity);
                 if (controller != null) AdoptChainMBoosterSettings(identity, controller.ChainUnitSerials());
                 var settings = GetOrCreateMBoosterSettings(identity); // resolves + migrates current profile
@@ -433,8 +429,8 @@ namespace Azom
 
         /// <summary>Move a chained unit's settings entry to the lane's key in
         /// every profile where the lane's own entry is absent or an untouched
-        /// placeholder and exactly one chained unit has a real entry. True if
-        /// anything moved.</summary>
+        /// placeholder and exactly one chained unit has a real entry, and its
+        /// sleep timeout likewise. True if anything moved.</summary>
         private bool AdoptChainMBoosterSettings(string identity, List<string> chainSerials)
         {
             if (chainSerials == null || chainSerials.Count == 0) return false;
@@ -465,9 +461,82 @@ namespace Azom
                     moved = true;
                     MozaLog.Info($"[AZOM/mBooster] {MBoosterDeviceController.ShortIdentity(identity)}: profile '{profile!.Name}' settings follow the chain from '{from}' to '{laneKey}'");
                 }
+
+                // The sleep timeout follows the same way, when only one chained unit has one.
+                var sleep = _settings?.MBoosterSleepMinutes;
+                if (sleep != null && !sleep.ContainsKey(laneKey))
+                {
+                    string? sleepFrom = null;
+                    foreach (var serial in chainSerials)
+                    {
+                        string key = "mbooster:" + serial;
+                        if (string.Equals(key, laneKey, StringComparison.OrdinalIgnoreCase) || !sleep.ContainsKey(key)) continue;
+                        if (sleepFrom != null) { sleepFrom = null; break; }
+                        sleepFrom = key;
+                    }
+                    if (sleepFrom != null)
+                    {
+                        var next = new Dictionary<string, int>(sleep, StringComparer.OrdinalIgnoreCase);
+                        next[laneKey] = next[sleepFrom];
+                        next.Remove(sleepFrom);
+                        _settings!.MBoosterSleepMinutes = next;
+                        moved = true;
+                        MozaLog.Info($"[AZOM/mBooster] {MBoosterDeviceController.ShortIdentity(identity)}: sleep timeout follows the chain from '{sleepFrom}' to '{laneKey}'");
+                    }
+                }
             }
             if (moved) SaveSettings();
             return moved;
+        }
+
+        /// <summary>A lane's saved auto-sleep timeout in minutes (0 = off), -1 =
+        /// none: the unit keeps its own. Under the serial key once resolved, else
+        /// the transport identity — same two-key lookup as
+        /// <see cref="LookupMBoosterKnownPedals"/>.</summary>
+        internal int MBoosterSleepMinutes(string identity)
+        {
+            var dict = _settings?.MBoosterSleepMinutes;
+            if (dict == null || string.IsNullOrEmpty(identity)) return -1;
+            if (_mboosterSerialByIdentity.TryGetValue(identity, out var serialKey)
+                && dict.TryGetValue(serialKey, out var v))
+                return v;
+            return dict.TryGetValue(identity, out v) ? v : -1;
+        }
+
+        /// <summary>Save a lane's auto-sleep timeout, global to every profile.
+        /// The caller writes it to the unit.</summary>
+        internal void SetMBoosterSleepMinutes(string identity, int minutes)
+        {
+            if (_settings == null || string.IsNullOrEmpty(identity)) return;
+            bool resolved = _mboosterSerialByIdentity.TryGetValue(identity, out var serialKey);
+            lock (_mboosterSettingsLock)
+            {
+                var next = new Dictionary<string, int>(
+                    _settings.MBoosterSleepMinutes ?? new Dictionary<string, int>(), StringComparer.OrdinalIgnoreCase);
+                if (resolved) next.Remove(identity);
+                next[resolved ? serialKey! : identity] = minutes;
+                _settings.MBoosterSleepMinutes = next;
+            }
+            PersistSettings();
+        }
+
+        /// <summary>A lane's serial resolved: a timeout saved under its transport
+        /// identity moves to the serial key, winning over one already there, as
+        /// the profile settings' re-key does.</summary>
+        private void RekeyMBoosterSleep(string identity, string serialKey)
+        {
+            lock (_mboosterSettingsLock)
+            {
+                var dict = _settings?.MBoosterSleepMinutes;
+                if (dict == null || string.Equals(identity, serialKey, StringComparison.OrdinalIgnoreCase)
+                    || !dict.TryGetValue(identity, out var v))
+                    return;
+                var next = new Dictionary<string, int>(dict, StringComparer.OrdinalIgnoreCase);
+                next[serialKey] = v;
+                next.Remove(identity);
+                _settings!.MBoosterSleepMinutes = next;
+            }
+            PersistSettings();
         }
 
         /// <summary>Persisted last-known pedal connectivity for a lane —
@@ -1105,6 +1174,43 @@ namespace Azom
             }
             if (moved > 0)
                 MozaLog.Info($"[AZOM/mBooster] Output curve moved onto the device for {moved} pedal config(s)");
+        }
+
+        /// <summary>
+        /// One-shot migration (see
+        /// <see cref="AzomPluginSettings.MBoosterSleepMinutesMadeGlobal"/>): each
+        /// lane's per-profile sleep timeout becomes its global one when every
+        /// profile that set one agrees. When they differ none is picked; the unit
+        /// keeps what it holds until one is set.
+        /// </summary>
+        private void MigrateMBoosterSleepToGlobal()
+        {
+            var found = new Dictionary<string, SortedSet<int>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var profile in AllMBoosterSettingsHolders())
+            {
+                if (profile?.MBoosterSettings == null) continue;
+                foreach (var kv in profile.MBoosterSettings)
+                {
+                    if (kv.Value == null || kv.Value.LegacySleepMinutes < 0) continue;
+                    if (!found.TryGetValue(kv.Key, out var set)) found[kv.Key] = set = new SortedSet<int>();
+                    set.Add(kv.Value.LegacySleepMinutes);
+                }
+            }
+            if (found.Count == 0) return;
+            var next = new Dictionary<string, int>(
+                _settings.MBoosterSleepMinutes ?? new Dictionary<string, int>(), StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in found)
+            {
+                if (next.ContainsKey(kv.Key)) continue;
+                if (kv.Value.Count == 1)
+                {
+                    next[kv.Key] = kv.Value.Min;
+                    MozaLog.Info($"[AZOM/mBooster] Sleep timeout for '{kv.Key}' is now global: {kv.Value.Min} min");
+                }
+                else
+                    MozaLog.Info($"[AZOM/mBooster] Sleep timeout for '{kv.Key}' differs between profiles ({string.Join(", ", kv.Value)} min); not carried over");
+            }
+            _settings.MBoosterSleepMinutes = next;
         }
 
         /// <summary>

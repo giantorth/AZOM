@@ -1790,8 +1790,9 @@ Pit House's `enter_sleep_time`: the host unit's idle timeout in **minutes**,
 Written to the host id only (never a chained unit), group 36; read
 back on group 35 in Pit House's per-cycle set. Registered as
 `mbooster-sleep-minutes` (width 4 — same wire bytes). The plugin exposes it as
-a lane-wide 0–300 slider (`MBoosterDeviceSettings.SleepMinutes`, `-1` = no
-override) and writes it in the connect-time apply. It reads `0` during a
+a lane-wide 0–300 slider, saved globally per lane rather than per profile
+(`AzomPluginSettings.MBoosterSleepMinutes`, keyed like the device settings;
+absent = no override), and writes it in the connect-time apply. It reads `0` during a
 travel calibration until the post-calibration reboot (see
 [Travel calibration](#travel-calibration--group-0x26-38-cmd-0x0d--0x11)).
 

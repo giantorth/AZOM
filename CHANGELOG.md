@@ -77,6 +77,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster effects stop while the game is paused or in a menu;** and when game data stops, like the AB9 and wheelbase LFE.
 - **mBooster Gear Shift no longer fires as a new session starts;** the first gear is no longer compared with the last session's.
 - **mBooster settings apply when it is plugged in before SimHub starts;** the first detection skipped them.
+- **mBooster sleep timeout is saved per unit for every profile;** it was saved per profile, so switching profiles showed a different value.
 
 ## [1.7.9]
 

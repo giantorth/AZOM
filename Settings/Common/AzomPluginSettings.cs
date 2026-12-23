@@ -251,6 +251,16 @@ namespace Azom.Settings
         public Dictionary<string, MBoosterBrakeFadeOverride[]> MBoosterBrakeFadeOverrides { get; set; }
             = new Dictionary<string, MBoosterBrakeFadeOverride[]>(StringComparer.OrdinalIgnoreCase);
 
+        // Auto-sleep timeout per mBooster lane in minutes (0 = off, 1..300), keyed
+        // like the per-profile device settings. Absent = the unit keeps its own.
+        // Global: register 0xB4 is on the host unit, not part of a profile.
+        // Replaced, not mutated.
+        public Dictionary<string, int> MBoosterSleepMinutes { get; set; }
+            = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        // One-shot: the per-profile SleepMinutes moved into MBoosterSleepMinutes.
+        public bool MBoosterSleepMinutesMadeGlobal { get; set; }
+
         // Clutch bite point calibration per SimHub game code and clutch source
         // (game key: game, "game:"+game or "formula:"+game), and per vehicle
         // (game key + "|car:" + CarId/CarModel). Absent = uncalibrated; a vehicle

@@ -1092,9 +1092,11 @@ namespace Azom.Devices.MBooster
         // Min itself stays the stored, written value.
         public bool AutoDeadzone { get; set; }
 
-        // Auto-sleep timeout in minutes (0 = off, 1..300), register 0xB4 on
-        // the host unit. -1 = no override.
-        public int SleepMinutes { get; set; } = -1;
+        // Pre-global auto-sleep timeout, now AzomPluginSettings.MBoosterSleepMinutes.
+        // Read once by the migration, never written back.
+        [Newtonsoft.Json.JsonProperty("SleepMinutes")]
+        public int LegacySleepMinutes { get; set; } = -1;
+        public bool ShouldSerializeLegacySleepMinutes() => false;
 
         public MBoosterDeviceSettings Clone() => SettingsCopy.Deep(this);
     }

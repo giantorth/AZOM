@@ -419,10 +419,11 @@ namespace Azom.UI
                 string roleStr = s != null ? s.Role.ToString() : "(waiting for serial)";
                 string livePort = d.Connection?.LastPortName ?? "";
                 string port = string.IsNullOrEmpty(livePort) ? d.PortName : livePort;
+                int sleepMinutes = plugin.MBoosterSleepMinutes(d.Identity);
                 sb.AppendLine(
                     $"  [{i}] {port,-6}  role={roleStr,-8}  state={state}  " +
                     $"hidPos={d.LastHidPosition.ToString("F3", CultureInfo.InvariantCulture)}  " +
-                    $"sleep={(s == null || s.SleepMinutes < 0 ? "—" : s.SleepMinutes.ToString())}  id={id}");
+                    $"sleep={(sleepMinutes < 0 ? "—" : sleepMinutes.ToString())}  id={id}");
                 // Device-reported identity (learned over the Moza wire) — confirms
                 // the serial-interrogation path on real hardware + shows the chain size.
                 string serialStr = string.IsNullOrEmpty(d.Serial) ? "—" : Redact(d.Serial!, maskIds);

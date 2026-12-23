@@ -313,7 +313,7 @@ namespace Azom.UI
             if (_mboosterUiSeeded)
             {
                 // The host's 0xB4 read-back can land after the seed.
-                if (s.SleepMinutes < 0) SeedMBoosterSleep(s, selected);
+                if (_plugin.MBoosterSleepMinutes(selected.Identity) < 0) SeedMBoosterSleep(selected);
                 // So can the Pedal Feel read-backs.
                 using (_suppressor.Begin())
                 {
@@ -350,7 +350,7 @@ namespace Azom.UI
                 SeedMBoosterBrakeFadeControls(s.BrakeFade);
                 SeedMBoosterConfigControls(PeekMBoosterEffectTarget());
             }
-            SeedMBoosterSleep(s, selected);
+            SeedMBoosterSleep(selected);
             PopulateMBoosterCustomEffectsList(PeekMBoosterEffectTarget());
             _mboosterUiSeeded = true;
             _mboosterSeededProfileName = currentProfileName;
@@ -481,24 +481,22 @@ namespace Azom.UI
             _mboosterUiSeeded = false;
         }
 
-        // Auto-sleep timeout, 0 = off. Lane-wide: stored on the device
-        // settings and written to the host unit only.
+        // Auto-sleep timeout, 0 = off. Lane-wide and global to every profile;
+        // written to the host unit only.
         private void MBoosterSleepSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_suppressEvents) return;
             int v = (int)Math.Round(e.NewValue);
             SetMBoosterSleepText(v);
-            var s = CurrentMBoosterSettings();
-            if (s == null) return;
-            s.SleepMinutes = v;
             var c = CurrentMBoosterController();
-            if (c != null && c.IsConnected)
+            if (c == null) return;
+            _plugin.SetMBoosterSleepMinutes(c.Identity, v);
+            if (c.IsConnected)
             {
                 byte dev = c.HostDeviceId;
                 c.QueueCalibWrite($"{dev:x2}:mbooster-sleep-minutes",
                     () => c.SendIntWrite("mbooster-sleep-minutes", v, dev));
             }
-            _plugin.SaveSettings();
         }
 
         private void SetMBoosterSleepText(int minutes) =>
@@ -506,9 +504,10 @@ namespace Azom.UI
 
         /// <summary>Show the saved sleep timeout, else the host unit's own
         /// read-back (0 until it has answered).</summary>
-        private void SeedMBoosterSleep(MBoosterDeviceSettings s, MBoosterDeviceController? c)
+        private void SeedMBoosterSleep(MBoosterDeviceController c)
         {
-            int v = s.SleepMinutes >= 0 ? s.SleepMinutes : c?.SleepMinutesReadback ?? -1;
+            int saved = _plugin.MBoosterSleepMinutes(c.Identity);
+            int v = saved >= 0 ? saved : c.SleepMinutesReadback;
             v = Math.Max(0, Math.Min((int)MBoosterSleepSlider.Maximum, v));
             using (_suppressor.Begin()) MBoosterSleepSlider.Value = v;
             SetMBoosterSleepText(v);
