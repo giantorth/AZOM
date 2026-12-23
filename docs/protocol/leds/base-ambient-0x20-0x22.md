@@ -26,7 +26,7 @@ width; the frame shapes are identical.
 | R16 V1/V2, R21 V1 | *(not captured)* | **none** | — | — | — | No light bar — only Ultras have one (project owner confirms); no wire capture |
 | R3, R5, R9, R12 | e.g. `R5 Black # MOT-1` | **none** | — | — | — | No ambient strip; these bases silently drop the `0xA2` read |
 
-`Devices/BaseModelInfo.cs` is the code-side copy of this table (model token →
+`Devices/Base/BaseModelInfo.cs` is the code-side copy of this table (model token →
 friendly name → LEDs per strip, `0` meaning "no strip"). It also names the
 per-model SimHub device definition, so a token added here needs a row there.
 
@@ -186,7 +186,7 @@ hours unit and no scale flag. The R25's long-recorded `00 0F` was therefore
 15 minutes.
 
 > The device accepts at least 300. The plugin's own slider
-> ([`MozaBaseSettingsControl.xaml:172`](../../../Devices/Ui/MozaBaseSettingsControl.xaml))
+> ([`MozaBaseSettingsControl.xaml:172`](../../../UI/Devices/Base/MozaBaseSettingsControl.xaml))
 > runs to `Maximum="300"`, the same 5 hours as the vendor UI.
 
 ### Observed values from R25 base
@@ -551,7 +551,7 @@ Measured from the R16 Ultra capture (strip-0 `0x1B` inter-frame gaps):
 - The idle keepalive keeps sending `0x00`; it does **not** go silent. Going
   silent is what hands the strip back to the firmware standby animation.
 - Plugin: `MozaBaseLedDeviceManager` sends the bitmask on change from `Display()`
-  and the 1 Hz refresh from the LED keepalive timer, so a stalled SimHub LED
+  and a refresh every 0.75 s (the wheel's cadence) from the LED keepalive timer, so a stalled SimHub LED
   pipeline no longer lets the strip go stale. The refresh follows the wheel's hold
   rules (game active, lit, or within `WheelKeepaliveTimeoutSec` of the last lit
   bit) and stops after the idle-release frame.
@@ -601,7 +601,7 @@ returns currently-stored value of the corresponding write.
 ### Plugin status
 
 The plugin drives these LEDs. The `base-ambient-*` command block is registered
-in [`MozaCommandDatabase`](../../../Protocol/MozaCommandDatabase.cs)
+in [`MozaCommandDatabase`](../../../Protocol/Common/MozaCommandDatabase.cs)
 (§ BASE AMBIENT LEDS); the live RPM bar is emitted by
 [`MozaBaseLedDeviceManager`](../../../Devices/Led/MozaBaseLedDeviceManager.cs)
 as a virtual SimHub LED device; config and per-LED palette writes go through
@@ -611,14 +611,14 @@ game-switch reload): a value is written only when it differs from what was last
 sent to the base, and recorded only once actually dispatched, so a write dropped
 on a dead wire is retried by the next apply. UI writes always go out and are
 recorded too, keeping the gate in step. The ambient entries are dropped only on
-a real base loss (`ResetBaseDetection`, `OnBaseDisconnected`) — the apply runs
+a real base loss (`ResetBaseDetection` with `baseGone`; not when the base only moves to its own pipe) — the apply runs
 before a swapped-in base's UID is known — so a reload or profile switch with
 unchanged values writes nothing, and a new base gets the full set. Capability is gated on an `0xA2`
 answer to `base-ambient-brightness` (`DeviceProber`), which R9/R12 silently
 drop and the R21 V2 answers empty.
 
 **Geometry** is resolved from the base model name by
-[`BaseModelInfo`](../../../Devices/BaseModelInfo.cs) — 6 LEDs/strip for `R16`,
+[`BaseModelInfo`](../../../Devices/Base/BaseModelInfo.cs) — 6 LEDs/strip for `R16`,
 9 for `R21`/`R25`/`R27`, 9 for anything unrecognised. Only Ultras have a
 strip, so the R16 and R21 entries are the Ultras'. Those tokens cover the V1/V2
 too, so whether the deployed definition gets a LED section waits on the hardware

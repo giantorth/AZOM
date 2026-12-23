@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Settings load/save round trip over fixtures/ (see Program.cs and check.py).
+#
+#   settings-roundtrip --simhub <dir> --plugin <AzomPlugin.dll> [--update] [--out <dir>]
+#
+# Builds the harness when its sources are newer than the exe. On Windows the exe runs
+# directly; elsewhere it runs under Wine (set WINE and WINEPREFIX, as for
+# tests/simhub-interface). --update rewrites expected/ from this plugin build's
+# legacy per-page dicts: only from a build known to be right. --out keeps the saved
+# files (default: a temporary directory).
+#
+# Exit code 0 pass, 1 failures, 2 usage/setup error.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exe="$here/bin/Release/settings-roundtrip.exe"
+
+simhub="" plugin="" update="" keep=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --simhub) simhub="$2"; shift 2 ;;
+        --plugin) plugin="$2"; shift 2 ;;
+        --update) update="--update"; shift ;;
+        --out) keep="$2"; shift 2 ;;
+        *) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    esac
+done
+[ -n "$simhub" ] && [ -n "$plugin" ] || { sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2; }
+
+needs_build=0
+[ -f "$exe" ] || needs_build=1
+if [ "$needs_build" -eq 0 ]; then
+    for src in "$here"/*.cs "$here"/*.csproj; do
+        [ "$src" -nt "$exe" ] && needs_build=1
+    done
+fi
+if [ "$needs_build" -eq 1 ]; then
+    dotnet build -c Release --nologo -v quiet "$here/settings-roundtrip.csproj" >/dev/null
+fi
+
+if [ -n "$keep" ]; then
+    mkdir -p "$keep"; out="$(cd "$keep" && pwd)"
+else
+    out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
+fi
+fixtures=("$here"/fixtures/*.json)
+
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        "$exe" --simhub "$simhub" --plugin "$plugin" --out "$out" "${fixtures[@]}" ;;
+    *)
+        wine="${WINE:-wine}"
+        win() { "$wine" winepath -w "$1" 2>/dev/null | tr -d '\r'; }
+        wargs=(--simhub "$(win "$simhub")" --plugin "$(win "$plugin")" --out "$(win "$out")")
+        for f in "${fixtures[@]}"; do wargs+=("$(win "$f")"); done
+        WINEDEBUG="${WINEDEBUG:--all}" "$wine" "$exe" "${wargs[@]}" ;;
+esac
+
+python3 "$here/check.py" "$out" $update

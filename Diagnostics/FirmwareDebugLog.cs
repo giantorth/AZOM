@@ -43,7 +43,7 @@ namespace Azom.Diagnostics
         // total memory footprint at full capacity is < 32 kB.
         private const int MaxEntries = 256;
 
-        private readonly LinkedList<Entry> _entries = new LinkedList<Entry>();
+        private readonly BoundedRing<Entry> _entries = new BoundedRing<Entry>(MaxEntries);
         private readonly object _gate = new object();
         private long _totalReceived;
 
@@ -163,9 +163,7 @@ namespace Azom.Diagnostics
             p.Text.Clear();
             if (line.Length == 0) return;
             var entry = new Entry(p.StartUtc, source, line);
-            _entries.AddLast(entry);
-            while (_entries.Count > MaxEntries)
-                _entries.RemoveFirst();
+            _entries.Add(entry);
             (lines ??= new List<string>(1)).Add(line);
 
             // Wheel param-store failures. Read-fail and "Written" lines never carry
@@ -282,10 +280,7 @@ namespace Azom.Diagnostics
         {
             lock (_gate)
             {
-                var arr = new Entry[_entries.Count];
-                int i = 0;
-                foreach (var e in _entries) arr[i++] = e;
-                return arr;
+                return _entries.ToArray();
             }
         }
 

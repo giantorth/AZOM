@@ -78,36 +78,19 @@ namespace Azom.Devices.Extensions
         }
 
         /// <summary>
-        /// Apply these settings into the active profile (single source of truth)
-        /// and mirror into <paramref name="data"/> so the UI sees them immediately.
-        /// Does NOT write to hardware — caller routes through
-        /// <c>ApplyBaseAmbientToHardware</c> after this.
+        /// One-time migration of this device JSON into the page's profile, FILL-ONLY:
+        /// a value lands only where the profile is still unset. Brightness is never
+        /// unset (<see cref="BrightnessMax"/>), so it stays the profile's. Called once
+        /// per page (<c>HardwareApplier.ApplyBaseExtensionSettings</c>).
         /// </summary>
-        public void ApplyTo(AzomPluginSettings settings, MozaData data, MozaBaseDeviceProfile? profile = null)
+        internal void DrainInto(MozaBaseDeviceProfile profile)
         {
-            if (BaseAmbientBrightness     >= 0) data.BaseAmbientBrightness     = BaseAmbientBrightness;
-            if (BaseAmbientStandbyMode    >= 0) data.BaseAmbientStandbyMode    = BaseAmbientStandbyMode;
-            if (BaseAmbientIndicatorState >= 0) data.BaseAmbientIndicatorState = BaseAmbientIndicatorState;
-            if (BaseAmbientSleepMode      >= 0) data.BaseAmbientSleepMode      = BaseAmbientSleepMode;
-            if (BaseAmbientSleepTimeout   >= 0) data.BaseAmbientSleepTimeout   = BaseAmbientSleepTimeout;
-            if (BaseAmbientStartupColor   >= 0) UnpackColor(BaseAmbientStartupColor,  data.BaseAmbientStartupColor);
-            if (BaseAmbientShutdownColor  >= 0) UnpackColor(BaseAmbientShutdownColor, data.BaseAmbientShutdownColor);
-
-            if (profile == null) return;
-            if (BaseAmbientBrightness     >= 0) profile.BaseAmbientBrightness     = BaseAmbientBrightness;
-            if (BaseAmbientStandbyMode    >= 0) profile.BaseAmbientStandbyMode    = BaseAmbientStandbyMode;
-            if (BaseAmbientIndicatorState >= 0) profile.BaseAmbientIndicatorState = BaseAmbientIndicatorState;
-            if (BaseAmbientSleepMode      >= 0) profile.BaseAmbientSleepMode      = BaseAmbientSleepMode;
-            if (BaseAmbientSleepTimeout   >= 0) profile.BaseAmbientSleepTimeout   = BaseAmbientSleepTimeout;
-            if (BaseAmbientStartupColor   >= 0) profile.BaseAmbientStartupColor   = BaseAmbientStartupColor;
-            if (BaseAmbientShutdownColor  >= 0) profile.BaseAmbientShutdownColor  = BaseAmbientShutdownColor;
-        }
-
-        private static void UnpackColor(int packed, byte[] dst)
-        {
-            dst[0] = (byte)((packed >> 16) & 0xFF);
-            dst[1] = (byte)((packed >> 8) & 0xFF);
-            dst[2] = (byte)(packed & 0xFF);
+            if (profile.BaseAmbientStandbyMode    < 0 && BaseAmbientStandbyMode    >= 0) profile.BaseAmbientStandbyMode    = BaseAmbientStandbyMode;
+            if (profile.BaseAmbientIndicatorState < 0 && BaseAmbientIndicatorState >= 0) profile.BaseAmbientIndicatorState = BaseAmbientIndicatorState;
+            if (profile.BaseAmbientSleepMode      < 0 && BaseAmbientSleepMode      >= 0) profile.BaseAmbientSleepMode      = BaseAmbientSleepMode;
+            if (profile.BaseAmbientSleepTimeout   < 0 && BaseAmbientSleepTimeout   >= 0) profile.BaseAmbientSleepTimeout   = BaseAmbientSleepTimeout;
+            if (profile.BaseAmbientStartupColor   < 0 && BaseAmbientStartupColor   >= 0) profile.BaseAmbientStartupColor   = BaseAmbientStartupColor;
+            if (profile.BaseAmbientShutdownColor  < 0 && BaseAmbientShutdownColor  >= 0) profile.BaseAmbientShutdownColor  = BaseAmbientShutdownColor;
         }
     }
 }

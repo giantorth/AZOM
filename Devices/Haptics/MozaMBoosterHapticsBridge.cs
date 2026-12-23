@@ -29,22 +29,9 @@ namespace Azom.Devices.Haptics
         /// output-manager slot; a profile switch stamps the stock one back.
         /// </summary>
         public static void TryInstallChannelsProvider(object motorsDeviceExtension)
-            => MozaBaseHapticsBridge.InstallOnOutputManagers(motorsDeviceExtension, Install, "mBooster");
-
-        private static void Install(object? outputManager, object settings)
-        {
-            if (!(outputManager is MotorsOutputManagerBase manager)) return;
-            if (manager.ShakeItChannelsInfoProvider is MozaMBoosterChannelsProvider) return;
-
-            var provider = new MozaMBoosterChannelsProvider();
-            manager.ShakeItChannelsInfoProvider = provider;
-
-            if (settings is SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItSettings shakeItSettings)
-                provider.SetSettings(shakeItSettings);
-
-            MozaLog.Info("[AZOM] Installed the MOZA mBooster channels provider "
-                       + $"({MozaMBoosterChannelsProvider.ChannelCount} pedal roles)");
-        }
+            => MozaBaseHapticsBridge.InstallProvider(motorsDeviceExtension, () => new MozaMBoosterChannelsProvider(), "mBooster",
+                _ => "[AZOM] Installed the MOZA mBooster channels provider "
+                   + $"({MozaMBoosterChannelsProvider.ChannelCount} pedal roles)");
     }
 
     /// <summary>

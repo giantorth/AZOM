@@ -117,8 +117,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Frequenz</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>SCHALTVORGANG</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Vibrationsintensität</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>MBOOSTER-PEDALE</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// vom Host gerenderte Effekte · Rolle + Position pro Gerät</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Rolle</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Deaktiviert</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Gas</value></data>
@@ -475,11 +473,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Gestoppt</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Läuft (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Stub-Manager</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>Aufzeichnung läuft… (Daueraufzeichnung ist aktiv – klicken Sie auf Stopp, wenn Sie fertig sind)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>Aufzeichnung läuft… (öffnen Sie einen anderen Tab und nutzen Sie das Gerät, kommen Sie dann zum Stoppen zurück)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>exportiert nach {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Kalibrierung gesendet</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Kalibrierung – vollständig ziehen, dann loslassen</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Fertig</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Telemetrie-Sender nicht verfügbar (Plugin nicht initialisiert).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Wählen Sie zuerst eine .mzdash-Datei oder einen Bibliothekseintrag.</value></data>
@@ -513,7 +508,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza – Löschen bestätigen</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Telemetrie-Sender nicht verfügbar.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove(„{0}“) hat das Zeitlimit überschritten. Das Dashboard ist möglicherweise noch auf dem Lenkrad vorhanden.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ORDNER</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>VOREINSTELLUNG</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>PROFIL</value></data>
@@ -526,7 +520,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>keine zuordenbaren Einstellungen in dieser Voreinstellung</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>alle {0} Einstellungen stimmen bereits überein – nichts anzuwenden</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} von {1} Einstellungen werden geändert</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>gestoppt – {0} Frames aufgezeichnet</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP-Archiv (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Interpolation</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Schaltwippen-Kalibrierung</value></data>
@@ -1186,4 +1179,11 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Motordrehzahl</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fest</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Drehzahlanteil (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Segmenteffekte</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Aufbau (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Rupffrequenz (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Rupfen (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rauheit (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Stärke bei Stillstand (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorlast (%)</value></data>
 </root>

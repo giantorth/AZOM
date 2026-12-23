@@ -24,7 +24,10 @@ The CM2 (USB PID `0x0025`) connects in one of two topologies:
   model `S09 Display` (HW/SW `RS21-W08`, device type `01-02-08-06`).
 - **The CM2 is driven by the group-`0x43` telemetry session pipeline** — tier
   definitions on session `0x01`, value frames on session `0x02`, routed by
-  FlagByte. It acks host session opens with `fc:00` on sessions `0x01`/`0x02`.
+  FlagByte. It acks host session opens with `fc:00` on sessions `0x01`/`0x02`,
+  and acks every host data chunk there with a seq-bearing `fc:00` within ~6-12 ms
+  (`cm2.pcapng`, `cm2(1).pcapng`, base-bridged at `0x14`), so the plugin
+  retransmit-tracks CM2 chunks like the wheel's.
   For a base-bridged CM2 the whole pipeline targets dev `0x14`; PitHouse runs the
   session + value stream there and `0x14` answers with b2h session chunks
   (`cm2.pcapng` 2026-06-08).
@@ -219,7 +222,9 @@ on dev `0x41`:
 [INFO]param_manage.c:344 Table 7, Param 6 Written: N
 ```
 
-so the plugin follows dash-initiated (button) switches with the FSR1 regex. The CM2 emits a
+so the plugin follows dash-initiated (button) switches with the FSR1 regex. Each select is an
+EEPROM write, so as on the FSR1 the plugin skips a pick of the page the dash is already on and
+sends at most one select per second (the latest pick wins). The CM2 emits a
 byte-identical line (`param_manage.c:340`; on the indicator firmware Param 6 is its
 indicator mode and Param 8 its brightness, both written by the plugin's meter config), so
 the plugin routes this log by `DashIsCm1` — a mis-latched CM2 would otherwise drive the CM1

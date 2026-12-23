@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using Azom.Telemetry.Frames;
@@ -256,7 +255,7 @@ namespace Azom.Telemetry.Dashboard
                 Buffer.BlockCopy(c, 0, concat, co, c.Length);
                 co += c.Length;
             }
-            byte[] zlib = CompressZlib(concat);
+            byte[] zlib = Sessions.Zlib.Compress(concat);
 
             using var ms = new MemoryStream();
             using var w = new BinaryWriter(ms);
@@ -460,7 +459,7 @@ namespace Azom.Telemetry.Dashboard
             w.Write((uint)destBytes.Length);
             w.Write(destBytes);
             w.Write(BuildCompressedHeader(mzdashContent));
-            w.Write(CompressZlib(mzdashContent));
+            w.Write(Sessions.Zlib.Compress(mzdashContent));
             return ms.ToArray();
         }
 
@@ -614,32 +613,6 @@ namespace Azom.Telemetry.Dashboard
             return hdr;
         }
 
-        /// <summary>
-        /// zlib-compress (deflate + 2-byte zlib header `78 9C` + Adler-32 trailer).
-        /// The FLG byte 0x9C marks FLEVEL=10 (default compression), matching
-        /// PitHouse's wire output. The deflate bit-stream itself comes from
-        /// .NET <see cref="DeflateStream"/> with <see cref="CompressionLevel.Optimal"/>
-        /// — actual block boundaries may differ from PitHouse's native zlib
-        /// (different implementations), but the wheel doesn't enforce FLEVEL
-        /// matches and accepts any valid deflate stream.
-        /// FCHECK note: <c>(0x78 * 256 + 0x9C) % 31 == 0</c> is required by
-        /// RFC 1950 — both 0x9C and 0xDA satisfy this; 0x9C is PitHouse's choice.
-        /// </summary>
-        public static byte[] CompressZlib(byte[] data)
-        {
-            using var output = new MemoryStream();
-            output.WriteByte(0x78);
-            output.WriteByte(0x9C);
-            using (var deflate = new DeflateStream(output, CompressionLevel.Optimal, leaveOpen: true))
-                deflate.Write(data, 0, data.Length);
-            uint adler = Adler32(data);
-            output.WriteByte((byte)((adler >> 24) & 0xFF));
-            output.WriteByte((byte)((adler >> 16) & 0xFF));
-            output.WriteByte((byte)((adler >> 8) & 0xFF));
-            output.WriteByte((byte)(adler & 0xFF));
-            return output.ToArray();
-        }
-
         /// <summary>MD5 of the raw mzdash bytes. Used for path naming + integrity.</summary>
         public static byte[] ComputeMd5(byte[] content)
         {
@@ -701,17 +674,6 @@ namespace Azom.Telemetry.Dashboard
             w.Write(bytes);
             w.Write((byte)0);  // UTF-16LE null terminator
             w.Write((byte)0);
-        }
-
-        private static uint Adler32(byte[] data)
-        {
-            uint a = 1, b = 0;
-            for (int i = 0; i < data.Length; i++)
-            {
-                a = (a + data[i]) % 65521;
-                b = (b + a) % 65521;
-            }
-            return (b << 16) | a;
         }
     }
 }

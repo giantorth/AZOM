@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using GameReaderCommon;
 using GameReaderCommon.Feedback;
+using static Azom.Devices.Haptics.HapticsMath;
 
 namespace Azom.Devices.Haptics
 {
@@ -397,7 +398,6 @@ namespace Azom.Devices.Haptics
 
         private static double Ramp(double from, double to, double x) => Clamp01((x - from) / (to - from));
 
-        private static double Clamp01(double v) => double.IsNaN(v) ? 0 : v < 0 ? 0 : v > 1 ? 1 : v;
     }
 
     /// <summary>

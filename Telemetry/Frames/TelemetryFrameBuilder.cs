@@ -629,8 +629,7 @@ namespace Azom.Telemetry.Frames
                 }
             }
 
-            _frameBuffer[_frameBuffer.Length - 1] = MozaProtocol.CalculateWireChecksum(
-                _frameBuffer, _frameBuffer.Length - 1);
+            MozaFrame.Seal(_frameBuffer);
 
             // Return a copy: the write queue holds a reference until the write thread drains it,
             // and we reuse _frameBuffer on the next tick. One Array.Copy is still far cheaper
@@ -668,8 +667,7 @@ namespace Azom.Telemetry.Frames
                 }
             }
 
-            _frameBuffer[_frameBuffer.Length - 1] = MozaProtocol.CalculateWireChecksum(
-                _frameBuffer, _frameBuffer.Length - 1);
+            MozaFrame.Seal(_frameBuffer);
 
             var copy = new byte[_frameBuffer.Length];
             Array.Copy(_frameBuffer, 0, copy, 0, copy.Length);

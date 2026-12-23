@@ -332,7 +332,7 @@ before the first live commit (cold start), when no masked view exists yet.
 
 ### Plugin consumption
 
-[`TelemetrySender.WheelChannelCatalog`](../../../Telemetry/TelemetrySender.cs)
+[`TelemetrySender.WheelChannelCatalog`](../../../Telemetry/Sender/TelemetrySender.cs)
 parses this stream during preamble and exposes the resulting URL list to
 the UI. Under the `V2Type02` encoding the list is also used by
 `TierDefinitionEmitter.RefilterLiveTiers` to drop tier entries whose URL

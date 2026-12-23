@@ -181,7 +181,7 @@ namespace Azom.UI.DashboardShare
             {
                 if (!string.IsNullOrEmpty(source.FilePath))
                     keys.Add(DashboardProfileStore.GetDashboardKey(source.FilePath, null!));
-                keys.Add("builtin:" + source.Name);
+                keys.Add(Telemetry.Dashboard.DashboardKey.Builtin(source.Name));
             }
 
             foreach (var key in keys)

@@ -60,7 +60,6 @@
     <Geometry x:Key="IconGearShift">M5,6 V18 M12,6 V18 M19,6 V12 M5,12 H19 M3.5,4.5 A1.5,1.5 0 1 1 6.5,4.5 A1.5,1.5 0 1 1 3.5,4.5 Z M10.5,4.5 A1.5,1.5 0 1 1 13.5,4.5 A1.5,1.5 0 1 1 10.5,4.5 Z M17.5,4.5 A1.5,1.5 0 1 1 20.5,4.5 A1.5,1.5 0 1 1 17.5,4.5 Z</Geometry>
     <Geometry x:Key="IconLockup">M6,10 A6,6 0 1 1 18,10 A6,6 0 1 1 6,10 Z M7.8,6 L16.2,14 M2,20 H22 M4,17.5 H8</Geometry>
     <Geometry x:Key="IconThreshold">M3,7 H6 M9,7 H15 M18,7 H21 M12,21 V10 M8.5,13.5 L12,10 L15.5,13.5</Geometry>
-    <Geometry x:Key="IconBitePoint">M3,19 C9,19 9,9 12,9 S15,5 21,5 M10,9 A2,2 0 1 1 14,9 A2,2 0 1 1 10,9 Z M12,12 V21</Geometry>
     <Geometry x:Key="IconEngine">M6,9 H17 L19,11 H21 V17 H19 L17,19 H8 L6,17 Z M9,9 V6 H14 M11.5,6 V9 M6,13 H3 M3,11 V15</Geometry>
     <Geometry x:Key="IconRoadTexture">M2,15 L4.5,12 L6.5,15 L9.5,11 L12,15 L14.5,12.5 L17,15 L19.5,11.5 L22,14 M2,19 H22</Geometry>
     <Geometry x:Key="IconBrakeFade">M4,14 A8,8 0 1 1 20,14 A8,8 0 1 1 4,14 Z M9,14 A3,3 0 1 1 15,14 A3,3 0 1 1 9,14 Z M8,2 C7,3.5 9,4 8,5.5 M12,1.5 C11,3 13,3.5 12,5 M16,2 C15,3.5 17,4 16,5.5</Geometry>

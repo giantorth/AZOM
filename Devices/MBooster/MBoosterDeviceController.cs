@@ -21,7 +21,7 @@ namespace Azom.Devices.MBooster
     ///
     /// Reference: <c>docs/MozamBooster — Protocol Note.md</c>.
     /// </summary>
-    public sealed class MBoosterDeviceController : IDisposable
+    public sealed class MBoosterDeviceController : IPeripheralLane
     {
         private readonly MozaSerialConnection _connection;
         // One effect worker per possible HID axis slot (0/1/2). Each resolves
@@ -2788,8 +2788,8 @@ namespace Azom.Devices.MBooster
         /// (0-100%, null/wrong-length = use the default Linear shape) — Y is
         /// a percentage of the Deadzone-Max Force span, X of the fixed
         /// 0-200kg full scale (the two axes are NOT interchangeable — see
-        /// <see cref="MozaMBoosterRegistry.ComputeFeelCurveY"/> and
-        /// <see cref="MozaMBoosterRegistry.ComputeFeelCurveX"/>).
+        /// <see cref="MBoosterCurveMath.ComputeFeelCurveY"/> and
+        /// <see cref="MBoosterCurveMath.ComputeFeelCurveX"/>).
         /// <paramref name="inputCurveEndY"/> is the last point's Y, same span
         /// (-1 = 100%); it, not Max Force itself, is what 0x0E carries.
         /// </summary>
@@ -2849,14 +2849,14 @@ namespace Azom.Devices.MBooster
 
             public FeelCurveRaw(double deadzoneKg, double maxForceKg, float[]? inputCurveY, float[]? inputCurveX, float inputCurveEndY)
             {
-                var midX = MozaMBoosterRegistry.ComputeFeelCurveX(inputCurveX);
-                var midY = MozaMBoosterRegistry.ComputeFeelCurveY(deadzoneKg, maxForceKg, inputCurveY);
+                var midX = MBoosterCurveMath.ComputeFeelCurveX(inputCurveX);
+                var midY = MBoosterCurveMath.ComputeFeelCurveY(deadzoneKg, maxForceKg, inputCurveY);
                 X = new int[midX.Length];
                 Y = new int[midY.Length];
                 for (int i = 0; i < midX.Length; i++) X[i] = MozaMBoosterProtocol.EncodeThresholdKg(midX[i]);
                 for (int i = 0; i < midY.Length; i++) Y[i] = MozaMBoosterProtocol.EncodeThresholdKg(midY[i]);
                 End = MozaMBoosterProtocol.EncodeThresholdKg(
-                    MozaMBoosterRegistry.ComputeFeelCurveEndY(deadzoneKg, maxForceKg, inputCurveEndY));
+                    MBoosterCurveMath.ComputeFeelCurveEndY(deadzoneKg, maxForceKg, inputCurveEndY));
                 Deadzone = MozaMBoosterProtocol.EncodeThresholdKg(deadzoneKg);
             }
 
@@ -3452,11 +3452,10 @@ namespace Azom.Devices.MBooster
         public void SetThresholdTestActive(bool on, int pedalIndex = 0) =>
             SetTestActive(MBoosterTestEffect.Threshold, on, pedalIndex);
 
-        /// <summary>Turn Bite Point's (Clutch-only) sustained test toggle on/off for
-        /// pedal <paramref name="pedalIndex"/> — same live-tracking and always-allow-off
-        /// semantics as SetThresholdTestActive.</summary>
-        public void SetBitePointTestActive(bool on, int pedalIndex = 0) =>
-            SetTestActive(MBoosterTestEffect.BitePoint, on, pedalIndex);
+        /// <summary>Turn the Pedal Feel segment effects' (Clutch-only) sustained test
+        /// toggle on/off for pedal <paramref name="pedalIndex"/>.</summary>
+        public void SetSegmentTestActive(bool on, int pedalIndex = 0) =>
+            SetTestActive(MBoosterTestEffect.SegmentEffects, on, pedalIndex);
 
         /// <summary>
         /// Forces Travel End and Max Threshold to their full-fade values

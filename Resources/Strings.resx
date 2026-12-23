@@ -127,8 +127,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Frequency</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>GEAR SHIFT</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Vibration Intensity</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>MBOOSTER PEDALS</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value></value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Role</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Disabled</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Throttle</value></data>
@@ -503,11 +501,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Stopped</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Running (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Stub manager</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>capturing… (always-capture is on — click Stop when ready)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>capturing… (open another tab and use the device, then come back to stop)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>exported to {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Calibration sent</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Calibrating — pull fully then stop</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Done</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Telemetry sender unavailable (plugin not initialised).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Pick a .mzdash file or library entry first.</value></data>
@@ -541,7 +536,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — confirm delete</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Telemetry sender unavailable.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove("{0}") timed out. The dashboard may still be present on the wheel.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>FOLDER</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>PRESET</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>PROFILE</value></data>
@@ -554,7 +548,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>no mappable settings in this preset</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>all {0} settings already match — nothing to apply</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} of {1} settings will change</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>stopped — {0} frames captured</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP archive (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Interpolation</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Paddle Calibration</value></data>
@@ -1193,4 +1186,11 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Engine RPM</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixed</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>RPM fraction (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Segment effects</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Build-up (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Judder rate (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Judder (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Roughness (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Strength when still (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Engine load (%)</value></data>
 </root>

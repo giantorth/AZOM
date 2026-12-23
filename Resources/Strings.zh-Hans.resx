@@ -117,8 +117,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>频率</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>换挡</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>振动强度</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>MBOOSTER 踏板</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// 主机渲染的效果 · 每个设备的角色与位置</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>角色</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>已禁用</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>油门</value></data>
@@ -475,11 +473,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>已停止</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>正在运行 (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>存根管理器</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>正在捕获…（已开启持续捕获——准备好后点击停止）</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>正在捕获…（打开其他选项卡并使用设备，然后返回此处停止）</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>已导出到 {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>已发送校准</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>正在校准——拉到底然后松开</value></data>
   <data name="Status_Done" xml:space="preserve"><value>完成</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>遥测发送器不可用（插件未初始化）。</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>请先选择一个 .mzdash 文件或库条目。</value></data>
@@ -513,7 +508,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — 确认删除</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>遥测发送器不可用。</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove(“{0}”) 超时。该仪表盘可能仍存在于方向盘上。</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>文件夹</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>预设</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>配置文件</value></data>
@@ -526,7 +520,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>此预设中没有可映射的设置</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>全部 {0} 项设置已匹配——无需应用</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{1} 项设置中将更改 {0} 项</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>已停止——已捕获 {0} 帧</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP 压缩包 (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>插值</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>拨片校准</value></data>
@@ -1186,4 +1179,11 @@ Id: {2}</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>发动机转速</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>固定</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>转速比例 (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>分段效果</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>渐强 (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>抖动频率 (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>抖动 (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>粗糙度 (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>静止时强度 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>发动机负载 (%)</value></data>
 </root>

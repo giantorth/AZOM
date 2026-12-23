@@ -50,7 +50,7 @@ in that same field, so:
 
 ## Components
 
-### `Telemetry/NCalcExpressionEvaluator.cs` (new)
+### `Telemetry/Properties/NCalcExpressionEvaluator.cs` (new)
 
 Isolates the typed SimHub dependency; lazy-inits one shared `NCalcEngineBase`
 inside a try/catch so a future SimHub rename degrades gracefully (expressions

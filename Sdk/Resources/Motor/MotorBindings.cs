@@ -53,19 +53,19 @@ namespace Azom.Sdk.Resources.Motor
         public static void Register(CoapResourceRegistry r, MozaData data, HardwareApplier hw)
         {
             // Scalar properties.
-            r.Bind(FfbStrengthUri,            new MotorFfbStrengthResource(data, hw));
-            r.Bind(RoadSensitivityUri,        new MotorRoadSensitivityResource(data, hw));
-            r.Bind(LimitWheelSpeedUri,        new MotorLimitWheelSpeedResource(data, hw));
-            r.Bind(SpringStrengthUri,         new MotorSpringStrengthResource(data, hw));
-            r.Bind(NaturalDamperUri,          new MotorNaturalDamperResource(data, hw));
-            r.Bind(NaturalFrictionUri,        new MotorNaturalFrictionResource(data, hw));
-            r.Bind(SpeedDampingUri,           new MotorSpeedDampingResource(data, hw));
-            r.Bind(NaturalInertiaUri,         new MotorNaturalInertiaResource(data, hw));
-            r.Bind(NaturalInertiaRatioUri,    new MotorNaturalInertiaRatioResource(data, hw));
-            r.Bind(SpeedDampingStartPointUri, new MotorSpeedDampingStartPointResource(data, hw));
-            r.Bind(HandsOffProtectionUri,     new MotorHandsOffProtectionResource(data, hw));
-            r.Bind(FfbReverseUri,             new MotorFfbReverseResource(data, hw));
-            r.Bind(PeakTorqueUri,             new MotorPeakTorqueResource(data, hw));
+            r.Bind(FfbStrengthUri,            Scalars.Motor(data, hw, "FfbStrength", d => d.FfbStrength, "base-ffb-strength"));
+            r.Bind(RoadSensitivityUri,        Scalars.Motor(data, hw, "RoadSensitivity", d => d.RoadSensitivity, "base-road-sensitivity"));
+            r.Bind(LimitWheelSpeedUri,        Scalars.Motor(data, hw, "LimitWheelSpeed", null, null));
+            r.Bind(SpringStrengthUri,         Scalars.Motor(data, hw, "SpringStrength", d => d.Spring, "base-spring"));
+            r.Bind(NaturalDamperUri,          Scalars.Motor(data, hw, "NaturalDamper", d => d.Damper, "base-damper"));
+            r.Bind(NaturalFrictionUri,        Scalars.Motor(data, hw, "NaturalFriction", d => d.Friction, "base-friction"));
+            r.Bind(SpeedDampingUri,           Scalars.Motor(data, hw, "SpeedDamping", d => d.SpeedDamping, "base-speed-damping"));
+            r.Bind(NaturalInertiaUri,         Scalars.Motor(data, hw, "NaturalInertia", d => d.NaturalInertia, "base-natural-inertia"));
+            r.Bind(NaturalInertiaRatioUri,    Scalars.Motor(data, hw, "NaturalInertiaRatio", null, null));
+            r.Bind(SpeedDampingStartPointUri, Scalars.Motor(data, hw, "SpeedDampingStartPoint", d => d.SpeedDampingPoint, "base-speed-damping-point"));
+            r.Bind(HandsOffProtectionUri,     Scalars.Motor(data, hw, "HandsOffProtection", d => d.Protection, "base-protection"));
+            r.Bind(FfbReverseUri,             Scalars.Motor(data, hw, "FfbReverse", d => d.FfbReverse, "base-ffb-reverse"));
+            r.Bind(PeakTorqueUri,             Scalars.Motor(data, hw, "PeakTorque", d => d.Torque, "base-torque"));
 
             // CBOR map properties.
             r.Bind(LimitAngleUri,             new MotorLimitAngleResource(data, hw));

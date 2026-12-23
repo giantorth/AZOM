@@ -286,7 +286,7 @@ These are reusable, so per the user's "tools/ vs /tmp" rule they go in
 These are the files most likely to change once we know which hypothesis
 is right; flagged here so they can be opened in the same plan:
 
-- `Telemetry/TelemetrySender.cs`
+- `Telemetry/Sender/TelemetrySender.cs`
   - `SendSessionPropertyBody` (lines 846–859) — wrong comment, hard-coded
     sess=0x02, no init handshake
   - `RenegotiateForDashboardSwitch` (lines 942–1008) — mute window, prev
@@ -299,7 +299,7 @@ is right; flagged here so they can be opened in the same plan:
   binding
 - `Telemetry/SessionRetransmitter.cs` — what exactly the 12-round blind
   retx loop does
-- `AzomPlugin.cs:1225` — `OnDashboardSwitched` and the profile-apply
+- `Plugin/AzomPlugin.cs:1225` — `OnDashboardSwitched` and the profile-apply
   lambda passed in
 - `Telemetry/Sessions/SessionPropertyPushBuilder` — body format for FF kind=4 (and
   whether kinds 2/7/8/11 already have helpers we are not using)

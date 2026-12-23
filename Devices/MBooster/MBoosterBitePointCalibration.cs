@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Azom.Settings;
 
 namespace Azom.Devices.MBooster
 {
@@ -40,8 +41,7 @@ namespace Azom.Devices.MBooster
             while (Samples.Count > MaxSamples) Samples.RemoveAt(0);
         }
 
-        public MBoosterBitePointCalibration Clone() =>
-            new MBoosterBitePointCalibration { Samples = new List<int>(Samples) };
+        public MBoosterBitePointCalibration Clone() => SettingsCopy.Deep(this);
 
         private int Median()
         {

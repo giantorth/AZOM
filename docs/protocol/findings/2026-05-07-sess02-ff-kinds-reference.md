@@ -16,7 +16,7 @@ init handshake + 10 dashboard switches). Tools used:
 ## Summary
 
 All meaningful host↔wheel FF-tagged property records ride on session 0x02
-(NOT session 0x01 as an earlier comment in `Telemetry/TelemetrySender.cs`
+(NOT session 0x01 as an earlier comment in `Telemetry/Sender/TelemetrySender.cs`
 suggested). The wheel will not echo dashboard-switch FF kind=4 records
 nor bind post-switch tier-defs to display widgets until it has received
 the host-side init handshake. The init handshake is four FF records on

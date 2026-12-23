@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>unit-tests</AssemblyName>
+    <RootNamespace>UnitTests</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Standalone test harness: never part of the plugin build or the sln. -->
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS1591;CS1574;CS0649</NoWarn>
+  </PropertyGroup>
+
+  <!-- Plugin sources under test, linked rather than copied so the tests run the
+       shipped code. Only host-free logic (no SimHub, WPF or serial port) is linked;
+       Stubs.cs stands in for the plugin logger. Run: dotnet run -c Release -->
+  <ItemGroup>
+    <Compile Include="../../Telemetry/Sessions/SessionDataReassembler.cs" Link="Linked/SessionDataReassembler.cs" />
+    <Compile Include="../../Protocol/Common/MozaProtocol.cs" Link="Linked/MozaProtocol.cs" />
+    <Compile Include="../../Protocol/Common/MozaFrame.cs" Link="Linked/MozaFrame.cs" />
+    <Compile Include="../../Telemetry/Sessions/SessionFrames.cs" Link="Linked/SessionFrames.cs" />
+    <Compile Include="../../Telemetry/Sessions/Zlib.cs" Link="Linked/Zlib.cs" />
+    <Compile Include="../../Diagnostics/BoundedRing.cs" Link="Linked/BoundedRing.cs" />
+    <Compile Include="../../Protocol/Common/MozaCommand.cs" Link="Linked/MozaCommand.cs" />
+    <Compile Include="../../Protocol/Common/MozaCommandDatabase.cs" Link="Linked/MozaCommandDatabase.cs" />
+    <Compile Include="../../Protocol/MBooster/MozaMBoosterProtocol.cs" Link="Linked/MozaMBoosterProtocol.cs" />
+    <Compile Include="../../Protocol/PedalHaptics/MozaPedalHapticsProtocol.cs" Link="Linked/MozaPedalHapticsProtocol.cs" />
+    <Compile Include="../../Protocol/Motion/MozaMotionProtocol.cs" Link="Linked/MozaMotionProtocol.cs" />
+    <Compile Include="../../Protocol/Base/MozaBaseLfeProtocol.cs" Link="Linked/MozaBaseLfeProtocol.cs" />
+    <Compile Include="../../Protocol/Common/FloatBits.cs" Link="Linked/FloatBits.cs" />
+    <Compile Include="../../Telemetry/Display/Cm1DisplayEmitter.cs" Link="Linked/Cm1DisplayEmitter.cs" />
+    <Compile Include="../../Telemetry/Display/Cm1DashboardCatalog.cs" Link="Linked/Cm1DashboardCatalog.cs" />
+    <Compile Include="../../Telemetry/Display/Fsr1DisplayEmitter.cs" Link="Linked/Fsr1DisplayEmitter.cs" />
+    <Compile Include="../../Telemetry/Display/Fsr1DashboardCatalog.cs" Link="Linked/Fsr1DashboardCatalog.cs" />
+    <Compile Include="../../Telemetry/Sessions/SessionRetransmitter.cs" Link="Linked/SessionRetransmitter.cs" />
+    <Compile Include="../../Telemetry/Dashboard/ConfigJsonClient.cs" Link="Linked/ConfigJsonClient.cs" />
+    <Compile Include="../../Telemetry/Dashboard/WheelDashboardState.cs" Link="Linked/WheelDashboardState.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterSegmentFeel.cs" Link="Linked/MBoosterSegmentFeel.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterAutoBiteFeel.cs" Link="Linked/MBoosterAutoBiteFeel.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterEffectSynthesizer.cs" Link="Linked/MBoosterEffectSynthesizer.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterTypes.cs" Link="Linked/MBoosterTypes.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterLoadCell.cs" Link="Linked/MBoosterLoadCell.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterTravelArc.cs" Link="Linked/MBoosterTravelArc.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterBitePointTrigger.cs" Link="Linked/MBoosterBitePointTrigger.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterBitePointTravel.cs" Link="Linked/MBoosterBitePointTravel.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterBitePointDetector.cs" Link="Linked/MBoosterBitePointDetector.cs" />
+    <Compile Include="../../Devices/Haptics/EngineVibrationMath.cs" Link="Linked/EngineVibrationMath.cs" />
+    <Compile Include="../../Settings/Common/SettingsCopy.cs" Link="Linked/SettingsCopy.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+</Project>

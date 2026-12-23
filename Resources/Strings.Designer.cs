@@ -197,8 +197,6 @@ namespace Azom.Resources
         public static string SliderLabel_Frequency => Get("SliderLabel_Frequency");
         public static string Section_GearShift => Get("Section_GearShift");
         public static string SliderLabel_VibrationIntensity => Get("SliderLabel_VibrationIntensity");
-        public static string Section_MBoosterPedals => Get("Section_MBoosterPedals");
-        public static string Subtitle_MBoosterPedals => Get("Subtitle_MBoosterPedals");
         public static string SliderLabel_Role => Get("SliderLabel_Role");
         public static string Option_Disabled => Get("Option_Disabled");
         public static string Option_Throttle => Get("Option_Throttle");
@@ -586,11 +584,8 @@ namespace Azom.Resources
         public static string Sdk_Status_RunningPid => Get("Sdk_Status_RunningPid");
         public static string Section_Sdk => Get("Section_Sdk");
         public static string Label_StubManager => Get("Label_StubManager");
-        public static string Status_CapturingClickStop => Get("Status_CapturingClickStop");
-        public static string Status_CapturingOpenTab => Get("Status_CapturingOpenTab");
         public static string Status_ExportedTo => Get("Status_ExportedTo");
         public static string Status_CalibrationSent => Get("Status_CalibrationSent");
-        public static string Status_HbCalibrating => Get("Status_HbCalibrating");
         public static string Status_Done => Get("Status_Done");
         public static string Status_TelemetrySenderUnavailableInit => Get("Status_TelemetrySenderUnavailableInit");
         public static string Status_PickMzdashFirst => Get("Status_PickMzdashFirst");
@@ -616,7 +611,6 @@ namespace Azom.Resources
         public static string Dialog_ConfirmDelete_Body => Get("Dialog_ConfirmDelete_Body");
         public static string Dialog_ConfirmDelete_Caption => Get("Dialog_ConfirmDelete_Caption");
         public static string Dialog_TelemetrySenderUnavailable => Get("Dialog_TelemetrySenderUnavailable");
-        public static string Dialog_CompletelyRemoveTimeout => Get("Dialog_CompletelyRemoveTimeout");
         public static string Import_Label_Folder => Get("Import_Label_Folder");
         public static string Import_Label_Preset => Get("Import_Label_Preset");
         public static string Import_Label_Profile => Get("Import_Label_Profile");
@@ -629,7 +623,6 @@ namespace Azom.Resources
         public static string Import_Footer_NoMappable => Get("Import_Footer_NoMappable");
         public static string Import_Footer_AllMatch => Get("Import_Footer_AllMatch");
         public static string Import_Footer_WillChange => Get("Import_Footer_WillChange");
-        public static string Status_CaptureStopped => Get("Status_CaptureStopped");
         public static string Diag_ZipFilter => Get("Diag_ZipFilter");
         public static string SliderLabel_Interpolation => Get("SliderLabel_Interpolation");
         public static string SliderLabel_PaddleCalibration => Get("SliderLabel_PaddleCalibration");
@@ -1242,5 +1235,12 @@ namespace Azom.Resources
         public static string Option_EngineFrequencyRpm => Get("Option_EngineFrequencyRpm");
         public static string Option_FrequencyFixed => Get("Option_FrequencyFixed");
         public static string SliderLabel_RpmFraction => Get("SliderLabel_RpmFraction");
+        public static string Label_SegmentEffects => Get("Label_SegmentEffects");
+        public static string SliderLabel_BuildUp => Get("SliderLabel_BuildUp");
+        public static string SliderLabel_JudderRateHz => Get("SliderLabel_JudderRateHz");
+        public static string SliderLabel_JudderDepth => Get("SliderLabel_JudderDepth");
+        public static string SliderLabel_FrictionRoughness => Get("SliderLabel_FrictionRoughness");
+        public static string SliderLabel_HoldStrength => Get("SliderLabel_HoldStrength");
+        public static string SliderLabel_EngineLoad => Get("SliderLabel_EngineLoad");
     }
 }

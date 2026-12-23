@@ -120,8 +120,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>ความถี่</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>การเปลี่ยนเกียร์</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>ความแรงการสั่น</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>แป้นเหยียบ mBooster</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value></value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>บทบาท</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>ปิดใช้งาน</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>คันเร่ง</value></data>
@@ -495,11 +493,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>หยุดแล้ว</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>กำลังทำงาน (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>ตัวจัดการสตับ</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>กำลังดักจับ… (เปิดการดักจับตลอดเวลาอยู่ — คลิกหยุดเมื่อพร้อม)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>กำลังดักจับ… (เปิดแท็บอื่นแล้วใช้งานอุปกรณ์ จากนั้นกลับมาที่นี่เพื่อหยุด)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>ส่งออกไปยัง {0} แล้ว</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>ส่งการปรับเทียบแล้ว</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>กำลังปรับเทียบ — ดึงจนสุดแล้วกดหยุด</value></data>
   <data name="Status_Done" xml:space="preserve"><value>เสร็จสิ้น</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>ตัวส่งเทเลเมทรีไม่พร้อมใช้งาน (ปลั๊กอินยังไม่ได้เริ่มต้น)</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>โปรดเลือกไฟล์ .mzdash หรือรายการในคลังก่อน</value></data>
@@ -533,7 +528,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — ยืนยันการลบ</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>ตัวส่งเทเลเมทรีไม่พร้อมใช้งาน</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove("{0}") หมดเวลา แดชบอร์ดอาจยังคงอยู่บนพวงมาลัย</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>โฟลเดอร์</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>พรีเซ็ต</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>โปรไฟล์</value></data>
@@ -546,7 +540,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>ไม่มีการตั้งค่าที่แมปได้ในพรีเซ็ตนี้</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>การตั้งค่าทั้ง {0} รายการตรงกันแล้ว — ไม่มีสิ่งที่ต้องใช้</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>การตั้งค่า {0} จาก {1} รายการจะเปลี่ยนแปลง</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>หยุดแล้ว — ดักจับได้ {0} เฟรม</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ไฟล์บีบอัด ZIP (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>การประมาณค่าในช่วง</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>การปรับเทียบแพดเดิล</value></data>
@@ -1185,4 +1178,11 @@ Id: {2}</value></data>
   <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>รอบเครื่องยนต์</value></data>
   <data name="Option_FrequencyFixed" xml:space="preserve"><value>คงที่</value></data>
   <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>สัดส่วนรอบเครื่อง (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>เอฟเฟกต์ของช่วง</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>การเพิ่มแรงทีละน้อย (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>อัตราการสั่นกระตุก (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>การสั่นกระตุก (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>ความหยาบ (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>ความแรงเมื่อหยุดนิ่ง (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>ภาระเครื่องยนต์ (%)</value></data>
 </root>

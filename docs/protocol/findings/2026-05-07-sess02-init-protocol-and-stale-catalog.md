@@ -67,7 +67,7 @@ swapping the profile and rebuilding the tier-def. At that moment the
 wheel hasn't started pushing the new catalog yet, so the wait is
 satisfied by the quiet window (no incoming activity for 200 ms), not by
 detecting any new content. Then we flush the tier-def with the stale
-catalog. The 12-round blind retransmit (Telemetry/TelemetrySender.cs
+catalog. The 12-round blind retransmit (Telemetry/Sender/TelemetrySender.cs
 `_tierDefBlindFrames`) re-sends the same bad tier-def 12 more times.
 
 End-to-end consequence: value frames on the new flag bytes carry

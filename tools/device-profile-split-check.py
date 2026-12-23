@@ -205,7 +205,7 @@ def main():
         return 2
     simhub = sys.argv[1]
     verbose = "--verbose" in sys.argv
-    # AZOM 2.0's settings file, else 1.x's (Settings/LegacySettingsMigration.cs).
+    # AZOM 2.0's settings file, else 1.x's (Settings/Common/LegacySettingsMigration.cs).
     common = os.path.join(simhub, "PluginsData", "Common")
     path = os.path.join(common, "AzomPlugin.Settings.json")
     if not os.path.exists(path):

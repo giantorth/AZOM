@@ -123,7 +123,7 @@ original `CS` rim answers.)
 **Plugin handling.** The plugin probes `0x18` via the dedicated `es-wheel-*`
 identity commands (device type `es-wheel`, parser hint maps the swapped id
 `0x81` → `es-wheel`), resolving the wheel to the `"ES"`
-[`WheelModelInfo`](../../../Devices/WheelModelInfo.cs) entry (RPM-only,
+[`WheelModelInfo`](../../../Devices/Wheel/WheelModelInfo.cs) entry (RPM-only,
 `HasDisplay=false`). See the detection flow in
 [`wheel-probe-sequence.md`](wheel-probe-sequence.md).
 
@@ -135,5 +135,5 @@ identity commands (device type `es-wheel`, parser hint maps the swapped id
   payload (type, sub-type bytes)
 - [`display-sub-device.md`](display-sub-device.md) — display sub-device
   identity wrapping inside VGS-class wheels
-- [`Devices/WheelModelInfo.cs`](../../../Devices/WheelModelInfo.cs) —
+- [`Devices/Wheel/WheelModelInfo.cs`](../../../Devices/Wheel/WheelModelInfo.cs) —
   plugin-side per-wheel config including LED counts

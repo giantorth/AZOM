@@ -488,6 +488,107 @@ namespace MozaControls
         public static readonly DependencyProperty ThresholdMarkerTopProperty = ThresholdMarkerTopKey.DependencyProperty;
         public double ThresholdMarkerTop => (double)GetValue(ThresholdMarkerTopProperty);
 
+        // The line picked out under the curve (see ShowLines).
+        private static readonly DependencyPropertyKey SelectedLineGeometryKey =
+            DependencyProperty.RegisterReadOnly(nameof(SelectedLineGeometry), typeof(Geometry),
+                typeof(MozaCurveEditor), new PropertyMetadata(null));
+        public static readonly DependencyProperty SelectedLineGeometryProperty = SelectedLineGeometryKey.DependencyProperty;
+        public Geometry? SelectedLineGeometry => (Geometry?)GetValue(SelectedLineGeometryProperty);
+
+        /// <summary>A click in the plot that grabbed no point, with the index of the
+        /// line between two drawn points above or below it (0 = from the first).</summary>
+        public event Action<int>? LineClicked;
+
+        private Func<int, bool>? _lineSelected;
+        private Func<int, (double height01, double pitch01)>? _lineWave;
+        private int _firstDrawnLine;
+
+        /// <summary>Pick out lines of the curve and draw lines as waves, their height
+        /// 0..1 (0 = plain) and pitch 0..1 (1 = tightest), by the index <see cref="LineClicked"/> gives; null for none.</summary>
+        public void ShowLines(Func<int, bool>? selected, Func<int, (double height01, double pitch01)>? wave)
+        {
+            _lineSelected = selected;
+            _lineWave = wave;
+            if (_markerSegments == null) { Recompute(); return; }
+            UpdateLines(_markerSegments);
+        }
+
+        private void UpdateLines((Point p1, Point c1, Point c2, Point p2)[] segments)
+        {
+            SetValue(CurveGeometryKey, LinesGeometry(segments, i => i >= _firstDrawnLine));
+            SetValue(SelectedLineGeometryKey, _lineSelected == null ? null : LinesGeometry(segments, _lineSelected));
+        }
+
+        private Geometry? LinesGeometry((Point p1, Point c1, Point c2, Point p2)[] segments, Func<int, bool> pick)
+        {
+            var geom = new PathGeometry();
+            PathFigure? fig = null;
+            for (int i = 0; i < segments.Length; i++)
+            {
+                if (!pick(i)) { fig = null; continue; }
+                var s = segments[i];
+                if (fig == null)
+                {
+                    fig = new PathFigure { StartPoint = s.p1, IsClosed = false, IsFilled = false };
+                    geom.Figures.Add(fig);
+                }
+                var wave = _lineWave?.Invoke(i) ?? default;
+                fig.Segments.Add(wave.height01 > 0 ? Wave(s, Math.Min(1, wave.height01), Math.Max(0, Math.Min(1, wave.pitch01))) : new BezierSegment(s.c1, s.c2, s.p2, true));
+            }
+            if (geom.Figures.Count == 0) return null;
+            geom.Freeze();
+            return geom;
+        }
+
+        private const double WaveHeightPx = 9;
+        private const double WaveLongestPx = 40;
+        private const double WaveShortestPx = 6;
+        private const double WaveTaperPx = 11;
+
+        // The line as a sine across its own slope, dying out at both ends so it
+        // still meets the points.
+        private static PathSegment Wave((Point p1, Point c1, Point c2, Point p2) s, double height01, double pitch01)
+        {
+            // About a point per pixel, so the tightest wave stays smooth.
+            int steps = Math.Max(40, (int)((s.c1 - s.p1).Length + (s.c2 - s.c1).Length + (s.p2 - s.c2).Length));
+            var pts = new Point[steps + 1];
+            var at = new double[steps + 1];
+            for (int i = 0; i <= steps; i++)
+            {
+                double t = i / (double)steps, u = 1 - t;
+                double a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                pts[i] = new Point(a * s.p1.X + b * s.c1.X + c * s.c2.X + d * s.p2.X,
+                                   a * s.p1.Y + b * s.c1.Y + c * s.c2.Y + d * s.p2.Y);
+                if (i > 0) at[i] = at[i - 1] + (pts[i] - pts[i - 1]).Length;
+            }
+            double length = at[steps];
+            double waveLength = WaveLongestPx * Math.Pow(WaveShortestPx / WaveLongestPx, pitch01);
+            // Whole half waves, so it ends on the point.
+            double cycles = Math.Max(1, Math.Round(2 * length / waveLength)) / 2;
+            double taperPx = Math.Min(WaveTaperPx, length / 4);
+            var line = new PointCollection(steps);
+            for (int i = 1; i < steps; i++)
+            {
+                var along = pts[i + 1] - pts[i - 1];
+                if (along.Length < 1e-6) continue;
+                along.Normalize();
+                double taper = Math.Min(1, Math.Min(at[i], length - at[i]) / taperPx);
+                double off = WaveHeightPx * height01 * taper * Math.Sin(2 * Math.PI * cycles * at[i] / length);
+                line.Add(new Point(pts[i].X + along.Y * off, pts[i].Y - along.X * off));
+            }
+            line.Add(s.p2);
+            return new PolyLineSegment(line, true) { IsSmoothJoin = true };
+        }
+
+        // The line whose X range holds the pointer; -1 outside the curve.
+        private int LineAt(Point p)
+        {
+            if (_markerSegments == null || p.Y < PadTop || p.Y > _markerAxisBottomY) return -1;
+            for (int i = 0; i < _markerSegments.Length; i++)
+                if (p.X >= _markerSegments[i].p1.X && p.X <= _markerSegments[i].p2.X) return i;
+            return -1;
+        }
+
         // EndpointRangeMode's two deadzones: the shaded bands, and each one's
         // width in % with its TextBlock's top-left corner (parked off-canvas
         // with no text when that end has none).
@@ -766,7 +867,6 @@ namespace MozaControls
         private const double PadTop = 14;
         private const double PadBottom = 32;
         private const double XLabelWidth = 32;      // Width of each X-axis label TextBlock
-        private const double YLabelWidth = 26;      // Width of each Y-axis label TextBlock
         private const double XLabelTopOffset = 4;   // Pixels below plot bottom
         // Draggable node diameter. Big enough to host the current value
         // (e.g. "100", "400") at FontMono 11pt inside the circle while
@@ -880,6 +980,13 @@ namespace MozaControls
                     _fineOffset = new Vector();
                     ApplyDrag(p);
                 }
+                e.Handled = true;
+            }
+            else if (LineClicked != null)
+            {
+                int line = LineAt(p);
+                if (line < 0) return;
+                LineClicked(line);
                 e.Handled = true;
             }
         }
@@ -1261,7 +1368,7 @@ namespace MozaControls
             // (unset = its top, Max Force), so both ride with those values
             // instead of being pinned to the plot's corners.
             // Unclamped span here, as the wire computes it (see
-            // MozaMBoosterRegistry.ComputeFeelCurveEndY).
+            // MBoosterCurveMath.ComputeFeelCurveEndY).
             double endY = EndY;
             double endRaw = spanMode
                 ? (double.IsNaN(endY) ? SpanHigh : spanLow + (endY / 100.0) * (SpanHigh - spanLow))
@@ -1291,13 +1398,7 @@ namespace MozaControls
             // start deadzone band stands for it), but keeps the origin as the
             // tangent helper and in `segments`, so the curve's shape and the
             // markers are unchanged.
-            int firstDrawn = EndpointRangeMode && anchorStart ? 1 : 0;
-            var fig = new PathFigure
-            {
-                StartPoint = real[firstDrawn],
-                IsClosed = false,
-                IsFilled = false,
-            };
+            _firstDrawnLine = EndpointRangeMode && anchorStart ? 1 : 0;
             // Cached alongside geometry construction so the live and
             // threshold markers (below) can locate their exact pixel point ON
             // the spline without re-deriving the Catmull-Rom tangents a
@@ -1312,13 +1413,8 @@ namespace MozaControls
                 Point p3 = allPts[i + 3];
                 Point c1 = new Point(p1.X + (p2.X - p0.X) / 6.0, p1.Y + (p2.Y - p0.Y) / 6.0);
                 Point c2 = new Point(p2.X - (p3.X - p1.X) / 6.0, p2.Y - (p3.Y - p1.Y) / 6.0);
-                if (i >= firstDrawn) fig.Segments.Add(new BezierSegment(c1, c2, p2, true));
                 segments[i] = (p1, c1, c2, p2);
             }
-            var geom = new PathGeometry();
-            geom.Figures.Add(fig);
-            geom.Freeze();
-            SetValue(CurveGeometryKey, geom);
 
             UpdateRangeDeadzones(pts, nodeCount, plotW, plotH);
 
@@ -1326,6 +1422,7 @@ namespace MozaControls
             _markerNodePts = pts;
             _markerPlotW = plotW;
             _markerAxisBottomY = PadTop + plotH;
+            UpdateLines(segments);
             UpdateLiveMarker(segments, pts, plotW, PadTop + plotH);
             UpdateThresholdMarker(segments, PadTop + plotH);
 
@@ -1452,7 +1549,7 @@ namespace MozaControls
         /// the already-built spline: map the data-space X to a pixel X, find
         /// which segment contains it, then invert that segment's Bezier X(t)
         /// via bisection (same approach as
-        /// MozaMBoosterRegistry.EvaluateCurveArbitraryX) to read off both the
+        /// MBoosterCurveMath.EvaluateCurveArbitraryX) to read off both the
         /// pixel X and Y at that point — i.e. the dot always sits ON the
         /// curve as currently configured, not just sliding horizontally.
         /// </summary>

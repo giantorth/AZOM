@@ -46,7 +46,7 @@ namespace Azom.UI.Import
             // (foxblat does the same: `max-angle = maximumSteeringAngle`, no
             // divide). The value is shown to the user doubled (full degrees),
             // matching every other rotation surface (SettingsControl.xaml.cs:361
-            // `_data.Limit * 2.0`, AzomPlugin.cs:2140, RSF SteerLockReadHandler).
+            // `_data.Limit * 2.0`, Plugin/AzomPlugin.cs:2140, RSF SteerLockReadHandler).
             AddHalfDegrees(plan, dp, "maximumSteeringAngle", "Max Steering Angle",
                    () => baseTab.Limit, v => baseTab.Limit = v);
 

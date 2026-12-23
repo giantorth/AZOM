@@ -344,9 +344,7 @@ namespace Azom.Telemetry.Frames
             // rejected — its catalog+END=9 land on 0x02 while we emitted on 0x01
             // with END=0, so the wheel acked then CLOSED 0x01). Era-agnostic.
             byte tierDefSession = _sender.ResolveTierDefSession();
-            byte flagByte = _sender.FlagByte;
-            bool onFlagByte = tierDefSession == flagByte && flagByte != 0;
-            object seqLock = onFlagByte ? _sender.Session02SeqLock : _sender.Session01SeqLock;
+            var counter = _sender.TierDefCounter(tierDefSession);
 
             // Host-side only (no wire bytes); kept outside the seq lock so the
             // profile lock never nests inside it.
@@ -356,11 +354,9 @@ namespace Azom.Telemetry.Frames
             // Reserve seq range under the per-session lock so no other writer
             // (V0 value frames, FF property pushes, RPC reply) interleaves a
             // seq into the middle of our chunk train.
-            lock (seqLock)
+            lock (counter.Lock)
             {
-            int seq = onFlagByte
-                ? Math.Max(2, _sender.Session02OutboundSeq)
-                : Math.Max(2, _sender.Session01OutboundSeq);
+            int seq = Math.Max(2, counter.Next);
 
             // Send wrapper: under blind-retransmit policy (Era2026), every
             // tier-def chunk is also tracked by the retransmitter for the
@@ -574,13 +570,8 @@ namespace Azom.Telemetry.Frames
                 }
             }
 
-            // Persist the new seq counter on whichever session we actually
-            // emitted on (matches the seqLock pick above).
-            if (onFlagByte)
-                _sender.Session02OutboundSeq = seq;
-            else
-                _sender.Session01OutboundSeq = seq;
-            } // lock (seqLock)
+            counter.Next = seq;
+            } // lock (counter.Lock)
         }
 
         private void CaptureSubscriptionDiag(byte session, string format,

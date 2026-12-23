@@ -1,0 +1,6 @@
+14c84064-a968-43b9-ab92-a02f512632ce GlobalLed = {"ButtonsGlobal": false, "ButtonsSeeded": true, "KnobsGlobal": false, "KnobsSeeded": false, "RpmGlobal": false, "RpmSeeded": false, "WheelButtonColors": null, "WheelButtonDefaultDuringTelemetry": null, "WheelButtonsLedMode": 1, "WheelFlagColors": null, "WheelKnobDefaultDuringTelemetry": null, "WheelKnobLedMode": -1, "WheelKnobPrimaryColors": null, "WheelKnobRingColors": null, "WheelKnobStaticTimeoutMs": -1, "WheelRpmColors": null, "WheelTelemetryMode": -1}
+14c84064-a968-43b9-ab92-a02f512632ce Idle = {"ButtonsEffect": 1, "ButtonsSpeedMs": -1, "KnobBreathColors": [255, 124, 473495, 124, 255], "KnobEffect": 2, "KnobSpeedMs": -1, "TelemetryEffect": 2, "TelemetrySpeedMs": -1}
+14c84064-a968-43b9-ab92-a02f512632ce MultiDial = {"Enabled": -1, "Knob": -1, "Labels": null, "Left": -1, "LeftWheel": -1, "Right": -1, "RightWheel": 1}
+14c84064-a968-43b9-ab92-a02f512632ce NaturalInertia = 100
+14c84064-a968-43b9-ab92-a02f512632ce Sleep = {"Color": [255], "Mode": 1, "SpeedMs": 5000, "TimeoutMin": 60}
+14c84064-a968-43b9-ab92-a02f512632ce TelemetryEnabled = true

@@ -65,28 +65,22 @@ namespace Azom.Devices.Extensions
         /// Capture current wheel state from the plugin. When <paramref name="profile"/>
         /// (this page's current wheel profile) and a non-generic <paramref name="device"/>
         /// are provided, capture from that profile instead of the flat-field path.
+        /// <paramref name="pageGuid"/> is the page the profile came from
+        /// (<c>DeviceProfileCoordinator.WheelPageGuidFor</c>), which also keys the
+        /// per-page bundles.
         /// </summary>
         internal void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
-            MozaWheelProfile? profile = null, WheelDeviceRef? device = null)
+            MozaWheelProfile? profile = null, WheelDeviceRef? device = null, Guid? pageGuid = null)
         {
             if (!data.BaseSettingsRead) return;
 
-            if (profile != null && TryGetPageGuid(device, out var pageGuid))
+            if (profile != null && TryGetPageGuid(device, pageGuid, out var page))
             {
                 var ov = profile;
-                // Sleep-light + idle-effect/speed bundles are keyed by the same
-                // page GUID on the shared AzomPluginSettings dicts (per-wheel-page,
-                // not per-game).
-                WheelSleepSettings? sleep = null;
-                if (settings.WheelSleepByPageGuid != null)
-                    settings.WheelSleepByPageGuid.TryGetValue(pageGuid, out sleep);
-                WheelIdleSettings? idle = null;
-                if (settings.WheelIdleByPageGuid != null)
-                    settings.WheelIdleByPageGuid.TryGetValue(pageGuid, out idle);
-                WheelMultiDialSettings? multiDial = null;
-                if (settings.WheelMultiDialByPageGuid != null)
-                    settings.WheelMultiDialByPageGuid.TryGetValue(pageGuid, out multiDial);
-                CaptureFromProfile(ov, data, sleep, idle, multiDial);
+                // Sleep-light, idle-effect/speed and multi-dial bundles are per
+                // wheel page, not per game.
+                var pageSettings = settings.Page(page);
+                CaptureFromProfile(ov, data, pageSettings?.Sleep, pageSettings?.Idle, pageSettings?.MultiDial);
                 return;
             }
 
@@ -94,14 +88,14 @@ namespace Azom.Devices.Extensions
             WheelTelemetryMode = settings.WheelTelemetryMode;
             WheelKnobLedMode = settings.WheelKnobLedMode;
             WheelButtonsLedMode = settings.WheelButtonsLedMode;
-            // Idle effect/speed live on settings.WheelIdleByPageGuid (per-wheel,
+            // Idle effect/speed live on the page's DevicePageSettings (per-wheel,
             // shared across profiles). Without a page identity here we fall
             // back to leaving the DTO fields at sentinel — the device-side JSON
             // for a "no wheel identified" snapshot has no meaningful idle pick.
-            // WheelSleep* now lives on settings.WheelSleepByPageGuid (per-wheel,
+            // WheelSleep* now lives on the page's DevicePageSettings (per-wheel,
             // shared across profiles). The DTO still carries them so older
             // SimHub-side device blobs round-trip cleanly during migration; the
-            // ApplyTo path drains them into the per-page dict.
+            // ApplyTo path drains them into the page.
             WheelSleepMode = settings.WheelSleepMode;
             WheelSleepTimeoutMin = settings.WheelSleepTimeoutMin;
             WheelSleepSpeedMs = settings.WheelSleepSpeedMs;
@@ -135,7 +129,7 @@ namespace Azom.Devices.Extensions
         /// through <c>ApplyWheelToHardware</c> after this.
         /// </summary>
         internal void ApplyTo(AzomPluginSettings settings, MozaData data,
-            MozaWheelProfile? profile = null, WheelDeviceRef? device = null)
+            MozaWheelProfile? profile = null, WheelDeviceRef? device = null, Guid? pageGuid = null)
         {
             // Migration is one-shot. The plugin settings file (bundle + overlay)
             // is the authoritative source for the user's wheel-LED / sleep /
@@ -158,12 +152,12 @@ namespace Azom.Devices.Extensions
             // GUID can't be resolved (extension's SetSettings arrived before the
             // profile system initialized — the extension JSON on disk still has the
             // values, so they'll re-apply on next call).
-            if (profile != null && TryGetPageGuid(device, out var pageGuid))
+            if (profile != null && TryGetPageGuid(device, pageGuid, out var page))
             {
                 MergeIntoProfile(profile);
 
                 // Sleep-light bundle is per-wheel-page (NOT per-game), so it
-                // lives on AzomPluginSettings.WheelSleepByPageGuid. The plugin
+                // lives on DevicePageSettings.Sleep. The plugin
                 // settings file is loaded BEFORE this method is invoked, so the
                 // bundle already holds the user's most recent value at this
                 // point. The DTO can lag behind (SimHub only re-serializes the
@@ -178,17 +172,7 @@ namespace Azom.Devices.Extensions
                 if (settings != null && (WheelSleepMode >= 0 || WheelSleepTimeoutMin >= 0
                     || WheelSleepSpeedMs >= 0 || WheelSleepColor != null))
                 {
-                    if (settings.WheelSleepByPageGuid == null)
-                        settings.WheelSleepByPageGuid = new Dictionary<Guid, WheelSleepSettings>();
-                    if (!settings.WheelSleepByPageGuid.TryGetValue(pageGuid, out var bundle) || bundle == null)
-                    {
-                        // COW swap — the save debounce serializes these dicts
-                        // concurrently; never Add in place.
-                        bundle = new WheelSleepSettings();
-                        var next = new Dictionary<Guid, WheelSleepSettings>(settings.WheelSleepByPageGuid);
-                        next[pageGuid] = bundle;
-                        settings.WheelSleepByPageGuid = next;
-                    }
+                    var bundle = settings.EditPage(page, p => p.Sleep ??= new WheelSleepSettings());
                     if (bundle.Mode       < 0 && WheelSleepMode       >= 0) bundle.Mode       = WheelSleepMode;
                     if (bundle.TimeoutMin < 0 && WheelSleepTimeoutMin >= 0) bundle.TimeoutMin = WheelSleepTimeoutMin;
                     if (bundle.SpeedMs    < 0 && WheelSleepSpeedMs    >= 0) bundle.SpeedMs    = WheelSleepSpeedMs;
@@ -202,15 +186,7 @@ namespace Azom.Devices.Extensions
                     || WheelButtonsIdleSpeedMs >= 0 || WheelKnobIdleSpeedMs >= 0
                     || WheelKnobBreathColors != null))
                 {
-                    if (settings.WheelIdleByPageGuid == null)
-                        settings.WheelIdleByPageGuid = new Dictionary<Guid, WheelIdleSettings>();
-                    if (!settings.WheelIdleByPageGuid.TryGetValue(pageGuid, out var idle) || idle == null)
-                    {
-                        idle = new WheelIdleSettings();
-                        var next = new Dictionary<Guid, WheelIdleSettings>(settings.WheelIdleByPageGuid);
-                        next[pageGuid] = idle;
-                        settings.WheelIdleByPageGuid = next;
-                    }
+                    var idle = settings.EditPage(page, p => p.Idle ??= new WheelIdleSettings());
                     if (idle.TelemetryEffect  < 0 && WheelIdleEffect            >= 0) idle.TelemetryEffect  = WheelIdleEffect;
                     if (idle.ButtonsEffect    < 0 && WheelButtonsIdleEffect     >= 0) idle.ButtonsEffect    = WheelButtonsIdleEffect;
                     if (idle.KnobEffect       < 0 && WheelKnobIdleEffect        >= 0) idle.KnobEffect       = WheelKnobIdleEffect;
@@ -223,15 +199,7 @@ namespace Azom.Devices.Extensions
                 // Multi-mode dial bundle: same per-wheel-page, fill-only semantics.
                 if (settings != null && WheelMultiDial != null)
                 {
-                    if (settings.WheelMultiDialByPageGuid == null)
-                        settings.WheelMultiDialByPageGuid = new Dictionary<Guid, WheelMultiDialSettings>();
-                    if (!settings.WheelMultiDialByPageGuid.TryGetValue(pageGuid, out var dial) || dial == null)
-                    {
-                        dial = new WheelMultiDialSettings();
-                        var next = new Dictionary<Guid, WheelMultiDialSettings>(settings.WheelMultiDialByPageGuid);
-                        next[pageGuid] = dial;
-                        settings.WheelMultiDialByPageGuid = next;
-                    }
+                    var dial = settings.EditPage(page, p => p.MultiDial ??= new WheelMultiDialSettings());
                     var src = WheelMultiDial.Clone();
                     if (dial.Enabled < 0 && src.Enabled >= 0) dial.Enabled = src.Enabled;
                     if (dial.Knob    < 0 && src.Knob    >= 0) dial.Knob    = src.Knob;
@@ -276,13 +244,15 @@ namespace Azom.Devices.Extensions
         }
 
         /// <summary>
-        /// The device's own definition GUID, keying its per-page bundles. False for no
-        /// device and for the generic page; callers fall back to the flat path.
+        /// The page keying this device's per-page bundles: the one its profile came
+        /// from, so an old-protocol device (whose profile is the attached wheel's) reads
+        /// and drains the same bundles the rest of the plugin does. False for no device,
+        /// no page and the generic page; callers fall back to the flat path.
         /// </summary>
-        private static bool TryGetPageGuid(WheelDeviceRef? device, out Guid guid)
+        private static bool TryGetPageGuid(WheelDeviceRef? device, Guid? pageGuid, out Guid guid)
         {
-            guid = device?.DefinitionGuid ?? Guid.Empty;
-            return device != null && device.Prefix.Length != 0;
+            guid = pageGuid ?? Guid.Empty;
+            return device != null && device.Prefix.Length != 0 && pageGuid.HasValue;
         }
 
         /// <summary>
@@ -302,11 +272,11 @@ namespace Azom.Devices.Extensions
             if (ov.WheelKnobLedMode        < 0 && WheelKnobLedMode        >= 0) ov.WheelKnobLedMode        = WheelKnobLedMode;
             if (ov.WheelButtonsLedMode     < 0 && WheelButtonsLedMode     >= 0) ov.WheelButtonsLedMode     = WheelButtonsLedMode;
             // WheelSleep* are no longer on the overlay — handled by the
-            // ApplyTo caller into AzomPluginSettings.WheelSleepByPageGuid.
+            // ApplyTo caller into DevicePageSettings.Sleep.
             // WheelIdleEffect / WheelButtonsIdleEffect / WheelKnobIdleEffect /
             // WheelTelemetryIdleSpeedMs / WheelButtonsIdleSpeedMs /
             // WheelKnobIdleSpeedMs are also no longer on the overlay (schema v9)
-            // — handled into AzomPluginSettings.WheelIdleByPageGuid.
+            // — handled into DevicePageSettings.Idle.
             // LED brightness isn't on the profile: it follows SimHub's sliders.
             if (ov.WheelRpmIndicatorMode   < 0 && WheelRpmIndicatorMode   >= 0) ov.WheelRpmIndicatorMode   = WheelRpmIndicatorMode;
             if (ov.WheelRpmDisplayMode     < 0 && WheelRpmDisplayMode     >= 0) ov.WheelRpmDisplayMode     = WheelRpmDisplayMode;

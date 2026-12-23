@@ -26,11 +26,11 @@ namespace Azom.Telemetry.Display
 
         /// <summary>Group-0x43 1-byte session ping (<c>7E 01 43 14 00</c>), ~1 Hz.</summary>
         internal static readonly byte[] SessionPing =
-            BuildRaw(new byte[] { 0x7E, 0x01, 0x43, Dev, 0x00 });
+            MozaFrame.Build(0x43, Dev, 0x00);
 
         /// <summary>Group-0x00 presence probe (<c>7E 00 00 14</c>); dash acks 0x80.</summary>
         internal static readonly byte[] PresenceProbe =
-            BuildRaw(new byte[] { 0x7E, 0x00, 0x00, Dev });
+            MozaFrame.Build(0x00, Dev);
 
         internal const int MinDashboardIndex = Cm1DashboardCatalog.MinDashboardIndex;
         internal const int MaxDashboardIndex = Cm1DashboardCatalog.MaxDashboardIndex;
@@ -54,12 +54,9 @@ namespace Azom.Telemetry.Display
         {
             if (index < MinDashboardIndex) index = MinDashboardIndex;
             if (index > MaxDashboardIndex) index = MaxDashboardIndex;
-            return BuildRaw(new byte[]
-            {
-                0x7E, 0x05, 0x32, Dev, 0x81,
+            return MozaFrame.Build(0x32, Dev, 0x81,
                 (byte)((index >> 24) & 0xFF), (byte)((index >> 16) & 0xFF),
-                (byte)((index >> 8) & 0xFF), (byte)(index & 0xFF),
-            });
+                (byte)((index >> 8) & 0xFF), (byte)(index & 0xFF));
         }
 
         /// <summary>
@@ -71,13 +68,8 @@ namespace Azom.Telemetry.Display
         {
             if (records == null) throw new ArgumentNullException(nameof(records));
             int n = records.Count;
-            int payloadLen = n * 6;
-            var frame = new byte[4 + payloadLen + 1];
-            frame[0] = 0x7E;
-            frame[1] = (byte)payloadLen;
-            frame[2] = group;
-            frame[3] = Dev;
-            int o = 4;
+            var frame = MozaFrame.Create(group, Dev, n * 6);
+            int o = MozaFrame.PayloadOffset;
             for (int i = 0; i < n; i++)
             {
                 var rec = records[i];
@@ -86,17 +78,7 @@ namespace Azom.Telemetry.Display
                 FloatBits.WriteF32BE(frame, o, rec.Value);
                 o += 4;
             }
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
-
-        /// <summary>Append the wire checksum to a literal 7E…payload prefix.</summary>
-        private static byte[] BuildRaw(byte[] prefix)
-        {
-            var frame = new byte[prefix.Length + 1];
-            Array.Copy(prefix, frame, prefix.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
     }
 }

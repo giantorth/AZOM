@@ -16,6 +16,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Wheelbase haptics pause while the wheel is off;** LFE and the gearshift bump stop when an attached wheel is removed and resume when it's back (Options, on by default).
 - **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
 - **mBooster Automatic bite point Manual mode;** drag the Pedal Feel peak to set the bite point the clutch effects trigger at, and the points beside it and the last point for Width, Before, After and End.
+- **mBooster clutch effects on Pedal Feel segments;** click a segment of the graph to set how it feels on Press and on Release, so the engine is felt grabbing at the bite point, with ShakeIt as the vibration source too.
 
 ## Changed
 
@@ -28,7 +29,9 @@ All notable changes to the AZOM plugin are documented here.
 - **The Hub tab is merged into the Status tab;** devices are listed as a tree under the wheelbase, hub, S12 or mBooster they connect through, with each occupied hub port and its link loss, and the chained and passive pedals behind each mBooster.
 - **Connection off releases every MOZA device;** the CM2 dash, HMA150, mBooster, S12, standalone pedals, handbrake, shifters, FCS and HID inputs are let go too, not only the wheelbase, AB9 and hub.
 - **Clutch Engine Vibration plays at engine RPM and only in gear;** Frequency picks Engine RPM (default) or the Min/Max Range, and Min pedal travel keeps it still with no foot on the pedal.
-- **Clutch Bite Point can follow engine RPM;** Frequency picks Fixed or Engine RPM, played at a set RPM fraction, on the mBooster tab and in the ShakeIt effect, whose tone moves from SimHub's output into the effect.
+- **Clutch Bite Point can follow engine RPM;** Frequency picks Fixed or Engine RPM, played at a set RPM fraction, in the ShakeIt effect, whose tone moves from SimHub's output into the effect.
+- **mBooster Clutch Bite Point card is replaced by the Pedal Feel segment effects;** calibration status and reset move under Automatic bite point, and the pulse's settings aren't carried over.
+- **mBooster Automatic bite point's End of travel defaults to 100 %;** the pedal returns faster.
 
 ## Fixed
 
@@ -37,15 +40,36 @@ All notable changes to the AZOM plugin are documented here.
 - **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
 - **Channel mappings are saved to the dashboard the wheel shows;** a pick made while the previous switch was still finishing no longer leaves the selection, and later mapping edits, on a different dashboard.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is now detected at startup.
+- **A lit CM2 rim stays lit with no game running;** it went dark 45 s after SimHub stopped sending LED frames, while a wheel stayed lit.
+- **Clear LEDs and plugin shutdown turn off a USB-connected CM2's rim;** the all-off went to the wheelbase pipe.
+- **The CM2 dashboard page shows its own pending switch;** a wheel switch still waiting no longer locks the CM2 selector or shows the wheel's reason.
+- **CM1 dashboard picks write its memory less;** picking the page it already shows sends nothing, and quick picks send only the last one, as on the FSR1.
+- **A late chunk from the wheel no longer costs a resend;** chunks that arrived ahead of it are kept, for the dashboard list, dashboard switches and uploads alike.
+- **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.
+- **The wheel's dashboard list survives the wheel reporting on both of its library sessions;** the two reports reset each other.
+- **A cancelled dashboard upload closes on the first try;** its close followed a gap the wheel ignores.
+- **Deleting or uploading a dashboard no longer makes the wheel reconnect;** a chunk the wheel sent twice stalled its dashboard list.
 
 ### Wheelbase, wheel and accessories
 
+- **Dash, wheelbase ambient and FCS LED settings no longer revert on a SimHub restart or game switch;** the copy SimHub keeps with the device is read once, only into settings still unset.
+- **Old-protocol wheels such as the ES keep their sleep, idle and multi-dial settings from 1.x;** they were filed under a page the plugin never reads.
+- **AB9 engine vibration stops if game data stops arriving;** like the wheelbase LFE and S12.
+- **An unplugged wheelbase no longer reports as connected;** `AzomPlugin.BaseConnected` stayed true after the wheelbase's USB link dropped.
+- **Auto-standby waits while you work on the wheel, dash, FCS or HMA150 device page;** as it already did on the plugin page and the wheelbase and mBooster pages.
+- **HMA150 light colours change on all four legs;** only actuators on controller ports 3–6 were set.
+- **Pedals plugged into an S12 read their settings paced;** as USB pedals do, instead of 27 reads at once through the S12.
 - **Wheel LED brightness always follows SimHub's brightness slider and zone limits;** it is applied at connect and after a game switch, not only once the slider is moved.
 - **Dash, screen, wheelbase, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
 - **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a profile switch after a Base tab edit now writes the new profile's values, and a value the base reports differently is written again instead of being saved into the profile.
 - **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
 - **A CS V2P wheel no longer also shows the CS device as connected;** only its own device drives its LEDs.
 - **The CS V2P wheel is named MOZA CS V2P instead of MOZA CS V2;** with individual wheel recognition on, its Control Mapper mappings need to be made again.
+- **A device page's value box takes a comma decimal and snaps to the slider's step;** it rejected "5,5" and rounded fractional settings to whole numbers.
+- **No pending-response warning at connect for devices that aren't attached;** the wheel probes and the dash, handbrake and pedal reads retried for a minute.
+- **FSR V1 knobs each get their own Button/Knob selector;** its single All Rotaries switch never changed them.
+- **Knob Button/Knob selectors show the mode each knob is really in;** taken from the wheel's own report, as the value read back could be wrong.
+- **A new profile's multi-mode dial starts from the wheel's own setting again;** since 1.7.8 it started unset.
 
 ### mBooster pedals
 
@@ -54,6 +78,10 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Pedal Feel live dot shows travel;** with Sensor Output Ratio at angle only it is read back through the Sim Input Mapping, so it sits on the bite point peak.
 - **mBooster Input Force shows the pedal's live load-cell kg;** read from the unit as Pit House does, instead of an estimate from travel.
 - **CRP2 and SRP2 brakes show live load-cell kg on the Pedals tab;** on pedal firmware 1.2.5.0 or later, as in Pit House.
+- **mBooster effects stop while the game is paused or in a menu;** and when game data stops, like the AB9 and wheelbase LFE.
+- **mBooster Gear Shift no longer fires as a new session starts;** the first gear is no longer compared with the last session's.
+- **mBooster settings apply when it is plugged in before SimHub starts;** the first detection skipped them.
+- **mBooster sleep timeout is saved per unit for every profile;** it was saved per profile, so switching profiles showed a different value.
 
 ## [1.7.9]
 

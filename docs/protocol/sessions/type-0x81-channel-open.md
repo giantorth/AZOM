@@ -30,8 +30,8 @@ shorter form than device-initiated frames.
 | 12–13 | 2 | window (LE) | `0xFD 0x02` = 765 byte receive window |
 | 14 | 1 | Checksum | |
 
-Plugin builder: [`SendSessionOpen`](../../../Telemetry/TelemetrySender.cs)
-in `Telemetry/TelemetrySender.cs:1762`.
+Plugin builder: [`SendSessionOpen`](../../../Telemetry/Sender/TelemetrySender.cs)
+in `Telemetry/Sender/TelemetrySender.cs:1762`.
 
 Example (plugin-issued session 0x01 mgmt open with port=1):
 

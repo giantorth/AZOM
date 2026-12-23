@@ -712,7 +712,7 @@ namespace Azom.Devices.Motion
                 while (_requests.TryDequeue(out _)) { }
                 TryConnect(now);
                 // Nothing holds the lane (the usual case with no controller): poll slowly.
-                Thread.Sleep(Wanted ? 50 : PacedWorkerLoop.IdleSleepMs);
+                Thread.Sleep(Wanted ? 50 : Haptics.HapticsWorkerBase.IdleSleepMs);
                 return;
             }
             if (!_wasConnected)

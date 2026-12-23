@@ -960,7 +960,7 @@ namespace Azom.Telemetry.Dashboard
         public static string GetDashboardKey(string? loadedPath, MultiStreamProfile profile)
         {
             if (string.IsNullOrEmpty(loadedPath))
-                return "builtin:" + (profile?.Name ?? "");
+                return DashboardKey.Builtin(profile?.Name ?? "");
 
             long mtime;
             try { mtime = File.GetLastWriteTimeUtc(loadedPath!).Ticks; }
@@ -993,7 +993,7 @@ namespace Azom.Telemetry.Dashboard
             {
                 hash = "nohash";
             }
-            string result = "file:" + filename + ":" + hash;
+            string result = DashboardKey.File(filename, hash);
 
             if (mtime != 0)
             {
