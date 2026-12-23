@@ -8,15 +8,14 @@ Threshold, Engine) per the documented protocol.
 
 **Multi-device:** the plugin supports more than one mBooster on the
 same host concurrently (one each for throttle / brake / clutch is the
-canonical layout). Each unit gets its own [`MozaSerialConnection`](../../../Protocol/MozaSerialConnection.cs)
+canonical layout). Each unit gets its own [`MozaSerialConnection`](../../../Protocol/Common/MozaSerialConnection.cs)
 under [`MBoosterDeviceController`](../../../Devices/MBooster/MBoosterDeviceController.cs);
 all controllers are owned by [`MozaMBoosterRegistry`](../../../Devices/MBooster/MozaMBoosterRegistry.cs).
 
 ## Reference protocol
 
-The user-supplied protocol note in
-[`../../MozamBooster — Protocol Note.md`](../../MozamBooster%20—%20Protocol%20Note.md)
-is the authoritative wire-format reference. It includes verified
+The user-supplied protocol note (*MozamBooster — Protocol Note*, kept outside
+the repo) is the authoritative wire-format reference. It includes verified
 known-good frames against real hardware captures + the host-side
 synthesizer formulas the plugin reproduces verbatim (see
 [`MBoosterEffectSynthesizer.cs`](../../../Devices/MBooster/MBoosterEffectSynthesizer.cs)).
@@ -38,7 +37,7 @@ two ways:
 | Vendor ID       | `0x346E` (Gudsen / Moza)                                                                                                                                            |
 | Product ID      | `0x0008`                                                                                                                                                            |
 | Category        | `MozaDeviceCategory.MBooster`                                                                                                                                       |
-| HID match       | VID+PID (no name regex — see [`MozaHidReader.cs`](../../../Protocol/MozaHidReader.cs))                                                                              |
+| HID match       | VID+PID (no name regex — see [`MozaHidReader.cs`](../../../Protocol/Hid/MozaHidReader.cs))                                                                              |
 | Baud rate       | 115200                                                                                                                                                              |
 | Stable identity | USB device instance segment from the registry walk; fallback to the device instance ID surfaced by `HidDevice.DevicePath` — see `MBoosterDeviceController.Identity` |
 
@@ -577,12 +576,12 @@ features use USB (PID `0x0008`) or the wheelbase pedal port.
 mBooster uses the same Moza wire framing as the wheelbase
 (`7E LEN GRP DEV PAYLOAD CHK` with `data_len` excluding group + device
 and the wire-aware checksum that compensates for `0x7E` byte stuffing).
-[`MozaProtocol`](../../../Protocol/MozaProtocol.cs)'s checksum +
+[`MozaProtocol`](../../../Protocol/Common/MozaProtocol.cs)'s checksum +
 stuffing routines handle all framing.
 
 ### Motor write — cmd `0xb1`
 
-Built inline by [`MozaMBoosterProtocol.BuildMotorFrame`](../../../Protocol/MozaMBoosterProtocol.cs).
+Built inline by [`MozaMBoosterProtocol.BuildMotorFrame`](../../../Protocol/MBooster/MozaMBoosterProtocol.cs).
 14 bytes pre-stuffing.
 
 ```text
@@ -595,7 +594,7 @@ Built inline by [`MozaMBoosterProtocol.BuildMotorFrame`](../../../Protocol/MozaM
                  └ cmd id (0xb1)
 ```
 
-**Effect IDs** (enum [`MBoosterEffectId`](../../../Protocol/MozaMBoosterProtocol.cs)):
+**Effect IDs** (enum [`MBoosterEffectId`](../../../Protocol/MBooster/MozaMBoosterProtocol.cs)):
 
 | ID  | Name      | ParamK | Trigger condition (host-side, doc § 4)                                                                   |
 | --- | --------- | ------ | -------------------------------------------------------------------------------------------------------- |
@@ -620,7 +619,7 @@ Engine off:                7e 09 24 12 b1 04 00 00 00 00 00 00 00 7f
 ### Keepalive
 
 Degenerate 0-payload frame — `7e 00 00 12 9d` for the host.
-Built by [`MozaMBoosterProtocol.BuildKeepalive`](../../../Protocol/MozaMBoosterProtocol.cs).
+Built by [`MozaMBoosterProtocol.BuildKeepalive`](../../../Protocol/MBooster/MozaMBoosterProtocol.cs).
 Emitted every ~500 ms from `MBoosterEffectWorker` regardless of
 effect state. Stops being sent → motor eventually drops connection
 state and may stop responding to writes.
@@ -647,7 +646,7 @@ indefinitely.
 ### Disable
 
 Same opcode with `enable = 0` and all params zeroed.
-[`MozaMBoosterProtocol.BuildDisableFrame(effect)`](../../../Protocol/MozaMBoosterProtocol.cs).
+[`MozaMBoosterProtocol.BuildDisableFrame(effect)`](../../../Protocol/MBooster/MozaMBoosterProtocol.cs).
 Sent at every effect deactivation edge AND for all four effect IDs on
 controller dispose, otherwise the last-active waveform can latch on
 the motor after the port closes.
@@ -915,6 +914,12 @@ reproduces protocol note § 4 verbatim:
 Engine intensity is clamped to 10 % at apply time (doc § 4 default
 `engineScale = 0.01`, clamped to `[0, 0.1]`) — engine runs
 continuously and would dominate the other effects without this cap.
+
+Game-driven activation follows the AB9 / LFE / S12 workers: the snapshot's
+`GameActive` is running and not paused or in a menu, and a feed older than
+250 ms counts as no game (`MBoosterTelemetrySnapshot.WithoutGame`). Shifts
+seen while inactive are consumed without a pulse; Test toggles and Brake Fade
+are not gated.
 
 ### Travel span scaling
 
@@ -1207,11 +1212,11 @@ Chose the generic option instead: `StatusDataBase.AccelerationHeave`
 present across every SimHub-supported game, and bumps produce vertical
 acceleration whether or not a game exposes true suspension data. Added
 `MBoosterTelemetrySnapshot.SuspensionHeaveG` (sourced from
-`nd?.AccelerationHeave ?? 0.0` in `AzomPlugin.cs`'s `DataUpdate`, same
+`nd?.AccelerationHeave ?? 0.0` in `Plugin/AzomPlugin.cs`'s `DataUpdate`, same
 fail-soft null-coalescing style as every other field on that snapshot)
 and a `RoadTextureHeaveScaleMaxG = 1.0` constant (1g vertical accel
 saturates roughness at 100%) in `MBoosterEffectWorker`. The activation
-gate itself is unchanged (`Enabled && GameRunning && VehicleSpeedMs >
+gate itself is unchanged (`Enabled && GameActive && VehicleSpeedMs >
 0.5`) — what changed is that the transmitted Intensity is now
 `userIntensityPct * roughness01` every tick
 (`EffectState.RoadTextureRoughness01`, computed in
@@ -1338,7 +1343,7 @@ already had more moving parts than a simple frequency+intensity pair:
   120ms); 100 drops to silence immediately after the burst, for a
   short, sharp tick instead of a sustained buzz.
 
-Real gameplay is gated on `GameRunning` and a 1 m/s vehicle-speed
+Real gameplay is gated on `GameActive` and a 1 m/s vehicle-speed
 floor (`ThresholdMinSpeedMs`): LMU reports Brake = 1.0 while the car
 sits in the garage, which latched the effect indefinitely (bundle
 7A5GZQRD). The Test toggle skips both gates.
@@ -1640,7 +1645,7 @@ the same dual-mode pencil/ƒₓ editor `docs/ncalc-channel-mapping.md`
 already built for the telemetry channel-mapper, applied to
 `MBoosterCustomEffect.Formula` instead of a channel's `SimHubProperty`.
 `MBoosterCustomEffectRow` derives from `FormulaFieldBase`
-(`UI/FormulaField.cs`), drawn by `SettingsControl.xaml`'s
+(`UI/Common/FormulaField.cs`), drawn by `SettingsControl.xaml`'s
 `FormulaFieldTemplate`; Brake Fade's source is the same field (a
 delegate-backed `FormulaField`), so both get identical buttons:
 
@@ -2055,10 +2060,10 @@ seed `mbooster_chain_pithouse_0908.json` carries both units' values.
 The protocol note marks the pedal-config command surface (group 35
 read, group 36 write) as "likely but unverified" on mBooster firmware.
 The plugin ships the full surface in
-[`MozaCommandDatabase.cs`](../../../Protocol/MozaCommandDatabase.cs)
+[`MozaCommandDatabase.cs`](../../../Protocol/Common/MozaCommandDatabase.cs)
 under the `mbooster-*` prefix anyway — the user opted in. A passive
 pedal's Direction and output range are written from the Pedals tab
-(`UI/PedalsSettingsPanel` `WritePassivePedal`).
+(`UI/Devices/Pedals/PedalsSettingsPanel` `WritePassivePedal`).
 
 Every one of these registers is **flash-backed**, and each write
 additionally drags the 6-frame [curve7 resync](#pedal-feel)
@@ -2128,7 +2133,7 @@ sees, and AZOM uses it as reported.
   start at 90 against an end at 100, and the end at 10 against a start at
   0 (`MBoosterUiConstants.OutputCurveMinRangePct`). Its Linear preset is
   `y1..y4` = 20/40/60/80 in one burst, range untouched. AZOM's presets are
-  the CRP pedals' (`SettingsControl.PedalCurvePresets`); NPN9FR6W's unit
+  the CRP pedals' (`UiHelpers.CurvePresets`); NPN9FR6W's unit
   read back exactly their Exponential shape (6/14/28/54/100).
 
   So "no output until 20% pedal" is `<role>-min` = 20 — a device setting,
@@ -2143,7 +2148,7 @@ sees, and AZOM uses it as reported.
   moved, so the angle sensor reads 0 and only the load cell's share of the
   blend rises: `start = ratio × Deadzone / Max Threshold`, capped at 100%
   and at the end minus `OutputCurveMinRangePct`, rounded to a whole % — angle
-  only needs no offset (`MozaMBoosterRegistry.AutoDeadzoneStartPct`). It's
+  only needs no offset (`MBoosterCurveMath.AutoDeadzoneStartPct`). It's
   recomputed from the sliders on each user edit of Deadzone, Sensor Output
   Ratio, Max Threshold or Automatic bite point, and stored and written as
   `Min` like a drag, so the apply path is unchanged. AZOM's editor is the same model
@@ -2155,7 +2160,7 @@ sees, and AZOM uses it as reported.
   ran the rest from whichever profile was applied before (bug report
   3RJGVGT5: one profile's 18–96 brake range stayed on the unit through
   switches to profiles that stored only a curve). So the parts are
-  stored together (`MozaMBoosterRegistry.PinOutputMapping`: each part the
+  stored together (`MBoosterCurveMath.PinOutputMapping`: each part the
   profile's own, else the unit's read-back, else Linear 0–100):
   - by a UI edit to any part, from the values the editor shows;
   - by every apply, before it writes, for each profile's pedal holding a
@@ -2194,7 +2199,7 @@ sees, and AZOM uses it as reported.
   applied there: NPN9FR6W's brake curve held output at 0 to 18% and the
   pedal still read 15% at 15%. `AzomPlugin.MigrateMBoosterOutputCurveToDevice`
   (one-shot, `MBoosterOutputCurveMovedToDevice`) moves every saved curve
-  onto the device model (`MozaMBoosterRegistry.MigrateLegacyOutputCurve`):
+  onto the device model (`MBoosterCurveMath.MigrateLegacyOutputCurve`):
   the host curve shaped the device's already range-mapped output, so a
   leading run of nodes at 0 becomes `Min`, the last node's X becomes
   `Max`, and `y1..y5` are the composed output at the five points (an
@@ -2305,7 +2310,7 @@ anchor sliders, untouched by the curve. Each node's UI value is a
 percentage (0-100%) of the Deadzone→Max Force span; the wire value per
 node is `kg = deadzoneKg + (nodePct/100) × (maxForceKg − deadzoneKg)`,
 encoded via the same `MozaMBoosterProtocol.EncodeThresholdKg` every kg
-field in this family uses. See `MozaMBoosterRegistry.ComputeFeelCurve`
+field in this family uses. See `MBoosterCurveMath.ComputeFeelCurve`
 and `MBoosterDeviceController.PushFeelCurveResync`.
 
 Since the device now shapes this curve's effect into the raw HID axis
@@ -2324,7 +2329,7 @@ scale, not the Deadzone→Max Force span. The curve's default (un-dragged) X
 breakpoints — `{8.049, 19.495, 44.245,
 72.433, 90.040, 97.910}%` of the Deadzone→Max Force span — are the SAME
 constants documented under Deadzone/Max Force below
-(`MozaMBoosterRegistry.FeelCurveFractions`), now reframed twice over: they
+(`MBoosterCurveMath.FeelCurveFractions`), now reframed twice over: they
 were originally measured as a fixed interpolation *formula*, then
 recognized as Pit House's own un-dragged default SHAPE (Y=X trivially
 holds for any untouched curve regardless of the real breakpoint spacing),
@@ -2364,7 +2369,7 @@ included. Dragging the last point moves only that point and can put it
 below the nodes; it never moves the slider. AZOM stores it as
 `InputCurveEndY`, a percentage of the span like `InputCurveY` (unset =
 100%), and writes `0x0E` as `deadzone + endPct/100 × (maxForce − deadzone)`
-(`MozaMBoosterRegistry.ComputeFeelCurveEndY`). At the default 100% that is
+(`MBoosterCurveMath.ComputeFeelCurveEndY`). At the default 100% that is
 Max Force itself, which is all the captures below cover — that `0x0E`
 carries the lowered point is **inferred** from the graph having one point
 per selector and from PitHouse presets keeping `forces_curve[6]`
@@ -2470,7 +2475,7 @@ Then in travel (`AzomPlugin.ClutchBiteTravelPct`): where the pedal's Sim
 Input Mapping — Min, Max and y1..y5 as `ResolveOutputMapping` gives them
 (the profile's, else the unit's read-back, else Linear 0–100) — first
 reaches that output, on the curve its graph draws
-(`MozaMBoosterRegistry.OutputMappingTravelAt`): 0 up to Min, the five
+(`MBoosterCurveMath.OutputMappingTravelAt`): 0 up to Min, the five
 points evenly spaced on to Max, Catmull-Rom through them with (0,0) as the
 first tangent helper, flat after Max. A mapping that never reaches the
 output leaves the stored curve. Whether the unit interpolates its mapping
@@ -2505,7 +2510,7 @@ Angle only also makes the output a function of travel alone, which is what
 lets the mapping be inverted.
 
 **Graph.** While the template is shown, the editor's `DragOwner`
-(`ICurveDragOwner`, `UI/MBoosterSettingsPanel.AutoBite.cs`) takes its drags,
+(`ICurveDragOwner`, `UI/Devices/MBooster/MBoosterSettingsPanel.AutoBite.cs`) takes its drags,
 by the point the drag started on (the nodes renumber as the peak or Width
 moves): the node below the peak sets Width from its distance to the peak
 (within the 1..99 the end gaps leave) and Before from its height, the node
@@ -2566,7 +2571,7 @@ recomputing BOTH the Y nodes (with the wrong shape) AND the X nodes
 one) and pushing all 8 values together — likely handing the firmware a
 badly warped curve on each edit, which could easily read as "the Deadzone
 slider doesn't do anything" rather than a visibly wrong curve. Fixed in
-`MozaMBoosterRegistry.FeelCurveFractions` (now `k/7`) and by splitting the
+`MBoosterCurveMath.FeelCurveFractions` (now `k/7`) and by splitting the
 single `ComputeFeelCurve` into `ComputeFeelCurveY` (deadzone-relative,
 unchanged) and `ComputeFeelCurveX` (fixed 0-200kg scale, independent of
 Deadzone/Max Force) — see `MBoosterDeviceController.PushFeelCurveResync`.
@@ -2987,7 +2992,7 @@ kg encoding as `MaxThresholdKg` (`raw = round(kg * 65536 / 200)` — see
   fixed shape independent of which endpoint moved:
   `{0.08049, 0.19495, 0.44245, 0.72433, 0.90040, 0.97910}` for selectors
   `0x08`.. `0x0D` respectively — see
-  `MozaMBoosterRegistry.ComputeFeelCurve`/`FeelCurveFractions` and
+  `MBoosterCurveMath.ComputeFeelCurve`/`FeelCurveFractions` and
   `MBoosterDeviceController.PushFeelCurveResync`, which pushes all 8
   values as one burst (same "no partial update" shape as Segmented
   Damping — the device has no way to change one point in isolation).
@@ -3308,7 +3313,7 @@ values so each shows what it actually receives:
 - **Input Curve**: travel. `AxisPedalPosition` — the HID reading as the
   unit reports it (on a routed lane, the base's reading mirrored in by
   role) — is the unit's output, after its Sim Input Mapping, so it is read
-  back through that mapping (`MozaMBoosterRegistry.PedalTravelPct`) as
+  back through that mapping (`MBoosterCurveMath.PedalTravelPct`) as
   [Automatic bite point](#automatic-bite-point--the-curve-drawn-from-the-calibrated-bite-point)
   resolves it: the least travel that gives the reading
   (`OutputMappingTravelOf`). No output reads as 0, since travel up to Min
@@ -3410,13 +3415,13 @@ mapping") holds the Pit House-parity controls, all still under
 | `mbooster-brake-angle-ratio`              | 35 / 36     | 26    | 4     | float |
 
 All targeted at device id `0x12` on the mBooster's own CDC port. The
-plugin's [`MozaResponseParser`](../../../Protocol/MozaResponseParser.cs)
+plugin's [`MozaResponseParser`](../../../Protocol/Common/MozaResponseParser.cs)
 disambiguates from wheelbase Main / AB9 Main via the
 `busHint: "mbooster"` argument set in `MBoosterDeviceController.OnConnectionMessage`.
 
 ## HID identity reconciliation
 
-The registry walk in [`MozaPortDiscovery`](../../../Protocol/MozaPortDiscovery.cs)
+The registry walk in [`MozaPortDiscovery`](../../../Protocol/Common/MozaPortDiscovery.cs)
 surfaces an `InstanceId` per CDC composite (e.g. `a&399b951f&0&0000`).
 HidSharp's `HidDevice.DevicePath` contains a similar parent-USB
 instance segment between the second and third `#` separators (e.g.
@@ -3724,16 +3729,16 @@ equivalent of `ImportPlan.TouchedMBoosters`.
 
 ## Source-of-truth files in this repo
 
-- Protocol primitives — [`Protocol/MozaMBoosterProtocol.cs`](../../../Protocol/MozaMBoosterProtocol.cs)
+- Protocol primitives — [`Protocol/MBooster/MozaMBoosterProtocol.cs`](../../../Protocol/MBooster/MozaMBoosterProtocol.cs)
 - Effect synthesis — [`Devices/MBooster/MBoosterEffectSynthesizer.cs`](../../../Devices/MBooster/MBoosterEffectSynthesizer.cs)
 - Settings types — [`Devices/MBooster/MBoosterTypes.cs`](../../../Devices/MBooster/MBoosterTypes.cs)
 - Per-device controller — [`Devices/MBooster/MBoosterDeviceController.cs`](../../../Devices/MBooster/MBoosterDeviceController.cs)
 - 50 Hz effect worker — [`Devices/MBooster/MBoosterEffectWorker.cs`](../../../Devices/MBooster/MBoosterEffectWorker.cs)
 - Multi-device registry — [`Devices/MBooster/MozaMBoosterRegistry.cs`](../../../Devices/MBooster/MozaMBoosterRegistry.cs)
-- Calibration routines — [`Devices/MBooster/MBoosterCalibrationRunner.cs`](../../../Devices/MBooster/MBoosterCalibrationRunner.cs), UI in [`UI/SettingsControl.MBoosterCal.cs`](../../../UI/SettingsControl.MBoosterCal.cs)
-- Automatic bite point — [`AzomPlugin.MBoosterAutoBiteFeel.cs`](../../../AzomPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/MBoosterSettingsPanel.AutoBite.cs`](../../../UI/MBoosterSettingsPanel.AutoBite.cs)
+- Calibration routines — [`Devices/MBooster/MBoosterCalibrationRunner.cs`](../../../Devices/MBooster/MBoosterCalibrationRunner.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.Cal.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.Cal.cs)
+- Automatic bite point — [`Plugin/AzomPlugin.MBoosterAutoBiteFeel.cs`](../../../Plugin/AzomPlugin.MBoosterAutoBiteFeel.cs), template and settings in [`Devices/MBooster/MBoosterAutoBiteFeel.cs`](../../../Devices/MBooster/MBoosterAutoBiteFeel.cs), map in [`Devices/MBooster/MBoosterBitePointPedalMap.cs`](../../../Devices/MBooster/MBoosterBitePointPedalMap.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.AutoBite.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.AutoBite.cs)
 - Byte-exact frame expectations — [`tools/cmd-frame-mbooster-cal.txt`](../../../tools/cmd-frame-mbooster-cal.txt), checked with [`tools/cmd-frame`](../../../tools/cmd-frame) (`tools/cmd-frame --check tools/cmd-frame-mbooster-cal.txt`)
-- HID extension — [`Protocol/MozaHidReader.cs`](../../../Protocol/MozaHidReader.cs) (`MozaHidClass.MBooster` path)
-- Profile storage — [`Settings/MozaProfile.cs`](../../../Settings/MozaProfile.cs) (`MBoosterSettings` dict)
-- UI tab — [`UI/SettingsControl.xaml`](../../../UI/SettingsControl.xaml) (`MBoosterTab`) + handlers in `SettingsControl.xaml.cs` under "mBooster tab — multi-device"
+- HID extension — [`Protocol/Hid/MozaHidReader.cs`](../../../Protocol/Hid/MozaHidReader.cs) (`MozaHidClass.MBooster` path)
+- Profile storage — [`Settings/Common/MozaProfile.cs`](../../../Settings/Common/MozaProfile.cs) (`MBoosterSettings` dict)
+- UI tab — [`UI/Pane/SettingsControl.xaml`](../../../UI/Pane/SettingsControl.xaml) (`MBoosterTab`) + handlers in `SettingsControl.xaml.cs` under "mBooster tab — multi-device"
 - PitHouse preset import — [`UI/Import/PitHousePedalsMapper.cs`](../../../UI/Import/PitHousePedalsMapper.cs) (mBooster) + [`UI/Import/PitHouseCrpPedalsMapper.cs`](../../../UI/Import/PitHouseCrpPedalsMapper.cs) (CRP/SRP) + wizard [`UI/Import/PitHouseImportDialog.xaml.cs`](../../../UI/Import/PitHouseImportDialog.xaml.cs)

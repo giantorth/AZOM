@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <!-- The plugin's own decoder, so this exercises the shipped code. -->
-    <Compile Include="..\..\Protocol\HidInputLayout.cs" Link="HidInputLayout.cs" />
+    <Compile Include="..\..\Protocol\Hid\HidInputLayout.cs" Link="HidInputLayout.cs" />
     <Reference Include="HidSharp">
       <HintPath>..\..\libs\SimHub\HidSharp.dll</HintPath>
     </Reference>

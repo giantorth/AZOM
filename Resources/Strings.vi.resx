@@ -117,8 +117,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Tần số</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>SANG SỐ</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Cường độ rung</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>BÀN ĐẠP MBOOSTER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// hiệu ứng do máy chủ tạo · vai trò + vị trí theo từng thiết bị</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Vai trò</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Đã tắt</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Ga</value></data>
@@ -475,11 +473,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Đã dừng</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Đang chạy (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Trình quản lý stub</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>đang ghi… (chế độ luôn ghi đang bật — nhấp Dừng khi xong)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>đang ghi… (mở tab khác và sử dụng thiết bị, sau đó quay lại để dừng)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>đã xuất ra {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Đã gửi hiệu chuẩn</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Đang hiệu chuẩn — kéo hết cỡ rồi dừng</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Xong</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Bộ gửi telemetry không khả dụng (plugin chưa khởi tạo).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Trước tiên hãy chọn một tệp .mzdash hoặc một mục thư viện.</value></data>
@@ -513,7 +508,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — xác nhận xóa</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Bộ gửi telemetry không khả dụng.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove("{0}") đã hết thời gian chờ. Bảng đồng hồ có thể vẫn còn trên vô-lăng.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>THƯ MỤC</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>CÀI ĐẶT SẴN</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>HỒ SƠ</value></data>
@@ -526,7 +520,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>không có thiết lập nào có thể ánh xạ trong cài đặt sẵn này</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>tất cả {0} thiết lập đã khớp — không có gì để áp dụng</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} trong số {1} thiết lập sẽ thay đổi</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>đã dừng — đã ghi {0} khung</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>Tệp nén ZIP (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Nội suy</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Hiệu chỉnh lẫy</value></data>

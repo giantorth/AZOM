@@ -48,7 +48,7 @@ namespace Azom.Diagnostics
         // still present when the user exports a bundle.
         private const int MaxEntries = 1000;
 
-        private readonly LinkedList<Entry> _entries = new LinkedList<Entry>();
+        private readonly BoundedRing<Entry> _entries = new BoundedRing<Entry>(MaxEntries);
         private readonly object _gate = new object();
         private long _totalRecorded;
         // Dedup state is per-source: a wheel screen and a CM2 dash pull
@@ -115,9 +115,7 @@ namespace Azom.Diagnostics
                     if (text.Length == 0) continue;
                     if (string.Equals(text, st.LastText, StringComparison.Ordinal)) continue;
                     st.LastText = text;
-                    _entries.AddLast(new Entry(now, source, text));
-                    while (_entries.Count > MaxEntries)
-                        _entries.RemoveFirst();
+                    _entries.Add(new Entry(now, source, text));
                     _totalRecorded++;
                 }
             }
@@ -137,10 +135,7 @@ namespace Azom.Diagnostics
         {
             lock (_gate)
             {
-                var arr = new Entry[_entries.Count];
-                int i = 0;
-                foreach (var e in _entries) arr[i++] = e;
-                return arr;
+                return _entries.ToArray();
             }
         }
 

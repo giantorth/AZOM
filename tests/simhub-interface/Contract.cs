@@ -59,7 +59,7 @@ namespace SimHubInterfaceTest
             Reconcile();
         }
 
-        // ── Integration/ControlMapperBridge.cs ────────────────────────────────────
+        // ── Integration/ControlMapper/ControlMapperBridge.cs ────────────────────────────────────
         private void ControlMapper()
         {
             const string A = "ControlMapper";
@@ -194,10 +194,10 @@ namespace SimHubInterfaceTest
 
             string backing = Const(injection, "ManagerBackingField");
             var connection = HostType("SimHub.Plugins.OutputPlugins.CommonDevices.Devices.StandardProtocolConnectionDevice", "SimHub.Plugins");
-            var ourManager = PluginType("Azom.Devices.Haptics.MozaBaseConnectionManager");
+            var ourManager = PluginType("Azom.Devices.Haptics.MozaHapticsConnectionManager");
             var managerField = backing == null ? null : Try(() => connection?.GetField(backing, NonPublicInstance));
             Check(A, managerField != null && ourManager != null && managerField.FieldType.IsAssignableFrom(ourManager),
-                $"StandardProtocolConnectionDevice.{backing} exists and takes MozaBaseConnectionManager",
+                $"StandardProtocolConnectionDevice.{backing} exists and takes MozaHapticsConnectionManager",
                 managerField == null ? null : $"declared {managerField.FieldType}", backing);
 
             var settings = HostType("SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules.LedModuleSettings", "SimHub.Plugins");
@@ -376,7 +376,7 @@ namespace SimHubInterfaceTest
             Field(info?.FieldType, "TrackConfiguration", typeof(string), "StaticInfo.TrackConfiguration (string field)");
         }
 
-        // ── Telemetry/SimHubPropertyResolver.cs ─────────────────────────────────────
+        // ── Telemetry/Properties/SimHubPropertyResolver.cs ─────────────────────────────────────
         private void PropertyNames()
         {
             const string A = "Properties";
@@ -520,16 +520,19 @@ namespace SimHubInterfaceTest
                 "the 1.x action names register under a type named MozaPlugin, [PluginName(\"AZOM\")]");
         }
 
-        // ── Settings/WheelPageData.cs ────────────────────────────────────────────
+        // ── Settings/Wheel/WheelPageData.cs ────────────────────────────────────────────
         // Not a SimHub contract: a new wheel device starts as a copy of the model's
-        // page (docs/multi-wheel-same-model.md), so a GUID-keyed settings dictionary
-        // that WheelPageData doesn't list would silently start empty on it.
+        // page (docs/multi-wheel-same-model.md), so a per-page setting WheelPageData
+        // doesn't list would silently start empty on it. Per-page settings live on
+        // DevicePageSettings; a GUID-keyed dictionary anywhere else on the settings
+        // would bypass it.
         private void WheelPages()
         {
             const string A = "WheelPages";
             var settings = PluginType("Azom.Settings.AzomPluginSettings");
+            var page = PluginType("Azom.Settings.DevicePageSettings");
             var data = PluginType("Azom.Settings.WheelPageData");
-            if (settings == null || data == null) return;
+            if (settings == null || page == null || data == null) return;
             var listed = new HashSet<string>(StringComparer.Ordinal);
             foreach (var member in new[] { "ClonedNames", "ExcludedNames" })
             {
@@ -550,12 +553,15 @@ namespace SimHubInterfaceTest
                 if (!t.IsGenericType || t.GetGenericTypeDefinition() != typeof(Dictionary<,>)
                     || t.GetGenericArguments()[0] != typeof(Guid))
                     continue;
-                Check(A, listed.Contains(p.Name),
-                    $"AzomPluginSettings.{p.Name} is copied into a new wheel device or excluded (WheelPageData)");
+                Check(A, p.Name == "DevicePages",
+                    $"AzomPluginSettings.{p.Name} is DevicePages: per-page settings belong on DevicePageSettings");
             }
+            foreach (var p in page.GetProperties(PublicInstance))
+                Check(A, listed.Contains(p.Name),
+                    $"DevicePageSettings.{p.Name} is copied into a new wheel device or excluded (WheelPageData)");
             foreach (var name in listed)
-                Check(A, settings.GetProperty(name, PublicInstance) != null,
-                    $"WheelPageData lists AzomPluginSettings.{name}, which exists");
+                Check(A, page.GetProperty(name, PublicInstance) != null,
+                    $"WheelPageData lists DevicePageSettings.{name}, which exists");
         }
 
         private void ConstIs(string area, string type, string name, string expected)

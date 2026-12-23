@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
 using System.Text;
 using Azom.Protocol;
 using Azom.Telemetry.Sessions;
@@ -22,7 +20,17 @@ namespace Azom.Telemetry.Dashboard
     /// </summary>
     public sealed class ConfigJsonClient
     {
-        private readonly SessionDataReassembler _deviceInbox = new();
+        // One reassembler per config session: 0x09 and 0x0a carry independent
+        // seq spaces, and a wheel whose 0x0a was primed pushes on both.
+        private readonly SessionDataReassembler _inbox09 = new();
+        private readonly SessionDataReassembler _inbox0a = new();
+        private const string Tag09 = "sess=0x09";
+        private const string Tag0a = "sess=0x0a";
+
+        /// <summary>Receives every decoded config-session message that is not a
+        /// state blob — the wheel's RPC replies, which ride the same session.
+        /// Set by the owning sender.</summary>
+        public Action<byte[]>? OtherMessage { get; set; }
         private WheelDashboardState? _lastState;
 
         // Cross-instance cache. The wheel's dashboard library (ConfigJsonList,
@@ -75,13 +83,14 @@ namespace Azom.Telemetry.Dashboard
         /// list lands rather than stopping on a stale cache.</summary>
         internal WheelDashboardState? LiveState => _lastState;
 
-        /// <summary>UTC ticks of the most recent forward gap on the device
-        /// inbox, or 0 if none observed. Used by the gap-recovery watchdog
-        /// to decide when to escalate from passive (wait for wheel auto-
-        /// retransmit) to active (prime+open-request).</summary>
-        public long LastForwardGapUtcTicks => _deviceInbox.LastForwardGapUtcTicks;
+        /// <summary>UTC ticks of the most recent forward gap still open on
+        /// either config session, or 0 if none. Used by the gap-recovery
+        /// watchdog to decide when to escalate from passive (wait for wheel
+        /// auto-retransmit) to active (prime+open-request).</summary>
+        public long LastForwardGapUtcTicks =>
+            Math.Max(_inbox09.LastForwardGapUtcTicks, _inbox0a.LastForwardGapUtcTicks);
 
-        /// <summary>Result of an <see cref="OnChunk(int, byte[], out int, string)"/> call.</summary>
+        /// <summary>Result of an <see cref="OnChunk(byte, int, byte[], out int)"/> call.</summary>
         public enum ChunkResult
         {
             /// <summary>Chunk accepted; no complete state yet (more chunks expected).</summary>
@@ -213,7 +222,8 @@ namespace Azom.Telemetry.Dashboard
         }
 
         /// <summary>
-        /// Feed one device→host config-session chunk payload. Detects when a
+        /// Feed one device→host chunk payload from config session
+        /// <paramref name="session"/> (0x09 or 0x0a). Detects when a
         /// chunk seq is missing and signals the
         /// caller to re-handshake — without this, a single dropped chunk under
         /// Wine SerialPort R/W contention silently corrupts the zlib stream and
@@ -222,24 +232,28 @@ namespace Azom.Telemetry.Dashboard
         /// is kept and <paramref name="ackSeq"/> is the pre-gap seq to ack so the
         /// wheel retransmits from the gap.
         /// </summary>
-        public ChunkResult OnChunk(int seq, byte[] chunkPayload, out int ackSeq, string tag = "sess=0x09")
+        public ChunkResult OnChunk(byte session, int seq, byte[] chunkPayload, out int ackSeq)
         {
-            bool accepted = _deviceInbox.AddChunk(seq, chunkPayload, tag);
+            var inbox = session == 0x0a ? _inbox0a : _inbox09;
+            bool accepted = inbox.AddChunk(seq, chunkPayload, session == 0x0a ? Tag0a : Tag09);
             // Cumulative ack value (pre-gap on a forward gap, -1 = none). Read
             // before decoding: draining the buffer resets the high-water mark,
             // but the chunk that completed the message still needs its ack.
-            ackSeq = _deviceInbox.HighWaterSeq;
+            ackSeq = inbox.HighWaterSeq;
             if (!accepted)
                 return ChunkResult.GapDetected;
             // One chunk can complete more than one message: the wheel packs the
-            // next message's head behind the previous one. Non-state messages
-            // (RPC replies) are consumed by TryDecompress and skipped here.
+            // next message's head behind the previous one.
             var result = ChunkResult.Buffered;
             byte[]? decomp;
-            while ((decomp = _deviceInbox.TryDecompress()) != null)
+            while ((decomp = inbox.TryDecompress()) != null)
             {
                 var state = WheelStateParser.Parse(decomp, out var missing);
-                if (state == null) continue;
+                if (state == null)
+                {
+                    OtherMessage?.Invoke(decomp);
+                    continue;
+                }
                 // TitleId=4 pushes are deltas — merge into the prior state so the
                 // cached inventory doesn't collapse to the last delta.
                 lock (s_stateLock)
@@ -298,8 +312,13 @@ namespace Azom.Telemetry.Dashboard
         /// </summary>
         public void ClearBuffer()
         {
-            _deviceInbox.Clear();
+            _inbox09.Clear();
+            _inbox0a.Clear();
         }
+
+        /// <summary>Drop one config session's reassembly state: a device-init
+        /// restarts the wheel's seq on it at open-seq + 1.</summary>
+        public void ResetSession(byte session) => (session == 0x0a ? _inbox0a : _inbox09).Clear();
 
         /// <summary>
         /// Full reset: clears reassembly buffer AND <see cref="LastState"/>.
@@ -309,7 +328,7 @@ namespace Azom.Telemetry.Dashboard
         /// </summary>
         public void HardReset()
         {
-            _deviceInbox.Clear();
+            ClearBuffer();
             lock (s_stateLock)
             {
                 _lastState = null;
@@ -329,27 +348,12 @@ namespace Azom.Telemetry.Dashboard
         {
             string json = BuildReplyJson(dashboards, id);
             byte[] uncompressed = Encoding.UTF8.GetBytes(json);
-            byte[] compressed = CompressZlib(uncompressed);
-            // Same 9-byte envelope as device→host state blobs on session 0x09:
-            //   [flag:1B=0x00] [comp_size:u32 LE] [uncomp_size:u32 LE] [zlib]
-            // comp_size = zlib length + 4 — PitHouse's convention everywhere in
-            // this protocol (also the bundle preamble's total_compressed field).
-            // The wheel slices the zlib region as comp_size − 4; emitting the
-            // bare zlib length truncates the stream by 4 bytes wheel-side and
-            // it silently DISCARDS the reply — which is why the host's library
-            // list never drove dashboard enablement (byte-diff vs PitHouse
-            // reply, bridge-enable-toggle-20260816: PH comp=208 for a 204 B
-            // zlib; ours was comp=263 for 263 B).
-            var env = new byte[9 + compressed.Length];
-            env[0] = 0x00;
-            uint c = (uint)compressed.Length + 4;
-            env[1] = (byte)(c & 0xFF); env[2] = (byte)((c >> 8) & 0xFF);
-            env[3] = (byte)((c >> 16) & 0xFF); env[4] = (byte)((c >> 24) & 0xFF);
-            uint u = (uint)uncompressed.Length;
-            env[5] = (byte)(u & 0xFF); env[6] = (byte)((u >> 8) & 0xFF);
-            env[7] = (byte)((u >> 16) & 0xFF); env[8] = (byte)((u >> 24) & 0xFF);
-            Array.Copy(compressed, 0, env, 9, compressed.Length);
-            return env;
+            // The 9-byte envelope of device→host state blobs on session 0x09. Its
+            // comp_size convention is what made the wheel discard earlier replies,
+            // so the host's library list never drove dashboard enablement (byte-diff
+            // vs PitHouse reply, bridge-enable-toggle-20260816: PH comp=208 for a
+            // 204 B zlib; ours was comp=263 for 263 B) — see Zlib.Envelope.
+            return Zlib.Envelope(uncompressed);
         }
 
         private static string BuildReplyJson(IReadOnlyList<string> dashboards, int id)
@@ -369,32 +373,6 @@ namespace Azom.Telemetry.Dashboard
                 ["id"] = id,
             };
             return root.ToString(Formatting.None);
-        }
-
-        private static byte[] CompressZlib(byte[] data)
-        {
-            using var output = new MemoryStream();
-            output.WriteByte(0x78);
-            output.WriteByte(0x9C);
-            using (var deflate = new DeflateStream(output, CompressionLevel.Optimal, leaveOpen: true))
-                deflate.Write(data, 0, data.Length);
-            uint adler = Adler32(data);
-            output.WriteByte((byte)((adler >> 24) & 0xFF));
-            output.WriteByte((byte)((adler >> 16) & 0xFF));
-            output.WriteByte((byte)((adler >> 8) & 0xFF));
-            output.WriteByte((byte)(adler & 0xFF));
-            return output.ToArray();
-        }
-
-        private static uint Adler32(byte[] data)
-        {
-            uint a = 1, b = 0;
-            for (int i = 0; i < data.Length; i++)
-            {
-                a = (a + data[i]) % 65521;
-                b = (b + a) % 65521;
-            }
-            return (b << 16) | a;
         }
     }
 }

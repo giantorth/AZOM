@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using Azom.Protocol;
 using Azom.Settings;
+using static Azom.Devices.Haptics.HapticsMath;
 
 namespace Azom.Devices.Haptics
 {
@@ -28,11 +29,10 @@ namespace Azom.Devices.Haptics
     /// Both modes are held silent while the detected wheel is removed
     /// (<see cref="AzomPlugin.WheelbaseHapticsPaused"/>).
     /// </summary>
-    internal sealed class BaseLfeEffectWorker : IDisposable
+    internal sealed class BaseLfeEffectWorker : HapticsWorkerBase
     {
         private const int TickPeriodMs = 20;                    // 50 Hz
         private const double TickPeriodSec = TickPeriodMs / 1000.0;
-        private const long FeedStaleMs = 250;                  // feed paused/stopped → silence game-driven effects
         private const long ShakeItStaleMs = 1000;              // ShakeIt device gone/stalled → fall back to plugin channels
         private const long GearshiftBurstMs = 120;             // per-shift / per-bump burst hold
         // Momentary test-button patterns. Which pattern a slot's Test plays is
@@ -57,14 +57,7 @@ namespace Azom.Devices.Haptics
         private readonly Func<bool> _isPaused;                 // wheel removed (AzomPlugin.WheelbaseHapticsPaused)
         private readonly Func<string, double> _evalFormula;    // NCalc/property → double (0 on error)
 
-        private Thread? _thread;
-        private volatile bool _stop;
         private bool _paused;                                  // worker thread only; edge for the log line
-
-        // Feed liveness (from the SimHub data thread). gameActive = running and
-        // not paused/in-menu; _lastFrameTicks detects a stopped feed (game exit).
-        private volatile bool _latestGameActive;
-        private long _lastFrameTicks;
 
         // Momentary test triggers — one start timestamp per slot (0 = idle). The
         // pattern + duration come from the slot's Mode at render time.
@@ -103,7 +96,7 @@ namespace Azom.Devices.Haptics
             }
         }
         private volatile ShakeItSnapshot? _shakeIt;
-        private long _shakeItStaleTicks;
+        private readonly long _shakeItStaleTicks = Stopwatch.Frequency * ShakeItStaleMs / 1000;
 
         // Latest sent (carrier freq, amplitude) per slot for the settings scope.
         // Plain reads (viz only — a torn double read is a single invisible frame).
@@ -111,7 +104,7 @@ namespace Azom.Devices.Haptics
         public double ScopeAbsFreq => _absSt.ScopeFreq;       public double ScopeAbsAmp => _absSt.ScopeAmp;
         public double ScopeGearFreq => _gearSt.ScopeFreq;     public double ScopeGearAmp => _gearSt.ScopeAmp;
 
-        private long _burstTicks, _feedStaleTicks;
+        private readonly long _burstTicks = Stopwatch.Frequency * GearshiftBurstMs / 1000;
 
         // Per-slot (freq, amp) senders, built once: a this-capturing lambda at the
         // call site would allocate a delegate every tick.
@@ -125,6 +118,7 @@ namespace Azom.Devices.Haptics
             Func<string, double> evalFormula,
             Func<bool> isShuttingDown,
             Func<bool> isPaused)
+            : base(TickPeriodMs, "MozaBaseLfe")
         {
             _base = baseManager;
             _detectionState = detectionState;
@@ -139,31 +133,10 @@ namespace Azom.Devices.Haptics
             _sendOsc0 = (f, a) => _base.SendBaseLfeOsc0Stream(playing: true, f, a);
         }
 
-        public void Start()
-        {
-            _stop = false;
-            _burstTicks = Stopwatch.Frequency * GearshiftBurstMs / 1000;
-            _feedStaleTicks = Stopwatch.Frequency * FeedStaleMs / 1000;
-            _shakeItStaleTicks = Stopwatch.Frequency * ShakeItStaleMs / 1000;
-            _thread = new Thread(Loop) { Name = "MozaBaseLfe", IsBackground = true };
-            _thread.Start();
-        }
-
-        public void Stop()
-        {
-            _stop = true;
-            try { _thread?.Join(1000); } catch { }
-            _thread = null;
-        }
-
-        public void Dispose() => Stop();
+        protected override string TickErrorPrefix => "[AZOM/LFE] tick";
 
         /// <summary>Feed liveness from the SimHub data thread (game running and not paused/in-menu).</summary>
-        public void PostFrame(bool gameActive)
-        {
-            _latestGameActive = gameActive;
-            Interlocked.Exchange(ref _lastFrameTicks, Stopwatch.GetTimestamp());
-        }
+        public void PostFrame(bool gameActive) => NoteFeed(gameActive);
 
         /// <summary>Latest ShakeIt per-oscillator (gain 0..1, freq Hz) for the three summed LFE slots (SimHub data thread).</summary>
         public void PostShakeItChannels(double gain0, double freq0, double gain1, double freq1, double gain2, double freq2)
@@ -177,19 +150,16 @@ namespace Azom.Devices.Haptics
         public void PostAbsTest() => Interlocked.Exchange(ref _absTestStart, Stopwatch.GetTimestamp());
         public void PostGearshiftTest() => Interlocked.Exchange(ref _gearTestStart, Stopwatch.GetTimestamp());
 
-        private void Loop()
-            => PacedWorkerLoop.Run(TickPeriodMs, () => _stop, IsActive, Tick, "[AZOM/LFE] tick");
-
         // False exactly when Tick is a no-op: no base, or no LFE support and no
         // slot left to silence. The loop idles instead of ticking.
-        private bool IsActive()
+        protected override bool IsActive()
         {
             if (_isShuttingDown()) return false;
             if (_base == null || !_base.IsConnected || !_detectionState.BaseDetected) return false;
             return _data.BaseSupportsLfe || _engineSt.Active || _absSt.Active || _gearSt.Active;
         }
 
-        private void Tick()
+        protected override void Tick()
         {
             if (_isShuttingDown()) return;
             if (_base == null || !_base.IsConnected || !_detectionState.BaseDetected) return;
@@ -212,8 +182,7 @@ namespace Azom.Devices.Haptics
 
             // Feed paused/stopped → game-driven activation goes false (test
             // triggers still fire on their own deadlines).
-            bool feedLive = _latestGameActive &&
-                (Stopwatch.GetTimestamp() - Interlocked.Read(ref _lastFrameTicks)) <= _feedStaleTicks;
+            bool feedLive = FeedLive;
 
             var lfe = _lookup() ?? DefaultLfe;
             TickEngine(lfe, feedLive);
@@ -463,7 +432,6 @@ namespace Azom.Devices.Haptics
         }
 
         private static double Clamp(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);
-        private static double Clamp01(double v) => v < 0 ? 0 : (v > 1 ? 1 : v);
         private static int ClampPct(int v) => v < 0 ? 0 : (v > 100 ? 100 : v);
     }
 }

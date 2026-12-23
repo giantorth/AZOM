@@ -12,7 +12,7 @@ namespace Azom.Devices.Haptics
     /// game-running state; the worker thread reads them each tick alongside
     /// intensity/freq from the active profile (via the lookup callback).
     /// </summary>
-    internal sealed class Ab9EngineVibrationWorker : IDisposable
+    internal sealed class Ab9EngineVibrationWorker : HapticsWorkerBase
     {
         // Oscillator period. The frequency slider is the buzz frequency AT
         // REDLINE; below redline the audible frequency scales with the RPM
@@ -77,12 +77,9 @@ namespace Azom.Devices.Haptics
         private readonly Func<Ab9Settings?> _ab9Lookup;
         private readonly Func<bool> _isShuttingDown;
 
-        private Thread? _thread;
-        private volatile bool _stop;
         private volatile bool _active;
         private long _latestRpmBits;
         private long _latestMaxRpmBits;
-        private volatile bool _latestGameRunning;
         private int _tickCount;
         // Slew-limited damper coefficient for the 0x0B pulse pair.
         private double _pulseCoefficient = MozaAb9DeviceManager.EnginePulseCoefficientFullScale;
@@ -101,6 +98,7 @@ namespace Azom.Devices.Haptics
             DeviceDetectionState detectionState,
             Func<Ab9Settings?> ab9Lookup,
             Func<bool> isShuttingDown)
+            : base(TickPeriodMs, "MozaAb9EngineVib")
         {
             _ab9 = ab9Manager;
             _detectionState = detectionState;
@@ -108,43 +106,25 @@ namespace Azom.Devices.Haptics
             _isShuttingDown = isShuttingDown;
         }
 
-        public void Start()
-        {
-            _stop = false;
-            _active = false;
-            _thread = new Thread(Loop)
-            {
-                Name = "MozaAb9EngineVib",
-                IsBackground = true,
-            };
-            _thread.Start();
-        }
+        protected override string TickErrorPrefix => "[AZOM/AB9] engine-vib tick";
 
-        public void Stop()
-        {
-            _stop = true;
-            try { _thread?.Join(1000); } catch { }
-            _thread = null;
-        }
+        // A parked worker restarts from silence, not from where it stopped.
+        protected override void OnStopped() => _active = false;
 
-        public void Dispose() => Stop();
-
-        /// <summary>Publish latest game state from the SimHub data-update thread.</summary>
-        public void PostFrame(double rpm, double maxRpm, bool gameRunning)
+        /// <summary>From the SimHub data thread; <paramref name="gameActive"/> = running
+        /// and not paused or in a menu.</summary>
+        public void PostFrame(double rpm, double maxRpm, bool gameActive)
         {
             Interlocked.Exchange(ref _latestRpmBits, BitConverter.DoubleToInt64Bits(rpm));
             Interlocked.Exchange(ref _latestMaxRpmBits, BitConverter.DoubleToInt64Bits(maxRpm));
-            _latestGameRunning = gameRunning;
+            NoteFeed(gameActive);
         }
 
-        private void Loop()
-            => PacedWorkerLoop.Run(TickPeriodMs, () => _stop, IsActive, Tick, "[AZOM/AB9] engine-vib tick");
-
         // False exactly when Tick is a no-op; the loop idles instead of ticking.
-        private bool IsActive()
+        protected override bool IsActive()
             => !_isShuttingDown() && _ab9 != null && _ab9.IsConnected && _detectionState.Ab9Detected;
 
-        private void Tick()
+        protected override void Tick()
         {
             if (!IsActive()) return;
 
@@ -163,7 +143,7 @@ namespace Azom.Devices.Haptics
             if (freqHz > MaxFreqHz) freqHz = MaxFreqHz;
             double rpm = BitConverter.Int64BitsToDouble(Interlocked.Read(ref _latestRpmBits));
             double maxRpm = BitConverter.Int64BitsToDouble(Interlocked.Read(ref _latestMaxRpmBits));
-            bool gameOn = _latestGameRunning;
+            bool gameOn = FeedLive;
 
             bool rawActive = gameOn && intensity > 0 && rpm > 100.0 && freqHz > 0.0;
 

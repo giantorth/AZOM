@@ -1,5 +1,4 @@
 using System.IO;
-using System.IO.Compression;
 using System.Text;
 
 namespace Azom.Telemetry.TileServer
@@ -73,29 +72,12 @@ namespace Azom.Telemetry.TileServer
         /// </summary>
         public static byte[] BuildFullBlob(byte[] uncompressedJson)
         {
-            byte[] zlib = Compress(uncompressedJson);
+            byte[] zlib = Sessions.Zlib.Compress(uncompressedJson);
             byte[] env = BuildEnvelope(zlib.Length, uncompressedJson.Length);
             var result = new byte[env.Length + zlib.Length];
             System.Buffer.BlockCopy(env, 0, result, 0, env.Length);
             System.Buffer.BlockCopy(zlib, 0, result, env.Length, zlib.Length);
             return result;
-        }
-
-        /// <summary>zlib-wrap (Deflate + 2-byte zlib header + Adler-32) the JSON bytes.</summary>
-        public static byte[] Compress(byte[] raw)
-        {
-            using var ms = new MemoryStream();
-            // zlib header: 0x78 0x9C (default compression)
-            ms.WriteByte(0x78);
-            ms.WriteByte(0x9C);
-            using (var deflate = new DeflateStream(ms, CompressionLevel.Optimal, leaveOpen: true))
-                deflate.Write(raw, 0, raw.Length);
-            uint adler = Adler32(raw);
-            ms.WriteByte((byte)((adler >> 24) & 0xFF));
-            ms.WriteByte((byte)((adler >> 16) & 0xFF));
-            ms.WriteByte((byte)((adler >> 8) & 0xFF));
-            ms.WriteByte((byte)(adler & 0xFF));
-            return ms.ToArray();
         }
 
         private static string BuildInnerGameJson(string rootPath)
@@ -141,18 +123,6 @@ namespace Azom.Telemetry.TileServer
                         break;
                 }
             }
-        }
-
-        private static uint Adler32(byte[] data)
-        {
-            const uint Mod = 65521;
-            uint a = 1, b = 0;
-            foreach (byte x in data)
-            {
-                a = (a + x) % Mod;
-                b = (b + a) % Mod;
-            }
-            return (b << 16) | a;
         }
     }
 }

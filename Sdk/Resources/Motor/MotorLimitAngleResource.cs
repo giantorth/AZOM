@@ -71,7 +71,7 @@ namespace Azom.Sdk.Resources.Motor
 
             // Wire degrees → half-degree raw. The plugin's own slider does
             // the same divide before writing — see
-            // UI/SettingsControl.xaml.cs RotationSlider_ValueChanged. Without
+            // UI/Pane/SettingsControl.xaml.cs RotationSlider_ValueChanged. Without
             // this conversion the wheel applies 2× the requested lock or
             // silently clamps, which manifests as "client wrote but the
             // wheel didn't change angle".

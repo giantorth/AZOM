@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Threading;
 using Azom.Protocol;
 using Azom.Devices.Haptics;
+using static Azom.Devices.Haptics.HapticsMath;
 
 namespace Azom.Devices.MBooster
 {
@@ -21,7 +22,7 @@ namespace Azom.Devices.MBooster
     /// harmless (older tick gets dropped, newer tick lands) and, being per
     /// axis, identical for every pedal in a chain.
     /// </summary>
-    internal sealed class MBoosterEffectWorker : IDisposable
+    internal sealed class MBoosterEffectWorker : Haptics.HapticsWorkerBase
     {
         // Motor loop @ 50 Hz (20 ms period — protocol note § 4).
         private const int TickPeriodMs = 20;
@@ -92,9 +93,6 @@ namespace Azom.Devices.MBooster
         // (bare SimHub property, NCalc or js:), to a double each tick. Defaults
         // to "always 0" if the caller didn't wire one up.
         private readonly Func<string, double> _customEffectFormulaEvaluator;
-
-        private Thread? _thread;
-        private volatile bool _stop;
 
         // Latest telemetry snapshot — published from AzomPlugin.DataUpdate via the
         // registry. Read via Volatile.Read; struct itself is small (≤ ~64 B).
@@ -210,7 +208,7 @@ namespace Azom.Devices.MBooster
         // Fade, which rewrites the brake's calibration once per lane).
         private readonly int _pedalAxisIndex;
         private readonly bool _isPrimary;
-        private readonly string _tickErrorLogKey;
+        private readonly string _tickErrorPrefix;
 
         /// <summary>
         /// The motor device id THIS worker's frames are addressed to. Resolved
@@ -340,6 +338,7 @@ namespace Azom.Devices.MBooster
             bool isPrimary = true,
             MBoosterShakeItSink? shakeItSink = null,
             Func<bool>? rescaleEffects = null)
+            : base(TickPeriodMs, "MozaMBoosterEffect-" + MBoosterDeviceController.ShortIdentity(device.Identity))
         {
             _device = device;
             _settingsLookup = settingsLookup;
@@ -349,35 +348,17 @@ namespace Azom.Devices.MBooster
             _isPrimary = isPrimary;
             _shakeItSink = shakeItSink;
             _rescaleEffects = rescaleEffects ?? (() => false);
-            _tickErrorLogKey = "mbooster-tick:" + device.Identity + ":" + pedalAxisIndex;
+            _tickErrorPrefix = $"[AZOM/mBooster] worker tick ({MBoosterDeviceController.ShortIdentity(device.Identity)} axis {pedalAxisIndex})";
         }
 
-        public void Start()
-        {
-            _stop = false;
-            if (_thread != null && _thread.IsAlive) return;
-            _thread = new Thread(Loop)
-            {
-                Name = "MozaMBoosterEffect-" + MBoosterDeviceController.ShortIdentity(_device.Identity),
-                IsBackground = true,
-            };
-            _thread.Start();
-        }
+        protected override string TickErrorPrefix => _tickErrorPrefix;
 
-        /// <summary>Signal the loop to exit without joining — lets a controller stop
-        /// all its workers first so the joins in <see cref="Stop"/> overlap instead of
-        /// costing up to a second each in series.</summary>
-        public void RequestStop() => _stop = true;
-
-        public void Stop()
+        // Covers a clean disconnect/shutdown while connected. What an abrupt exit
+        // (or a restore that can't go out) leaves stays in the persisted override
+        // record and is undone on the next connect — see
+        // MBoosterDeviceController.ServiceBrakeFadeLeftovers.
+        protected override void OnStopped()
         {
-            _stop = true;
-            try { _thread?.Join(1000); } catch { }
-            _thread = null;
-            // Covers a clean disconnect/shutdown while connected. What an
-            // abrupt exit (or a restore that can't go out) leaves stays in the
-            // persisted override record and is undone on the next connect —
-            // see MBoosterDeviceController.ServiceBrakeFadeLeftovers.
             lock (_outputLock) RestoreBrakeFade();
             PublishBrakeFadeStatus(default);
         }
@@ -440,11 +421,10 @@ namespace Azom.Devices.MBooster
             _device.SetBrakeFadeLive(_pedalAxisIndex, o);
         }
 
-        public void Dispose() => Stop();
-
         public void PostFrame(in MBoosterTelemetrySnapshot snap)
         {
             lock (_telemetryLock) _latest = snap;
+            NoteFeed(snap.GameActive);
         }
 
         /// <summary>Turn one built-in sustained test toggle on/off. See <see cref="_testMask"/>.</summary>
@@ -581,36 +561,10 @@ namespace Azom.Devices.MBooster
             else _customEffectTestSustained.TryRemove(effectId, out _);
         }
 
-        private void Loop()
-        {
-            long stopwatchFreq = Stopwatch.Frequency;
-            long periodTicks = stopwatchFreq * TickPeriodMs / 1000;
-            long next = Stopwatch.GetTimestamp() + periodTicks;
-            while (!_stop)
-            {
-                try { Tick(); }
-                catch (Exception ex)
-                {
-                    // Repeat-suppressed per worker: a persistent throw would
-                    // otherwise log at the 50 Hz tick rate.
-                    MozaLog.DebugIfChanged(_tickErrorLogKey,
-                        $"[AZOM/mBooster] worker tick ({MBoosterDeviceController.ShortIdentity(_device.Identity)} axis {_pedalAxisIndex}): {ex.GetType().Name}: {ex.Message}");
-                }
+        // False exactly when Tick is a no-op; the loop idles instead of ticking.
+        protected override bool IsActive() => !_isShuttingDown() && _device.IsConnected;
 
-                long now = Stopwatch.GetTimestamp();
-                long delta = next - now;
-                if (delta <= 0)
-                {
-                    next = now + periodTicks;
-                    continue;
-                }
-                int sleepMs = (int)Math.Min(50, Math.Max(1, delta * 1000 / stopwatchFreq));
-                Thread.Sleep(sleepMs);
-                next += periodTicks;
-            }
-        }
-
-        private void Tick()
+        protected override void Tick()
         {
             if (_isShuttingDown()) return;
             if (!_device.IsConnected) return;
@@ -624,6 +578,7 @@ namespace Azom.Devices.MBooster
 
             MBoosterTelemetrySnapshot snap;
             lock (_telemetryLock) snap = _latest;
+            if (!FeedLive) snap = snap.WithoutGame();
 
             // Vibration source flipped: stop what the old one left latched.
             bool shakeItRouted = _shakeItSink?.Routed == true;
@@ -859,7 +814,7 @@ namespace Azom.Devices.MBooster
 
             double rpm = snap.Rpm;
             double idle = Math.Max(snap.IdleRpm, 500);
-            if (!snap.GameRunning || rpm <= 0.8 * idle)
+            if (!snap.GameActive || rpm <= 0.8 * idle)
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
@@ -1119,6 +1074,15 @@ namespace Azom.Devices.MBooster
             // the monotonic counter (robust to this worker's timer being
             // slower than DataUpdate, which would drop a one-tick bool edge).
             int seq = snap.GearShiftSeq;
+            // Paused / in a menu: consume without firing, like the other
+            // game-driven effects stay silent there.
+            if (!snap.GameActive)
+            {
+                _lastConsumedGearShiftSeq = seq;
+                st.IntensityRequest = 0;
+                st.FreqHz = 0;
+                return;
+            }
             if (_lastConsumedGearShiftSeq < 0)
                 _lastConsumedGearShiftSeq = seq; // warm-up: adopt without firing
             if (seq == _lastConsumedGearShiftSeq)
@@ -1258,12 +1222,12 @@ namespace Azom.Devices.MBooster
                 return;
             }
 
-            // Same GameRunning gate Engine/Lockup use — games commonly report
+            // Same GameActive gate Engine/Lockup use — games commonly report
             // a stale/nonzero Brake baseline outside an active session (menu,
             // garage, replay), which would otherwise latch this immediately.
             // Speed floor: LMU reports full brake while parked in the garage
             // (bundle 7A5GZQRD).
-            if (!snap.GameRunning || Math.Abs(snap.VehicleSpeedMs) < ThresholdMinSpeedMs)
+            if (!snap.GameActive || Math.Abs(snap.VehicleSpeedMs) < ThresholdMinSpeedMs)
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
@@ -1302,7 +1266,7 @@ namespace Azom.Devices.MBooster
         // current game's calibration or the Trigger Input Level fallback
         // (MBoosterBitePointTrigger.BitePoint01); the clutch position comes
         // from the configured source (this pedal's own HID, game telemetry or a formula — see
-        // AzomPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
+        // Plugin/AzomPlugin.MBoosterBitePoint.cs). Hard-gated to the Clutch role here,
         // so the effect is inert on any other role even if a saved profile has
         // it configured — stronger than Threshold/ABS/Lockup's UI-only role
         // hiding (UpdateMBoosterConfigVisibilityForRole), matching Brake Fade's
@@ -1377,11 +1341,11 @@ namespace Azom.Devices.MBooster
                 return;
             }
 
-            // Same GameRunning gate Engine/ABS/Lockup/Threshold use — even
+            // Same GameActive gate Engine/ABS/Lockup/Threshold use — even
             // though the trigger signal itself is raw pedal position (not
             // telemetry), the effect still shouldn't fire outside an active
             // driving session (menu, garage, replay).
-            if (!snap.GameRunning)
+            if (!snap.GameActive)
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;
@@ -1458,7 +1422,7 @@ namespace Azom.Devices.MBooster
                 return;
             }
             bool active = effects?.RoadTexture != null && effects.RoadTexture.Enabled
-                && snap.GameRunning && snap.VehicleSpeedMs > 0.5;
+                && snap.GameActive && snap.VehicleSpeedMs > 0.5;
             if (!active)
             {
                 st.IntensityRequest = 0;
@@ -1501,7 +1465,7 @@ namespace Azom.Devices.MBooster
                 return;
             }
 
-            bool active = effects?.GForce != null && effects.GForce.Enabled && snap.GameRunning;
+            bool active = effects?.GForce != null && effects.GForce.Enabled && snap.GameActive;
             if (!active)
             {
                 st.IntensityRequest = 0;
@@ -2121,14 +2085,6 @@ namespace Azom.Devices.MBooster
             double v = Clamp01(game);
             double hid = Clamp01(PedalHid());
             return hid > v ? hid : v;
-        }
-
-        private static double Clamp01(double v)
-        {
-            if (double.IsNaN(v)) return 0;
-            if (v < 0) return 0;
-            if (v > 1) return 1;
-            return v;
         }
     }
 }

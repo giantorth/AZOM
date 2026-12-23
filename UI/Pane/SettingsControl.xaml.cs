@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Azom.Devices;
+using Azom.Devices.Ui;
+using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.UI;
+using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
+using SimHub.Plugins.OutputPlugins.Dash.TemplatingCommon;
+using SimHub.Plugins.OutputPlugins.EditorControls;
+using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
+using static Azom.UI.UiHelpers;
+using SerialTrafficCapture = Azom.Diagnostics.SerialTrafficCapture;
+using CaptureRedactor = Azom.Diagnostics.CaptureRedactor;
+
+namespace Azom.UI
+{
+    public partial class SettingsControl : UserControl
+    {
+        // The loaded (on-screen) instance, for background callbacks that repaint
+        // the pane. Set on Loaded, cleared on Unloaded, so a control SimHub
+        // builds but never shows isn't pinned.
+        internal static SettingsControl? Instance { get; private set; }
+
+        private readonly AzomPlugin _plugin;
+        private readonly MozaDeviceManager _device;
+        private readonly MozaData _data;
+        private readonly DispatcherTimer _refreshTimer;
+        private readonly DispatcherTimer _steeringAngleTimer;
+        private readonly EventSuppressor _suppressor = new EventSuppressor();
+        private bool _suppressEvents => _suppressor.Suppressed;
+        private readonly SliderCommit _slider;
+
+        public SettingsControl(AzomPlugin plugin)
+        {
+            _plugin = plugin;
+            _slider = new SliderCommit(_suppressor, () => _plugin.SaveSettings());
+            _device = plugin.DeviceManager;
+            _data = plugin.Data;
+
+            using (_suppressor.Begin())
+            {
+                InitializeComponent();
+                ConnectionToggle.IsChecked = plugin.ConnectionEnabled;
+                AutoApplyProfileCheck.IsChecked = plugin.Settings.AutoApplyProfileOnLaunch;
+                InitDefaultTabCombo();
+                _preferredTab = ResolveDefaultTab();
+                MainTabs.SelectedItem = _preferredTab;
+                StreamerModeCheck.IsChecked = plugin.Settings.StreamerMode;
+                ShowAllTabsCheck.IsChecked = plugin.Settings.ShowAllTabs;
+                MultipleWheelsCheck.IsChecked = plugin.Settings.MultipleWheelsPerModel;
+                Ab9DetectionCheck.IsChecked = plugin.Settings.Ab9DetectionEnabled;
+                PauseHapticsWithoutWheelCheck.IsChecked = plugin.Settings.PauseWheelbaseHapticsWhenWheelRemoved;
+                InitFirmwareUpdateCard();
+                SyncPedalHapticsSourceCombo();
+                SyncWheelbaseLfeSourceCombo();
+                SyncMBoosterSourceCombo();
+                int kaSec = plugin.Settings.WheelKeepaliveTimeoutSec;
+                KeepaliveTimeoutSlider.Value = Math.Max(KeepaliveTimeoutSlider.Minimum, Math.Min(KeepaliveTimeoutSlider.Maximum, kaSec));
+                KeepaliveTimeoutValue.Text = $"{kaSec} s";
+            }
+
+            InitProfilesTab();
+            DeviceProfileSelector.FlattenMargin(ProfileListControl);
+            DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, ProfileListControl);
+            InitRedesignControls();
+            InitSdkCard();
+            InitLanguageCombo();
+
+            // Host the shared banner control (instantiated here — a generated
+            // typed field of Azom.UI.* collides with the AzomPlugin class
+            // name). Wire its in-app navigation; device-page hosts leave these
+            // null and fall back to the external URL / a hidden Configure button
+            // / per-device banners.
+            BannersHost.Content = new UI.PluginBanners
+            {
+                OpenReleaseNotesInApp = OpenReleaseNotes,
+                ConfigureSdkInApp = NavigateToSdkSettings,
+                OpenStatusInApp = NavigateToStatus,
+                StatusInView = () => StatusTab.IsSelected,
+            };
+
+            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            _refreshTimer.Tick += RefreshDisplay;
+            MainTabs.SelectionChanged += MainTabs_SelectionChanged;
+
+            _steeringAngleTimer = new DispatcherTimer(DispatcherPriority.Render)
+            {
+                Interval = TimeSpan.FromMilliseconds(33)
+            };
+            _steeringAngleTimer.Tick += OnSteeringAngleTick;
+
+            Loaded   += OnLoadedStartTimers;
+            Unloaded += OnUnloadedStopTimers;
+
+            // Preview (tunneling) events fire on the root first regardless of
+            // which child handles them.
+            UserActivity.Track(this, () => _plugin);
+        }
+
+        private void OnSteeringAngleTick(object? sender, EventArgs e)
+        {
+            try { UpdateHidInputDisplays(); }
+            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-hid", $"[AZOM] HID display tick failed: {ex}"); }
+        }
+
+        private void OnLoadedStartTimers(object sender, RoutedEventArgs e)
+        {
+            // WPF can fire Loaded more than once if the control is reparented
+            // (SimHub's tab containers do this during settings-panel layout).
+            // Calling Start() twice would double the tick rate.
+            Instance = this;
+            bool wasRunning = _refreshTimer.IsEnabled;
+            if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
+            if (!_steeringAngleTimer.IsEnabled) _steeringAngleTimer.Start();
+
+            // A genuine (re)load — not just a redundant Loaded firing while
+            // everything's already running — means this control's timers were
+            // stopped (OnUnloadedStopTimers) for however long it was off-screen
+            // (navigated away to another plugin's page, or the settings window
+            // was closed). Force one immediate, synchronous refresh instead of
+            // waiting up to 500 ms for the first tick — it also settles tab
+            // visibility so the default tab is selected before first paint.
+            if (!wasRunning)
+            {
+                RequestOptionsDeviceStateThrottled();
+                RefreshDisplay(this, EventArgs.Empty);
+            }
+        }
+
+        private void OnUnloadedStopTimers(object sender, RoutedEventArgs e)
+        {
+            // Stop only — leave Tick handlers attached so a subsequent Loaded
+            // re-Start picks up where it left off. Detaching here permanently
+            // killed the timers if the control was reloaded. The repeating timers
+            // MUST be stopped on Unload: a Tick captures `this`, so a running
+            // DispatcherTimer roots the entire SettingsControl past panel-close.
+            // Across many open/close cycles this leaked one SettingsControl +
+            // _plugin/_data graph per cycle until process exit.
+            _refreshTimer.Stop();
+            _steeringAngleTimer.Stop();
+            // Calibration countdowns are left to finish (a few seconds at most)
+            // so their stop write / status restore still happens. The hosted
+            // Base, Pedals and mBooster panels unload with this control and stop their own.
+            UnsubscribeStalks();
+            if (ReferenceEquals(Instance, this)) Instance = null;
+        }
+
+    }
+}

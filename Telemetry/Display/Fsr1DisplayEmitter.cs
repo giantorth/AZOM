@@ -38,7 +38,7 @@ namespace Azom.Telemetry.Display
 
         /// <summary>Group-0x43 1-byte keepalive poll (<c>7E 01 43 17 00 E6</c>), ~1 Hz.</summary>
         internal static readonly byte[] Keepalive43 =
-            BuildRaw(new byte[] { 0x7E, 0x01, 0x43, Dev, 0x00 });
+            MozaFrame.Build(0x43, Dev, 0x00);
 
         /// <summary>Highest valid dashboard/page index (0..18 observed).</summary>
         internal const int MaxDashboardIndex = 18;
@@ -55,12 +55,9 @@ namespace Azom.Telemetry.Display
         {
             if (index < 0) index = 0;
             if (index > MaxDashboardIndex) index = MaxDashboardIndex;
-            return BuildRaw(new byte[]
-            {
-                0x7E, 0x05, 0x32, Dev, 0x81,
+            return MozaFrame.Build(0x32, Dev, 0x81,
                 (byte)((index >> 24) & 0xFF), (byte)((index >> 16) & 0xFF),
-                (byte)((index >> 8) & 0xFF), (byte)(index & 0xFF),
-            });
+                (byte)((index >> 8) & 0xFF), (byte)(index & 0xFF));
         }
 
         /// <summary>
@@ -75,10 +72,7 @@ namespace Azom.Telemetry.Display
         {
             if (percent < 0) percent = 0;
             if (percent > 100) percent = 100;
-            byte[] One(byte cmd) => BuildRaw(new byte[]
-            {
-                0x7E, 0x05, 0x32, Dev, cmd, 0x00, 0x00, 0x00, (byte)percent,
-            });
+            byte[] One(byte cmd) => MozaFrame.Build(0x32, Dev, cmd, 0x00, 0x00, 0x00, (byte)percent);
             return new[] { One(0x00), One(0x80) };
         }
 
@@ -95,8 +89,7 @@ namespace Azom.Telemetry.Display
         private static byte[] BuildZeroRecord(byte type, int payloadLen)
         {
             var frame = NewFrame(type, payloadLen, invalidMask: 0);
-            Finish(frame);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>All-zero declaration frame for one dashboard (sent on switch,
@@ -120,8 +113,7 @@ namespace Azom.Telemetry.Display
             var frame = NewFrame(dash.RecordType, dash.PayloadLen, invalidMask: 0);
             if (probeOffset >= 5 && probeOffset < dash.PayloadLen)
                 frame[4 + probeOffset] = (byte)(value & 0xFF);
-            Finish(frame);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>
@@ -153,8 +145,7 @@ namespace Azom.Telemetry.Display
                 else WriteBits(frame, slot.BitOffset, slot.BitWidth, v ?? 0, slot.MsbFirst);
             }
             WriteInvalidMask(frame, missing & ~present);
-            Finish(frame);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>
@@ -171,8 +162,7 @@ namespace Azom.Telemetry.Display
             int max = dash.PayloadLen - 1;
             for (int o = startOff; o <= endOff; o++)
                 if (o >= 5 && o <= max) frame[4 + o] = (byte)(value & 0xFF);
-            Finish(frame);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         /// <summary>
@@ -198,18 +188,13 @@ namespace Azom.Telemetry.Display
                 else WriteBits(frame, slot.BitOffset, slot.BitWidth, v, slot.MsbFirst);
             }
             WriteBits(frame, bitOffset, bitWidth, probeValue, msbFirst);   // overlay AFTER live pack, BEFORE checksum
-            Finish(frame);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
 
         // 7E | len | grp | dev | payload(payloadLen) | csum ; payload[0..2]=type,b1,b2
         private static byte[] NewFrame(byte type, int payloadLen, int invalidMask)
         {
-            var frame = new byte[4 + payloadLen + 1];
-            frame[0] = 0x7E;
-            frame[1] = (byte)payloadLen;
-            frame[2] = Group;
-            frame[3] = Dev;
+            var frame = MozaFrame.Create(Group, Dev, payloadLen);
             frame[4] = type;
             WriteInvalidMask(frame, invalidMask);
             return frame;
@@ -221,9 +206,6 @@ namespace Azom.Telemetry.Display
             frame[5] = (byte)((mask >> 8) & 0xFF);
             frame[6] = (byte)(mask & 0xFF);
         }
-
-        private static void Finish(byte[] frame) =>
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
 
         // Pack value into the given contiguous payload offsets (payload offset N is at frame
         // index 4+N) with the given encoding; offsets MUST match the encoding's width.
@@ -283,15 +265,6 @@ namespace Azom.Telemetry.Display
                 if (((value >> i) & 1) != 0) frame[fi] |= (byte)mask;
                 else frame[fi] &= (byte)~mask;                 // clear-then-set: correct even if pre-set
             }
-        }
-
-        /// <summary>Append the wire checksum to a literal 7E…payload prefix.</summary>
-        private static byte[] BuildRaw(byte[] prefix)
-        {
-            var frame = new byte[prefix.Length + 1];
-            Array.Copy(prefix, frame, prefix.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
         }
     }
 }

@@ -36,7 +36,7 @@ namespace Azom.Sdk
     /// Per-request rows go to <see cref="MozaLog"/> (liveness/noisy URIs
     /// sampled) so they land in the ring buffer the diagnostics bundle carries.
     /// </summary>
-    public sealed class MozaSdkCoapServer : IDisposable
+    public sealed class MozaSdkCoapServer : LoopbackUdpServer
     {
         /// <summary>
         /// CoAP listener port — hardcoded as `mov dx, 0x9D4A` in MOZA_SDK.dll
@@ -51,13 +51,6 @@ namespace Azom.Sdk
         private readonly CoapResourceRegistry _registry;
         private readonly ObserveRegistry _observers = new ObserveRegistry();
 
-        private readonly object _stateGate = new object();
-        private UdpClient? _udp;
-        private Thread? _thread;
-        private volatile bool _stopRequested;
-        private volatile bool _running;
-        private string _status = "Disabled";
-        private int _boundPort;
 
 
         // Per-URI sampling counters for noisy resources (Feedforward etc.);
@@ -94,6 +87,7 @@ namespace Azom.Sdk
         /// accessible to external callers via <see cref="AzomPlugin.SdkServer"/>.
         /// </remarks>
         internal MozaSdkCoapServer(MozaData data, HardwareApplier hw)
+            : base(CoapPort, "[Sdk]", "CoAP server", "MozaSdkCoapServer")
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (hw == null) throw new ArgumentNullException(nameof(hw));
@@ -103,222 +97,14 @@ namespace Azom.Sdk
             ResourceBindings.RegisterAll(_registry, _catalog, data, hw);
         }
 
-        /// <summary>Human-readable status string surfaced to the UI tab.</summary>
-        public string Status
-        {
-            get { lock (_stateGate) return _status; }
-        }
+        private protected override void OnStopped() => _observers.Clear();
 
-        /// <summary>
-        /// Bind the UDP socket and spawn the receive thread. Idempotent —
-        /// calling <see cref="Start"/> on an already-running server is a no-op
-        /// (a warning is logged). All errors set <see cref="Status"/> and are
-        /// logged via <see cref="MozaLog"/>; the call swallows exceptions so a
-        /// bad port doesn't prevent plugin startup.
-        /// </summary>
-        public void Start()
-        {
-            lock (_stateGate)
-            {
-                if (_running)
-                {
-                    MozaLog.Warn("[Sdk] CoAP server already running; Start() ignored.");
-                    return;
-                }
+        // Best-effort 5.00 when the datagram parsed enough to give a MID/Token; the
+        // client retransmits if it needed the response.
+        private protected override void OnHandlerFailed(UdpClient udp, IPEndPoint remote, byte[] datagram)
+            => TrySendInternalErrorFallback(udp, remote, datagram);
 
-                int desiredPort = CoapPort;
-
-                try
-                {
-                    // Always loopback in v1 — see class doc. The bind-loopback
-                    // setting is honoured implicitly (true is the only path).
-                    var endpoint = new IPEndPoint(IPAddress.Loopback, desiredPort);
-                    var udp = new UdpClient(endpoint);
-                    LoopbackUdpSocket.DisableConnectionReset(udp, "[Sdk]");
-
-                    // No ReceiveTimeout: ReceiveLoop uses Socket.Poll for
-                    // its 200 ms wake-up budget. ReceiveTimeout-based
-                    // polling threw SocketException(TimedOut) every 200 ms
-                    // and SimHub's AppDomain.FirstChanceException listener
-                    // logged each throw regardless of catch, which would
-                    // spam SimHub.txt when this server is enabled. Poll
-                    // returns a bool on timeout so the steady-state idle
-                    // loop stays exception-free.
-
-                    _udp = udp;
-                    _boundPort = ((IPEndPoint)udp.Client.LocalEndPoint!).Port;
-                    _stopRequested = false;
-
-                    _thread = new Thread(ReceiveLoop)
-                    {
-                        IsBackground = true,
-                        Name = "MozaSdkCoapServer",
-                    };
-                    _running = true;
-                    _status = $"Listening on 127.0.0.1:{_boundPort}";
-                    _thread.Start();
-
-                    MozaLog.Info($"[Sdk] CoAP server listening on 127.0.0.1:{_boundPort}");
-                }
-                catch (SocketException sx)
-                {
-                    bool inUse = sx.SocketErrorCode == SocketError.AddressAlreadyInUse;
-                    _status = inUse
-                        ? $"Port {desiredPort} in use by another process"
-                        : $"Error: {sx.SocketErrorCode} ({sx.Message})";
-                    MozaLog.Error($"[Sdk] CoAP server bind failed on port {desiredPort}: {sx.SocketErrorCode}: {sx.Message}");
-                    CleanupSocketLocked();
-                }
-                catch (Exception ex)
-                {
-                    _status = $"Error: {ex.Message}";
-                    MozaLog.Error($"[Sdk] CoAP server start failed: {ex}");
-                    CleanupSocketLocked();
-                }
-            }
-        }
-
-        /// <summary>
-        /// Stop the receive thread and close the socket. Idempotent. Waits at
-        /// most 1 s for the receive thread to exit; if it doesn't, the thread
-        /// is left as a background daemon to be reclaimed at process exit.
-        /// </summary>
-        public void Stop()
-        {
-            Thread? t;
-            UdpClient? udp;
-            lock (_stateGate)
-            {
-                if (!_running && _udp == null)
-                {
-                    _status = "Disabled";
-                    return;
-                }
-
-                _stopRequested = true;
-                t = _thread;
-                udp = _udp;
-                // Close inside the lock so the receive loop's next
-                // Poll/Receive sees an ObjectDisposedException. Socket.Poll
-                // also has a 200 ms wake-up budget so the loop re-checks
-                // _stopRequested on every cycle even on platforms where
-                // Close doesn't promptly interrupt a blocked Receive.
-                try { udp?.Close(); } catch { }
-            }
-
-            if (t != null)
-            {
-                try
-                {
-                    if (!t.Join(1000))
-                        MozaLog.Warn("[Sdk] CoAP server receive thread did not exit within 1s; leaving as background daemon.");
-                }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[Sdk] CoAP server thread join: {ex.Message}");
-                }
-            }
-
-            lock (_stateGate)
-            {
-                CleanupSocketLocked();
-                _running = false;
-                _thread = null;
-                _status = "Disabled";
-                _boundPort = 0;
-            }
-
-            try { _observers.Clear(); } catch { }
-            MozaLog.Info("[Sdk] CoAP server stopped");
-        }
-
-        /// <summary>Equivalent to <see cref="Stop"/>; <see cref="IDisposable"/> contract.</summary>
-        public void Dispose()
-        {
-            Stop();
-        }
-
-        // ----- receive loop -----
-
-        private void ReceiveLoop()
-        {
-            UdpClient? udp;
-            lock (_stateGate) udp = _udp;
-
-            while (!_stopRequested && udp != null)
-            {
-                // Wait up to 200 ms for data or stop-check budget. Poll
-                // returns false on timeout (no exception), true when data
-                // is ready / the socket is closed / an error is pending.
-                // Receive is only called when Poll says data is ready,
-                // so the idle loop never throws SocketException(TimedOut)
-                // — that pattern surfaced through SimHub's
-                // AppDomain.FirstChanceException listener and would spam
-                // the log when this server is enabled.
-                bool ready;
-                try
-                {
-                    ready = udp.Client.Poll(200_000, SelectMode.SelectRead);
-                }
-                catch (SocketException sx)
-                {
-                    if (sx.SocketErrorCode == SocketError.Interrupted) break;
-                    if (sx.SocketErrorCode == SocketError.OperationAborted) break;
-                    if (_stopRequested) break;
-                    MozaLog.Debug($"[Sdk] CoAP poll socket error: {sx.SocketErrorCode}: {sx.Message}");
-                    continue;
-                }
-                catch (ObjectDisposedException)
-                {
-                    break;
-                }
-                if (!ready) continue;
-
-                IPEndPoint? remote = null;
-                byte[] datagram;
-                try
-                {
-                    var any = new IPEndPoint(IPAddress.Any, 0);
-                    datagram = udp.Receive(ref any);
-                    remote = any;
-                }
-                catch (SocketException sx)
-                {
-                    if (sx.SocketErrorCode == SocketError.Interrupted) break;
-                    if (sx.SocketErrorCode == SocketError.OperationAborted) break;
-                    if (_stopRequested) break;
-                    MozaLog.Debug($"[Sdk] CoAP receive socket error: {sx.SocketErrorCode}: {sx.Message}");
-                    continue;
-                }
-                catch (ObjectDisposedException)
-                {
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    if (_stopRequested) break;
-                    MozaLog.Warn($"[Sdk] CoAP receive failed: {ex.GetType().Name}: {ex.Message}");
-                    continue;
-                }
-
-                if (remote == null || datagram == null || datagram.Length == 0) continue;
-
-                try
-                {
-                    HandleDatagram(udp, remote, datagram);
-                }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[Sdk] CoAP handler threw: {ex.GetType().Name}: {ex.Message}");
-                    // Best-effort 5.00 if the datagram parsed enough to give us
-                    // a MID/Token. Swallow further errors — the client will
-                    // retransmit if it needed the response.
-                    TrySendInternalErrorFallback(udp, remote, datagram);
-                }
-            }
-        }
-
-        private void HandleDatagram(UdpClient udp, IPEndPoint remote, byte[] datagram)
+        private protected override void HandleDatagram(UdpClient udp, IPEndPoint remote, byte[] datagram)
         {
             var sw = Stopwatch.StartNew();
 
@@ -602,17 +388,6 @@ namespace Azom.Sdk
             if (payload.Length > cap) sb.Append(" …");
             sb.Append(']');
             return sb.ToString();
-        }
-
-        // must hold _stateGate
-        private void CleanupSocketLocked()
-        {
-            if (_udp != null)
-            {
-                try { _udp.Close(); } catch { }
-                try { ((IDisposable)_udp).Dispose(); } catch { }
-                _udp = null;
-            }
         }
     }
 }

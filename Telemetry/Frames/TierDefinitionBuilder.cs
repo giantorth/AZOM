@@ -392,21 +392,7 @@ namespace Azom.Telemetry.Frames
                     payload[chunkSize + 3] = (byte)((crc >> 24) & 0xFF);
                 }
 
-                // Build the moza frame: 7E [N] 43 <dev> 7C 00 [session] [type=01] [seq LE] [payload] [checksum]
-                int n = 2 + 1 + 1 + 2 + payload.Length; // cmd(2) + session(1) + type(1) + seq(2) + payload
-                var frame = new byte[4 + n + 1]; // start(1) + N(1) + group(1) + device(1) + n_payload + checksum(1)
-                frame[0] = MozaProtocol.MessageStart;
-                frame[1] = (byte)n;
-                frame[2] = MozaProtocol.TelemetrySendGroup;
-                frame[3] = deviceId;
-                frame[4] = 0x7C;
-                frame[5] = 0x00;
-                frame[6] = session;
-                frame[7] = 0x01; // type = data
-                frame[8] = (byte)(seq & 0xFF);
-                frame[9] = (byte)((seq >> 8) & 0xFF);
-                Array.Copy(payload, 0, frame, 10, payload.Length);
-                frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
+                var frame = Sessions.SessionFrames.Data(deviceId, session, (ushort)seq, payload);
 
                 frames.Add(frame);
                 offset += chunkSize;

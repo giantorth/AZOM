@@ -122,8 +122,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Frekvens</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>GIRSKIFT</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Vibrasjonsintensitet</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>MBOOSTER-PEDALER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// host-genererte effekter · rolle + posisjon per enhet</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Rolle</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Deaktivert</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Gass</value></data>
@@ -480,11 +478,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Stoppet</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Kjører (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Stub-behandler</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>tar opp… (alltid-opptak er på – klikk Stopp når du er klar)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>tar opp… (åpne en annen fane og bruk enheten, kom så tilbake for å stoppe)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>eksportert til {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Kalibrering sendt</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Kalibrerer — trekk helt inn, så stopp</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Ferdig</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Telemetrisender utilgjengelig (plugin ikke initialisert).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Velg en .mzdash-fil eller et biblioteksoppføring først.</value></data>
@@ -518,7 +513,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza – bekreft sletting</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Telemetrisender utilgjengelig.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove(«{0}») fikk tidsavbrudd. Dashbordet kan fortsatt være på rattet.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>MAPPE</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>FORHÅNDSINNSTILLING</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>PROFIL</value></data>
@@ -531,7 +525,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>ingen tilordnbare innstillinger i denne forhåndsinnstillingen</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>alle {0} innstillinger samsvarer allerede – ingenting å bruke</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} av {1} innstillinger vil endres</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>stoppet – {0} rammer tatt opp</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP-arkiv (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Interpolasjon</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Kalibrering av padler</value></data>

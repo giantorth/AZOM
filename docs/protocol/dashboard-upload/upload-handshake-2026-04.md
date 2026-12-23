@@ -288,7 +288,10 @@ same buffer carries dir-listing blobs whose bursts legitimately restart low.
 
 A forward gap is unaffected and still recovers through `GapDetected` +
 cumulative ack — which is exactly why C4KX4GKK, whose stream only ever hit
-forward gaps, reached 95.7 % while 8RDM91JG died at 20 %.
+forward gaps, reached 95.7 % while 8RDM91JG died at 20 %. The reassembler now
+also holds chunks that arrive above a hole and appends them when it fills (see
+[reassembly-fallback.md](../plugin/reassembly-fallback.md)), so a late chunk no
+longer costs the re-burst.
 
 ### One upload attempt at a time
 

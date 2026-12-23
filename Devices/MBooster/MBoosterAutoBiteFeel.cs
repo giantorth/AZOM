@@ -1,4 +1,5 @@
 using System;
+using Azom.Settings;
 
 namespace Azom.Devices.MBooster
 {
@@ -32,7 +33,7 @@ namespace Azom.Devices.MBooster
         public int ManualBiteTravelPct() => MBoosterAutoBiteCurve.PeakX(
             ManualBitePct >= 0 ? ManualBitePct : MBoosterUiConstants.AutoBiteManualDefaultPct);
 
-        public MBoosterAutoBiteFeel Clone() => (MBoosterAutoBiteFeel)MemberwiseClone();
+        public MBoosterAutoBiteFeel Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>When a feel curve push may write the pedal's defaults (0 kg

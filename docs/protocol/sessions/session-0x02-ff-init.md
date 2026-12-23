@@ -35,7 +35,7 @@ just the payload. Builder is `Telemetry/Sessions/SessionPropertyPushBuilder.Wrap
 
 Four FF records, in this order, on session 0x02 within ~150 ms of session
 open. Plugin emits them from
-[`Telemetry/TelemetrySender.SendSessionInitHandshake`](../../../Telemetry/TelemetrySender.cs).
+[`Telemetry/Sender/TelemetrySender.SendSessionInitHandshake`](../../../Telemetry/Sender/TelemetrySender.cs).
 
 | Kind | Name             | Wire size | Status in plugin (2026-05-13) |
 |-----:|------------------|----------:|-------------------------------|

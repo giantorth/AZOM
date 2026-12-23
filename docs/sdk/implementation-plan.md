@@ -105,8 +105,8 @@ AzomPlugin/
 │       └── Handlers/
 │           ├── SteerLockWriteHandler.cs          PacketId 3 — MotSetSteer_LimitAngle / MaximumAngle → base-{limit,max-angle}
 │           └── SteerLockReadHandler.cs           PacketId 4 — MotGetSteer_* read-back via Head.ReplyPort
-├── UI/SettingsControl.xaml + .Sdk.cs             "Third-party SDK" tab
-├── Settings/AzomPluginSettings.cs                      SdkEmulationEnabled / SdkCoapPort / ControlUdpPort
+├── UI/Pane/SettingsControl.xaml + .Sdk.cs             "Third-party SDK" tab
+├── Settings/Common/AzomPluginSettings.cs                      SdkEmulationEnabled / SdkCoapPort / ControlUdpPort
 └── AzomPlugin.csproj                             Embed PitHouseStub.exe as resource
 
 PitHouseStub/                                     ← sibling project

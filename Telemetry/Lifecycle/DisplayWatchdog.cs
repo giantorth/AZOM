@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using Azom.Protocol;
+using Azom.Telemetry.Sessions;
 
 namespace Azom.Telemetry.Lifecycle
 {
@@ -969,18 +970,7 @@ namespace Azom.Telemetry.Lifecycle
         /// </summary>
         public void SendConfigJsonOpenRequest(byte port, ushort seq)
         {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x1E, 0x6C, 0x80,
-                (byte)(seq & 0xFF), (byte)(seq >> 8),
-                port, 0x00,
-                0xFE, 0x01,
-                0x00
-            };
-            frame[14] = MozaProtocol.CalculateWireChecksum(frame);
-            _sender.SendRawFrame(frame);
+            _sender.SendRawFrame(SessionFrames.ConfigJsonOpenRequest(_sender.TargetDeviceId, port, seq));
         }
     }
 }

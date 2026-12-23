@@ -24,7 +24,7 @@ namespace Azom.Devices.PedalHaptics
     ///
     /// Protocol reference: <c>docs/protocol/devices/pedal-haptics.md</c>.
     /// </summary>
-    internal sealed class PedalHapticsDeviceController : IDisposable
+    internal sealed class PedalHapticsDeviceController : IPeripheralLane
     {
         /// <summary>
         /// Slot used for the presence query. Any slot would do — the query is

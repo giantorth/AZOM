@@ -21,7 +21,7 @@ namespace Azom.Hardware
         private readonly DeviceDetectionState _detectionState;
         // Dedicated pipe for a standalone-USB CM2 dashboard — the CM2 write
         // routing in HardwareApplier.Cm2.cs picks between this and _deviceManager.
-        private readonly MozaDashboardDeviceManager _dashboardManager;
+        private readonly DeviceLane _dashboardManager;
 
         public HardwareApplier(
             AzomPlugin plugin,
@@ -29,7 +29,7 @@ namespace Azom.Hardware
             MozaDeviceManager deviceManager,
             MozaAb9DeviceManager ab9Manager,
             DeviceDetectionState detectionState,
-            MozaDashboardDeviceManager dashboardManager)
+            DeviceLane dashboardManager)
         {
             _plugin = plugin;
             _data = data;
@@ -87,12 +87,6 @@ namespace Azom.Hardware
         /// register for this key, and what we last intended to put there. Either is null
         /// when the key has never been seen.</summary>
         internal (long? Cached, long? Desired) WheelCfgDiag(string key) => s_wheelCfg.Diag(key);
-
-        /// <summary>Peek the change gate WITHOUT recording — for "should I call the writer"
-        /// decisions where the writer itself owns the gate (see
-        /// <see cref="WriteKnobRingColors"/>). Recording here would consume the change and
-        /// make the writer's own gate return false.</summary>
-        private bool WheelCfgDiffers(string key, long value) => s_wheelCfg.Differs(key, value);
 
         /// <summary>
         /// Prime the wheel write cache with a value the WHEEL ITSELF reported, so a
@@ -554,50 +548,16 @@ namespace Azom.Hardware
         private long BaseCurveHash()
         {
             long h = unchecked((long)1469598103934665603UL);
-            h = Fnv(h, _data.FfbCurveX1);
-            h = Fnv(h, _data.FfbCurveX2);
-            h = Fnv(h, _data.FfbCurveX3);
-            h = Fnv(h, _data.FfbCurveX4);
-            h = Fnv(h, _data.FfbCurveY1);
-            h = Fnv(h, _data.FfbCurveY2);
-            h = Fnv(h, _data.FfbCurveY3);
-            h = Fnv(h, _data.FfbCurveY4);
-            h = Fnv(h, _data.FfbCurveY5);
+            foreach (var f in BaseSettingTable.Curve)
+                h = Fnv(h, f.DataGet!(_data));
             return h;
         }
 
         // Base readbacks folded into s_baseCfgDevice: read command → cache key (the
         // write command). Same raw encoding both ways. Curve X isn't persisted, so
         // only Y is compared.
-        private static readonly System.Collections.Generic.Dictionary<string, string> s_primableBaseCfg =
-            BuildPrimableBaseCfg();
-
-        private static System.Collections.Generic.Dictionary<string, string> BuildPrimableBaseCfg()
-        {
-            var m = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["main-get-interpolation"] = "main-set-interpolation",
-                ["main-get-damper-gain"]   = "main-set-damper-gain",
-                ["main-get-friction-gain"] = "main-set-friction-gain",
-                ["main-get-inertia-gain"]  = "main-set-inertia-gain",
-                ["main-get-spring-gain"]   = "main-set-spring-gain",
-            };
-            foreach (var cmd in new[]
-            {
-                "base-limit", "base-max-angle", "base-ffb-strength", "base-torque", "base-speed",
-                "base-damper", "base-friction", "base-inertia", "base-spring",
-                "base-speed-damping", "base-speed-damping-point", "base-natural-inertia",
-                "base-soft-limit-stiffness", "base-soft-limit-strength", "base-soft-limit-retain",
-                "base-ffb-reverse", "base-protection", "base-temp-strategy",
-                "base-gearshift-vibration", "base-road-sensitivity", "base-ffb-style",
-                "base-ffb-curve-y1", "base-ffb-curve-y2", "base-ffb-curve-y3",
-                "base-ffb-curve-y4", "base-ffb-curve-y5",
-            })
-                m[cmd] = cmd;
-            for (int band = 1; band <= 10; band++)
-                m["base-equalizer" + band] = "base-equalizer" + band;
-            return m;
-        }
+        private static readonly System.Collections.Generic.IReadOnlyDictionary<string, string> s_primableBaseCfg =
+            BaseSettingTable.ReadToWrite;
 
         /// <summary>
         /// Fold a base settings readback into the device cache. When it contradicts what
@@ -1615,57 +1575,17 @@ namespace Azom.Hardware
         public void ApplyHandbrakeToHardware(MozaProfile? profile)
         {
             if (profile == null || !ProfileWritesAllowed) return;
-
-            if (profile.HandbrakeMode            >= 0) _data.HandbrakeMode            = profile.HandbrakeMode;
-            if (profile.HandbrakeButtonThreshold >= 0) _data.HandbrakeButtonThreshold = profile.HandbrakeButtonThreshold;
-            if (profile.HandbrakeDirection       >= 0) _data.HandbrakeDirection       = profile.HandbrakeDirection;
-            if (profile.HandbrakeMin             >= 0) _data.HandbrakeMin             = profile.HandbrakeMin;
-            if (profile.HandbrakeMax             >  0) _data.HandbrakeMax             = profile.HandbrakeMax;
-            if (profile.HandbrakeCurve != null)
-            {
-                for (int i = 0; i < Math.Min(5, profile.HandbrakeCurve.Length); i++)
-                    _data.HandbrakeCurve[i] = profile.HandbrakeCurve[i];
-            }
-
+            PeripheralSettingTable.Handbrake.Mirror(profile, _data);
             if (!_detectionState.HandbrakeDetected) return;
             var dm = HandbrakeManager;
-            if (profile.HandbrakeMode            >= 0) dm.WriteSetting("handbrake-mode", profile.HandbrakeMode);
-            if (profile.HandbrakeButtonThreshold >= 0) dm.WriteSetting("handbrake-button-threshold", profile.HandbrakeButtonThreshold);
-            if (profile.HandbrakeDirection       >= 0) dm.WriteSetting("handbrake-direction", profile.HandbrakeDirection);
-            if (profile.HandbrakeMin             >= 0) dm.WriteSetting("handbrake-min", profile.HandbrakeMin);
-            if (profile.HandbrakeMax             >  0) dm.WriteSetting("handbrake-max", profile.HandbrakeMax);
-            if (profile.HandbrakeCurve != null)
-            {
-                for (int i = 0; i < Math.Min(5, profile.HandbrakeCurve.Length); i++)
-                    dm.WriteFloat($"handbrake-y{i + 1}", profile.HandbrakeCurve[i]);
-            }
+            PeripheralSettingTable.Handbrake.Write(profile, dm.WriteSetting, dm.WriteFloat);
         }
 
         /// <summary>Push pedal settings. No-op unless detected.</summary>
         public void ApplyPedalsToHardware(MozaProfile? profile)
         {
             if (profile == null || !ProfileWritesAllowed) return;
-
-            if (profile.PedalsThrottleDir      >= 0) _data.PedalsThrottleDir      = profile.PedalsThrottleDir;
-            if (profile.PedalsThrottleMin      >= 0) _data.PedalsThrottleMin      = profile.PedalsThrottleMin;
-            if (profile.PedalsThrottleMax      >  0) _data.PedalsThrottleMax      = profile.PedalsThrottleMax;
-            if (profile.PedalsBrakeDir         >= 0) _data.PedalsBrakeDir         = profile.PedalsBrakeDir;
-            if (profile.PedalsBrakeMin         >= 0) _data.PedalsBrakeMin         = profile.PedalsBrakeMin;
-            if (profile.PedalsBrakeMax         >  0) _data.PedalsBrakeMax         = profile.PedalsBrakeMax;
-            if (profile.PedalsClutchDir        >= 0) _data.PedalsClutchDir        = profile.PedalsClutchDir;
-            if (profile.PedalsClutchMin        >= 0) _data.PedalsClutchMin        = profile.PedalsClutchMin;
-            if (profile.PedalsClutchMax        >  0) _data.PedalsClutchMax        = profile.PedalsClutchMax;
-            if (profile.PedalsBrakeAngleRatio  >= 0) _data.PedalsBrakeAngleRatio  = profile.PedalsBrakeAngleRatio;
-            if (profile.PedalsThrottleCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsThrottleCurve.Length); i++)
-                    _data.PedalsThrottleCurve[i] = profile.PedalsThrottleCurve[i];
-            if (profile.PedalsBrakeCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsBrakeCurve.Length); i++)
-                    _data.PedalsBrakeCurve[i] = profile.PedalsBrakeCurve[i];
-            if (profile.PedalsClutchCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsClutchCurve.Length); i++)
-                    _data.PedalsClutchCurve[i] = profile.PedalsClutchCurve[i];
-
+            PeripheralSettingTable.Pedals.Mirror(profile, _data);
             if (!_detectionState.PedalsDetected) return;
             // These writes bypass the WriteIfPedalsDetected wrappers, so the mBooster
             // guard has to be applied here too — one gate for the whole burst. Without
@@ -1673,25 +1593,7 @@ namespace Azom.Hardware
             // mBooster's registers (same group/cmd bytes as mbooster-*).
             if (SuppressPedalsWrite("pedals-* profile apply")) return;
             var dm = PedalsManager;
-            if (profile.PedalsThrottleDir      >= 0) dm.WriteSetting("pedals-throttle-dir", profile.PedalsThrottleDir);
-            if (profile.PedalsThrottleMin      >= 0) dm.WriteSetting("pedals-throttle-min", profile.PedalsThrottleMin);
-            if (profile.PedalsThrottleMax      >  0) dm.WriteSetting("pedals-throttle-max", profile.PedalsThrottleMax);
-            if (profile.PedalsBrakeDir         >= 0) dm.WriteSetting("pedals-brake-dir", profile.PedalsBrakeDir);
-            if (profile.PedalsBrakeMin         >= 0) dm.WriteSetting("pedals-brake-min", profile.PedalsBrakeMin);
-            if (profile.PedalsBrakeMax         >  0) dm.WriteSetting("pedals-brake-max", profile.PedalsBrakeMax);
-            if (profile.PedalsClutchDir        >= 0) dm.WriteSetting("pedals-clutch-dir", profile.PedalsClutchDir);
-            if (profile.PedalsClutchMin        >= 0) dm.WriteSetting("pedals-clutch-min", profile.PedalsClutchMin);
-            if (profile.PedalsClutchMax        >  0) dm.WriteSetting("pedals-clutch-max", profile.PedalsClutchMax);
-            if (profile.PedalsBrakeAngleRatio  >= 0) dm.WriteFloat("pedals-brake-angle-ratio", profile.PedalsBrakeAngleRatio);
-            if (profile.PedalsThrottleCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsThrottleCurve.Length); i++)
-                    dm.WriteFloat($"pedals-throttle-y{i + 1}", profile.PedalsThrottleCurve[i]);
-            if (profile.PedalsBrakeCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsBrakeCurve.Length); i++)
-                    dm.WriteFloat($"pedals-brake-y{i + 1}", profile.PedalsBrakeCurve[i]);
-            if (profile.PedalsClutchCurve != null)
-                for (int i = 0; i < Math.Min(5, profile.PedalsClutchCurve.Length); i++)
-                    dm.WriteFloat($"pedals-clutch-y{i + 1}", profile.PedalsClutchCurve[i]);
+            PeripheralSettingTable.Pedals.Write(profile, dm.WriteSetting, dm.WriteFloat);
         }
 
         // HGP and SGP are independent devices — each applies from its own profile
@@ -1784,129 +1686,41 @@ namespace Azom.Hardware
                 $"BaseDetected={_detectionState.BaseDetected}, " +
                 $"_data.IsBaseConnected={_data.IsBaseConnected}, baseSettingsRead={_data.BaseSettingsRead}");
 
-            // Each call below is the SOLE site that names a base/motor field
-            // in this method. The helper handles the full lifecycle in one
-            // pass: sentinel→seed-from-_data (so SimHub-auto-created profiles
-            // inherit current device state instead of silently skipping the
-            // write — the 2026-05-27 "rotation angle carries over to new
-            // profile" pattern) → mirror to _data → write to the wire when
-            // BaseDetected (persisted across plugin reloads). Adding a new
-            // base/motor setting requires one line here, its IBaseTabFields
-            // member (declared on MozaProfile and MozaBaseDeviceProfile) and
-            // its lines in BaseTabFields — no parallel seed list to drift out
-            // of sync.
-            // Two independent registers: base-limit is the mechanical stop,
-            // base-max-angle the in-game full lock (gameMax <= limit).
-            // ORDER IS LOAD-BEARING: base-limit first — the base rejects a
-            // max-angle write made while a higher old limit still stands.
-            Apply(() => profile.Limit,              v => profile.Limit              = v,
-                  () => _data.Limit,                v => _data.Limit                = v,
-                  "base-limit");
-            // No control sets max-angle on its own — the rotation slider and
-            // the "Rotation" catalog entry both write it from the limit — so a
-            // profile at sentinel follows its own limit. Without this the
-            // sentinel never resolves (Apply's seed source is at sentinel too),
-            // the register is never written and _data.MaxAngle stays -1, which
-            // blanks the steering-angle readout, AzomPlugin.MaxAngle/SteeringAngle
-            // and @internal/SteeringWheelAngle.
-            if (profile.MaxAngle < 0 && profile.Limit >= 0)
-                profile.MaxAngle = profile.Limit;
-            Apply(() => profile.MaxAngle,           v => profile.MaxAngle           = v,
-                  () => _data.MaxAngle,             v => _data.MaxAngle             = v,
-                  "base-max-angle");
-            Apply(() => profile.FfbStrength,        v => profile.FfbStrength        = v,
-                  () => _data.FfbStrength,          v => _data.FfbStrength          = v,
-                  "base-ffb-strength");
-            Apply(() => profile.Interpolation,      v => profile.Interpolation      = v,
-                  () => _data.Interpolation,        v => _data.Interpolation        = v,
-                  "main-set-interpolation");
-            Apply(() => profile.Torque,             v => profile.Torque             = v,
-                  () => _data.Torque,               v => _data.Torque               = v,
-                  "base-torque");
-            Apply(() => profile.Speed,              v => profile.Speed              = v,
-                  () => _data.Speed,                v => _data.Speed                = v,
-                  "base-speed");
-            Apply(() => profile.Damper,             v => profile.Damper             = v,
-                  () => _data.Damper,               v => _data.Damper               = v,
-                  "base-damper");
-            Apply(() => profile.Friction,           v => profile.Friction           = v,
-                  () => _data.Friction,             v => _data.Friction             = v,
-                  "base-friction");
-            Apply(() => profile.Inertia,            v => profile.Inertia            = v,
-                  () => _data.Inertia,              v => _data.Inertia              = v,
-                  "base-inertia");
-            Apply(() => profile.Spring,             v => profile.Spring             = v,
-                  () => _data.Spring,               v => _data.Spring               = v,
-                  "base-spring");
-            Apply(() => profile.SpeedDamping,       v => profile.SpeedDamping       = v,
-                  () => _data.SpeedDamping,         v => _data.SpeedDamping         = v,
-                  "base-speed-damping");
-            Apply(() => profile.SpeedDampingPoint,  v => profile.SpeedDampingPoint  = v,
-                  () => _data.SpeedDampingPoint,    v => _data.SpeedDampingPoint    = v,
-                  "base-speed-damping-point");
+            // One pass per field of BaseSettingTable, in its order (base-limit before
+            // base-max-angle is load-bearing): sentinel → seed from _data (so a
+            // SimHub-auto-created profile inherits the device state instead of
+            // silently skipping the write — the 2026-05-27 "rotation angle carries
+            // over to new profile" pattern) → mirror to _data → write when
+            // BaseDetected (persisted across plugin reloads). A new setting is one
+            // table row and its IBaseTabFields member.
             // Steering Wheel Inertia is per wheel, not per profile. Page resolved once
             // so a hot-swap can't split the read and the seed across two wheels.
             var wheelPage = _plugin.GetCurrentWheelPageGuid();
-            if (wheelPage.HasValue)
+            foreach (var f in BaseSettingTable.Registers)
             {
-                var page = wheelPage.Value;
-                Apply(() => _plugin.GetWheelNaturalInertia(page), v => _plugin.SetWheelNaturalInertia(page, v),
-                      () => _data.NaturalInertia,               v => _data.NaturalInertia = v,
-                      "base-natural-inertia");
+                if (!f.IsSupported(_data)) continue;
+                if (f.Kind == BaseFieldKind.PerWheel)
+                {
+                    if (!wheelPage.HasValue) continue;
+                    var page = wheelPage.Value;
+                    Apply(f, () => _plugin.GetWheelNaturalInertia(page), v => _plugin.SetWheelNaturalInertia(page, v));
+                    continue;
+                }
+                // No control sets max-angle on its own — the rotation slider and the
+                // "Rotation" catalog entry both write it from the limit — so a profile
+                // at sentinel follows its own limit. Without this the sentinel never
+                // resolves (the seed source is at sentinel too), the register is never
+                // written and _data.MaxAngle stays -1, which blanks the steering-angle
+                // readout, AzomPlugin.MaxAngle/SteeringAngle and @internal/SteeringWheelAngle.
+                if (f == BaseSettingTable.MaxAngle && profile.MaxAngle < 0 && profile.Limit >= 0)
+                    profile.MaxAngle = profile.Limit;
+                // Earlier builds saved "on" as 1; PitHouse writes 20 (cmd 0x1C).
+                if (f == BaseSettingTable.SoftLimitRetain && profile.SoftLimitRetain == 1)
+                    profile.SoftLimitRetain = 20;
+                Apply(f, () => f.Get!(profile), v => f.Set!(profile, v));
             }
-            Apply(() => profile.SoftLimitStiffness, v => profile.SoftLimitStiffness = v,
-                  () => _data.SoftLimitStiffness,   v => _data.SoftLimitStiffness   = v,
-                  "base-soft-limit-stiffness");
-            Apply(() => profile.SoftLimitStrength,  v => profile.SoftLimitStrength  = v,
-                  () => _data.SoftLimitStrength,    v => _data.SoftLimitStrength    = v,
-                  "base-soft-limit-strength");
-            // Earlier builds saved "on" as 1; PitHouse writes 20 (cmd 0x1C).
-            if (profile.SoftLimitRetain == 1)
-                profile.SoftLimitRetain = 20;
-            Apply(() => profile.SoftLimitRetain,    v => profile.SoftLimitRetain    = v,
-                  () => _data.SoftLimitRetain,      v => _data.SoftLimitRetain      = v,
-                  "base-soft-limit-retain");
-            Apply(() => profile.FfbReverse,         v => profile.FfbReverse         = v,
-                  () => _data.FfbReverse,           v => _data.FfbReverse           = v,
-                  "base-ffb-reverse");
-            Apply(() => profile.Protection,         v => profile.Protection         = v,
-                  () => _data.Protection,           v => _data.Protection           = v,
-                  "base-protection");
-            Apply(() => profile.GameDamper,         v => profile.GameDamper         = v,
-                  () => _data.GameDamper,           v => _data.GameDamper           = v,
-                  "main-set-damper-gain");
-            Apply(() => profile.GameFriction,       v => profile.GameFriction       = v,
-                  () => _data.GameFriction,         v => _data.GameFriction         = v,
-                  "main-set-friction-gain");
-            Apply(() => profile.GameInertia,        v => profile.GameInertia        = v,
-                  () => _data.GameInertia,          v => _data.GameInertia          = v,
-                  "main-set-inertia-gain");
-            Apply(() => profile.GameSpring,         v => profile.GameSpring         = v,
-                  () => _data.GameSpring,           v => _data.GameSpring           = v,
-                  "main-set-spring-gain");
-            Apply(() => profile.GearshiftVibration, v => profile.GearshiftVibration = v,
-                  () => _data.GearshiftVibration,   v => _data.GearshiftVibration   = v,
-                  "base-gearshift-vibration");
-            Apply(() => profile.TempStrategy,       v => profile.TempStrategy       = v,
-                  () => _data.TempStrategy,         v => _data.TempStrategy         = v,
-                  "base-temp-strategy");
-            Apply(() => profile.RoadSensitivity,    v => profile.RoadSensitivity    = v,
-                  () => _data.RoadSensitivity,      v => _data.RoadSensitivity      = v,
-                  "base-road-sensitivity");
-            // Ultra bases on fw >= 1.2.12.0 only; others must never see cmd 0x36.
-            // Until support resolves, the poll's one-shot probe re-runs this apply.
-            if (_data.BaseSupportsFfbStyle)
-                Apply(() => profile.FfbStyle,       v => profile.FfbStyle           = v,
-                      () => _data.FfbStyle,         v => _data.FfbStyle             = v,
-                      "base-ffb-style");
 
-            // Local helper — does seed + mirror + write in one pass. Closes
-            // over `profile` and `_data` via the enclosing scope so callers
-            // only need to provide the field accessors and command names.
-            void Apply(
-                Func<int> profileGet, Action<int> profileSet,
-                Func<int> dataGet,    Action<int> dataSet,
-                params string[] commands)
+            void Apply(BaseField f, Func<int> profileGet, Action<int> profileSet)
             {
                 int val = profileGet();
                 if (val < 0)
@@ -1915,53 +1729,34 @@ namespace Azom.Hardware
                     // Requires BaseSettingsRead so we don't propagate uninitialized
                     // zeros from a fresh MozaData (hot-reload before first echo).
                     if (!_data.BaseSettingsRead) return;
-                    int seed = dataGet();
+                    int seed = f.DataGet!(_data);
                     if (seed < 0) return;  // _data sentinel too — nothing to apply
                     val = seed;
                     profileSet(val);
                 }
-                dataSet(val);
+                f.DataSet!(_data, val);
                 if (_detectionState.BaseDetected)
-                    foreach (var cmd in commands)
-                        WriteBaseIfChanged(cmd, val);
+                    WriteBaseIfChanged(f.WriteCommand!, val);
             }
 
             // FFB Equalizer (sentinel = -1000): mirror always, write when live.
             // Gate on the persisted BaseDetected (not volatile _data.IsBaseConnected)
             // — see WriteIfBaseConnected.
-            void ApplyEq(int val, Action<int> setData, string cmd)
+            foreach (var f in BaseSettingTable.Equalizer)
             {
-                if (val <= -1000) return;
-                setData(val);
+                int val = f.Get!(profile);
+                if (val <= f.Unset || !f.IsSupported(_data)) continue;
+                f.DataSet!(_data, val);
                 if (_detectionState.BaseDetected)
-                    WriteBaseIfChanged(cmd, val);
-            }
-            ApplyEq(profile.Equalizer1, v => _data.Equalizer1 = v, "base-equalizer1");
-            ApplyEq(profile.Equalizer2, v => _data.Equalizer2 = v, "base-equalizer2");
-            ApplyEq(profile.Equalizer3, v => _data.Equalizer3 = v, "base-equalizer3");
-            ApplyEq(profile.Equalizer4, v => _data.Equalizer4 = v, "base-equalizer4");
-            ApplyEq(profile.Equalizer5, v => _data.Equalizer5 = v, "base-equalizer5");
-            ApplyEq(profile.Equalizer6, v => _data.Equalizer6 = v, "base-equalizer6");
-            // Bands 7-10 exist only on 10-band firmware — old bases must never
-            // see cmds 0x32..0x35.
-            if (_data.BaseSupportsEq10)
-            {
-                ApplyEq(profile.Equalizer7,  v => _data.Equalizer7  = v, "base-equalizer7");
-                ApplyEq(profile.Equalizer8,  v => _data.Equalizer8  = v, "base-equalizer8");
-                ApplyEq(profile.Equalizer9,  v => _data.Equalizer9  = v, "base-equalizer9");
-                ApplyEq(profile.Equalizer10, v => _data.Equalizer10 = v, "base-equalizer10");
+                    WriteBaseIfChanged(f.WriteCommand!, val);
             }
 
             // FFB Curve X/Y values: mirror always; write when live.
-            if (profile.FfbCurveX1 >= 0) _data.FfbCurveX1 = profile.FfbCurveX1;
-            if (profile.FfbCurveX2 >= 0) _data.FfbCurveX2 = profile.FfbCurveX2;
-            if (profile.FfbCurveX3 >= 0) _data.FfbCurveX3 = profile.FfbCurveX3;
-            if (profile.FfbCurveX4 >= 0) _data.FfbCurveX4 = profile.FfbCurveX4;
-            if (profile.FfbCurveY1 >= 0) _data.FfbCurveY1 = profile.FfbCurveY1;
-            if (profile.FfbCurveY2 >= 0) _data.FfbCurveY2 = profile.FfbCurveY2;
-            if (profile.FfbCurveY3 >= 0) _data.FfbCurveY3 = profile.FfbCurveY3;
-            if (profile.FfbCurveY4 >= 0) _data.FfbCurveY4 = profile.FfbCurveY4;
-            if (profile.FfbCurveY5 >= 0) _data.FfbCurveY5 = profile.FfbCurveY5;
+            foreach (var f in BaseSettingTable.Curve)
+            {
+                int val = f.Get!(profile);
+                if (val >= 0) f.DataSet!(_data, val);
+            }
             // Persisted BaseDetected gate (see WriteIfBaseConnected).
             if (!_detectionState.BaseDetected) return;
             // The device doesn't persist the X breakpoints, so they have to ride
@@ -1972,15 +1767,8 @@ namespace Azom.Hardware
             lock (s_baseCfgLock)
             {
                 if (!BaseCfgChanged(BaseCurveCacheKey, BaseCurveHash())) return;
-                WriteBaseCurvePoint("base-ffb-curve-x1", _data.FfbCurveX1);
-                WriteBaseCurvePoint("base-ffb-curve-x2", _data.FfbCurveX2);
-                WriteBaseCurvePoint("base-ffb-curve-x3", _data.FfbCurveX3);
-                WriteBaseCurvePoint("base-ffb-curve-x4", _data.FfbCurveX4);
-                WriteBaseCurvePoint("base-ffb-curve-y1", _data.FfbCurveY1);
-                WriteBaseCurvePoint("base-ffb-curve-y2", _data.FfbCurveY2);
-                WriteBaseCurvePoint("base-ffb-curve-y3", _data.FfbCurveY3);
-                WriteBaseCurvePoint("base-ffb-curve-y4", _data.FfbCurveY4);
-                WriteBaseCurvePoint("base-ffb-curve-y5", _data.FfbCurveY5);
+                foreach (var f in BaseSettingTable.Curve)
+                    WriteBaseCurvePoint(f.WriteCommand!, f.DataGet!(_data));
             }
         }
 
@@ -2112,7 +1900,7 @@ namespace Azom.Hardware
             var pageGuid = dp?.WheelPageGuidFor(device);
             if (pageGuid.HasValue)
                 profile = dp!.WheelStore(pageGuid.Value, seed: true)?.CurrentProfile;
-            extSettings.ApplyTo(settings!, _data, profile, device);
+            extSettings.ApplyTo(settings!, _data, profile, device, pageGuid);
 
             // Hardware writes gated on model match — other-model extensions
             // must not poke the active wheel's hardware.
@@ -2152,12 +1940,28 @@ namespace Azom.Hardware
         {
             MozaLog.Debug("[AZOM] Applying dash device extension settings");
 
-            var settings = _plugin.Settings;
             var dp = _plugin.DeviceProfiles;
-            extSettings.ApplyTo(settings!, _data, dp?.DashProfileFor(dashPageGuid));
+            var profile = dp?.DashProfileFor(dashPageGuid);
+            if (profile != null) DrainExtensionOnce(dashPageGuid, () => extSettings.DrainInto(profile));
             if (dp?.CurrentDashPageGuid == dashPageGuid)
                 ApplyDashToHardware();
             _plugin.PersistSettings();
+        }
+
+        /// <summary>
+        /// SimHub hands each device extension its saved JSON on every start and game
+        /// switch. The plugin's profiles are the store; that JSON only mirrors them
+        /// (GetSettings) and lags whenever SimHub skips a save, so it is drained into a
+        /// page's profile once, fill-only, and ignored after that — as the wheels'
+        /// (<see cref="MozaWheelExtensionSettings"/>, <c>WheelExtensionDrained</c>).
+        /// </summary>
+        private void DrainExtensionOnce(Guid page, Action drain)
+        {
+            var settings = _plugin.Settings;
+            if (settings == null || page == Guid.Empty || settings.IsExtensionDrained(page)) return;
+            drain();
+            settings.MarkExtensionDrained(page);
+            MozaLog.Info($"[AZOM] Device JSON drained into the profile of page {page}");
         }
 
         /// <param name="basePageGuid">The extension's own base page, or null for the
@@ -2166,11 +1970,10 @@ namespace Azom.Hardware
         {
             MozaLog.Debug("[AZOM] Applying base ambient device extension settings");
 
-            var settings = _plugin.Settings;
             var dp = _plugin.DeviceProfiles;
             var g = basePageGuid ?? dp?.CurrentBasePageGuid;
             var profile = g.HasValue ? dp?.BaseStore(g.Value, seed: true)?.CurrentProfile : null;
-            extSettings.ApplyTo(settings!, _data, profile);
+            if (profile != null) DrainExtensionOnce(g!.Value, () => extSettings.DrainInto(profile));
             if (g.HasValue && dp?.CurrentBasePageGuid == g)
                 ApplyBaseAmbientToHardware();
             _plugin.PersistSettings();
@@ -2748,6 +2551,8 @@ namespace Azom.Hardware
         /// <summary>Send all-off to wheel and dash LEDs via the device manager.</summary>
         public void ClearLedsOnHardware()
         {
+            // The CM2 may sit on its own USB pipe, up while the primary isn't.
+            ClearDashLeds();
             if (_plugin.Connection == null || !_plugin.Connection.IsConnected) return;
             var modelInfo = _plugin.WheelModelInfo;
             int rpmCount = modelInfo?.RpmLedCount ?? 0;
@@ -2762,7 +2567,6 @@ namespace Azom.Hardware
                 _deviceManager.WriteArray("wheel-send-knob-telemetry",
                     MozaLedDeviceManager.BuildWindowedBitmaskBytes(0, 0));
             _deviceManager.WriteSetting("wheel-old-send-telemetry", 0);
-            _deviceManager.WriteSetting("dash-send-telemetry", 0);
             // The live pipeline's caches must agree with what the wheel now shows, or the
             // keepalive replays the frame this just cleared — and the LED lane must not
             // re-light it with work it still had pending.

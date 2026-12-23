@@ -29,7 +29,7 @@ import sys
 GROUP_READ = 35
 GROUP_WRITE = 36
 
-# cmdId → (name, unit decoder). Mirrors Protocol/MozaCommandDatabase.cs's
+# cmdId → (name, unit decoder). Mirrors Protocol/Common/MozaCommandDatabase.cs's
 # mbooster-* block; keep the two in sync when a new command is decoded.
 CMDS = {
     0x01: ("throttle-dir", None),

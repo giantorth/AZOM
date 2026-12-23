@@ -7,9 +7,9 @@ strongly to vibrate; the module only produces it.
 
 USB: VID `0x346E`, PID `0x002F`, CDC (a virtual serial port), 115200 8N1.
 
-Plugin implementation: `Protocol/MozaPedalHapticsProtocol.cs`,
-`Devices/PedalHaptics/`, `Integration/MozaPedalHapticsChannelsProvider.cs`,
-`Devices/Haptics/MozaPedalHapticsBridge.cs`, `UI/SettingsControl.PedalHaptics.cs`
+Plugin implementation: `Protocol/PedalHaptics/MozaPedalHapticsProtocol.cs`,
+`Devices/PedalHaptics/`, `Integration/ShakeIt/MozaPedalHapticsChannelsProvider.cs`,
+`Devices/Haptics/MozaPedalHapticsBridge.cs`, `UI/Pane/SettingsControl.PedalHaptics.cs`
 (S12 Haptics tab). Frame-level regression check:
 `tools/pedal-haptics-frame-check` (no capture, hardware or build needed).
 
@@ -193,7 +193,7 @@ group `0x0E` from `0x91` (`PD Linked:[T 1 B 1 C 1]`, per-pedal min/max/angle,
 `Sensor Dir`, `P-Sens raw`), while the base pipe never answered the `0x19`
 presence probe.
 
-The USB lane therefore carries a `RelayedPedalsLane` (`Devices/RelayedPedalsLane.cs`)
+The USB lane therefore carries a `RelayedPedalsLane` (`Devices/Common/RelayedPedalsLane.cs`)
 that probes `0x19` on the S12 pipe and, on the ACK, becomes `PedalsOwner` with its
 own device manager, retransmit tracker and prober — the same handling the
 Universal Hub pipe gets. The host→`0x19` direction through the S12 had not been

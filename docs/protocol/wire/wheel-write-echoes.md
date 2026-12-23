@@ -41,7 +41,7 @@ Wheel → host (echo):
 ### Match algorithm
 
 `MozaProtocol.IsWheelEcho()` (in
-[`Protocol/MozaProtocol.cs:192`](../../../Protocol/MozaProtocol.cs)):
+[`Protocol/Common/MozaProtocol.cs:192`](../../../Protocol/Common/MozaProtocol.cs)):
 
 ```
 1. Untoggle bit 7 of received group → original group byte

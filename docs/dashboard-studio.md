@@ -7,8 +7,8 @@ Observed against: MOZA Pit House install at `C:\Program Files (x86)\MOZA Pit Hou
 MOZA's dashboard editor ships as a **standalone Qt/QML executable inside the PitHouse
 install**, not as a view inside PitHouse itself. PitHouse drives it entirely over the
 command line, which is what lets this plugin drive it too — see
-[`UI/DashboardStudioLauncher.cs`](../UI/DashboardStudioLauncher.cs) and the Files tab in
-[`Devices/Ui/DashboardFilesControl.xaml.cs`](../Devices/Ui/DashboardFilesControl.xaml.cs).
+[`UI/Devices/Dashboard/DashboardStudioLauncher.cs`](../UI/Devices/Dashboard/DashboardStudioLauncher.cs) and the Files tab in
+[`UI/Devices/Dashboard/DashboardFilesControl.xaml.cs`](../UI/Devices/Dashboard/DashboardFilesControl.xaml.cs).
 
 Everything below was captured live by polling `Win32_Process.CommandLine` while driving
 PitHouse's own UI, and cross-checked against string tables in the two executables.
@@ -163,7 +163,7 @@ project tree); both build the same `dashId` → `--update-preview-image` → `.\
 Studio.exe` invocation and log `Failed to start process with ID` when the spawn fails.
 
 **The plugin uses this flag for the preview atop the dashboard page's telemetry card**
-([`UI/DashboardPreviewRenderer.cs`](../UI/DashboardPreviewRenderer.cs)). It never renders in
+([`UI/Devices/Dashboard/DashboardPreviewRenderer.cs`](../UI/Devices/Dashboard/DashboardPreviewRenderer.cs)). It never renders in
 place: the selected dashboard's mzdash bytes (wheel cache, library folder, builtin or custom
 file) are copied to `%LOCALAPPDATA%\MozaSimHubPlugin\DashboardPreviews\<sha1>\<Name>\<Name>.mzdash`,
 along with any `Resource\` subtree beside the source, and every referenced image found only in

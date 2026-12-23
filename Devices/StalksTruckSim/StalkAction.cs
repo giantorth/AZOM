@@ -1,3 +1,5 @@
+using Azom.Settings;
+
 namespace Azom.Devices.StalksTruckSim
 {
     /// <summary>
@@ -82,6 +84,6 @@ namespace Azom.Devices.StalksTruckSim
         /// <see cref="StalkActionKind.WiperStage"/> / <see cref="StalkActionKind.LightStage"/>.</summary>
         public int Stage { get; set; }
 
-        public StalkAction Clone() => new StalkAction { Kind = Kind, Key = Key, Stage = Stage };
+        public StalkAction Clone() => SettingsCopy.Deep(this);
     }
 }

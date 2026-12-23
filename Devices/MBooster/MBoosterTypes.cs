@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Azom.Devices.Haptics;
+using Azom.Settings;
 
 namespace Azom.Devices.MBooster
 {
@@ -292,7 +293,7 @@ namespace Azom.Devices.MBooster
         // the output curve is now HardwareCurveY. Pedal Feel (InputCurveY)
         // is a REAL hardware write, populating
         // mbooster-brake-feelcurve-1..6 (cmdId 0xAB selectors 0x08-0x0D) —
-        // see MozaMBoosterRegistry.ComputeFeelCurveY and
+        // see MBoosterCurveMath.ComputeFeelCurveY and
         // MBoosterDeviceController.PushFeelCurveResync. See
         // docs/protocol/devices/mbooster.md "Sim Input Mapping" / "Pedal Feel".
         // Pedal Feel's 6 draggable nodes sit between the (0,0) Deadzone point
@@ -526,36 +527,7 @@ namespace Azom.Devices.MBooster
         // percentage is sent straight to the device every frame.
         public int ResponseSpeedPct { get; set; } = 50;
 
-        public MBoosterEffectSettings Clone() =>
-            new MBoosterEffectSettings
-            {
-                Enabled = Enabled,
-                IntensityPct = IntensityPct,
-                FrequencyHz = FrequencyHz,
-                SmoothnessPct = SmoothnessPct,
-                GainPct = GainPct,
-                TriggerLevelPct = TriggerLevelPct,
-                UseCalibratedBitePoint = UseCalibratedBitePoint,
-                BitePointWidthPct = BitePointWidthPct,
-                BitePointMinLengthMs = BitePointMinLengthMs,
-                BitePointMaxLengthMs = BitePointMaxLengthMs,
-                BitePointPredict = BitePointPredict,
-                BitePointPulseRateHz = BitePointPulseRateHz,
-                BitePointDirection = BitePointDirection,
-                BitePointFrequencyMode = BitePointFrequencyMode,
-                BitePointRpmFractionPct = BitePointRpmFractionPct,
-                DecayPct = DecayPct,
-                BrakeFadeOnsetC = BrakeFadeOnsetC,
-                BrakeFadeFullC = BrakeFadeFullC,
-                BrakeFadeAddedTravelMm = BrakeFadeAddedTravelMm,
-                BrakeFadeAddedThresholdPct = BrakeFadeAddedThresholdPct,
-                BrakeFadeSourceFormula = BrakeFadeSourceFormula,
-                BrakeFadeUpdateSec = BrakeFadeUpdateSec,
-                VibrateOnNeutral = VibrateOnNeutral,
-                DebounceMs = DebounceMs,
-                MaxTravelMm = MaxTravelMm,
-                ResponseSpeedPct = ResponseSpeedPct,
-            };
+        public MBoosterEffectSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -608,21 +580,7 @@ namespace Azom.Devices.MBooster
         // Pit House's own factory-enabled state.
         public bool DampingEnabled { get; set; } = true;
 
-        public MBoosterSegmentedDampingSettings Clone() =>
-            new MBoosterSegmentedDampingSettings
-            {
-                Divider1Pressed = Divider1Pressed,
-                Divider2Pressed = Divider2Pressed,
-                Seg1Pressed = Seg1Pressed,
-                Seg2Pressed = Seg2Pressed,
-                Seg3Pressed = Seg3Pressed,
-                Divider1Released = Divider1Released,
-                Divider2Released = Divider2Released,
-                Seg1Released = Seg1Released,
-                Seg2Released = Seg2Released,
-                Seg3Released = Seg3Released,
-                DampingEnabled = DampingEnabled,
-            };
+        public MBoosterSegmentedDampingSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -633,7 +591,7 @@ namespace Azom.Devices.MBooster
     /// the already-verified Engine (effect type 4) frame shape — see
     /// MBoosterEffectWorker.ProcessCustomEffect. <see cref="Formula"/> is
     /// evaluated once per tick via the same SimHub NCalc engine the
-    /// telemetry channel-mapper uses (Telemetry/NCalcExpressionEvaluator.cs)
+    /// telemetry channel-mapper uses (Telemetry/Properties/NCalcExpressionEvaluator.cs)
     /// — either a bare SimHub property path (e.g. <c>SpeedKmh</c>) or a full
     /// <c>[prop]</c> NCalc formula.
     /// </summary>
@@ -649,7 +607,7 @@ namespace Azom.Devices.MBooster
         public bool Enabled { get; set; } = false;
 
         // A SimHub property path or NCalc formula — see
-        // Telemetry/NCalcExpressionEvaluator.LooksLikeExpression.
+        // Telemetry/Properties/NCalcExpressionEvaluator.LooksLikeExpression.
         public string Formula { get; set; } = "";
 
         // Optional trigger gate: when true, the effect vibrates at a fixed
@@ -665,18 +623,7 @@ namespace Azom.Devices.MBooster
         public float FrequencyHz { get; set; } = 50;
         public int IntensityPct { get; set; } = 50; // 0..100
 
-        public MBoosterCustomEffect Clone() =>
-            new MBoosterCustomEffect
-            {
-                Id = Id,
-                Name = Name,
-                Enabled = Enabled,
-                Formula = Formula,
-                ThresholdEnabled = ThresholdEnabled,
-                Threshold = Threshold,
-                FrequencyHz = FrequencyHz,
-                IntensityPct = IntensityPct,
-            };
+        public MBoosterCustomEffect Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -819,45 +766,7 @@ namespace Azom.Devices.MBooster
         public MBoosterEffectSettings BitePoint { get; set; } = new MBoosterEffectSettings { FrequencyHz = 40, TriggerLevelPct = 50, SmoothnessPct = 100 };
         public List<MBoosterCustomEffect> CustomEffects { get; set; } = new List<MBoosterCustomEffect>();
 
-        public MBoosterPedalSettings Clone() =>
-            new MBoosterPedalSettings
-            {
-                Direction = Direction,
-                Min = Min,
-                Max = Max,
-                CurveY = CurveY == null ? null : (float[])CurveY.Clone(),
-                CurveX = CurveX == null ? null : (float[])CurveX.Clone(),
-                HardwareCurveY = HardwareCurveY == null ? null : (float[])HardwareCurveY.Clone(),
-                SensorOutputRatioPct = SensorOutputRatioPct,
-                MaxThresholdKg = MaxThresholdKg,
-                InputCurveY = InputCurveY == null ? null : (float[])InputCurveY.Clone(),
-                InputCurveX = InputCurveX == null ? null : (float[])InputCurveX.Clone(),
-                InputCurveEndY = InputCurveEndY,
-                DeadzoneKg = DeadzoneKg,
-                MaxForceKg = MaxForceKg,
-                TravelStartMm = TravelStartMm,
-                TravelEndMm = TravelEndMm,
-                EndstopFrontStiffness = EndstopFrontStiffness,
-                EndstopEndStiffness = EndstopEndStiffness,
-                NaturalFrictionPct = NaturalFrictionPct,
-                NaturalFrictionEnabled = NaturalFrictionEnabled,
-                DampingPressPct = DampingPressPct,
-                DampingReleasePct = DampingReleasePct,
-                SegmentedDamping = SegmentedDamping?.Clone() ?? new MBoosterSegmentedDampingSettings(),
-                AutoBiteFeel = AutoBiteFeel?.Clone(),
-                AutoDeadzone = AutoDeadzone,
-                Abs = Abs?.Clone() ?? new MBoosterEffectSettings(),
-                Lockup = Lockup?.Clone() ?? new MBoosterEffectSettings(),
-                Threshold = Threshold?.Clone() ?? new MBoosterEffectSettings(),
-                Engine = Engine?.Clone() ?? new MBoosterEffectSettings(),
-                RoadTexture = RoadTexture?.Clone() ?? new MBoosterEffectSettings(),
-                TractionControl = TractionControl?.Clone() ?? new MBoosterEffectSettings(),
-                WheelSpin = WheelSpin?.Clone() ?? new MBoosterEffectSettings(),
-                GearShift = GearShift?.Clone() ?? new MBoosterEffectSettings(),
-                GForce = GForce?.Clone() ?? new MBoosterEffectSettings(),
-                BitePoint = BitePoint?.Clone() ?? new MBoosterEffectSettings(),
-                CustomEffects = CustomEffects?.Select(c => c.Clone()).ToList() ?? new List<MBoosterCustomEffect>(),
-            };
+        public MBoosterPedalSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -1039,9 +948,9 @@ namespace Azom.Devices.MBooster
         // calibration: its nodes (0-100% of the Deadzone-Max Force span)
         // populate mbooster-brake-feelcurve-1..6 directly (cmdId 0xAB
         // selectors 0x08-0x0D). Null = use the default Linear shape
-        // (MozaMBoosterRegistry.FeelCurveFractions) — existing profiles are
+        // (MBoosterCurveMath.FeelCurveFractions) — existing profiles are
         // unaffected until the user opens this section. See
-        // MozaMBoosterRegistry.ComputeFeelCurveY,
+        // MBoosterCurveMath.ComputeFeelCurveY,
         // MBoosterDeviceController.PushFeelCurveResync, and
         // docs/protocol/devices/mbooster.md "Pedal Feel".
         public float[]? InputCurveY { get; set; } = null;
@@ -1058,9 +967,9 @@ namespace Azom.Devices.MBooster
         // the Deadzone-Max Force span — confirmed by 4 throttle/clutch
         // Deadzone/Max Force sweeps that left this curve at its default and
         // saw the X selectors stay bit-for-bit constant throughout (see
-        // MozaMBoosterRegistry.FeelCurveFractions for the capture list).
+        // MBoosterCurveMath.FeelCurveFractions for the capture list).
         // Null = default fixed breakpoints (MozaMBoosterRegistry
-        // .FeelCurveFractions). See MozaMBoosterRegistry.ComputeFeelCurveX
+        // .FeelCurveFractions). See MBoosterCurveMath.ComputeFeelCurveX
         // and MBoosterDeviceController.PushFeelCurveResync.
         public float[]? InputCurveX { get; set; } = null;
 
@@ -1179,7 +1088,7 @@ namespace Azom.Devices.MBooster
 
         // Automatic deadzone: while on, the UI keeps Min (the Sim Input
         // Mapping start) where the output leaves 0 as the pedal leaves the
-        // Pedal Feel Deadzone — see MozaMBoosterRegistry.AutoDeadzoneStartPct.
+        // Pedal Feel Deadzone — see MBoosterCurveMath.AutoDeadzoneStartPct.
         // Min itself stays the stored, written value.
         public bool AutoDeadzone { get; set; }
 
@@ -1187,54 +1096,7 @@ namespace Azom.Devices.MBooster
         // the host unit. -1 = no override.
         public int SleepMinutes { get; set; } = -1;
 
-        public MBoosterDeviceSettings Clone()
-        {
-            return new MBoosterDeviceSettings
-            {
-                Role = Role,
-                AxisRoles = AxisRoles == null ? null : (MBoosterRole[])AxisRoles.Clone(),
-                Pedals = Pedals == null
-                    ? new Dictionary<int, MBoosterPedalSettings>()
-                    : Pedals.ToDictionary(kv => kv.Key, kv => kv.Value?.Clone() ?? new MBoosterPedalSettings()),
-                Abs = Abs?.Clone() ?? new MBoosterEffectSettings(),
-                TractionControl = TractionControl?.Clone() ?? new MBoosterEffectSettings(),
-                WheelSpin = WheelSpin?.Clone() ?? new MBoosterEffectSettings(),
-                GearShift = GearShift?.Clone() ?? new MBoosterEffectSettings(),
-                GForce = GForce?.Clone() ?? new MBoosterEffectSettings(),
-                Lockup = Lockup?.Clone() ?? new MBoosterEffectSettings(),
-                Threshold = Threshold?.Clone() ?? new MBoosterEffectSettings(),
-                BitePoint = BitePoint?.Clone() ?? new MBoosterEffectSettings(),
-                Engine = Engine?.Clone() ?? new MBoosterEffectSettings(),
-                RoadTexture = RoadTexture?.Clone() ?? new MBoosterEffectSettings(),
-                BrakeFade = BrakeFade?.Clone() ?? new MBoosterEffectSettings(),
-                CustomEffects = CustomEffects?.Select(c => c.Clone()).ToList() ?? new List<MBoosterCustomEffect>(),
-                Direction = Direction,
-                Min = Min,
-                Max = Max,
-                CurveY = CurveY == null ? null : (float[])CurveY.Clone(),
-                CurveX = CurveX == null ? null : (float[])CurveX.Clone(),
-                HardwareCurveY = HardwareCurveY == null ? null : (float[])HardwareCurveY.Clone(),
-                SensorOutputRatioPct = SensorOutputRatioPct,
-                MaxThresholdKg = MaxThresholdKg,
-                InputCurveY = InputCurveY == null ? null : (float[])InputCurveY.Clone(),
-                InputCurveX = InputCurveX == null ? null : (float[])InputCurveX.Clone(),
-                InputCurveEndY = InputCurveEndY,
-                DeadzoneKg = DeadzoneKg,
-                MaxForceKg = MaxForceKg,
-                TravelStartMm = TravelStartMm,
-                TravelEndMm = TravelEndMm,
-                EndstopFrontStiffness = EndstopFrontStiffness,
-                EndstopEndStiffness = EndstopEndStiffness,
-                NaturalFrictionPct = NaturalFrictionPct,
-                NaturalFrictionEnabled = NaturalFrictionEnabled,
-                DampingPressPct = DampingPressPct,
-                DampingReleasePct = DampingReleasePct,
-                SegmentedDamping = SegmentedDamping?.Clone() ?? new MBoosterSegmentedDampingSettings(),
-                AutoBiteFeel = AutoBiteFeel?.Clone(),
-                AutoDeadzone = AutoDeadzone,
-                SleepMinutes = SleepMinutes,
-            };
-        }
+        public MBoosterDeviceSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -1246,7 +1108,10 @@ namespace Azom.Devices.MBooster
     /// </summary>
     public readonly struct MBoosterTelemetrySnapshot
     {
+        // SimHub's GameRunning, raw (stays true while paused or in a menu).
         public readonly bool   GameRunning;
+        // Running and not paused / in a menu: gates every game-driven effect.
+        public readonly bool   GameActive;
         public readonly double Rpm;
         // Car's redline RPM (SimHub's MaxRpm), 0 when the game doesn't report
         // it. Drives Engine's RPM→frequency coupling — see MBoosterEffectWorker
@@ -1315,7 +1180,7 @@ namespace Azom.Devices.MBooster
         public readonly Func<double>? BitePointLiveClutch01;
 
         public MBoosterTelemetrySnapshot(
-            bool gameRunning, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
+            bool gameRunning, bool gameActive, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
             bool absActive, bool tcActive,
             double vehicleSpeedMs, double wheelLock01, double wheelSpin01,
             double suspensionHeaveG, double longitudinalG,
@@ -1328,6 +1193,7 @@ namespace Azom.Devices.MBooster
             BitePointUsesOwnPedal = bitePointUsesOwnPedal;
             BitePointClutch01 = bitePointClutch01;
             GameRunning = gameRunning;
+            GameActive = gameActive;
             Rpm = rpm;
             MaxRpm = maxRpm;
             IdleRpm = idleRpm;
@@ -1347,6 +1213,16 @@ namespace Azom.Devices.MBooster
         }
 
         public static readonly MBoosterTelemetrySnapshot Empty =
-            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, double.NaN, true, double.NaN, null);
+            new MBoosterTelemetrySnapshot(false, false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, double.NaN, true, double.NaN, null);
+
+        /// <summary>
+        /// This snapshot with no active game: the game-driven signals zeroed.
+        /// Brake temperature (Brake Fade), the shift counter and the bite-point
+        /// inputs carry over.
+        /// </summary>
+        public MBoosterTelemetrySnapshot WithoutGame() =>
+            new MBoosterTelemetrySnapshot(GameRunning, false, 0, 0, IdleRpm, 0, 0, false, false, 0, 0, 0, 0, 0,
+                BrakeTempC, BrakeTempUnit, GearShiftSeq, GearIsNeutral, ClutchBitePointPct,
+                ClutchBiteManualPct, BitePointUsesOwnPedal, BitePointClutch01, BitePointLiveClutch01);
     }
 }

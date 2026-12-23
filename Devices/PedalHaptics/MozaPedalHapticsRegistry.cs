@@ -22,17 +22,11 @@ namespace Azom.Devices.PedalHaptics
     /// wire until the unit answers, since the controller gates effect frames on
     /// <see cref="PedalHapticsDeviceController.Detected"/>.
     /// </summary>
-    internal sealed class MozaPedalHapticsRegistry : IDisposable
+    internal sealed class MozaPedalHapticsRegistry : PeripheralLaneRegistry<PedalHapticsDeviceController>
     {
-        private readonly object _lock = new object();
-        private readonly Dictionary<string, PedalHapticsDeviceController> _devices =
-            new Dictionary<string, PedalHapticsDeviceController>(StringComparer.OrdinalIgnoreCase);
 
         private readonly Func<bool> _isShuttingDown;
         private readonly Func<MozaSerialConnection, RelayedPedalsLane?>? _relayedPedalsFactory;
-
-        // Copy-on-write snapshot so the ShakeIt post path never takes _lock.
-        private PedalHapticsDeviceController[] _snapshot = Array.Empty<PedalHapticsDeviceController>();
 
         /// <summary>
         /// Poll ticks between retries once a routed lane has backed off.
@@ -60,6 +54,7 @@ namespace Azom.Devices.PedalHaptics
         internal MozaPedalHapticsRegistry(
             Func<bool>? isShuttingDown,
             Func<MozaSerialConnection, RelayedPedalsLane?>? relayedPedalsFactory = null)
+            : base(MozaUsbIds.IsPedalHapticsPid, "[AZOM] Pedal-haptics")
         {
             _isShuttingDown = isShuttingDown ?? (() => false);
             _relayedPedalsFactory = relayedPedalsFactory;
@@ -70,7 +65,7 @@ namespace Azom.Devices.PedalHaptics
         {
             get
             {
-                var snap = System.Threading.Volatile.Read(ref _snapshot);
+                var snap = Snapshot;
                 for (int i = 0; i < snap.Length; i++)
                     if (snap[i].Detected) return true;
                 return false;
@@ -87,7 +82,7 @@ namespace Azom.Devices.PedalHaptics
         {
             get
             {
-                var snap = System.Threading.Volatile.Read(ref _snapshot);
+                var snap = Snapshot;
                 for (int i = 0; i < snap.Length; i++)
                     if (snap[i].Detected && snap[i].IsConnected) return true;
                 return false;
@@ -96,10 +91,10 @@ namespace Azom.Devices.PedalHaptics
 
 
         /// <summary>Lock-free gate for the hot ShakeIt path.</summary>
-        public bool HasControllers => System.Threading.Volatile.Read(ref _snapshot).Length > 0;
+        public bool HasControllers => Snapshot.Length > 0;
 
         public IReadOnlyList<PedalHapticsDeviceController> Devices
-            => System.Threading.Volatile.Read(ref _snapshot);
+            => Snapshot;
 
         /// <summary>
         /// Register a lane against a wheelbase/hub pipe. The caller owns the
@@ -111,9 +106,9 @@ namespace Azom.Devices.PedalHaptics
 
             PedalHapticsDeviceController controller;
             PedalHapticsDeviceController? stale = null;
-            lock (_lock)
+            lock (Lock)
             {
-                if (_devices.TryGetValue(identity, out var existing))
+                if (ByIdentityLocked.TryGetValue(identity, out var existing))
                 {
                     // Same pipe, nothing to do. A DIFFERENT connection object under
                     // the same identity means the owner reconnected and swapped its
@@ -121,7 +116,7 @@ namespace Azom.Devices.PedalHaptics
                     // rather than silently keeping a lane that can never send again.
                     if (existing.SharesConnection(sharedConnection)) return;
                     stale = existing;
-                    _devices.Remove(identity);
+                    RemoveLocked(existing);
                 }
 
                 controller = new PedalHapticsDeviceController(
@@ -130,8 +125,7 @@ namespace Azom.Devices.PedalHaptics
                 // shared pipe in its constructor, so a reply could in principle
                 // land before a subscription made after the lock.
                 controller.DetectedRisingEdge += OnControllerDetected;
-                _devices[identity] = controller;
-                RebuildSnapshotLocked();
+                AddLocked(controller);
             }
 
             if (stale != null)
@@ -161,70 +155,19 @@ namespace Azom.Devices.PedalHaptics
             ServiceLanes();
         }
 
-        private void SyncUsbLanes()
+        protected override PedalHapticsDeviceController? CreateUsbLane(string identity, MozaPortDiscovery.PortInfo port)
         {
-            IReadOnlyList<MozaPortDiscovery.PortInfo> ports;
-            try { ports = MozaPortDiscovery.Instance.EnumerateMatching(MozaUsbIds.IsPedalHapticsPid); }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[AZOM] Pedal-haptics port enumeration failed: {ex.Message}");
-                return;
-            }
-
-            var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var newcomers = new List<PedalHapticsDeviceController>();
-            List<PedalHapticsDeviceController>? gone = null;
-
-            lock (_lock)
-            {
-                for (int i = 0; i < ports.Count; i++)
-                {
-                    var p = ports[i];
-                    if (string.IsNullOrEmpty(p.PortName)) continue;
-
-                    string identity = !string.IsNullOrEmpty(p.InstanceId)
-                        ? p.InstanceId
-                        : "port:" + p.PortName;
-                    present.Add(identity);
-
-                    if (_devices.ContainsKey(identity)) continue;
-                    if (MozaSerialConnection.IsPortHeld(p.PortName)) continue;
-
-                    var c = new PedalHapticsDeviceController(identity, p.PortName, _isShuttingDown, _relayedPedalsFactory);
-                    c.DetectedRisingEdge += OnControllerDetected;
-                    _devices[identity] = c;
-                    newcomers.Add(c);
-                }
-
-                // Retire USB lanes whose device is no longer enumerated. Routed
-                // lanes have no port of their own and are never dropped here —
-                // their pipe's owner handles that.
-                foreach (var key in _devices.Keys.ToList())
-                {
-                    var c = _devices[key];
-                    if (c.IsRouted || present.Contains(key)) continue;
-                    _devices.Remove(key);
-                    (gone ??= new List<PedalHapticsDeviceController>()).Add(c);
-                }
-
-                if (newcomers.Count > 0 || gone != null) RebuildSnapshotLocked();
-            }
-
-            // Connecting opens a port; never do that under the lock.
-            foreach (var c in newcomers)
-            {
-                if (c.TryConnect()) continue;
-                MozaLog.Debug($"[AZOM] Pedal-haptics unit on {c.PortName} did not open — retrying next tick");
-            }
-
-            if (gone == null) return;
-            foreach (var c in gone)
-            {
-                c.DetectedRisingEdge -= OnControllerDetected;
-                MozaLog.Info($"[AZOM] Pedal-haptics unit on {c.PortName} disconnected");
-                try { c.Dispose(); } catch { /* port already gone */ }
-            }
+            if (MozaSerialConnection.IsPortHeld(port.PortName)) return null;
+            var c = new PedalHapticsDeviceController(identity, port.PortName, _isShuttingDown, _relayedPedalsFactory);
+            c.DetectedRisingEdge += OnControllerDetected;
+            return c;
         }
+
+        protected override void OnPortGone(PedalHapticsDeviceController c)
+            => MozaLog.Info($"[AZOM] Pedal-haptics unit on {c.PortName} disconnected");
+
+        protected override void OnRemoved(PedalHapticsDeviceController c)
+            => c.DetectedRisingEdge -= OnControllerDetected;
 
         /// <summary>
         /// Per-tick lane servicing: reopen anything that dropped, and keep every
@@ -245,7 +188,7 @@ namespace Azom.Devices.PedalHaptics
         /// </summary>
         private void ServiceLanes()
         {
-            var snap = System.Threading.Volatile.Read(ref _snapshot);
+            var snap = Snapshot;
             for (int i = 0; i < snap.Length; i++)
             {
                 var c = snap[i];
@@ -282,7 +225,7 @@ namespace Azom.Devices.PedalHaptics
         /// Called from the plugin's retry timer.</summary>
         public void TickRetransmits()
         {
-            var snap = System.Threading.Volatile.Read(ref _snapshot);
+            var snap = Snapshot;
             for (int i = 0; i < snap.Length; i++)
             {
                 if (!snap[i].IsConnected) continue;
@@ -304,7 +247,7 @@ namespace Azom.Devices.PedalHaptics
         /// </summary>
         public void PostChannel(int pedalIndex, int channel, double gain01, double freqHz)
         {
-            var snap = System.Threading.Volatile.Read(ref _snapshot);
+            var snap = Snapshot;
             for (int i = 0; i < snap.Length; i++)
                 snap[i].PostChannel(pedalIndex, channel, gain01, freqHz);
         }
@@ -312,7 +255,7 @@ namespace Azom.Devices.PedalHaptics
         /// <summary>Fan one plugin-tab slot level out to every unit.</summary>
         public void PostSlot(int pedalIndex, int slot, double gain01, double freqOrPosition)
         {
-            var snap = System.Threading.Volatile.Read(ref _snapshot);
+            var snap = Snapshot;
             for (int i = 0; i < snap.Length; i++)
                 snap[i].PostSlot(pedalIndex, slot, gain01, freqOrPosition);
         }
@@ -320,55 +263,23 @@ namespace Azom.Devices.PedalHaptics
         /// <summary>Fan one firmware-timed burst out to every unit.</summary>
         public void PostBurst(int pedalIndex, int slot, double gain01, double freqHz, int durationMs)
         {
-            var snap = System.Threading.Volatile.Read(ref _snapshot);
+            var snap = Snapshot;
             for (int i = 0; i < snap.Length; i++)
                 snap[i].PostBurst(pedalIndex, slot, gain01, freqHz, durationMs);
         }
 
         public void ClearPedal(int pedalIndex)
         {
-            var snap = System.Threading.Volatile.Read(ref _snapshot);
+            var snap = Snapshot;
             for (int i = 0; i < snap.Length; i++)
                 snap[i].ClearPedal(pedalIndex);
         }
 
-        private void RebuildSnapshotLocked()
-        {
-            var next = new PedalHapticsDeviceController[_devices.Count];
-            _devices.Values.CopyTo(next, 0);
-            System.Threading.Volatile.Write(ref _snapshot, next);
-        }
-
-        /// <summary>
-        /// Close and drop every USB lane. Not terminal: the next
-        /// <see cref="Refresh"/> rediscovers them. Routed lanes stay — they hold
-        /// no port, and their owner's pipe is closed separately.
-        /// </summary>
-        public void ReleaseUsbLanes() => DropLanes(c => !c.IsRouted);
-
-        public void Dispose()
+        public override void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
-            DropLanes(_ => true);
-        }
-
-        private void DropLanes(Func<PedalHapticsDeviceController, bool> which)
-        {
-            List<PedalHapticsDeviceController> dropped;
-            lock (_lock)
-            {
-                dropped = _devices.Values.Where(which).ToList();
-                foreach (var key in _devices.Where(kv => which(kv.Value)).Select(kv => kv.Key).ToList())
-                    _devices.Remove(key);
-                RebuildSnapshotLocked();
-            }
-
-            foreach (var c in dropped)
-            {
-                c.DetectedRisingEdge -= OnControllerDetected;
-                try { c.Dispose(); } catch { /* port already gone */ }
-            }
+            base.Dispose();
         }
     }
 }
