@@ -1191,4 +1191,5 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>O motor da base permaneceu no limite de {0}, então o force feedback pode ter sido reduzido nesta sessão.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Atualizações</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE ALTERAÇÕES</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalo de atualização do torque ao vivo</value></data>
 </root>

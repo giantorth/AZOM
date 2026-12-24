@@ -1191,4 +1191,5 @@ Id: {2}</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>휠베이스 모터 온도가 한계인 {0}에 계속 머물러 이 세션에서 포스 피드백이 약해졌을 수 있습니다.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>업데이트</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>변경 내역</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>실시간 토크 업데이트 간격</value></data>
 </root>

@@ -1192,4 +1192,5 @@ Id: {2}</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>基座电机持续处于 {0} 的温度上限，本次会话中力反馈可能已被削弱。</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>更新</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>更新日志</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>实时扭矩更新间隔</value></data>
 </root>

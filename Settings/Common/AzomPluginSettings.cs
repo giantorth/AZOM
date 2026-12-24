@@ -340,9 +340,12 @@ namespace Azom.Settings
         public string DefaultTab { get; set; } = "";
 
         // Which graph occupies the right-hand slot of the Base tab's live
-        // telemetry pair. Defaults to Bandwidth: it costs nothing on the wire,
-        // whereas Torque runs a ~15 Hz poll whenever the panel is open.
+        // telemetry pair. Display only: both histories are sampled either way.
         public BaseGraphMode BaseTabGraph { get; set; } = BaseGraphMode.Bandwidth;
+
+        // How often the base's live-torque register is read, in ms
+        // (AzomPlugin.PollLiveTorque clamps it to the slider's range).
+        public int LiveTorquePollIntervalMs { get; set; } = AzomPlugin.LiveTorquePollDefaultMs;
 
         // When true, every device tab in the plugin pane is shown regardless of
         // detection — including the ones normally gated on hardware being present

@@ -1248,5 +1248,6 @@ namespace Azom.Resources
         public static string Banner_ThermalThrottling_BodyFmt => Get("Banner_ThermalThrottling_BodyFmt");
         public static string TabHeader_Updates => Get("TabHeader_Updates");
         public static string Section_Changelog => Get("Section_Changelog");
+        public static string SliderLabel_LiveTorqueInterval => Get("SliderLabel_LiveTorqueInterval");
     }
 }

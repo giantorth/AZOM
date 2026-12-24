@@ -1197,4 +1197,5 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Motoren i wheelbasen holdt seg på grensen på {0}, så force feedback kan ha blitt redusert i denne økten.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Oppdateringer</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>ENDRINGSLOGG</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Oppdateringsintervall for dreiemoment i sanntid</value></data>
 </root>

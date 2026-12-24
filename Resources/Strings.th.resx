@@ -1191,4 +1191,5 @@ Id: {2}</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>มอเตอร์ของฐานพวงมาลัยอยู่ที่ขีดจำกัด {0} ต่อเนื่อง แรงตอบสนองจึงอาจลดลงในเซสชันนี้</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>อัปเดต</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>บันทึกการเปลี่ยนแปลง</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>ช่วงเวลาอัปเดตแรงบิดแบบเรียลไทม์</value></data>
 </root>

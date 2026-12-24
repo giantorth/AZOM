@@ -2156,6 +2156,18 @@
                                     <ctrl:OffOnToggle Grid.Column="1" x:Name="Ab9DetectionCheck" VerticalAlignment="Center"
                                               Checked="Ab9DetectionCheck_Changed" Unchecked="Ab9DetectionCheck_Changed"/>
                                 </Grid>
+                                <Grid x:Name="LiveTorqueIntervalRow" Margin="0,4" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*" MaxWidth="420"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_LiveTorqueInterval}" Style="{StaticResource SliderLabel}"/>
+                                    <Slider Grid.Column="1" x:Name="LiveTorqueIntervalSlider" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" ValueChanged="LiveTorqueIntervalSlider_ValueChanged"/>
+                                    <TextBox Grid.Column="2" x:Name="LiveTorqueIntervalValue" Style="{StaticResource SliderValueEditBox}"
+                                             ui:SliderValueBox.Slider="{Binding ElementName=LiveTorqueIntervalSlider}"
+                                             Text="200 ms"/>
+                                </Grid>
                                 <Grid Margin="0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>

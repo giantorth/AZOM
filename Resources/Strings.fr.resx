@@ -1192,4 +1192,5 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Le moteur de la base est resté à sa limite de {0} ; le retour de force a donc pu être réduit pendant cette session.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Mises à jour</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>JOURNAL DES MODIFICATIONS</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalle de mise à jour du couple en direct</value></data>
 </root>

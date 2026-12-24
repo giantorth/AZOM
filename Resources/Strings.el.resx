@@ -1191,4 +1191,5 @@ Id: {2}</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Το μοτέρ της βάσης παρέμεινε στο όριο των {0}, επομένως το force feedback ενδέχεται να μειώθηκε σε αυτήν τη συνεδρία.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>ΙΣΤΟΡΙΚΟ ΑΛΛΑΓΩΝ</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Διάστημα ενημέρωσης ζωντανής ροπής</value></data>
 </root>

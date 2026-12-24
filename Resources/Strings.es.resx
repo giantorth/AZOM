@@ -1197,4 +1197,5 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>El motor de la base se mantuvo en su límite de {0}, por lo que el force feedback puede haberse reducido en esta sesión.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE CAMBIOS</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalo de actualización del par en vivo</value></data>
 </root>

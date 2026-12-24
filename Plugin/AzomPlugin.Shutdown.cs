@@ -180,6 +180,7 @@ namespace Azom
             Teardown("save debounce timer stop", () => _profileCoordinator?.StopSaveDebounceTimer());
             Teardown("poll timer stop", () => _pollTimer?.Stop());
             Teardown("temp history timer stop", () => _tempHistoryTimer?.Stop());
+            Teardown("torque poll timer stop", () => _torquePollTimer?.Stop());
             Teardown("torque history timer stop", () => _torqueHistoryTimer?.Stop());
             Teardown("retry timer stop", () => _retryTimer?.Stop());
             Teardown("LED keepalive timer stop", () => _ledKeepaliveTimer?.Stop());
@@ -338,6 +339,7 @@ namespace Azom
             Teardown("save debounce timer dispose", () => _profileCoordinator?.DisposeSaveDebounceTimer());
             Teardown("poll timer dispose", () => _pollTimer?.Dispose());
             Teardown("temp history timer dispose", () => _tempHistoryTimer?.Dispose());
+            Teardown("torque poll timer dispose", () => _torquePollTimer?.Dispose());
             Teardown("torque history timer dispose", () => _torqueHistoryTimer?.Dispose());
             Teardown("retry timer dispose", () => _retryTimer?.Dispose());
             Teardown("LED keepalive timer dispose", () => _ledKeepaliveTimer?.Dispose());

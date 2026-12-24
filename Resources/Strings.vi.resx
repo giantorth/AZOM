@@ -1192,4 +1192,5 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Động cơ của đế vô lăng duy trì ở giới hạn {0}, nên phản hồi lực có thể đã bị giảm trong phiên này.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Cập nhật</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>NHẬT KÝ THAY ĐỔI</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Khoảng thời gian cập nhật mô-men xoắn trực tiếp</value></data>
 </root>

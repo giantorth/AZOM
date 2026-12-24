@@ -1192,4 +1192,5 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Der Motor der Wheelbase blieb an seiner Grenze von {0}, daher wurde das Force Feedback in dieser Sitzung möglicherweise reduziert.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Aktualisierungen</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>ÄNDERUNGSPROTOKOLL</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Aktualisierungsintervall des Live-Drehmoments</value></data>
 </root>

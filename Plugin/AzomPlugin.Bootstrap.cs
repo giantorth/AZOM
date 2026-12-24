@@ -660,11 +660,13 @@ namespace Azom
                 _tempHistoryTimer.AutoReset = true;
                 _tempHistoryTimer.Start();
 
-                // Live-torque sampler. Runs for the plugin's life like the temp
-                // sampler, and like it is UI-independent: it is the only feed for
-                // the AZOM torque properties, which dashboards read with the
-                // settings panel shut. Unlike the temp sampler each tick issues a
-                // wire read — see SampleTorqueHistory for the cost.
+                // Live-torque poll and its graph sampler. Both run for the plugin's
+                // life: the AZOM torque properties are read by dashboards with the
+                // settings panel shut. PollLiveTorque keeps its own interval on the setting.
+                _torquePollTimer = new Timer(LiveTorquePollDefaultMs);
+                _torquePollTimer.Elapsed += PollLiveTorque;
+                _torquePollTimer.AutoReset = true;
+                _torquePollTimer.Start();
                 _torqueHistoryTimer = new Timer(TorqueHistoryIntervalMs);
                 _torqueHistoryTimer.Elapsed += SampleTorqueHistory;
                 _torqueHistoryTimer.AutoReset = true;

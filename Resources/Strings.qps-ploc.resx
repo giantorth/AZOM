@@ -1189,4 +1189,5 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Pant Woof {0} Arf Whine Snarf Bork!</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Wroof!</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>BORK LOG!!</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Yip Awoo Snarf!</value></data>
 </root>

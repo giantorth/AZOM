@@ -1199,4 +1199,5 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>The wheelbase motor stayed at its {0} limit, so force feedback may have been reduced this session.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Updates</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>CHANGELOG</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Live torque update interval</value></data>
 </root>

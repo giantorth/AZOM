@@ -87,9 +87,9 @@
                          RIGHTmost, so each pair is declared in the order that
                          reads label-then-control on screen.
                          The graph selector swaps the bandwidth card for the
-                         live-torque card. Display only — the plugin's torque
-                         sampler runs at one rate either way, since the AZOM
-                         torque properties read from it with this panel shut. -->
+                         live-torque card. Display only — the plugin polls torque
+                         either way, since the AZOM torque properties read from it
+                         with this panel shut. -->
                     <DockPanel Margin="0,0,0,12" LastChildFill="False">
                         <TextBlock DockPanel.Dock="Left"
                                    Text="{x:Static res:Strings.Label_PerformanceOutput}"

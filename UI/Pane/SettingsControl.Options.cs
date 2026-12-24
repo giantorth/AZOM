@@ -59,6 +59,8 @@ namespace Azom.UI
                 int kaSec = s.WheelKeepaliveTimeoutSec;
                 KeepaliveTimeoutSlider.Value = Math.Max(KeepaliveTimeoutSlider.Minimum, Math.Min(KeepaliveTimeoutSlider.Maximum, kaSec));
                 KeepaliveTimeoutValue.Text = $"{kaSec} s";
+                LiveTorqueIntervalSlider.Value = s.LiveTorquePollIntervalMs;
+                LiveTorqueIntervalValue.Text = $"{(int)LiveTorqueIntervalSlider.Value} ms";
                 SyncSdkToggles();
             }
         }
@@ -150,6 +152,15 @@ namespace Azom.UI
             _plugin.SaveSettings();
         }
 
+        private void LiveTorqueIntervalSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int ms = (int)Math.Round(e.NewValue);
+            LiveTorqueIntervalValue.Text = $"{ms} ms";
+            _plugin.Settings.LiveTorquePollIntervalMs = ms;
+            _plugin.SaveSettings();
+        }
+
         // Forza Horizon compatibility — a persistent wheelbase mode, not a plugin
         // setting: the write goes to the device and the toggle is re-synced from
         // main-get-compat-mode, so a value PitHouse set is reflected here.
@@ -186,6 +197,7 @@ namespace Azom.UI
             SetRowVisible(WheelbaseLfeSourceRow, baseOn);
             SetRowVisible(PauseHapticsWithoutWheelRow, baseOn);
             SetRowVisible(ForzaCompatRow, baseOn);
+            SetRowVisible(LiveTorqueIntervalRow, baseOn);
             bool s12On = all || _plugin.PedalHapticsRegistry?.AnyDetected == true;
             bool mboosterOn = all || _plugin.MBoosterRegistry?.Devices.Count > 0;
             SetRowVisible(PedalHapticsSourceRow, s12On);

@@ -71,8 +71,8 @@ namespace Azom.Integration
             // Live motor torque in Nm, unsigned — direction is dropped, since
             // torque is torque whichever way the wheel is turning (this is how
             // PitHouse graphs it too). CurrentTorqueRaw is the same reading with
-            // the direction sign kept. Both refresh at 5 Hz off
-            // AzomPlugin.SampleTorqueHistory, panel open or not.
+            // the direction sign kept. Both refresh off
+            // AzomPlugin.PollLiveTorque, panel open or not.
             Prop("CurrentTorque", () => _plugin.Data?.LiveTorqueNm ?? 0.0);
             Prop("CurrentTorqueRaw", () => _plugin.Data?.LiveTorqueSignedNm ?? 0.0);
             // Peak |torque| this game session — cleared on each game start by

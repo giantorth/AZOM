@@ -1192,4 +1192,5 @@ Id: {2}</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Мотор базы долго работал на пределе {0}, поэтому обратная связь в этом сеансе могла быть ослаблена.</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Обновления</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>СПИСОК ИЗМЕНЕНИЙ</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Интервал обновления крутящего момента</value></data>
 </root>

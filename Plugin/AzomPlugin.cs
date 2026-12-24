@@ -209,22 +209,26 @@ namespace Azom
             new UI.DeviceTrafficHistory(DeviceTrafficSamples, TempHistoryIntervalMs);
         internal UI.DeviceTrafficHistory DeviceTrafficHistory => _deviceTrafficHistory;
 
-        // Live-torque history for the Base-tab graph, and the sole feed for the
-        // AzomPlugin.CurrentTorque* / MaxTorque properties. Sampled on a background
-        // timer, NOT on the WPF dispatcher: the per-sample work (a wire read plus
-        // a geometry rebuild) is far too much to put on the UI thread, which is
-        // what the first cut of this got wrong. 600 × 200 ms = 2 min window.
-        //
-        // One uniform rate whether or not the panel is open: a UI-gated rate left
-        // the properties reading at the 5 s status sweep for every setup that
-        // never opens the Base tab, and a dual rate would make the ring's time
-        // axis lie. Costs ~80 B/s, ~0.7% of the 11520 B/s ceiling.
+        // Live-torque history for the Base-tab graph. Sampled on a background
+        // timer, NOT on the WPF dispatcher. 600 × 200 ms = 2 min window, whatever
+        // the poll interval: each sample is the peak of the replies since the last.
         private const int TorqueHistorySamples = 600;
         private const int TorqueHistoryIntervalMs = 200;
         private readonly UI.TorqueHistory _torqueHistory =
             new UI.TorqueHistory(TorqueHistorySamples);
         private Timer _torqueHistoryTimer = null!;
         internal UI.TorqueHistory TorqueHistory => _torqueHistory;
+
+        // Live-torque wire poll, the sole feed for the torque history and the
+        // AzomPlugin.CurrentTorque* / MaxTorque properties. Same rate whether or not
+        // the panel is open, since dashboards read the properties with it shut.
+        internal const int LiveTorquePollMinMs = 20;
+        internal const int LiveTorquePollMaxMs = 1000;
+        internal const int LiveTorquePollDefaultMs = 200;
+        private Timer _torquePollTimer = null!;
+        // Touched only by PollLiveTorque.
+        private int _torqueRepliesAtPoll = -1;
+        private long _torquePollSentAt;
 
         // The Status-tab wheelbase row's torque graph spans the minute its traffic graph does.
         internal const int StatusTorqueSamples = DeviceTrafficSamples * TempHistoryIntervalMs / TorqueHistoryIntervalMs;
@@ -534,9 +538,9 @@ namespace Azom
         {
             "base-mcu-temp", "base-mosfet-temp", "base-motor-temp",
             "base-state",
-            // base-live-torque is deliberately NOT here: SampleTorqueHistory reads
-            // it unconditionally at 5 Hz on the same base-owning pipe, so a copy
-            // on this sweep would just double-read the register every 5 s.
+            // base-live-torque is deliberately NOT here: PollLiveTorque reads it
+            // unconditionally on the same base-owning pipe, so a copy on this sweep
+            // would just double-read the register every 5 s.
         };
 
         public PluginManager PluginManager { set => _pluginManager = value; }
