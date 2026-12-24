@@ -549,10 +549,10 @@
                                 </StackPanel>
                             </Border>
                             <StackPanel x:Name="MBoosterInputCurvePresetsPanel" Orientation="Horizontal" Margin="0,12,0,20">
-                                <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="MBoosterInputCurvePreset_Linear"/>
-                                <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="MBoosterInputCurvePreset_SCurve"/>
-                                <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="MBoosterInputCurvePreset_Exponential"/>
-                                <Button Content="{x:Static res:Strings.Button_Parabolic}" Click="MBoosterInputCurvePreset_Parabolic"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="MBoosterInputCurvePreset_Linear"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="MBoosterInputCurvePreset_SCurve"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="MBoosterInputCurvePreset_Exponential"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Click="MBoosterInputCurvePreset_Parabolic"/>
                             </StackPanel>
 
                             <!-- Automatic bite point: clutch-role active pedal only (see
@@ -707,10 +707,10 @@
                                                   AllowHorizontalDrag="True"
                                                   EndpointRangeMode="True"/>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,20">
-                                <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="MBoosterCurvePreset_Linear"/>
-                                <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="MBoosterCurvePreset_SCurve"/>
-                                <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="MBoosterCurvePreset_Exponential"/>
-                                <Button Content="{x:Static res:Strings.Button_Parabolic}" Click="MBoosterCurvePreset_Parabolic"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="MBoosterCurvePreset_Linear"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="MBoosterCurvePreset_SCurve"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="MBoosterCurvePreset_Exponential"/>
+                                <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Click="MBoosterCurvePreset_Parabolic"/>
                             </StackPanel>
 
                             <!-- Sensor Output Ratio + Max Threshold: load-cell settings, shown for

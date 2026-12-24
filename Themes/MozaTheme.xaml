@@ -333,6 +333,15 @@
         </Setter>
     </Style>
 
+    <!-- Curve preset button: icon of the curve; the tooltip names it. -->
+    <Style x:Key="CurvePresetButton" TargetType="Button" BasedOn="{StaticResource MozaIconButton}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+        <Style.Resources>
+            <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
+        </Style.Resources>
+    </Style>
+
     <!-- ============================================================ -->
     <!-- Slider — bar-fill style with cyan thumb + value pill          -->
     <!-- (No value pill in the template — the parent row supplies it.) -->

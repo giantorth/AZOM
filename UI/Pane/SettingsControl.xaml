@@ -898,10 +898,10 @@
                                     <ctrl:MozaCurveEditor x:Name="HandbrakeCurveEditor" Height="260"
                                                           AccentBrush="{StaticResource RedBrush}"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                        <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="HbCurvePreset_Linear"/>
-                                        <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="HbCurvePreset_SCurve"/>
-                                        <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="HbCurvePreset_Exponential"/>
-                                        <Button Content="{x:Static res:Strings.Button_Parabolic}" Click="HbCurvePreset_Parabolic"/>
+                                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="HbCurvePreset_Linear"/>
+                                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="HbCurvePreset_SCurve"/>
+                                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="HbCurvePreset_Exponential"/>
+                                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Click="HbCurvePreset_Parabolic"/>
                                     </StackPanel>
                                 </StackPanel>
                             </ctrl:SectionCard>

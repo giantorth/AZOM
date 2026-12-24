@@ -34,6 +34,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Clutch Bite Point can follow engine RPM;** Frequency picks Fixed or Engine RPM, played at a set RPM fraction, in the ShakeIt effect, whose tone moves from SimHub's output into the effect.
 - **mBooster Clutch Bite Point card is replaced by the Pedal Feel segment effects;** calibration status and reset move under Automatic bite point, and the pulse's settings aren't carried over.
 - **mBooster Automatic bite point's End of travel defaults to 100 %;** the pedal returns faster.
+- **Curve presets are icons;** hover one for its name.
 
 ## Fixed
 
