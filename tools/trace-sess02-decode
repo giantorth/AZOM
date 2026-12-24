@@ -28,7 +28,7 @@ from moza_trace import load_trace, resolve_trace, Frame
 
 
 KIND_NAMES = {
-    2: "init_nonce",
+    2: "init_clock",
     4: "DASH_SWITCH",
     7: "init_enum",
     8: "init_payload_a (channel catalog)",

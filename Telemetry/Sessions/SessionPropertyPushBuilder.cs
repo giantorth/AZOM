@@ -105,18 +105,18 @@ namespace Azom.Telemetry.Sessions
         }
 
         /// <summary>
-        /// Session-init record #1 (kind=2) on sess=0x02. Body:
-        /// <c>[timestamp_u32_LE | 00 00 00 00 | 90 9d ff ff]</c>. Required so
-        /// the wheel echoes dashboard-switch FF records.
+        /// Session-init record #1 (kind=2) on sess=0x02: sets the display's clock.
+        /// Body: <c>[unix_seconds:u32 LE | 00 00 00 00 | utc_offset_seconds:i32 LE]</c>.
+        /// Required so the wheel echoes dashboard-switch FF records.
         /// </summary>
         public static byte[] BuildSessionInitField2Body()
         {
             var kv = new byte[16];
             WriteU32LE(kv, 0, 2u);
-            uint nowUnix = (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            WriteU32LE(kv, 4, nowUnix);
+            var now = DateTimeOffset.Now;
+            WriteU32LE(kv, 4, (uint)now.ToUnixTimeSeconds());
             // bytes 8-11 stay zero
-            kv[12] = 0x90; kv[13] = 0x9d; kv[14] = 0xff; kv[15] = 0xff;
+            WriteU32LE(kv, 12, unchecked((uint)(int)now.Offset.TotalSeconds));
             return WrapFfRecord(kv);
         }
 

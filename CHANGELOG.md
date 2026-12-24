@@ -49,6 +49,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
 - **Channel mappings are saved to the dashboard the wheel shows;** a pick made while the previous switch was still finishing no longer leaves the selection, and later mapping edits, on a different dashboard.
+- **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone instead of the PC's time zone.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is now detected at startup.
 - **A lit CM2 rim stays lit with no game running;** it went dark 45 s after SimHub stopped sending LED frames, while a wheel stayed lit.
 - **Clear LEDs and plugin shutdown turn off a USB-connected CM2's rim;** the all-off went to the wheelbase pipe.

@@ -521,7 +521,7 @@ local SS_TYPE_NAMES = {
 -- FF-record kinds on session 0x01/0x02
 -- (docs/protocol/sessions/session-0x02-ff-init.md)
 local FF_KINDS = {
-    [2]  = "init_nonce",     [4]  = "dashboard-switch",
+    [2]  = "init_clock",     [4]  = "dashboard-switch",
     [5]  = "handshake",      [7]  = "init_enum",
     [8]  = "init_catalog_a", [9]  = "ticker",
     [10] = "wheel_init_a",   [11] = "init_catalog_b",

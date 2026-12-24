@@ -15,7 +15,7 @@ from moza_trace import load_trace, resolve_trace
 from moza_bridge import load_bridge
 
 KIND_NAMES = {
-    2: "init_nonce", 4: "DASH_SWITCH", 7: "init_enum",
+    2: "init_clock", 4: "DASH_SWITCH", 7: "init_enum",
     8: "init_payload_a (channel catalog)", 9: "periodic",
     10: "wheel_state_a", 11: "init_payload_b (ffb props)",
     14: "wheel_payload", 15: "host_setting", 16: "wheel_state_b",

@@ -317,7 +317,7 @@ namespace Azom.Telemetry
         /// <c>tools/bridge-decode-ff-init</c>) emit four FF records on sess=
         /// 0x02 shortly after open:
         ///   <list type="bullet">
-        ///     <item>kind=2: 16-byte timestamp/nonce record</item>
+        ///     <item>kind=2: 16-byte clock record (Unix time + UTC offset)</item>
         ///     <item>kind=7: 12-byte slot-index record</item>
         ///     <item>kind=8: ~1.7 KB zlib-compressed channel catalog</item>
         ///     <item>kind=11: ~2.5 KB zlib-compressed FFB-property catalog</item>
@@ -329,7 +329,7 @@ namespace Azom.Telemetry
         /// display elements — symptom: switch is visual but new dash never
         /// shows test data.
         ///
-        /// kind=2 timestamp is regenerated to the current Unix time. kind=8
+        /// kind=2 carries the current Unix time and UTC offset. kind=8
         /// and kind=11 are NOT emitted — see docs/protocol/sessions/
         /// session-0x02-ff-init.md before adding them. Verbatim replay of
         /// captured kind=8/11 bytes was tested 2026-05-13 and locked the
