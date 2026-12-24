@@ -28,6 +28,25 @@ namespace MozaControls
         void EndDrag();
     }
 
+    /// <summary>How <see cref="MozaCurveEditor.ShowLines"/> draws a line as a wave.</summary>
+    public sealed class CurveLineWave
+    {
+        /// <summary>0..1, 0 = plain.</summary>
+        public double Height01 { get; set; }
+
+        /// <summary>0..1, 1 = tightest.</summary>
+        public double Pitch01 { get; set; }
+
+        /// <summary>Share of the height (0..1) by position across the line's X range (0..1); null = even.</summary>
+        public Func<double, double>? Gain { get; set; }
+
+        /// <summary>An arrow at the line's left end, pointing out of it.</summary>
+        public bool ArrowAtStart { get; set; }
+
+        /// <summary>An arrow at the line's right end, pointing out of it.</summary>
+        public bool ArrowAtEnd { get; set; }
+    }
+
     /// <summary>
     /// Draggable-node line graph. Used for the 5-point output curves on the
     /// Base / Handbrake / Pedals tabs, and (with the MozaEqualizerLineStyle
@@ -500,12 +519,12 @@ namespace MozaControls
         public event Action<int>? LineClicked;
 
         private Func<int, bool>? _lineSelected;
-        private Func<int, (double height01, double pitch01)>? _lineWave;
+        private Func<int, CurveLineWave?>? _lineWave;
         private int _firstDrawnLine;
 
-        /// <summary>Pick out lines of the curve and draw lines as waves, their height
-        /// 0..1 (0 = plain) and pitch 0..1 (1 = tightest), by the index <see cref="LineClicked"/> gives; null for none.</summary>
-        public void ShowLines(Func<int, bool>? selected, Func<int, (double height01, double pitch01)>? wave)
+        /// <summary>Pick out lines of the curve and draw lines as waves,
+        /// by the index <see cref="LineClicked"/> gives; null for none.</summary>
+        public void ShowLines(Func<int, bool>? selected, Func<int, CurveLineWave?>? wave)
         {
             _lineSelected = selected;
             _lineWave = wave;
@@ -532,8 +551,8 @@ namespace MozaControls
                     fig = new PathFigure { StartPoint = s.p1, IsClosed = false, IsFilled = false };
                     geom.Figures.Add(fig);
                 }
-                var wave = _lineWave?.Invoke(i) ?? default;
-                fig.Segments.Add(wave.height01 > 0 ? Wave(s, Math.Min(1, wave.height01), Math.Max(0, Math.Min(1, wave.pitch01))) : new BezierSegment(s.c1, s.c2, s.p2, true));
+                var wave = _lineWave?.Invoke(i);
+                fig.Segments.Add(wave != null ? Wave(s, wave, geom) : new BezierSegment(s.c1, s.c2, s.p2, true));
             }
             if (geom.Figures.Count == 0) return null;
             geom.Freeze();
@@ -545,10 +564,15 @@ namespace MozaControls
         private const double WaveShortestPx = 6;
         private const double WaveTaperPx = 11;
 
+        private const double ArrowPx = 8;
+        // From the point's centre to the arrow's tip, clear of its circle.
+        private const double ArrowTipPx = NodeHalf + 3;
+
         // The line as a sine across its own slope, dying out at both ends so it
-        // still meets the points.
-        private static PathSegment Wave((Point p1, Point c1, Point c2, Point p2) s, double height01, double pitch01)
+        // still meets the points, and straight under its arrows.
+        private static PathSegment Wave((Point p1, Point c1, Point c2, Point p2) s, CurveLineWave wave, PathGeometry arrows)
         {
+            double height01 = Clamp01(wave.Height01), pitch01 = Clamp01(wave.Pitch01);
             // About a point per pixel, so the tightest wave stays smooth.
             int steps = Math.Max(40, (int)((s.c1 - s.p1).Length + (s.c2 - s.c1).Length + (s.p2 - s.c2).Length));
             var pts = new Point[steps + 1];
@@ -562,22 +586,56 @@ namespace MozaControls
                 if (i > 0) at[i] = at[i - 1] + (pts[i] - pts[i - 1]).Length;
             }
             double length = at[steps];
+            // On a short line the arrows close up rather than cross.
+            double tip = Math.Min(ArrowTipPx, length / 5), size = Math.Min(ArrowPx, length / 5);
+            if (wave.ArrowAtStart) AddArrow(arrows, PointAt(pts, at, tip), PointAt(pts, at, tip + size), size);
+            if (wave.ArrowAtEnd) AddArrow(arrows, PointAt(pts, at, length - tip), PointAt(pts, at, length - tip - size), size);
+            double start = wave.ArrowAtStart ? tip + size : 0, end = length - (wave.ArrowAtEnd ? tip + size : 0);
+            double span = end - start;
+
             double waveLength = WaveLongestPx * Math.Pow(WaveShortestPx / WaveLongestPx, pitch01);
-            // Whole half waves, so it ends on the point.
-            double cycles = Math.Max(1, Math.Round(2 * length / waveLength)) / 2;
-            double taperPx = Math.Min(WaveTaperPx, length / 4);
+            // Whole half waves, so it ends on the line.
+            double cycles = Math.Max(1, Math.Round(2 * span / waveLength)) / 2;
+            double taperPx = Math.Min(WaveTaperPx, span / 4);
+            double width = s.p2.X - s.p1.X;
             var line = new PointCollection(steps);
             for (int i = 1; i < steps; i++)
             {
                 var along = pts[i + 1] - pts[i - 1];
                 if (along.Length < 1e-6) continue;
                 along.Normalize();
-                double taper = Math.Min(1, Math.Min(at[i], length - at[i]) / taperPx);
-                double off = WaveHeightPx * height01 * taper * Math.Sin(2 * Math.PI * cycles * at[i] / length);
+                double off = 0;
+                if (taperPx > 0 && at[i] > start && at[i] < end)
+                {
+                    double taper = Math.Min(1, Math.Min(at[i] - start, end - at[i]) / taperPx);
+                    double gain = wave.Gain == null || width <= 0 ? 1 : Clamp01(wave.Gain(Clamp01((pts[i].X - s.p1.X) / width)));
+                    off = WaveHeightPx * height01 * gain * taper * Math.Sin(2 * Math.PI * cycles * (at[i] - start) / span);
+                }
                 line.Add(new Point(pts[i].X + along.Y * off, pts[i].Y - along.X * off));
             }
             line.Add(s.p2);
             return new PolyLineSegment(line, true) { IsSmoothJoin = true };
+        }
+
+        private static double Clamp01(double v) => v > 0 ? Math.Min(1, v) : 0;
+
+        // The point this far along the sampled line.
+        private static Point PointAt(Point[] pts, double[] at, double distance)
+        {
+            int i = Array.BinarySearch(at, distance);
+            return pts[Math.Min(pts.Length - 1, i < 0 ? ~i : i)];
+        }
+
+        private static void AddArrow(PathGeometry geom, Point tip, Point tail, double size)
+        {
+            var back = tail - tip;
+            if (back.Length < 1e-6) return;
+            back.Normalize();
+            var across = new Vector(-back.Y, back.X) * (size * 0.7);
+            var fig = new PathFigure { StartPoint = tip + back * size + across, IsClosed = true, IsFilled = true };
+            fig.Segments.Add(new LineSegment(tip, true));
+            fig.Segments.Add(new LineSegment(tip + back * size - across, true));
+            geom.Figures.Add(fig);
         }
 
         // The line whose X range holds the pointer; -1 outside the curve.

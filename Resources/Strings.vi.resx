@@ -936,9 +936,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Khóa bánh xe</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Chế độ streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Điểm bám tự động</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Trước điểm bám (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Sau điểm bám (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Kết thúc hành trình (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Thiết lập</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Đế vô lăng</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Bàn đạp</value></data>
@@ -1185,6 +1182,12 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Độ giật (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Độ nhám (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Độ mạnh khi giữ yên (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Tải động cơ (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Ảnh hưởng của ga (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Tối đa</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Tần số rung tính theo tỉ lệ vòng tua động cơ. Ở 100 %, 3000 vòng/phút cho 50 Hz; ở 50 % là 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Số lần mỗi giây ly hợp bám rồi trượt; độ rung tăng lên rồi nhả ra. 0 sẽ tắt hiệu ứng giật.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Độ rung giảm bao nhiêu mỗi lần ly hợp trượt. Ở 0, độ rung giữ đều.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Độ mạnh giảm ngẫu nhiên, như khi bố ly hợp mòn hoặc không đều. 0 là êm.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Độ rung còn lại khi giữ yên bàn đạp, như khi xe bò chậm. 100 giữ nguyên, 0 dừng hẳn.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Mức độ đạp ga làm tăng độ rung của ly hợp.</value></data>
 </root>

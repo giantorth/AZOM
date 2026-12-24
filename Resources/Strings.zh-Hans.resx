@@ -936,9 +936,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>车轮抱死</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>主播模式</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>自动接合点</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>接合点前 (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>接合点后 (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>行程终点 (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>安装与设置</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>方向盘基座</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>踏板</value></data>
@@ -1185,6 +1182,12 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>抖动 (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>粗糙度 (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>静止时强度 (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>发动机负载 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>油门影响 (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>最大</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>振动频率占发动机转速的比例。100 % 时 3000 rpm 对应 50 Hz，50 % 时对应 25 Hz。</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>离合器每秒咬合又打滑的次数，感觉为振动增强后又松开。0 表示关闭抖动。</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>离合器每次打滑时振动减弱的幅度。0 表示保持平稳。</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>强度随机下降，如同磨损或不平整的离合器摩擦片。0 表示平顺。</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>踏板保持不动时（如缓慢蠕行）保留的振动量。100 表示全部保留，0 表示停止。</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>油门输入对离合器振动的增强程度。</value></data>
 </root>

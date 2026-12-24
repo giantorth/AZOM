@@ -1026,10 +1026,10 @@
                 <!-- The line picked out under the curve (see MozaCurveEditor.ShowLines) -->
                 <Path Stroke="White" StrokeThickness="7" Opacity="0.55" Fill="{x:Null}"
                       Data="{Binding SelectedLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
-                <!-- Curve -->
+                <!-- Curve. Only its arrow heads are filled figures. -->
                 <Path Stroke="{TemplateBinding AccentBrush}" StrokeThickness="{TemplateBinding CurveStrokeThickness}"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      Fill="{x:Null}"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Fill="{TemplateBinding AccentBrush}"
                       Effect="{StaticResource CyanGlowSoftEffect}"
                       Data="{Binding CurveGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <!-- Deadzone widths in %, centred in their bands. Width must stay

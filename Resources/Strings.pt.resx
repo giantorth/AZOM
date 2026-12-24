@@ -935,9 +935,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Travamento de roda</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Modo streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Ponto de engate automático</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Antes do ponto de engate (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Depois do ponto de engate (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Fim do curso (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Configuração inicial</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Base do volante</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedais</value></data>
@@ -1184,6 +1181,12 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Trepidação (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Aspereza (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Força em repouso (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Carga do motor (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Influência do acelerador (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Máx.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Frequência da vibração como fração da rotação do motor. A 100 %, 3000 rpm dão 50 Hz; a 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Quantas vezes por segundo a embreagem agarra e patina; a vibração cresce e cede. 0 desativa a trepidação.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Quanto a vibração cai a cada vez que a embreagem patina. Com 0, ela se mantém constante.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Quedas aleatórias de força, como com revestimentos de embreagem gastos ou irregulares. 0 é suave.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Quanta vibração resta com o pedal parado, como ao avançar bem devagar. 100 mantém tudo, 0 a interrompe.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Quanto o acelerador aumenta a vibração da embreagem.</value></data>
 </root>

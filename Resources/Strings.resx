@@ -943,9 +943,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Wheel lock</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Streamer Mode</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Automatic bite point</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Before bite (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>After bite (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>End of travel (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Setup</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Wheelbase</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedals</value></data>
@@ -1192,6 +1189,12 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Judder (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Roughness (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Strength when still (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Engine load (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Throttle influence (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Max</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Vibration frequency as a share of engine speed. At 100 %, 3000 rpm gives 50 Hz; at 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>How many times a second the clutch sticks and slips, felt as the vibration swelling and letting go. 0 turns judder off.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>How far the vibration drops each time the clutch slips. 0 keeps it steady.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Random drops in strength, like worn or uneven clutch facings. 0 is smooth.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>How much vibration is left while the pedal is held still, as when creeping. 100 keeps it all, 0 stops it.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>How much throttle input adds to the clutch vibration.</value></data>
 </root>

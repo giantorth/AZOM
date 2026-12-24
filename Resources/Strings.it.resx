@@ -939,9 +939,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Bloccaggio ruota</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Modalità streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Punto di stacco automatico</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Prima del punto di stacco (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Dopo il punto di stacco (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Fine corsa (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Configurazione iniziale</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Base volante</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedali</value></data>
@@ -1188,6 +1185,12 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Strappo (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruvidità (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Forza da fermo (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Carico del motore (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Influenza dell'acceleratore (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Mass.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Frequenza della vibrazione come frazione del regime motore. Al 100 %, 3000 giri/min danno 50 Hz; al 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Quante volte al secondo la frizione fa presa e slitta; la vibrazione cresce e cede. 0 disattiva lo strappo.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Quanto cala la vibrazione ogni volta che la frizione slitta. A 0 resta costante.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Cali di forza casuali, come con guarnizioni della frizione usurate o irregolari. 0 è uniforme.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Quanta vibrazione resta con il pedale fermo, come quando si avanza a passo d'uomo. 100 la mantiene tutta, 0 la ferma.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Quanto l'acceleratore aumenta la vibrazione della frizione.</value></data>
 </root>

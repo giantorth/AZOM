@@ -936,9 +936,6 @@ Id : {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Blocage de roue</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Mode streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Point de patinage automatique</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Avant le point de patinage (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Après le point de patinage (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Fin de course (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Mise en route</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Base du volant</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pédales</value></data>
@@ -1185,6 +1182,12 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Broutement (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rugosité (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Force à l'arrêt (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Charge moteur (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Influence de l'accélérateur (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Maxi</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Fréquence de vibration en fraction du régime moteur. À 100 %, 3000 tr/min donnent 50 Hz ; à 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Nombre de fois par seconde où l'embrayage accroche puis glisse ; la vibration enfle puis retombe. 0 désactive le broutement.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>De combien la vibration chute à chaque glissement de l'embrayage. À 0, elle reste constante.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Baisses de force aléatoires, comme avec des garnitures d'embrayage usées ou irrégulières. 0 est lisse.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Vibration restante quand la pédale est tenue immobile, comme en roulant au pas. 100 la garde entière, 0 l'arrête.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>À quel point l'accélérateur renforce la vibration de l'embrayage.</value></data>
 </root>

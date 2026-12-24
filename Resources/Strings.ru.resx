@@ -936,9 +936,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Блокировка колеса</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Режим стримера</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Автоматическая точка схватывания</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>До точки схватывания (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>После точки схватывания (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Конец хода (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Установка и настройка</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>База руля</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Педали</value></data>
@@ -1185,6 +1182,12 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Рывки (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Шероховатость (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Сила при удержании (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Нагрузка двигателя (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Влияние газа (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Макс.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Частота вибрации как доля оборотов двигателя. При 100 % 3000 об/мин дают 50 Гц, при 50 % — 25 Гц.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Сколько раз в секунду сцепление схватывает и проскальзывает; вибрация нарастает и спадает. 0 отключает рывки.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Насколько вибрация ослабевает при каждом проскальзывании сцепления. При 0 она остаётся ровной.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Случайные провалы силы, как при изношенных или неровных накладках сцепления. 0 — ровно.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Сколько вибрации остаётся, когда педаль удерживается неподвижно, например при движении ползком. 100 сохраняет всю, 0 останавливает.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Насколько нажатие газа усиливает вибрацию сцепления.</value></data>
 </root>

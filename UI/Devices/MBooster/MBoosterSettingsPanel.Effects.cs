@@ -280,7 +280,8 @@ namespace Azom.UI
             // Same gate as AzomPlugin.TryAutoBiteFeelCurve.
             bool clutchFeel = isClutch && (CurrentMBoosterController()?.IsAxisMotorized(_mboosterEffectPedalIndex) ?? false);
             MBoosterAutoBitePanel.Visibility = clutchFeel ? Visibility.Visible : Visibility.Collapsed;
-            MBoosterSegmentPanel.Visibility = clutchFeel ? Visibility.Visible : Visibility.Collapsed;
+            _mboosterSegmentsAvailable = clutchFeel;
+            UpdateMBoosterSegmentPanelVisibility();
 
             // Max Force/Deadzone slider bounds are role-scoped: Throttle and
             // Clutch are both much lighter springs than a brake's load cell,
@@ -350,7 +351,8 @@ namespace Azom.UI
             MBoosterEffectsPassiveNote.Visibility = Visibility.Collapsed;
             MBoosterLoadCellPanel.Visibility = Visibility.Visible;
             MBoosterAutoBitePanel.Visibility = Visibility.Visible;
-            MBoosterSegmentPanel.Visibility = Visibility.Visible;
+            _mboosterSegmentsAvailable = true;
+            UpdateMBoosterSegmentPanelVisibility();
             MBoosterTravelEndstopPanel.Visibility = Visibility.Visible;
             MBoosterDeadzoneMaxForcePanel.Visibility = Visibility.Visible;
             MBoosterNaturalFrictionPanel.Visibility = Visibility.Visible;

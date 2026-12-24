@@ -1002,9 +1002,6 @@ namespace Azom.Resources
         public static string LedDefaults_WheelLock => Get("LedDefaults_WheelLock");
         public static string SliderLabel_StreamerMode => Get("SliderLabel_StreamerMode");
         public static string Label_AutoBitePoint => Get("Label_AutoBitePoint");
-        public static string SliderLabel_AutoBiteBefore => Get("SliderLabel_AutoBiteBefore");
-        public static string SliderLabel_AutoBiteAfter => Get("SliderLabel_AutoBiteAfter");
-        public static string SliderLabel_AutoBiteEnd => Get("SliderLabel_AutoBiteEnd");
         public static string GuideCategory_Setup => Get("GuideCategory_Setup");
         public static string GuideCategory_Wheelbase => Get("GuideCategory_Wheelbase");
         public static string GuideCategory_Pedals => Get("GuideCategory_Pedals");
@@ -1243,5 +1240,11 @@ namespace Azom.Resources
         public static string SliderLabel_HoldStrength => Get("SliderLabel_HoldStrength");
         public static string SliderLabel_EngineLoad => Get("SliderLabel_EngineLoad");
         public static string Label_MaxForceUncap => Get("Label_MaxForceUncap");
+        public static string Tooltip_SegmentRpmFraction => Get("Tooltip_SegmentRpmFraction");
+        public static string Tooltip_SegmentJudderRate => Get("Tooltip_SegmentJudderRate");
+        public static string Tooltip_SegmentJudderDepth => Get("Tooltip_SegmentJudderDepth");
+        public static string Tooltip_SegmentRoughness => Get("Tooltip_SegmentRoughness");
+        public static string Tooltip_SegmentHoldStrength => Get("Tooltip_SegmentHoldStrength");
+        public static string Tooltip_SegmentEngineLoad => Get("Tooltip_SegmentEngineLoad");
     }
 }

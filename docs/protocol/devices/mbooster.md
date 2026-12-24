@@ -2528,7 +2528,7 @@ by the point the drag started on (the nodes renumber as the peak or Width
 moves): the node below the peak sets Width from its distance to the peak
 (within the 1..99 the end gaps leave) and Before from its height, the node
 above Width and After, the last point End, and on Manual the peak the bite
-point (X only; it stays at 100 %). The sliders follow. The other three nodes
+point (X only; it stays at 100 %). Nothing else sets these. The other three nodes
 are held and dimmed, as is the whole stored curve while On has no bite point.
 
 **Clutch effects on Manual.** ShakeIt's Clutch Bite Point and Clutch Engine Vibration trigger at Manual's bite point
@@ -2620,7 +2620,7 @@ and there is no vibration at all.
 | Stick-slip | Judder rate, Judder | grip rises over ¾ of a cycle, lets go in ¼; depth `j` |
 | Uneven facings | Roughness | ~22 keyframes/s noise takes up to `r` off |
 | Slip at a held pedal | Strength when still | `h + (1 − h) · moving` |
-| Torque through the clutch | Engine load | `1 − l + l · torque`; torque = 0 in neutral, else `0.5 + 0.5 · throttle` |
+| Torque through the clutch | Throttle influence (`EngineLoadPct`) | `1 − l + l · torque`; torque = 0 in neutral, else `0.5 + 0.5 · throttle` |
 
 They multiply with Intensity and the 0.10 amplitude ceiling of the other
 effects. `near` is 1 at the segment's nearest travel to the bite point and 0 at
@@ -2652,10 +2652,16 @@ peak→After, then up to four on each side (five in all). Moving the peak can ta
 a line from one side to the other; an effect on the outermost line of the side
 that lost one is kept but doesn't play until the line is back. The two sets are
 stored side by side in `SegmentEffects`, and only the shown curve's play. A click in the plot that
-grabs no point selects the segment above or below it (white). A segment with an
+grabs no point selects the segment above or below it (white); a click on the
+selected one deselects it. The effect controls show only while one is selected,
+and deselecting ends a running Test. None is selected at first, or once the curve
+shown no longer has the selected line. A segment with an
 effect on is drawn as a wave, the stronger one's where both are on: its height is
-the Intensity, and it tightens with the frequency (2..100 Hz, by ratio; Engine RPM
-as at 3000 rpm) (`MozaCurveEditor.ShowLines`).
+the Intensity, shaped along the segment by Build-up as in the model, and it
+tightens with the frequency (2..100 Hz, by ratio; Engine RPM as at 3000 rpm). An
+arrow at its right end means Press is on, at its left end Release
+(`MozaCurveEditor.ShowLines`). The settings the graph doesn't show have a
+`HelpTip`.
 
 #### Playback
 

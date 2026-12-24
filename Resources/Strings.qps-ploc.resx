@@ -933,9 +933,6 @@
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Paw lock</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Awoo Mode!</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Auto-chomp!</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Pre-chomp! (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Post-chomp! (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Last chomp! (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Woof Sniff!</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Grrowl Arf!</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Yip Yap!</value></data>
@@ -1182,6 +1179,12 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Shake-shake (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruffness (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Sit-stay strength (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Vroom-pull (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Zoom-pedal pull (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Arf</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>How much of the vroom goes in the buzz! At 100 %, 3000 rpm is 50 Hz of zoomies; at 50 %, 25 Hz!</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>How many grab-and-slip shakes per second, like a tug toy! 0 means no shake-shake!</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>How big each shake-shake is when the paws slip! 0 is a calm, steady pup!</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Random bumpy bits, like a well-chewed clutch! 0 is smooth as a belly rub!</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>How much wiggle is left when the paw does sit-stay! 100 keeps every wiggle, 0 is a very good statue!</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>How much the zoom-pedal adds to the clutch wiggles!</value></data>
 </root>

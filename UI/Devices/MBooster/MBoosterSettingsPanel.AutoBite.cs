@@ -14,7 +14,7 @@ namespace Azom.UI
     /// selected clutch's curve, the graph shows the curve the pedal gets and
     /// holds its points except the template's: Before and After drag Width (X)
     /// and their own force (Y), the last point End, and on Manual the peak the
-    /// bite point; the sliders follow. The presets are off, and Sensor Output
+    /// bite point. The presets are off, and Sensor Output
     /// Ratio stays at angle only. The stored curve is kept for when it's
     /// turned off.
     /// </summary>
@@ -57,27 +57,8 @@ namespace Azom.UI
         {
             var p = fx?.AutoBiteFeel;
             MBoosterAutoBiteMode.SelectedIndex = p?.Enabled != true ? AutoBiteOff : p.Manual ? AutoBiteManual : AutoBiteOn;
-            SeedAutoBiteSliders(p);
             ApplyMBoosterAutoBiteState(fx, showCurve: true);
             OpenMBoosterSegment(fx);
-        }
-
-        private void SeedAutoBiteSliders(MBoosterAutoBiteFeel? p)
-        {
-            SeedAutoBiteSlider(MBoosterAutoBiteWidthSlider, MBoosterAutoBiteWidthValue,
-                p?.WidthPct ?? MBoosterUiConstants.AutoBiteWidthDefaultPct);
-            SeedAutoBiteSlider(MBoosterAutoBiteBeforeSlider, MBoosterAutoBiteBeforeValue,
-                p?.BeforePct ?? MBoosterUiConstants.AutoBiteBeforeDefaultPct);
-            SeedAutoBiteSlider(MBoosterAutoBiteAfterSlider, MBoosterAutoBiteAfterValue,
-                p?.AfterPct ?? MBoosterUiConstants.AutoBiteAfterDefaultPct);
-            SeedAutoBiteSlider(MBoosterAutoBiteEndSlider, MBoosterAutoBiteEndValue,
-                p?.EndPct ?? MBoosterUiConstants.AutoBiteEndDefaultPct);
-        }
-
-        private static void SeedAutoBiteSlider(Slider slider, TextBox box, int v)
-        {
-            slider.Value = v;
-            SetValueText(box, ((int)Math.Round(slider.Value)).ToString());
         }
 
         /// <summary>Lock what the automatic curve owns, show the bite point, and
@@ -91,7 +72,6 @@ namespace Azom.UI
             MBoosterInputCurvePresetsPanel.IsEnabled = !held;
             MBoosterRatioSlider.IsEnabled = !active;
             MBoosterRatioValue.IsEnabled = !active;
-            MBoosterAutoBiteSettingsPanel.IsEnabled = fx?.AutoBiteFeel?.Enabled == true;
             if (active)
             {
                 MBoosterRatioSlider.Value = 0;
@@ -186,28 +166,6 @@ namespace Azom.UI
             ApplyMBoosterAutoDeadzone();
         }
 
-        private void MBoosterAutoBiteWidthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            _slider.Int(e.NewValue, MBoosterAutoBiteWidthValue, "", v => SetMBoosterAutoBite(p => p.WidthPct = v));
-
-        private void MBoosterAutoBiteBeforeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            _slider.Int(e.NewValue, MBoosterAutoBiteBeforeValue, "", v => SetMBoosterAutoBite(p => p.BeforePct = v));
-
-        private void MBoosterAutoBiteAfterSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            _slider.Int(e.NewValue, MBoosterAutoBiteAfterValue, "", v => SetMBoosterAutoBite(p => p.AfterPct = v));
-
-        private void MBoosterAutoBiteEndSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            _slider.Int(e.NewValue, MBoosterAutoBiteEndValue, "", v => SetMBoosterAutoBite(p => p.EndPct = v));
-
-        private void SetMBoosterAutoBite(Action<MBoosterAutoBiteFeel> set)
-        {
-            var s = CurrentMBoosterEffectTarget();
-            if (s == null) return;
-            set(s.AutoBiteFeel ??= new MBoosterAutoBiteFeel());
-            if (!MBoosterAutoBiteActive(s)) return;
-            PushMBoosterFeelCurve(s);
-            using (_suppressor.Begin()) ApplyMBoosterAutoBiteState(s, showCurve: false);
-        }
-
         // What a point of the shown automatic curve drags.
         private enum AutoBiteHandle { None, Before, Peak, After, End }
 
@@ -253,11 +211,7 @@ namespace Azom.UI
                     break;
             }
             if (was == (p.ManualBitePct, p.WidthPct, p.BeforePct, p.AfterPct, p.EndPct)) return;
-            using (_suppressor.Begin())
-            {
-                SeedAutoBiteSliders(p);
-                ApplyMBoosterAutoBiteState(s, showCurve: false);
-            }
+            using (_suppressor.Begin()) ApplyMBoosterAutoBiteState(s, showCurve: false);
             PushMBoosterFeelCurve(s);
             _plugin.SaveSettings();
         }

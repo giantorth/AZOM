@@ -941,9 +941,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Hjullåsing</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Strømmemodus</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Automatisk bitepunkt</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Før bitepunktet (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Etter bitepunktet (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Slutt på bevegelse (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Oppsett</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Rattbase</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedaler</value></data>
@@ -1190,6 +1187,12 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Risting (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruhet (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Styrke i ro (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorbelastning (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Gasspåvirkning (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Maks</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Vibrasjonsfrekvensen som andel av motorturtallet. Ved 100 % gir 3000 o/min 50 Hz, ved 50 % 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Hvor mange ganger i sekundet clutchen griper og slurer; vibrasjonen øker og slipper. 0 slår av ristingen.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Hvor mye vibrasjonen faller hver gang clutchen slurer. Ved 0 holder den seg jevn.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Tilfeldige fall i styrken, som med slitte eller ujevne clutchbelegg. 0 er jevnt.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Hvor mye vibrasjon som er igjen når pedalen holdes i ro, som ved kryping. 100 beholder alt, 0 stopper den.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Hvor mye gasspådraget forsterker clutchvibrasjonen.</value></data>
 </root>

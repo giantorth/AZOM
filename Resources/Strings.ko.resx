@@ -935,9 +935,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>휠 잠김</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>스트리머 모드</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>자동 물림점</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>물림점 이전 (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>물림점 이후 (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>이동 종료 (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>설치 및 설정</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>휠베이스</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>페달</value></data>
@@ -1184,6 +1181,12 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>저더 (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>거칠기 (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>정지 시 강도 (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>엔진 부하 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>스로틀 영향 (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>최대</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>엔진 회전수에 대한 진동 주파수의 비율입니다. 100 %이면 3000 rpm에서 50 Hz, 50 %이면 25 Hz입니다.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>클러치가 1초에 몇 번 붙었다 미끄러지는지를 정합니다. 진동이 커졌다 풀리는 느낌입니다. 0이면 저더가 꺼집니다.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>클러치가 미끄러질 때마다 진동이 얼마나 약해지는지를 정합니다. 0이면 일정하게 유지됩니다.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>마모되거나 고르지 않은 클러치 마찰재처럼 강도가 불규칙하게 떨어집니다. 0이면 매끄럽습니다.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>서행할 때처럼 페달을 가만히 유지하는 동안 남는 진동의 양입니다. 100이면 그대로 유지되고 0이면 멈춥니다.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>스로틀 입력이 클러치 진동을 얼마나 키우는지 정합니다.</value></data>
 </root>

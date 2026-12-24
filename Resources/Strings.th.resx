@@ -935,9 +935,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>ล้อล็อก</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>โหมดสตรีมเมอร์</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>จุดจับคลัตช์อัตโนมัติ</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>ก่อนจุดจับ (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>หลังจุดจับ (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>สุดระยะเหยียบ (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>การติดตั้งและตั้งค่า</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>ฐานพวงมาลัย</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>แป้นเหยียบ</value></data>
@@ -1184,6 +1181,12 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>การสั่นกระตุก (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>ความหยาบ (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>ความแรงเมื่อหยุดนิ่ง (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>ภาระเครื่องยนต์ (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>อิทธิพลของคันเร่ง (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>สูงสุด</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>ความถี่การสั่นเป็นสัดส่วนของรอบเครื่องยนต์ ที่ 100 % รอบ 3000 rpm จะได้ 50 Hz และที่ 50 % จะได้ 25 Hz</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>จำนวนครั้งต่อวินาทีที่คลัตช์จับแล้วลื่น รู้สึกเป็นการสั่นที่แรงขึ้นแล้วคลายลง ค่า 0 คือปิดการสั่นกระตุก</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>การสั่นลดลงมากแค่ไหนทุกครั้งที่คลัตช์ลื่น ค่า 0 คือสั่นสม่ำเสมอ</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>ความแรงลดลงแบบสุ่ม เหมือนผ้าคลัตช์ที่สึกหรือไม่เรียบ ค่า 0 คือเรียบ</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>การสั่นที่เหลืออยู่เมื่อค้างแป้นไว้นิ่ง ๆ เช่นตอนปล่อยรถไหลช้า ๆ ค่า 100 คงไว้ทั้งหมด ค่า 0 คือหยุดสั่น</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>การเหยียบคันเร่งเพิ่มการสั่นของคลัตช์มากแค่ไหน</value></data>
 </root>

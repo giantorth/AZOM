@@ -936,9 +936,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Radblockade</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Streamer-Modus</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Automatischer Schleifpunkt</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Vor dem Schleifpunkt (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Nach dem Schleifpunkt (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Ende des Pedalwegs (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Einrichtung</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Lenkradbasis</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedale</value></data>
@@ -1185,6 +1182,12 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Rupfen (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rauheit (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Stärke bei Stillstand (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorlast (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Gaseinfluss (%)</value></data>
   <data name="Label_MaxForceUncap" xml:space="preserve"><value>Max.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Vibrationsfrequenz als Anteil der Motordrehzahl. Bei 100 % ergeben 3000 U/min 50 Hz, bei 50 % 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Wie oft pro Sekunde die Kupplung greift und rutscht; die Vibration schwillt dabei an und lässt nach. 0 schaltet das Rupfen aus.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Wie stark die Vibration bei jedem Rutschen der Kupplung abfällt. Bei 0 bleibt sie gleichmäßig.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Zufällige Einbrüche der Stärke, wie bei verschlissenen oder unebenen Kupplungsbelägen. 0 ist glatt.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Wie viel Vibration bleibt, wenn das Pedal still gehalten wird, etwa beim Kriechen. 100 behält alles, 0 stoppt sie.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Wie stark die Gaspedalstellung die Kupplungsvibration verstärkt.</value></data>
 </root>
