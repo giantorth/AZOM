@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>옵션</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>도움말</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>연결 안 됨</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>새로 고침</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>트리거 입력 레벨</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>진동 감쇠</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>장치에서 읽기</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>설정</value></data>
+  <data name="Section_General" xml:space="preserve"><value>일반</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>게임</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>햅틱</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>고급</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>시작 시 프로필 설정 적용</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>대시보드 텔레메트리</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>연결 시 대시보드 업로드</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>휠에서 대시보드 다운로드</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>모든 탭 표시 (고급)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>장치 정의</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>모든 탭 표시</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>모든 정의 다시 배포</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>PID {2}에 대해 {1}개 중 {0}개의 정의를 기록했습니다. 적용하려면 SimHub를 다시 시작하세요.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>초기화</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>모든 설정 및 프로필 지우기</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>모든 플러그인 설정과 프로필이 기본값으로 초기화됩니다.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>대시보드 업로드</value></data>
@@ -421,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// 유휴 시간 초과 후 휠에 표시되는 내용</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>속도</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>색상</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>언어</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>언어</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>변경하려면 재시작이 필요합니다.</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>PitHouse 프리셋 가져오기</value></data>

@@ -25,6 +25,7 @@ All notable changes to the AZOM plugin are documented here.
 ## Changed
 
 - **Updates have their own tab;** moved out of Options, with an icon on the tab while an update is available, and the update notice's Open release notes button goes there from every page.
+- **Options are grouped by purpose;** General, Games, Haptics and Wheels cards, with rarely used switches, redeploy and reset in a collapsed Advanced card.
 - **The plugin is now `AzomPlugin.dll`;** it replaces `MozaPlugin.dll`, which it retires on first start, and imports the 1.x settings.
 - **Properties and actions are named `AzomPlugin.<Name>`;** the 1.x names `MozaPlugin.AZOM.<Name>` keep working, so existing mappings, dashboards and formulas need no changes.
 - **Device warnings on the plugin page moved to the Status tab;** one line above the tabs counts the devices needing attention.

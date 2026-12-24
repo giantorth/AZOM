@@ -15,7 +15,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Alternativer</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Hjelp</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Frakoblet</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>OPPDATER</value></data>
@@ -158,16 +157,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Utløsernivå</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Vibrasjonsavklinging</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LES FRA ENHET</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>INNSTILLINGER</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Generelt</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Spill</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Haptikk</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Avansert</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Bruk profilinnstillinger ved start</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD-TELEMETRI</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Last opp dashboard ved tilkobling</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Last ned dashboard fra rattet</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Vis alle faner (avansert)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>ENHETSDEFINISJONER</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Vis alle faner</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>DISTRIBUER ALLE DEFINISJONER PÅ NYTT</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Skrev {0} av {1} definisjoner for PID {2}. Start SimHub på nytt for å ta dem i bruk.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>TILBAKESTILL</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>TØM ALLE INNSTILLINGER OG PROFILER</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Dette tilbakestiller alle plugin-innstillinger og profiler til standardverdiene.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>DASHBOARD-OPPLASTING</value></data>
@@ -426,7 +426,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// hva rattet viser etter at tomgangs-timeouten utløper</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Hastighet</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Farge</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>SPRÅK</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Språk</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Krever omstart ved endring.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->

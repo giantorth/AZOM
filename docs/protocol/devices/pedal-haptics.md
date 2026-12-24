@@ -210,7 +210,7 @@ the brake bar at 100 % while the S12's HID went unread.
 
 ## How the plugin uses this
 
-**Options > S12 pedal haptics** picks what drives the unit:
+**Options › Haptics › Pedal haptics** picks what drives the unit:
 **Plugin S12 tab**, **ShakeIt per pedal** or **ShakeIt combined**
 (`PedalHapticsSource` + `PedalHapticsCombinedDevice`). ShakeIt is the default. Both sources
 write the same slots, so exactly one does: with the plugin tab chosen the

@@ -13,7 +13,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Opzioni</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Aiuto</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Disconnesso</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>AGGIORNA</value></data>
@@ -156,16 +155,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Livello di attivazione</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Decadimento della vibrazione</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LEGGI DAL DISPOSITIVO</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>IMPOSTAZIONI</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Generale</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Giochi</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Aptica</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Avanzate</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Applica impostazioni profilo all'avvio</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRIA DASHBOARD</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Carica dashboard alla connessione</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Scarica dashboard dal volante</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostra tutte le schede (avanzato)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>DEFINIZIONI DISPOSITIVO</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostra tutte le schede</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>RIDISTRIBUISCI TUTTE LE DEFINIZIONI</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Scritte {0} di {1} definizioni per il PID {2}. Riavvia SimHub per applicarle.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>RIPRISTINO</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>CANCELLA TUTTE LE IMPOSTAZIONI &amp; I PROFILI</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Questa operazione ripristinerà tutte le impostazioni e i profili del plugin ai valori predefiniti.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>CARICAMENTO DASHBOARD</value></data>
@@ -424,7 +424,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// cosa mostra il volante dopo il timeout di inattività</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Velocità</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Colore</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>LINGUA</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Lingua</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Richiede il riavvio dopo la modifica.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->

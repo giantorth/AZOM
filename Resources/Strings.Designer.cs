@@ -251,7 +251,10 @@ namespace Azom.Resources
         public static string Button_DeleteCustomEffect => Get("Button_DeleteCustomEffect");
         public static string DefaultName_CustomEffect => Get("DefaultName_CustomEffect");
         public static string Button_ReadFromDevice => Get("Button_ReadFromDevice");
-        public static string Section_Settings => Get("Section_Settings");
+        public static string Section_General => Get("Section_General");
+        public static string Section_Games => Get("Section_Games");
+        public static string Section_Haptics => Get("Section_Haptics");
+        public static string Section_Advanced => Get("Section_Advanced");
         public static string SliderLabel_ApplyProfileOnLaunch => Get("SliderLabel_ApplyProfileOnLaunch");
         public static string SliderLabel_KeepaliveTimeout => Get("SliderLabel_KeepaliveTimeout");
         public static string Hint_KeepaliveTimeout => Get("Hint_KeepaliveTimeout");
@@ -259,13 +262,10 @@ namespace Azom.Resources
         public static string Label_UploadDashboardOnConnect => Get("Label_UploadDashboardOnConnect");
         public static string Label_DownloadDashboardsFromWheel => Get("Label_DownloadDashboardsFromWheel");
         public static string SliderLabel_ShowAllTabs => Get("SliderLabel_ShowAllTabs");
-        public static string Section_DeviceDefinitions => Get("Section_DeviceDefinitions");
         public static string Button_RedeployDefinitions => Get("Button_RedeployDefinitions");
         public static string Status_RedeployedFmt => Get("Status_RedeployedFmt");
-        public static string Section_Reset => Get("Section_Reset");
         public static string Button_ClearAllSettings => Get("Button_ClearAllSettings");
         public static string Hint_ClearAllSettingsWarning => Get("Hint_ClearAllSettingsWarning");
-        public static string Section_Language => Get("Section_Language");
         public static string SliderLabel_Language => Get("SliderLabel_Language");
         public static string Hint_LanguageChangeRestart => Get("Hint_LanguageChangeRestart");
         public static string Section_DashboardUpload => Get("Section_DashboardUpload");
@@ -581,7 +581,6 @@ namespace Azom.Resources
         public static string Sdk_Status_Starting => Get("Sdk_Status_Starting");
         public static string Sdk_Status_Stopped => Get("Sdk_Status_Stopped");
         public static string Sdk_Status_RunningPid => Get("Sdk_Status_RunningPid");
-        public static string Section_Sdk => Get("Section_Sdk");
         public static string Label_StubManager => Get("Label_StubManager");
         public static string Status_ExportedTo => Get("Status_ExportedTo");
         public static string Status_CalibrationSent => Get("Status_CalibrationSent");

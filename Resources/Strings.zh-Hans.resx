@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>选项</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>帮助</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>刷新</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>触发输入电平</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>振动衰减</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>从设备读取</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Section_General" xml:space="preserve"><value>常规</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>游戏</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>触觉</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>高级</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>启动时应用配置文件设置</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>仪表盘遥测</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>连接时上传仪表盘</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>从方向盘下载仪表盘</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>显示所有选项卡（高级）</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>设备定义</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>显示所有选项卡</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>重新部署所有定义</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>已为 PID {2} 写入 {1} 个定义中的 {0} 个。请重启 SimHub 以生效。</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>重置</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>清除所有设置与配置文件</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>此操作会将所有插件设置和配置文件恢复为默认值。</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>仪表盘上传</value></data>
@@ -421,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// 闲置超时后方向盘所显示的画面</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>速度</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>颜色</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>语言</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>语言</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>更改后需要重启。</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->

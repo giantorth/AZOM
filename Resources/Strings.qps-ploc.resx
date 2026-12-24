@@ -16,7 +16,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>GRRR!!</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>Bork!</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Arf!</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>ARF!!</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Wuff!</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Bark!</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>GRRR!!</value></data>
@@ -179,16 +178,17 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>Yap!</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>Woof!</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>WOOF!!</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>WOOF!!</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Bork!</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Fetch!</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Grr Yip!</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Awoo!</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Yowl Bork!</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Yowl!</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Wuff!</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Snarf!</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>GRRR!!</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>AWOO!!</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Howl Wan Barff Woof Bark {0} Howl Grr Snarf Barff Yip {1} Arf Barff Bork Grrowl Yowff {2} Boof Yap Howl Barff Bork!</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>GRRR!!</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Boof Wuff Wroof Rrrf!</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>YAP!!</value></data>
@@ -447,7 +447,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>Ruff Woof Boof!</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Bork!</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Yap!</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>WROOF!!</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Arf!</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Grr Awoo Bork!</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>Boof!</value></data>

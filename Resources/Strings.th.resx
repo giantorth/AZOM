@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>ตัวเลือก</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>ความช่วยเหลือ</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>ตัดการเชื่อมต่อ</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>รีเฟรช</value></data>
@@ -174,16 +173,17 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>ลบเอฟเฟกต์</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>เอฟเฟกต์กำหนดเอง</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>อ่านจากอุปกรณ์</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>การตั้งค่า</value></data>
+  <data name="Section_General" xml:space="preserve"><value>ทั่วไป</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>เกม</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>แฮปติก</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>ขั้นสูง</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>ใช้การตั้งค่าโปรไฟล์เมื่อเริ่มโปรแกรม</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>เทเลเมทรีแดชบอร์ด</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>อัปโหลดแดชบอร์ดเมื่อเชื่อมต่อ</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>ดาวน์โหลดแดชบอร์ดจากพวงมาลัย</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>แสดงแท็บทั้งหมด (ขั้นสูง)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>นิยามอุปกรณ์</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>แสดงแท็บทั้งหมด</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>ปรับใช้นิยามทั้งหมดใหม่</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>เขียนนิยามแล้ว {0} จาก {1} รายการสำหรับ PID {2} รีสตาร์ท SimHub เพื่อให้มีผล</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>รีเซ็ต</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ล้างการตั้งค่าและโปรไฟล์ทั้งหมด</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>การดำเนินการนี้จะรีเซ็ตการตั้งค่าปลั๊กอินและโปรไฟล์ทั้งหมดเป็นค่าเริ่มต้น</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>อัปโหลดแดชบอร์ด</value></data>
@@ -442,7 +442,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// สิ่งที่พวงมาลัยแสดงหลังหมดเวลาว่าง</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>ความเร็ว</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>สี</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>ภาษา</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>ภาษา</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>ต้องรีสตาร์ทหลังเปลี่ยน</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>นำเข้าพรีเซ็ต PitHouse</value></data>

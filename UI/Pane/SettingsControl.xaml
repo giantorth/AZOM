@@ -1906,9 +1906,9 @@
             <TabItem x:Name="OptionsTab" Header="{x:Static res:Strings.TabHeader_Options}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
                     <!-- Every row is a label/control Grid whose label column joins a
-                         SharedSizeGroup: OptLabelL for left-column cards (Settings,
-                         Device definitions), OptLabelR for right-column cards (Language, SDK),
-                         so controls line up down each column at the widest label instead of drifting with each label's length. -->
+                         SharedSizeGroup, so controls line up at the widest label:
+                         OptLabelL down the left column, OptLabelR down the right,
+                         OptLabelW for the full-width Advanced card. -->
                     <StackPanel Grid.IsSharedSizeScope="True">
 
                         <Grid>
@@ -1918,16 +1918,22 @@
                             </Grid.ColumnDefinitions>
 
                             <ctrl:SectionCard Grid.Column="0" Margin="0,0,7,14"
-                                              Title="{x:Static res:Strings.Section_Settings}" Icon="{StaticResource IconBolt}">
+                                              Title="{x:Static res:Strings.Section_General}" Icon="{StaticResource IconOptions}">
                                 <StackPanel>
                                     <Grid Margin="0,8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ApplyProfileOnLaunch}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="AutoApplyProfileCheck" VerticalAlignment="Center"
-                                                  Checked="AutoApplyProfileCheck_Changed" Unchecked="AutoApplyProfileCheck_Changed"/>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_Language}" Style="{StaticResource SliderLabel}"/>
+                                        <ComboBox Grid.Column="1" x:Name="LanguageCombo" Width="200" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                  SelectionChanged="LanguageCombo_Changed"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.Hint_LanguageChangeRestart}"
+                                                   Style="{StaticResource MutedHintText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
                                     <!-- Items are built from MainTabs in code (InitDefaultTabCombo). -->
                                     <Grid Margin="0,8">
@@ -1944,10 +1950,70 @@
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ApplyProfileOnLaunch}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="AutoApplyProfileCheck" VerticalAlignment="Center"
+                                                  Checked="AutoApplyProfileCheck_Changed" Unchecked="AutoApplyProfileCheck_Changed"/>
+                                    </Grid>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
                                         <TextBlock Text="{x:Static res:Strings.SliderLabel_StreamerMode}" Style="{StaticResource SliderLabel}"/>
                                         <ctrl:OffOnToggle Grid.Column="1" x:Name="StreamerModeCheck" VerticalAlignment="Center"
                                                   Checked="StreamerModeCheck_Changed" Unchecked="StreamerModeCheck_Changed"/>
                                     </Grid>
+                                </StackPanel>
+                            </ctrl:SectionCard>
+
+                            <ctrl:SectionCard Grid.Column="1" Margin="7,0,0,14"
+                                              Title="{x:Static res:Strings.Section_Games}" Icon="{StaticResource IconGame}">
+                                <StackPanel>
+                                    <!-- Wheelbase compat mode (main dev 0x12, group 0x1F cmd 19/23).
+                                         Persistent base-side state, read back from the device
+                                         rather than stored in settings — so the toggle shows what
+                                         the base actually holds, including a value PitHouse set. -->
+                                    <Grid x:Name="ForzaCompatRow" Margin="0,8" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ForzaCompatMode}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="ForzaCompatCheck" VerticalAlignment="Center"
+                                                  Checked="ForzaCompatCheck_Changed" Unchecked="ForzaCompatCheck_Changed"/>
+                                    </Grid>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableCoapServer}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="SdkEmulationEnabledCheck" VerticalAlignment="Center"
+                                                  Checked="SdkEmulationEnabledCheck_Changed" Unchecked="SdkEmulationEnabledCheck_Changed"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SdkCoapStatusText" Text=""
+                                                   Style="{StaticResource MutedHintText}"
+                                                   FontFamily="{StaticResource FontMono}"
+                                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </StackPanel>
+                            </ctrl:SectionCard>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Shown while any of its rows is; Wheels takes the full width
+                                 without it (ApplyOptionsDeviceRowVisibility). -->
+                            <ctrl:SectionCard x:Name="HapticsCard" Grid.Column="0" Visibility="Collapsed" Margin="0,0,7,14"
+                                              Title="{x:Static res:Strings.Section_Haptics}" Icon="{StaticResource IconDamper}">
+                                <StackPanel>
                                     <!-- Status line (firmware note) is long and wraps under the selector. -->
                                     <Grid x:Name="WheelbaseLfeSourceRow" Margin="0,4" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
@@ -1969,16 +2035,6 @@
                                         <TextBlock x:Name="WheelbaseLfeSourceStatusText" Text="" Grid.Row="1" Grid.Column="1" Visibility="Collapsed"
                                                    Style="{StaticResource MutedHintText}"
                                                    Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    </Grid>
-                                    <!-- Covers both LFE sources and the classic gearshift bump. -->
-                                    <Grid x:Name="PauseHapticsWithoutWheelRow" Margin="0,8" Visibility="Collapsed">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_PauseHapticsWithoutWheel}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="PauseHapticsWithoutWheelCheck" VerticalAlignment="Center"
-                                                  Checked="PauseHapticsWithoutWheelCheck_Changed" Unchecked="PauseHapticsWithoutWheelCheck_Changed"/>
                                     </Grid>
                                     <!-- What drives the S12: the plugin's S12 tab, or ShakeIt
                                          as one device per pedal / one combined device. -->
@@ -2027,32 +2083,29 @@
                                                    Style="{StaticResource MutedHintText}"
                                                    Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
-                                    <Grid x:Name="Ab9DetectionRow" Margin="0,8" Visibility="Collapsed">
+                                    <!-- Covers both LFE sources and the classic gearshift bump. -->
+                                    <Grid x:Name="PauseHapticsWithoutWheelRow" Margin="0,8" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_Ab9Detection}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="Ab9DetectionCheck" VerticalAlignment="Center"
-                                                  Checked="Ab9DetectionCheck_Changed" Unchecked="Ab9DetectionCheck_Changed"/>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_PauseHapticsWithoutWheel}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="PauseHapticsWithoutWheelCheck" VerticalAlignment="Center"
+                                                  Checked="PauseHapticsWithoutWheelCheck_Changed" Unchecked="PauseHapticsWithoutWheelCheck_Changed"/>
                                     </Grid>
-                                    <!-- Wheelbase compat mode (main dev 0x12, group 0x1F cmd 19/23).
-                                         Persistent base-side state, read back from the device
-                                         rather than stored in settings — so the toggle shows what
-                                         the base actually holds, including a value PitHouse set. -->
-                                    <Grid x:Name="ForzaCompatRow" Margin="0,8" Visibility="Collapsed">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ForzaCompatMode}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="ForzaCompatCheck" VerticalAlignment="Center"
-                                                  Checked="ForzaCompatCheck_Changed" Unchecked="ForzaCompatCheck_Changed"/>
-                                    </Grid>
+                                </StackPanel>
+                            </ctrl:SectionCard>
+
+                            <!-- LED keepalive, and wheels of one model each on their own
+                                 device (docs/multi-wheel-same-model.md). The rim list is
+                                 built in SettingsControl.WheelDevices.cs. -->
+                            <ctrl:SectionCard x:Name="WheelsCard" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,14"
+                                              Title="{x:Static res:Strings.Section_WheelDevices}" Icon="{StaticResource IconWheelSpin}">
+                                <StackPanel>
                                     <Grid Margin="0,4">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*" MaxWidth="420"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions>
@@ -2068,71 +2121,67 @@
                                                    Text="{x:Static res:Strings.Hint_KeepaliveTimeout}"
                                                    Style="{StaticResource MutedHintText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_MultipleWheelsPerModel}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="MultipleWheelsCheck" VerticalAlignment="Center"
+                                                  Checked="MultipleWheelsCheck_Changed" Unchecked="MultipleWheelsCheck_Changed"/>
+                                    </Grid>
+                                    <Grid x:Name="WheelDevicesList" Margin="0,4,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </ctrl:SectionCard>
-
-                            <!-- Language + SDK stacked beside Settings; SDK fills the
-                                 remaining height so both columns end level. -->
-                            <Grid Grid.Column="1" Margin="7,0,0,0">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-
-                                <ctrl:SectionCard Grid.Row="0" Margin="0,0,0,14"
-                                                  Title="{x:Static res:Strings.Section_Language}" Icon="{StaticResource IconBolt}">
-                                    <StackPanel>
-                                        <Grid Margin="0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_Language}" Style="{StaticResource SliderLabel}"/>
-                                            <ComboBox Grid.Column="1" x:Name="LanguageCombo" Width="200" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                      SelectionChanged="LanguageCombo_Changed"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.Hint_LanguageChangeRestart}"
-                                                       Style="{StaticResource MutedHintText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </ctrl:SectionCard>
-
-                                <ctrl:SectionCard Grid.Row="1" Margin="0,0,0,14"
-                                                  Title="{x:Static res:Strings.Section_Sdk}" Icon="{StaticResource IconBolt}">
-                                    <StackPanel>
-                                        <Grid Margin="0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableCoapServer}" Style="{StaticResource SliderLabel}"/>
-                                            <ctrl:OffOnToggle Grid.Column="1" x:Name="SdkEmulationEnabledCheck" VerticalAlignment="Center"
-                                                      Checked="SdkEmulationEnabledCheck_Changed" Unchecked="SdkEmulationEnabledCheck_Changed"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SdkCoapStatusText" Text=""
-                                                       Style="{StaticResource MutedHintText}"
-                                                       FontFamily="{StaticResource FontMono}"
-                                                       Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                        </Grid>
-                                        <Grid Margin="0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableUdpControl}" Style="{StaticResource SliderLabel}"/>
-                                            <ctrl:OffOnToggle Grid.Column="1" x:Name="UdpControlEnabledCheck" VerticalAlignment="Center"
-                                                      Checked="UdpControlEnabledCheck_Changed" Unchecked="UdpControlEnabledCheck_Changed"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </ctrl:SectionCard>
-                            </Grid>
                         </Grid>
+
+                        <ctrl:SectionCard IsCollapsible="True" IsExpanded="False" Margin="0,0,0,14"
+                                          Title="{x:Static res:Strings.Section_Advanced}" Icon="{StaticResource IconMisc}">
+                            <StackPanel>
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableUdpControl}" Style="{StaticResource SliderLabel}"/>
+                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="UdpControlEnabledCheck" VerticalAlignment="Center"
+                                              Checked="UdpControlEnabledCheck_Changed" Unchecked="UdpControlEnabledCheck_Changed"/>
+                                </Grid>
+                                <Grid x:Name="Ab9DetectionRow" Margin="0,8" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_Ab9Detection}" Style="{StaticResource SliderLabel}"/>
+                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="Ab9DetectionCheck" VerticalAlignment="Center"
+                                              Checked="Ab9DetectionCheck_Changed" Unchecked="Ab9DetectionCheck_Changed"/>
+                                </Grid>
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_ShowAllTabs}" Style="{StaticResource SliderLabel}"/>
+                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="ShowAllTabsCheck" VerticalAlignment="Center"
+                                              Checked="ShowAllTabsCheck_Changed" Unchecked="ShowAllTabsCheck_Changed"/>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button x:Name="RedeployDefinitionsButton" Content="{x:Static res:Strings.Button_RedeployDefinitions}"
+                                            Click="RedeployDefinitionsButton_Click" MinWidth="120"/>
+                                    <TextBlock x:Name="RedeployDefinitionsStatusText" Text=""
+                                               Style="{StaticResource MutedHintText}"
+                                               VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Separator Margin="0,16,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8">
+                                    <Button x:Name="ClearAllSettingsButton" Content="{x:Static res:Strings.Button_ClearAllSettings}"
+                                            Style="{StaticResource MozaButtonDanger}"
+                                            Click="ClearAllSettingsButton_Click"/>
+                                </StackPanel>
+                                <TextBlock Text="{x:Static res:Strings.Hint_ClearAllSettingsWarning}"
+                                           Style="{StaticResource MutedHintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </ctrl:SectionCard>
 
                         <!-- Hidden: dashboard upload/download UI collapsed while the feature is
                              in development. Runtime values are forced off in AzomPlugin; the
@@ -2145,67 +2194,6 @@
                             <ctrl:OffOnToggle x:Name="DownloadDashboardCheck" Content="{x:Static res:Strings.Label_DownloadDashboardsFromWheel}"
                                       Margin="0,8,0,4" Checked="DownloadDashboard_Changed" Unchecked="DownloadDashboard_Changed"/>
                         </StackPanel>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <ctrl:SectionCard Grid.Column="0" Margin="0,0,7,14"
-                                              Title="{x:Static res:Strings.Section_DeviceDefinitions}" Icon="{StaticResource IconRefresh}">
-                                <StackPanel>
-                                    <Grid Margin="0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ShowAllTabs}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="ShowAllTabsCheck" VerticalAlignment="Center"
-                                                  Checked="ShowAllTabsCheck_Changed" Unchecked="ShowAllTabsCheck_Changed"/>
-                                    </Grid>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <Button x:Name="RedeployDefinitionsButton" Content="{x:Static res:Strings.Button_RedeployDefinitions}"
-                                                Click="RedeployDefinitionsButton_Click" MinWidth="120"/>
-                                        <TextBlock x:Name="RedeployDefinitionsStatusText" Text=""
-                                                   Style="{StaticResource MutedHintText}"
-                                                   VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-
-                            <ctrl:SectionCard Grid.Column="1" Margin="7,0,0,14"
-                                              Title="{x:Static res:Strings.Section_Reset}" Icon="{StaticResource IconAlert}">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8">
-                                        <Button x:Name="ClearAllSettingsButton" Content="{x:Static res:Strings.Button_ClearAllSettings}"
-                                                Style="{StaticResource MozaButtonDanger}"
-                                                Click="ClearAllSettingsButton_Click"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{x:Static res:Strings.Hint_ClearAllSettingsWarning}"
-                                               Style="{StaticResource MutedHintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-                        </Grid>
-
-                        <!-- Wheels of one model each on their own device
-                             (docs/multi-wheel-same-model.md). The rim list is built in
-                             SettingsControl.WheelDevices.cs. -->
-                        <ctrl:SectionCard Margin="0,0,0,14"
-                                          Title="{x:Static res:Strings.Section_WheelDevices}" Icon="{StaticResource IconWheelSpin}">
-                            <StackPanel>
-                                <Grid Margin="0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_MultipleWheelsPerModel}" Style="{StaticResource SliderLabel}"/>
-                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="MultipleWheelsCheck" VerticalAlignment="Center"
-                                              Checked="MultipleWheelsCheck_Changed" Unchecked="MultipleWheelsCheck_Changed"/>
-                                </Grid>
-                                <Grid x:Name="WheelDevicesList" Margin="0,4,0,0" Visibility="Collapsed"/>
-                            </StackPanel>
-                        </ctrl:SectionCard>
 
                     </StackPanel>
                 </ScrollViewer>

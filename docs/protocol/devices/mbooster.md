@@ -860,7 +860,7 @@ flowing throughout, as Pit House's does.
 
 ## ShakeIt output
 
-Options › mBooster vibrations picks the source: the plugin's mBooster tab or
+Options › Haptics › mBooster picks the source: the plugin's mBooster tab or
 SimHub ShakeIt (`AzomPluginSettings.MBoosterHapticsSource`, global, not per
 profile). Exactly one drives the vibrations; G-Force and Brake Fade stay
 plugin-driven in both modes because ShakeIt has no equivalent for a travel

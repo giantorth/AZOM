@@ -17,7 +17,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Options</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Help</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>REFRESH</value></data>
@@ -181,16 +180,17 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>Delete Effect</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>Custom Effect</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>READ FROM DEVICE</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>SETTINGS</value></data>
+  <data name="Section_General" xml:space="preserve"><value>General</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Games</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Haptics</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Apply profile settings on launch</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD TELEMETRY</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Upload dashboard on connect</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Download dashboards from wheel</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Show all tabs (advanced)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>DEVICE DEFINITIONS</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Show all tabs</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>REDEPLOY ALL DEFINITIONS</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Wrote {0} of {1} definitions for PID {2}. Restart SimHub to pick them up.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>RESET</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>CLEAR ALL SETTINGS &amp; PROFILES</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>This will reset all plugin settings and profiles to their defaults.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>DASHBOARD UPLOAD</value></data>
@@ -449,7 +449,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// what the wheel shows after the idle timeout elapses</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Speed</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Color</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>LANGUAGE</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Requires restart on change.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
