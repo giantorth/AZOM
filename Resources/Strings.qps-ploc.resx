@@ -1183,4 +1183,5 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruffness (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Sit-stay strength (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Vroom-pull (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Arf</value></data>
 </root>

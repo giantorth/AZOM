@@ -1191,4 +1191,5 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruhet (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Styrke i ro (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorbelastning (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Maks</value></data>
 </root>

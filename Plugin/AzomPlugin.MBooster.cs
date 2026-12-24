@@ -232,7 +232,7 @@ namespace Azom
                 && c.CurveY == null && c.CurveX == null && c.HardwareCurveY == null
                 && c.SensorOutputRatioPct < 0 && c.MaxThresholdKg < 0
                 && c.InputCurveY == null && c.InputCurveX == null && c.InputCurveEndY < 0
-                && c.DeadzoneKg < 0 && c.MaxForceKg < 0
+                && c.DeadzoneKg < 0 && c.MaxForceKg < 0 && c.MaxForceUncapped == null
                 && c.TravelStartMm < 0 && c.TravelEndMm < 0
                 && c.EndstopFrontStiffness < 0 && c.EndstopEndStiffness < 0
                 && c.NaturalFrictionPct < 0
@@ -333,6 +333,9 @@ namespace Azom
             Flt("InputCurveEndY", () => into.InputCurveEndY, v => into.InputCurveEndY = v, from.InputCurveEndY);
             Flt("DeadzoneKg", () => into.DeadzoneKg, v => into.DeadzoneKg = v, from.DeadzoneKg);
             Flt("MaxForceKg", () => into.MaxForceKg, v => into.MaxForceKg = v, from.MaxForceKg);
+            if (into.MaxForceUncapped == null) into.MaxForceUncapped = from.MaxForceUncapped;
+            else if (from.MaxForceUncapped != null && from.MaxForceUncapped != into.MaxForceUncapped)
+                conflicts.Add(label + "MaxForceUncapped");
             Flt("TravelStartMm", () => into.TravelStartMm, v => into.TravelStartMm = v, from.TravelStartMm);
             Flt("TravelEndMm", () => into.TravelEndMm, v => into.TravelEndMm = v, from.TravelEndMm);
             Flt("EndstopFrontStiffness", () => into.EndstopFrontStiffness, v => into.EndstopFrontStiffness = v, from.EndstopFrontStiffness);

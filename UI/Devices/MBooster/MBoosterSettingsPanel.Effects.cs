@@ -311,8 +311,9 @@ namespace Azom.UI
                 bool motorized = CurrentMBoosterController()?.IsAxisMotorized(_mboosterEffectPedalIndex) ?? true;
                 MBoosterUiConstants.ForceRanges(motorized,
                     out float mfMin, out float mfMax, out float dzMin, out float dzMax);
-                MBoosterMaxForceSlider.Minimum = mfMin;
-                MBoosterMaxForceSlider.Maximum = mfMax;
+                var fx = PeekMBoosterEffectTarget();
+                bool uncapped = MBoosterCurveMath.IsMaxForceUncapped(fx, MBoosterSelectedPedalRole());
+                if (SetMBoosterMaxForceRange(mfMin, mfMax, uncapped)) ShowMBoosterMaxForce(fx);
                 MBoosterDeadzoneSlider.Minimum = dzMin;
                 MBoosterDeadzoneSlider.Maximum = dzMax;
                 UpdateMBoosterFeelAxis();
@@ -367,8 +368,8 @@ namespace Azom.UI
             // runs with show-all-tabs while real hardware is attached.
             using (_suppressor.Begin())
             {
-                MBoosterMaxForceSlider.Minimum = MBoosterUiConstants.ActiveMaxForceMinKg;
-                MBoosterMaxForceSlider.Maximum = MBoosterUiConstants.ActiveMaxForceMaxKg;
+                SetMBoosterMaxForceRange(MBoosterUiConstants.ActiveMaxForceMinKg,
+                    MBoosterUiConstants.ActiveMaxForceMaxKg, uncapped: true);
                 MBoosterDeadzoneSlider.Minimum = MBoosterUiConstants.ActiveDeadzoneMinKg;
                 MBoosterDeadzoneSlider.Maximum = MBoosterUiConstants.ActiveDeadzoneMaxKg;
                 UpdateMBoosterFeelAxis();

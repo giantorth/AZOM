@@ -1189,4 +1189,5 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruvidità (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Forza da fermo (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Carico del motore (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Mass.</value></data>
 </root>

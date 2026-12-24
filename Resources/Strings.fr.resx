@@ -1186,4 +1186,5 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rugosité (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Force à l'arrêt (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Charge moteur (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Maxi</value></data>
 </root>

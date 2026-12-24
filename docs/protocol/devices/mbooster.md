@@ -3176,7 +3176,11 @@ sweep. The plugin mirrored that floor and it did real damage — every setting
 below 24 was clamped back up on load (ARE6993X / QQS3MVDS "keeps reverting
 to 24", 883ZQBFH "throttle should go 0 to 200") — so `MBoosterUiConstants
 .ActiveMaxForceMinKg` is **0** since 2026-09-16: the wire scale is 0–200kg and
-a UI limit is not a hardware one. Deadzone keeps 0–37kg.
+a UI limit is not a hardware one. Deadzone keeps 0–37kg. The slider itself
+stops at 50kg until the pedal's **Max** box is ticked (`MaxForceUncapped`;
+default on for brake, off for throttle and clutch). A stored force above 50kg
+always shows uncapped, so the cap never changes a saved value
+(`MBoosterCurveMath.IsMaxForceUncapped`).
 
 Like every other real calibration field, both use the shared `-1` "not
 yet set / no override" sentinel (previously 0/200 = "off"), so a fresh

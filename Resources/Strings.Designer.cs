@@ -1242,5 +1242,6 @@ namespace Azom.Resources
         public static string SliderLabel_FrictionRoughness => Get("SliderLabel_FrictionRoughness");
         public static string SliderLabel_HoldStrength => Get("SliderLabel_HoldStrength");
         public static string SliderLabel_EngineLoad => Get("SliderLabel_EngineLoad");
+        public static string Label_MaxForceUncap => Get("Label_MaxForceUncap");
     }
 }

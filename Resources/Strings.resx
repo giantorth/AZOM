@@ -1193,4 +1193,5 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Roughness (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Strength when still (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Engine load (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Max</value></data>
 </root>

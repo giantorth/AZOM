@@ -41,6 +41,8 @@ namespace Azom.Devices.MBooster
         // Pit House's 37kg.
         public const float ActiveMaxForceMinKg = 0f;
         public const float ActiveMaxForceMaxKg = 200f;
+        // Max Force slider ceiling while the pedal's Max box is off.
+        public const float CappedMaxForceKg = 50f;
         public const float ActiveDeadzoneMinKg = 0f;
         public const float ActiveDeadzoneMaxKg = 37f;
         public const float PassiveMaxForceMinKg = 4f;
@@ -638,6 +640,9 @@ namespace Azom.Devices.MBooster
         float InputCurveEndY { get; set; }
         float DeadzoneKg { get; set; }
         float MaxForceKg { get; set; }
+        // The Max box beside Max Force; null = never set, see
+        // MBoosterCurveMath.IsMaxForceUncapped.
+        bool? MaxForceUncapped { get; set; }
         float TravelStartMm { get; set; }
         float TravelEndMm { get; set; }
         float EndstopFrontStiffness { get; set; }
@@ -693,6 +698,7 @@ namespace Azom.Devices.MBooster
         public float InputCurveEndY { get; set; } = -1;
         public float DeadzoneKg { get; set; } = -1;
         public float MaxForceKg { get; set; } = -1;
+        public bool? MaxForceUncapped { get; set; } = null;
         public float TravelStartMm { get; set; } = -1;
         public float TravelEndMm { get; set; } = -1;
         public float EndstopFrontStiffness { get; set; } = -1;
@@ -957,6 +963,7 @@ namespace Azom.Devices.MBooster
         // override". Previously host-side-only (200 = off default); see
         // docs/protocol/devices/mbooster.md "Pedal Feel".
         public float MaxForceKg { get; set; } = -1;
+        public bool? MaxForceUncapped { get; set; } = null;
 
         // Start/End of pedal travel, in mm (Pit House's own calibration
         // control, not a host-side shim). Reverse-engineered from two real

@@ -106,7 +106,7 @@ namespace Azom
             out double deadzoneKg, out double maxForceKg, out float[]? y, out float[]? x, out float endY)
         {
             deadzoneKg = cfg.DeadzoneKg >= 0 ? cfg.DeadzoneKg : 0;
-            maxForceKg = cfg.MaxForceKg >= 0 ? cfg.MaxForceKg : 200;
+            maxForceKg = MBoosterCurveMath.EffectiveMaxForceKg(cfg, c.AxisRole(axis));
             if (TryAutoBiteFeelCurve(cfg, c, axis, out var ay, out var ax, out float aEnd, out _))
             {
                 y = ay;

@@ -1185,4 +1185,5 @@ Id: {2}</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>거칠기 (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>정지 시 강도 (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>엔진 부하 (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>최대</value></data>
 </root>

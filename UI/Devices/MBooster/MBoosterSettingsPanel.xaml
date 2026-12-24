@@ -377,8 +377,8 @@
                                                       SpanLow="{Binding Value, ElementName=MBoosterDeadzoneSlider, Mode=OneWay}"
                                                       SpanHigh="{Binding Value, ElementName=MBoosterMaxForceSlider, Mode=OneWay}"
                                                       EndY="{Binding Value, ElementName=MBoosterInputEndYSlider, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <!-- Vertical Max Force slider (Brake 24-200kg, role-scoped),
-                                     to the curve editor's right: the top of the graph. -->
+                                <!-- Vertical Max Force slider, to the curve editor's right:
+                                     the top of the graph. 0-50kg until Max is ticked. -->
                                 <StackPanel Grid.Row="1" Grid.Column="2" Margin="6,0,0,0" HorizontalAlignment="Center">
                                     <Slider x:Name="MBoosterMaxForceSlider" Style="{StaticResource MozaSliderVertical}" Height="220"
                                             TickFrequency="1" ValueChanged="MBoosterMaxForceSlider_ValueChanged"/>
@@ -386,6 +386,9 @@
                                              ui:SliderValueBox.Slider="{Binding ElementName=MBoosterMaxForceSlider}"
                                              HorizontalAlignment="Center" Width="44" Padding="2,2" Margin="0,8,0,0"
                                              Text="200"/>
+                                    <CheckBox x:Name="MBoosterMaxForceUncap" Content="{x:Static res:Strings.Label_MaxForceUncap}"
+                                              FontSize="10" HorizontalAlignment="Center" Margin="0,6,0,0"
+                                              Checked="MBoosterMaxForceUncap_Changed" Unchecked="MBoosterMaxForceUncap_Changed"/>
                                 </StackPanel>
                             </Grid>
                             <StackPanel x:Name="MBoosterInputCurvePresetsPanel" Orientation="Horizontal" Margin="0,12,0,20">

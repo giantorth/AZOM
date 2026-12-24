@@ -1186,4 +1186,5 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Độ nhám (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Độ mạnh khi giữ yên (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Tải động cơ (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Tối đa</value></data>
 </root>

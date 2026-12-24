@@ -1186,4 +1186,5 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rauheit (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Stärke bei Stillstand (%)</value></data>
   <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorlast (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Max.</value></data>
 </root>
