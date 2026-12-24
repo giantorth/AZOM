@@ -314,8 +314,7 @@
                                                 ToolTip="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
                                                 Margin="0,0,8,0" VerticalAlignment="Center"
                                                 Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
-                                        <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
-                                                         Background="Transparent" BorderThickness="0" Padding="0"/>
+                                        <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"/>
                                     </StackPanel>
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Messages}" Margin="0,4,0,0" Focusable="False"

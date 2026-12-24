@@ -406,7 +406,7 @@ namespace Azom.UI
                 $"Bite point:     {(plugin.CurrentClutchBitePointPct < 0 ? "—" : plugin.CurrentClutchBitePointPct + "%")} " +
                 $"({biteSource}{(biteChosen != biteSource ? ", chosen " + biteChosen : "")}) = " +
                 $"{BitePct(biteOutput)} clutch pedal output = {BitePct(biteTravel)} travel; " +
-                $"manual {BitePct(plugin.ClutchBiteManualPct)}");
+                $"manual {BitePct(plugin.ClutchBiteManualPct)}; calibrating {plugin.ClutchCalibrationOn}");
             for (int i = 0; i < devs.Count; i++)
             {
                 var d = devs[i];

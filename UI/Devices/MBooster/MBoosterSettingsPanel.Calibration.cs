@@ -213,7 +213,7 @@ namespace Azom.UI
         private void SetMBoosterInputCurveY(int index, float v)
         {
             var s = CurrentMBoosterEffectTarget();
-            if (s == null || MBoosterAutoBiteActive(s)) return;
+            if (s == null || MBoosterFeelCurveHeld(s)) return;
             int n = global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
             if (s.InputCurveY == null || s.InputCurveY.Length != n)
                 s.InputCurveY = Array.ConvertAll(MBoosterInputCurvePresets[0], x => (float)x);
@@ -236,7 +236,7 @@ namespace Azom.UI
         private void SetMBoosterInputCurveX(int index, int v)
         {
             var s = CurrentMBoosterEffectTarget();
-            if (s == null || MBoosterAutoBiteActive(s)) return;
+            if (s == null || MBoosterFeelCurveHeld(s)) return;
             int n = global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
             if (s.InputCurveX == null || s.InputCurveX.Length != n)
                 s.InputCurveX = Array.ConvertAll(MBoosterInputCurvePresets[0], x => (float)x);
@@ -256,7 +256,7 @@ namespace Azom.UI
         private void MBoosterInputEndYSlider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v =>
         {
             var cfg = CurrentMBoosterEffectTarget();
-            if (cfg == null || MBoosterAutoBiteActive(cfg)) return;
+            if (cfg == null || MBoosterFeelCurveHeld(cfg)) return;
             cfg.InputCurveEndY = (float)v;
             PushMBoosterFeelCurve(cfg);
         });

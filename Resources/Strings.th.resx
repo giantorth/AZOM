@@ -964,7 +964,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>ออกตัวครั้งล่าสุด {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>สำเร็จ · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>จุดจับคลัตช์ MOZA มินิ</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>แสดงแถบคลัตช์เฉพาะขณะที่วัดการออกตัวได้ จากนั้นแสดงผลลัพธ์</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>แสดงแถบคลัตช์เฉพาะขณะที่วัดการออกตัวได้ จากนั้นแสดงผลลัพธ์ และแสดงค้างไว้ขณะปรับเทียบคลัตช์ mBooster</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>แดชบอร์ด SimHub เวอร์ชันใหม่: {0} เมื่อติดตั้ง สำเนาปัจจุบันของคุณจะถูกเก็บไว้ในโฟลเดอร์ _Backups ของแดชบอร์ด</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>รถ ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>เกม ×{0}</value></data>

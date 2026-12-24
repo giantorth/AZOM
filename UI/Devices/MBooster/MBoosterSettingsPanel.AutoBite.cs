@@ -25,7 +25,7 @@ namespace Azom.UI
         private const int AutoBiteOn = 1;
         private const int AutoBiteManual = 2;
 
-        // Whether the graph last showed the automatic curve, so the stored one is
+        // Whether the graph last showed the automatic or calibration's curve, so the stored one is
         // put back once when it stops applying.
         private bool _mboosterAutoBiteShown;
 
@@ -43,6 +43,13 @@ namespace Azom.UI
             fx?.AutoBiteFeel?.Enabled == true
             && MBoosterSelectedPedalRole() == MBoosterRole.Clutch
             && (CurrentMBoosterController()?.IsAxisMotorized(_mboosterEffectPedalIndex) ?? false);
+
+        /// <summary>The selected pedal is being calibrated, so the graph shows Linear.</summary>
+        private bool MBoosterCalibrating =>
+            CurrentMBoosterController() is { } c && _plugin.IsClutchCalibrating(c, _mboosterEffectPedalIndex);
+
+        /// <summary>The stored curve isn't the one shown, so the graph can't edit it.</summary>
+        private bool MBoosterFeelCurveHeld(IMBoosterPedalConfig? fx) => MBoosterAutoBiteActive(fx) || MBoosterCalibrating;
 
         /// <summary>Seed the Automatic bite point controls and the curve. Assumes
         /// the event suppressor is active.</summary>
@@ -80,7 +87,8 @@ namespace Azom.UI
         private void ApplyMBoosterAutoBiteState(IMBoosterPedalConfig? fx, bool showCurve)
         {
             bool active = MBoosterAutoBiteActive(fx);
-            MBoosterInputCurvePresetsPanel.IsEnabled = !active;
+            bool held = MBoosterFeelCurveHeld(fx);
+            MBoosterInputCurvePresetsPanel.IsEnabled = !held;
             MBoosterRatioSlider.IsEnabled = !active;
             MBoosterRatioValue.IsEnabled = !active;
             MBoosterAutoBiteSettingsPanel.IsEnabled = fx?.AutoBiteFeel?.Enabled == true;
@@ -94,10 +102,10 @@ namespace Azom.UI
                 ? _plugin.AutoBiteTravelPct(fx, c, _mboosterEffectPedalIndex) : double.NaN;
             MBoosterAutoBiteValue.Text = double.IsNaN(bite)
                 ? "—" : (int)Math.Round(bite, MidpointRounding.AwayFromZero) + "%";
-            if (showCurve || active || _mboosterAutoBiteShown) ShowMBoosterFeelCurve(fx);
-            _mboosterAutoBiteShown = active;
+            if (showCurve || held || _mboosterAutoBiteShown) ShowMBoosterFeelCurve(fx);
+            _mboosterAutoBiteShown = held;
             // After the curve, so the held points match it.
-            MBoosterInputCurveEditor.DragOwner = active ? _autoBiteGraph ??= new AutoBiteGraph(this) : null;
+            MBoosterInputCurveEditor.DragOwner = held ? _autoBiteGraph ??= new AutoBiteGraph(this) : null;
             ShowMBoosterSegments(fx);
         }
 
@@ -112,8 +120,8 @@ namespace Azom.UI
         }
 
         /// <summary>Put the curve the pedal gets into the editor's data-store
-        /// sliders: the automatic one when it applies, else the stored one (the
-        /// Linear default where unset). Assumes the event suppressor is active.</summary>
+        /// sliders: Linear while calibrating, the automatic one when it applies,
+        /// else the stored one (the Linear default where unset). Assumes the event suppressor is active.</summary>
         private void ShowMBoosterFeelCurve(IMBoosterPedalConfig? fx)
         {
             var c = CurrentMBoosterController();
@@ -127,6 +135,7 @@ namespace Azom.UI
             }
             else
             {
+                if (MBoosterCalibrating) fx = null;
                 int n = MBoosterUiConstants.PedalFeelNodeCount;
                 y = fx?.InputCurveY is float[] sy && sy.Length == n ? sy : MBoosterInputCurveDefault;
                 x = fx?.InputCurveX is float[] sx && sx.Length == n ? sx : MBoosterInputCurveDefault;

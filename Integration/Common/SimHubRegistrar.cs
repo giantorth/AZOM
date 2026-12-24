@@ -144,11 +144,13 @@ namespace Azom.Integration
             // of truth; newer KS-family firmware drops the cmd-9 read-back.
             Prop("ClutchSplitPoint", () => CurrentClutchSplitPoint());
             // Clutch bite point for the current game and car (0..100, -1 when
-            // uncalibrated), its calibration (BitePointCalState name; Car/Game/""
+            // uncalibrated), its calibration (BitePointCalState name; mBooster
+            // calibration switched on; Car/Game/""
             // scope and sample count), the clutch it reads (0..100, -1 = none),
             // what a standing start still needs, and the last launch measured.
             Prop("ClutchBitePoint", () => _plugin.CurrentClutchBitePointPct);
             Prop("ClutchBitePointCalibration", () => _plugin.BitePointCalibrationState.ToString());
+            Prop("ClutchBitePointCalibrating", () => _plugin.ClutchCalibrationOn);
             Prop("ClutchBitePointScope", () => _plugin.ClutchBitePointInfo().Scope);
             Prop("ClutchBitePointSamples", () => _plugin.ClutchBitePointInfo().SampleCount);
             Prop("ClutchBitePointClutch",
@@ -277,6 +279,11 @@ namespace Azom.Integration
 
             // Clear the mBooster clutch bite point for the current game or car.
             Act("ClutchBitePointReset", (a, b) => _plugin.ResetClutchBitePoint());
+
+            // mBooster clutch calibration, as its Calibrate button.
+            Act("ClutchBitePointCalibrateOn", (a, b) => _plugin.SetClutchCalibration(true));
+            Act("ClutchBitePointCalibrateOff", (a, b) => _plugin.SetClutchCalibration(false));
+            Act("ClutchBitePointCalibrateToggle", (a, b) => _plugin.ToggleClutchCalibration());
 
             // Cycle the wheel's displayed dashboard (wraparound).
             Act("DashboardNext", (a, b) => CycleDashboard(+1));

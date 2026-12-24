@@ -915,7 +915,7 @@ namespace Azom.UI
         /// <summary>
         /// The Brake Fade card's live state: the graph (settings, the brake
         /// temperature, and what the Brake pedal holds while the fade runs), the
-        /// temperature source, and a status pill. Temperatures in SimHub's unit.
+        /// temperature source, and a status readout. Temperatures in SimHub's unit.
         /// </summary>
         private void RefreshMBoosterBrakeFadeReadout()
         {

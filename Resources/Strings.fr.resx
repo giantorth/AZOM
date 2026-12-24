@@ -965,7 +965,7 @@ Id : {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Dernier départ {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Réussi · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Point de patinage de l'embrayage MOZA Mini</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Affiche la barre d'embrayage uniquement tant qu'un départ arrêté peut être mesuré, puis son résultat.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Affiche la barre d'embrayage uniquement tant qu'un départ arrêté peut être mesuré, puis son résultat. Reste affichée pendant la calibration d'un embrayage mBooster.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Nouvelle version du tableau de bord SimHub : {0}. L'installer conserve votre copie actuelle dans son dossier _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Voiture ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Jeu ×{0}</value></data>

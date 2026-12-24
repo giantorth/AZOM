@@ -1135,6 +1135,8 @@ namespace Azom.Devices.MBooster
         // The calibrated bite point in the clutch pedal's output, 0..100; NaN
         // when unknown (AzomPlugin.ClutchBiteOutputPct).
         public readonly double ClutchBiteOutputPct;
+        // The clutch is being calibrated (AzomPlugin.ClutchCalibrationOn).
+        public readonly bool ClutchCalibrating;
 
         public MBoosterTelemetrySnapshot(
             bool gameRunning, bool gameActive, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
@@ -1142,8 +1144,9 @@ namespace Azom.Devices.MBooster
             double vehicleSpeedMs, double wheelLock01, double wheelSpin01,
             double suspensionHeaveG, double longitudinalG,
             double brakeTempC, string? brakeTempUnit, int gearShiftSeq, bool gearIsNeutral,
-            double clutchBiteOutputPct)
+            double clutchBiteOutputPct, bool clutchCalibrating = false)
         {
+            ClutchCalibrating = clutchCalibrating;
             ClutchBiteOutputPct = clutchBiteOutputPct;
             GameRunning = gameRunning;
             GameActive = gameActive;
@@ -1176,6 +1179,6 @@ namespace Azom.Devices.MBooster
         public MBoosterTelemetrySnapshot WithoutGame() =>
             new MBoosterTelemetrySnapshot(GameRunning, false, 0, 0, IdleRpm, 0, 0, false, false, 0, 0, 0, 0, 0,
                 BrakeTempC, BrakeTempUnit, GearShiftSeq, GearIsNeutral,
-                ClutchBiteOutputPct);
+                ClutchBiteOutputPct, ClutchCalibrating);
     }
 }

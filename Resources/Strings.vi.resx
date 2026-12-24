@@ -965,7 +965,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Lần xuất phát cuối {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Thành công · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Điểm bắt côn ly hợp MOZA thu gọn</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Chỉ hiển thị thanh côn khi có thể đo một lần xuất phát tại chỗ, sau đó là kết quả.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Chỉ hiển thị thanh côn khi có thể đo một lần xuất phát tại chỗ, sau đó là kết quả. Luôn hiển thị trong khi hiệu chuẩn côn mBooster.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Phiên bản bảng điều khiển SimHub mới: {0}. Khi cài đặt, bản hiện tại của bạn được giữ trong thư mục _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Xe ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Trò chơi ×{0}</value></data>

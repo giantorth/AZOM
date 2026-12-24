@@ -425,12 +425,13 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <!-- MinWidth 0: wraps instead of crowding the pill and button. -->
+                                    <!-- MinWidth 0: wraps instead of crowding the status and buttons. -->
                                     <TextBlock Grid.Column="0" x:Name="MBoosterBiteCalState" Style="{StaticResource SliderLabel}" MinWidth="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                    <ctrl:BitePointCalIndicator Grid.Column="1" x:Name="MBoosterBiteCalIndicator"
-                                                                Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}"/>
-                                    <Button Grid.Column="2" x:Name="MBoosterBiteCalResetButton" Content="{x:Static res:Strings.Button_ResetCalibration}" Padding="10,2" Margin="8,0,0,0" Click="MBoosterBiteCalReset_Click"/>
+                                    <ctrl:BitePointCalIndicator Grid.Column="1" x:Name="MBoosterBiteCalIndicator"/>
+                                    <Button Grid.Column="2" x:Name="MBoosterBiteCalButton" Content="{x:Static res:Strings.Button_Calibrate}" Padding="10,2" Margin="8,0,0,0" Click="MBoosterBiteCal_Click"/>
+                                    <Button Grid.Column="3" x:Name="MBoosterBiteCalResetButton" Content="{x:Static res:Strings.Button_ResetCalibration}" Padding="10,2" Margin="8,0,0,0" Click="MBoosterBiteCalReset_Click"/>
                                 </Grid>
                                 <StackPanel x:Name="MBoosterAutoBiteSettingsPanel">
                                     <Grid Margin="0,4">
@@ -1297,8 +1298,7 @@
                                         <ctrl:OffOnToggle x:Name="MBoosterBrakeFadeEnable" Content="{x:Static res:Strings.Label_Enable}" VerticalAlignment="Center" Checked="MBoosterBrakeFadeEnable_Changed" Unchecked="MBoosterBrakeFadeEnable_Changed"/>
                                         <ctrl:OffOnToggle x:Name="MBoosterBrakeFadeTestToggle" Content="{x:Static res:Strings.Label_Test}" VerticalAlignment="Center" Margin="24,0,0,0" Checked="MBoosterBrakeFadeTestToggle_Changed" Unchecked="MBoosterBrakeFadeTestToggle_Changed"/>
                                     </StackPanel>
-                                    <ctrl:StatusPill Grid.Column="2" x:Name="MBoosterBrakeFadeStatusPill"
-                                                     Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                                    <ctrl:StatusPill Grid.Column="2" x:Name="MBoosterBrakeFadeStatusPill"/>
                                 </Grid>
                                 <ctrl:BrakeFadeGraph x:Name="MBoosterBrakeFadeGraph" Height="170" Margin="0,0,0,6"
                                                      Dragged="MBoosterBrakeFadeGraph_Dragged"/>

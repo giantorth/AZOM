@@ -972,7 +972,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Last launch {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Success · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>MOZA Clutch Bite Point Mini</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Shows the clutch bar only while a standing start can be measured, then its result.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Shows the clutch bar only while a standing start can be measured, then its result. Stays up while an mBooster clutch is being calibrated.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>New SimHub dashboard version: {0}. Installing it keeps your current copy in its _Backups folder.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Car ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Game ×{0}</value></data>

@@ -2506,6 +2506,15 @@ and writes defaults only over a curve already sent this connection, never
 over the unit's own values (`MBoosterFeelPushGuard`). Turning the option off
 pushes the stored curve from the UI under the same rule.
 
+**Calibration.** An active mBooster clutch is measured only while calibration is
+switched on (`AzomPlugin.ClutchCalibrationOn`: the Calibrate button or the
+`ClutchBitePointCalibrate*` actions; not saved): a launch over a force peak
+measures the peak. While it is on, `ResolveMBoosterFeelCurve` gives the Linear
+curve over the stored Deadzone and Max Force, whatever the profile holds, and
+segment effects are silent. The data thread sends it, and the pedal's own curve
+once calibration ends, under the same released-clutch rule; launches count only
+once it has been sent. Other clutches calibrate all the time.
+
 **Sensor Output Ratio** is held at angle only (0) while it applies
 (`EffectiveSensorRatioPct`; set and written when it's turned on, the slider
 locked): with load cell in the blend, output would dip after the force peak,

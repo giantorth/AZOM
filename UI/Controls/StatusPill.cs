@@ -9,7 +9,7 @@ namespace MozaControls
     public enum StatusTone { Muted, Green, Cyan, Amber, Red }
 
     /// <summary>
-    /// Rounded status pill: a coloured dot and a short state text. Uses the
+    /// Status readout: a coloured dot and a short state text. Uses the
     /// theme's brushes where present (plugin tab), else the same colours
     /// (ShakeIt editor). Set through <see cref="Show"/> or by binding
     /// <see cref="Text"/> and <see cref="Tone"/>.
@@ -33,9 +33,6 @@ namespace MozaControls
 
         public StatusPill()
         {
-            CornerRadius = new CornerRadius(999);
-            BorderThickness = new Thickness(1);
-            Padding = new Thickness(10, 2, 10, 2);
             VerticalAlignment = VerticalAlignment.Center;
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             row.Children.Add(_dot);
