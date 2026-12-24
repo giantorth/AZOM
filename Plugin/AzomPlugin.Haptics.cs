@@ -166,6 +166,10 @@ namespace Azom
             return false;
         }
 
+        /// <summary>Switch SimHub to this plugin's pane. UI thread.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        internal void ShowPluginPane() => _pluginManager?.ShowPluginUI<AzomPlugin>();
+
         /// <summary>True when a wheelbase device carrying the ShakeIt Haptics section is present in SimHub's device list, regardless of enable/game state. Diagnostics only — the LFE tab is gated by <see cref="WheelbaseLfeRoutedToShakeIt"/>, not by device presence. UI-thread callers only (enumerates SimHub's WPF-owned device collection); off-thread readers use <see cref="ShakeItLfeDeviceDeployedCached"/>.</summary>
         internal bool IsShakeItLfeDeviceDeployed
         {

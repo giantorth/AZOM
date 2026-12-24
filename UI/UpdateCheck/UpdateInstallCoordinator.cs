@@ -11,7 +11,7 @@ namespace Azom.UI.UpdateCheck
     /// install flow plus the shared "install in progress" state and the
     /// visibility rule, so every surface that renders the update banner stays in
     /// sync: the cross-tab <c>PluginBanners</c> control (plugin pane + every
-    /// device page) and the About-tab "Updates" card.
+    /// device page) and the pane's Updates tab.
     ///
     /// Deliberately UI-agnostic — it raises <see cref="Progress"/> / <see
     /// cref="Completed"/> events and each surface paints itself. A process

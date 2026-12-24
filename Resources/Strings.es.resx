@@ -255,7 +255,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>instalación previa pendiente — reinicia SimHub primero</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>no se puede escribir en la carpeta del plugin</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ACTUALIZACIONES</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// notificador de actualizaciones del plugin</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ENTRADA</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>SALIDA</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>CAPACIDAD</value></data>
@@ -1197,4 +1196,6 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Cuánto aumenta el acelerador la vibración del embrague.</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Posible limitación térmica</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>El motor de la base se mantuvo en su límite de {0}, por lo que el force feedback puede haberse reducido en esta sesión.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Actualizaciones</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE CAMBIOS</value></data>
 </root>

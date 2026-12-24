@@ -271,7 +271,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>การติดตั้งครั้งก่อนยังค้างอยู่ — รีสตาร์ท SimHub ก่อน</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>ไม่สามารถเขียนลงโฟลเดอร์ปลั๊กอิน</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>อัปเดต</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// การแจ้งเตือนอัปเดตภายในปลั๊กอิน</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ขาเข้า</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ขาออก</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>ความจุ</value></data>
@@ -1191,4 +1190,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>การเหยียบคันเร่งเพิ่มการสั่นของคลัตช์มากแค่ไหน</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>อาจมีการลดกำลังเนื่องจากความร้อน</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>มอเตอร์ของฐานพวงมาลัยอยู่ที่ขีดจำกัด {0} ต่อเนื่อง แรงตอบสนองจึงอาจลดลงในเซสชันนี้</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>บันทึกการเปลี่ยนแปลง</value></data>
 </root>

@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>vorherige Installation steht aus — SimHub zuerst neu starten</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>kein Schreibzugriff auf den Plugin-Ordner</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>AKTUALISIERUNGEN</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// Update-Benachrichtigung im Plugin</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>EINGEHEND</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>AUSGEHEND</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>KAPAZITÄT</value></data>
@@ -1192,4 +1191,6 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Wie stark die Gaspedalstellung die Kupplungsvibration verstärkt.</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Mögliche thermische Drosselung</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Der Motor der Wheelbase blieb an seiner Grenze von {0}, daher wurde das Force Feedback in dieser Sitzung möglicherweise reduziert.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Aktualisierungen</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>ÄNDERUNGSPROTOKOLL</value></data>
 </root>

@@ -14,11 +14,11 @@ namespace Azom.UI
     /// and every SimHub device page: status hints + update notification + SDK
     /// nudge. Resolves <see cref="AzomPlugin.Instance"/> and repaints itself on a
     /// 500 ms tick (only while loaded), so hosts just drop the tag in — no wiring
-    /// required beyond the two optional in-app navigation delegates below.
+    /// required beyond the optional in-app navigation delegates below.
     ///
     /// The update install is driven through the session-scoped <see
     /// cref="UpdateInstallCoordinator"/> so this control and the plugin pane's
-    /// About-tab "Updates" card share one install flow + in-progress state and
+    /// Updates tab share one install flow + in-progress state and
     /// never diverge.
     /// </summary>
     public partial class PluginBanners : UserControl
@@ -26,13 +26,6 @@ namespace Azom.UI
         private readonly DispatcherTimer _timer;
         private IReadOnlyList<StatusHint>? _lastHints;
         private bool _coordinatorHooked;
-
-        /// <summary>
-        /// Optional in-app navigation for "Open release notes" (plugin pane:
-        /// switch to About &gt; Updates). Null on device pages → the button opens
-        /// the GitHub release URL in the browser instead.
-        /// </summary>
-        public Action? OpenReleaseNotesInApp { get; set; }
 
         /// <summary>
         /// Optional in-app navigation for the SDK nudge's "Configure" button
@@ -53,6 +46,9 @@ namespace Azom.UI
 
         /// <summary>Plugin pane only: the Status tab is showing, so the summary line is hidden.</summary>
         public Func<bool>? StatusInView { get; set; }
+
+        /// <summary>Plugin pane only: the Updates tab is showing its own update banner, so this one is hidden.</summary>
+        public Func<bool>? UpdatesInView { get; set; }
 
         public PluginBanners()
         {
@@ -89,13 +85,14 @@ namespace Azom.UI
             }
         }
 
-        private void Refresh()
+        internal void Refresh()
         {
             RefreshLegacyPluginBanner();
             RefreshHints();
             // Skip the update repaint mid-install so it doesn't clobber the live
             // progress line (progress + completion are event-driven instead).
             if (!UpdateInstallCoordinator.Instance.InstallInProgress) RefreshUpdateBanner();
+            HeaderUpdateHost.Visibility = UpdatesInView?.Invoke() == true ? Visibility.Collapsed : Visibility.Visible;
             RefreshSdkPrompt();
             RefreshLegacyLfeBanner();
             RefreshDashUpdateBanner();
@@ -262,30 +259,18 @@ namespace Azom.UI
         private void HeaderUpdateRestart_Click(object sender, RoutedEventArgs e)
             => UpdateInstallCoordinator.RestartSimHub(HeaderUpdateRestartButton);
 
-        private void HeaderUpdateNotes_Click(object sender, RoutedEventArgs e) => OpenReleaseNotes();
+        private void HeaderUpdateNotes_Click(object sender, RoutedEventArgs e)
+        {
+            try { SettingsControl.ShowUpdatesTab(AzomPlugin.Instance); }
+            catch (Exception ex) { MozaLog.Warn($"[PluginBanners] opening the Updates tab failed: {ex.Message}"); }
+        }
 
         private void HeaderUpdateDismiss_Click(object sender, RoutedEventArgs e)
         {
             UpdateInstallCoordinator.DismissLatest(AzomPlugin.Instance);
             RefreshUpdateBanner();
-            // The About card only repaints on demand.
+            // Repaint the Updates tab now rather than on its next tick.
             try { SettingsControl.Instance?.RefreshUpdateNotifications(); } catch { }
-        }
-
-        // In-app navigation when hosted on the plugin pane; else open the release
-        // page in the browser.
-        private void OpenReleaseNotes()
-        {
-            if (OpenReleaseNotesInApp != null)
-            {
-                try { OpenReleaseNotesInApp(); return; }
-                catch (Exception ex) { MozaLog.Debug($"[PluginBanners] in-app notes nav failed: {ex.Message}"); }
-            }
-
-            string url = AzomPlugin.Instance?.Settings?.LastSeenReleaseUrl ?? "";
-            if (string.IsNullOrEmpty(url))
-                url = "https://github.com/giantorth/AZOM/releases";
-            UiHelpers.OpenExternalUrl(url);
         }
 
         // ----- install progress / completion (from the coordinator, on UI thread) -----

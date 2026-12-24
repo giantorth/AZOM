@@ -67,6 +67,7 @@ namespace Azom.UI
                     RefreshMBoosterTab();
                     RefreshPedalHapticsTab();
                     RefreshOptionsTab();
+                    RefreshUpdatesTab();
                     InitTelemetryTab();
                     RefreshSdkStatusTick();
                     // Last: the per-tab refreshes above each set their own tab's
@@ -103,6 +104,7 @@ namespace Azom.UI
                 _preferredTab = picked;
             if (!_refreshTimer.IsEnabled) return;
             RefreshDisplay(this, EventArgs.Empty);
+            (BannersHost.Content as PluginBanners)?.Refresh();
         }
 
         // The tab to land on whenever it's visible: the configured default

@@ -28,7 +28,7 @@ namespace Azom.UI.UpdateCheck
         /// thread, with a 24h throttle (LastUpdateCheckUtc) and a per-process
         /// dedupe. Returns immediately; the result is persisted into settings
         /// on completion. Failures swallow silently — the user can still
-        /// trigger a foreground check from the About tab.
+        /// trigger a foreground check from the Updates tab.
         /// </summary>
         internal void MaybeStart()
         {

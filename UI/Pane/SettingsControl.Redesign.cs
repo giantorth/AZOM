@@ -48,7 +48,7 @@ namespace Azom.UI
                     AboutVersionText.Text = "v" + DiagnosticsTextBuilder.GetPluginVersion();
                 InitAboutGuides();
 
-                // Update-notification banner + settings (About tab). Reads
+                // Update-notification banner + settings (Updates tab). Reads
                 // persisted state from AzomPluginSettings populated by the
                 // fire-and-forget check kicked off from AzomPlugin.Init().
                 InitUpdateBannerControls();

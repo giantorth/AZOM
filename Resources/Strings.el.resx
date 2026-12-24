@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>Εκκρεμεί προηγούμενη εγκατάσταση — επανεκκινήστε πρώτα το SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο του προσθέτου</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ΕΝΗΜΕΡΩΣΕΙΣ</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// Ειδοποιήσεις ενημερώσεων εντός του προσθέτου</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ΕΙΣΕΡΧΟΜΕΝΑ</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ΕΞΕΡΧΟΜΕΝΑ</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>ΧΩΡΗΤΙΚΟΤΗΤΑ</value></data>
@@ -1191,4 +1190,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Πόσο ενισχύει το γκάζι τη δόνηση του συμπλέκτη.</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Πιθανός θερμικός περιορισμός</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Το μοτέρ της βάσης παρέμεινε στο όριο των {0}, επομένως το force feedback ενδέχεται να μειώθηκε σε αυτήν τη συνεδρία.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>ΙΣΤΟΡΙΚΟ ΑΛΛΑΓΩΝ</value></data>
 </root>

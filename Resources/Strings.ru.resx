@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>предыдущая установка ожидает — сначала перезапустите SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>нет доступа на запись в папку плагина</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ОБНОВЛЕНИЯ</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// встроенный уведомитель об обновлениях</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ВХОДЯЩИЙ</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ИСХОДЯЩИЙ</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>ПРОПУСКНАЯ</value></data>
@@ -1192,4 +1191,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Насколько нажатие газа усиливает вибрацию сцепления.</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Возможен тепловой троттлинг</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Мотор базы долго работал на пределе {0}, поэтому обратная связь в этом сеансе могла быть ослаблена.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Обновления</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>СПИСОК ИЗМЕНЕНИЙ</value></data>
 </root>

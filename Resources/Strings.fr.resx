@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>installation précédente en attente — redémarrez d'abord SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>impossible d'écrire dans le dossier du plugin</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>MISES À JOUR</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// notificateur de mises à jour intégré</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ENTRANT</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>SORTANT</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>CAPACITÉ</value></data>
@@ -1192,4 +1191,6 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>À quel point l'accélérateur renforce la vibration de l'embrayage.</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possible bridage thermique</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Le moteur de la base est resté à sa limite de {0} ; le retour de force a donc pu être réduit pendant cette session.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>JOURNAL DES MODIFICATIONS</value></data>
 </root>

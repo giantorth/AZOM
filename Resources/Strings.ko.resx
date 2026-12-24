@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>이전 설치가 대기 중입니다 — 먼저 SimHub를 재시작하세요</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>플러그인 폴더에 쓸 수 없습니다</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>업데이트</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// 플러그인 내장 업데이트 알림</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>수신</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>송신</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>용량</value></data>
@@ -1191,4 +1190,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>스로틀 입력이 클러치 진동을 얼마나 키우는지 정합니다.</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>열로 인한 출력 제한 가능성</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>휠베이스 모터 온도가 한계인 {0}에 계속 머물러 이 세션에서 포스 피드백이 약해졌을 수 있습니다.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>업데이트</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>변경 내역</value></data>
 </root>

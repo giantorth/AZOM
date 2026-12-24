@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>cài đặt trước đó đang chờ — khởi động lại SimHub trước</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>không thể ghi vào thư mục plugin</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>CẬP NHẬT</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// trình thông báo cập nhật tích hợp</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ĐẾN</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ĐI</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>SỨC CHỨA</value></data>
@@ -1192,4 +1191,6 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Mức độ đạp ga làm tăng độ rung của ly hợp.</value></data>
   <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Có thể đã bị giảm công suất do nhiệt</value></data>
   <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Động cơ của đế vô lăng duy trì ở giới hạn {0}, nên phản hồi lực có thể đã bị giảm trong phiên này.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Cập nhật</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>NHẬT KÝ THAY ĐỔI</value></data>
 </root>

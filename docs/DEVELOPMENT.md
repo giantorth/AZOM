@@ -226,7 +226,7 @@ extracting a collaborator.
   | `.About.cs` | about-tab link handlers |
   | `.Ab9.cs` | AB9 active-shifter tab |
   | `.Sdk.cs` | SDK tab handlers |
-  | `.UpdateBanner.cs` | status-hint banners, update notifications, restart-required flow |
+  | `.UpdateBanner.cs` | Updates tab: update notifications and header icon, release channel, changelog, restart-required flow |
   | `.Redesign.cs` | custom-control initialization/theming, connection pill |
   | `.BugReport.cs` | diagnostics bundle + bug-report upload |
   | `.Shifter.cs` / `.Stalks.cs` | HGP/SGP shifter tabs; truck-sim stalks |

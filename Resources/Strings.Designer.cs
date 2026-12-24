@@ -353,7 +353,6 @@ namespace Azom.Resources
         public static string Status_InstallFailedPendingRestart => Get("Status_InstallFailedPendingRestart");
         public static string Status_InstallFailedWriteDenied => Get("Status_InstallFailedWriteDenied");
         public static string Section_Updates => Get("Section_Updates");
-        public static string Subtitle_Updates => Get("Subtitle_Updates");
         public static string Label_Inbound => Get("Label_Inbound");
         public static string Label_Outbound => Get("Label_Outbound");
         public static string Label_Capacity => Get("Label_Capacity");
@@ -1248,5 +1247,7 @@ namespace Azom.Resources
         public static string Tooltip_SegmentEngineLoad => Get("Tooltip_SegmentEngineLoad");
         public static string Banner_ThermalThrottling_Title => Get("Banner_ThermalThrottling_Title");
         public static string Banner_ThermalThrottling_BodyFmt => Get("Banner_ThermalThrottling_BodyFmt");
+        public static string TabHeader_Updates => Get("TabHeader_Updates");
+        public static string Section_Changelog => Get("Section_Changelog");
     }
 }

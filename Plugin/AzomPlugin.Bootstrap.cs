@@ -333,7 +333,7 @@ namespace Azom
                 // per-process so SimHub game switches
                 // don't multiply network calls. Persist-then-render: the
                 // result lands in _settings.LastSeenLatestVersion and the
-                // About-tab banner reads it on next open. Failures are silent
+                // Updates tab picks it up on its refresh tick. Failures are silent
                 // here — the user-facing "Check now" button surfaces errors.
                 _updateCheck.MaybeStart();
 

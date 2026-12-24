@@ -109,54 +109,57 @@
 
         <!-- 2. Update notification banner: newer release available (or an
              install pending a restart). Dismiss hides that version; the full
-             controls (channel, skip, check-now, notes) live in About > Updates
-             on the plugin pane. Driven by PluginBanners.xaml.cs. -->
-        <Border x:Name="HeaderUpdateBanner"
-                Visibility="Collapsed"
-                Margin="0,8,0,0"
-                BorderBrush="{StaticResource CyanBrush}"
-                BorderThickness="1"
-                Background="{StaticResource BgDeepBrush}"
-                CornerRadius="4"
-                Padding="12,8">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock x:Name="HeaderUpdateBannerText"
-                               FontFamily="{StaticResource FontUi}"
-                               FontSize="12.5" FontWeight="SemiBold"
-                               Foreground="{StaticResource CyanBrush}"
-                               TextWrapping="Wrap"/>
-                    <TextBlock x:Name="HeaderUpdateBannerProgressText"
-                               Style="{StaticResource MutedHintText}"
-                               TextWrapping="Wrap"
-                               Visibility="Collapsed"
-                               Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal"
-                            VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Button x:Name="HeaderUpdateInstallButton"
-                            Content="{x:Static res:Strings.Button_InstallUpdate}"
-                            Click="HeaderUpdateInstall_Click"
-                            Margin="0,0,8,0"/>
-                    <Button x:Name="HeaderUpdateRestartButton"
-                            Content="{x:Static res:Strings.Button_RestartSimHub}"
-                            Click="HeaderUpdateRestart_Click"
-                            Visibility="Collapsed"
-                            Margin="0,0,8,0"/>
-                    <Button x:Name="HeaderUpdateNotesButton"
-                            Content="{x:Static res:Strings.Button_OpenReleaseNotes}"
-                            Click="HeaderUpdateNotes_Click"
-                            Margin="0,0,8,0"/>
-                    <Button x:Name="HeaderUpdateDismissButton"
-                            Content="{x:Static res:Strings.Button_DismissUpdate}"
-                            Click="HeaderUpdateDismiss_Click"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+             controls (channel, skip, check-now, notes) live on the plugin
+             pane's Updates tab. Driven by PluginBanners.xaml.cs. -->
+        <!-- Host collapses while the pane's Updates tab shows its own banner. -->
+        <Grid x:Name="HeaderUpdateHost">
+            <Border x:Name="HeaderUpdateBanner"
+                    Visibility="Collapsed"
+                    Margin="0,8,0,0"
+                    BorderBrush="{StaticResource CyanBrush}"
+                    BorderThickness="1"
+                    Background="{StaticResource BgDeepBrush}"
+                    CornerRadius="4"
+                    Padding="12,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock x:Name="HeaderUpdateBannerText"
+                                   FontFamily="{StaticResource FontUi}"
+                                   FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource CyanBrush}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock x:Name="HeaderUpdateBannerProgressText"
+                                   Style="{StaticResource MutedHintText}"
+                                   TextWrapping="Wrap"
+                                   Visibility="Collapsed"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button x:Name="HeaderUpdateInstallButton"
+                                Content="{x:Static res:Strings.Button_InstallUpdate}"
+                                Click="HeaderUpdateInstall_Click"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="HeaderUpdateRestartButton"
+                                Content="{x:Static res:Strings.Button_RestartSimHub}"
+                                Click="HeaderUpdateRestart_Click"
+                                Visibility="Collapsed"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="HeaderUpdateNotesButton"
+                                Content="{x:Static res:Strings.Button_OpenReleaseNotes}"
+                                Click="HeaderUpdateNotes_Click"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="HeaderUpdateDismissButton"
+                                Content="{x:Static res:Strings.Button_DismissUpdate}"
+                                Click="HeaderUpdateDismiss_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
 
         <!-- 3. One-time nudge for users without SDK support enabled. Dismissal
              is persisted (SdkPromptDismissed). Driven by PluginBanners.xaml.cs.
