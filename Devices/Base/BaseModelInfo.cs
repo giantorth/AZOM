@@ -46,6 +46,7 @@ namespace Azom.Devices
             ("R9",  "R9",  0, 9),
             ("R12", "R12", 0, 12),
             ("R16", "R16", 6, 16),
+            ("R16S", "R16S", 6, 16),   // R16 Ultra with PlayStation support, also D12
             ("R21", "R21", 9, 21),
             ("R25", "R25", 9, 25),
             ("R27", "R27", 9, 27),
@@ -64,7 +65,7 @@ namespace Azom.Devices
             => IsUltra(baseModelName, hardwareCode);
 
         /// <summary>
-        /// True for the R16, R21 and R25 Ultras. Firmware reports no "Ultra"
+        /// True for the R16, R16S, R21 and R25 Ultras. Firmware reports no "Ultra"
         /// marker, so the R16 and R21 Ultras are told from their V1/V2 by
         /// hardware code: D12 and D11 (an R21 V2 reports D00).
         /// </summary>
@@ -76,6 +77,7 @@ namespace Azom.Devices
                     return string.Equals(hardwareCode, "D12", StringComparison.OrdinalIgnoreCase);
                 case "R21":
                     return string.Equals(hardwareCode, "D11", StringComparison.OrdinalIgnoreCase);
+                case "R16S":
                 case "R25":
                     return true;
                 default:

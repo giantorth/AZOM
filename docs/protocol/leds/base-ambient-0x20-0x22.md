@@ -20,6 +20,7 @@ width; the frame shapes are identical.
 | Base | Model-name prefix (grp `0x07` @ dev `0x12`) | LEDs/strip | Total | Bitmask max | Chunk 2 shape | Evidence |
 |---|---|---|---|---|---|---|
 | R16 Ultra | `R16 Black # MOT-3-V01` | **6** | **12** | `0x3F` | 1 entry (LED 5), wire `N=6` | Measured 2026-08-22 + physical LED count confirmed |
+| R16S Ultra | `R16S Black # MOT-3-V01` | **6** | **12** | `0x3F` | 1 entry (LED 5), wire `N=6` | R16 Ultra hardware (`D12`, PID `0x0000`) plus PlayStation support (project owner confirms); name and `0xA2` replies in bundle `T06P5NA6`, no live-LED capture |
 | R25 | `R25 Black # MOT-1 -V01` | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Measured 2026-05-05 |
 | R21 Ultra, R27 | *(not captured)* | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Project owner confirms 9/side; no wire capture yet |
 | R21 V2 (`D00`) | `R21 Black # MOT-3-V01` | **none** | — | — | — | No light bar (project owner confirms). Answers the `base-ambient-brightness` read with a bare `a2 21`, no payload, on every retry (bundle `ZPBB2MAR`) |

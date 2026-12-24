@@ -134,7 +134,7 @@ The unlock survives a power cycle of the base (confirmed by hand on the R16,
 2026-10-31).
 
 The plugin only reads the flag (`base-torque-boost`), every 5 s, and only on an
-R16 Ultra (hardware code `D12`), R21 Ultra (`D11`) or R25 that reports firmware ≥ 1.2.12.4.
+R16 Ultra (hardware code `D12`), R16S Ultra, R21 Ultra (`D11`) or R25 that reports firmware ≥ 1.2.12.4.
 When it reads 1, `MozaData.BaseRatedNm` adds 2 Nm to the model's rating, which
 raises the Base-tab torque graph's scale, the top of the Base Torque Output
 slider (set in Nm; the wire value stays the %) and `AzomPlugin.TorqueLimit`.
