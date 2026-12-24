@@ -127,6 +127,12 @@ jobs:
         with:
           ref: ${{ needs.fetch-binary.outputs.dev_sha }}
 
+      # MozaPlugin on 1.x, AzomPlugin from 2.0.
+      - name: Plugin name
+        id: plugin
+        shell: pwsh
+        run: ./.github/scripts/plugin-name.ps1 -Output
+
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v5
         with:
@@ -186,9 +192,11 @@ jobs:
       - name: Test dev on SimHub ${{ env.LATEST_TAG }}
         if: steps.build.outputs.ok == 'true'
         shell: pwsh
+        env:
+          PLUGIN_NAME: ${{ steps.plugin.outputs.name }}
         run: |
           ./.github/scripts/run-interface-test.ps1 -Contract `
-            -Plugin bin/x86/Release/MozaPlugin.dll -SimHub C:\simhub -Version $env:LATEST_TAG `
+            -Plugin "bin/x86/Release/$env:PLUGIN_NAME.dll" -SimHub C:\simhub -Version $env:LATEST_TAG `
             -Label "dev built against $env:LATEST_TAG" `
             -Report (Join-Path $env:RUNNER_TEMP 'interface-report-new.md')
 
@@ -200,17 +208,20 @@ jobs:
           $report = Join-Path $env:RUNNER_TEMP 'interface-report-new.md'
           $tag = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
           $dir = Join-Path $env:RUNNER_TEMP 'release'
+          # MozaPlugin_<tag>.zip up to 1.x, AzomPlugin_<tag>.zip from 2.0.
           if ($LASTEXITCODE -eq 0) {
-            gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern "MozaPlugin_$tag.zip" --dir $dir
+            gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern "*Plugin_$tag.zip" --dir $dir
           }
-          if ($LASTEXITCODE -ne 0) {
+          $zip = if ($LASTEXITCODE -eq 0) { @(Get-ChildItem -Path $dir -Filter "*Plugin_$tag.zip" -File) } else { @() }
+          if ($zip.Count -ne 1) {
             Write-Output "::warning::Could not download the latest release — skipping its test"
             Add-Content -Path $report -Encoding utf8 -Value @('#### SKIPPED — latest release (download failed)', '')
             exit 0
           }
-          Expand-Archive (Join-Path $dir "MozaPlugin_$tag.zip") -DestinationPath $dir
+          Expand-Archive $zip[0].FullName -DestinationPath $dir
+          $dll = Join-Path $dir ($zip[0].Name -replace "_$([regex]::Escape($tag))\.zip$", '.dll')
           ./.github/scripts/run-interface-test.ps1 `
-            -Plugin (Join-Path $dir 'MozaPlugin.dll') -SimHub C:\simhub -Version $env:LATEST_TAG `
+            -Plugin $dll -SimHub C:\simhub -Version $env:LATEST_TAG `
             -Label "release $tag" -Report $report
 
       - name: Outcome
@@ -233,7 +244,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: plugin-dev
-          path: bin/x86/Release/MozaPlugin.dll
+          path: bin/x86/Release/${{ steps.plugin.outputs.name }}.dll
           retention-days: 1
           if-no-files-found: error
 
@@ -265,6 +276,11 @@ jobs:
         with:
           ref: ${{ needs.fetch-binary.outputs.dev_sha }}
 
+      - name: Plugin name
+        id: plugin
+        shell: pwsh
+        run: ./.github/scripts/plugin-name.ps1 -Output
+
       - uses: actions/download-artifact@v8
         with:
           name: simhub-setup-prev
@@ -285,9 +301,11 @@ jobs:
 
       - name: Test dev on SimHub ${{ env.CURRENT_TAG }}
         shell: pwsh
+        env:
+          PLUGIN_NAME: ${{ steps.plugin.outputs.name }}
         run: |
           ./.github/scripts/run-interface-test.ps1 -Contract `
-            -Plugin (Join-Path $env:RUNNER_TEMP 'plugin/MozaPlugin.dll') -SimHub C:\simhub -Version $env:CURRENT_TAG `
+            -Plugin (Join-Path $env:RUNNER_TEMP "plugin/$env:PLUGIN_NAME.dll") -SimHub C:\simhub -Version $env:CURRENT_TAG `
             -Label "dev built against $env:LATEST_TAG, on the previous SimHub" `
             -Report (Join-Path $env:RUNNER_TEMP 'interface-report-prev.md')
 
