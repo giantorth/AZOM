@@ -1193,4 +1193,7 @@ Id: {2}</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Обновления</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>СПИСОК ИЗМЕНЕНИЙ</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Интервал обновления крутящего момента</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>ПЕРЕСЧИТАТЬ</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× мощнее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× слабее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
 </root>

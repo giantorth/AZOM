@@ -48,6 +48,7 @@
     <Compile Include="../../Devices/MBooster/MBoosterBitePointDetector.cs" Link="Linked/MBoosterBitePointDetector.cs" />
     <Compile Include="../../Devices/Haptics/EngineVibrationMath.cs" Link="Linked/EngineVibrationMath.cs" />
     <Compile Include="../../Settings/Common/SettingsCopy.cs" Link="Linked/SettingsCopy.cs" />
+    <Compile Include="../../Settings/Base/FfbBaseReference.cs" Link="Linked/FfbBaseReference.cs" />
   </ItemGroup>
 
   <ItemGroup>

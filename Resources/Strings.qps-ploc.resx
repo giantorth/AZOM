@@ -1190,4 +1190,7 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="TabHeader_Updates" xml:space="preserve"><value>Wroof!</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>BORK LOG!!</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Yip Awoo Snarf!</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>AWOOO!</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Sniff sniff! New Grr: {0} ({1} Nm) → {2} ({3} Nm), {4}× BIG dog. Howl to match in every Bork?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Sniff sniff! New Grr: {0} ({1} Nm) → {2} ({3} Nm), {4}× small pup. Howl to match in every Bork?</value></data>
 </root>

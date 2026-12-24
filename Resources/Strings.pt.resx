@@ -1192,4 +1192,7 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="TabHeader_Updates" xml:space="preserve"><value>Atualizações</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE ALTERAÇÕES</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalo de atualização do torque ao vivo</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>REESCALAR</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Nova base detectada: {0} ({1} Nm) → {2} ({3} Nm), {4}× mais forte. Reescalar a Intensidade do FFB do jogo em todos os perfis para compensar?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Nova base detectada: {0} ({1} Nm) → {2} ({3} Nm), {4}× mais fraca. Reescalar a Intensidade do FFB do jogo em todos os perfis para compensar?</value></data>
 </root>

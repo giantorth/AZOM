@@ -1193,4 +1193,7 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="TabHeader_Updates" xml:space="preserve"><value>Aktualisierungen</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>ÄNDERUNGSPROTOKOLL</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Aktualisierungsintervall des Live-Drehmoments</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>SKALIEREN</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Neue Wheelbase erkannt: {0} ({1} Nm) → {2} ({3} Nm), {4}× stärker. Spiel-FFB-Stärke in allen Profilen entsprechend anpassen?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Neue Wheelbase erkannt: {0} ({1} Nm) → {2} ({3} Nm), {4}× schwächer. Spiel-FFB-Stärke in allen Profilen entsprechend anpassen?</value></data>
 </root>

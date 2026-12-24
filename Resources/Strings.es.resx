@@ -1198,4 +1198,7 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="TabHeader_Updates" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE CAMBIOS</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalo de actualización del par en vivo</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>REESCALAR</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Nueva base detectada: {0} ({1} Nm) → {2} ({3} Nm), {4}× más potente. ¿Reescalar la Fuerza FFB del juego en todos los perfiles para compensarlo?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Nueva base detectada: {0} ({1} Nm) → {2} ({3} Nm), {4}× menos potente. ¿Reescalar la Fuerza FFB del juego en todos los perfiles para compensarlo?</value></data>
 </root>

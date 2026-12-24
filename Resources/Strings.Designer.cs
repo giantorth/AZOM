@@ -1249,5 +1249,8 @@ namespace Azom.Resources
         public static string TabHeader_Updates => Get("TabHeader_Updates");
         public static string Section_Changelog => Get("Section_Changelog");
         public static string SliderLabel_LiveTorqueInterval => Get("SliderLabel_LiveTorqueInterval");
+        public static string Button_Rescale => Get("Button_Rescale");
+        public static string Banner_NewBaseStrongerFmt => Get("Banner_NewBaseStrongerFmt");
+        public static string Banner_NewBaseWeakerFmt => Get("Banner_NewBaseWeakerFmt");
     }
 }

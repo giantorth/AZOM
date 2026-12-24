@@ -1192,4 +1192,7 @@ Id: {2}</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>ΙΣΤΟΡΙΚΟ ΑΛΛΑΓΩΝ</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Διάστημα ενημέρωσης ζωντανής ροπής</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>ΑΝΑΠΡΟΣΑΡΜΟΓΗ</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Εντοπίστηκε νέα βάση: {0} ({1} Nm) → {2} ({3} Nm), {4}× ισχυρότερη. Αντίστοιχη αναπροσαρμογή της Ισχύος FFB Παιχνιδιού σε όλα τα προφίλ;</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Εντοπίστηκε νέα βάση: {0} ({1} Nm) → {2} ({3} Nm), {4}× ασθενέστερη. Αντίστοιχη αναπροσαρμογή της Ισχύος FFB Παιχνιδιού σε όλα τα προφίλ;</value></data>
 </root>

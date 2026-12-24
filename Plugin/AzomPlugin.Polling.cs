@@ -524,6 +524,7 @@ namespace Azom
             TickWheelFwVersionRetry();
             TickTorqueBoostPoll();
             TickBaseFfbStyleProbe();
+            _baseFfbRescale?.Tick();
             _multiDial.Tick();
 
             // CM2 / dashboard-pipeline reconcile runs REGARDLESS of the wheelbase
