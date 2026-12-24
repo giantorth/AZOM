@@ -776,17 +776,19 @@ namespace Azom
         internal bool IsPlainPedalsDetected =>
             DetectionState.PedalsDetected && !(_mboosterRegistry?.AnyRoutedPedalLane ?? false);
 
-        /// <summary><see cref="IsPlainPedalsDetected"/> pedals plugged into the
-        /// wheelbase: the pipe that owns them is the base's.</summary>
-        internal bool PlainPedalsOnBase
+        /// <summary>A peripheral is plugged into the wheelbase: the pipe that owns
+        /// it is the base's.</summary>
+        private bool IsOnBase(MozaDeviceManager? owner)
         {
-            get
-            {
-                var pipe = DetectionState.PedalsOwner?.Connection;
-                return pipe != null && pipe.IsConnected && DetectionState.BaseDetected
-                    && IsBasePipe(pipe) && IsPlainPedalsDetected;
-            }
+            var pipe = owner?.Connection;
+            return pipe != null && pipe.IsConnected && DetectionState.BaseDetected && IsBasePipe(pipe);
         }
+
+        /// <summary><see cref="IsPlainPedalsDetected"/> pedals plugged into the wheelbase.</summary>
+        internal bool PlainPedalsOnBase => IsPlainPedalsDetected && IsOnBase(DetectionState.PedalsOwner);
+        internal bool HandbrakeOnBase => IsHandbrakeDetected && IsOnBase(DetectionState.HandbrakeOwner);
+        internal bool HgpShifterOnBase => IsHgpShifterDetected && IsOnBase(DetectionState.HgpOwner);
+        internal bool SgpShifterOnBase => IsSgpShifterDetected && IsOnBase(DetectionState.SgpOwner);
 
         /// <summary>Ask the pedal set for its brake load cell
         /// (<c>pedals-pressure-weight</c>) on the pipe that owns it.</summary>

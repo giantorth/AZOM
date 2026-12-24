@@ -191,11 +191,23 @@
                 </StackPanel>
             </TabItem>
 
-            <!-- The plugin pane's Pedals tab, here too while CRP/SRP pedals are
-                 plugged into this base. Hosts the shared PedalsSettingsPanel,
-                 built on first show. -->
+            <!-- The plugin pane's Pedals, Handbrake and shifter tabs, here too
+                 while that device is plugged into this base. Each hosts the
+                 pane's shared panel, built on first show. -->
             <TabItem x:Name="PedalsTab" Header="{x:Static res:Strings.TabHeader_Pedals}" Visibility="Collapsed">
                 <ContentControl x:Name="PedalsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
+            <TabItem x:Name="HandbrakeTab" Header="{x:Static res:Strings.TabHeader_Handbrake}" Visibility="Collapsed">
+                <ContentControl x:Name="HandbrakeHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
+            <TabItem x:Name="HgpTab" Header="{x:Static res:Strings.TabHeader_ShifterHgp}" Visibility="Collapsed">
+                <ContentControl x:Name="HgpHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
+            <TabItem x:Name="SgpTab" Header="{x:Static res:Strings.TabHeader_ShifterSgp}" Visibility="Collapsed">
+                <ContentControl x:Name="SgpHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
             </TabItem>
 
             </TabControl>

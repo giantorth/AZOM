@@ -13,6 +13,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Update firmware from the Status tab;** opens MOZA's firmware tool from the Pit House install on the stable or beta branch, with every MOZA device released until it closes, also when the tool is started some other way.
 - **mBooster Tare button;** beside the Pedal Feel Input Force reading, it sets Deadzone to the pedal's live load-cell kg.
 - **Pedals tab on the wheelbase and mBooster device pages;** pedals plugged into the wheelbase, or passive pedals wired into an mBooster, can be set up from that device's page too.
+- **Handbrake and shifter tabs on the wheelbase device page;** a handbrake, HGP or SGP plugged into the wheelbase can be set up from there too.
 - **Wheelbase haptics pause while the wheel is off;** LFE and the gearshift bump stop when an attached wheel is removed and resume when it's back (Options, on by default).
 - **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
 - **mBooster Automatic bite point Manual mode;** drag the Pedal Feel peak to set the bite point the clutch effects trigger at, and the points beside it and the last point for Width, Before, After and End.

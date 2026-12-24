@@ -67,9 +67,11 @@ namespace Azom.Devices.Ui
                 AmbientLedPanel.Visibility = Visibility.Collapsed;
                 BaseSettingsTab.Visibility = Visibility.Collapsed;
                 PedalsTab.Visibility = Visibility.Collapsed;
+                HandbrakeTab.Visibility = Visibility.Collapsed;
+                HgpTab.Visibility = Visibility.Collapsed;
+                SgpTab.Visibility = Visibility.Collapsed;
                 ImportPresetButton.Visibility = Visibility.Collapsed;
-                BaseSettingsHost.Content = null;
-                PedalsHost.Content = null;
+                ClearPanels();
                 Tabs.EnsureVisibleSelected();
                 return;
             }
@@ -118,11 +120,12 @@ namespace Azom.Devices.Ui
 
         // ===== Tabs =====
 
-        // Both shown only on the attached base's page. The Base tab is the plugin
+        // All but LEDs show only on the attached base's page. The Base tab is the plugin
         // pane's, moved here while Wheelbase LFE is set to Device; this page's
         // profile list holds its settings (BaseSettingsHome) and its preset
-        // import comes along. The Pedals tab shows while CRP/SRP pedals are
-        // plugged into this base; their settings stay on the main profiles.
+        // import comes along. The Pedals, Handbrake and shifter tabs show while
+        // that device is plugged into this base; their settings stay on the main
+        // profiles.
         private void RefreshTabs(AzomPlugin plugin)
         {
             var page = PageGuid;
@@ -131,8 +134,23 @@ namespace Azom.Devices.Ui
             BaseSettingsTab.Visibility = vis;
             if (ImportPresetButton.Visibility != vis) ImportPresetButton.Visibility = vis;
             PedalsTab.Visibility = attached && plugin.PlainPedalsOnBase ? Visibility.Visible : Visibility.Collapsed;
+            HandbrakeTab.Visibility = attached && plugin.HandbrakeOnBase ? Visibility.Visible : Visibility.Collapsed;
+            HgpTab.Visibility = attached && plugin.HgpShifterOnBase ? Visibility.Visible : Visibility.Collapsed;
+            SgpTab.Visibility = attached && plugin.SgpShifterOnBase ? Visibility.Visible : Visibility.Collapsed;
             Tabs.EnsureVisibleSelected();
             EnsureTabContent(plugin);
+        }
+
+        // The plugin instance the hosted panels were built for.
+        private AzomPlugin? _panelsPlugin;
+
+        private void ClearPanels()
+        {
+            BaseSettingsHost.Content = null;
+            PedalsHost.Content = null;
+            HandbrakeHost.Content = null;
+            HgpHost.Content = null;
+            SgpHost.Content = null;
         }
 
         // Each panel is built on first show (in Plugin-tab mode the Base tab never
@@ -140,15 +158,21 @@ namespace Azom.Devices.Ui
         // plugin instance while this page lives on.
         private void EnsureTabContent(AzomPlugin plugin)
         {
-            if (BaseSettingsHost.Content is BaseSettingsPanel built && !ReferenceEquals(built.Plugin, plugin))
-                BaseSettingsHost.Content = null;
-            if (BaseSettingsHost.Content == null && IsShownAndSelected(BaseSettingsTab))
-                BaseSettingsHost.Content = new BaseSettingsPanel(plugin);
+            if (!ReferenceEquals(_panelsPlugin, plugin))
+            {
+                ClearPanels();
+                _panelsPlugin = plugin;
+            }
+            EnsurePanel(BaseSettingsTab, BaseSettingsHost, () => new BaseSettingsPanel(plugin));
+            EnsurePanel(PedalsTab, PedalsHost, () => new PedalsSettingsPanel(plugin));
+            EnsurePanel(HandbrakeTab, HandbrakeHost, () => new HandbrakeSettingsPanel(plugin));
+            EnsurePanel(HgpTab, HgpHost, () => new ShifterSettingsPanel(plugin, ShifterModelKind.Hgp));
+            EnsurePanel(SgpTab, SgpHost, () => new ShifterSettingsPanel(plugin, ShifterModelKind.Sgp));
+        }
 
-            if (PedalsHost.Content is PedalsSettingsPanel pedals && !ReferenceEquals(pedals.Plugin, plugin))
-                PedalsHost.Content = null;
-            if (PedalsHost.Content == null && IsShownAndSelected(PedalsTab))
-                PedalsHost.Content = new PedalsSettingsPanel(plugin);
+        private void EnsurePanel(TabItem tab, ContentControl host, Func<object> build)
+        {
+            if (host.Content == null && IsShownAndSelected(tab)) host.Content = build();
         }
 
         private bool IsShownAndSelected(TabItem tab) =>
