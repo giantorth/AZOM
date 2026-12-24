@@ -1197,4 +1197,6 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Random drops in strength, like worn or uneven clutch facings. 0 is smooth.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>How much vibration is left while the pedal is held still, as when creeping. 100 keeps it all, 0 stops it.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>How much throttle input adds to the clutch vibration.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possible thermal throttling</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>The wheelbase motor stayed at its {0} limit, so force feedback may have been reduced this session.</value></data>
 </root>

@@ -254,7 +254,8 @@ namespace Azom
             }
         }
 
-        // Background feed for the Base-tab temperature graph's rolling history —
+        // Background feed for the Base-tab temperature graph's rolling history and
+        // the thermal-limit monitor —
         // fires on _tempHistoryTimer regardless of whether the settings panel is
         // open. Cheap: reads three volatile ints + one bool into a ring buffer.
         private void SampleTemperatureHistory(object sender, ElapsedEventArgs e)
@@ -264,6 +265,12 @@ namespace Azom
             if (data == null) return;
             try { _tempHistory.Record(data.McuTemp, data.MosfetTemp, data.MotorTemp, data.IsBaseConnected); }
             catch (Exception ex) { MozaLog.Warn($"[AZOM] Temp-history sample failed: {ex.Message}"); }
+
+            bool wasAtLimit = s_thermalLimit.AtLimit;
+            s_thermalLimit.Update(data.MotorTemp, data.TempStrategy, data.IsBaseConnected, s_thermalClock.ElapsedMilliseconds);
+            if (s_thermalLimit.AtLimit != wasAtLimit)
+                MozaLog.Info($"[AZOM] Motor {(wasAtLimit ? "left" : "at")} thermal limit: " +
+                             $"{data.MotorTemp / 100.0:F1} °C, performance output {data.TempStrategy}");
         }
 
         // Background feed for the Base-tab bandwidth graph, on _tempHistoryTimer.

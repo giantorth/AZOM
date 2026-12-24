@@ -1246,5 +1246,7 @@ namespace Azom.Resources
         public static string Tooltip_SegmentRoughness => Get("Tooltip_SegmentRoughness");
         public static string Tooltip_SegmentHoldStrength => Get("Tooltip_SegmentHoldStrength");
         public static string Tooltip_SegmentEngineLoad => Get("Tooltip_SegmentEngineLoad");
+        public static string Banner_ThermalThrottling_Title => Get("Banner_ThermalThrottling_Title");
+        public static string Banner_ThermalThrottling_BodyFmt => Get("Banner_ThermalThrottling_BodyFmt");
     }
 }

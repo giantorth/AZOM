@@ -1189,4 +1189,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>마모되거나 고르지 않은 클러치 마찰재처럼 강도가 불규칙하게 떨어집니다. 0이면 매끄럽습니다.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>서행할 때처럼 페달을 가만히 유지하는 동안 남는 진동의 양입니다. 100이면 그대로 유지되고 0이면 멈춥니다.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>스로틀 입력이 클러치 진동을 얼마나 키우는지 정합니다.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>열로 인한 출력 제한 가능성</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>휠베이스 모터 온도가 한계인 {0}에 계속 머물러 이 세션에서 포스 피드백이 약해졌을 수 있습니다.</value></data>
 </root>

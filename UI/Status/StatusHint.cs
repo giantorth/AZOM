@@ -59,6 +59,9 @@ namespace Azom.UI
         // Wine/Linux: the user has no read/write permission on a MOZA tty or
         // hidraw node (missing udev rule). Remediation is a udev rule + replug.
         LinuxDeviceAccessDenied,
+        // The wheelbase motor was held at its thermal limit at some point since
+        // SimHub started, so its force may have been reduced.
+        ThermalThrottling,
     }
 
     /// <summary>

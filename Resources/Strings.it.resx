@@ -1193,4 +1193,6 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Cali di forza casuali, come con guarnizioni della frizione usurate o irregolari. 0 è uniforme.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Quanta vibrazione resta con il pedale fermo, come quando si avanza a passo d'uomo. 100 la mantiene tutta, 0 la ferma.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Quanto l'acceleratore aumenta la vibrazione della frizione.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possibile limitazione termica</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Il motore della base è rimasto al limite di {0}, quindi il force feedback potrebbe essere stato ridotto in questa sessione.</value></data>
 </root>

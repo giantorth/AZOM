@@ -1189,4 +1189,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Τυχαίες πτώσεις της έντασης, όπως με φθαρμένες ή ανομοιόμορφες επενδύσεις συμπλέκτη. Το 0 είναι ομαλό.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Πόση δόνηση μένει όσο το πεντάλ κρατιέται ακίνητο, όπως όταν το αυτοκίνητο κυλά αργά. Το 100 την κρατά όλη, το 0 τη σταματά.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Πόσο ενισχύει το γκάζι τη δόνηση του συμπλέκτη.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Πιθανός θερμικός περιορισμός</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Το μοτέρ της βάσης παρέμεινε στο όριο των {0}, επομένως το force feedback ενδέχεται να μειώθηκε σε αυτήν τη συνεδρία.</value></data>
 </root>

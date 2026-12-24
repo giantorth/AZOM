@@ -1190,4 +1190,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>强度随机下降，如同磨损或不平整的离合器摩擦片。0 表示平顺。</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>踏板保持不动时（如缓慢蠕行）保留的振动量。100 表示全部保留，0 表示停止。</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>油门输入对离合器振动的增强程度。</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>可能因过热降低了输出</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>基座电机持续处于 {0} 的温度上限，本次会话中力反馈可能已被削弱。</value></data>
 </root>

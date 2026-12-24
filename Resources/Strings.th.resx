@@ -1189,4 +1189,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>ความแรงลดลงแบบสุ่ม เหมือนผ้าคลัตช์ที่สึกหรือไม่เรียบ ค่า 0 คือเรียบ</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>การสั่นที่เหลืออยู่เมื่อค้างแป้นไว้นิ่ง ๆ เช่นตอนปล่อยรถไหลช้า ๆ ค่า 100 คงไว้ทั้งหมด ค่า 0 คือหยุดสั่น</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>การเหยียบคันเร่งเพิ่มการสั่นของคลัตช์มากแค่ไหน</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>อาจมีการลดกำลังเนื่องจากความร้อน</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>มอเตอร์ของฐานพวงมาลัยอยู่ที่ขีดจำกัด {0} ต่อเนื่อง แรงตอบสนองจึงอาจลดลงในเซสชันนี้</value></data>
 </root>

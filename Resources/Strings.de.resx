@@ -1190,4 +1190,6 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Zufällige Einbrüche der Stärke, wie bei verschlissenen oder unebenen Kupplungsbelägen. 0 ist glatt.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Wie viel Vibration bleibt, wenn das Pedal still gehalten wird, etwa beim Kriechen. 100 behält alles, 0 stoppt sie.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Wie stark die Gaspedalstellung die Kupplungsvibration verstärkt.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Mögliche thermische Drosselung</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Der Motor der Wheelbase blieb an seiner Grenze von {0}, daher wurde das Force Feedback in dieser Sitzung möglicherweise reduziert.</value></data>
 </root>

@@ -1190,4 +1190,6 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Độ mạnh giảm ngẫu nhiên, như khi bố ly hợp mòn hoặc không đều. 0 là êm.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Độ rung còn lại khi giữ yên bàn đạp, như khi xe bò chậm. 100 giữ nguyên, 0 dừng hẳn.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Mức độ đạp ga làm tăng độ rung của ly hợp.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Có thể đã bị giảm công suất do nhiệt</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Động cơ của đế vô lăng duy trì ở giới hạn {0}, nên phản hồi lực có thể đã bị giảm trong phiên này.</value></data>
 </root>

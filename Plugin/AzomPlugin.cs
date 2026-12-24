@@ -189,6 +189,13 @@ namespace Azom
         private Timer _tempHistoryTimer = null!;
         internal UI.TemperatureHistory TemperatureHistory => _tempHistory;
 
+        // Static so the "may have throttled" warning outlasts the plugin reload a
+        // game switch causes: it clears only when SimHub restarts.
+        private static readonly global::Azom.Diagnostics.ThermalLimitMonitor s_thermalLimit =
+            new global::Azom.Diagnostics.ThermalLimitMonitor();
+        private static readonly System.Diagnostics.Stopwatch s_thermalClock = System.Diagnostics.Stopwatch.StartNew();
+        internal static global::Azom.Diagnostics.ThermalLimitMonitor ThermalLimit => s_thermalLimit;
+
         // Serial-traffic history for the Base-tab bandwidth graph. Sampled on the
         // same timer as the temperatures: the two graphs share a time axis.
         private readonly UI.BandwidthHistory _bandwidthHistory =

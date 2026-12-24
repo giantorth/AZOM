@@ -1195,4 +1195,6 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Tilfeldige fall i styrken, som med slitte eller ujevne clutchbelegg. 0 er jevnt.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Hvor mye vibrasjon som er igjen når pedalen holdes i ro, som ved kryping. 100 beholder alt, 0 stopper den.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Hvor mye gasspådraget forsterker clutchvibrasjonen.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Mulig termisk struping</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Motoren i wheelbasen holdt seg på grensen på {0}, så force feedback kan ha blitt redusert i denne økten.</value></data>
 </root>

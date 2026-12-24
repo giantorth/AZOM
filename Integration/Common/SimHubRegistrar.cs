@@ -65,6 +65,8 @@ namespace Azom.Integration
             Prop("McuTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.McuTemp));
             Prop("MosfetTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.MosfetTemp));
             Prop("MotorTemp", () => (_plugin.Data == null || _plugin.PropertyResolver == null) ? 0.0 : _plugin.PropertyResolver.ConvertTemp(_plugin.Data.MotorTemp));
+            // True while the motor is held at its Performance Output temperature limit.
+            Prop("ThermalThrottling", () => AzomPlugin.ThermalLimit.AtLimit);
             Prop("BaseState", () => _plugin.Data?.BaseState ?? 0);
             // Live motor torque in Nm, unsigned — direction is dropped, since
             // torque is torque whichever way the wheel is turning (this is how

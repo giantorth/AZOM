@@ -1190,4 +1190,6 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Baisses de force aléatoires, comme avec des garnitures d'embrayage usées ou irrégulières. 0 est lisse.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Vibration restante quand la pédale est tenue immobile, comme en roulant au pas. 100 la garde entière, 0 l'arrête.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>À quel point l'accélérateur renforce la vibration de l'embrayage.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possible bridage thermique</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Le moteur de la base est resté à sa limite de {0} ; le retour de force a donc pu être réduit pendant cette session.</value></data>
 </root>

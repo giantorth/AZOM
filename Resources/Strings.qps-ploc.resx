@@ -1187,4 +1187,6 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Random bumpy bits, like a well-chewed clutch! 0 is smooth as a belly rub!</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>How much wiggle is left when the paw does sit-stay! 100 keeps every wiggle, 0 is a very good statue!</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>How much the zoom-pedal adds to the clutch wiggles!</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Pant pant!</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Pant Woof {0} Arf Whine Snarf Bork!</value></data>
 </root>

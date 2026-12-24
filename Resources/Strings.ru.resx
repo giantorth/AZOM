@@ -1190,4 +1190,6 @@ Id: {2}</value></data>
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Случайные провалы силы, как при изношенных или неровных накладках сцепления. 0 — ровно.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Сколько вибрации остаётся, когда педаль удерживается неподвижно, например при движении ползком. 100 сохраняет всю, 0 останавливает.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Насколько нажатие газа усиливает вибрацию сцепления.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Возможен тепловой троттлинг</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Мотор базы долго работал на пределе {0}, поэтому обратная связь в этом сеансе могла быть ослаблена.</value></data>
 </root>

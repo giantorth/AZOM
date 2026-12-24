@@ -19,6 +19,7 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster clutch effects on Pedal Feel segments;** click a segment of the graph to set how it feels on Press and on Release (click it again to deselect), drawn on it as a wave with an arrow for each direction, so the engine is felt grabbing at the bite point, with ShakeIt as the vibration source too.
 - **Calibrate button for the mBooster clutch bite point;** the pedal goes linear and learns the bite point only while it's on, with On / Off / Toggle actions, and the Mini overlay stays up until it's off.
 - **mBooster Max Force has a Max checkbox;** the slider covers 0-50 kg for finer control, and Max opens the full 200 kg (on by default for the brake).
+- **Thermal throttling warning;** the wheelbase shows a notice until SimHub restarts once its motor has stayed at the Performance Output limit (60 °C Reserved, 70 °C Full) for 30 s, and `AzomPlugin.ThermalThrottling` is true while it's there.
 
 ## Changed
 

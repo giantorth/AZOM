@@ -1195,4 +1195,6 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Caídas aleatorias de fuerza, como con forros de embrague gastados o irregulares. 0 es suave.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Cuánta vibración queda con el pedal quieto, como al avanzar muy despacio. 100 la mantiene toda, 0 la detiene.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Cuánto aumenta el acelerador la vibración del embrague.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Posible limitación térmica</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>El motor de la base se mantuvo en su límite de {0}, por lo que el force feedback puede haberse reducido en esta sesión.</value></data>
 </root>

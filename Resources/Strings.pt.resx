@@ -1189,4 +1189,6 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Quedas aleatórias de força, como com revestimentos de embreagem gastos ou irregulares. 0 é suave.</value></data>
   <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Quanta vibração resta com o pedal parado, como ao avançar bem devagar. 100 mantém tudo, 0 a interrompe.</value></data>
   <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Quanto o acelerador aumenta a vibração da embreagem.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possível limitação térmica</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>O motor da base permaneceu no limite de {0}, então o force feedback pode ter sido reduzido nesta sessão.</value></data>
 </root>

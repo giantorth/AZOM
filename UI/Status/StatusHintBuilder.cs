@@ -220,6 +220,18 @@ namespace Azom.UI
                     deviceKey: DeviceStatusKeys.Wheel));
             }
 
+            // Rule 1e: ThermalThrottling — stays up after cooldown, until SimHub restarts.
+            int thermalLimitRaw = AzomPlugin.ThermalLimit.ReachedLimitRaw;
+            if (thermalLimitRaw > 0 && detection.BaseDetected && data != null && plugin.PropertyResolver != null)
+            {
+                string limit = $"{plugin.PropertyResolver.ConvertTemp(thermalLimitRaw):F0} {(data.UseFahrenheit ? "°F" : "°C")}";
+                list.Add(new StatusHint(
+                    StatusHintKind.ThermalThrottling,
+                    Strings.Banner_ThermalThrottling_Title,
+                    string.Format(Strings.Banner_ThermalThrottling_BodyFmt, limit),
+                    deviceKey: DeviceStatusKeys.Base));
+            }
+
             // Rule 2: DeviceDefinitionDeployed (existing behaviour, kept verbatim)
             if (plugin.DeviceDefinitionDeployed)
             {
