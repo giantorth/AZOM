@@ -634,7 +634,17 @@ reverse order left `BaseModelName` empty at deploy time). A late-arriving model
 name re-deploys the definition from `AzomPlugin.Inbound`; the deployer's
 staleness check makes that idempotent.
 
-**Ranges implemented:** brightness slider 0–100 (percent), sleep-timeout slider
+**Storage:** every setting here is global per wheelbase model
+(`DevicePageSettings.BaseAmbient`), not per profile; the first use takes over the
+values the page's current profile held.
+
+**Brightness** has no control of its own: `1F FF` follows SimHub's LED brightness
+for the wheelbase device (master slider × LEDs limiter, 0–100), settled on the poll
+timer (`AzomPlugin.TickBaseAmbientBrightness`) and divided back out of the live
+frames, as on the wheels. That assumes the register dims live `1A`/`1B` frames as
+well as the stored effects (not measured).
+
+**Ranges implemented:** sleep-timeout slider
 0–300 (minutes), standby dropdown 6 entries mapping 1:1 onto modes 0–5, sleep
 dropdown labelled by effect (Disabled / Breathing) rather than on/off.
 
@@ -656,5 +666,3 @@ only the active mode's palette is visible.
 > Stored profiles from earlier builds are **not** migrated. A profile whose
 > `BaseAmbientStandbyMode` is `0` was written by the old dropdown's "Constant"
 > entry and now correctly means *off*; the user re-picks their mode once.
-> Brightness is clamped to 100 on write so an old 0..255 value cannot go out
-> of range.

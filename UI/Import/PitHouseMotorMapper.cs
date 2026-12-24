@@ -22,10 +22,10 @@ namespace Azom.UI.Import
         /// <param name="baseTab">The profile holding the Base tab's settings
         /// (<see cref="AzomPlugin.BaseTabProfile"/>): the main profile, or the
         /// attached wheelbase's while those live on its device page.</param>
-        /// <param name="baseProfile">The attached wheelbase's ambient-LED profile (its
-        /// own device store); null skips the ambient fields.</param>
+        /// <param name="baseAmbient">The attached wheelbase's ambient LED settings (global
+        /// to every profile); null skips the ambient fields.</param>
         public static ImportPlan BuildPlan(PitHousePreset preset, MozaProfile? lfeProfile,
-            IBaseTabFields baseTab, MozaBaseDeviceProfile? baseProfile)
+            IBaseTabFields baseTab, BaseAmbientSettings? baseAmbient)
         {
             var plan = new ImportPlan();
             if (preset == null || baseTab == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
@@ -161,40 +161,37 @@ namespace Azom.UI.Import
             // Newer Motor presets bundle the wheelbase ambient-light ring config
             // (the LEDs on the front face of the base, distinct from the wheel's
             // own RPM LEDs). PitHouse uses the prefix "indicator*" / "*LedEffect"
-            // for these — they land on the attached wheelbase's own profile store.
-            var bp = baseProfile;
+            // for these — they land on the attached wheelbase's global ambient settings.
+            AddSkipped(plan, dp, "indicatorGroupBrightness", "follows SimHub's LED brightness");
+            var bp = baseAmbient;
             if (bp != null)
             {
-                AddInt(plan, dp, "indicatorGroupBrightness", "Ambient Brightness", "",
-                       v => v, v => v,
-                       () => bp.BaseAmbientBrightness, v => bp.BaseAmbientBrightness = v);
-
                 AddInt(plan, dp, "indicatorGroupStandbyMode", "Ambient Standby Mode", "",
                        v => v, v => v,
-                       () => bp.BaseAmbientStandbyMode, v => bp.BaseAmbientStandbyMode = v);
+                       () => bp.StandbyMode, v => bp.StandbyMode = v);
 
                 AddInt(plan, dp, "indicatorGroupState", "Ambient Indicator State", "",
                        v => v, v => v,
-                       () => bp.BaseAmbientIndicatorState, v => bp.BaseAmbientIndicatorState = v);
+                       () => bp.IndicatorState, v => bp.IndicatorState = v);
 
                 AddInt(plan, dp, "indicatorSleepMode", "Ambient Sleep Mode", "",
                        v => v, v => v,
-                       () => bp.BaseAmbientSleepMode, v => bp.BaseAmbientSleepMode = v);
+                       () => bp.SleepMode, v => bp.SleepMode = v);
 
                 AddInt(plan, dp, "indicatorSleepModeTime", "Ambient Sleep Timeout", " min",
                        v => v, v => v,
-                       () => bp.BaseAmbientSleepTimeout, v => bp.BaseAmbientSleepTimeout = v);
+                       () => bp.SleepTimeout, v => bp.SleepTimeout = v);
 
                 AddHexColor(plan, dp, "bootLedEffectColor", "Ambient Startup Color",
-                            () => bp.BaseAmbientStartupColor, v => bp.BaseAmbientStartupColor = v);
+                            () => bp.StartupColor, v => bp.StartupColor = v);
 
                 AddHexColor(plan, dp, "shutDownLedEffectColor", "Ambient Shutdown Color",
-                            () => bp.BaseAmbientShutdownColor, v => bp.BaseAmbientShutdownColor = v);
+                            () => bp.ShutdownColor, v => bp.ShutdownColor = v);
             }
             else
             {
                 foreach (var k in new[] {
-                    "indicatorGroupBrightness", "indicatorGroupStandbyMode", "indicatorGroupState",
+                    "indicatorGroupStandbyMode", "indicatorGroupState",
                     "indicatorSleepMode", "indicatorSleepModeTime", "bootLedEffectColor", "shutDownLedEffectColor" })
                     AddSkipped(plan, dp, k, "no wheelbase identified");
             }

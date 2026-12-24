@@ -71,6 +71,9 @@ namespace Azom.Devices.Led
         /// <summary>SimHub channel that carries this device's colours.</summary>
         protected virtual Color[] SourceColors(Color[] leds, Color[] buttons) => leds;
         protected virtual double SourceBrightness(double rpmBrightness, double buttonsBrightness) => rpmBrightness;
+        /// <summary>SimHub's brightness for this device, every frame it is attached and even
+        /// when no colours go out: the firmware renders its own effects at it too.</summary>
+        protected virtual void PublishBrightness(AzomPlugin plugin, double rpmBrightness) { }
         /// <summary>Window (ownership) mask published with the lit mask while driving.</summary>
         protected virtual int DriveWindow(int strip) => 0;
         /// <summary>Whether a dashboard upload on the wheelbase link stands this driver down.</summary>
@@ -131,6 +134,7 @@ namespace Azom.Devices.Led
 
                 var plugin = AzomPlugin.Instance;
                 if (plugin == null || !LaneReady(plugin)) return;
+                PublishBrightness(plugin, rpmBrightness);
                 var dm = Pipe(plugin);
                 if (dm == null) return;
 

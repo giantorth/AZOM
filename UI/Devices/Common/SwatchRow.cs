@@ -14,16 +14,20 @@ namespace Azom.Devices.Ui
     {
         /// <param name="owner">Element whose resources supply the styles.</param>
         /// <param name="tagFor">Swatch <c>Tag</c> per column (handed back to the click handler).</param>
+        /// <param name="perRow">Swatches per line before wrapping; 0 = one line.</param>
         /// <param name="swatches">The swatches, by column.</param>
         public static Grid Build(FrameworkElement owner, string label, int count,
-            Func<int, object> tagFor, MouseButtonEventHandler onClick, out Border[] swatches)
+            Func<int, object> tagFor, MouseButtonEventHandler onClick, out Border[] swatches,
+            int perRow = 0)
         {
+            if (perRow <= 0) perRow = Math.Max(1, count);
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            for (int c = 0; c < count; c++)
+            for (int c = 0; c < Math.Min(count, perRow); c++)
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            // A number line and a swatch line per row.
+            for (int r = 0; r < Math.Max(1, (count + perRow - 1) / perRow) * 2; r++)
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             var caption = new TextBlock
             {
@@ -47,8 +51,8 @@ namespace Azom.Devices.Ui
                     Opacity = 0.6,
                     Margin = new Thickness(1, 0, 1, 2),
                 };
-                Grid.SetRow(num, 0);
-                Grid.SetColumn(num, c + 1);
+                Grid.SetRow(num, c / perRow * 2);
+                Grid.SetColumn(num, c % perRow + 1);
                 grid.Children.Add(num);
 
                 var swatch = new Border
@@ -64,8 +68,8 @@ namespace Azom.Devices.Ui
                     Tag = tagFor(c),
                 };
                 swatch.MouseLeftButtonUp += onClick;
-                Grid.SetRow(swatch, 1);
-                Grid.SetColumn(swatch, c + 1);
+                Grid.SetRow(swatch, c / perRow * 2 + 1);
+                Grid.SetColumn(swatch, c % perRow + 1);
                 grid.Children.Add(swatch);
                 swatches[c] = swatch;
             }

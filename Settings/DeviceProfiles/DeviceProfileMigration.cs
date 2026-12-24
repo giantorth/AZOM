@@ -348,7 +348,6 @@ namespace Azom.Settings
 
         internal static MozaBaseDeviceProfile ToBase(MozaProfile l) => new MozaBaseDeviceProfile
         {
-            BaseAmbientBrightness          = l.BaseAmbientBrightness,
             BaseAmbientStandbyMode         = l.BaseAmbientStandbyMode,
             BaseAmbientIndicatorState      = l.BaseAmbientIndicatorState,
             BaseAmbientSleepMode           = l.BaseAmbientSleepMode,

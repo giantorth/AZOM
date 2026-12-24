@@ -269,15 +269,19 @@ namespace Azom
         internal volatile int WheelLedAppliedBrightnessRpm = -1;
         internal volatile int WheelLedAppliedBrightnessButtons = -1;
         internal volatile int WheelLedAppliedBrightnessKnob = -1;
-        // Poll-timer-local settle state, per zone (rpm, buttons, knob): the value awaiting
+        // The same pair for the wheelbase ambient strips' one register (cmd 1F FF):
+        // SimHub's live value, and what the applier wrote (TickBaseAmbientBrightness).
+        internal volatile int BaseAmbientLiveBrightness = -1;
+        internal volatile int BaseAmbientAppliedBrightness = -1;
+        // Poll-timer-local settle state, per zone (rpm, buttons, knob, base ambient): the value awaiting
         // settle, the ticks it has held, and the last value handed to the applier (-1 =
         // none yet, so the next one is an assertion rather than a slider move).
-        private readonly int[] _wheelLedBriCandidate = { int.MinValue, int.MinValue, int.MinValue };
-        private readonly int[] _wheelLedBriStableTicks = new int[3];
-        private readonly int[] _wheelLedBriApplied = { -1, -1, -1 };
+        private readonly int[] _ledBriCandidate = { int.MinValue, int.MinValue, int.MinValue, int.MinValue };
+        private readonly int[] _ledBriStableTicks = new int[4];
+        private readonly int[] _ledBriApplied = { -1, -1, -1, -1 };
         // Bumped to have every instance's poll timer re-assert (RearmWheelLedBrightness).
-        private static int s_wheelLedBriGeneration;
-        private int _wheelLedBriGenerationSeen;
+        private static int s_ledBriGeneration;
+        private int _ledBriGenerationSeen;
         private DeviceProber _deviceProber = null!;
         internal DeviceProber DeviceProber => _deviceProber;
         // Settles the attached wheel's serial/UID identity. Constructed in Init next to

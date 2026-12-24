@@ -35,6 +35,8 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster Clutch Bite Point card is replaced by the Pedal Feel segment effects;** calibration status and reset move under Automatic bite point, and the pulse's settings aren't carried over.
 - **mBooster Automatic bite point's End of travel defaults to 100 %;** the pedal returns faster.
 - **Curve presets are icons;** hover one for its name.
+- **Wheelbase LED settings are global instead of per profile;** they start from the wheelbase's current profile.
+- **Wheelbase LED brightness follows SimHub's brightness slider, as on the wheels;** the separate slider on the LEDs tab is gone and its value isn't carried over.
 
 ## Fixed
 
@@ -63,7 +65,7 @@ All notable changes to the AZOM plugin are documented here.
 - **HMA150 light colours change on all four legs;** only actuators on controller ports 3–6 were set.
 - **Pedals plugged into an S12 read their settings paced;** as USB pedals do, instead of 27 reads at once through the S12.
 - **Wheel LED brightness always follows SimHub's brightness slider and zone limits;** it is applied at connect and after a game switch, not only once the slider is moved.
-- **Dash, screen, wheelbase, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
+- **Dash, screen, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
 - **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a profile switch after a Base tab edit now writes the new profile's values, and a value the base reports differently is written again instead of being saved into the profile.
 - **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
 - **A CS V2P wheel no longer also shows the CS device as connected;** only its own device drives its LEDs.

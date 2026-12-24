@@ -60,7 +60,43 @@ namespace Azom
         // param store. Commit a value only after it has held steady this many 250 ms
         // ticks (~0.75 s) — absorbs both, while still landing on the final value since
         // this timer always ticks.
-        private const int WheelLedBrightnessSettleTicks = 3;
+        private const int LedBrightnessSettleTicks = 3;
+
+        /// <summary>Settle and write SimHub's LED brightness for the wheel and the wheelbase
+        /// ambient strips. 250 ms poll timer.</summary>
+        private void TickLedBrightness()
+        {
+            int generation = Volatile.Read(ref s_ledBriGeneration);
+            if (generation != _ledBriGenerationSeen)
+            {
+                _ledBriGenerationSeen = generation;
+                for (int z = 0; z < _ledBriApplied.Length; z++) _ledBriApplied[z] = -1;
+            }
+            TickWheelLedBrightness();
+            TickBaseAmbientBrightness();
+        }
+
+        /// <summary>
+        /// <see cref="TickWheelLedBrightness"/> for the wheelbase ambient strips, whose one
+        /// register dims the live frames and the idle and sleep effects alike. Published by
+        /// the base's LED driver (<see cref="BaseAmbientLiveBrightness"/>).
+        /// </summary>
+        private void TickBaseAmbientBrightness()
+        {
+            const int zone = 3;
+            int value = SettleLedBrightness(zone, BaseAmbientLiveBrightness);
+            if (value < 0) return;
+            if (_hardwareApplier?.ApplyBaseAmbientBrightness(value, assert: _ledBriApplied[zone] < 0) == true)
+                _ledBriApplied[zone] = value;
+        }
+
+        /// <summary>The base is gone: drop its LED brightness so the next one is set from
+        /// SimHub's values for its own device, not this one's.</summary>
+        private void ResetBaseAmbientBrightness()
+        {
+            BaseAmbientLiveBrightness = BaseAmbientAppliedBrightness = -1;
+            RearmWheelLedBrightness();
+        }
 
         /// <summary>
         /// Write SimHub's wheel LED brightness to the firmware registers, ticked from the
@@ -77,55 +113,49 @@ namespace Azom
         /// </summary>
         private void TickWheelLedBrightness()
         {
-            int generation = Volatile.Read(ref s_wheelLedBriGeneration);
-            if (generation != _wheelLedBriGenerationSeen)
-            {
-                _wheelLedBriGenerationSeen = generation;
-                for (int z = 0; z < _wheelLedBriApplied.Length; z++) _wheelLedBriApplied[z] = -1;
-            }
             var conn = _connection;   // nulled by CleanupPartialInit
             if (conn == null || !conn.IsConnected) return;
 
-            int rpm  = SettleWheelLedBrightness(0, WheelLedBrightnessRpm);
-            int btn  = SettleWheelLedBrightness(1, WheelLedBrightnessButtons);
-            int knob = SettleWheelLedBrightness(2, WheelLedBrightnessKnob);
+            int rpm  = SettleLedBrightness(0, WheelLedBrightnessRpm);
+            int btn  = SettleLedBrightness(1, WheelLedBrightnessButtons);
+            int knob = SettleLedBrightness(2, WheelLedBrightnessKnob);
             if (rpm < 0 && btn < 0 && knob < 0) return;
 
             var hw = _hardwareApplier;
             if (hw == null) return;
-            bool aRpm = _wheelLedBriApplied[0] < 0, aBtn = _wheelLedBriApplied[1] < 0, aKnob = _wheelLedBriApplied[2] < 0;
+            bool aRpm = _ledBriApplied[0] < 0, aBtn = _ledBriApplied[1] < 0, aKnob = _ledBriApplied[2] < 0;
             if (!hw.ApplyWheelLedZoneBrightness(aRpm ? rpm : -1, aBtn ? btn : -1, aKnob ? knob : -1, assert: true))
                 return;   // wheel not identified yet — retry next tick
             hw.ApplyWheelLedZoneBrightness(aRpm ? -1 : rpm, aBtn ? -1 : btn, aKnob ? -1 : knob, assert: false);
 
-            if (rpm >= 0) _wheelLedBriApplied[0] = rpm;
-            if (btn >= 0) _wheelLedBriApplied[1] = btn;
-            if (knob >= 0) _wheelLedBriApplied[2] = knob;
+            if (rpm >= 0) _ledBriApplied[0] = rpm;
+            if (btn >= 0) _ledBriApplied[1] = btn;
+            if (knob >= 0) _ledBriApplied[2] = knob;
         }
 
         /// <summary>Zone <paramref name="zone"/>'s settled value when it differs from the
         /// last one applied, else -1.</summary>
-        private int SettleWheelLedBrightness(int zone, int live)
+        private int SettleLedBrightness(int zone, int live)
         {
-            if (live != _wheelLedBriCandidate[zone])
+            if (live != _ledBriCandidate[zone])
             {
-                _wheelLedBriCandidate[zone] = live;
-                _wheelLedBriStableTicks[zone] = 0;
+                _ledBriCandidate[zone] = live;
+                _ledBriStableTicks[zone] = 0;
                 return -1;
             }
             if (live < 0) return -1;
-            if (_wheelLedBriStableTicks[zone] < WheelLedBrightnessSettleTicks)
+            if (_ledBriStableTicks[zone] < LedBrightnessSettleTicks)
             {
-                _wheelLedBriStableTicks[zone]++;
+                _ledBriStableTicks[zone]++;
                 return -1;
             }
-            return live != _wheelLedBriApplied[zone] ? live : -1;
+            return live != _ledBriApplied[zone] ? live : -1;
         }
 
-        /// <summary>Have the poll timer re-assert SimHub's wheel LED brightness: a wheel
+        /// <summary>Have the poll timer re-assert SimHub's LED brightness: a wheel
         /// (re)detection, profile apply or newly answering LED group writes what differs.
         /// Any thread.</summary>
-        internal void RearmWheelLedBrightness() => Interlocked.Increment(ref s_wheelLedBriGeneration);
+        internal void RearmWheelLedBrightness() => Interlocked.Increment(ref s_ledBriGeneration);
 
         /// <summary>The rim is gone: drop its LED brightness so the next one is set from
         /// SimHub's values for its own device, not this one's.</summary>

@@ -103,12 +103,8 @@ namespace Azom.Settings
                         () => new MozaWheelProfile { Name = "Default" });
                     break;
                 case MozaBaseDeviceProfileStore b:
-                    Wire<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>(kind, guid, b, () =>
-                    {
-                        var p = new MozaBaseDeviceProfile { Name = "Default" };
-                        p.SeedBaselineFromFlatFields(_plugin.Settings);
-                        return p;
-                    });
+                    Wire<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>(kind, guid, b,
+                        () => new MozaBaseDeviceProfile { Name = "Default" });
                     break;
                 case MozaDashProfileStore d:
                     Wire<MozaDashProfile, MozaDashProfileStore>(kind, guid, d, () =>
@@ -313,12 +309,33 @@ namespace Azom.Settings
             }
         }
 
-        internal MozaBaseDeviceProfile? ActiveBaseProfile
+        /// <summary>
+        /// A wheelbase page's ambient LED settings, global to every profile. The first
+        /// call takes over what the page's current profile holds, so the LEDs don't
+        /// change. Null while the page's store is still being created (its creation
+        /// re-applies the base).
+        /// </summary>
+        internal BaseAmbientSettings? BaseAmbient(Guid page)
+        {
+            var settings = _plugin.Settings;
+            if (settings == null) return null;
+            var ambient = settings.Page(page)?.BaseAmbient;
+            if (ambient != null) return ambient;
+            var profile = BaseStore(page, seed: true)?.CurrentProfile;
+            if (profile == null) return null;
+            ambient = settings.EditPage(page, p => p.BaseAmbient ??= BaseAmbientSettings.FromProfile(profile));
+            MozaLog.Info($"[AZOM] Wheelbase ambient LEDs ({page:N}) now global, from profile '{profile.Name}'");
+            _plugin.PersistSettings();
+            return ambient;
+        }
+
+        /// <summary>The attached wheelbase's ambient LED settings.</summary>
+        internal BaseAmbientSettings? ActiveBaseAmbient
         {
             get
             {
                 var g = CurrentBasePageGuid;
-                return g.HasValue ? BaseStore(g.Value, seed: true)?.CurrentProfile : null;
+                return g.HasValue ? BaseAmbient(g.Value) : null;
             }
         }
 
@@ -462,6 +479,7 @@ namespace Azom.Settings
                         break;
                     case DeviceProfileKind.Base:
                         if (CurrentBasePageGuid != guid) return;
+                        // Global, but a store created just now is what they are first read from.
                         _plugin.HardwareApplier.ApplyBaseAmbientToHardware();
                         // The Base tab's settings ride this store too while they live here.
                         if (_plugin.BaseTabProfile is MozaBaseDeviceProfile)

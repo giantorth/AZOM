@@ -706,11 +706,11 @@ namespace Azom
                     // Pedals relayed on an S12's pipe, same isolation.
                     try { _pedalHapticsRegistry?.TickRetransmits(); }
                     catch (Exception ex) { MozaLog.Warn($"[AZOM] Pedal-haptics retransmit tick failed: {ex.Message}"); }
-                    // Wheel LED brightness settle + write. This steady tick is the only
+                    // LED brightness settle + write. This steady tick is the only
                     // cadence that survives idle (Display() is bursty, DataUpdate goes
                     // quiet) — see TickWheelLedBrightness (#113).
-                    try { TickWheelLedBrightness(); }
-                    catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel LED brightness tick failed: {ex.Message}"); }
+                    try { TickLedBrightness(); }
+                    catch (Exception ex) { MozaLog.Warn($"[AZOM] LED brightness tick failed: {ex.Message}"); }
                     // Wheel identity settle deadline (WheelIdentityResolver).
                     try { _wheelIdentityResolver?.Tick(); }
                     catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel identity tick failed: {ex.Message}"); }

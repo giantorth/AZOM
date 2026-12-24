@@ -167,9 +167,8 @@ namespace Azom.Settings
 
         // Wheelbase ambient LED settings (2 strips; strip length per base model,
         // see BaseModelInfo). Defaults match observed R25 capture (rainbow mode,
-        // brightness 100, startup/shutdown #66B8FF).
+        // startup/shutdown #66B8FF).
         // See docs/protocol/leds/base-ambient-0x20-0x22.md.
-        public int BaseAmbientBrightness { get; set; } = 100;       // percent, 0..100
         public int BaseAmbientStandbyMode { get; set; } = 4;        // 4 = rainbow
         public int BaseAmbientIndicatorState { get; set; } = 1;     // on
         public int BaseAmbientSleepMode { get; set; } = 1;          // sleep effect: 1 = breathe

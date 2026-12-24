@@ -12,7 +12,6 @@ namespace Azom.Devices.Extensions
     /// </summary>
     public class MozaBaseExtensionSettings
     {
-        public int BaseAmbientBrightness { get; set; } = -1;       // 0..100 (percent)
         public int BaseAmbientStandbyMode { get; set; } = -1;      // 0=off, 1=constant, 2=breathing, 3=cycle, 4=rainbow, 5=sand flow
         public int BaseAmbientIndicatorState { get; set; } = -1;   // 0/1
         public int BaseAmbientSleepMode { get; set; } = -1;        // 0/1
@@ -46,51 +45,32 @@ namespace Azom.Devices.Extensions
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public JToken? HapticsBackup { get; set; }
 
-        /// <summary>
-        /// Capture current base ambient state from the plugin. When
-        /// <paramref name="profile"/> is provided, prefer profile values over
-        /// the flat-field fallback — the new R5 source of truth.
-        /// </summary>
-        public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
-            MozaBaseDeviceProfile? profile = null)
+        /// <summary>Mirror the page's ambient settings, falling back to the plugin-wide
+        /// defaults.</summary>
+        public void CaptureFromCurrent(AzomPluginSettings settings, BaseAmbientSettings? ambient)
         {
-            int Pick(int p, int s) => p >= 0 ? p : s;
-            if (profile != null)
-            {
-                BaseAmbientBrightness     = profile.BaseAmbientBrightness;
-                BaseAmbientStandbyMode    = Pick(profile.BaseAmbientStandbyMode,    settings.BaseAmbientStandbyMode);
-                BaseAmbientIndicatorState = Pick(profile.BaseAmbientIndicatorState, settings.BaseAmbientIndicatorState);
-                BaseAmbientSleepMode      = Pick(profile.BaseAmbientSleepMode,      settings.BaseAmbientSleepMode);
-                BaseAmbientSleepTimeout   = Pick(profile.BaseAmbientSleepTimeout,   settings.BaseAmbientSleepTimeout);
-                BaseAmbientStartupColor   = Pick(profile.BaseAmbientStartupColor,   settings.BaseAmbientStartupColor);
-                BaseAmbientShutdownColor  = Pick(profile.BaseAmbientShutdownColor,  settings.BaseAmbientShutdownColor);
-            }
-            else
-            {
-                BaseAmbientBrightness = settings.BaseAmbientBrightness;
-                BaseAmbientStandbyMode = settings.BaseAmbientStandbyMode;
-                BaseAmbientIndicatorState = settings.BaseAmbientIndicatorState;
-                BaseAmbientSleepMode = settings.BaseAmbientSleepMode;
-                BaseAmbientSleepTimeout = settings.BaseAmbientSleepTimeout;
-                BaseAmbientStartupColor = settings.BaseAmbientStartupColor;
-                BaseAmbientShutdownColor = settings.BaseAmbientShutdownColor;
-            }
+            int Pick(int? p, int s) => p >= 0 ? p.Value : s;
+            BaseAmbientStandbyMode    = Pick(ambient?.StandbyMode,    settings.BaseAmbientStandbyMode);
+            BaseAmbientIndicatorState = Pick(ambient?.IndicatorState, settings.BaseAmbientIndicatorState);
+            BaseAmbientSleepMode      = Pick(ambient?.SleepMode,      settings.BaseAmbientSleepMode);
+            BaseAmbientSleepTimeout   = Pick(ambient?.SleepTimeout,   settings.BaseAmbientSleepTimeout);
+            BaseAmbientStartupColor   = Pick(ambient?.StartupColor,   settings.BaseAmbientStartupColor);
+            BaseAmbientShutdownColor  = Pick(ambient?.ShutdownColor,  settings.BaseAmbientShutdownColor);
         }
 
         /// <summary>
-        /// One-time migration of this device JSON into the page's profile, FILL-ONLY:
-        /// a value lands only where the profile is still unset. Brightness is never
-        /// unset (<see cref="BrightnessMax"/>), so it stays the profile's. Called once
-        /// per page (<c>HardwareApplier.ApplyBaseExtensionSettings</c>).
+        /// One-time migration of this device JSON into the page's ambient settings,
+        /// FILL-ONLY: a value lands only where they are still unset. Called once per page
+        /// (<c>HardwareApplier.ApplyBaseExtensionSettings</c>).
         /// </summary>
-        internal void DrainInto(MozaBaseDeviceProfile profile)
+        internal void DrainInto(BaseAmbientSettings ambient)
         {
-            if (profile.BaseAmbientStandbyMode    < 0 && BaseAmbientStandbyMode    >= 0) profile.BaseAmbientStandbyMode    = BaseAmbientStandbyMode;
-            if (profile.BaseAmbientIndicatorState < 0 && BaseAmbientIndicatorState >= 0) profile.BaseAmbientIndicatorState = BaseAmbientIndicatorState;
-            if (profile.BaseAmbientSleepMode      < 0 && BaseAmbientSleepMode      >= 0) profile.BaseAmbientSleepMode      = BaseAmbientSleepMode;
-            if (profile.BaseAmbientSleepTimeout   < 0 && BaseAmbientSleepTimeout   >= 0) profile.BaseAmbientSleepTimeout   = BaseAmbientSleepTimeout;
-            if (profile.BaseAmbientStartupColor   < 0 && BaseAmbientStartupColor   >= 0) profile.BaseAmbientStartupColor   = BaseAmbientStartupColor;
-            if (profile.BaseAmbientShutdownColor  < 0 && BaseAmbientShutdownColor  >= 0) profile.BaseAmbientShutdownColor  = BaseAmbientShutdownColor;
+            if (ambient.StandbyMode    < 0) ambient.StandbyMode    = BaseAmbientStandbyMode;
+            if (ambient.IndicatorState < 0) ambient.IndicatorState = BaseAmbientIndicatorState;
+            if (ambient.SleepMode      < 0) ambient.SleepMode      = BaseAmbientSleepMode;
+            if (ambient.SleepTimeout   < 0) ambient.SleepTimeout   = BaseAmbientSleepTimeout;
+            if (ambient.StartupColor   < 0) ambient.StartupColor   = BaseAmbientStartupColor;
+            if (ambient.ShutdownColor  < 0) ambient.ShutdownColor  = BaseAmbientShutdownColor;
         }
     }
 }

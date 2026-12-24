@@ -244,14 +244,14 @@ namespace Azom
         internal MozaWheelProfile? ActiveWheelProfile => _deviceProfiles?.ActiveWheelProfile;
         /// <summary>The attached dash's (CM2 / CM1) current profile.</summary>
         internal MozaDashProfile? ActiveDashProfile => _deviceProfiles?.ActiveDashProfile;
-        /// <summary>The attached wheelbase's ambient-LED profile.</summary>
-        internal MozaBaseDeviceProfile? ActiveBaseProfile => _deviceProfiles?.ActiveBaseProfile;
+        /// <summary>The attached wheelbase's ambient LED settings, global to every profile.</summary>
+        internal BaseAmbientSettings? ActiveBaseAmbient => _deviceProfiles?.ActiveBaseAmbient;
         internal void UpdateActiveWheelProfile(Action<MozaWheelProfile> mutator) => _profileCoordinator.UpdateActiveWheelProfile(mutator);
         /// <summary>The attached wheel's profile with its global LED tabs laid over it.</summary>
         internal MozaWheelProfile? ActiveWheelLedProfile => _deviceProfiles?.ActiveWheelLedProfile;
         internal void UpdateWheelLed(WheelLedGroup group, Action<IWheelLedFields> mutator) => _profileCoordinator.UpdateWheelLed(group, mutator);
         internal void UpdateDashProfile(Guid dashPageGuid, Action<MozaDashProfile> mutator) => _profileCoordinator.UpdateDashProfile(dashPageGuid, mutator);
-        internal void UpdateBaseProfile(Guid? basePageGuid, Action<MozaBaseDeviceProfile> mutator) => _profileCoordinator.UpdateBaseProfile(basePageGuid, mutator);
+        internal void UpdateBaseAmbient(Guid? basePageGuid, Action<BaseAmbientSettings> mutator) => _profileCoordinator.UpdateBaseAmbient(basePageGuid, mutator);
         /// <summary>The attached FCS's LED profile; null while no FCS is detected.</summary>
         internal MozaFcsDeviceProfile? ActiveFcsProfile => _deviceProfiles?.ActiveFcsProfile;
         internal void UpdateFcsProfile(Action<MozaFcsDeviceProfile> mutator) => _profileCoordinator.UpdateFcsProfile(mutator);

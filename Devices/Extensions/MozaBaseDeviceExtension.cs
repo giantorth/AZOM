@@ -511,15 +511,14 @@ namespace Azom.Devices.Extensions
             return JToken.FromObject(_settings);
         }
 
-        // Mirror this page's own wheelbase profile into the device JSON.
+        // Mirror this page's ambient settings into the device JSON.
         private void CaptureFromPlugin()
         {
             var plugin = AzomPlugin.Instance;
             if (plugin == null) return;
-            var dp = plugin.DeviceProfiles;
-            var g = dp?.BasePageGuidFor(_modelPrefix);
-            _settings.CaptureFromCurrent(plugin.Settings, plugin.Data,
-                g.HasValue ? dp!.BaseStore(g.Value, seed: false)?.CurrentProfile : null);
+            var g = plugin.DeviceProfiles?.BasePageGuidFor(_modelPrefix);
+            _settings.CaptureFromCurrent(plugin.Settings,
+                g.HasValue ? plugin.Settings.Page(g.Value)?.BaseAmbient : null);
         }
 
         public override void SetSettings(JToken settings, bool isDefault)

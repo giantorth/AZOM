@@ -82,9 +82,11 @@ namespace Azom.Devices.Ui
 
             RefreshTabs(plugin);
 
+            // Profiles hold only the Base tab's settings; the ambient LEDs are global.
             var pageGuid = PageGuid;
             DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList,
-                pageGuid.HasValue ? plugin.DeviceProfiles?.BaseStore(pageGuid.Value, seed: true) : null);
+                pageGuid.HasValue && BaseSettingsTab.Visibility == Visibility.Visible
+                    ? plugin.DeviceProfiles?.BaseStore(pageGuid.Value, seed: true) : null);
 
             // Detection-based (matches MozaBaseLedDeviceManager.IsConnected) so the
             // tab reflects detection independent of the lazily-injected LED driver.
@@ -105,8 +107,6 @@ namespace Azom.Devices.Ui
                     UiHelpers.SetComboSafe(StandbyModeCombo, Clamp(data.BaseAmbientStandbyMode, 0, 5));
                     UiHelpers.SetComboSafe(SleepModeCombo, Clamp(data.BaseAmbientSleepMode, 0, 1));
 
-                    BrightnessSlider.Value = Clamp(data.BaseAmbientBrightness, 0, 100);
-                    BrightnessValue.Text = $"{(int)BrightnessSlider.Value}";
                     SleepTimeoutSlider.Value = Clamp(data.BaseAmbientSleepTimeout, 0, (int)SleepTimeoutSlider.Maximum);
                     SleepTimeoutValue.Text = $"{(int)SleepTimeoutSlider.Value}";
 
@@ -225,9 +225,9 @@ namespace Azom.Devices.Ui
             int ms = (int)Math.Round(e.NewValue);
             StandbySpeedValue.Text = $"{ms}";
             _data.BaseAmbientStandbyIntervals[mode] = ms;
-            _plugin.UpdateBaseProfile(PageGuid, p =>
+            _plugin.UpdateBaseAmbient(PageGuid, p =>
             {
-                p.BaseAmbientStandbyIntervals = MozaProfile.WithSlot(p.BaseAmbientStandbyIntervals, 6, mode, ms);
+                p.StandbyIntervals = MozaProfile.WithSlot(p.StandbyIntervals, 6, mode, ms);
             });
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported(
                 $"base-ambient-standby-interval-mode{mode}", ms);
@@ -240,7 +240,7 @@ namespace Azom.Devices.Ui
             int ms = (int)Math.Round(e.NewValue);
             SleepSpeedValue.Text = $"{ms}";
             _data.BaseAmbientSleepBreathInterval = ms;
-            _plugin.UpdateBaseProfile(PageGuid, p => p.BaseAmbientSleepBreathInterval = ms);
+            _plugin.UpdateBaseAmbient(PageGuid, p => p.SleepBreathInterval = ms);
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-sleep-breath-interval", ms);
             _plugin.SaveSettings();
         }
@@ -274,20 +274,21 @@ namespace Azom.Devices.Ui
             SleepLedPanel.Children.Clear();
             _perLedSwatches.Remove(PaletteKind.Sleep);
             SleepLedPanel.Children.Add(
-                BuildLedGrid(PaletteKind.Sleep, Strings.Label_SleepBreathing, ledsPerStrip));
+                BuildLedGrid(PaletteKind.Sleep, Strings.Label_SleepBreathing, ledsPerStrip, perRow: ledsPerStrip));
         }
 
         // One palette as a Grid: a header row numbering the LEDs the way the
-        // vendor UI does (1..2N continuous across both strips) above a single
-        // swatch row. A grid rather than stacked panels so each number sits over
-        // its own swatch column by construction.
-        private Grid BuildLedGrid(PaletteKind kind, string label, int ledsPerStrip)
+        // vendor UI does (1..2N continuous across both strips) above the swatches,
+        // on one line, or a line per strip in the half-width sleep card. A grid
+        // rather than stacked panels so each number sits over its own swatch
+        // column by construction.
+        private Grid BuildLedGrid(PaletteKind kind, string label, int ledsPerStrip, int perRow = 0)
         {
             int stride = BaseModelInfo.MaxLedsPerStrip;
             var grid = SwatchRow.Build(this, label, ledsPerStrip * 2,
                 c => new PerLedTag(kind, c / ledsPerStrip, c % ledsPerStrip,
                     (c / ledsPerStrip) * stride + c % ledsPerStrip),
-                PerLedSwatch_Click, out var columns);
+                PerLedSwatch_Click, out var columns, perRow);
 
             // Swatches by flat palette index (strip * stride + led).
             var swatches = new Border[stride * 2];
@@ -365,36 +366,36 @@ namespace Azom.Devices.Ui
                 (Border)sender);
         }
 
-        // Persist one entry into the active profile's flat palette array,
+        // Persist one entry into the base's flat palette array,
         // allocating it on first use and defaulting untouched entries to -1
         // ("not set") so HardwareApplier leaves them alone.
         private void PersistPerLed(PerLedTag tag, int packed)
         {
             int length = BaseModelInfo.MaxLedsPerStrip * 2;
-            _plugin!.UpdateBaseProfile(PageGuid, p =>
+            _plugin!.UpdateBaseAmbient(PageGuid, p =>
             {
-                AssignProfilePalette(p, tag.Kind,
-                    MozaProfile.WithSlot(SelectProfilePalette(p, tag.Kind), length, tag.Index, packed));
+                AssignPalette(p, tag.Kind,
+                    MozaProfile.WithSlot(SelectPalette(p, tag.Kind), length, tag.Index, packed));
             });
         }
 
-        private static int[]? SelectProfilePalette(MozaBaseDeviceProfile p, PaletteKind kind)
+        private static int[]? SelectPalette(BaseAmbientSettings p, PaletteKind kind)
         {
             switch (kind)
             {
-                case PaletteKind.IdleConstant: return p.BaseAmbientIdleColorsConstant;
-                case PaletteKind.IdleBreath:   return p.BaseAmbientIdleColorsBreath;
-                default:                       return p.BaseAmbientSleepColors;
+                case PaletteKind.IdleConstant: return p.IdleColorsConstant;
+                case PaletteKind.IdleBreath:   return p.IdleColorsBreath;
+                default:                       return p.SleepColors;
             }
         }
 
-        private static void AssignProfilePalette(MozaBaseDeviceProfile p, PaletteKind kind, int[] value)
+        private static void AssignPalette(BaseAmbientSettings p, PaletteKind kind, int[] value)
         {
             switch (kind)
             {
-                case PaletteKind.IdleConstant: p.BaseAmbientIdleColorsConstant = value; break;
-                case PaletteKind.IdleBreath:   p.BaseAmbientIdleColorsBreath = value; break;
-                default:                       p.BaseAmbientSleepColors = value; break;
+                case PaletteKind.IdleConstant: p.IdleColorsConstant = value; break;
+                case PaletteKind.IdleBreath:   p.IdleColorsBreath = value; break;
+                default:                       p.SleepColors = value; break;
             }
         }
 
@@ -418,7 +419,7 @@ namespace Azom.Devices.Ui
             int val = IndicatorStateCombo.SelectedIndex;
             if (val < 0) return;
             _data!.BaseAmbientIndicatorState = val;
-            _plugin.UpdateBaseProfile(PageGuid, p => p.BaseAmbientIndicatorState = val);
+            _plugin.UpdateBaseAmbient(PageGuid, p => p.IndicatorState = val);
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-indicator-state", val);
             _plugin.SaveSettings();
         }
@@ -430,7 +431,7 @@ namespace Azom.Devices.Ui
             int deviceMode = StandbyModeCombo.SelectedIndex;
             if (deviceMode < 0) return;
             _data!.BaseAmbientStandbyMode = deviceMode;
-            _plugin.UpdateBaseProfile(PageGuid, p => p.BaseAmbientStandbyMode = deviceMode);
+            _plugin.UpdateBaseAmbient(PageGuid, p => p.StandbyMode = deviceMode);
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-standby-mode", deviceMode);
             _plugin.SaveSettings();
             // Show/hide the speed row for the newly selected mode without
@@ -444,21 +445,10 @@ namespace Azom.Devices.Ui
             int val = SleepModeCombo.SelectedIndex;
             if (val < 0) return;
             _data!.BaseAmbientSleepMode = val;
-            _plugin.UpdateBaseProfile(PageGuid, p => p.BaseAmbientSleepMode = val);
+            _plugin.UpdateBaseAmbient(PageGuid, p => p.SleepMode = val);
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-sleep-mode", val);
             _plugin.SaveSettings();
             using (_suppressor.Begin()) RefreshEffectRows();
-        }
-
-        private void BrightnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (_suppressEvents || _plugin == null) return;
-            int val = (int)Math.Round(e.NewValue);
-            BrightnessValue.Text = $"{val}";
-            _data!.BaseAmbientBrightness = val;
-            _plugin.UpdateBaseProfile(PageGuid, p => p.BaseAmbientBrightness = val);
-            _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-brightness", val);
-            _plugin.SaveSettings();
         }
 
         private void SleepTimeoutSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -467,7 +457,7 @@ namespace Azom.Devices.Ui
             int val = (int)Math.Round(e.NewValue);
             SleepTimeoutValue.Text = $"{val}";
             _data!.BaseAmbientSleepTimeout = val;
-            _plugin.UpdateBaseProfile(PageGuid, p => p.BaseAmbientSleepTimeout = val);
+            _plugin.UpdateBaseAmbient(PageGuid, p => p.SleepTimeout = val);
             _plugin.HardwareApplier.WriteIfBaseAmbientSupported("base-ambient-sleep-timeout", val);
             _plugin.SaveSettings();
         }

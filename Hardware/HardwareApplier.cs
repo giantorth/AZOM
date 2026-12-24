@@ -1476,62 +1476,79 @@ namespace Azom.Hardware
         }
 
         /// <summary>
-        /// Push wheel-base ambient LED settings. No-op unless the runtime probe
-        /// confirmed strip support.
+        /// Push the attached wheelbase's ambient LED settings, global to every profile.
+        /// Writes nothing until the runtime probe confirmed strip support. Brightness is
+        /// separate (<see cref="ApplyBaseAmbientBrightness"/>).
         /// </summary>
-        /// <summary>Apply the attached wheelbase's ambient profile from its own store.</summary>
-        public void ApplyBaseAmbientToHardware() => ApplyBaseAmbientToHardware(_plugin.ActiveBaseProfile);
-
-        public void ApplyBaseAmbientToHardware(MozaBaseDeviceProfile? profile)
+        public void ApplyBaseAmbientToHardware()
         {
-            if (profile == null || !ProfileWritesAllowed) return;
-            // SimHub creates per-game profiles all-sentinel; seed from the plugin defaults.
-            if (_plugin.Settings != null)
-                profile.SeedBaselineFromFlatFields(_plugin.Settings);
+            if (!ProfileWritesAllowed) return;
+            var ambient = _plugin.ActiveBaseAmbient;
+            if (ambient == null) return;
+            if (_plugin.Settings != null) ambient.SeedDefaults(_plugin.Settings);
 
-            _data.BaseAmbientBrightness = profile.BaseAmbientBrightness;
-            if (profile.BaseAmbientStandbyMode    >= 0) _data.BaseAmbientStandbyMode    = profile.BaseAmbientStandbyMode;
-            if (profile.BaseAmbientIndicatorState >= 0) _data.BaseAmbientIndicatorState = profile.BaseAmbientIndicatorState;
-            if (profile.BaseAmbientSleepMode      >= 0) _data.BaseAmbientSleepMode      = profile.BaseAmbientSleepMode;
-            if (profile.BaseAmbientSleepTimeout   >= 0) _data.BaseAmbientSleepTimeout   = profile.BaseAmbientSleepTimeout;
-            if (profile.BaseAmbientStartupColor   >= 0) UnpackPackedColor(profile.BaseAmbientStartupColor, _data.BaseAmbientStartupColor);
-            if (profile.BaseAmbientShutdownColor  >= 0) UnpackPackedColor(profile.BaseAmbientShutdownColor, _data.BaseAmbientShutdownColor);
+            if (ambient.StandbyMode    >= 0) _data.BaseAmbientStandbyMode    = ambient.StandbyMode;
+            if (ambient.IndicatorState >= 0) _data.BaseAmbientIndicatorState = ambient.IndicatorState;
+            if (ambient.SleepMode      >= 0) _data.BaseAmbientSleepMode      = ambient.SleepMode;
+            if (ambient.SleepTimeout   >= 0) _data.BaseAmbientSleepTimeout   = ambient.SleepTimeout;
+            if (ambient.StartupColor   >= 0) UnpackPackedColor(ambient.StartupColor, _data.BaseAmbientStartupColor);
+            if (ambient.ShutdownColor  >= 0) UnpackPackedColor(ambient.ShutdownColor, _data.BaseAmbientShutdownColor);
 
             // Per-section gate only — see ApplyWheelToHardware comment for why
             // _data.IsConnected was dropped here.
             if (!_detectionState.BaseAmbientLedSupported) return;
+            _plugin.RearmWheelLedBrightness();   // brightness: asserted by the poll timer
             // Change-gated against the per-base cache like the FFB settings, so an
-            // unchanged re-apply (game/profile switch) sends nothing. The UI writers
-            // record into the same cache.
+            // unchanged re-apply (game switch) sends nothing. The UI writers record
+            // into the same cache.
             SyncBaseCfgCache();
-            // Brightness is percent: clamp so a profile written by an older build
-            // (whose slider went to 255) cannot push an out-of-range value.
-            WriteBaseAmbientIfChanged("base-ambient-brightness", System.Math.Min(100, profile.BaseAmbientBrightness));
-            WriteBaseAmbientIfChanged("base-ambient-standby-mode", profile.BaseAmbientStandbyMode);
-            WriteBaseAmbientIfChanged("base-ambient-indicator-state", profile.BaseAmbientIndicatorState);
-            WriteBaseAmbientIfChanged("base-ambient-sleep-mode", profile.BaseAmbientSleepMode);
-            WriteBaseAmbientIfChanged("base-ambient-sleep-timeout", profile.BaseAmbientSleepTimeout);
-            WriteBaseAmbientColorIfChanged("base-ambient-startup-color", profile.BaseAmbientStartupColor);
-            WriteBaseAmbientColorIfChanged("base-ambient-shutdown-color", profile.BaseAmbientShutdownColor);
+            WriteBaseAmbientIfChanged("base-ambient-standby-mode", ambient.StandbyMode);
+            WriteBaseAmbientIfChanged("base-ambient-indicator-state", ambient.IndicatorState);
+            WriteBaseAmbientIfChanged("base-ambient-sleep-mode", ambient.SleepMode);
+            WriteBaseAmbientIfChanged("base-ambient-sleep-timeout", ambient.SleepTimeout);
+            WriteBaseAmbientColorIfChanged("base-ambient-startup-color", ambient.StartupColor);
+            WriteBaseAmbientColorIfChanged("base-ambient-shutdown-color", ambient.ShutdownColor);
 
             // Per-mode animation intervals (modes 2..5 only — off and constant
             // have no register) and the sleep breathing speed.
-            if (profile.BaseAmbientStandbyIntervals != null)
+            var intervals = ambient.StandbyIntervals;
+            if (intervals != null)
             {
-                for (int mode = 2; mode <= 5 && mode < profile.BaseAmbientStandbyIntervals.Length; mode++)
-                    WriteBaseAmbientIfChanged($"base-ambient-standby-interval-mode{mode}", profile.BaseAmbientStandbyIntervals[mode]);
+                for (int mode = 2; mode <= 5 && mode < intervals.Length; mode++)
+                    WriteBaseAmbientIfChanged($"base-ambient-standby-interval-mode{mode}", intervals[mode]);
             }
-            WriteBaseAmbientIfChanged("base-ambient-sleep-breath-interval", profile.BaseAmbientSleepBreathInterval);
+            WriteBaseAmbientIfChanged("base-ambient-sleep-breath-interval", ambient.SleepBreathInterval);
 
-            ApplyBaseAmbientPalettes(profile);
+            ApplyBaseAmbientPalettes(ambient);
+        }
+
+        /// <summary>
+        /// Write SimHub's LED brightness (0..100) to the ambient strips' register, once
+        /// settled (<c>AzomPlugin.TickBaseAmbientBrightness</c>). <paramref name="assert"/>
+        /// = the first value since the base connected rather than a slider move: held back
+        /// until profile writes are allowed. Returns false when the caller should retry:
+        /// no strip detected yet, or the write wasn't sent.
+        /// </summary>
+        public bool ApplyBaseAmbientBrightness(int percent, bool assert)
+        {
+            if (!_detectionState.BaseAmbientLedSupported) return false;
+            if (assert && !ProfileWritesAllowed) return true;
+            SyncBaseCfgCache();
+            if (!WriteBaseAmbientIfChanged("base-ambient-brightness", percent)) return false;
+            _data.BaseAmbientBrightness = percent;
+            _plugin.BaseAmbientAppliedBrightness = percent;
+            return true;
         }
 
         // Base-ambient writes are recorded only once dispatched, so a
         // write dropped on a dead wire is retried by the next apply. Negative = unset.
-        private void WriteBaseAmbientIfChanged(string command, int value)
+        // False only for such a dropped write.
+        private bool WriteBaseAmbientIfChanged(string command, int value)
         {
-            if (value < 0 || !BaseCfgDiffers(command, value)) return;
-            if (BaseManager.WriteSetting(command, value)) BaseCfgNoteWrite(command, value);
+            if (value < 0 || !BaseCfgDiffers(command, value)) return true;
+            if (!BaseManager.WriteSetting(command, value)) return false;
+            BaseCfgNoteWrite(command, value);
+            return true;
         }
 
         private void WriteBaseAmbientColorIfChanged(string command, int packed)
@@ -1545,14 +1562,14 @@ namespace Azom.Hardware
         /// <summary>
         /// Push the per-LED idle (standby modes 1 + 2) and sleep palettes. Only
         /// entries the user has actually set (>= 0) are written, so an untouched
-        /// profile leaves the firmware's stored colours alone.
+        /// palette leaves the firmware's stored colours alone.
         ///
         /// Each command carries its own mode byte, so all three palettes can be
         /// written regardless of which standby mode is currently active — the
         /// device stores them independently. Only the palette of the *active*
         /// mode is visible, which is a display consequence, not a write gate.
         /// </summary>
-        private void ApplyBaseAmbientPalettes(MozaBaseDeviceProfile profile)
+        private void ApplyBaseAmbientPalettes(BaseAmbientSettings ambient)
         {
             int ledsPerStrip = _data.ResolvedAmbientLedsPerStrip;
             int stride = Devices.BaseModelInfo.MaxLedsPerStrip;
@@ -1562,11 +1579,11 @@ namespace Azom.Hardware
                 for (int led = 0; led < ledsPerStrip; led++)
                 {
                     int i = strip * stride + led;
-                    WritePaletteEntry(profile.BaseAmbientIdleColorsConstant, i,
+                    WritePaletteEntry(ambient.IdleColorsConstant, i,
                         $"base-ambient-led-color-strip{strip}-mode1-led{led}");
-                    WritePaletteEntry(profile.BaseAmbientIdleColorsBreath, i,
+                    WritePaletteEntry(ambient.IdleColorsBreath, i,
                         $"base-ambient-led-color-strip{strip}-mode2-led{led}");
-                    WritePaletteEntry(profile.BaseAmbientSleepColors, i,
+                    WritePaletteEntry(ambient.SleepColors, i,
                         $"base-ambient-sleep-led-color-strip{strip}-led{led}");
                 }
             }
@@ -1814,8 +1831,8 @@ namespace Azom.Hardware
         /// (persist + dashboard-pending + telemetry sync) stays with
         /// <see cref="AzomPlugin.ApplyProfile"/>; this is the hardware-write half.
         /// </summary>
-        /// <param name="includeDevices">Also apply the attached wheel / dash / wheelbase
-        /// ambient from their own device profile stores.</param>
+        /// <param name="includeDevices">Also apply the attached wheel / dash from their own
+        /// device profile stores, and the wheelbase's global ambient LEDs.</param>
         public void ApplyProfileHardware(MozaProfile profile, bool includeDevices)
         {
             // Was seeded by the dash apply when the dash fields lived here.
@@ -1979,8 +1996,8 @@ namespace Azom.Hardware
 
             var dp = _plugin.DeviceProfiles;
             var g = basePageGuid ?? dp?.CurrentBasePageGuid;
-            var profile = g.HasValue ? dp?.BaseStore(g.Value, seed: true)?.CurrentProfile : null;
-            if (profile != null) DrainExtensionOnce(g!.Value, () => extSettings.DrainInto(profile));
+            var ambient = g.HasValue ? dp?.BaseAmbient(g.Value) : null;
+            if (ambient != null) DrainExtensionOnce(g!.Value, () => extSettings.DrainInto(ambient));
             if (g.HasValue && dp?.CurrentBasePageGuid == g)
                 ApplyBaseAmbientToHardware();
             _plugin.PersistSettings();
