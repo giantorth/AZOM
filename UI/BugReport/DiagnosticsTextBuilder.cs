@@ -555,6 +555,21 @@ namespace Azom.UI
                 string tab = registry.IsPedalsTabPassive(d, a) ? "  [Pedals tab]" : "";
                 sb.AppendLine($"        ax{a} {role}/{type}/{where} → dev 0x{dev:x2}{tab}");
                 var cfg = MozaMBoosterRegistry.PeekPedalConfig(s, a, d.SoleConnectedAxis());
+                if (role == MBoosterRole.Brake && d.OwnsSingletonRegisters(a) &&
+                    d.TryCalibDeviceForAxis(a, out byte brake))
+                {
+                    // A diagnostics export must neither create a preference nor expose its serial key.
+                    string? serial = d.LoadCellSerial(brake);
+                    var pref = serial == null ? null : d.LoadCellLookup?.Invoke(serial);
+                    string state = serial == null ? "unknown" : pref?.Enabled == true ? "on" : "off";
+                    string factor = pref == null ? "unset" :
+                        (pref.Factor10000 / 10000m).ToString("F4", CultureInfo.InvariantCulture);
+                    float effective = MBoosterLoadCell.DeviceKg(cfg, role, pref);
+                    int raw = d.OutputRegisterValue(brake, "mbooster-brake-threshold");
+                    float reported = raw < 0 ? -1 : (float)MozaMBoosterProtocol.DecodeThresholdKg(raw);
+                    sb.AppendLine($"             loadCell: compensation={state} factor={factor} " +
+                        $"effectiveThreshold={FmtKg(effective)} deviceThreshold={FmtKg(reported)}");
+                }
                 if (cfg == null) { sb.AppendLine("             (no config row)"); continue; }
                 sb.AppendLine(
                     $"             simInput: ratio={FmtPct(cfg.SensorOutputRatioPct)} " +

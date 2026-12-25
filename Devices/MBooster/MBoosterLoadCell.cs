@@ -1,17 +1,11 @@
+using System.Collections.Generic;
+
 namespace Azom.Devices.MBooster
 {
     public sealed class MBoosterLoadCellPreference
     {
         public bool Enabled { get; set; }
         public int Factor10000 { get; set; } = MBoosterLoadCell.DefaultFactor;
-
-        internal static MBoosterLoadCellPreference FromProfile(IMBoosterPedalConfig cfg) =>
-            new MBoosterLoadCellPreference
-            {
-                Enabled = cfg.LoadCellCompensation && MBoosterLoadCell.ValidFactor(cfg.LoadCellFactor10000),
-                Factor10000 = MBoosterLoadCell.ValidFactor(cfg.LoadCellFactor10000)
-                    ? cfg.LoadCellFactor10000 : MBoosterLoadCell.DefaultFactor
-            };
     }
 
     // Keep MaxThresholdKg in user units. Only profile values pass through this
@@ -21,6 +15,14 @@ namespace Azom.Devices.MBooster
         internal const int DefaultFactor = 9153;
 
         internal static bool ValidFactor(int value) => value >= 5000 && value <= 10000;
+
+        internal static MBoosterLoadCellPreference? Find(
+            IReadOnlyDictionary<string, MBoosterLoadCellPreference>? map, string? serial)
+        {
+            if (string.IsNullOrWhiteSpace(serial) || map == null || !map.TryGetValue(serial!, out var saved))
+                return null;
+            return saved != null && ValidFactor(saved.Factor10000) ? saved : null;
+        }
 
         internal static float DeviceKg(IMBoosterPedalConfig? cfg, MBoosterRole role, MBoosterLoadCellPreference? preference)
         {

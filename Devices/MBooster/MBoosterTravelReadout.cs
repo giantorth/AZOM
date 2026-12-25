@@ -11,11 +11,11 @@ namespace Azom.Devices.MBooster
         internal static bool NeedsMappedTravel(double ratio, double anglePct, double outputPct) =>
             ratio == 0 && (double.IsNaN(anglePct) || (anglePct < 0.05 && outputPct > 0));
 
-        internal static double AnglePct(int raw, bool reversed)
+        // On the tested firmware theta already includes the load-cell share.
+        // Only a known angle-only configuration can supply position directly.
+        internal static double AnglePct(int raw, bool reversed, double loadCellPct)
         {
-            if (raw < 0 || raw > ushort.MaxValue) return double.NaN;
-            // Provisional full scale for the two-byte theta response. Keep
-            // the raw sample visible in the tooltip for hardware verification.
+            if (loadCellPct != 0 || raw < 0 || raw > ushort.MaxValue) return double.NaN;
             return (reversed ? ushort.MaxValue - raw : raw) * 100.0 / ushort.MaxValue;
         }
 
@@ -27,14 +27,5 @@ namespace Azom.Devices.MBooster
 
         internal static double DistanceMm(double travelPct, double usableMm) =>
             usableMm > 0 ? usableMm * (travelPct / 100) : double.NaN;
-
-        internal static double Blend(double anglePct, double forcePct, double loadCellRatioPct)
-        {
-            // At either endpoint the other sensor can be unavailable.
-            if (loadCellRatioPct == 0) return anglePct;
-            if (loadCellRatioPct == 100) return forcePct;
-            if (loadCellRatioPct < 0 || loadCellRatioPct > 100) return double.NaN;
-            return anglePct + (forcePct - anglePct) * (loadCellRatioPct / 100);
-        }
     }
 }

@@ -231,7 +231,6 @@ namespace Azom
             return c.Direction < 0 && c.Min < 0 && c.Max < 0
                 && c.CurveY == null && c.CurveX == null && c.HardwareCurveY == null
                 && c.SensorOutputRatioPct < 0 && c.MaxThresholdKg < 0
-                && !c.LoadCellCompensation && c.LoadCellFactor10000 == global::Azom.Devices.MBooster.MBoosterLoadCell.DefaultFactor
                 && c.InputCurveY == null && c.InputCurveX == null && c.InputCurveEndY < 0
                 && c.DeadzoneKg < 0 && c.MaxForceKg < 0 && c.MaxForceUncapped == null
                 && c.TravelStartMm < 0 && c.TravelEndMm < 0
@@ -328,14 +327,6 @@ namespace Azom
             Arr("CurveX", () => into.CurveX, v => into.CurveX = v, from.CurveX);
             Arr("HardwareCurveY", () => into.HardwareCurveY, v => into.HardwareCurveY = v, from.HardwareCurveY);
             Flt("SensorOutputRatioPct", () => into.SensorOutputRatioPct, v => into.SensorOutputRatioPct = v, from.SensorOutputRatioPct);
-            if (into.MaxThresholdKg < 0 && from.MaxThresholdKg >= 0)
-            {
-                into.LoadCellCompensation = from.LoadCellCompensation;
-                into.LoadCellFactor10000 = from.LoadCellFactor10000;
-            }
-            else if (into.MaxThresholdKg >= 0 && from.MaxThresholdKg >= 0 &&
-                (into.LoadCellCompensation != from.LoadCellCompensation || into.LoadCellFactor10000 != from.LoadCellFactor10000))
-                conflicts.Add(label + "LoadCellCompensation");
             Flt("MaxThresholdKg", () => into.MaxThresholdKg, v => into.MaxThresholdKg = v, from.MaxThresholdKg);
             Arr("InputCurveY", () => into.InputCurveY, v => into.InputCurveY = v, from.InputCurveY);
             Arr("InputCurveX", () => into.InputCurveX, v => into.InputCurveX = v, from.InputCurveX);

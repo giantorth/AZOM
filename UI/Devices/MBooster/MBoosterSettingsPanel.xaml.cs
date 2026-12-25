@@ -212,13 +212,14 @@ namespace Azom.UI
                 && selected.OwnsSingletonRegisters(idx);
             double ratio = cfg?.SensorOutputRatioPct ?? -1;
             int direction = cfg?.Direction ?? -1;
-            if (showForce && (ratio < 0 || direction < 0) && selected.TryCalibDeviceForAxis(idx, out byte dev))
+            if (showForce && selected.TryCalibDeviceForAxis(idx, out byte dev))
             {
-                if (ratio < 0) ratio = selected.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
+                int reported = selected.OutputRegisterValue(dev, LoadCellRatioRecovery.Register);
+                if (reported >= 0) ratio = reported;
                 if (direction < 0) direction = selected.OutputRegisterValue(dev, $"mbooster-{selected.RolePrefixForAxis(idx)}-dir");
             }
-            bool useAngle = showForce && ratio >= 0 && ratio < 100;
-            double kg = PollMBoosterLiveForceKg(selected, idx, useAngle ? role : MBoosterRole.Disabled);
+            // The Pedal Feel X axis is position. The device mixes theta itself.
+            double kg = PollMBoosterLiveForceKg(selected, idx, showForce ? role : MBoosterRole.Disabled);
             MBoosterTareButton.IsEnabled = !double.IsNaN(kg);
             MBoosterCurveEditor.LiveX = double.NaN;
             ShowForceReadouts(showForce);
@@ -228,25 +229,29 @@ namespace Azom.UI
                 var editor = MBoosterInputCurveEditor;
                 double threshold = MBoosterMaxThresholdSlider.Value;
                 bool connected = selected.IsConnected && selected.IsAxisConnected(idx);
-                int raw = useAngle && connected ? selected.PedalThetaRaw(role, LiveForceMaxAge) : -1;
-                double anglePct = MBoosterTravelReadout.AnglePct(raw, direction == 1);
-                double forcePct = MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, editor.SpanHigh);
-                double travelPct = MBoosterTravelReadout.Blend(anglePct, forcePct, ratio);
+                int raw = connected ? selected.PedalThetaRaw(role, LiveForceMaxAge) : -1;
+                double anglePct = direction < 0 ? double.NaN : MBoosterTravelReadout.AnglePct(raw, direction == 1, ratio);
+                double travelPct = anglePct;
+                string? estimate = null;
+                if (ratio > 0 && ratio <= 100 && connected)
+                {
+                    // Raw kg, before Max Threshold clipping. A falling or flat
+                    // segment can make the inverse ambiguous. Never pick a branch.
+                    travelPct = editor.EstimateTravelPct(kg);
+                    estimate = Strings.LoadCell_FeelEstimate;
+                }
                 // Some throttle units return a constant zero for theta even
                 // as their HID axis moves. In angle-only mode we can invert
                 // Sim Input Mapping without counting force a second time.
-                bool estimated = false;
-                if (role == MBoosterRole.Throttle && live && connected &&
+                else if (role == MBoosterRole.Throttle && live && connected &&
                     MBoosterTravelReadout.NeedsMappedTravel(ratio, anglePct, throttle))
                 {
-                    double position = cfg == null ? double.NaN :
+                    travelPct = cfg == null ? double.NaN :
                         MBoosterCurveMath.PedalTravelPct(cfg, selected, idx, throttle);
-                    if (!double.IsNaN(position))
-                    {
-                        travelPct = position;
-                        estimated = true;
-                    }
+                    estimate = Strings.LoadCell_Estimated;
                 }
+                TravelCaption.Text = estimate != null && !double.IsNaN(travelPct)
+                    ? Strings.LoadCell_Travel + " ≈" : Strings.LoadCell_Travel;
                 SetPedalReadings(kg, threshold, MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, threshold), travelPct);
                 editor.LiveX = travelPct;
 
@@ -256,7 +261,12 @@ namespace Azom.UI
                 PedalOutputPct.Text = live && connected ? trace.Text : "—";
                 PedalOutputPct.Foreground = trace.Foreground;
                 if (MBoosterForceReadouts.ToolTip is ToolTip tip && tip.IsOpen)
-                    UpdateLoadCellDetails(selected, idx, kg, raw, anglePct, forcePct, estimated);
+                {
+                    if (double.IsNaN(travelPct))
+                        estimate = connected && ratio > 0 && !double.IsNaN(kg)
+                            ? Strings.LoadCell_Ambiguous : Strings.LoadCell_Unavailable;
+                    UpdateLoadCellDetails(selected, idx, kg, raw, estimate);
+                }
                 return;
             }
 
@@ -281,7 +291,7 @@ namespace Azom.UI
         }
 
         private void UpdateLoadCellDetails(MBoosterDeviceController controller, int axis, double kg,
-            int raw, double anglePct, double forcePct, bool estimated)
+            int raw, string? note)
         {
             // Only use values reported by this unit. A profile can differ
             // from the device and the device can report a compensated threshold.
@@ -294,11 +304,10 @@ namespace Azom.UI
             string force = double.IsNaN(kg) ? "—" : $"{kg:F1} kg";
             string mix = ratio >= 0 ? $"{ratio}%" : "—";
             string limit = threshold >= 0 ? $"{MozaMBoosterProtocol.DecodeThresholdKg(threshold):F2} kg" : "—";
-            string angle = raw < 0 ? "—" : $"{anglePct:F1}% (raw {raw})";
-            string forceScale = double.IsNaN(forcePct) ? "—" : $"{forcePct:F1}%";
-            LoadCellDetails.Text = $"Angle  {angle}   ·   Force  {forceScale}   ·   Load cell (uncapped)  {force}\n" +
-                $"Last reported by pedal   ·   Sensor Ratio {mix}   ·   Max Threshold {limit}" +
-                (estimated ? "\nTravel estimated from throttle Output and Sim Input Mapping." : "");
+            string angle = raw < 0 ? "—" : raw.ToString();
+            LoadCellDetails.Text = $"θ  {angle}   ·   {Strings.Label_LoadCell}  {force}\n" +
+                $"{Strings.Label_HidDevice}   ·   {Strings.SliderLabel_SensorRatio} {mix}   ·   {Strings.SliderLabel_MaxThresholdKg} {limit}" +
+                (note == null ? "" : "\n" + note);
         }
 
         private void SetPedalReadings(double kg, double threshold, double pressurePct, double travelPct)

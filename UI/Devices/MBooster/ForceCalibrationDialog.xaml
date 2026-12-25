@@ -25,9 +25,6 @@
 
     <StackPanel Margin="18,14">
         <ctrl:SectionCard x:Name="Heading" Icon="{StaticResource IconCal}">
-            <ctrl:SectionCard.Header>
-                <Button x:Name="LanguageButton" Click="ChangeLanguage" Content="RU" Padding="10,4"/>
-            </ctrl:SectionCard.Header>
             <StackPanel>
                 <TextBlock x:Name="ActionTitle" Style="{StaticResource SectionTitleText}" FontSize="21" TextWrapping="Wrap"/>
                 <TextBlock x:Name="ActionText" Margin="0,6,0,12" Foreground="{StaticResource TextDimBrush}"
@@ -72,9 +69,9 @@
                                TextWrapping="Wrap"/>
                     <Grid Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="106"/>
+                            <ColumnDefinition Width="Auto" MinWidth="100"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto" MinWidth="182"/>
+                            <ColumnDefinition Width="Auto" MinWidth="136"/>
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="27"/>

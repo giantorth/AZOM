@@ -1192,4 +1192,53 @@ Id: {2}</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>ΙΣΤΟΡΙΚΟ ΑΛΛΑΓΩΝ</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Διάστημα ενημέρωσης ζωντανής ροπής</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Ρυθμίσεις κυψέλης φορτίου</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Πίεση</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Διαδρομή</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Έξοδος</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Εκτίμηση διαδρομής από το σήμα γκαζιού.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Ισχύει για αυτό το φρένο σε όλα τα προφίλ.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Αντιστάθμιση κυψέλης φορτίου</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Συντελεστής βαθμονόμησης</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Ενεργό όριο</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Συνδέστε και επιλέξτε πεντάλ φρένου.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter για αποθήκευση, Esc για ακύρωση.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Εισαγάγετε 0,5000–1,0000 με έως 4 δεκαδικά.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Αποθηκεύτηκε για αυτό το πεντάλ.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Σταματήστε πρώτα την εξασθένηση πέδησης και άλλες βαθμονομήσεις.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Στη βαθμονόμηση το {0} αλλάζει σε 100% και μετά επιστρέφει σε {1}%.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Ελέγξτε τη σύνδεση και τις ρυθμίσεις του πεντάλ και δοκιμάστε ξανά.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Επανασυνδέστε το ίδιο φρένο και ελέγξτε {0} ({1}%).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Επανεκκίνηση</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Συλλέξτε {0} δείγματα σε τουλάχιστον {1} από {2} τμήματα ανά κατεύθυνση.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Μετρήσεις {0} · Εντός ορίων {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Η μέτρηση σταμάτησε</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Χρειάζεται άλλο πέρασμα</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Σηκώστε το πόδι. Η συνέχεια κρατά τα δείγματα, η επανεκκίνηση τα διαγράφει.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Σηκώστε το πόδι από το φρένο</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Περιμένετε να τελειώσει η αντίστροφη μέτρηση.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Υψηλό σήμα φρένου σε ηρεμία. Ελέγξτε νεκρή ζώνη και όριο.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Πατήστε έως {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Αφήστε αργά</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Ακολουθήστε την πράσινη ζώνη για {0} δευτ. χωρίς παύση.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Πιο αργά, στην ίδια κατεύθυνση.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Καλός ρυθμός. Συνεχίστε.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Παύση σε {0} δευτ.</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Η κίνηση σταμάτησε</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Περάστε ομαλά τη νεκρή ζώνη.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Διαφορά πίεσης και αποδέσμευσης. Κλείστε τα εφέ και επαναλάβετε με ίδιο ρυθμό.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Ελέγξτε την αντιστοίχιση. Δοκιμάστε γραμμική καμπύλη χωρίς εφέ.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Ελέγξτε τη νεκρή ζώνη και ορίστε θετικό όριο.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Δείγματα</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Τμήματα</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Χωρίς νέα δεδομένα αισθητήρα. Ελέγξτε τη σύνδεση του πεντάλ.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Ο χρόνος έληξε. Αφήστε το πεντάλ και ξεκινήστε ξανά.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Αποτυχία αποθήκευσης. Ελέγξτε τον φάκελο ρυθμίσεων.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Μόνο γωνία. Η αντιστάθμιση δεν επιδρά.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Αναμονή επιβεβαίωσης ρυθμίσεων από το πεντάλ…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Άγνωστη θέση</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Εκτίμηση διαδρομής από τη δύναμη και την καμπύλη Pedal Feel.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Στόχος {0} σε {1} δευτ.</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Δεν υπάρχει μοναδική θέση στην καμπύλη Pedal Feel.</value></data>
 </root>

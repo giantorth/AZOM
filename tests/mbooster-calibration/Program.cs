@@ -51,28 +51,43 @@ static class Program
         Check(!Travel.NeedsMappedTravel(0, 63.2, 65.3) && !Travel.NeedsMappedTravel(0, 0, 0) &&
               !Travel.NeedsMappedTravel(1, 0, 65.3) && !Travel.NeedsMappedTravel(100, double.NaN, 65.3),
             "Preserve valid throttle angles and never substitute HID for mixed or load-cell travel");
-        Check(Travel.AnglePct(0, false) == 0 && Travel.AnglePct(65535, false) == 100 &&
-            Travel.AnglePct(65535, true) == 0 && Travel.AnglePct(0, true) == 100, "Angle endpoints and direction");
-        Check(double.IsNaN(Travel.AnglePct(-1, false)) && double.IsNaN(Travel.AnglePct(65536, true)),
+        Check(Travel.AnglePct(0, false, 0) == 0 && Travel.AnglePct(65535, false, 0) == 100 &&
+            Travel.AnglePct(65535, true, 0) == 0 && Travel.AnglePct(0, true, 0) == 100, "Angle endpoints and direction");
+        Check(double.IsNaN(Travel.AnglePct(-1, false, 0)) && double.IsNaN(Travel.AnglePct(65536, true, 0)),
             "Invalid angle samples stay unavailable");
+        Check(double.IsNaN(Travel.AnglePct(43817, false, 100)) &&
+              double.IsNaN(Travel.AnglePct(33119, false, 50)) &&
+              double.IsNaN(Travel.AnglePct(65535, false, -1)) &&
+              Math.Abs(Travel.AnglePct(23128, false, 0) - 35.29) < 0.01,
+              "Only angle-only theta is a direct position measurement");
+        var inverse = new MozaControls.CurveInverse(12);
+        inverse.Add(0, 10, 20, 30, 6, 6, 6, 18);
+        Check(Math.Abs(inverse.UniqueX - 30 * Math.Cbrt(0.5)) < 1e-6,
+              "Inverse uses the nonlinear shape and actual X coordinates");
+        inverse.Add(30, 50, 80, 100, 18, 19, 28, 33);
+        Check(double.IsFinite(inverse.UniqueX), "Unrelated segments preserve a unique result");
+        inverse.Add(100, 110, 120, 130, 33, 25, 16, 8);
+        Check(double.IsNaN(inverse.UniqueX), "Reject a second crossing on a falling segment");
+        inverse = new MozaControls.CurveInverse(10);
+        inverse.Add(0, 10, 20, 30, 0, 3, 5, 10);
+        inverse.Add(30, 40, 50, 60, 10, 15, 20, 25);
+        Check(inverse.UniqueX == 30, "Count a shared node once");
+        inverse.Add(60, 65, 80, 90, 10, 10, 10, 10);
+        Check(double.IsNaN(inverse.UniqueX), "Plateau is ambiguous");
+        inverse = new MozaControls.CurveInverse(7);
+        inverse.Add(0, 10, 20, 30, 0, 10, 10, 0);
+        Check(double.IsNaN(inverse.UniqueX), "Catch two crossings within a single cubic");
+        inverse = new MozaControls.CurveInverse(7.5);
+        inverse.Add(0, 10, 20, 30, 0, 10, 10, 0);
+        Check(Math.Abs(inverse.UniqueX - 15) < 1e-6, "A tangent at a unique peak is a single hit");
+        inverse = new MozaControls.CurveInverse(11);
+        inverse.Add(0, 10, 20, 30, 0, 10, 10, 0);
+        Check(double.IsNaN(inverse.UniqueX), "Do not extrapolate beyond the curve");
         Check(Travel.ForcePct(5, 6, 26) == 0 && Travel.ForcePct(10, 6, 26) == 20 &&
-            Travel.ForcePct(28, 6, 26) == 100, "Travel force uses Deadzone and Max Force");
-        Check(Travel.Blend(80, double.NaN, 0) == 80 && Travel.Blend(double.NaN, 20, 100) == 20,
-            "Single sensor can work alone");
-        Check(double.IsNaN(Travel.Blend(80, double.NaN, 25)) && double.IsNaN(Travel.Blend(double.NaN, 20, 75)) &&
-            double.IsNaN(Travel.Blend(80, 20, -1)), "Mixed travel requires both signals and a known ratio");
-        for (int ratio = 0; ratio <= 100; ++ratio)
-        {
-            double angle = Travel.AnglePct(52428, false);
-            double blended = Travel.Blend(angle, Travel.ForcePct(10, 6, 26), ratio);
-            if (Math.Abs(blended - (80 - 0.6 * ratio)) > 1e-8 || double.IsNaN(blended))
-                throw new Exception($"Travel at ratio {ratio}%");
-        }
-        Check(Travel.Blend(80, 20, 25) == 65, "Sensor Ratio sets the load cell weight across all 101 settings");
+            Travel.ForcePct(28, 6, 26) == 100, "Pressure uses Deadzone and Max Threshold");
         Check(Travel.DistanceMm(0, 26.1) == 0 && Travel.DistanceMm(100, 26.1) == 26.1,
             "Travel starts at zero and ends at the usable span");
-        Check(Travel.DistanceMm(Travel.Blend(80, 20, 50), 26.1) == 13.05 &&
-            Travel.DistanceMm(50, 16) == 8, "Distance follows the blended percentage and selected span");
+        Check(Travel.DistanceMm(50, 16) == 8, "Distance follows position and usable span");
         Check(double.IsNaN(Travel.DistanceMm(double.NaN, 26.1)) && double.IsNaN(Travel.DistanceMm(50, 0)),
             "Missing travel and empty spans have no distance reading");
 

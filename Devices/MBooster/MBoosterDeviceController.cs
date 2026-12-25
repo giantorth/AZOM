@@ -411,7 +411,7 @@ namespace Azom.Devices.MBooster
         /// roles, no effects", never as axis-order defaults.</summary>
         public MBoosterDeviceSettings? CurrentSettings => SettingsReady ? _settingsLookup() : null;
 
-        internal Func<string, IMBoosterPedalConfig, MBoosterLoadCellPreference>? LoadCellLookup { get; set; }
+        internal Func<string, MBoosterLoadCellPreference?>? LoadCellLookup { get; set; }
 
         internal string? LoadCellSerial(byte dev)
         {
@@ -427,7 +427,7 @@ namespace Azom.Devices.MBooster
             if (cfg == null || role != MBoosterRole.Brake || cfg.MaxThresholdKg <= 0)
                 return cfg?.MaxThresholdKg ?? -1;
             var serial = LoadCellSerial(dev);
-            var pref = serial == null ? null : LoadCellLookup?.Invoke(serial, cfg);
+            var pref = serial == null ? null : LoadCellLookup?.Invoke(serial);
             return MBoosterLoadCell.DeviceKg(cfg, role, pref);
         }
 
@@ -1587,6 +1587,14 @@ namespace Azom.Devices.MBooster
             return age <= maxAge.TotalSeconds ? v.Newtons : float.NaN;
         }
 
+        private readonly Dictionary<byte, (float Value, long Ticks)> _ratioSamples =
+            new Dictionary<byte, (float, long)>();
+
+        internal (float Value, long Ticks) LastSensorRatio(byte device)
+        {
+            lock (_statusLock) return _ratioSamples.TryGetValue(device, out var value) ? value : (-1f, 0L);
+        }
+
         private void StoreOutputRegister(byte device, in ParsedResponse r)
         {
             if (!IsOutputRegister(r.Name)) return;
@@ -1595,6 +1603,8 @@ namespace Azom.Devices.MBooster
             {
                 _outputRegs[key] = RegisterValue(r);
                 if (r.FloatValue is float f) _outputFloatRegs[key] = f;
+                if (r.Name == LoadCellRatioRecovery.Register && r.FloatValue is float ratio)
+                    _ratioSamples[device] = (ratio, System.Diagnostics.Stopwatch.GetTimestamp());
             }
         }
 
@@ -1947,7 +1957,7 @@ namespace Azom.Devices.MBooster
             lock (_statusLock) _statusRegs.Clear();
             // Register values describe a live unit; a stale one would let the
             // next apply skip a write the reconnected unit needs.
-            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); _pedalTheta.Clear(); }
+            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); _pedalTheta.Clear(); _ratioSamples.Clear(); }
             // The next connect-time apply resends every feel-curve X.
             lock (_lastFeel) _lastFeel.Clear();
             lock (_lastSegDamp) { _lastSegDamp.Clear(); _plainDampingLatest.Clear(); }

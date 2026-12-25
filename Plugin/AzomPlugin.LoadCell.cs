@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Azom.Devices.MBooster;
 
 namespace Azom
@@ -7,22 +8,36 @@ namespace Azom
     public partial class AzomPlugin
     {
         private readonly object _loadCellLock = new object();
+        internal readonly LoadCellRatioRecovery RatioRecovery = new LoadCellRatioRecovery(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            LocalDataFolder, "MBoosterRatioRecovery.json"));
 
-        // The active profile supplies a one-time migration seed. Old profiles
-        // remain readable but can no longer replace the device's calibration.
-        internal MBoosterLoadCellPreference LoadCellPreference(string serial, IMBoosterPedalConfig cfg)
+        // The global reconnect timer runs even after closing the settings window.
+        private void RecoverLoadCellRatios()
         {
-            var map = _settings.MBoosterLoadCells;
-            if (map != null && map.TryGetValue(serial, out var saved) && saved != null) return saved;
-            lock (_loadCellLock)
-            {
-                map = _settings.MBoosterLoadCells;
-                if (map != null && map.TryGetValue(serial, out saved) && saved != null) return saved;
-                var initial = MBoosterLoadCellPreference.FromProfile(cfg);
-                SaveLoadCellPreference(serial, initial);
-                return initial;
-            }
+            if (_mboosterRegistry == null || !RatioRecovery.HasEntries) return;
+            foreach (var c in _mboosterRegistry.Devices)
+                for (int axis = 0; axis < c.AxisSlotCount && axis < MBoosterDeviceController.MaxAxes; axis++)
+                    ServiceLoadCellRatio(c, axis);
         }
+
+        internal void ServiceLoadCellRatio(MBoosterDeviceController c, int axis, string? finishingSerial = null)
+        {
+            if (!c.IsConnected || !c.SettingsReady || !c.IsAxisConnected(axis) ||
+                !c.OwnsSingletonRegisters(axis) || c.AxisRole(axis) != MBoosterRole.Brake ||
+                !c.TryCalibDeviceForAxis(axis, out byte unit)) return;
+            string? serial = c.LoadCellSerial(unit);
+            if (string.IsNullOrEmpty(serial) || (finishingSerial != null && serial != finishingSerial)) return;
+            var cfg = MozaMBoosterRegistry.PeekPedalConfig(c.CurrentSettings, axis, c.SoleConnectedAxis());
+            RatioRecovery.Service(serial!, cfg?.SensorOutputRatioPct ?? -1, finishingSerial != null,
+                () => c.LastSensorRatio(unit),
+                value => c.SendFloatWrite(LoadCellRatioRecovery.Register, value, unit, force: true),
+                () => c.SendRead(LoadCellRatioRecovery.Register, unit));
+        }
+
+        // Readers include the effect worker. Only explicit UI edits replace the snapshot.
+        internal MBoosterLoadCellPreference? LoadCellPreference(string serial) =>
+            MBoosterLoadCell.Find(_settings.MBoosterLoadCells, serial);
 
         internal void SaveLoadCellPreference(string serial, MBoosterLoadCellPreference value)
         {

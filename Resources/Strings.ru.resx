@@ -1193,4 +1193,53 @@ Id: {2}</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>Обновления</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>СПИСОК ИЗМЕНЕНИЙ</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Интервал обновления крутящего момента</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Настройки тензодатчика</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Усилие</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Ход</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Выход</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Ход оценён по выходу газа.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Для этой педали тормоза во всех профилях.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Компенсация тензодатчика</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Коэффициент</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Порог с поправкой</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Подключи и выбери педаль тормоза.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter сохраняет, Esc отменяет.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Введи 0,5000–1,0000, до 4 знаков после запятой.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Настройки педали сохранены.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Сначала отключи Brake Fade и заверши другие калибровки.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Во время калибровки «{0}» изменится на 100%, затем вернётся к {1}%.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Проверь подключение и настройки педали, затем повтори.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Подключи ту же педаль тормоза и проверь «{0}» ({1}%).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Заново</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>В каждую сторону собери {0} замеров минимум на {1} из {2} участков.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Всего {0} · В диапазоне {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Замер остановлен</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Нужен ещё один проход</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Сними ногу. «Продолжить» сохранит замеры, «Заново» очистит их.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Убери ногу с тормоза</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Дождись конца отсчёта.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Сигнал тормоза в покое слишком высокий. Проверь мёртвую зону и порог.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Нажимай до {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Плавно отпускай</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Веди точку в зелёной зоне {0} с. Удерживать не нужно.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Медленнее, без обратного движения.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Хороший темп. Продолжай.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Через {0} с пауза</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Движение остановилось</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Плавно пройди мёртвую зону.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Нажатие и отпускание расходятся. Отключи эффекты и повтори в одинаковом темпе.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Проверь кривую сигнала. Попробуй линейную кривую без эффектов.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Проверь мёртвую зону и задай порог выше нуля.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Замеры</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Участки</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Нет свежих данных. Проверь подключение педали.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Время вышло. Отпусти педаль и начни заново.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Не удалось сохранить. Проверь папку настроек.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Только угол. Компенсация не влияет на выход.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Ждём подтверждения настроек от педали…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Положение неизвестно</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Ход рассчитан по усилию и кривой Pedal Feel.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Цель — {0} за {1} с</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>По кривой Pedal Feel нельзя однозначно определить ход.</value></data>
 </root>

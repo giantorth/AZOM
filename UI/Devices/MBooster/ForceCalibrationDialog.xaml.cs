@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using Azom.Resources;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Azom.Devices.MBooster;
@@ -13,10 +14,9 @@ namespace Azom.UI
     public partial class ForceCalibrationDialog : Window
     {
         internal event Action? Retry, Accept, More;
-        private static bool _english = true;
+        private string? _error;
         private LoadCellCalibration? _fit;
         private double _brake, _threshold;
-        private string? _ru, _en;
         private readonly Brush Bright, Go, Attention, Dim, Normal;
 
         public ForceCalibrationDialog()
@@ -32,14 +32,19 @@ namespace Azom.UI
                 UpBands.Children.Add(Band());
                 DownBands.Children.Add(Band());
             }
+            Title = $"mBooster — {Strings.Option_Brake} · {Strings.Section_Calibration}";
+            Heading.Title = $"{Strings.Option_Brake} · {Strings.Section_Calibration}";
+            CancelButton.Content = Strings.Button_Cancel;
+            RetryButton.Content = Strings.LoadCell_Restart;
+            UpName.Text = Strings.Option_BiteTriggerPress;
+            DownName.Text = Strings.Option_BiteTriggerRelease;
+            GoalText.Text = string.Format(Strings.LoadCell_Goal, Required, RequiredSections, Sections);
             Waiting();
         }
 
         private Border Band() => new Border { Height = 9, CornerRadius = new CornerRadius(2),
             Background = Dim, Margin = new Thickness(2, 0, 2, 0) };
-        private static string L(string ru, string en) => _english ? en : ru;
-        private static string Kg(double value) => value.ToString("F1") + L(" кг", " kg");
-        private void ChangeLanguage(object sender, RoutedEventArgs e) { _english = !_english; Paint(); }
+        private static string Kg(double value) => $"{value:F1} kg";
         private void CancelClick(object sender, RoutedEventArgs e) => Close();
         private void RestartClick(object sender, RoutedEventArgs e) => Retry?.Invoke();
         private void CommitClick(object sender, RoutedEventArgs e)
@@ -50,15 +55,14 @@ namespace Azom.UI
 
         internal void Waiting()
         {
-            _ru = _en = null;
+            _error = null;
             _fit = null;
             Paint();
         }
 
-        internal void Stop(string ru, string en)
+        internal void Stop(string message)
         {
-            _ru = ru;
-            _en = en;
+            _error = message;
             Paint();
         }
 
@@ -67,23 +71,14 @@ namespace Azom.UI
             _fit = fit;
             _brake = brake;
             _threshold = threshold;
-            _ru = _en = null;
+            _error = null;
             Paint();
         }
 
         private void Paint()
         {
-            Title = L("mBooster — Калибровка тормоза", "mBooster — Brake calibration");
-            Heading.Title = L("КАЛИБРОВКА ТОРМОЗА", "BRAKE CALIBRATION");
-            LanguageButton.Content = L("EN", "RU");
-            CancelButton.Content = L("Отмена", "Cancel");
-            RetryButton.Content = L("Заново", "Restart");
-            UpName.Text = L("Нажатие", "Press");
-            DownName.Text = L("Отпускание", "Release");
-            GoalText.Text = L($"На каждом этапе нужно хотя бы {Required} замеров в {RequiredSections} из {Sections} участков шкалы.",
-                $"Collect at least {Required} samples across {RequiredSections} of {Sections} sections in each direction.");
             var f = _fit;
-            bool failed = _ru != null || f?.Phase == Phase.Failed;
+            bool failed = _error != null || f?.Phase == Phase.Failed;
             bool review = failed || f?.Phase == Phase.More || f?.Phase == Phase.Result;
             Measurements.Visibility = f == null && failed ? Visibility.Collapsed : Visibility.Visible;
             LivePanel.Visibility = review ? Visibility.Collapsed : Visibility.Visible;
@@ -94,69 +89,43 @@ namespace Azom.UI
             SetCounts(UpBands, UpValue, f?.Press, false);
             SetCounts(DownBands, DownValue, f?.Release, true);
             int total = f?.Readings ?? 0, used = f?.Samples ?? 0;
-            TotalText.Text = L($"Всего показаний датчика  {total}     ·     В рабочем диапазоне  {used}",
-                $"Sensor readings  {total}     ·     In range  {used}");
+            TotalText.Text = string.Format(Strings.LoadCell_Totals, total, used);
             if (failed)
             {
-                ActionTitle.Text = L("Замер остановлен", "Measurement stopped");
-                ActionText.Text = L("Настройки не изменились. Устрани причину и начни заново.",
-                    "Settings are unchanged. Fix the issue below and restart.");
-                if (_ru != null)
-                {
-                    ReviewTitle.Text = L("Проверь подключение и настройки", "Check the connection and settings");
-                    ReviewText.Text = L(_ru, _en!);
-                }
-                else ExplainFailure(f!);
+                ActionTitle.Text = Strings.LoadCell_Stopped;
+                ActionText.Text = Strings.LoadCell_Rest;
+                ReviewTitle.Text = _error == null && f != null ? FailureDetail(f) : Strings.Option_Brake;
+                ReviewText.Text = _error ?? FailureHint(f!.Problem);
                 return;
             }
             if (f?.Phase == Phase.Result)
             {
-                string factor = (f.Factor / 10000m).ToString("F4", System.Globalization.CultureInfo.InvariantCulture);
-                ActionTitle.Text = L("Замер завершён", "Measurement complete");
-                ActionText.Text = f.Factor == 10000
-                    ? L("Поправка не нужна. Можно отключить компенсацию.", "No correction is needed. You can turn compensation off.")
-                    : L("Результат ещё не применён. Сохрани его, чтобы включить компенсацию.",
-                        "Review the calibration factor below. Save it to enable Load Cell Compensation.");
-                ReviewTitle.Text = L("Коэффициент   ", "Calibration factor   ") + factor;
-                ReviewText.Text = L($"Нажатие {f.PressFactor:F4}   ·   Отпускание {f.ReleaseFactor:F4}\nПорог педали после сохранения   {_threshold * f.Factor / 10000:F2} кг",
-                    $"Press {f.PressFactor:F4}   ·   Release {f.ReleaseFactor:F4}\nDevice threshold after saving   {_threshold * f.Factor / 10000:F2} kg");
-                CommitButton.Content = f.Factor == 10000 ? L("Сохранить и отключить", "Save and turn off") :
-                    L("Сохранить и включить", "Save and enable");
+                bool enable = f.Factor != 10000;
+                string state = enable ? Strings.Option_On : Strings.Option_Off;
+                ActionTitle.Text = Strings.Status_Done;
+                ActionText.Text = $"{Strings.LoadCell_Compensation} · {state}";
+                ReviewTitle.Text = $"{Strings.LoadCell_Factor}   {f.Factor / 10000m:F4}";
+                ReviewText.Text = $"{UpName.Text} {f.PressFactor:F4}   ·   {DownName.Text} {f.ReleaseFactor:F4}\n" +
+                    $"{Strings.LoadCell_Effective}   {_threshold * f.Factor / 10000:F2} kg";
+                CommitButton.Content = $"{Strings.Label_Save} · {state}";
                 return;
             }
             if (f?.Phase == Phase.More)
             {
-                CommitButton.Content = L("Продолжить", "Continue");
-                if (f.Problem == Issue.Stalled)
-                {
-                    ActionTitle.Text = f.DownstrokeProblem
-                        ? L("Нажатие приостановлено", "Press paused")
-                        : L("Отпускание приостановлено", "Release paused");
-                    ActionText.Text = L("Сними ногу с тормоза и нажми «Продолжить». После отсчёта повтори нажатие и отпускание.",
-                        "Take your foot off the brake and choose Continue. After the countdown, press and release again.");
-                    ReviewTitle.Text = L("Движение остановилось", "No further pedal movement");
-                    ReviewText.Text = L("Замеры сохранены в этом окне. Настройки не изменились. Чтобы очистить замеры, нажми «Заново».",
-                        "Your samples are still here. Settings are unchanged. Choose Restart to clear the samples.");
-                    return;
-                }
-                ActionTitle.Text = L("Нужен ещё один проход", "One more pass needed");
-                ActionText.Text = L("Собранные замеры сохранены в этом окне. Нажми «Продолжить» и повтори движение.",
-                    "Choose Continue to keep your samples and try another press and release.");
+                CommitButton.Content = Strings.LoadCell_Continue;
+                ActionTitle.Text = f.Problem == Issue.Stalled ? Strings.LoadCell_Paused : Strings.LoadCell_More;
+                ActionText.Text = Strings.LoadCell_Keep;
                 var pass = f.DownstrokeProblem ? f.Press : f.Release;
-                string step = f.DownstrokeProblem ? UpName.Text : DownName.Text;
-                ReviewTitle.Text = step + (f.Problem == Issue.Samples
-                    ? L($"  ·  {pass.Count} из {Required} замеров", $"  ·  {pass.Count} of {Required} samples")
-                    : L($"  ·  {pass.Bands} из {RequiredSections} нужных участков", $"  ·  {pass.Bands} of {RequiredSections} required sections"));
-                ReviewText.Text = f.Problem == Issue.Samples
-                    ? L($"Двигайся медленнее в этом направлении. Следуй за зелёной зоной около {Seconds} секунд.",
-                        $"Move more slowly in that direction. Follow the green band for about {Seconds} seconds.")
-                    : L("Часть шкалы пропущена. Веди точку плавно через весь диапазон. Удерживать одно усилие не нужно.",
-                        "Some sections were skipped. Move the white dot smoothly across the entire scale without pausing.");
+                var phase = f.DownstrokeProblem ? UpName.Text : DownName.Text;
+                ReviewTitle.Text = phase + " · " + (f.Problem == Issue.Samples
+                    ? $"{Strings.LoadCell_Samples} {pass.Count}/{Required}"
+                    : $"{Strings.LoadCell_Sections} {pass.Bands}/{RequiredSections}");
+                ReviewText.Text = string.Format(Strings.LoadCell_Follow, Seconds);
                 return;
             }
 
             LiveKg.Text = f == null ? "—" : Kg(f.CurrentKg);
-            LiveBrake.Text = f == null ? "BRAKE  —" : $"BRAKE  {_brake:F1}%";
+            LiveBrake.Text = Strings.Label_Brake + (f == null ? "  —" : $"  {_brake:F1}%");
             bool rest = f == null || f.Phase == Phase.Rest;
             Scale.Visibility = rest ? Visibility.Hidden : Visibility.Visible;
             ScaleLeft.Text = rest ? "" : Kg(f!.RestKg);
@@ -164,73 +133,44 @@ namespace Azom.UI
             Coach.Foreground = Go;
             if (rest)
             {
-                ActionTitle.Text = L("Убери ногу с тормоза", "Take your foot off the brake");
-                ActionText.Text = L("Сначала измерим усилие в покое. Затем один раз плавно нажми и отпусти педаль.",
-                    "Wait while the pedal measures the resting force. Then follow the prompts to press and release once.");
-                Coach.Text = f == null ? L("Подключаемся к педали…", "Checking the pedal…") :
-                    L("Дождись команды «Нажимай».", "Wait for the press prompt.");
-                if (f?.RestOutputHigh == true)
-                {
-                    Coach.Foreground = Attention;
-                    Coach.Text = L("BRAKE слишком высок для старта. Если нога уже снята, проверь Deadzone и Max Threshold.",
-                        "BRAKE is high at rest. If your foot is off the pedal, check Deadzone and Max Threshold.");
-                }
+                ActionTitle.Text = Strings.LoadCell_Rest;
+                ActionText.Text = Strings.LoadCell_Wait;
+                Coach.Foreground = f?.RestOutputHigh == true ? Attention : Go;
+                Coach.Text = f?.RestOutputHigh == true ? Strings.LoadCell_RestHigh : Strings.LoadCell_Checking;
                 return;
             }
-            if (f!.Phase == Phase.Countdown)
+            string goal = string.Format(Strings.LoadCell_Press, Kg(f!.GoalKg));
+            string pace = string.Format(Strings.LoadCell_Follow, Seconds);
+            if (f.Phase == Phase.Countdown)
             {
-                bool early = f.CountdownLeft == 0;
-                ActionTitle.Text = early ? L("Убери ногу с тормоза", "Take your foot off the brake") :
-                    L("Приготовься    ", "Get ready    ") + f.CountdownLeft;
-                ActionText.Text = L($"После отсчёта плавно нажми до {Kg(f.GoalKg)} примерно за {Seconds} секунд. Затем отпусти по команде.",
-                    $"After the countdown, press gently to {Kg(f.GoalKg)} over about {Seconds} seconds. Release when prompted.");
-                Coach.Foreground = early ? Attention : Go;
-                Coach.Text = early ? L("Рано. Отсчёт начнётся снова, когда ты отпустишь педаль.",
-                    "Too early. The countdown will restart when you release the pedal.") :
-                    L("Пока не нажимай. Дождись команды «Нажимай».", "Keep your foot off the pedal until you see “Press”.");
+                ActionTitle.Text = Strings.LoadCell_Rest + (f.CountdownLeft > 0 ? $"    {f.CountdownLeft}" : "");
+                ActionText.Text = string.Format(Strings.LoadCell_Target, Kg(f.GoalKg), Seconds);
+                Coach.Text = Strings.LoadCell_Wait;
                 PlaceMarkers();
                 return;
             }
             bool press = f.Phase == Phase.Press;
-            ActionTitle.Text = press ? L("Нажимай до ", "Press to ") + Kg(f.GoalKg)
-                : L("Теперь плавно отпускай", "Now release gently");
-            ActionText.Text = press
-                ? L($"Веди белую точку вправо внутри зелёной зоны примерно {Seconds} секунд.\nУдерживать усилие не нужно.",
-                    $"Keep the white dot inside the green band as it moves right.\nTake about {Seconds} seconds. No need to hold.")
-                : L($"Веди белую точку влево внутри зелёной зоны примерно {Seconds} секунд.\nВ конце полностью сними ногу.",
-                    $"Keep the white dot inside the green band as it moves left.\nTake about {Seconds} seconds, then lift your foot off the pedal.");
-            if (f.ReturningToRest) Coach.Text = L("Проверяем возврат в покой…", "Checking the resting force…");
+            ActionTitle.Text = press ? goal : Strings.LoadCell_Release;
+            ActionText.Text = pace;
+            if (f.ReturningToRest) Coach.Text = Strings.LoadCell_Rest;
             else if (f.IdleWarning > 0)
             {
                 Coach.Foreground = Attention;
-                Coach.Text = press
-                    ? L($"Плавно добавь усилие. Пауза через {f.IdleWarning} с.", $"Gently increase pressure. Pausing in {f.IdleWarning} s.")
-                    : L($"Плавно отпусти педаль до конца. Пауза через {f.IdleWarning} с.", $"Ease off completely. Pausing in {f.IdleWarning} s.");
+                Coach.Text = ActionTitle.Text + " · " + string.Format(Strings.LoadCell_Pause, f.IdleWarning);
             }
-            else if (press && !f.Moving)
-                Coach.Text = L("Начинай плавно нажимать. Зелёная зона тронется вместе с тобой.",
-                    "Start pressing gently. The green band will move when you do.");
-            else if (!press && f.InDeadzone)
-            {
-                Coach.Text = L("Тормоз уже на нуле. Датчик ещё считывает усилие. Сними ногу полностью.",
-                    "BRAKE is at 0%. The sensor is still measuring force. Lift your foot off the pedal.");
-            }
-            else if (!press && !f.Moving) Coach.Text = L("Больше не нажимай. Начинай отпускать.", "Stop pressing. Start easing off.");
+            else if (!press && f.InDeadzone) Coach.Text = Strings.LoadCell_Rest;
             else if (f.TooFast)
             {
                 Coach.Foreground = Attention;
-                Coach.Text = press ? L("Нажимай медленнее. Не возвращайся назад.", "Press more slowly. Keep moving forward.")
-                    : L("Отпускай медленнее. Не нажимай снова.", "Release more slowly. Do not press again.");
+                Coach.Text = Strings.LoadCell_Slow;
             }
-            else if (press && f.InDeadzone) Coach.Text = L("Плавно пройди мёртвую зону. Замеры для расчёта начнутся, когда BRAKE вырастет.",
-                "Ease through the deadzone. Calibration samples start when BRAKE rises.");
-            else if (Math.Abs(f.Guide - f.Position) > 0.105)
+            else if (press && f.InDeadzone) Coach.Text = Strings.LoadCell_Deadzone;
+            else if (!f.Moving || Math.Abs(f.Guide - f.Position) > 0.105)
             {
                 bool ahead = press ? f.Position > f.Guide : f.Position < f.Guide;
-                Coach.Text = ahead ? L("Чуть медленнее, без обратного движения.", "Slow down a little. Keep the same direction.") :
-                    press ? L("Плавно добавь усилие.", "Gently increase pressure.") : L("Плавно ослабь усилие.", "Ease off a little.");
+                Coach.Text = ahead ? Strings.LoadCell_Slow : ActionTitle.Text;
             }
-            else Coach.Text = L("Хороший темп. Продолжай.", "Good pace. Keep going.");
+            else Coach.Text = Strings.LoadCell_Good;
             PlaceMarkers();
         }
 
@@ -245,8 +185,7 @@ namespace Azom.UI
             }
             int n = pass?.Count ?? 0, bands = pass?.Bands ?? 0;
             value.Foreground = ready ? Go : Normal;
-            string unit = L("зам.", n == 1 ? "sample" : "samples");
-            value.Text = (ready ? "✓  " : "") + $"{n} {unit}  ·  {bands}/{Sections}";
+            value.Text = (ready ? "✓  " : "") + $"{Strings.LoadCell_Samples} {n}  ·  {bands}/{Sections}";
         }
 
         private void TrackSizeChanged(object sender, SizeChangedEventArgs e) => PlaceMarkers();
@@ -262,53 +201,32 @@ namespace Azom.UI
             Deadzone.Width = width * Math.Max(0, Math.Min(1, (f.DeadzoneKg - f.RestKg) / (f.GoalKg - f.RestKg)));
         }
 
-        private void ExplainFailure(LoadCellCalibration f)
+        private string FailureDetail(LoadCellCalibration f)
         {
             string phase = f.DownstrokeProblem ? UpName.Text : DownName.Text;
             switch (f.Problem)
             {
-                case Issue.RestTimeout:
-                    ReviewTitle.Text = L("Не удалось определить усилие в покое", "Could not confirm the resting force");
-                    ReviewText.Text = L("Полностью сними ногу с тормоза и нажми «Заново». Если BRAKE остаётся высоким, проверь Deadzone и Max Threshold.",
-                        "Lift your foot off the brake and choose Restart. If BRAKE stays high, check Deadzone and Max Threshold.");
-                    break;
                 case Issue.Mismatch:
-                    ReviewTitle.Text = L($"Нажатие {f.PressFactor:F4}   ·   Отпускание {f.ReleaseFactor:F4}",
-                        $"Press {f.PressFactor:F4}   ·   Release {f.ReleaseFactor:F4}");
-                    ReviewText.Text = L($"Разница {f.Detail:F4} превышает 0,035. Пройди оба этапа с одинаковой скоростью. Отключи эффекты педали.",
-                        $"Difference {f.Detail:F4} exceeds 0.035. Match the pace in both directions. Turn off pedal effects.");
-                    break;
+                    return $"{UpName.Text} {f.PressFactor:F4}   ·   {DownName.Text} {f.ReleaseFactor:F4}";
+                case Issue.Coverage:
+                    return $"{phase} · {Strings.LoadCell_Sections} {f.Detail:F0}/{RequiredSections}";
+                case Issue.Scale:
+                    return $"{Strings.LoadCell_Factor} {f.Detail:F4}";
                 case Issue.Scatter:
                 case Issue.Offset:
-                    ReviewTitle.Text = phase + (f.Problem == Issue.Offset
-                        ? L($"  ·  сдвиг {f.Detail:F1} п.п.", $"  ·  offset {f.Detail:F1} pp")
-                        : L($"  ·  разброс {f.Detail:F1} п.п.", $"  ·  scatter {f.Detail:F1} pp"));
-                    ReviewText.Text = L("Показания силы и BRAKE расходятся. Выбери Linear в Sim Input Mapping, отключи эффекты и повтори без рывков.",
-                        "Force and BRAKE do not track consistently. Select Linear in Sim Input Mapping, turn off effects and repeat smoothly.");
-                    break;
-                case Issue.Coverage:
-                    ReviewTitle.Text = phase + L($"  ·  после фильтрации осталось участков {f.Detail:F0} из {Sections}",
-                        $"  ·  {f.Detail:F0} of {Sections} sections after filtering");
-                    ReviewText.Text = L($"Для расчёта нужны {RequiredSections} участков. Пройди шкалу плавно, без резких скачков.",
-                        $"{RequiredSections} sections are required. Sweep the entire range without sudden jumps.");
-                    break;
-                case Issue.Scale:
-                    ReviewTitle.Text = L($"Коэффициент {f.Detail:F4} вне диапазона", $"Factor {f.Detail:F4} is outside the range");
-                    ReviewText.Text = L("Выбери Linear в Sim Input Mapping и повтори.",
-                        "Select Linear in Sim Input Mapping and retry.");
-                    break;
-                case Issue.Gap:
-                case Issue.Sensor:
-                    ReviewTitle.Text = L("Прервалась передача данных", "Sensor readings interrupted");
-                    ReviewText.Text = L("Проверь подключение. Оставь SimHub открытым до конца замера.",
-                        "Check the connection. Keep SimHub open throughout calibration.");
-                    break;
-                default:
-                    ReviewTitle.Text = L("Мало рабочего хода после мёртвой зоны", "Not enough range after the deadzone");
-                    ReviewText.Text = L("Попробуй Max Threshold 15–30 кг и проверь Deadzone. Перед стартом убери ногу с тормоза.",
-                        "Try Max Threshold 15–30 kg and check Deadzone. Start with your foot off the pedal.");
-                    break;
+                    return $"{phase} · Δ {f.Detail:F1}%";
+                default: return Strings.Option_Brake;
             }
         }
+
+        private static string FailureHint(Issue issue) => issue switch
+        {
+            Issue.RestTimeout => Strings.LoadCell_RestHigh,
+            Issue.Mismatch => Strings.LoadCell_Mismatch,
+            Issue.Scatter or Issue.Offset or Issue.Scale => Strings.LoadCell_Linear,
+            Issue.Coverage or Issue.Samples => string.Format(Strings.LoadCell_Follow, Seconds),
+            Issue.Sensor or Issue.Gap => Strings.LoadCell_Signal,
+            _ => Strings.LoadCell_Range
+        };
     }
 }

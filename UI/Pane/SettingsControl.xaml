@@ -2088,9 +2088,9 @@
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="mBooster Load Cell" Style="{StaticResource SliderLabel}" VerticalAlignment="Center"/>
-                                        <Button Grid.Column="1" Content="Load Cell Settings…" HorizontalAlignment="Left"
-                                                Click="OpenLoadCellSettings" ToolTip="Calibrate a brake pedal once for all profiles."/>
+                                        <TextBlock Text="mBooster" Style="{StaticResource SliderLabel}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Content="{x:Static res:Strings.LoadCell_Settings}" HorizontalAlignment="Left"
+                                                Click="OpenLoadCellSettings" ToolTip="{x:Static res:Strings.LoadCell_Shared}"/>
                                     </Grid>
                                     <!-- Covers both LFE sources and the classic gearshift bump. -->
                                     <Grid x:Name="PauseHapticsWithoutWheelRow" Margin="0,8" Visibility="Collapsed">

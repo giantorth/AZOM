@@ -1192,4 +1192,53 @@ Id: {2}</value></data>
   <data name="TabHeader_Updates" xml:space="preserve"><value>업데이트</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>변경 내역</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>실시간 토크 업데이트 간격</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>로드셀 설정</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>압력</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>이동 거리</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>출력</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>가속 페달 출력으로 추정한 이동 거리입니다.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>모든 프로필에서 이 브레이크에 적용됩니다.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>로드셀 보정</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>보정 계수</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>적용 임계값</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>브레이크 페달을 연결하고 선택하세요.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter로 저장, Esc로 취소하세요.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>0.5000~1.0000 사이에서 소수점 이하 4자리까지 입력하세요.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>이 페달에 저장했습니다.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>브레이크 페이드와 다른 보정을 먼저 중지하세요.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>보정 중 {0}을 100%로 설정한 후 {1}%로 복원합니다.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>연결과 페달 설정을 확인한 후 다시 시도하세요.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>같은 브레이크를 다시 연결하고 {0}({1}%)을 확인하세요.</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>다시 시작</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>계속</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>각 방향에서 {2}개 구간 중 최소 {1}개에 걸쳐 샘플 {0}개를 수집하세요.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>측정 {0} · 범위 내 {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>측정 중지</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>한 번 더 측정하세요</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>발을 떼세요. 계속하면 샘플을 유지하고 다시 시작하면 지웁니다.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>브레이크에서 발을 떼세요</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>카운트다운이 끝날 때까지 기다리세요.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>정지 시 브레이크 출력이 높습니다. 데드존과 임계값을 확인하세요.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>{0}까지 누르세요</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>천천히 떼세요</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>{0}초 동안 녹색 구간을 따라가세요. 멈출 필요가 없습니다.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>방향을 유지하며 속도를 줄이세요.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>속도가 좋습니다. 계속하세요.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>{0}초 후 일시 정지</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>움직임이 멈췄습니다</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>데드존을 천천히 지나세요.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>누를 때와 뗄 때 차이가 큽니다. 효과를 끄고 같은 속도로 반복하세요.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>매핑을 확인하세요. 효과를 끄고 선형 곡선을 사용해 보세요.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>데드존을 확인하고 임계값을 0보다 크게 설정하세요.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>샘플</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>구간</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>새 센서 데이터가 없습니다. 페달 연결을 확인하세요.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>시간이 초과되었습니다. 페달을 놓고 다시 시작하세요.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>저장하지 못했습니다. 설정 폴더를 확인하세요.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>각도만 사용합니다. 보정 효과가 없습니다.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>페달의 설정 확인을 기다리는 중…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>위치 확인 불가</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ 힘과 Pedal Feel 곡선으로 추정한 이동 거리입니다.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>목표 {1}초 동안 {0}</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Pedal Feel 곡선에서 위치를 하나로 정할 수 없습니다.</value></data>
 </root>

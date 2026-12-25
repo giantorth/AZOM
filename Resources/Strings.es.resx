@@ -1198,4 +1198,53 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="TabHeader_Updates" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE CAMBIOS</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalo de actualización del par en vivo</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Ajustes de la célula de carga</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Presión</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Recorrido</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Salida</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Recorrido estimado a partir de la salida del acelerador.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Se aplica a este freno en todos los perfiles.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Compensación de la célula de carga</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Factor de calibración</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Umbral efectivo</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Conecta y selecciona un pedal de freno.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Intro guarda, Esc cancela.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Introduce 0,5000–1,0000 con hasta 4 decimales.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Guardado para este pedal.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Detén primero la fatiga del freno y otras calibraciones.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>La calibración cambia {0} al 100 % y luego restaura el {1} %.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Revisa la conexión y los ajustes del pedal y vuelve a intentarlo.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Vuelve a conectar el mismo freno y comprueba {0} ({1} %).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Reiniciar</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>En cada sentido, recoge {0} muestras en al menos {1} de {2} tramos.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Lecturas {0} · En rango {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Medición detenida</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Hace falta otra pasada</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Levanta el pie. Continuar conserva las muestras. Reiniciar las borra.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Retira el pie del freno</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Espera a que termine la cuenta atrás.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Señal alta en reposo. Revisa la zona muerta y el umbral.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Presiona hasta {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Suelta despacio</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Sigue la franja verde durante {0} s sin detenerte.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Más despacio, en el mismo sentido.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Buen ritmo. Sigue así.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Pausa en {0} s</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Movimiento detenido</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Atraviesa la zona muerta suavemente.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Las dos pasadas difieren. Desactiva los efectos y repite a la misma velocidad.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Comprueba el mapeo. Prueba una curva lineal sin efectos.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Revisa la zona muerta y fija un umbral positivo.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Muestras</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Tramos</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Sin datos nuevos del sensor. Revisa la conexión del pedal.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Tiempo agotado. Suelta el pedal y reinicia.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>No se pudo guardar. Revisa la carpeta de ajustes.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Solo ángulo. La compensación no influye.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Esperando que el pedal confirme los ajustes…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Posición no disponible</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Recorrido estimado según la fuerza y la curva Pedal Feel.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Objetivo de {0} en {1} s</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>La curva Pedal Feel no indica una posición única.</value></data>
 </root>

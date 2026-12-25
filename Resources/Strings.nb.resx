@@ -1198,4 +1198,53 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="TabHeader_Updates" xml:space="preserve"><value>Oppdateringer</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>ENDRINGSLOGG</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Oppdateringsintervall for dreiemoment i sanntid</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Lastcelleinnstillinger</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Trykk</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Vandring</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Utgang</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Vandring anslått fra gassignalet.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Gjelder denne bremsen i alle profiler.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Lastcellekompensasjon</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Kalibreringsfaktor</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Faktisk terskel</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Koble til og velg en bremsepedal.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter lagrer, Esc avbryter.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Angi 0,5000–1,0000 med opptil 4 desimaler.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Lagret for denne pedalen.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Stopp bremsefading og andre kalibreringer først.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Kalibrering setter {0} til 100 % og gjenoppretter deretter {1} %.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Sjekk tilkoblingen og pedalinnstillingene og prøv igjen.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Koble til samme brems igjen og sjekk {0} ({1} %).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Start på nytt</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Fortsett</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Samle {0} målinger i minst {1} av {2} felt i hver retning.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Målinger {0} · Innenfor {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Måling stoppet</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>En ny runde trengs</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Løft foten. Fortsett beholder målingene. Start på nytt sletter dem.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Ta foten av bremsen</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Vent til nedtellingen er ferdig.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Høyt bremsesignal i hvile. Sjekk dødsone og terskel.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Trykk til {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Slipp langsomt</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Følg det grønne feltet i {0} s uten å stoppe.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Senk farten uten å snu.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Bra tempo. Fortsett.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Pause om {0} s</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Bevegelsen stoppet</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Beveg pedalen rolig gjennom dødsonen.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Ulike målinger ved trykk og slipp. Slå av effekter og gjenta i samme tempo.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Sjekk tilordningen. Prøv en lineær kurve uten effekter.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Sjekk dødsonen og sett en positiv terskel.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Målinger</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Felt</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Ingen nye sensordata. Sjekk pedaltilkoblingen.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Tiden er ute. Slipp pedalen og start på nytt.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Kunne ikke lagre. Sjekk innstillingsmappen.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Kun vinkel. Kompensasjon har ingen effekt.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Venter på at pedalen bekrefter innstillingene…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Ukjent posisjon</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Vandring anslått fra kraft og Pedal Feel-kurven.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Mål på {0} på {1} s</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Ingen entydig posisjon på Pedal Feel-kurven.</value></data>
 </root>

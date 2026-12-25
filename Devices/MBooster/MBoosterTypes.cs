@@ -634,8 +634,6 @@ namespace Azom.Devices.MBooster
         // Sim Input Mapping
         float SensorOutputRatioPct { get; set; }
         float MaxThresholdKg { get; set; }
-        bool LoadCellCompensation { get; set; }
-        int LoadCellFactor10000 { get; set; }
         // Pedal Feel
         float[]? InputCurveY { get; set; }
         float[]? InputCurveX { get; set; }
@@ -688,8 +686,6 @@ namespace Azom.Devices.MBooster
         // Sim Input Mapping (see MBoosterDeviceSettings for the field semantics).
         public float SensorOutputRatioPct { get; set; } = -1;
         public float MaxThresholdKg { get; set; } = -1;
-        public bool LoadCellCompensation { get; set; }
-        public int LoadCellFactor10000 { get; set; } = MBoosterLoadCell.DefaultFactor;
 
         // Pedal Feel — InputCurveY (6-point), Deadzone, and MaxForce are ALL
         // real brake-only wire calibration — see MBoosterDeviceSettings for
@@ -905,8 +901,6 @@ namespace Azom.Devices.MBooster
         // Direction/Min/Max, so a fresh profile never overwrites whatever
         // value is already on the device.
         public float MaxThresholdKg { get; set; } = -1;
-        public bool LoadCellCompensation { get; set; }
-        public int LoadCellFactor10000 { get; set; } = MBoosterLoadCell.DefaultFactor;
 
         // Pedal Feel input curve (6-point, Pit House-style) — REAL hardware
         // calibration: its nodes (0-100% of the Deadzone-Max Force span)

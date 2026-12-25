@@ -372,12 +372,7 @@
                                         <Grid.ToolTip>
                                             <ToolTip>
                                                 <StackPanel>
-                                                    <TextBlock Text="Pressure scales load cell force from Deadzone to Max Threshold."/>
-                                                    <TextBlock Text="Travel blends angle and force using Sensor Ratio and moves the white marker."/>
-                                                    <TextBlock Text="0% uses angle only. 100% uses force from Deadzone to Max Force."/>
-                                                    <TextBlock Text="Travel in mm is estimated from the Travel percentage and usable travel."/>
-                                                    <TextBlock Text="Output shows the pedal's USB axis before any in-game adjustments."/>
-                                                    <TextBlock x:Name="LoadCellDetails" Margin="0,6,0,0"/>
+                                                    <TextBlock x:Name="LoadCellDetails" TextWrapping="Wrap" MaxWidth="440"/>
                                                 </StackPanel>
                                             </ToolTip>
                                         </Grid.ToolTip>
@@ -399,15 +394,15 @@
                                             <RowDefinition Height="Auto" MinHeight="20"/>
                                             <RowDefinition Height="Auto" MinHeight="20"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Pressure" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{x:Static res:Strings.LoadCell_Pressure}" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
                                         <TextBlock Grid.Column="1" x:Name="PressurePct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
                                         <TextBlock Grid.Column="2" x:Name="PressureKg" Style="{StaticResource ForceReading}"/>
                                         <TextBlock Grid.Column="3" Text="kg" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
-                                        <TextBlock Grid.Row="1" Text="Travel" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Row="1" x:Name="TravelCaption" Text="{x:Static res:Strings.LoadCell_Travel}" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
                                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ForceTravelPct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
                                         <TextBlock Grid.Row="1" Grid.Column="2" x:Name="TravelMm" Style="{StaticResource ForceReading}"/>
                                         <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
-                                        <TextBlock Grid.Row="2" Text="Output" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.LoadCell_Output}" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
                                         <TextBlock Grid.Row="2" Grid.Column="1" x:Name="PedalOutputPct" Style="{StaticResource ForceReading}"/>
                                     </Grid>
                                     <Button Grid.Column="1" x:Name="MBoosterTareButton" Content="{x:Static res:Strings.Button_Tare}" Padding="10,2" Margin="8,0,0,0"
@@ -818,8 +813,8 @@
                                          Text="100"/>
                             </Grid>
                             <Button x:Name="ForceFixPanel" Margin="0,10,0,0" HorizontalAlignment="Left"
-                                    Content="Load Cell Settings…" Click="OpenLoadCellSettings" Visibility="Collapsed"
-                                    ToolTip="Calibration and compensation are shared by all profiles for this brake pedal."/>
+                                    Content="{x:Static res:Strings.LoadCell_Settings}" Click="OpenLoadCellSettings" Visibility="Collapsed"
+                                    ToolTip="{x:Static res:Strings.LoadCell_Shared}"/>
                             </StackPanel><!-- MBoosterLoadCellPanel -->
 
                             <!-- Data-store sliders, driven by MBoosterCurveEditor: Y1 is the

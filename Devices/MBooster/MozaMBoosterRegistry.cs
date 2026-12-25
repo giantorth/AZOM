@@ -113,7 +113,7 @@ namespace Azom.Devices.MBooster
         private readonly Action<string, byte[]>? _onAxisTypesResolved;
         private readonly Func<MBoosterDeviceController, bool>? _settingsReady;
         private readonly Action<string, string>? _onChainUnitSerialResolved;
-        internal Func<string, IMBoosterPedalConfig, MBoosterLoadCellPreference>? LoadCellLookup { get; set; }
+        internal Func<string, MBoosterLoadCellPreference?>? LoadCellLookup { get; set; }
         private readonly Func<string, MBoosterBrakeFadeOverride[]?>? _brakeFadeOverridesLookup;
         private readonly Action<MBoosterDeviceController>? _onBrakeFadeOverridesChanged;
         private readonly MBoosterShakeItSink? _shakeItSink;
