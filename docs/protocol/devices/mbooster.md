@@ -1855,12 +1855,25 @@ Force here is the plugin's load-cell reading, without an external scale.
 With compensation enabled and 100% load cell, the normalized signal
 tracked force divided by the nominal threshold and saturated during a
 partial stroke. The 50% run gave an intermediate reading around 10 kg.
-These separate passes do not establish an exact mixing law. A value of
-65535 establishes signal saturation only. The 0% pass ended before the
-physical stop, so the angle-only full scale of 65535 is provisional.
-Travel in mm assumes a linear fraction of the configured usable arc.
-To check it, log theta at both stops with 0% load cell and compare an
-intermediate reading with a measured pedal-face displacement.
+These separate passes do not establish an exact mixing law.
+
+**Angle-only endpoint check.** Three further press–hold–release sweeps
+used the same brake and 25.6 mm usable span, with a reported 0% load-cell
+share, normal direction, 6.48 kg Deadzone, 15.28 kg Max Force and 15 kg
+Max Threshold. All three reached 65535 and returned to zero.
+
+| Sweep | Force at first theta = 65535 | Peak force | Peak HID |
+|---:|---:|---:|---:|
+| 1 | 14.924 kg | 16.598 kg | 100% |
+| 2 | 15.856 kg | 17.483 kg | 100% |
+| 3 | 15.545 kg | 19.886 kg | 100% |
+
+On sweep 3, theta stayed at 65535 from 4.213 to 7.726 s across 38
+distinct replies while the force rose and fell. This supports
+`theta / 65535` for the angle-only signal on this brake. Travel in mm
+uses that fraction of the configured usable arc. The captures have no
+independent displacement reference to verify the physical stop or the
+linearity of intermediate distances.
 
 Command 1 kept returning zero on the throttle even with HID above 80%,
 at both 26.9 mm and 16 mm usable spans. The two-byte values are sampled
