@@ -8,8 +8,8 @@ namespace Azom.Devices.Led
     /// length is per base model — 6 LEDs on an R16 Ultra, 9 on R21/R25/R27 — resolved
     /// at send time. SimHub's telemetry run is split: first half onto strip 0, second
     /// onto strip 1; per-LED colour chunks (cmd 0x1A) and a per-strip bitmask (cmd
-    /// 0x1B, 4-byte LE u32), group 0x20 dev 0x12. Per-frame brightness uses SimHub's
-    /// rpmBrightness; the firmware's stored brightness applies on top.
+    /// 0x1B, 4-byte LE u32), group 0x20 dev 0x12. SimHub's LED brightness goes to the
+    /// firmware's brightness register, divided back out of the live frames.
     /// See docs/protocol/leds/base-ambient-0x20-0x22.md.
     /// </summary>
     internal sealed class MozaBaseLedDeviceManager : MozaMaskLedDeviceManager
@@ -32,6 +32,16 @@ namespace Azom.Devices.Led
 
         protected override bool LaneReady(AzomPlugin plugin)
             => plugin.Data.IsConnected && plugin.IsBaseAmbientLedSupported;
+
+        protected override void PublishBrightness(AzomPlugin plugin, double rpmBrightness)
+        {
+            if (IsConnected() && MozaLedDeviceManager.ToPercent(rpmBrightness, out int percent))
+                plugin.BaseAmbientLiveBrightness = percent;
+        }
+
+        protected override double SourceBrightness(double rpmBrightness, double buttonsBrightness)
+            => MozaLedDeviceManager.ZoneCompensated(rpmBrightness,
+                AzomPlugin.Instance?.BaseAmbientAppliedBrightness ?? -1);
 
         /// <summary>
         /// Model token the owning device definition was written for ("R16"), or empty

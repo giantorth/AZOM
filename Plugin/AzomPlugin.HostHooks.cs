@@ -189,6 +189,7 @@ namespace Azom
             {
                 _data.IsBaseConnected = false;
                 Hardware.HardwareApplier.OnBaseLost();
+                ResetBaseAmbientBrightness();
             }
             // Half-received main-model-name chunks must not recombine with the next
             // base's reply.

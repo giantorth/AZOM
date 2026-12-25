@@ -213,7 +213,7 @@ namespace Azom.UI
         private void SetMBoosterInputCurveY(int index, float v)
         {
             var s = CurrentMBoosterEffectTarget();
-            if (s == null || MBoosterAutoBiteActive(s)) return;
+            if (s == null || MBoosterFeelCurveHeld(s)) return;
             int n = global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
             if (s.InputCurveY == null || s.InputCurveY.Length != n)
                 s.InputCurveY = Array.ConvertAll(MBoosterInputCurvePresets[0], x => (float)x);
@@ -236,7 +236,7 @@ namespace Azom.UI
         private void SetMBoosterInputCurveX(int index, int v)
         {
             var s = CurrentMBoosterEffectTarget();
-            if (s == null || MBoosterAutoBiteActive(s)) return;
+            if (s == null || MBoosterFeelCurveHeld(s)) return;
             int n = global::Azom.Devices.MBooster.MBoosterUiConstants.PedalFeelNodeCount;
             if (s.InputCurveX == null || s.InputCurveX.Length != n)
                 s.InputCurveX = Array.ConvertAll(MBoosterInputCurvePresets[0], x => (float)x);
@@ -256,7 +256,7 @@ namespace Azom.UI
         private void MBoosterInputEndYSlider_ValueChanged(object s, RoutedPropertyChangedEventArgs<double> e) => _slider.Data(e.NewValue, MBoosterUiConstants.PedalFeelYDecimals, v =>
         {
             var cfg = CurrentMBoosterEffectTarget();
-            if (cfg == null || MBoosterAutoBiteActive(cfg)) return;
+            if (cfg == null || MBoosterFeelCurveHeld(cfg)) return;
             cfg.InputCurveEndY = (float)v;
             PushMBoosterFeelCurve(cfg);
         });
@@ -386,6 +386,10 @@ namespace Azom.UI
         {
             var controller = CurrentMBoosterController();
             if (controller == null) return;
+            // Keep the range on screen once the curve is edited: the never-set
+            // default depends on what else is set. A brake's doesn't.
+            if (s.MaxForceUncapped != null || MBoosterSelectedPedalRole() is MBoosterRole.Throttle or MBoosterRole.Clutch)
+                s.MaxForceUncapped = MBoosterMaxForceUncap.IsChecked == true;
             MBoosterRoleChanges.PushFeelCurve(_plugin, s, controller, _mboosterEffectPedalIndex, guard);
         }
 
@@ -521,6 +525,47 @@ namespace Azom.UI
                 s.MaxForceKg = v;
                 PushMBoosterFeelCurve(s);
             });
+        }
+
+        /// <summary>Max Force slider bounds and the Max box. Assumes the event
+        /// suppressor is active.</summary>
+        /// <returns>True when the top of the range moved.</returns>
+        private bool SetMBoosterMaxForceRange(float min, float max, bool uncapped)
+        {
+            if (!uncapped) max = Math.Min(max, MBoosterUiConstants.CappedMaxForceKg);
+            bool moved = MBoosterMaxForceSlider.Maximum != max;
+            MBoosterMaxForceSlider.Minimum = min;
+            MBoosterMaxForceSlider.Maximum = max;
+            MBoosterMaxForceUncap.IsChecked = uncapped;
+            return moved;
+        }
+
+        /// <summary>Assumes the event suppressor is active.</summary>
+        private void ShowMBoosterMaxForce(IMBoosterPedalConfig? fx)
+        {
+            MBoosterMaxForceSlider.Value = MBoosterCurveMath.EffectiveMaxForceKg(fx, MBoosterSelectedPedalRole());
+            SetValueText(MBoosterMaxForceValue, MBoosterMaxForceSlider.Value.ToString("F0"));
+        }
+
+        // Keeps the force shown, lowered to the cap when switched off.
+        private void MBoosterMaxForceUncap_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressEvents) return;
+            var s = CurrentMBoosterEffectTarget();
+            if (s == null) return;
+            bool uncapped = MBoosterMaxForceUncap.IsChecked == true;
+            float kg = (float)Math.Round(MBoosterMaxForceSlider.Value);
+            if (!uncapped) kg = Math.Min(kg, MBoosterUiConstants.CappedMaxForceKg);
+            bool changed = s.MaxForceKg != kg;
+            s.MaxForceUncapped = uncapped;
+            s.MaxForceKg = kg;
+            using (_suppressor.Begin())
+            {
+                UpdateMBoosterConfigVisibilityForRole();
+                ShowMBoosterMaxForce(s);
+            }
+            if (changed) PushMBoosterFeelCurve(s);
+            _plugin.SaveSettings();
         }
 
         // Sensor Output Ratio — blend between the mBooster's angle sensor

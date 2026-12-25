@@ -6,29 +6,42 @@ using Azom.Resources;
 namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl holding the CoAP / UDP
-    // control toggles, which live on the Options tab's SDK card. Per-request
+    // control toggles, on the Options tab's Games and Advanced cards. Per-request
     // rows are no longer mirrored into a UI list — both servers log every
     // request through MozaLog, so the traffic rides the ring buffer into the
     // diagnostics bundle instead.
     public partial class SettingsControl
     {
         /// <summary>
-        /// Called from the SettingsControl constructor (after
-        /// InitializeComponent) to seed the SDK toggles from persisted
-        /// settings. Suppresses change events while seeding so the handlers
-        /// don't re-save the values that just came out of the settings file.
+        /// Seed the SDK toggles from settings. Called from SeedOptionsControls,
+        /// inside the event suppressor.
         /// </summary>
-        private void InitSdkCard()
+        private void SyncSdkToggles()
         {
-            using (_suppressor.Begin())
+            SdkEmulationEnabledCheck.IsChecked = _plugin.Settings.SdkEmulationEnabled;
+            UdpControlEnabledCheck.IsChecked = _plugin.Settings.UdpControlEnabled;
+            RefreshSdkStatus();
+        }
+
+        /// <summary>
+        /// Bring both servers in line with the settings, no plugin restart needed.
+        /// Off-loaded to the ThreadPool because the stub spawn/teardown
+        /// (CreateProcess + JobObject under Wine) can take a moment and must not
+        /// stall the WPF thread; the 500 ms RefreshSdkStatusTick renders the
+        /// resulting status. Both calls are idempotent.
+        /// </summary>
+        private void ApplySdkServers()
+        {
+            System.Threading.Tasks.Task.Run(() =>
             {
-                if (SdkEmulationEnabledCheck != null)
-                    SdkEmulationEnabledCheck.IsChecked = _plugin.Settings.SdkEmulationEnabled;
-
-                if (UdpControlEnabledCheck != null)
-                    UdpControlEnabledCheck.IsChecked = _plugin.Settings.UdpControlEnabled;
-            }
-
+                try
+                {
+                    // Read here, not captured: quick flips queue tasks that may run out of order.
+                    _plugin.SdkLifecycle?.SetEmulationEnabled(_plugin.Settings.SdkEmulationEnabled);
+                    _plugin.SdkLifecycle?.SetUdpControlEnabled(_plugin.Settings.UdpControlEnabled);
+                }
+                catch { /* helper logs its own failures; status reflects them */ }
+            });
             RefreshSdkStatus();
         }
 
@@ -37,8 +50,6 @@ namespace Azom.UI
         /// </summary>
         private void RefreshSdkStatus()
         {
-            // Null check: called from InitSdkCard before the controls may have
-            // realized, and from the 500 ms refresh tick afterwards.
             if (SdkCoapStatusText != null)
             {
                 SdkCoapStatusText.Text = string.Format(
@@ -72,19 +83,9 @@ namespace Azom.UI
         private void SdkEmulationEnabledCheck_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents) return;
-            bool on = SdkEmulationEnabledCheck.IsChecked == true;
-            _plugin.Settings.SdkEmulationEnabled = on;
+            _plugin.Settings.SdkEmulationEnabled = SdkEmulationEnabledCheck.IsChecked == true;
             _plugin.SaveSettings();
-            // Apply the change live — no plugin restart needed. Off-loaded to the
-            // ThreadPool because the stub spawn/teardown (CreateProcess +
-            // JobObject under Wine) can take a moment and must not stall the WPF
-            // thread; the 500 ms RefreshSdkStatusTick renders the resulting status.
-            System.Threading.Tasks.Task.Run(() =>
-            {
-                try { _plugin.SdkLifecycle?.SetEmulationEnabled(on); }
-                catch { /* helper logs its own failures; status reflects them */ }
-            });
-            RefreshSdkStatus();
+            ApplySdkServers();
             // The SDK nudge (now in the shared PluginBanners control) self-hides
             // within its 500 ms tick once SdkEmulationEnabled flips.
         }
@@ -92,15 +93,9 @@ namespace Azom.UI
         private void UdpControlEnabledCheck_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents) return;
-            bool on = UdpControlEnabledCheck.IsChecked == true;
-            _plugin.Settings.UdpControlEnabled = on;
+            _plugin.Settings.UdpControlEnabled = UdpControlEnabledCheck.IsChecked == true;
             _plugin.SaveSettings();
-            System.Threading.Tasks.Task.Run(() =>
-            {
-                try { _plugin.SdkLifecycle?.SetUdpControlEnabled(on); }
-                catch { /* helper logs its own failures; status reflects them */ }
-            });
-            RefreshSdkStatus();
+            ApplySdkServers();
         }
 
         // ===== One-time "enable SDK support" nudge banner =====

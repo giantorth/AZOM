@@ -333,7 +333,7 @@ namespace Azom
                 // per-process so SimHub game switches
                 // don't multiply network calls. Persist-then-render: the
                 // result lands in _settings.LastSeenLatestVersion and the
-                // About-tab banner reads it on next open. Failures are silent
+                // Updates tab picks it up on its refresh tick. Failures are silent
                 // here — the user-facing "Check now" button surfaces errors.
                 _updateCheck.MaybeStart();
 
@@ -662,11 +662,13 @@ namespace Azom
                 _tempHistoryTimer.AutoReset = true;
                 _tempHistoryTimer.Start();
 
-                // Live-torque sampler. Runs for the plugin's life like the temp
-                // sampler, and like it is UI-independent: it is the only feed for
-                // the AZOM torque properties, which dashboards read with the
-                // settings panel shut. Unlike the temp sampler each tick issues a
-                // wire read — see SampleTorqueHistory for the cost.
+                // Live-torque poll and its graph sampler. Both run for the plugin's
+                // life: the AZOM torque properties are read by dashboards with the
+                // settings panel shut. PollLiveTorque keeps its own interval on the setting.
+                _torquePollTimer = new Timer(LiveTorquePollDefaultMs);
+                _torquePollTimer.Elapsed += PollLiveTorque;
+                _torquePollTimer.AutoReset = true;
+                _torquePollTimer.Start();
                 _torqueHistoryTimer = new Timer(TorqueHistoryIntervalMs);
                 _torqueHistoryTimer.Elapsed += SampleTorqueHistory;
                 _torqueHistoryTimer.AutoReset = true;
@@ -708,11 +710,11 @@ namespace Azom
                     // Pedals relayed on an S12's pipe, same isolation.
                     try { _pedalHapticsRegistry?.TickRetransmits(); }
                     catch (Exception ex) { MozaLog.Warn($"[AZOM] Pedal-haptics retransmit tick failed: {ex.Message}"); }
-                    // Wheel LED brightness settle + write. This steady tick is the only
+                    // LED brightness settle + write. This steady tick is the only
                     // cadence that survives idle (Display() is bursty, DataUpdate goes
                     // quiet) — see TickWheelLedBrightness (#113).
-                    try { TickWheelLedBrightness(); }
-                    catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel LED brightness tick failed: {ex.Message}"); }
+                    try { TickLedBrightness(); }
+                    catch (Exception ex) { MozaLog.Warn($"[AZOM] LED brightness tick failed: {ex.Message}"); }
                     // Wheel identity settle deadline (WheelIdentityResolver).
                     try { _wheelIdentityResolver?.Tick(); }
                     catch (Exception ex) { MozaLog.Warn($"[AZOM] Wheel identity tick failed: {ex.Message}"); }

@@ -58,15 +58,14 @@ namespace Azom.UI
                 {
                     UpdateConnectionPill();
                     RefreshBaseTab();
-                    RefreshHandbrakeTab();
+                    RefreshHandbrakeAndShifterTabs();
                     RefreshPedalsTab();
-                    RefreshHgpTab();
-                    RefreshSgpTab();
                     RefreshAb9Tab();
                     RefreshStalksTab();
                     RefreshMBoosterTab();
                     RefreshPedalHapticsTab();
                     RefreshOptionsTab();
+                    RefreshUpdatesTab();
                     InitTelemetryTab();
                     RefreshSdkStatusTick();
                     // Last: the per-tab refreshes above each set their own tab's
@@ -81,9 +80,12 @@ namespace Azom.UI
                 }
                 // Outside the suppressor: a switch re-enters via SelectionChanged.
                 EnsureVisibleTabSelected();
-                EnsureBaseTabContent();
-                EnsurePedalsTabContent();
-                EnsureMBoosterTabContent();
+                EnsurePanel(BaseTab, BaseTabHost, () => new BaseSettingsPanel(_plugin));
+                EnsurePanel(PedalsTab, PedalsTabHost, () => new PedalsSettingsPanel(_plugin));
+                EnsurePanel(HandbrakeTab, HandbrakeTabHost, () => new HandbrakeSettingsPanel(_plugin));
+                EnsurePanel(HgpTab, HgpTabHost, () => new ShifterSettingsPanel(_plugin, ShifterModelKind.Hgp));
+                EnsurePanel(SgpTab, SgpTabHost, () => new ShifterSettingsPanel(_plugin, ShifterModelKind.Sgp));
+                EnsurePanel(MBoosterTab, MBoosterTabHost, () => new MBoosterSettingsPanel(_plugin, hostScrolls: false));
             }
             catch (Exception ex)
             {
@@ -103,6 +105,7 @@ namespace Azom.UI
                 _preferredTab = picked;
             if (!_refreshTimer.IsEnabled) return;
             RefreshDisplay(this, EventArgs.Empty);
+            (BannersHost.Content as PluginBanners)?.Refresh();
         }
 
         // The tab to land on whenever it's visible: the configured default
@@ -166,31 +169,9 @@ namespace Azom.UI
 
         private void UpdateHidInputDisplays()
         {
-            var hidReader = _plugin.HidReader;
-            bool connected = hidReader != null && _data.IsHidConnected;
-
-            // Readouts only for the tab that's shown; the next 33 ms tick
-            // catches a newly selected one up. The Base tab's steering arc and
-            // the Pedals tab's bars are their panels' own.
-            if (HandbrakeTab.IsSelected)
-            {
-                HandbrakeBar.Value = connected ? _data.HandbrakePosition : 0;
-                UpdateHandbrakeButtonStatus(connected);
-            }
-
             // The Pedals tab's trace is fed while another tab is shown too, so
             // the history is there when it opens; shown, the panel feeds it.
             PedalsPanel?.FeedTraceWhileHidden();
-        }
-
-        private void UpdateHandbrakeButtonStatus(bool connected)
-        {
-            if (_data.HandbrakeMode != 1) return;
-
-            bool pressed = connected && _data.HandbrakeButtonPressed;
-            HandbrakeButtonStatus.Text = pressed ? Strings.Status_Pressed : Strings.Status_Released;
-            HandbrakeButtonStatus.FontWeight = pressed ? FontWeights.Bold : FontWeights.Normal;
-            HandbrakeButtonStatus.Foreground = pressed ? Brushes.White : Brushes.Gray;
         }
 
         // Tab headers and diagnostics, every tick. The Base tab's contents are
@@ -217,6 +198,25 @@ namespace Azom.UI
                 SeedBaseLfeControls(_plugin.Settings.ProfileStore?.CurrentProfile?.BaseLfe);
         }
 
+        // A tab's panel is built the first time the tab is shown: panels are heavy,
+        // SimHub constructs this control on every game switch, and one that lives
+        // on a device page never shows here at all.
+        private void EnsurePanel(TabItem tab, ContentControl host, Func<object> build)
+        {
+            if (host.Content == null && tab.Visibility == Visibility.Visible
+                && ReferenceEquals(MainTabs.SelectedItem, tab))
+                host.Content = build();
+        }
+
+        // Tab headers only: the contents are HandbrakeSettingsPanel and
+        // ShifterSettingsPanel, which refresh themselves while shown.
+        private void RefreshHandbrakeAndShifterTabs()
+        {
+            HandbrakeTab.Visibility = _plugin.IsHandbrakeDetected ? Visibility.Visible : Visibility.Collapsed;
+            HgpTab.Visibility = _plugin.IsHgpShifterDetected ? Visibility.Visible : Visibility.Collapsed;
+            SgpTab.Visibility = _plugin.IsSgpShifterDetected ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         // Tab header only. The tab's contents are PedalsSettingsPanel, which
         // refreshes itself while shown.
         private void RefreshPedalsTab()
@@ -226,14 +226,6 @@ namespace Azom.UI
         }
 
         private PedalsSettingsPanel? PedalsPanel => PedalsTabHost.Content as PedalsSettingsPanel;
-
-        // Built on first show, like the Base tab's panel.
-        private void EnsurePedalsTabContent()
-        {
-            if (PedalsTabHost.Content == null && PedalsTab.Visibility == Visibility.Visible
-                && ReferenceEquals(MainTabs.SelectedItem, PedalsTab))
-                PedalsTabHost.Content = new PedalsSettingsPanel(_plugin);
-        }
 
         // Tab header only. The tab's contents are MBoosterSettingsPanel, which
         // refreshes itself while shown.
@@ -245,24 +237,6 @@ namespace Azom.UI
         }
 
         private MBoosterSettingsPanel? MBoosterPanel => MBoosterTabHost.Content as MBoosterSettingsPanel;
-
-        // Built on first show, like the Base tab's panel.
-        private void EnsureMBoosterTabContent()
-        {
-            if (MBoosterTabHost.Content == null && MBoosterTab.Visibility == Visibility.Visible
-                && ReferenceEquals(MainTabs.SelectedItem, MBoosterTab))
-                MBoosterTabHost.Content = new MBoosterSettingsPanel(_plugin, hostScrolls: false);
-        }
-
-        // Built on first show: the panel is heavy, SimHub constructs this control
-        // on every game switch, and while the panel lives on the device page this
-        // tab never shows at all.
-        private void EnsureBaseTabContent()
-        {
-            if (BaseTabHost.Content == null && BaseTab.Visibility == Visibility.Visible
-                && ReferenceEquals(MainTabs.SelectedItem, BaseTab))
-                BaseTabHost.Content = new BaseSettingsPanel(_plugin);
-        }
 
     }
 }

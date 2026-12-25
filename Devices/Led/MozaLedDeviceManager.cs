@@ -1624,7 +1624,7 @@ namespace Azom.Devices.Led
         }
 
         /// <summary>A SimHub 0..1 brightness factor as a 0..100 firmware percentage.</summary>
-        private static bool ToPercent(double factor, out int percent)
+        internal static bool ToPercent(double factor, out int percent)
         {
             percent = -1;
             if (double.IsNaN(factor) || double.IsInfinity(factor)) return false;
@@ -1642,7 +1642,7 @@ namespace Azom.Devices.Led
         /// software applies the whole factor; 0 = fully dark already). Result is clamped
         /// downstream in <see cref="ScaleColorsForBrightness"/>.
         /// </summary>
-        private static double ZoneCompensated(double effectiveFactor, int zoneApplied) =>
+        internal static double ZoneCompensated(double effectiveFactor, int zoneApplied) =>
             zoneApplied > 0 ? effectiveFactor * 100.0 / zoneApplied : effectiveFactor;
 
         /// <summary>
@@ -1666,7 +1666,7 @@ namespace Azom.Devices.Led
         /// new scaled array (SimHub's source array is never mutated).
         ///
         /// This is the per-frame RGB-scaling approach the base-LED pipeline uses
-        /// (MozaBaseLedDeviceManager.ProcessStrip). The wheel's firmware brightness
+        /// (MozaMaskLedDeviceManager.ProcessStrip). The wheel's firmware brightness
         /// register is written separately (<see cref="PublishZoneBrightness"/>); callers
         /// pass the factor with it divided back out (<see cref="ZoneCompensated"/>).
         ///

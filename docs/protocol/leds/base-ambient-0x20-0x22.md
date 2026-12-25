@@ -20,6 +20,7 @@ width; the frame shapes are identical.
 | Base | Model-name prefix (grp `0x07` @ dev `0x12`) | LEDs/strip | Total | Bitmask max | Chunk 2 shape | Evidence |
 |---|---|---|---|---|---|---|
 | R16 Ultra | `R16 Black # MOT-3-V01` | **6** | **12** | `0x3F` | 1 entry (LED 5), wire `N=6` | Measured 2026-08-22 + physical LED count confirmed |
+| R16S Ultra | `R16S Black # MOT-3-V01` | **6** | **12** | `0x3F` | 1 entry (LED 5), wire `N=6` | R16 Ultra hardware (`D12`, PID `0x0000`) plus PlayStation support (project owner confirms); name and `0xA2` replies in bundle `T06P5NA6`, no live-LED capture |
 | R25 | `R25 Black # MOT-1 -V01` | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Measured 2026-05-05 |
 | R21 Ultra, R27 | *(not captured)* | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Project owner confirms 9/side; no wire capture yet |
 | R21 V2 (`D00`) | `R21 Black # MOT-3-V01` | **none** | — | — | — | No light bar (project owner confirms). Answers the `base-ambient-brightness` read with a bare `a2 21`, no payload, on every retry (bundle `ZPBB2MAR`) |
@@ -634,7 +635,17 @@ reverse order left `BaseModelName` empty at deploy time). A late-arriving model
 name re-deploys the definition from `AzomPlugin.Inbound`; the deployer's
 staleness check makes that idempotent.
 
-**Ranges implemented:** brightness slider 0–100 (percent), sleep-timeout slider
+**Storage:** every setting here is global per wheelbase model
+(`DevicePageSettings.BaseAmbient`), not per profile; the first use takes over the
+values the page's current profile held.
+
+**Brightness** has no control of its own: `1F FF` follows SimHub's LED brightness
+for the wheelbase device (master slider × LEDs limiter, 0–100), settled on the poll
+timer (`AzomPlugin.TickBaseAmbientBrightness`) and divided back out of the live
+frames, as on the wheels. That assumes the register dims live `1A`/`1B` frames as
+well as the stored effects (not measured).
+
+**Ranges implemented:** sleep-timeout slider
 0–300 (minutes), standby dropdown 6 entries mapping 1:1 onto modes 0–5, sleep
 dropdown labelled by effect (Disabled / Breathing) rather than on/off.
 
@@ -656,5 +667,3 @@ only the active mode's palette is visible.
 > Stored profiles from earlier builds are **not** migrated. A profile whose
 > `BaseAmbientStandbyMode` is `0` was written by the old dropdown's "Constant"
 > entry and now correctly means *off*; the user re-picks their mode once.
-> Brightness is clamped to 100 on write so an old 0..255 value cannot go out
-> of range.

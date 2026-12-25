@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Tùy chọn</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Trợ giúp</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Đã ngắt kết nối</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>LÀM MỚI</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Mức kích hoạt đầu vào</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Độ suy giảm rung</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>ĐỌC TỪ THIẾT BỊ</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>CÀI ĐẶT</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Chung</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Trò chơi</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Rung</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Nâng cao</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Áp dụng cài đặt hồ sơ khi khởi chạy</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRY BẢNG ĐIỀU KHIỂN</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Tải lên bảng điều khiển khi kết nối</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Tải bảng điều khiển từ vô lăng</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Hiện tất cả các tab (nâng cao)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>ĐỊNH NGHĨA THIẾT BỊ</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Hiện tất cả các tab</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>TRIỂN KHAI LẠI TẤT CẢ ĐỊNH NGHĨA</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Đã ghi {0}/{1} định nghĩa cho PID {2}. Khởi động lại SimHub để áp dụng.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>ĐẶT LẠI</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>XÓA TẤT CẢ CÀI ĐẶT &amp; HỒ SƠ</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Thao tác này sẽ đặt lại toàn bộ cài đặt và hồ sơ của plugin về mặc định.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>TẢI LÊN BẢNG ĐIỀU KHIỂN</value></data>
@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>cài đặt trước đó đang chờ — khởi động lại SimHub trước</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>không thể ghi vào thư mục plugin</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>CẬP NHẬT</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// trình thông báo cập nhật tích hợp</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ĐẾN</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ĐI</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>SỨC CHỨA</value></data>
@@ -422,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// nội dung vô lăng hiển thị sau khi hết thời gian chờ</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Tốc độ</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Màu</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>NGÔN NGỮ</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Ngôn ngữ</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Cần khởi động lại sau khi thay đổi.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
@@ -936,9 +934,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Khóa bánh xe</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Chế độ streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Điểm bám tự động</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Trước điểm bám (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Sau điểm bám (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Kết thúc hành trình (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Thiết lập</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Đế vô lăng</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Bàn đạp</value></data>
@@ -965,7 +960,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Lần xuất phát cuối {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Thành công · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Điểm bắt côn ly hợp MOZA thu gọn</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Chỉ hiển thị thanh côn khi có thể đo một lần xuất phát tại chỗ, sau đó là kết quả.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Chỉ hiển thị thanh côn khi có thể đo một lần xuất phát tại chỗ, sau đó là kết quả. Luôn hiển thị trong khi hiệu chuẩn côn mBooster.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Phiên bản bảng điều khiển SimHub mới: {0}. Khi cài đặt, bản hiện tại của bạn được giữ trong thư mục _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Xe ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Trò chơi ×{0}</value></data>
@@ -1185,5 +1180,17 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Độ giật (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Độ nhám (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Độ mạnh khi giữ yên (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Tải động cơ (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Ảnh hưởng của ga (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Tối đa</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Tần số rung tính theo tỉ lệ vòng tua động cơ. Ở 100 %, 3000 vòng/phút cho 50 Hz; ở 50 % là 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Số lần mỗi giây ly hợp bám rồi trượt; độ rung tăng lên rồi nhả ra. 0 sẽ tắt hiệu ứng giật.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Độ rung giảm bao nhiêu mỗi lần ly hợp trượt. Ở 0, độ rung giữ đều.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Độ mạnh giảm ngẫu nhiên, như khi bố ly hợp mòn hoặc không đều. 0 là êm.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Độ rung còn lại khi giữ yên bàn đạp, như khi xe bò chậm. 100 giữ nguyên, 0 dừng hẳn.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Mức độ đạp ga làm tăng độ rung của ly hợp.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Có thể đã bị giảm công suất do nhiệt</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Động cơ của đế vô lăng duy trì ở giới hạn {0}, nên phản hồi lực có thể đã bị giảm trong phiên này.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Cập nhật</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>NHẬT KÝ THAY ĐỔI</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Khoảng thời gian cập nhật mô-men xoắn trực tiếp</value></data>
 </root>

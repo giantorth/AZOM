@@ -3,28 +3,34 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using Azom.Devices.MBooster;
+using MozaControls;
 using static Azom.UI.UiHelpers;
 
 namespace Azom.UI
 {
     /// <summary>
     /// Effects on segments of the mBooster Pedal Feel graph: a click on the graph
-    /// picks the segment, the controls below it edit that segment's Press or
-    /// Release effect. Segments with an effect on are drawn as waves, as high as it is
-    /// strong and tighter the higher its frequency. Played by
+    /// picks the segment, a second one on it lets it go; the controls below, shown
+    /// while one is picked, edit that segment's Press or Release effect. Segments
+    /// with an effect on are drawn as waves (MBoosterLineWave). Played by
     /// MBoosterEffectWorker.UpdateSegmentRequest.
     /// </summary>
     public partial class MBoosterSettingsPanel
     {
-        private MBoosterFeelSegment _mboosterSegment = MBoosterFeelSegment.BiteRise;
+        // null = none selected.
+        private MBoosterFeelSegment? _mboosterSegment;
+
+        // The selected pedal's graph takes segment effects: an active clutch.
+        private bool _mboosterSegmentsAvailable;
 
         private MBoosterSegmentEffectKind MBoosterSelectedSegmentKind =>
             MBoosterSegmentKind.SelectedIndex == 1 ? MBoosterSegmentEffectKind.Release : MBoosterSegmentEffectKind.Press;
 
         private void OnMBoosterFeelLineClicked(int line)
         {
-            if (MBoosterSegmentPanel.Visibility != Visibility.Visible) return;
-            _mboosterSegment = MBoosterSegmentFeel.Of(line, _autoBitePeakNode);
+            if (!_mboosterSegmentsAvailable) return;
+            var clicked = MBoosterSegmentFeel.Of(line, _autoBitePeakNode);
+            SelectMBoosterSegment(clicked == _mboosterSegment ? null : clicked);
             var fx = PeekMBoosterEffectTarget();
             using (_suppressor.Begin())
             {
@@ -33,40 +39,78 @@ namespace Azom.UI
             }
         }
 
+        private void SelectMBoosterSegment(MBoosterFeelSegment? segment)
+        {
+            _mboosterSegment = segment;
+            // Its toggle hides with the panel, so a running test would have no way off.
+            if (segment == null && MBoosterSegmentTestToggle.IsChecked == true)
+            {
+                using (_suppressor.Begin()) MBoosterSegmentTestToggle.IsChecked = false;
+                CurrentMBoosterController()?.SetSegmentTestActive(false, _mboosterEffectPedalIndex);
+            }
+            UpdateMBoosterSegmentPanelVisibility();
+        }
+
+        private void UpdateMBoosterSegmentPanelVisibility() =>
+            MBoosterSegmentPanel.Visibility = _mboosterSegmentsAvailable && _mboosterSegment != null
+                ? Visibility.Visible : Visibility.Collapsed;
+
         /// <summary>Draw the graph's segments and show the selected one's travel. A
-        /// selection the curve shown doesn't have moves to the bite. Assumes the
-        /// event suppressor is active.</summary>
+        /// selection the curve shown doesn't have is let go. Assumes the event
+        /// suppressor is active.</summary>
         private void ShowMBoosterSegments(IMBoosterPedalConfig? fx)
         {
-            if (MBoosterSegmentPanel.Visibility != Visibility.Visible)
+            if (!_mboosterSegmentsAvailable)
             {
                 MBoosterInputCurveEditor.ShowLines(null, null);
                 return;
             }
             int peakNode = _autoBitePeakNode;
-            if (MBoosterSegmentFeel.LineOf(_mboosterSegment, peakNode) < 0)
-            {
-                _mboosterSegment = peakNode >= 0 ? MBoosterFeelSegment.BiteRise : MBoosterFeelSegment.Line4;
-                OpenMBoosterSegment(fx);
-            }
+            if (_mboosterSegment is { } held && MBoosterSegmentFeel.LineOf(held, peakNode) < 0)
+                SelectMBoosterSegment(null);
             var selected = _mboosterSegment;
-            // The stronger of the segment's two effects.
-            var wave = new Dictionary<MBoosterFeelSegment, (double height01, double pitch01)>();
-            foreach (var e in fx?.SegmentEffects ?? new List<MBoosterSegmentEffect>())
-            {
-                if (e == null || !e.Enabled) continue;
-                double height = MBoosterSegmentFeel.Pct(e.IntensityPct);
-                if (!wave.TryGetValue(e.Segment, out var w) || height > w.height01)
-                    wave[e.Segment] = (height, MBoosterWavePitch(e));
-            }
-            MBoosterInputCurveEditor.ShowLines(
-                line => MBoosterSegmentFeel.Of(line, peakNode) == selected,
-                line => wave.TryGetValue(MBoosterSegmentFeel.Of(line, peakNode), out var w) ? w : default);
-
             var editor = MBoosterInputCurveEditor;
             var x = new[] { (float)editor.X1, (float)editor.X2, (float)editor.X3, (float)editor.X4, (float)editor.X5, (float)editor.X6 };
-            MBoosterSegmentRange.Text = MBoosterSegmentFeel.TryBounds(selected, peakNode, x, out double lo, out double hi)
+            double bite = peakNode >= 0 ? _autoBitePeakX
+                : fx != null && CurrentMBoosterController() is { } c
+                    ? _plugin.AutoBiteTravelPct(fx, c, _mboosterEffectPedalIndex) : double.NaN;
+            editor.ShowLines(
+                line => MBoosterSegmentFeel.Of(line, peakNode) == selected,
+                line => MBoosterLineWave(fx, MBoosterSegmentFeel.Of(line, peakNode), peakNode, x, bite));
+
+            if (selected is not { } segment) return;
+            MBoosterSegmentRange.Text = MBoosterSegmentFeel.TryBounds(segment, peakNode, x, out double lo, out double hi)
                 ? $"{lo:F0}–{hi:F0}%" : "—";
+        }
+
+        // The segment's effects as a wave: the stronger one's strength, tone and
+        // Build-up, with an arrow to the end each one's stroke moves to. Null with none on.
+        private static CurveLineWave? MBoosterLineWave(IMBoosterPedalConfig? fx, MBoosterFeelSegment segment,
+            int peakNode, float[] x, double bite)
+        {
+            MBoosterSegmentEffect? On(MBoosterSegmentEffectKind kind) =>
+                MBoosterSegmentEffect.Find(fx?.SegmentEffects, segment, kind) is { Enabled: true } e ? e : null;
+            var press = On(MBoosterSegmentEffectKind.Press);
+            var release = On(MBoosterSegmentEffectKind.Release);
+            var drawn = press == null || (release != null && release.IntensityPct > press.IntensityPct) ? release : press;
+            if (drawn == null) return null;
+
+            bool bounded = MBoosterSegmentFeel.TryBounds(segment, peakNode, x, out double lo, out double hi);
+            bool releasing = drawn.Kind == MBoosterSegmentEffectKind.Release;
+            double Gain(double across01)
+            {
+                double travel = lo + (hi - lo) * across01;
+                return MBoosterSegmentFeel.TryReach(lo, hi, travel, travel, bite, releasing, out double near01)
+                    ? MBoosterSegmentFeel.BuildUp(drawn, near01) : 1;
+            }
+            return new CurveLineWave
+            {
+                Height01 = MBoosterSegmentFeel.Pct(drawn.IntensityPct),
+                Pitch01 = MBoosterWavePitch(drawn),
+                Gain = bounded ? Gain : null,
+                ArrowAtStart = release != null,
+                ArrowAtEnd = press != null,
+            };
         }
 
         // Engine RPM's tone has no fixed Hz, so it is drawn as at these revs.
@@ -89,8 +133,9 @@ namespace Azom.UI
         /// stays when both or neither are. Assumes the event suppressor is active.</summary>
         private void OpenMBoosterSegment(IMBoosterPedalConfig? fx)
         {
+            if (_mboosterSegment is not { } segment) return;
             bool On(MBoosterSegmentEffectKind kind) =>
-                MBoosterSegmentEffect.Find(fx?.SegmentEffects, _mboosterSegment, kind)?.Enabled == true;
+                MBoosterSegmentEffect.Find(fx?.SegmentEffects, segment, kind)?.Enabled == true;
             bool press = On(MBoosterSegmentEffectKind.Press);
             if (press != On(MBoosterSegmentEffectKind.Release)) MBoosterSegmentKind.SelectedIndex = press ? 0 : 1;
             SeedMBoosterSegment(fx);
@@ -100,10 +145,11 @@ namespace Azom.UI
         /// defaults where never set. Assumes the event suppressor is active.</summary>
         private void SeedMBoosterSegment(IMBoosterPedalConfig? fx)
         {
+            if (_mboosterSegment is not { } segment) return;
             if (MBoosterSegmentKind.SelectedIndex < 0) MBoosterSegmentKind.SelectedIndex = 0;
             var kind = MBoosterSelectedSegmentKind;
-            var e = MBoosterSegmentEffect.Find(fx?.SegmentEffects, _mboosterSegment, kind)
-                    ?? MBoosterSegmentEffect.Create(_mboosterSegment, kind);
+            var e = MBoosterSegmentEffect.Find(fx?.SegmentEffects, segment, kind)
+                    ?? MBoosterSegmentEffect.Create(segment, kind);
             MBoosterSegmentEnable.IsChecked = e.Enabled;
             MBoosterSegmentFrequencyMode.SelectedIndex = (int)e.FrequencyMode;
             ShowMBoosterSegmentFrequencyRows();
@@ -134,13 +180,14 @@ namespace Azom.UI
         // Edit the selected segment's effect, adding it first where never set.
         private void SetMBoosterSegment(Action<MBoosterSegmentEffect> set)
         {
+            if (_mboosterSegment is not { } segment) return;
             var s = CurrentMBoosterEffectTarget();
             if (s == null) return;
             var kind = MBoosterSelectedSegmentKind;
-            var e = MBoosterSegmentEffect.Find(s.SegmentEffects, _mboosterSegment, kind);
+            var e = MBoosterSegmentEffect.Find(s.SegmentEffects, segment, kind);
             if (e == null)
             {
-                e = MBoosterSegmentEffect.Create(_mboosterSegment, kind);
+                e = MBoosterSegmentEffect.Create(segment, kind);
                 set(e);
                 // The effect worker reads the list without a lock.
                 s.SegmentEffects = new List<MBoosterSegmentEffect>(s.SegmentEffects ?? new List<MBoosterSegmentEffect>()) { e };
@@ -186,7 +233,11 @@ namespace Azom.UI
             });
 
         private void MBoosterSegmentBuildUpSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
-            _slider.Int(e.NewValue, MBoosterSegmentBuildUpValue, "", v => SetMBoosterSegment(x => x.BuildUpPct = v));
+            _slider.Int(e.NewValue, MBoosterSegmentBuildUpValue, "", v =>
+            {
+                SetMBoosterSegment(x => x.BuildUpPct = v);
+                RedrawMBoosterSegments();
+            });
 
         private void MBoosterSegmentRpmFractionSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
             _slider.Int(e.NewValue, MBoosterSegmentRpmFractionValue, "", v =>

@@ -51,43 +51,30 @@ namespace Azom.UI
             using (_suppressor.Begin())
             {
                 InitializeComponent();
-                ConnectionToggle.IsChecked = plugin.ConnectionEnabled;
-                AutoApplyProfileCheck.IsChecked = plugin.Settings.AutoApplyProfileOnLaunch;
                 InitDefaultTabCombo();
+                InitLanguageCombo();
+                SeedOptionsControls();
                 _preferredTab = ResolveDefaultTab();
                 MainTabs.SelectedItem = _preferredTab;
-                StreamerModeCheck.IsChecked = plugin.Settings.StreamerMode;
-                ShowAllTabsCheck.IsChecked = plugin.Settings.ShowAllTabs;
-                MultipleWheelsCheck.IsChecked = plugin.Settings.MultipleWheelsPerModel;
-                Ab9DetectionCheck.IsChecked = plugin.Settings.Ab9DetectionEnabled;
-                PauseHapticsWithoutWheelCheck.IsChecked = plugin.Settings.PauseWheelbaseHapticsWhenWheelRemoved;
                 InitFirmwareUpdateCard();
-                SyncPedalHapticsSourceCombo();
-                SyncWheelbaseLfeSourceCombo();
-                SyncMBoosterSourceCombo();
-                int kaSec = plugin.Settings.WheelKeepaliveTimeoutSec;
-                KeepaliveTimeoutSlider.Value = Math.Max(KeepaliveTimeoutSlider.Minimum, Math.Min(KeepaliveTimeoutSlider.Maximum, kaSec));
-                KeepaliveTimeoutValue.Text = $"{kaSec} s";
             }
 
             InitProfilesTab();
             DeviceProfileSelector.FlattenMargin(ProfileListControl);
             DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, ProfileListControl);
             InitRedesignControls();
-            InitSdkCard();
-            InitLanguageCombo();
 
             // Host the shared banner control (instantiated here — a generated
             // typed field of Azom.UI.* collides with the AzomPlugin class
             // name). Wire its in-app navigation; device-page hosts leave these
-            // null and fall back to the external URL / a hidden Configure button
+            // null and fall back to a hidden Configure button
             // / per-device banners.
             BannersHost.Content = new UI.PluginBanners
             {
-                OpenReleaseNotesInApp = OpenReleaseNotes,
                 ConfigureSdkInApp = NavigateToSdkSettings,
                 OpenStatusInApp = NavigateToStatus,
                 StatusInView = () => StatusTab.IsSelected,
+                UpdatesInView = () => UpdatesTab.IsSelected,
             };
 
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -120,6 +107,7 @@ namespace Azom.UI
             // (SimHub's tab containers do this during settings-panel layout).
             // Calling Start() twice would double the tick rate.
             Instance = this;
+            SelectPendingUpdatesTab();
             bool wasRunning = _refreshTimer.IsEnabled;
             if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
             if (!_steeringAngleTimer.IsEnabled) _steeringAngleTimer.Start();

@@ -7,10 +7,9 @@ namespace Azom.Settings
     /// <summary>
     /// One wheelbase model's settings per game, in that base page's own profile
     /// store (<see cref="DeviceProfileRegistry.Bases"/>, keyed by the base page
-    /// GUID): its ambient LEDs, plus the Base tab's settings while
-    /// <see cref="BaseSettingsHome"/> keeps them here (otherwise on the main
-    /// <see cref="MozaProfile"/>). -1 / null = leave the base's stored value alone,
-    /// except brightness, which is never unset (<see cref="BrightnessMax"/>).
+    /// GUID): the Base tab's settings while <see cref="BaseSettingsHome"/> keeps them
+    /// here (otherwise on the main <see cref="MozaProfile"/>). -1 / null = leave the
+    /// base's stored value alone.
     /// </summary>
     public class MozaBaseDeviceProfile
         : ProfileBase<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>,
@@ -20,8 +19,8 @@ namespace Azom.Settings
         [JsonIgnore]
         public override Control ProfileContentControl => null!;
 
-        private int _baseAmbientBrightness = BrightnessMax.Percent;
-        public int BaseAmbientBrightness { get => _baseAmbientBrightness; set => _baseAmbientBrightness = BrightnessMax.Fill(value, BrightnessMax.Percent); }
+        // Ambient LEDs are global per wheelbase (DevicePageSettings.BaseAmbient); these
+        // are only read to seed that the first time (BaseAmbientSettings.FromProfile).
         public int BaseAmbientStandbyMode { get; set; } = -1;
         public int BaseAmbientIndicatorState { get; set; } = -1;
         public int BaseAmbientSleepMode { get; set; } = -1;
@@ -90,7 +89,6 @@ namespace Azom.Settings
         {
             if (p == null) return;
             BaseTabFields.Copy(p, this);
-            BaseAmbientBrightness = p.BaseAmbientBrightness;
             BaseAmbientStandbyMode = p.BaseAmbientStandbyMode;
             BaseAmbientIndicatorState = p.BaseAmbientIndicatorState;
             BaseAmbientSleepMode = p.BaseAmbientSleepMode;
@@ -102,18 +100,6 @@ namespace Azom.Settings
             BaseAmbientSleepColors = DeviceProfileCopy.Arr(p.BaseAmbientSleepColors);
             BaseAmbientStandbyIntervals = DeviceProfileCopy.Arr(p.BaseAmbientStandbyIntervals);
             BaseAmbientSleepBreathInterval = p.BaseAmbientSleepBreathInterval;
-        }
-
-        /// <summary>Fill sentinels from the plugin-wide defaults. Idempotent.</summary>
-        public void SeedBaselineFromFlatFields(AzomPluginSettings settings)
-        {
-            if (settings == null) return;
-            if (BaseAmbientStandbyMode    < 0) BaseAmbientStandbyMode    = settings.BaseAmbientStandbyMode;
-            if (BaseAmbientIndicatorState < 0) BaseAmbientIndicatorState = settings.BaseAmbientIndicatorState;
-            if (BaseAmbientSleepMode      < 0) BaseAmbientSleepMode      = settings.BaseAmbientSleepMode;
-            if (BaseAmbientSleepTimeout   < 0) BaseAmbientSleepTimeout   = settings.BaseAmbientSleepTimeout;
-            if (BaseAmbientStartupColor   < 0) BaseAmbientStartupColor   = settings.BaseAmbientStartupColor;
-            if (BaseAmbientShutdownColor  < 0) BaseAmbientShutdownColor  = settings.BaseAmbientShutdownColor;
         }
     }
 

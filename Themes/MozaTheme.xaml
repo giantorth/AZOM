@@ -333,6 +333,15 @@
         </Setter>
     </Style>
 
+    <!-- Curve preset button: icon of the curve; the tooltip names it. -->
+    <Style x:Key="CurvePresetButton" TargetType="Button" BasedOn="{StaticResource MozaIconButton}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+        <Style.Resources>
+            <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
+        </Style.Resources>
+    </Style>
+
     <!-- ============================================================ -->
     <!-- Slider — bar-fill style with cyan thumb + value pill          -->
     <!-- (No value pill in the template — the parent row supplies it.) -->
@@ -1026,10 +1035,10 @@
                 <!-- The line picked out under the curve (see MozaCurveEditor.ShowLines) -->
                 <Path Stroke="White" StrokeThickness="7" Opacity="0.55" Fill="{x:Null}"
                       Data="{Binding SelectedLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
-                <!-- Curve -->
+                <!-- Curve. Only its arrow heads are filled figures. -->
                 <Path Stroke="{TemplateBinding AccentBrush}" StrokeThickness="{TemplateBinding CurveStrokeThickness}"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      Fill="{x:Null}"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Fill="{TemplateBinding AccentBrush}"
                       Effect="{StaticResource CyanGlowSoftEffect}"
                       Data="{Binding CurveGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <!-- Deadzone widths in %, centred in their bands. Width must stay

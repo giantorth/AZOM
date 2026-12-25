@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Параметры</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Справка</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Отключено</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ОБНОВИТЬ</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Уровень срабатывания</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Затухание вибрации</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>ПРОЧИТАТЬ С УСТРОЙСТВА</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>НАСТРОЙКИ</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Общие</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Игры</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Тактильная отдача</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Дополнительно</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Применять настройки профиля при запуске</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>ТЕЛЕМЕТРИЯ ПАНЕЛИ</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Загружать панель при подключении</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Скачивать панели с руля</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Показывать все вкладки (для опытных)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>ОПРЕДЕЛЕНИЯ УСТРОЙСТВ</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Показывать все вкладки</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>ПЕРЕУСТАНОВИТЬ ВСЕ ОПРЕДЕЛЕНИЯ</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Записано {0} из {1} определений для PID {2}. Перезапустите SimHub, чтобы применить их.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>СБРОС</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ОЧИСТИТЬ ВСЕ НАСТРОЙКИ И ПРОФИЛИ</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Это сбросит все настройки и профили плагина к значениям по умолчанию.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>ЗАГРУЗКА ПАНЕЛИ</value></data>
@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>предыдущая установка ожидает — сначала перезапустите SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>нет доступа на запись в папку плагина</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ОБНОВЛЕНИЯ</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// встроенный уведомитель об обновлениях</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ВХОДЯЩИЙ</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ИСХОДЯЩИЙ</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>ПРОПУСКНАЯ</value></data>
@@ -422,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// что показывает руль после истечения времени простоя</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Скорость</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Цвет</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>ЯЗЫК</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Язык</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>После изменения требуется перезапуск.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
@@ -936,9 +934,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Блокировка колеса</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Режим стримера</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Автоматическая точка схватывания</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>До точки схватывания (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>После точки схватывания (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Конец хода (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Установка и настройка</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>База руля</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Педали</value></data>
@@ -965,7 +960,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Последний старт {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Успешно · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Точка схватывания сцепления MOZA (мини)</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Показывает полосу сцепления, только пока можно измерить старт с места, а затем его результат.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Показывает полосу сцепления, только пока можно измерить старт с места, а затем его результат. Остаётся на экране, пока калибруется сцепление mBooster.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Новая версия панели SimHub: {0}. При установке ваша текущая копия сохранится в папке _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Автомобиль ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Игра ×{0}</value></data>
@@ -1185,5 +1180,17 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Рывки (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Шероховатость (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Сила при удержании (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Нагрузка двигателя (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Влияние газа (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Макс.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Частота вибрации как доля оборотов двигателя. При 100 % 3000 об/мин дают 50 Гц, при 50 % — 25 Гц.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Сколько раз в секунду сцепление схватывает и проскальзывает; вибрация нарастает и спадает. 0 отключает рывки.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Насколько вибрация ослабевает при каждом проскальзывании сцепления. При 0 она остаётся ровной.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Случайные провалы силы, как при изношенных или неровных накладках сцепления. 0 — ровно.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Сколько вибрации остаётся, когда педаль удерживается неподвижно, например при движении ползком. 100 сохраняет всю, 0 останавливает.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Насколько нажатие газа усиливает вибрацию сцепления.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Возможен тепловой троттлинг</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Мотор базы долго работал на пределе {0}, поэтому обратная связь в этом сеансе могла быть ослаблена.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Обновления</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>СПИСОК ИЗМЕНЕНИЙ</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Интервал обновления крутящего момента</value></data>
 </root>

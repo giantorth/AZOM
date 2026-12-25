@@ -15,7 +15,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Alternativer</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Hjelp</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Frakoblet</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>OPPDATER</value></data>
@@ -158,16 +157,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Utløsernivå</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Vibrasjonsavklinging</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LES FRA ENHET</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>INNSTILLINGER</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Generelt</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Spill</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Haptikk</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Avansert</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Bruk profilinnstillinger ved start</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD-TELEMETRI</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Last opp dashboard ved tilkobling</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Last ned dashboard fra rattet</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Vis alle faner (avansert)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>ENHETSDEFINISJONER</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Vis alle faner</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>DISTRIBUER ALLE DEFINISJONER PÅ NYTT</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Skrev {0} av {1} definisjoner for PID {2}. Start SimHub på nytt for å ta dem i bruk.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>TILBAKESTILL</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>TØM ALLE INNSTILLINGER OG PROFILER</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Dette tilbakestiller alle plugin-innstillinger og profiler til standardverdiene.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>DASHBOARD-OPPLASTING</value></data>
@@ -255,7 +255,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>forrige installasjon venter — start SimHub på nytt først</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>kan ikke skrive til plugin-mappen</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>OPPDATERINGER</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// innebygd oppdateringsvarsel</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>INNKOMMENDE</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>UTGÅENDE</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>KAPASITET</value></data>
@@ -427,7 +426,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// hva rattet viser etter at tomgangs-timeouten utløper</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Hastighet</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Farge</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>SPRÅK</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Språk</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Krever omstart ved endring.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
@@ -941,9 +939,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Hjullåsing</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Strømmemodus</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Automatisk bitepunkt</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Før bitepunktet (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Etter bitepunktet (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Slutt på bevegelse (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Oppsett</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Rattbase</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedaler</value></data>
@@ -970,7 +965,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Siste start {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Vellykket · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>MOZA clutch-klopunkt mini</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Viser clutch-linjen bare mens en stående start kan måles, og deretter resultatet.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Viser clutch-linjen bare mens en stående start kan måles, og deretter resultatet. Forblir synlig mens en mBooster-clutch kalibreres.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Ny versjon av SimHub-dashbord: {0}. Når du installerer den, beholdes din nåværende kopi i _Backups-mappen.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Bil ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Spill ×{0}</value></data>
@@ -1190,5 +1185,17 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Risting (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruhet (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Styrke i ro (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorbelastning (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Gasspåvirkning (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Maks</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Vibrasjonsfrekvensen som andel av motorturtallet. Ved 100 % gir 3000 o/min 50 Hz, ved 50 % 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Hvor mange ganger i sekundet clutchen griper og slurer; vibrasjonen øker og slipper. 0 slår av ristingen.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Hvor mye vibrasjonen faller hver gang clutchen slurer. Ved 0 holder den seg jevn.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Tilfeldige fall i styrken, som med slitte eller ujevne clutchbelegg. 0 er jevnt.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Hvor mye vibrasjon som er igjen når pedalen holdes i ro, som ved kryping. 100 beholder alt, 0 stopper den.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Hvor mye gasspådraget forsterker clutchvibrasjonen.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Mulig termisk struping</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Motoren i wheelbasen holdt seg på grensen på {0}, så force feedback kan ha blitt redusert i denne økten.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Oppdateringer</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>ENDRINGSLOGG</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Oppdateringsintervall for dreiemoment i sanntid</value></data>
 </root>

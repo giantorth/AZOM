@@ -33,6 +33,7 @@ namespace Azom.Settings
         /// <summary>Members that aren't wheel settings, or belong to the device instance.</summary>
         private static readonly string[] Excluded =
         {
+            nameof(DevicePageSettings.BaseAmbient),
             nameof(DevicePageSettings.Cm1ActiveDashboard),
             nameof(DevicePageSettings.ExtensionDrained),
         };

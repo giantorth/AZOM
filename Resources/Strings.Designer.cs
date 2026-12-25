@@ -251,7 +251,10 @@ namespace Azom.Resources
         public static string Button_DeleteCustomEffect => Get("Button_DeleteCustomEffect");
         public static string DefaultName_CustomEffect => Get("DefaultName_CustomEffect");
         public static string Button_ReadFromDevice => Get("Button_ReadFromDevice");
-        public static string Section_Settings => Get("Section_Settings");
+        public static string Section_General => Get("Section_General");
+        public static string Section_Games => Get("Section_Games");
+        public static string Section_Haptics => Get("Section_Haptics");
+        public static string Section_Advanced => Get("Section_Advanced");
         public static string SliderLabel_ApplyProfileOnLaunch => Get("SliderLabel_ApplyProfileOnLaunch");
         public static string SliderLabel_KeepaliveTimeout => Get("SliderLabel_KeepaliveTimeout");
         public static string Hint_KeepaliveTimeout => Get("Hint_KeepaliveTimeout");
@@ -259,13 +262,10 @@ namespace Azom.Resources
         public static string Label_UploadDashboardOnConnect => Get("Label_UploadDashboardOnConnect");
         public static string Label_DownloadDashboardsFromWheel => Get("Label_DownloadDashboardsFromWheel");
         public static string SliderLabel_ShowAllTabs => Get("SliderLabel_ShowAllTabs");
-        public static string Section_DeviceDefinitions => Get("Section_DeviceDefinitions");
         public static string Button_RedeployDefinitions => Get("Button_RedeployDefinitions");
         public static string Status_RedeployedFmt => Get("Status_RedeployedFmt");
-        public static string Section_Reset => Get("Section_Reset");
         public static string Button_ClearAllSettings => Get("Button_ClearAllSettings");
         public static string Hint_ClearAllSettingsWarning => Get("Hint_ClearAllSettingsWarning");
-        public static string Section_Language => Get("Section_Language");
         public static string SliderLabel_Language => Get("SliderLabel_Language");
         public static string Hint_LanguageChangeRestart => Get("Hint_LanguageChangeRestart");
         public static string Section_DashboardUpload => Get("Section_DashboardUpload");
@@ -353,7 +353,6 @@ namespace Azom.Resources
         public static string Status_InstallFailedPendingRestart => Get("Status_InstallFailedPendingRestart");
         public static string Status_InstallFailedWriteDenied => Get("Status_InstallFailedWriteDenied");
         public static string Section_Updates => Get("Section_Updates");
-        public static string Subtitle_Updates => Get("Subtitle_Updates");
         public static string Label_Inbound => Get("Label_Inbound");
         public static string Label_Outbound => Get("Label_Outbound");
         public static string Label_Capacity => Get("Label_Capacity");
@@ -582,7 +581,6 @@ namespace Azom.Resources
         public static string Sdk_Status_Starting => Get("Sdk_Status_Starting");
         public static string Sdk_Status_Stopped => Get("Sdk_Status_Stopped");
         public static string Sdk_Status_RunningPid => Get("Sdk_Status_RunningPid");
-        public static string Section_Sdk => Get("Section_Sdk");
         public static string Label_StubManager => Get("Label_StubManager");
         public static string Status_ExportedTo => Get("Status_ExportedTo");
         public static string Status_CalibrationSent => Get("Status_CalibrationSent");
@@ -1002,9 +1000,6 @@ namespace Azom.Resources
         public static string LedDefaults_WheelLock => Get("LedDefaults_WheelLock");
         public static string SliderLabel_StreamerMode => Get("SliderLabel_StreamerMode");
         public static string Label_AutoBitePoint => Get("Label_AutoBitePoint");
-        public static string SliderLabel_AutoBiteBefore => Get("SliderLabel_AutoBiteBefore");
-        public static string SliderLabel_AutoBiteAfter => Get("SliderLabel_AutoBiteAfter");
-        public static string SliderLabel_AutoBiteEnd => Get("SliderLabel_AutoBiteEnd");
         public static string GuideCategory_Setup => Get("GuideCategory_Setup");
         public static string GuideCategory_Wheelbase => Get("GuideCategory_Wheelbase");
         public static string GuideCategory_Pedals => Get("GuideCategory_Pedals");
@@ -1242,5 +1237,17 @@ namespace Azom.Resources
         public static string SliderLabel_FrictionRoughness => Get("SliderLabel_FrictionRoughness");
         public static string SliderLabel_HoldStrength => Get("SliderLabel_HoldStrength");
         public static string SliderLabel_EngineLoad => Get("SliderLabel_EngineLoad");
+        public static string Label_MaxForceUncap => Get("Label_MaxForceUncap");
+        public static string Tooltip_SegmentRpmFraction => Get("Tooltip_SegmentRpmFraction");
+        public static string Tooltip_SegmentJudderRate => Get("Tooltip_SegmentJudderRate");
+        public static string Tooltip_SegmentJudderDepth => Get("Tooltip_SegmentJudderDepth");
+        public static string Tooltip_SegmentRoughness => Get("Tooltip_SegmentRoughness");
+        public static string Tooltip_SegmentHoldStrength => Get("Tooltip_SegmentHoldStrength");
+        public static string Tooltip_SegmentEngineLoad => Get("Tooltip_SegmentEngineLoad");
+        public static string Banner_ThermalThrottling_Title => Get("Banner_ThermalThrottling_Title");
+        public static string Banner_ThermalThrottling_BodyFmt => Get("Banner_ThermalThrottling_BodyFmt");
+        public static string TabHeader_Updates => Get("TabHeader_Updates");
+        public static string Section_Changelog => Get("Section_Changelog");
+        public static string SliderLabel_LiveTorqueInterval => Get("SliderLabel_LiveTorqueInterval");
     }
 }

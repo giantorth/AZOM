@@ -38,6 +38,33 @@ namespace Azom.UI
 
         // ===== Options tab =====
 
+        // Settings-backed controls, on page load and after Clear all settings.
+        private void SeedOptionsControls()
+        {
+            using (_suppressor.Begin())
+            {
+                var s = _plugin.Settings;
+                ConnectionToggle.IsChecked = s.ConnectionEnabled;
+                AutoApplyProfileCheck.IsChecked = s.AutoApplyProfileOnLaunch;
+                SyncLanguageCombo();
+                SyncDefaultTabCombo();
+                StreamerModeCheck.IsChecked = s.StreamerMode;
+                ShowAllTabsCheck.IsChecked = s.ShowAllTabs;
+                MultipleWheelsCheck.IsChecked = s.MultipleWheelsPerModel;
+                Ab9DetectionCheck.IsChecked = s.Ab9DetectionEnabled;
+                PauseHapticsWithoutWheelCheck.IsChecked = s.PauseWheelbaseHapticsWhenWheelRemoved;
+                SyncPedalHapticsSourceCombo();
+                SyncWheelbaseLfeSourceCombo();
+                SyncMBoosterSourceCombo();
+                int kaSec = s.WheelKeepaliveTimeoutSec;
+                KeepaliveTimeoutSlider.Value = Math.Max(KeepaliveTimeoutSlider.Minimum, Math.Min(KeepaliveTimeoutSlider.Maximum, kaSec));
+                KeepaliveTimeoutValue.Text = $"{kaSec} s";
+                LiveTorqueIntervalSlider.Value = s.LiveTorquePollIntervalMs;
+                LiveTorqueIntervalValue.Text = $"{(int)LiveTorqueIntervalSlider.Value} ms";
+                SyncSdkToggles();
+            }
+        }
+
         private void AutoApplyProfileCheck_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppressEvents) return;
@@ -125,6 +152,15 @@ namespace Azom.UI
             _plugin.SaveSettings();
         }
 
+        private void LiveTorqueIntervalSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents) return;
+            int ms = (int)Math.Round(e.NewValue);
+            LiveTorqueIntervalValue.Text = $"{ms} ms";
+            _plugin.Settings.LiveTorquePollIntervalMs = ms;
+            _plugin.SaveSettings();
+        }
+
         // Forza Horizon compatibility — a persistent wheelbase mode, not a plugin
         // setting: the write goes to the device and the toggle is re-synced from
         // main-get-compat-mode, so a value PitHouse set is reflected here.
@@ -161,9 +197,17 @@ namespace Azom.UI
             SetRowVisible(WheelbaseLfeSourceRow, baseOn);
             SetRowVisible(PauseHapticsWithoutWheelRow, baseOn);
             SetRowVisible(ForzaCompatRow, baseOn);
-            SetRowVisible(PedalHapticsSourceRow, all || _plugin.PedalHapticsRegistry?.AnyDetected == true);
-            SetRowVisible(MBoosterSourceRow, all || _plugin.MBoosterRegistry?.Devices.Count > 0);
-            SetRowVisible(LoadCellSettingsRow, all || _plugin.MBoosterRegistry?.Devices.Count > 0);
+            SetRowVisible(LiveTorqueIntervalRow, baseOn);
+            bool s12On = all || _plugin.PedalHapticsRegistry?.AnyDetected == true;
+            bool mboosterOn = all || _plugin.MBoosterRegistry?.Devices.Count > 0;
+            SetRowVisible(PedalHapticsSourceRow, s12On);
+            SetRowVisible(MBoosterSourceRow, mboosterOn);
+            SetRowVisible(LoadCellSettingsRow, mboosterOn);
+            bool hapticsOn = baseOn || s12On || mboosterOn;
+            SetRowVisible(HapticsCard, hapticsOn);
+            Grid.SetColumn(WheelsCard, hapticsOn ? 1 : 0);
+            Grid.SetColumnSpan(WheelsCard, hapticsOn ? 1 : 2);
+            WheelsCard.Margin = new Thickness(hapticsOn ? 7 : 0, 0, 0, 14);
             SetRowVisible(Ab9DetectionRow, all || IsAb9Attached());
         }
 
@@ -444,20 +488,11 @@ namespace Azom.UI
 
             using (_suppressor.Begin())
             {
-                AutoApplyProfileCheck.IsChecked = _plugin.Settings.AutoApplyProfileOnLaunch;
-                SyncDefaultTabCombo();
-                StreamerModeCheck.IsChecked = _plugin.Settings.StreamerMode;
-                ShowAllTabsCheck.IsChecked = _plugin.Settings.ShowAllTabs;
-                MultipleWheelsCheck.IsChecked = _plugin.Settings.MultipleWheelsPerModel;
-                Ab9DetectionCheck.IsChecked = _plugin.Settings.Ab9DetectionEnabled;
-                PauseHapticsWithoutWheelCheck.IsChecked = _plugin.Settings.PauseWheelbaseHapticsWhenWheelRemoved;
-                SyncPedalHapticsSourceCombo();
-                SyncWheelbaseLfeSourceCombo();
-                SyncMBoosterSourceCombo();
-                ConnectionToggle.IsChecked = _plugin.Settings.ConnectionEnabled;
+                SeedOptionsControls();
                 ProfileListControl.DataContext = null;
                 ProfileListControl.DataContext = _plugin.ProfileStore;
             }
+            ApplySdkServers();
             if (_stalksWired)
             {
                 BuildStalkRows();
@@ -536,12 +571,16 @@ namespace Azom.UI
                     items.Add(new LanguageOption { Culture = code, Display = display });
                 }
                 LanguageCombo.ItemsSource = items;
-
-                var current = _plugin.Settings.PreferredLanguage;
-                LanguageCombo.SelectedItem = items.Find(i =>
-                    string.Equals(i.Culture ?? "", current ?? "", StringComparison.OrdinalIgnoreCase))
-                    ?? items[0];
             }
+        }
+
+        private void SyncLanguageCombo()
+        {
+            if (!(LanguageCombo.ItemsSource is List<LanguageOption> items)) return;
+            var current = _plugin.Settings.PreferredLanguage;
+            LanguageCombo.SelectedItem = items.Find(i =>
+                string.Equals(i.Culture ?? "", current ?? "", StringComparison.OrdinalIgnoreCase))
+                ?? items[0];
         }
 
         private void LanguageCombo_Changed(object sender, SelectionChangedEventArgs e)

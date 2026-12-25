@@ -105,8 +105,11 @@ namespace Azom.UI
             if (views.Count == 0) return;
 
             // Model | identity | device | last seen | attached | forget
+            // Device gives way when the card is half width.
             for (int c = 0; c < 6; c++)
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                grid.ColumnDefinitions.Add(c == 2
+                    ? new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = 234 }
+                    : new ColumnDefinition { Width = GridLength.Auto });
 
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             AddCell(grid, 0, 0, Header(Strings.Header_WheelModel));
@@ -127,7 +130,7 @@ namespace Azom.UI
                 // Choices always hold the rim's own device; with nothing else to pick, just name it.
                 if (v.Choices.Count > 1 || v.Shared)
                 {
-                    var combo = new ComboBox { Width = 220, VerticalAlignment = VerticalAlignment.Center };
+                    var combo = new ComboBox { VerticalAlignment = VerticalAlignment.Center };
                     foreach (var (number, name) in v.Choices)
                     {
                         var item = new ComboBoxItem { Content = name, Tag = number };
@@ -194,6 +197,7 @@ namespace Azom.UI
         {
             Text = text,
             Style = (Style)FindResource("LabelText"),
+            TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
 

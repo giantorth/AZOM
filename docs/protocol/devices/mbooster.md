@@ -860,7 +860,7 @@ flowing throughout, as Pit House's does.
 
 ## ShakeIt output
 
-Options › mBooster vibrations picks the source: the plugin's mBooster tab or
+Options › Haptics › mBooster picks the source: the plugin's mBooster tab or
 SimHub ShakeIt (`AzomPluginSettings.MBoosterHapticsSource`, global, not per
 profile). Exactly one drives the vibrations; G-Force and Brake Fade stay
 plugin-driven in both modes because ShakeIt has no equivalent for a travel
@@ -2506,6 +2506,15 @@ and writes defaults only over a curve already sent this connection, never
 over the unit's own values (`MBoosterFeelPushGuard`). Turning the option off
 pushes the stored curve from the UI under the same rule.
 
+**Calibration.** An active mBooster clutch is measured only while calibration is
+switched on (`AzomPlugin.ClutchCalibrationOn`: the Calibrate button or the
+`ClutchBitePointCalibrate*` actions; not saved): a launch over a force peak
+measures the peak. While it is on, `ResolveMBoosterFeelCurve` gives the Linear
+curve over the stored Deadzone and Max Force, whatever the profile holds, and
+segment effects are silent. The data thread sends it, and the pedal's own curve
+once calibration ends, under the same released-clutch rule; launches count only
+once it has been sent. Other clutches calibrate all the time.
+
 **Sensor Output Ratio** is held at angle only (0) while it applies
 (`EffectiveSensorRatioPct`; set and written when it's turned on, the slider
 locked): with load cell in the blend, output would dip after the force peak,
@@ -2519,7 +2528,7 @@ by the point the drag started on (the nodes renumber as the peak or Width
 moves): the node below the peak sets Width from its distance to the peak
 (within the 1..99 the end gaps leave) and Before from its height, the node
 above Width and After, the last point End, and on Manual the peak the bite
-point (X only; it stays at 100 %). The sliders follow. The other three nodes
+point (X only; it stays at 100 %). Nothing else sets these. The other three nodes
 are held and dimmed, as is the whole stored curve while On has no bite point.
 
 **Clutch effects on Manual.** ShakeIt's Clutch Bite Point and Clutch Engine Vibration trigger at Manual's bite point
@@ -2611,7 +2620,7 @@ and there is no vibration at all.
 | Stick-slip | Judder rate, Judder | grip rises over ¾ of a cycle, lets go in ¼; depth `j` |
 | Uneven facings | Roughness | ~22 keyframes/s noise takes up to `r` off |
 | Slip at a held pedal | Strength when still | `h + (1 − h) · moving` |
-| Torque through the clutch | Engine load | `1 − l + l · torque`; torque = 0 in neutral, else `0.5 + 0.5 · throttle` |
+| Torque through the clutch | Throttle influence (`EngineLoadPct`) | `1 − l + l · torque`; torque = 0 in neutral, else `0.5 + 0.5 · throttle` |
 
 They multiply with Intensity and the 0.10 amplitude ceiling of the other
 effects. `near` is 1 at the segment's nearest travel to the bite point and 0 at
@@ -2643,10 +2652,16 @@ peak→After, then up to four on each side (five in all). Moving the peak can ta
 a line from one side to the other; an effect on the outermost line of the side
 that lost one is kept but doesn't play until the line is back. The two sets are
 stored side by side in `SegmentEffects`, and only the shown curve's play. A click in the plot that
-grabs no point selects the segment above or below it (white). A segment with an
+grabs no point selects the segment above or below it (white); a click on the
+selected one deselects it. The effect controls show only while one is selected,
+and deselecting ends a running Test. None is selected at first, or once the curve
+shown no longer has the selected line. A segment with an
 effect on is drawn as a wave, the stronger one's where both are on: its height is
-the Intensity, and it tightens with the frequency (2..100 Hz, by ratio; Engine RPM
-as at 3000 rpm) (`MozaCurveEditor.ShowLines`).
+the Intensity, shaped along the segment by Build-up as in the model, and it
+tightens with the frequency (2..100 Hz, by ratio; Engine RPM as at 3000 rpm). An
+arrow at its right end means Press is on, at its left end Release
+(`MozaCurveEditor.ShowLines`). The settings the graph doesn't show have a
+`HelpTip`.
 
 #### Playback
 
@@ -3176,7 +3191,11 @@ sweep. The plugin mirrored that floor and it did real damage — every setting
 below 24 was clamped back up on load (ARE6993X / QQS3MVDS "keeps reverting
 to 24", 883ZQBFH "throttle should go 0 to 200") — so `MBoosterUiConstants
 .ActiveMaxForceMinKg` is **0** since 2026-09-16: the wire scale is 0–200kg and
-a UI limit is not a hardware one. Deadzone keeps 0–37kg.
+a UI limit is not a hardware one. Deadzone keeps 0–37kg. The slider itself
+stops at 50kg until the pedal's **Max** box is ticked (`MaxForceUncapped`;
+default on for brake, off for throttle and clutch). A stored force above 50kg
+always shows uncapped, so the cap never changes a saved value
+(`MBoosterCurveMath.IsMaxForceUncapped`).
 
 Like every other real calibration field, both use the shared `-1` "not
 yet set / no override" sentinel (previously 0/200 = "off"), so a fresh

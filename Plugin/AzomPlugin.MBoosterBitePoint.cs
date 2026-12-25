@@ -20,6 +20,11 @@ namespace Azom
     /// its first automatic sample within <see cref="InheritAgreementPct"/> of
     /// that value keeps refining from the game's samples, anything further off
     /// discards them and starts the vehicle fresh.
+    ///
+    /// An active mBooster clutch learns only while calibration is switched on
+    /// (<see cref="ClutchCalibrationOn"/>), with its Pedal Feel linear: a launch
+    /// over a bite point in the feel measures the feel. Any other clutch always
+    /// learns.
     /// </summary>
     public partial class AzomPlugin
     {
@@ -135,6 +140,36 @@ namespace Azom
 
         /// <summary>Last standing start measured for the current game and vehicle, or null. Any thread.</summary>
         internal BitePointLaunch? BitePointLastLaunch => _bitePointLastLaunch;
+
+        // Calibration switched on; not saved, so a restart is always back to off.
+        private volatile bool _clutchCalibrationOn;
+
+        /// <summary>The clutch is an active mBooster pedal, which calibrates only on
+        /// demand. Any thread.</summary>
+        internal bool ClutchCalibratesOnDemand =>
+            _mboosterRegistry?.TryGetEffectPedal(MBoosterRole.Clutch, out _, out _) == true;
+
+        /// <summary>The mBooster clutch is being calibrated: its Pedal Feel is linear
+        /// and standing starts are measured. Any thread.</summary>
+        internal bool ClutchCalibrationOn => _clutchCalibrationOn && ClutchCalibratesOnDemand;
+
+        /// <summary>Switch mBooster clutch calibration. No effect without one. Any thread.</summary>
+        internal void SetClutchCalibration(bool on)
+        {
+            if (on && !ClutchCalibratesOnDemand)
+            {
+                MozaLog.Debug("[AZOM/mBooster] Clutch calibration: no active mBooster clutch");
+                return;
+            }
+            if (_clutchCalibrationOn == on) return;
+            _clutchCalibrationOn = on;
+            MozaLog.Info($"[AZOM/mBooster] Clutch calibration {(on ? "on" : "off")}");
+        }
+
+        /// <summary>Calibration button caption.</summary>
+        internal static string ClutchCalibrationButtonText(bool on) => on ? Strings.Button_Stop : Strings.Button_Calibrate;
+
+        internal void ToggleClutchCalibration() => SetClutchCalibration(!ClutchCalibrationOn);
 
         // Drop a measurement in progress: it read the old clutch signal.
         private void RestartBitePointDetection() => Interlocked.Exchange(ref _bitePointAutoRestart, 1);
@@ -509,7 +544,9 @@ namespace Azom
             UpdateAutoBiteFeel(gameKey, data.GameRunning && !data.GamePaused, hasClutch ? clutch01 : double.NaN);
             bool inGear = IsInGear(nd?.Gear);
             bool inGame = key != null && data.GameRunning && !data.GamePaused && nd != null;
-            bool ready = inGame && hasClutch && inGear;
+            // An mBooster clutch: once calibration is on and the pedal is linear.
+            bool calibrates = !ClutchCalibratesOnDemand || ClutchCalibrationOn;
+            bool ready = inGame && hasClutch && inGear && calibrates && !_calibrationFeelPending;
             double speedKmh = nd?.SpeedKmh ?? double.NaN;
 
             if (Interlocked.Exchange(ref _bitePointAutoRestart, 0) != 0
@@ -543,7 +580,7 @@ namespace Azom
                 _bitePointResultUntil = 0;
                 state = phase == MBoosterBitePointDetector.Phase.Armed ? BitePointCalState.Armed : BitePointCalState.Releasing;
             }
-            else if (_bitePointResultUntil != 0 && Stopwatch.GetTimestamp() < _bitePointResultUntil
+            else if (calibrates && _bitePointResultUntil != 0 && Stopwatch.GetTimestamp() < _bitePointResultUntil
                      && _bitePointLastLaunch is { } last)
                 state = last.Skipped ? BitePointCalState.TooFast : BitePointCalState.Captured;
             else

@@ -556,18 +556,16 @@ namespace Azom.Settings
             mutator(profile);
         }
 
-        /// <summary>Apply <paramref name="mutator"/> to a wheelbase page's current profile
-        /// (the connected base's when <paramref name="basePageGuid"/> is null).</summary>
-        internal void UpdateBaseProfile(Guid? basePageGuid, Action<MozaBaseDeviceProfile> mutator)
+        /// <summary>Apply <paramref name="mutator"/> to a wheelbase page's global ambient LED
+        /// settings (the connected base's when <paramref name="basePageGuid"/> is null).</summary>
+        internal void UpdateBaseAmbient(Guid? basePageGuid, Action<BaseAmbientSettings> mutator)
         {
             if (mutator == null) return;
             var dp = _plugin.DeviceProfiles;
-            if (dp == null) return;
-            var g = basePageGuid ?? dp.CurrentBasePageGuid;
-            if (!g.HasValue) return;
-            var profile = dp.BaseStore(g.Value, seed: true)?.CurrentProfile;
-            if (profile == null) return;
-            mutator(profile);
+            var g = basePageGuid ?? dp?.CurrentBasePageGuid;
+            var ambient = g.HasValue ? dp?.BaseAmbient(g.Value) : null;
+            if (ambient == null) return;
+            mutator(ambient);
         }
 
         /// <summary>Apply <paramref name="mutator"/> to the FCS page's current profile.</summary>

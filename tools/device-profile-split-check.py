@@ -44,17 +44,16 @@ DASH_FIELDS = [
     "DashRpmColors", "DashRpmBlinkColors", "DashFlagColors",
 ]
 BASE_FIELDS = [
-    "BaseAmbientBrightness", "BaseAmbientStandbyMode", "BaseAmbientIndicatorState",
+    "BaseAmbientStandbyMode", "BaseAmbientIndicatorState",
     "BaseAmbientSleepMode", "BaseAmbientSleepTimeout", "BaseAmbientStartupColor",
     "BaseAmbientShutdownColor", "BaseAmbientIdleColorsConstant", "BaseAmbientIdleColorsBreath",
     "BaseAmbientSleepColors", "BaseAmbientStandbyIntervals", "BaseAmbientSleepBreathInterval",
 ]
 STORE_LINKS = ["LastGameProfiles", "activeProfileId", "LastUsedProfile", "ProfileSwitchingMode"]
 # Device-profile brightness has no unset state: -1 reads as full (BrightnessMax.cs).
-# Wheel LED brightness is not migrated: it follows SimHub's sliders.
+# Wheel and wheelbase LED brightness is not migrated: it follows SimHub's sliders.
 BRIGHTNESS_FULL = {
     "DashDisplayBrightness": 100, "DashRpmBrightness": 100, "DashFlagsBrightness": 100,
-    "BaseAmbientBrightness": 100,
 }
 IDENTITY = ["ProfileId", "Name", "GameCode"]
 

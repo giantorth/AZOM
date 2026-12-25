@@ -16,7 +16,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>GRRR!!</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>Bork!</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Arf!</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>ARF!!</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Wuff!</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Bark!</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>GRRR!!</value></data>
@@ -179,16 +178,17 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>Yap!</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>Woof!</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>WOOF!!</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>WOOF!!</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Bork!</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Fetch!</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Grr Yip!</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Awoo!</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Yowl Bork!</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Yowl!</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Wuff!</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Snarf!</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>GRRR!!</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>AWOO!!</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Howl Wan Barff Woof Bark {0} Howl Grr Snarf Barff Yip {1} Arf Barff Bork Grrowl Yowff {2} Boof Yap Howl Barff Bork!</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>GRRR!!</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Boof Wuff Wroof Rrrf!</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>YAP!!</value></data>
@@ -276,7 +276,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>Yip Wuff!</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>Woof Grr!</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>WROOF!!</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>Grr!</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>BARK!!</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>AWOO!!</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>YAP!!</value></data>
@@ -448,7 +447,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>Ruff Woof Boof!</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Bork!</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Yap!</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>WROOF!!</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Arf!</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Grr Awoo Bork!</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>Boof!</value></data>
@@ -933,9 +931,6 @@
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Paw lock</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Awoo Mode!</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Auto-chomp!</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Pre-chomp! (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Post-chomp! (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Last chomp! (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Woof Sniff!</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Grrowl Arf!</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Yip Yap!</value></data>
@@ -962,7 +957,7 @@
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Last zoom {0}% · {1}%/s!</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Good-boy · {0}%!</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Clutch Bark-point Puppy!</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Clutch-bar pops up only for sit-zoomies, then the treat!</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Clutch-bar pops up only for sit-zoomies, then the treat! Stays put while the mBooster gets sniffed!</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>New dash-bone: {0}! Old bone buried in _Backups!</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Car-woof ×{0}!</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Game-woof ×{0}!</value></data>
@@ -1182,5 +1177,17 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Shake-shake (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Ruffness (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Sit-stay strength (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Vroom-pull (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Zoom-pedal pull (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Arf</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>How much of the vroom goes in the buzz! At 100 %, 3000 rpm is 50 Hz of zoomies; at 50 %, 25 Hz!</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>How many grab-and-slip shakes per second, like a tug toy! 0 means no shake-shake!</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>How big each shake-shake is when the paws slip! 0 is a calm, steady pup!</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Random bumpy bits, like a well-chewed clutch! 0 is smooth as a belly rub!</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>How much wiggle is left when the paw does sit-stay! 100 keeps every wiggle, 0 is a very good statue!</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>How much the zoom-pedal adds to the clutch wiggles!</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Pant pant!</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Pant Woof {0} Arf Whine Snarf Bork!</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Wroof!</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>BORK LOG!!</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Yip Awoo Snarf!</value></data>
 </root>

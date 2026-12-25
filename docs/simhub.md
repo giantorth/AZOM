@@ -122,15 +122,16 @@ Web dash (phone/tablet): `Web/controls.js` `renderButtonItem` sends `pressed`/`r
 
 ### MOZA clutch bite point overlays
 
-`Integration/ControlDash/BitePointDashBuilder.cs` generates two display-only overlays (`IsOverlay` and `EnableClickThroughOverlay` true; black dashboard background, transparent screen, as the stock overlays): "MOZA Clutch Bite Point" (540×208) and "MOZA Clutch Bite Point Mini" (225×33: state, calibration count and clutch bar in one layer whose `Visible` is bound to `Armed`, `Releasing`, `Captured` or `TooFast`, so it is blank while `NotReady` or `Waiting`). They read the `AzomPlugin.ClutchBitePoint*` properties:
+`Integration/ControlDash/BitePointDashBuilder.cs` generates two display-only overlays (`IsOverlay` and `EnableClickThroughOverlay` true; black dashboard background, transparent screen, as the stock overlays): "MOZA Clutch Bite Point" (540×208) and "MOZA Clutch Bite Point Mini" (225×33: state, calibration count and clutch bar in one layer whose `Visible` is bound to `Armed`, `Releasing`, `Captured` or `TooFast`, so it is blank while `NotReady` or `Waiting`, or to `ClutchBitePointCalibrating`, which keeps it up throughout an mBooster calibration). They read the `AzomPlugin.ClutchBitePoint*` properties:
 
 | Property | Value |
 |---|---|
 | `ClutchBitePoint` | bite point in use, 0–100; -1 uncalibrated |
 | `ClutchBitePointCalibration` | `BitePointCalState`: `NotReady`, `Waiting`, `Armed`, `Releasing`, then `Captured` or `TooFast` for 5 s after a launch kept or skipped |
+| `ClutchBitePointCalibrating` | mBooster clutch calibration is on (`ClutchBitePointCalibrateOn` / `Off` / `Toggle` actions); with an mBooster clutch and this off, the state stays `NotReady` |
 | `ClutchBitePointScope` / `ClutchBitePointSamples` | `Car`, `Game` or `""`; samples behind the value |
 | `ClutchBitePointClutch` | clutch the calibration reads, 0–100; -1 none |
-| `ClutchBitePointInGame` / `HasClutch` / `InGear` / `Stopped` / `ClutchIn` | standing-start conditions on the last data tick, `Stopped` = below 0.5 km/h for 1 s (a spin passes through zero speed); all true = `Armed` |
+| `ClutchBitePointInGame` / `HasClutch` / `InGear` / `Stopped` / `ClutchIn` | standing-start conditions on the last data tick, `Stopped` = below 0.5 km/h for 1 s (a spin passes through zero speed); all true = `Armed` (an mBooster clutch: only while calibrating) |
 | `ClutchBitePointLastSample` / `LastRate` / `LastSkipped` | last launch for the current game and car: bite %, release %/s, too fast to count; -1 / false when none |
 
 ### Install

@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>选项</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>帮助</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>刷新</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>触发输入电平</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>振动衰减</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>从设备读取</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Section_General" xml:space="preserve"><value>常规</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>游戏</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>触觉</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>高级</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>启动时应用配置文件设置</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>仪表盘遥测</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>连接时上传仪表盘</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>从方向盘下载仪表盘</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>显示所有选项卡（高级）</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>设备定义</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>显示所有选项卡</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>重新部署所有定义</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>已为 PID {2} 写入 {1} 个定义中的 {0} 个。请重启 SimHub 以生效。</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>重置</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>清除所有设置与配置文件</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>此操作会将所有插件设置和配置文件恢复为默认值。</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>仪表盘上传</value></data>
@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>上次安装尚未完成 — 请先重启 SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>无法写入插件文件夹</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>更新</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// 插件内更新提醒</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>入站</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>出站</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>容量</value></data>
@@ -422,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// 闲置超时后方向盘所显示的画面</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>速度</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>颜色</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>语言</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>语言</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>更改后需要重启。</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
@@ -936,9 +934,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>车轮抱死</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>主播模式</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>自动接合点</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>接合点前 (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>接合点后 (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>行程终点 (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>安装与设置</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>方向盘基座</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>踏板</value></data>
@@ -965,7 +960,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>上次起步 {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>成功 · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>MOZA 离合器结合点 迷你</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>仅在可以测量静止起步时显示离合器条，随后显示其结果。</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>仅在可以测量静止起步时显示离合器条，随后显示其结果。校准 mBooster 离合器期间会一直显示。</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>新的 SimHub 仪表盘版本：{0}。安装后，你当前的副本会保留在其 _Backups 文件夹中。</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>车辆 ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>游戏 ×{0}</value></data>
@@ -1185,5 +1180,17 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>抖动 (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>粗糙度 (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>静止时强度 (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>发动机负载 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>油门影响 (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>最大</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>振动频率占发动机转速的比例。100 % 时 3000 rpm 对应 50 Hz，50 % 时对应 25 Hz。</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>离合器每秒咬合又打滑的次数，感觉为振动增强后又松开。0 表示关闭抖动。</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>离合器每次打滑时振动减弱的幅度。0 表示保持平稳。</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>强度随机下降，如同磨损或不平整的离合器摩擦片。0 表示平顺。</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>踏板保持不动时（如缓慢蠕行）保留的振动量。100 表示全部保留，0 表示停止。</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>油门输入对离合器振动的增强程度。</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>可能因过热降低了输出</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>基座电机持续处于 {0} 的温度上限，本次会话中力反馈可能已被削弱。</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>更新</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>更新日志</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>实时扭矩更新间隔</value></data>
 </root>

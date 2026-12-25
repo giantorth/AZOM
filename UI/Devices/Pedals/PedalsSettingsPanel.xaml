@@ -119,10 +119,10 @@
                 <ctrl:MozaCurveEditor x:Name="ThrottleCurveEditor" Height="200"
                                       AccentBrush="{StaticResource GreenBrush}"/>
                 <WrapPanel Margin="0,10,0,0">
-                    <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,6,6" Click="ThrottleCurvePreset_Linear"/>
-                    <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,6,6" Click="ThrottleCurvePreset_SCurve"/>
-                    <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,6,6" Click="ThrottleCurvePreset_Exponential"/>
-                    <Button Content="{x:Static res:Strings.Button_Parabolic}" Margin="0,0,6,6" Click="ThrottleCurvePreset_Parabolic"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,6,6" Click="ThrottleCurvePreset_Linear"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,6,6" Click="ThrottleCurvePreset_SCurve"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,6,6" Click="ThrottleCurvePreset_Exponential"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Margin="0,0,6,6" Click="ThrottleCurvePreset_Parabolic"/>
                 </WrapPanel>
                 <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -181,10 +181,10 @@
                 <ctrl:MozaCurveEditor x:Name="BrakeCurveEditor" Height="200"
                                       AccentBrush="{StaticResource RedBrush}"/>
                 <WrapPanel Margin="0,10,0,0">
-                    <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,6,6" Click="BrakeCurvePreset_Linear"/>
-                    <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,6,6" Click="BrakeCurvePreset_SCurve"/>
-                    <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,6,6" Click="BrakeCurvePreset_Exponential"/>
-                    <Button Content="{x:Static res:Strings.Button_Parabolic}" Margin="0,0,6,6" Click="BrakeCurvePreset_Parabolic"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,6,6" Click="BrakeCurvePreset_Linear"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,6,6" Click="BrakeCurvePreset_SCurve"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,6,6" Click="BrakeCurvePreset_Exponential"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Margin="0,0,6,6" Click="BrakeCurvePreset_Parabolic"/>
                 </WrapPanel>
                 <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -247,10 +247,10 @@
                 <ctrl:MozaCurveEditor x:Name="ClutchCurveEditor" Height="200"
                                       AccentBrush="{StaticResource CyanBrush}"/>
                 <WrapPanel Margin="0,10,0,0">
-                    <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,6,6" Click="ClutchCurvePreset_Linear"/>
-                    <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,6,6" Click="ClutchCurvePreset_SCurve"/>
-                    <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,6,6" Click="ClutchCurvePreset_Exponential"/>
-                    <Button Content="{x:Static res:Strings.Button_Parabolic}" Margin="0,0,6,6" Click="ClutchCurvePreset_Parabolic"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,6,6" Click="ClutchCurvePreset_Linear"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,6,6" Click="ClutchCurvePreset_SCurve"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,6,6" Click="ClutchCurvePreset_Exponential"/>
+                    <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Margin="0,0,6,6" Click="ClutchCurvePreset_Parabolic"/>
                 </WrapPanel>
                 <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

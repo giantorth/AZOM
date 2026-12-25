@@ -87,9 +87,9 @@
                          RIGHTmost, so each pair is declared in the order that
                          reads label-then-control on screen.
                          The graph selector swaps the bandwidth card for the
-                         live-torque card. Display only — the plugin's torque
-                         sampler runs at one rate either way, since the AZOM
-                         torque properties read from it with this panel shut. -->
+                         live-torque card. Display only — the plugin polls torque
+                         either way, since the AZOM torque properties read from it
+                         with this panel shut. -->
                     <DockPanel Margin="0,0,0,12" LastChildFill="False">
                         <TextBlock DockPanel.Dock="Left"
                                    Text="{x:Static res:Strings.Label_PerformanceOutput}"
@@ -612,10 +612,10 @@
                                           AllowHorizontalDrag="True" LockLastNodeX="True"
                                           AccentBrush="{StaticResource GreenBrush}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="FfbCurvePreset_Linear"/>
-                        <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="FfbCurvePreset_SCurve"/>
-                        <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="FfbCurvePreset_Exponential"/>
-                        <Button Content="{x:Static res:Strings.Button_Parabolic}" Click="FfbCurvePreset_Parabolic"/>
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="FfbCurvePreset_Linear"/>
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="FfbCurvePreset_SCurve"/>
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="FfbCurvePreset_Exponential"/>
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Click="FfbCurvePreset_Parabolic"/>
                     </StackPanel>
                     <!-- PitHouse "FFB center deadzone compensation": no register of
                          its own, rewrites curve points y1-y4 (see ApplyDeadzoneCompensation). -->

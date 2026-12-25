@@ -7,10 +7,8 @@ using static Azom.UI.UiHelpers;
 namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl that holds wiring for the
-    // redesigned layout (top bar connection pill, MozaCurveEditor bindings,
-    // Full Diagnostic Report expander). The Base, Pedals and mBooster tabs' own
-    // live displays are BaseSettingsPanel's, PedalsSettingsPanel's and
-    // MBoosterSettingsPanel's.
+    // redesigned layout (top bar connection pill, Full Diagnostic Report
+    // expander). The device tabs' own live displays are their panels'.
     public partial class SettingsControl
     {
         /// <summary>
@@ -22,12 +20,6 @@ namespace Azom.UI
         {
             try
             {
-                // Two-way bindings: CurveEditor.YN ↔ underlying slider.Value
-                BindEditorToSliders(HandbrakeCurveEditor, new[]
-                {
-                    HbY1Slider, HbY2Slider, HbY3Slider, HbY4Slider, HbY5Slider
-                });
-
                 // Wire the custom hue picker so every PaletteStrip's CUSTOM chip
                 // opens the existing ColorPickerDialog. Set globally (static) but
                 // each plugin init resets it — that's fine since the factory is
@@ -48,7 +40,7 @@ namespace Azom.UI
                     AboutVersionText.Text = "v" + DiagnosticsTextBuilder.GetPluginVersion();
                 InitAboutGuides();
 
-                // Update-notification banner + settings (About tab). Reads
+                // Update-notification banner + settings (Updates tab). Reads
                 // persisted state from AzomPluginSettings populated by the
                 // fire-and-forget check kicked off from AzomPlugin.Init().
                 InitUpdateBannerControls();

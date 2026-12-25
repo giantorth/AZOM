@@ -14,17 +14,14 @@ using Azom.UI.UpdateCheck;
 namespace Azom.UI
 {
     // Partial-class continuation of SettingsControl that owns the in-plugin
-    // update-notification surface: the "update available" banner inside the
-    // About card, plus the enable toggle, channel selector, "Check now"
-    // button, and "last checked" status label below it.
+    // update-notification surface, the Updates tab: the "update available"
+    // banner, the enable toggle, channel selector, "Check now" button and
+    // "last checked" status label, plus the tab header's update icon.
     //
     // Persist-then-render: the background check in AzomPlugin.Init() writes
     // its result into AzomPluginSettings; this partial reads from those
-    // settings on construction (via InitUpdateBannerControls) and after every
-    // user action. We deliberately do NOT subscribe to a live event from the
-    // background check — if the user has the About tab open when an auto-
-    // check completes, the banner will update on next open. The "Check now"
-    // button is the live, manual path.
+    // settings on construction (via InitUpdateBannerControls), after every
+    // user action, and from the refresh tick when the offer changed.
     public partial class SettingsControl
     {
         // Token source for the in-flight manual "Check now" call. Cancelled
@@ -75,8 +72,8 @@ namespace Azom.UI
         private void HookInstallCoordinator()
         {
             if (_installCoordinatorHooked) return;
-            UpdateInstallCoordinator.Instance.Progress += OnAboutInstallProgress;
-            UpdateInstallCoordinator.Instance.Completed += OnAboutInstallCompleted;
+            UpdateInstallCoordinator.Instance.Progress += OnUpdateInstallProgress;
+            UpdateInstallCoordinator.Instance.Completed += OnUpdateInstallCompleted;
             _installCoordinatorHooked = true;
         }
 
@@ -91,32 +88,55 @@ namespace Azom.UI
             // completion regardless of UI.
             if (_installCoordinatorHooked)
             {
-                UpdateInstallCoordinator.Instance.Progress -= OnAboutInstallProgress;
-                UpdateInstallCoordinator.Instance.Completed -= OnAboutInstallCompleted;
+                UpdateInstallCoordinator.Instance.Progress -= OnUpdateInstallProgress;
+                UpdateInstallCoordinator.Instance.Completed -= OnUpdateInstallCompleted;
                 _installCoordinatorHooked = false;
             }
         }
 
-        // Repaints the Updates card banner + changelog. Called on construction
-        // and after every user action / check / install. Safe on the UI thread;
-        // no-ops while an install is mid-flight so it doesn't wipe the live
-        // progress UI. The cross-tab header banner is the separate
-        // self-refreshing PluginBanners control.
+        // The offer the tab last painted.
+        private (bool visible, bool pendingRestart, bool hasAsset, string latest) _updateOffer;
+
+        private (bool visible, bool pendingRestart, bool hasAsset, string latest) ComputeUpdateOffer(string current)
+        {
+            var s = _plugin?.Settings;
+            string latest = s?.LastSeenLatestVersion ?? "";
+            UpdateInstallCoordinator.Instance.Compute(
+                s, current, latest, out bool visible, out bool pendingRestart, out bool hasAsset);
+            return (visible, pendingRestart, hasAsset, latest);
+        }
+
+        // Refresh tick: picks up a background check, a dismissal from another
+        // surface or a finished install. Repaints only on a change, so a failed
+        // install's message stays up.
+        private void RefreshUpdatesTab()
+        {
+            if (UpdateInstallCoordinator.Instance.InstallInProgress) return;
+            if (ComputeUpdateOffer(DiagnosticsTextBuilder.GetPluginVersion()).Equals(_updateOffer)) return;
+            RefreshUpdateNotifications();
+            if (_updateCheckCts == null) RefreshLastCheckedText();
+        }
+
+        // Repaints the Updates tab: header icon, banner and changelog. Called on
+        // construction, after every user action / check / install, and from the
+        // refresh tick on a change. Safe on the UI thread; no-ops while an
+        // install is mid-flight so it doesn't wipe the live progress UI. The
+        // cross-tab header banner is the separate self-refreshing PluginBanners
+        // control.
         internal void RefreshUpdateNotifications()
         {
             if (UpdateInstallCoordinator.Instance.InstallInProgress) return;
 
             string current = DiagnosticsTextBuilder.GetPluginVersion();
-            var s = _plugin?.Settings;
-            string latest = s?.LastSeenLatestVersion ?? "";
-            UpdateInstallCoordinator.Instance.Compute(
-                s, current, latest, out bool visible, out bool pendingRestart, out bool hasAsset);
+            var offer = ComputeUpdateOffer(current);
+            _updateOffer = offer;
 
-            PaintAboutBanner(visible, pendingRestart, hasAsset, current, latest);
+            UpdatesTab.Tag = offer.visible ? (object)true : null;
+            PaintUpdateBanner(offer.visible, offer.pendingRestart, offer.hasAsset, current, offer.latest);
             RefreshChangelog();
         }
 
-        private void PaintAboutBanner(
+        private void PaintUpdateBanner(
             bool visible, bool pendingRestart, bool hasAsset, string current, string latest)
         {
             if (UpdateBannerBorder == null) return;
@@ -248,7 +268,11 @@ namespace Azom.UI
 
             if (string.IsNullOrEmpty(md)) return doc;
 
-            var lines = md.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n');
+            md = md.Replace("\r\n", "\n").Replace("\r", "\n");
+            // The file's title and intro repeat the card's own title.
+            int firstVersion = md.IndexOf("\n## ", StringComparison.Ordinal);
+            if (firstVersion >= 0) md = md.Substring(firstVersion + 1);
+            var lines = md.Split('\n');
             foreach (var rawLine in lines)
             {
                 string trimmed = rawLine.Trim();
@@ -494,25 +518,30 @@ namespace Azom.UI
 
         // ----- Banner button handlers -----
 
-        private void UpdateBanner_OpenNotes_Click(object sender, RoutedEventArgs e) => OpenReleaseNotes();
-
-        // Switch to the Options tab and scroll the Updates card (whose changelog
-        // follows the selected channel) into view.
-        private void OpenReleaseNotes()
+        private void UpdateBanner_OpenNotes_Click(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                if (MainTabs != null && OptionsTab != null)
-                    MainTabs.SelectedItem = OptionsTab;
-                // Defer the scroll until the Options tab's content is realized.
-                Dispatcher.BeginInvoke(
-                    new Action(() => { try { UpdatesSection?.BringIntoView(); } catch { } }),
-                    System.Windows.Threading.DispatcherPriority.Background);
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[UpdateBanner] navigate to notes failed: {ex.Message}");
-            }
+            string url = _plugin?.Settings?.LastSeenReleaseUrl ?? "";
+            if (url.Length == 0) url = "https://github.com/giantorth/AZOM/releases";
+            UiHelpers.OpenExternalUrl(url);
+        }
+
+        // Set while the pane is off-screen; its next Loaded lands on the Updates tab.
+        private static bool s_updatesTabPending;
+
+        /// <summary>Open the plugin pane on its Updates tab, from any page. UI thread.</summary>
+        internal static void ShowUpdatesTab(AzomPlugin? plugin)
+        {
+            if (plugin == null) return;
+            s_updatesTabPending = true;
+            Instance?.SelectPendingUpdatesTab();
+            plugin.ShowPluginPane();
+        }
+
+        private void SelectPendingUpdatesTab()
+        {
+            if (!s_updatesTabPending) return;
+            s_updatesTabPending = false;
+            MainTabs.SelectedItem = UpdatesTab;
         }
 
         private void UpdateBanner_Skip_Click(object sender, RoutedEventArgs e) => DismissLatestUpdate();
@@ -823,9 +852,9 @@ namespace Azom.UI
 
         // ----- Install flow -----
 
-        // The About-card Install button starts the shared install flow. The
+        // The Updates tab's Install button starts the shared install flow. The
         // coordinator owns the download/swap; progress + completion come back
-        // via OnAboutInstallProgress / OnAboutInstallCompleted.
+        // via OnUpdateInstallProgress / OnUpdateInstallCompleted.
         private async void UpdateBanner_Install_Click(object sender, RoutedEventArgs e)
             => await UpdateInstallCoordinator.Instance.InstallLatestAsync(_plugin?.Settings, SetBannerState_Installing);
 
@@ -834,9 +863,9 @@ namespace Azom.UI
         private void UpdateBanner_Restart_Click(object sender, RoutedEventArgs e)
             => UpdateInstallCoordinator.RestartSimHub(UpdateBannerRestartButton);
 
-        // ----- Shared install coordinator callbacks (About-card painting) -----
+        // ----- Shared install coordinator callbacks (Updates tab painting) -----
 
-        private void OnAboutInstallProgress(InstallProgress p)
+        private void OnUpdateInstallProgress(InstallProgress p)
         {
             string? text;
             switch (p.Phase)
@@ -857,15 +886,15 @@ namespace Azom.UI
                     text = Strings.Status_Installing;
                     break;
                 default:
-                    return; // Done/Idle/Failed — final state set by OnAboutInstallCompleted
+                    return; // Done/Idle/Failed — final state set by OnUpdateInstallCompleted
             }
             if (UpdateBannerProgressText != null) UpdateBannerProgressText.Text = text;
         }
 
         // Install finished (or a synthesized cancel/error). Success and the
         // "already pending" guard both repaint into the restart-required state;
-        // everything else surfaces the error on the About card.
-        private void OnAboutInstallCompleted(InstallResult r)
+        // everything else surfaces the error on the Updates tab.
+        private void OnUpdateInstallCompleted(InstallResult r)
         {
             if (r.Success || r.ErrorKind == InstallErrorKind.OldPending)
                 RefreshUpdateNotifications();

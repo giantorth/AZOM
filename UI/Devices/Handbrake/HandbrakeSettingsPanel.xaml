@@ -1,0 +1,191 @@
+<UserControl x:Class="Azom.UI.HandbrakeSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:MozaControls"
+             xmlns:res="clr-namespace:Azom.Resources"
+             xmlns:ui="clr-namespace:Azom.UI"
+             TextElement.Foreground="{DynamicResource TextBrush}"
+             TextElement.FontFamily="{DynamicResource FontUi}"
+             TextElement.FontSize="13">
+    <!-- The handbrake settings.
+         Hosted by the plugin pane's tab and by the wheelbase device page.
+         No ScrollViewer: the pane wraps it in one and SimHub scrolls the
+         device pages. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Same row-label metrics as the plugin pane's other tabs. -->
+            <Style x:Key="SliderLabel" TargetType="TextBlock" BasedOn="{StaticResource LabelText}">
+                <Setter Property="MinWidth" Value="180"/>
+                <Setter Property="MaxWidth" Value="280"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Margin" Value="0,0,12,0"/>
+            </Style>
+            <Style x:Key="RedSettingSlider" TargetType="Slider" BasedOn="{StaticResource MozaSlider}">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="MinWidth" Value="80"/>
+                <Setter Property="IsSnapToTickEnabled" Value="True"/>
+                <Setter Property="Foreground" Value="{StaticResource RedFillBrush}"/>
+            </Style>
+            <Style x:Key="RedSliderValueEditBox" TargetType="TextBox" BasedOn="{StaticResource SliderValueEditBox}">
+                <Setter Property="Foreground" Value="{StaticResource RedBrush}"/>
+                <Setter Property="CaretBrush" Value="{StaticResource RedBrush}"/>
+                <Setter Property="SelectionBrush" Value="{StaticResource RedBrush}"/>
+            </Style>
+            <Style TargetType="Button" BasedOn="{StaticResource MozaButton}"/>
+            <Style TargetType="Slider" BasedOn="{StaticResource MozaSlider}"/>
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            </Style>
+            <Style TargetType="ProgressBar">
+                <Setter Property="Background" Value="{StaticResource BgTrackBrush}"/>
+                <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Red accent for the active button-selectors: their templates resolve
+             these keys via DynamicResource. -->
+        <StackPanel.Resources>
+            <StaticResource x:Key="ToggleOnBrush" ResourceKey="RedToggleOnBrush"/>
+            <SolidColorBrush x:Key="ToggleOnTextBrush" Color="{StaticResource RedColor}"/>
+        </StackPanel.Resources>
+
+        <!-- Live Input (POSITION card) + CALIBRATION side-by-side. -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ctrl:SectionCard Grid.Column="0" Title="{x:Static res:Strings.Section_Position}"
+                              Subtitle="{x:Static res:Strings.Subtitle_LiveHandbrakeInput}"
+                              Icon="{StaticResource IconHandbrake}"
+                              AccentBrush="{StaticResource RedBrush}"
+                              Margin="0,0,7,14">
+                <StackPanel>
+                    <StackPanel x:Name="HandbrakeAxisPanel" Margin="0,4">
+                        <TextBlock Text="{x:Static res:Strings.Label_Position}" Style="{StaticResource MutedHintText}" Margin="0,0,0,4"/>
+                        <ProgressBar x:Name="HandbrakeBar" Height="14" Minimum="0" Maximum="100" Value="0"
+                                     HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <TextBlock x:Name="HandbrakeButtonStatus" FontFamily="Consolas" FontSize="14"
+                               FontWeight="Normal" Margin="0,4" Visibility="Collapsed"
+                               Text="{x:Static res:Strings.Status_Released}"/>
+                </StackPanel>
+            </ctrl:SectionCard>
+
+            <ctrl:SectionCard Grid.Column="1" Title="{x:Static res:Strings.Section_Calibration}"
+                              Subtitle="{x:Static res:Strings.Subtitle_PullHandbrakeFully}"
+                              Icon="{StaticResource IconCal}"
+                              AccentBrush="{StaticResource RedBrush}"
+                              Margin="7,0,0,14">
+                <StackPanel Margin="0,4">
+                    <Button x:Name="HbCalStartButton" Content="{x:Static res:Strings.Button_StartCalibration}" HorizontalAlignment="Left" Click="HbCalStartButton_Click"/>
+                    <TextBlock x:Name="HbCalStatus" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+            </ctrl:SectionCard>
+        </Grid>
+
+        <!-- Handbrake Settings + Range side-by-side. -->
+        <!-- HANDBRAKE SETTINGS (mode/threshold/direction + range) on the left,
+             OUTPUT CURVE on the right. Mirrors the BRAKE page's combined
+             "Direction & Range" card style. -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ctrl:SectionCard Grid.Column="0" Title="{x:Static res:Strings.Section_HandbrakeSettings}"
+                              Icon="{StaticResource IconHandbrake}"
+                              AccentBrush="{StaticResource RedBrush}" Margin="0,0,7,14">
+                <StackPanel>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Mode}" Style="{StaticResource SliderLabel}"/>
+                        <ctrl:SegmentedControl Grid.Column="1" x:Name="HandbrakeModeCombo"
+                                               HorizontalAlignment="Left"
+                                               SelectionChanged="HandbrakeModeCombo_Changed">
+                            <ListBoxItem Content="{x:Static res:Strings.Option_Axis}"/>
+                            <ListBoxItem Content="{x:Static res:Strings.Option_Button}"/>
+                        </ctrl:SegmentedControl>
+                    </Grid>
+                    <Grid x:Name="HandbrakeThresholdPanel" Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ButtonThreshold}" Style="{StaticResource SliderLabel}"/>
+                        <Slider Grid.Column="1" x:Name="HandbrakeThresholdSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeThresholdSlider_ValueChanged"/>
+                        <TextBox Grid.Column="2" x:Name="HandbrakeThresholdValue" Style="{StaticResource RedSliderValueEditBox}"
+                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeThresholdSlider}"
+                                     Text="50%"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,8">
+                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ReverseDirection}" Style="{StaticResource SliderLabel}"/>
+                        <ctrl:OffOnToggle x:Name="HandbrakeDirectionCheck" VerticalAlignment="Center" Click="HandbrakeDirectionCheck_Click"/>
+                    </StackPanel>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_RangeStart}" Style="{StaticResource SliderLabel}"/>
+                        <Slider Grid.Column="1" x:Name="HandbrakeMinSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeMinSlider_ValueChanged"/>
+                        <TextBox Grid.Column="2" x:Name="HandbrakeMinValue" Style="{StaticResource RedSliderValueEditBox}"
+                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeMinSlider}"
+                                     Text="0%"/>
+                    </Grid>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_RangeEnd}" Style="{StaticResource SliderLabel}"/>
+                        <Slider Grid.Column="1" x:Name="HandbrakeMaxSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeMaxSlider_ValueChanged"/>
+                        <TextBox Grid.Column="2" x:Name="HandbrakeMaxValue" Style="{StaticResource RedSliderValueEditBox}"
+                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeMaxSlider}"
+                                     Text="100%"/>
+                    </Grid>
+                </StackPanel>
+            </ctrl:SectionCard>
+
+            <ctrl:SectionCard Grid.Column="1" Title="{x:Static res:Strings.Section_OutputCurve}"
+                              Subtitle="{x:Static res:Strings.Subtitle_MapPhysicalPullToGame}"
+                              Icon="{StaticResource IconCurve}"
+                              AccentBrush="{StaticResource RedBrush}" Margin="7,0,0,14">
+                <StackPanel>
+                    <ctrl:MozaCurveEditor x:Name="HandbrakeCurveEditor" Height="260"
+                                          AccentBrush="{StaticResource RedBrush}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveLinear}" ToolTip="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="HbCurvePreset_Linear"/>
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveSCurve}" ToolTip="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="HbCurvePreset_SCurve"/>
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveExponential}" ToolTip="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="HbCurvePreset_Exponential"/>
+                        <Button Style="{StaticResource CurvePresetButton}" Content="{StaticResource IconCurveParabolic}" ToolTip="{x:Static res:Strings.Button_Parabolic}" Click="HbCurvePreset_Parabolic"/>
+                    </StackPanel>
+                </StackPanel>
+            </ctrl:SectionCard>
+        </Grid>
+
+        <!-- Data-store sliders, driven by HandbrakeCurveEditor -->
+        <StackPanel Visibility="Collapsed">
+            <Slider x:Name="HbY1Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY1Slider_ValueChanged"/>
+            <Slider x:Name="HbY2Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY2Slider_ValueChanged"/>
+            <Slider x:Name="HbY3Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY3Slider_ValueChanged"/>
+            <Slider x:Name="HbY4Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY4Slider_ValueChanged"/>
+            <Slider x:Name="HbY5Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY5Slider_ValueChanged"/>
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

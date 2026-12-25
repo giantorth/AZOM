@@ -13,13 +13,20 @@ All notable changes to the AZOM plugin are documented here.
 - **Update firmware from the Status tab;** opens MOZA's firmware tool from the Pit House install on the stable or beta branch, with every MOZA device released until it closes, also when the tool is started some other way.
 - **mBooster Tare button;** beside the Pedal Feel Input Force reading, it sets Deadzone to the pedal's live load-cell kg.
 - **Pedals tab on the wheelbase and mBooster device pages;** pedals plugged into the wheelbase, or passive pedals wired into an mBooster, can be set up from that device's page too.
+- **Handbrake and shifter tabs on the wheelbase device page;** a handbrake, HGP or SGP plugged into the wheelbase can be set up from there too.
 - **Wheelbase haptics pause while the wheel is off;** LFE and the gearshift bump stop when an attached wheel is removed and resume when it's back (Options, on by default).
 - **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
 - **mBooster Automatic bite point Manual mode;** drag the Pedal Feel peak to set the bite point the clutch effects trigger at, and the points beside it and the last point for Width, Before, After and End.
-- **mBooster clutch effects on Pedal Feel segments;** click a segment of the graph to set how it feels on Press and on Release, so the engine is felt grabbing at the bite point, with ShakeIt as the vibration source too.
+- **mBooster clutch effects on Pedal Feel segments;** click a segment of the graph to set how it feels on Press and on Release (click it again to deselect), drawn on it as a wave with an arrow for each direction, so the engine is felt grabbing at the bite point, with ShakeIt as the vibration source too.
+- **Calibrate button for the mBooster clutch bite point;** the pedal goes linear and learns the bite point only while it's on, with On / Off / Toggle actions, and the Mini overlay stays up until it's off.
+- **mBooster Max Force has a Max checkbox;** the slider covers 0-50 kg for finer control, and Max opens the full 200 kg (on by default for the brake).
+- **Thermal throttling warning;** the wheelbase shows a notice until SimHub restarts once its motor has stayed at the Performance Output limit (60 °C Reserved, 70 °C Full) for 30 s, and `AzomPlugin.ThermalThrottling` is true while it's there.
+- **Live torque update interval;** Options › Advanced sets how often the wheelbase's torque is read, 20-1000 ms, for the torque graph and properties.
 
 ## Changed
 
+- **Updates have their own tab;** moved out of Options, with an icon on the tab while an update is available, and the update notice's Open release notes button goes there from every page.
+- **Options are grouped by purpose;** General, Games, Haptics and Wheels cards, with rarely used switches, redeploy and reset in a collapsed Advanced card.
 - **The plugin is now `AzomPlugin.dll`;** it replaces `MozaPlugin.dll`, which it retires on first start, and imports the 1.x settings.
 - **Properties and actions are named `AzomPlugin.<Name>`;** the 1.x names `MozaPlugin.AZOM.<Name>` keep working, so existing mappings, dashboards and formulas need no changes.
 - **Device warnings on the plugin page moved to the Status tab;** one line above the tabs counts the devices needing attention.
@@ -32,6 +39,9 @@ All notable changes to the AZOM plugin are documented here.
 - **Clutch Bite Point can follow engine RPM;** Frequency picks Fixed or Engine RPM, played at a set RPM fraction, in the ShakeIt effect, whose tone moves from SimHub's output into the effect.
 - **mBooster Clutch Bite Point card is replaced by the Pedal Feel segment effects;** calibration status and reset move under Automatic bite point, and the pulse's settings aren't carried over.
 - **mBooster Automatic bite point's End of travel defaults to 100 %;** the pedal returns faster.
+- **Curve presets are icons;** hover one for its name.
+- **Wheelbase LED settings are global instead of per profile;** they start from the wheelbase's current profile.
+- **Wheelbase LED brightness follows SimHub's brightness slider, as on the wheels;** the separate slider on the LEDs tab is gone and its value isn't carried over.
 
 ## Fixed
 
@@ -39,6 +49,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
 - **Channel mappings are saved to the dashboard the wheel shows;** a pick made while the previous switch was still finishing no longer leaves the selection, and later mapping edits, on a different dashboard.
+- **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone instead of the PC's time zone.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is now detected at startup.
 - **A lit CM2 rim stays lit with no game running;** it went dark 45 s after SimHub stopped sending LED frames, while a wheel stayed lit.
 - **Clear LEDs and plugin shutdown turn off a USB-connected CM2's rim;** the all-off went to the wheelbase pipe.
@@ -55,12 +66,13 @@ All notable changes to the AZOM plugin are documented here.
 - **Dash, wheelbase ambient and FCS LED settings no longer revert on a SimHub restart or game switch;** the copy SimHub keeps with the device is read once, only into settings still unset.
 - **Old-protocol wheels such as the ES keep their sleep, idle and multi-dial settings from 1.x;** they were filed under a page the plugin never reads.
 - **AB9 engine vibration stops if game data stops arriving;** like the wheelbase LFE and S12.
+- **The R16S Ultra wheelbase connects in SimHub;** its device stayed on searching and its light bar had the wrong LED count.
 - **An unplugged wheelbase no longer reports as connected;** `AzomPlugin.BaseConnected` stayed true after the wheelbase's USB link dropped.
 - **Auto-standby waits while you work on the wheel, dash, FCS or HMA150 device page;** as it already did on the plugin page and the wheelbase and mBooster pages.
 - **HMA150 light colours change on all four legs;** only actuators on controller ports 3–6 were set.
 - **Pedals plugged into an S12 read their settings paced;** as USB pedals do, instead of 27 reads at once through the S12.
 - **Wheel LED brightness always follows SimHub's brightness slider and zone limits;** it is applied at connect and after a game switch, not only once the slider is moved.
-- **Dash, screen, wheelbase, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
+- **Dash, screen, FCS and shifter LEDs no longer stay dim when a device starts up with the wrong brightness;** a brightness the profile hasn't set now applies as full.
 - **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a profile switch after a Base tab edit now writes the new profile's values, and a value the base reports differently is written again instead of being saved into the profile.
 - **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
 - **A CS V2P wheel no longer also shows the CS device as connected;** only its own device drives its LEDs.

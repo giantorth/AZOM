@@ -41,7 +41,7 @@ from moza_bridge import load_bridge, resolve_bridge  # noqa: E402
 
 KIND_NAMES = {
     1: "dash_brightness",
-    2: "init_nonce",
+    2: "init_clock",
     4: "DASH_SWITCH",
     5: "display_rotation",
     7: "init_enum",

@@ -3,7 +3,7 @@ using Azom.Devices.MBooster;
 namespace MozaControls
 {
     /// <summary>
-    /// Clutch bite point calibration pill: dot lit while a standing start can be
+    /// Clutch bite point calibration status: dot lit while a standing start can be
     /// measured and for its result, text from <see cref="Azom.AzomPlugin.BitePointIndicatorText"/>.
     /// </summary>
     public class BitePointCalIndicator : StatusPill

@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>옵션</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>도움말</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>연결 안 됨</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>새로 고침</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>트리거 입력 레벨</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>진동 감쇠</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>장치에서 읽기</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>설정</value></data>
+  <data name="Section_General" xml:space="preserve"><value>일반</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>게임</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>햅틱</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>고급</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>시작 시 프로필 설정 적용</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>대시보드 텔레메트리</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>연결 시 대시보드 업로드</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>휠에서 대시보드 다운로드</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>모든 탭 표시 (고급)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>장치 정의</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>모든 탭 표시</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>모든 정의 다시 배포</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>PID {2}에 대해 {1}개 중 {0}개의 정의를 기록했습니다. 적용하려면 SimHub를 다시 시작하세요.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>초기화</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>모든 설정 및 프로필 지우기</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>모든 플러그인 설정과 프로필이 기본값으로 초기화됩니다.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>대시보드 업로드</value></data>
@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>이전 설치가 대기 중입니다 — 먼저 SimHub를 재시작하세요</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>플러그인 폴더에 쓸 수 없습니다</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>업데이트</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// 플러그인 내장 업데이트 알림</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>수신</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>송신</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>용량</value></data>
@@ -422,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// 유휴 시간 초과 후 휠에 표시되는 내용</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>속도</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>색상</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>언어</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>언어</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>변경하려면 재시작이 필요합니다.</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>PitHouse 프리셋 가져오기</value></data>
@@ -935,9 +933,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>휠 잠김</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>스트리머 모드</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>자동 물림점</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>물림점 이전 (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>물림점 이후 (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>이동 종료 (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>설치 및 설정</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>휠베이스</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>페달</value></data>
@@ -964,7 +959,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>마지막 출발 {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>성공 · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>MOZA 클러치 물림 지점 미니</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>정지 출발을 측정할 수 있는 동안에만 클러치 막대를 표시하고, 이후 그 결과를 표시합니다.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>정지 출발을 측정할 수 있는 동안에만 클러치 막대를 표시하고, 이후 그 결과를 표시합니다. mBooster 클러치를 보정하는 동안에는 계속 표시됩니다.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>새 SimHub 대시보드 버전: {0}. 설치하면 현재 사본은 _Backups 폴더에 보관됩니다.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>차량 ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>게임 ×{0}</value></data>
@@ -1184,5 +1179,17 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>저더 (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>거칠기 (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>정지 시 강도 (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>엔진 부하 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>스로틀 영향 (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>최대</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>엔진 회전수에 대한 진동 주파수의 비율입니다. 100 %이면 3000 rpm에서 50 Hz, 50 %이면 25 Hz입니다.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>클러치가 1초에 몇 번 붙었다 미끄러지는지를 정합니다. 진동이 커졌다 풀리는 느낌입니다. 0이면 저더가 꺼집니다.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>클러치가 미끄러질 때마다 진동이 얼마나 약해지는지를 정합니다. 0이면 일정하게 유지됩니다.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>마모되거나 고르지 않은 클러치 마찰재처럼 강도가 불규칙하게 떨어집니다. 0이면 매끄럽습니다.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>서행할 때처럼 페달을 가만히 유지하는 동안 남는 진동의 양입니다. 100이면 그대로 유지되고 0이면 멈춥니다.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>스로틀 입력이 클러치 진동을 얼마나 키우는지 정합니다.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>열로 인한 출력 제한 가능성</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>휠베이스 모터 온도가 한계인 {0}에 계속 머물러 이 세션에서 포스 피드백이 약해졌을 수 있습니다.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>업데이트</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>변경 내역</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>실시간 토크 업데이트 간격</value></data>
 </root>

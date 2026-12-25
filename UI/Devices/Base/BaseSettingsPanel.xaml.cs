@@ -36,10 +36,6 @@ namespace Azom.UI
         // this panel without ever showing it. Reparent Unload/Load bursts share one.
         private readonly IntervalGate _settingsRequestGate = new IntervalGate(2000);
 
-        /// <summary>The plugin instance this panel was built for. A game switch
-        /// replaces the plugin, so a host that outlives it must rebuild the panel.</summary>
-        internal AzomPlugin Plugin => _plugin;
-
         public BaseSettingsPanel(AzomPlugin plugin)
         {
             _plugin = plugin;

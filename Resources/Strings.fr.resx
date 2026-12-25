@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Options</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Aide</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Déconnecté</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ACTUALISER</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Niveau de déclenchement</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Décroissance de la vibration</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LIRE DU PÉRIPHÉRIQUE</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>RÉGLAGES</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Général</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Jeux</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Haptique</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Avancé</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Appliquer les réglages du profil au lancement</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TÉLÉMÉTRIE DU TABLEAU DE BORD</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Téléverser le tableau de bord à la connexion</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Télécharger les tableaux de bord depuis le volant</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Afficher tous les onglets (avancé)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>DÉFINITIONS D'APPAREIL</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Afficher tous les onglets</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>REDÉPLOYER TOUTES LES DÉFINITIONS</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>{0} définitions sur {1} écrites pour le PID {2}. Redémarrez SimHub pour les prendre en compte.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>RÉINITIALISER</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>EFFACER TOUS LES RÉGLAGES ET PROFILS</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Cela réinitialisera tous les réglages et profils du plugin à leurs valeurs par défaut.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>TÉLÉVERSEMENT DU TABLEAU DE BORD</value></data>
@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>installation précédente en attente — redémarrez d'abord SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>impossible d'écrire dans le dossier du plugin</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>MISES À JOUR</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// notificateur de mises à jour intégré</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ENTRANT</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>SORTANT</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>CAPACITÉ</value></data>
@@ -422,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// ce que le volant affiche après expiration du délai d'inactivité</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Vitesse</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Couleur</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>LANGUE</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Langue</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Nécessite un redémarrage après modification.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
@@ -936,9 +934,6 @@ Id : {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Blocage de roue</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Mode streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Point de patinage automatique</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Avant le point de patinage (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Après le point de patinage (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Fin de course (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Mise en route</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Base du volant</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pédales</value></data>
@@ -965,7 +960,7 @@ Id : {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Dernier départ {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Réussi · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Point de patinage de l'embrayage MOZA Mini</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Affiche la barre d'embrayage uniquement tant qu'un départ arrêté peut être mesuré, puis son résultat.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Affiche la barre d'embrayage uniquement tant qu'un départ arrêté peut être mesuré, puis son résultat. Reste affichée pendant la calibration d'un embrayage mBooster.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Nouvelle version du tableau de bord SimHub : {0}. L'installer conserve votre copie actuelle dans son dossier _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Voiture ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Jeu ×{0}</value></data>
@@ -1185,5 +1180,17 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Broutement (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rugosité (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Force à l'arrêt (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Charge moteur (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Influence de l'accélérateur (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Maxi</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Fréquence de vibration en fraction du régime moteur. À 100 %, 3000 tr/min donnent 50 Hz ; à 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Nombre de fois par seconde où l'embrayage accroche puis glisse ; la vibration enfle puis retombe. 0 désactive le broutement.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>De combien la vibration chute à chaque glissement de l'embrayage. À 0, elle reste constante.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Baisses de force aléatoires, comme avec des garnitures d'embrayage usées ou irrégulières. 0 est lisse.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Vibration restante quand la pédale est tenue immobile, comme en roulant au pas. 100 la garde entière, 0 l'arrête.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>À quel point l'accélérateur renforce la vibration de l'embrayage.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possible bridage thermique</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Le moteur de la base est resté à sa limite de {0} ; le retour de force a donc pu être réduit pendant cette session.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>JOURNAL DES MODIFICATIONS</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalle de mise à jour du couple en direct</value></data>
 </root>

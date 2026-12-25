@@ -9,7 +9,7 @@ namespace Azom.Settings
     /// </summary>
     internal static class BrightnessMax
     {
-        /// <summary>0..100 registers: dash, screens, wheelbase ambient, FCS.</summary>
+        /// <summary>0..100 registers: dash, screens, FCS.</summary>
         internal const int Percent = 100;
 
         /// <summary>ES/ESX <c>old-rpm-brightness</c> (<c>14 00</c>): a ~30-count field that

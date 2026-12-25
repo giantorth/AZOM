@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>ตัวเลือก</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>ความช่วยเหลือ</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>ตัดการเชื่อมต่อ</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>รีเฟรช</value></data>
@@ -174,16 +173,17 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>ลบเอฟเฟกต์</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>เอฟเฟกต์กำหนดเอง</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>อ่านจากอุปกรณ์</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>การตั้งค่า</value></data>
+  <data name="Section_General" xml:space="preserve"><value>ทั่วไป</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>เกม</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>แฮปติก</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>ขั้นสูง</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>ใช้การตั้งค่าโปรไฟล์เมื่อเริ่มโปรแกรม</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>เทเลเมทรีแดชบอร์ด</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>อัปโหลดแดชบอร์ดเมื่อเชื่อมต่อ</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>ดาวน์โหลดแดชบอร์ดจากพวงมาลัย</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>แสดงแท็บทั้งหมด (ขั้นสูง)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>นิยามอุปกรณ์</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>แสดงแท็บทั้งหมด</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>ปรับใช้นิยามทั้งหมดใหม่</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>เขียนนิยามแล้ว {0} จาก {1} รายการสำหรับ PID {2} รีสตาร์ท SimHub เพื่อให้มีผล</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>รีเซ็ต</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ล้างการตั้งค่าและโปรไฟล์ทั้งหมด</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>การดำเนินการนี้จะรีเซ็ตการตั้งค่าปลั๊กอินและโปรไฟล์ทั้งหมดเป็นค่าเริ่มต้น</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>อัปโหลดแดชบอร์ด</value></data>
@@ -271,7 +271,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>การติดตั้งครั้งก่อนยังค้างอยู่ — รีสตาร์ท SimHub ก่อน</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>ไม่สามารถเขียนลงโฟลเดอร์ปลั๊กอิน</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>อัปเดต</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// การแจ้งเตือนอัปเดตภายในปลั๊กอิน</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ขาเข้า</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ขาออก</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>ความจุ</value></data>
@@ -443,7 +442,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// สิ่งที่พวงมาลัยแสดงหลังหมดเวลาว่าง</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>ความเร็ว</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>สี</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>ภาษา</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>ภาษา</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>ต้องรีสตาร์ทหลังเปลี่ยน</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>นำเข้าพรีเซ็ต PitHouse</value></data>
@@ -935,9 +933,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>ล้อล็อก</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>โหมดสตรีมเมอร์</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>จุดจับคลัตช์อัตโนมัติ</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>ก่อนจุดจับ (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>หลังจุดจับ (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>สุดระยะเหยียบ (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>การติดตั้งและตั้งค่า</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>ฐานพวงมาลัย</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>แป้นเหยียบ</value></data>
@@ -964,7 +959,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>ออกตัวครั้งล่าสุด {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>สำเร็จ · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>จุดจับคลัตช์ MOZA มินิ</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>แสดงแถบคลัตช์เฉพาะขณะที่วัดการออกตัวได้ จากนั้นแสดงผลลัพธ์</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>แสดงแถบคลัตช์เฉพาะขณะที่วัดการออกตัวได้ จากนั้นแสดงผลลัพธ์ และแสดงค้างไว้ขณะปรับเทียบคลัตช์ mBooster</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>แดชบอร์ด SimHub เวอร์ชันใหม่: {0} เมื่อติดตั้ง สำเนาปัจจุบันของคุณจะถูกเก็บไว้ในโฟลเดอร์ _Backups ของแดชบอร์ด</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>รถ ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>เกม ×{0}</value></data>
@@ -1184,5 +1179,17 @@ Id: {2}</value></data>
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>การสั่นกระตุก (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>ความหยาบ (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>ความแรงเมื่อหยุดนิ่ง (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>ภาระเครื่องยนต์ (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>อิทธิพลของคันเร่ง (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>สูงสุด</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>ความถี่การสั่นเป็นสัดส่วนของรอบเครื่องยนต์ ที่ 100 % รอบ 3000 rpm จะได้ 50 Hz และที่ 50 % จะได้ 25 Hz</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>จำนวนครั้งต่อวินาทีที่คลัตช์จับแล้วลื่น รู้สึกเป็นการสั่นที่แรงขึ้นแล้วคลายลง ค่า 0 คือปิดการสั่นกระตุก</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>การสั่นลดลงมากแค่ไหนทุกครั้งที่คลัตช์ลื่น ค่า 0 คือสั่นสม่ำเสมอ</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>ความแรงลดลงแบบสุ่ม เหมือนผ้าคลัตช์ที่สึกหรือไม่เรียบ ค่า 0 คือเรียบ</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>การสั่นที่เหลืออยู่เมื่อค้างแป้นไว้นิ่ง ๆ เช่นตอนปล่อยรถไหลช้า ๆ ค่า 100 คงไว้ทั้งหมด ค่า 0 คือหยุดสั่น</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>การเหยียบคันเร่งเพิ่มการสั่นของคลัตช์มากแค่ไหน</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>อาจมีการลดกำลังเนื่องจากความร้อน</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>มอเตอร์ของฐานพวงมาลัยอยู่ที่ขีดจำกัด {0} ต่อเนื่อง แรงตอบสนองจึงอาจลดลงในเซสชันนี้</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>บันทึกการเปลี่ยนแปลง</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>ช่วงเวลาอัปเดตแรงบิดแบบเรียลไทม์</value></data>
 </root>

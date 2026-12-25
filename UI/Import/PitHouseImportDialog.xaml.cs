@@ -286,7 +286,7 @@ namespace Azom.UI.Import
                 _route = Route.Motor;
                 _pedalControllers = Array.Empty<MBoosterDeviceController>();
                 Plan = PitHouseMotorMapper.BuildPlan(preset,
-                    plugin.WheelbaseLfeRoutedToShakeIt ? null : profile, baseTab, plugin.ActiveBaseProfile);
+                    plugin.WheelbaseLfeRoutedToShakeIt ? null : profile, baseTab, plugin.ActiveBaseAmbient);
                 PopulatePedalTargets(null);
             }
             else if (string.Equals(preset.DeviceType, "Pedals", StringComparison.OrdinalIgnoreCase))

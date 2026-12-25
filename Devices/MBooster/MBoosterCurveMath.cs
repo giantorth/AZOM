@@ -480,6 +480,24 @@ namespace Azom.Devices.MBooster
             || (cfg.InputCurveX != null && cfg.InputCurveX.Length == MBoosterUiConstants.PedalFeelNodeCount)
             || cfg.InputCurveEndY >= 0;
 
+        /// <summary>Whether Max Force runs to the pedal's full range instead of
+        /// <see cref="MBoosterUiConstants.CappedMaxForceKg"/>. A stored force above
+        /// the cap always does. Never set: capped for throttle and clutch, except
+        /// where a curve was already in use with Max Force unset (200 kg).</summary>
+        internal static bool IsMaxForceUncapped(IMBoosterPedalConfig? cfg, MBoosterRole role)
+        {
+            if (cfg == null || cfg.MaxForceKg > MBoosterUiConstants.CappedMaxForceKg) return true;
+            if (cfg.MaxForceUncapped is bool set) return set;
+            if (role != MBoosterRole.Throttle && role != MBoosterRole.Clutch) return true;
+            return cfg.MaxForceKg < 0 && (IsFeelCurveSet(cfg) || cfg.AutoBiteFeel?.Enabled == true);
+        }
+
+        /// <summary>The stored Max Force, or the top of the pedal's range when unset.</summary>
+        internal static float EffectiveMaxForceKg(IMBoosterPedalConfig? cfg, MBoosterRole role) =>
+            cfg != null && cfg.MaxForceKg >= 0 ? cfg.MaxForceKg
+            : IsMaxForceUncapped(cfg, role) ? MBoosterUiConstants.ActiveMaxForceMaxKg
+            : MBoosterUiConstants.CappedMaxForceKg;
+
         /// <summary>Sensor Output Ratio the pedal runs with: angle only (0) for a
         /// clutch on Automatic bite point — with load cell in the mix its output
         /// would dip after the force peak and the bite point it's placed by would

@@ -167,9 +167,8 @@ namespace Azom.Settings
 
         // Wheelbase ambient LED settings (2 strips; strip length per base model,
         // see BaseModelInfo). Defaults match observed R25 capture (rainbow mode,
-        // brightness 100, startup/shutdown #66B8FF).
+        // startup/shutdown #66B8FF).
         // See docs/protocol/leds/base-ambient-0x20-0x22.md.
-        public int BaseAmbientBrightness { get; set; } = 100;       // percent, 0..100
         public int BaseAmbientStandbyMode { get; set; } = 4;        // 4 = rainbow
         public int BaseAmbientIndicatorState { get; set; } = 1;     // on
         public int BaseAmbientSleepMode { get; set; } = 1;          // sleep effect: 1 = breathe
@@ -346,9 +345,12 @@ namespace Azom.Settings
         public string DefaultTab { get; set; } = "";
 
         // Which graph occupies the right-hand slot of the Base tab's live
-        // telemetry pair. Defaults to Bandwidth: it costs nothing on the wire,
-        // whereas Torque runs a ~15 Hz poll whenever the panel is open.
+        // telemetry pair. Display only: both histories are sampled either way.
         public BaseGraphMode BaseTabGraph { get; set; } = BaseGraphMode.Bandwidth;
+
+        // How often the base's live-torque register is read, in ms
+        // (AzomPlugin.PollLiveTorque clamps it to the slider's range).
+        public int LiveTorquePollIntervalMs { get; set; } = AzomPlugin.LiveTorquePollDefaultMs;
 
         // When true, every device tab in the plugin pane is shown regardless of
         // detection — including the ones normally gated on hardware being present

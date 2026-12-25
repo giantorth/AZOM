@@ -281,7 +281,8 @@ namespace Azom.UI
             // Same gate as AzomPlugin.TryAutoBiteFeelCurve.
             bool clutchFeel = isClutch && (CurrentMBoosterController()?.IsAxisMotorized(_mboosterEffectPedalIndex) ?? false);
             MBoosterAutoBitePanel.Visibility = clutchFeel ? Visibility.Visible : Visibility.Collapsed;
-            MBoosterSegmentPanel.Visibility = clutchFeel ? Visibility.Visible : Visibility.Collapsed;
+            _mboosterSegmentsAvailable = clutchFeel;
+            UpdateMBoosterSegmentPanelVisibility();
 
             // Max Force/Deadzone slider bounds are role-scoped: Throttle and
             // Clutch are both much lighter springs than a brake's load cell,
@@ -312,8 +313,9 @@ namespace Azom.UI
                 bool motorized = CurrentMBoosterController()?.IsAxisMotorized(_mboosterEffectPedalIndex) ?? true;
                 MBoosterUiConstants.ForceRanges(motorized,
                     out float mfMin, out float mfMax, out float dzMin, out float dzMax);
-                MBoosterMaxForceSlider.Minimum = mfMin;
-                MBoosterMaxForceSlider.Maximum = mfMax;
+                var fx = PeekMBoosterEffectTarget();
+                bool uncapped = MBoosterCurveMath.IsMaxForceUncapped(fx, MBoosterSelectedPedalRole());
+                if (SetMBoosterMaxForceRange(mfMin, mfMax, uncapped)) ShowMBoosterMaxForce(fx);
                 MBoosterDeadzoneSlider.Minimum = dzMin;
                 MBoosterDeadzoneSlider.Maximum = dzMax;
                 UpdateMBoosterFeelAxis();
@@ -351,7 +353,8 @@ namespace Azom.UI
             MBoosterLoadCellPanel.Visibility = Visibility.Visible;
             ForceFixPanel.Visibility = Visibility.Collapsed;
             MBoosterAutoBitePanel.Visibility = Visibility.Visible;
-            MBoosterSegmentPanel.Visibility = Visibility.Visible;
+            _mboosterSegmentsAvailable = true;
+            UpdateMBoosterSegmentPanelVisibility();
             MBoosterTravelEndstopPanel.Visibility = Visibility.Visible;
             MBoosterDeadzoneMaxForcePanel.Visibility = Visibility.Visible;
             MBoosterNaturalFrictionPanel.Visibility = Visibility.Visible;
@@ -369,8 +372,8 @@ namespace Azom.UI
             // runs with show-all-tabs while real hardware is attached.
             using (_suppressor.Begin())
             {
-                MBoosterMaxForceSlider.Minimum = MBoosterUiConstants.ActiveMaxForceMinKg;
-                MBoosterMaxForceSlider.Maximum = MBoosterUiConstants.ActiveMaxForceMaxKg;
+                SetMBoosterMaxForceRange(MBoosterUiConstants.ActiveMaxForceMinKg,
+                    MBoosterUiConstants.ActiveMaxForceMaxKg, uncapped: true);
                 MBoosterDeadzoneSlider.Minimum = MBoosterUiConstants.ActiveDeadzoneMinKg;
                 MBoosterDeadzoneSlider.Maximum = MBoosterUiConstants.ActiveDeadzoneMaxKg;
                 UpdateMBoosterFeelAxis();
@@ -916,7 +919,7 @@ namespace Azom.UI
         /// <summary>
         /// The Brake Fade card's live state: the graph (settings, the brake
         /// temperature, and what the Brake pedal holds while the fade runs), the
-        /// temperature source, and a status pill. Temperatures in SimHub's unit.
+        /// temperature source, and a status readout. Temperatures in SimHub's unit.
         /// </summary>
         private void RefreshMBoosterBrakeFadeReadout()
         {

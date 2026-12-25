@@ -63,6 +63,12 @@ namespace Azom.Integration
         private readonly DispatcherTimer _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         private readonly TextBlock _status = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
         private readonly MozaControls.BitePointCalIndicator _indicator = new MozaControls.BitePointCalIndicator();
+        // An mBooster clutch only.
+        private readonly Button _calibrate = new Button
+        {
+            Padding = new Thickness(10, 2, 10, 2),
+            Margin = new Thickness(8, 0, 0, 0),
+        };
         private readonly Button _reset = new Button
         {
             Content = Strings.Button_ResetCalibration,
@@ -99,10 +105,13 @@ namespace Azom.Integration
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             Grid.SetColumn(_indicator, 1);
-            Grid.SetColumn(_reset, 2);
+            Grid.SetColumn(_calibrate, 2);
+            Grid.SetColumn(_reset, 3);
             header.Children.Add(_status);
             header.Children.Add(_indicator);
+            header.Children.Add(_calibrate);
             header.Children.Add(_reset);
 
             _useCalibrated.Items.Add(Strings.Option_BitePointCalibrated);
@@ -139,6 +148,11 @@ namespace Azom.Integration
             root.Children.Add(_bitePointSection);
             Content = root;
 
+            _calibrate.Click += (s, e) =>
+            {
+                AzomPlugin.Instance?.ToggleClutchCalibration();
+                Refresh();
+            };
             _reset.Click += (s, e) =>
             {
                 AzomPlugin.Instance?.ResetClutchBitePoint();
@@ -216,6 +230,8 @@ namespace Azom.Integration
 
                 _status.Text = AzomPlugin.BitePointValueText(info);
                 _indicator.Show(info, plugin.BitePointCalibrationState, plugin.BitePointLastLaunch);
+                _calibrate.Content = AzomPlugin.ClutchCalibrationButtonText(plugin.ClutchCalibrationOn);
+                _calibrate.Visibility = plugin.ClutchCalibratesOnDemand ? Visibility.Visible : Visibility.Collapsed;
                 _reset.IsEnabled = info.IsCalibrated && !info.Inherited;
                 _useCalibratedRow.Visibility = info.IsCalibrated ? Visibility.Visible : Visibility.Collapsed;
                 _useCalibrated.SelectedIndex = _effect.UseCalibratedBitePoint ? 0 : 1;

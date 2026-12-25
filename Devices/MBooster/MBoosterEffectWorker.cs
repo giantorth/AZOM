@@ -1267,7 +1267,7 @@ namespace Azom.Devices.MBooster
         // Pedal Feel segment effects (Clutch-only): the strongest one whose
         // segment the pedal is in, or passed since the last tick, while it
         // travels that effect's way. Travel is read back through the Sim Input
-        // Mapping, as the graph's live dot is.
+        // Mapping, as the graph's live dot is. Off while the clutch is calibrated.
         private void UpdateSegmentRequest(IMBoosterPedalConfig? cfg, in MBoosterTelemetrySnapshot snap, MBoosterRole role, ref EffectState st)
         {
             var list = cfg?.SegmentEffects;
@@ -1278,7 +1278,7 @@ namespace Azom.Devices.MBooster
             bool running = rpm >= EngineVibrationMath.EngineOffRpm;
             if (test && !running) rpm = Math.Max(snap.IdleRpm, 500);
             if (cfg == null || list == null || list.Count == 0 || role != MBoosterRole.Clutch
-                || !(test || (snap.GameActive && running)))
+                || !(test || (snap.GameActive && running && !snap.ClutchCalibrating)))
             {
                 st.IntensityRequest = 0;
                 st.FreqHz = 0;

@@ -127,9 +127,6 @@
             <Style x:Key="GreenSettingSlider" TargetType="Slider" BasedOn="{StaticResource SettingSlider}">
                 <Setter Property="Foreground" Value="{StaticResource GreenFillBrush}"/>
             </Style>
-            <Style x:Key="RedSettingSlider" TargetType="Slider" BasedOn="{StaticResource SettingSlider}">
-                <Setter Property="Foreground" Value="{StaticResource RedFillBrush}"/>
-            </Style>
             <!-- Value-box accent variants. Only Foreground / caret / selection
                  brush change; everything else (hover, focus, padding) inherits
                  from SliderValueEditBox. -->
@@ -137,11 +134,6 @@
                 <Setter Property="Foreground" Value="{StaticResource GreenBrush}"/>
                 <Setter Property="CaretBrush" Value="{StaticResource GreenBrush}"/>
                 <Setter Property="SelectionBrush" Value="{StaticResource GreenBrush}"/>
-            </Style>
-            <Style x:Key="RedSliderValueEditBox" TargetType="TextBox" BasedOn="{StaticResource SliderValueEditBox}">
-                <Setter Property="Foreground" Value="{StaticResource RedBrush}"/>
-                <Setter Property="CaretBrush" Value="{StaticResource RedBrush}"/>
-                <Setter Property="SelectionBrush" Value="{StaticResource RedBrush}"/>
             </Style>
             <!-- Default styles for native WPF controls used throughout (Buttons,
                  CheckBoxes, ComboBoxes get the new dark aesthetic automatically). -->
@@ -314,8 +306,7 @@
                                                 ToolTip="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
                                                 Margin="0,0,8,0" VerticalAlignment="Center"
                                                 Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
-                                        <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"
-                                                         Background="Transparent" BorderThickness="0" Padding="0"/>
+                                        <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"/>
                                     </StackPanel>
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Messages}" Margin="0,4,0,0" Focusable="False"
@@ -503,7 +494,7 @@
 
             <!-- ==================== BASE TAB ==================== -->
             <!-- Hosts the shared BaseSettingsPanel, built on first show
-                 (EnsureBaseTabContent). Hidden while the panel lives on the
+                 (EnsurePanel). Hidden while the panel lives on the
                  wheelbase device page instead (AzomPlugin.BaseTabOnDevicePage). -->
             <TabItem x:Name="BaseTab" Header="{x:Static res:Strings.TabHeader_Base}" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
@@ -775,155 +766,16 @@
             </TabItem>
 
             <!-- ==================== HANDBRAKE TAB ==================== -->
+            <!-- Hosts HandbrakeSettingsPanel, built on first show. -->
             <TabItem x:Name="HandbrakeTab" Header="{x:Static res:Strings.TabHeader_Handbrake}" Visibility="Collapsed">
-                <!-- Red accent for active button-selectors (SegmentedControl
-                     selected item, OffOnToggle ON pill). The templates resolve
-                     these keys via DynamicResource, so overriding them here
-                     tints every active control inside the Handbrake tab. -->
-                <TabItem.Resources>
-                    <StaticResource x:Key="ToggleOnBrush" ResourceKey="RedToggleOnBrush"/>
-                    <SolidColorBrush x:Key="ToggleOnTextBrush" Color="{StaticResource RedColor}"/>
-                </TabItem.Resources>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
-                    <StackPanel Margin="5">
-
-                        <!-- Live Input (POSITION card) + CALIBRATION side-by-side. -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <ctrl:SectionCard Grid.Column="0" Title="{x:Static res:Strings.Section_Position}"
-                                              Subtitle="{x:Static res:Strings.Subtitle_LiveHandbrakeInput}"
-                                              Icon="{StaticResource IconHandbrake}"
-                                              AccentBrush="{StaticResource RedBrush}"
-                                              Margin="0,0,7,14">
-                                <StackPanel>
-                                    <StackPanel x:Name="HandbrakeAxisPanel" Margin="0,4">
-                                        <TextBlock Text="{x:Static res:Strings.Label_Position}" Style="{StaticResource MutedHintText}" Margin="0,0,0,4"/>
-                                        <ProgressBar x:Name="HandbrakeBar" Height="14" Minimum="0" Maximum="100" Value="0"
-                                                     HorizontalAlignment="Stretch"/>
-                                    </StackPanel>
-                                    <TextBlock x:Name="HandbrakeButtonStatus" FontFamily="Consolas" FontSize="14"
-                                               FontWeight="Normal" Margin="0,4" Visibility="Collapsed"
-                                               Text="{x:Static res:Strings.Status_Released}"/>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-
-                            <ctrl:SectionCard Grid.Column="1" Title="{x:Static res:Strings.Section_Calibration}"
-                                              Subtitle="{x:Static res:Strings.Subtitle_PullHandbrakeFully}"
-                                              Icon="{StaticResource IconCal}"
-                                              AccentBrush="{StaticResource RedBrush}"
-                                              Margin="7,0,0,14">
-                                <StackPanel Margin="0,4">
-                                    <Button x:Name="HbCalStartButton" Content="{x:Static res:Strings.Button_StartCalibration}" HorizontalAlignment="Left" Click="HbCalStartButton_Click"/>
-                                    <TextBlock x:Name="HbCalStatus" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-                        </Grid>
-
-                        <!-- Handbrake Settings + Range side-by-side. -->
-                        <!-- HANDBRAKE SETTINGS (mode/threshold/direction + range) on the left,
-                             OUTPUT CURVE on the right. Mirrors the BRAKE page's combined
-                             "Direction & Range" card style. -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <ctrl:SectionCard Grid.Column="0" Title="{x:Static res:Strings.Section_HandbrakeSettings}"
-                                              Icon="{StaticResource IconHandbrake}"
-                                              AccentBrush="{StaticResource RedBrush}" Margin="0,0,7,14">
-                                <StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_Mode}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:SegmentedControl Grid.Column="1" x:Name="HandbrakeModeCombo"
-                                                               HorizontalAlignment="Left"
-                                                               SelectionChanged="HandbrakeModeCombo_Changed">
-                                            <ListBoxItem Content="{x:Static res:Strings.Option_Axis}"/>
-                                            <ListBoxItem Content="{x:Static res:Strings.Option_Button}"/>
-                                        </ctrl:SegmentedControl>
-                                    </Grid>
-                                    <Grid x:Name="HandbrakeThresholdPanel" Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ButtonThreshold}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="HandbrakeThresholdSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeThresholdSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="HandbrakeThresholdValue" Style="{StaticResource RedSliderValueEditBox}"
-                                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeThresholdSlider}"
-                                                     Text="50%"/>
-                                    </Grid>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8">
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ReverseDirection}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle x:Name="HandbrakeDirectionCheck" VerticalAlignment="Center" Click="HandbrakeDirectionCheck_Click"/>
-                                    </StackPanel>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_RangeStart}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="HandbrakeMinSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeMinSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="HandbrakeMinValue" Style="{StaticResource RedSliderValueEditBox}"
-                                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeMinSlider}"
-                                                     Text="0%"/>
-                                    </Grid>
-                                    <Grid Margin="0,4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_RangeEnd}" Style="{StaticResource SliderLabel}"/>
-                                        <Slider Grid.Column="1" x:Name="HandbrakeMaxSlider" Style="{StaticResource RedSettingSlider}" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HandbrakeMaxSlider_ValueChanged"/>
-                                        <TextBox Grid.Column="2" x:Name="HandbrakeMaxValue" Style="{StaticResource RedSliderValueEditBox}"
-                                                     ui:SliderValueBox.Slider="{Binding ElementName=HandbrakeMaxSlider}"
-                                                     Text="100%"/>
-                                    </Grid>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-
-                            <ctrl:SectionCard Grid.Column="1" Title="{x:Static res:Strings.Section_OutputCurve}"
-                                              Subtitle="{x:Static res:Strings.Subtitle_MapPhysicalPullToGame}"
-                                              Icon="{StaticResource IconCurve}"
-                                              AccentBrush="{StaticResource RedBrush}" Margin="7,0,0,14">
-                                <StackPanel>
-                                    <ctrl:MozaCurveEditor x:Name="HandbrakeCurveEditor" Height="260"
-                                                          AccentBrush="{StaticResource RedBrush}"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                        <Button Content="{x:Static res:Strings.Button_Linear}" Margin="0,0,8,0" Click="HbCurvePreset_Linear"/>
-                                        <Button Content="{x:Static res:Strings.Button_SCurve}" Margin="0,0,8,0" Click="HbCurvePreset_SCurve"/>
-                                        <Button Content="{x:Static res:Strings.Button_Exponential}" Margin="0,0,8,0" Click="HbCurvePreset_Exponential"/>
-                                        <Button Content="{x:Static res:Strings.Button_Parabolic}" Click="HbCurvePreset_Parabolic"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-                        </Grid>
-
-                        <!-- Data-store sliders, driven by HandbrakeCurveEditor -->
-                        <StackPanel Visibility="Collapsed">
-                            <Slider x:Name="HbY1Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY1Slider_ValueChanged"/>
-                            <Slider x:Name="HbY2Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY2Slider_ValueChanged"/>
-                            <Slider x:Name="HbY3Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY3Slider_ValueChanged"/>
-                            <Slider x:Name="HbY4Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY4Slider_ValueChanged"/>
-                            <Slider x:Name="HbY5Slider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="HbY5Slider_ValueChanged"/>
-                        </StackPanel>
-
-                    </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
+                    <ContentControl x:Name="HandbrakeTabHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
                 </ScrollViewer>
             </TabItem>
 
             <!-- ==================== PEDALS TAB ==================== -->
             <!-- Hosts the shared PedalsSettingsPanel, built on first show
-                 (EnsurePedalsTabContent). The device page of what the pedals
+                 (EnsurePanel). The device page of what the pedals
                  plug into hosts it too. -->
             <TabItem x:Name="PedalsTab" Header="{x:Static res:Strings.TabHeader_Pedals}" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
@@ -1586,7 +1438,7 @@
 
             <!-- ==================== mBOOSTER TAB ==================== -->
             <!-- Hosts the shared MBoosterSettingsPanel (pinned trace + scrolling
-                 body), built on first show (EnsureMBoosterTabContent). Hidden while
+                 body), built on first show (EnsurePanel). Hidden while
                  the panel lives on the mBooster device page instead
                  (AzomPlugin.MBoosterTabOnDevicePage). -->
             <TabItem x:Name="MBoosterTab" Header="{x:Static res:Strings.TabHeader_MBooster}" Visibility="Collapsed">
@@ -1856,123 +1708,17 @@
             </TabItem>
 
             <!-- ==================== HGP SHIFTER TAB (H-pattern) ==================== -->
+            <!-- Hosts ShifterSettingsPanel, built on first show. -->
             <TabItem x:Name="HgpTab" Header="{x:Static res:Strings.TabHeader_ShifterHgp}" Visibility="Collapsed">
-                <TabItem.Resources>
-                    <StaticResource x:Key="ToggleOnBrush" ResourceKey="RedToggleOnBrush"/>
-                    <SolidColorBrush x:Key="ToggleOnTextBrush" Color="{StaticResource RedColor}"/>
-                </TabItem.Resources>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
-                    <StackPanel Margin="5">
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Shifter settings -->
-                            <ctrl:SectionCard Grid.Column="0" Title="{x:Static res:Strings.Section_ShifterSettings}"
-                                              Icon="{StaticResource IconShift}"
-                                              AccentBrush="{StaticResource RedBrush}" Margin="0,0,7,14">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8">
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ReverseDirection}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle x:Name="HgpDirectionCheck" VerticalAlignment="Center" Click="HgpDirectionCheck_Click"/>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8">
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ShifterPaddleSync}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle x:Name="HgpPaddleSyncCheck" VerticalAlignment="Center" Click="HgpPaddleSyncCheck_Click"/>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8">
-                                        <TextBlock Text="{x:Static res:Strings.Label_ShifterType}" Style="{StaticResource SliderLabel}"/>
-                                        <ComboBox x:Name="HgpTypeCombo" Width="170" VerticalAlignment="Center" SelectionChanged="HgpTypeCombo_Changed">
-                                            <ComboBoxItem Content="{x:Static res:Strings.Option_HPattern}"/>
-                                            <ComboBoxItem Content="{x:Static res:Strings.Option_Sequential}"/>
-                                        </ComboBox>
-                                    </StackPanel>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-
-                            <!-- Calibration (HGP H-pattern only) -->
-                            <ctrl:SectionCard Grid.Column="1" Title="{x:Static res:Strings.Section_Calibration}"
-                                              Subtitle="{x:Static res:Strings.Subtitle_ShifterCalibrate}"
-                                              Icon="{StaticResource IconCal}"
-                                              AccentBrush="{StaticResource RedBrush}" Margin="7,0,0,14">
-                                <StackPanel Margin="0,4">
-                                    <Button x:Name="HgpCalStartButton" Content="{x:Static res:Strings.Button_StartCalibration}" HorizontalAlignment="Left" Click="HgpCalStartButton_Click"/>
-                                    <TextBlock x:Name="HgpCalStatus" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-                        </Grid>
-
-                    </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
+                    <ContentControl x:Name="HgpTabHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
                 </ScrollViewer>
             </TabItem>
 
             <!-- ==================== SGP SHIFTER TAB (sequential) ==================== -->
             <TabItem x:Name="SgpTab" Header="{x:Static res:Strings.TabHeader_ShifterSgp}" Visibility="Collapsed">
-                <TabItem.Resources>
-                    <StaticResource x:Key="ToggleOnBrush" ResourceKey="RedToggleOnBrush"/>
-                    <SolidColorBrush x:Key="ToggleOnTextBrush" Color="{StaticResource RedColor}"/>
-                </TabItem.Resources>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
-                    <StackPanel Margin="5">
-
-                        <!-- Shifter settings -->
-                        <ctrl:SectionCard Title="{x:Static res:Strings.Section_ShifterSettings}"
-                                          Icon="{StaticResource IconShift}"
-                                          AccentBrush="{StaticResource RedBrush}" Margin="0,0,0,14">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,8">
-                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_ReverseDirection}" Style="{StaticResource SliderLabel}"/>
-                                    <ctrl:OffOnToggle x:Name="SgpDirectionCheck" VerticalAlignment="Center" Click="SgpDirectionCheck_Click"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,8">
-                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_ShifterPaddleSync}" Style="{StaticResource SliderLabel}"/>
-                                    <ctrl:OffOnToggle x:Name="SgpPaddleSyncCheck" VerticalAlignment="Center" Click="SgpPaddleSyncCheck_Click"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </ctrl:SectionCard>
-
-                        <!-- LEDs (SGP sequential only — 2 configurable LEDs) -->
-                        <ctrl:SectionCard Title="{x:Static res:Strings.Section_ShifterLeds}"
-                                          Subtitle="{x:Static res:Strings.Subtitle_ShifterLeds}"
-                                          Icon="{StaticResource IconLed}"
-                                          AccentBrush="{StaticResource RedBrush}" Margin="0,0,0,14">
-                            <StackPanel>
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Label_ShifterLed1}" Style="{StaticResource SliderLabel}"/>
-                                    <ComboBox Grid.Column="1" x:Name="SgpLed1Combo" HorizontalAlignment="Left" Width="170" SelectionChanged="SgpLed1Combo_Changed"/>
-                                </Grid>
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Label_ShifterLed2}" Style="{StaticResource SliderLabel}"/>
-                                    <ComboBox Grid.Column="1" x:Name="SgpLed2Combo" HorizontalAlignment="Left" Width="170" SelectionChanged="SgpLed2Combo_Changed"/>
-                                </Grid>
-                                <Grid Margin="0,8,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_ShifterBrightness}" Style="{StaticResource SliderLabel}"/>
-                                    <Slider Grid.Column="1" x:Name="SgpBrightnessSlider" Minimum="0" Maximum="10"
-                                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                            ValueChanged="SgpBrightnessSlider_ValueChanged"/>
-                                    <TextBlock Grid.Column="2" x:Name="SgpBrightnessValue" MinWidth="24"
-                                               TextAlignment="Right" VerticalAlignment="Center" Text="10"/>
-                                </Grid>
-                            </StackPanel>
-                        </ctrl:SectionCard>
-
-                    </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
+                    <ContentControl x:Name="SgpTabHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
                 </ScrollViewer>
             </TabItem>
 
@@ -2160,10 +1906,9 @@
             <TabItem x:Name="OptionsTab" Header="{x:Static res:Strings.TabHeader_Options}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
                     <!-- Every row is a label/control Grid whose label column joins a
-                         SharedSizeGroup: OptLabelL for left-column cards (Settings,
-                         Device definitions), OptLabelR for right-column cards (Language, SDK,
-                         Updates), so controls line up down each column at the
-                         widest label instead of drifting with each label's length. -->
+                         SharedSizeGroup, so controls line up at the widest label:
+                         OptLabelL down the left column, OptLabelR down the right,
+                         OptLabelW for the full-width Advanced card. -->
                     <StackPanel Grid.IsSharedSizeScope="True">
 
                         <Grid>
@@ -2173,16 +1918,22 @@
                             </Grid.ColumnDefinitions>
 
                             <ctrl:SectionCard Grid.Column="0" Margin="0,0,7,14"
-                                              Title="{x:Static res:Strings.Section_Settings}" Icon="{StaticResource IconBolt}">
+                                              Title="{x:Static res:Strings.Section_General}" Icon="{StaticResource IconOptions}">
                                 <StackPanel>
                                     <Grid Margin="0,8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ApplyProfileOnLaunch}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="AutoApplyProfileCheck" VerticalAlignment="Center"
-                                                  Checked="AutoApplyProfileCheck_Changed" Unchecked="AutoApplyProfileCheck_Changed"/>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_Language}" Style="{StaticResource SliderLabel}"/>
+                                        <ComboBox Grid.Column="1" x:Name="LanguageCombo" Width="200" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                  SelectionChanged="LanguageCombo_Changed"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.Hint_LanguageChangeRestart}"
+                                                   Style="{StaticResource MutedHintText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
                                     <!-- Items are built from MainTabs in code (InitDefaultTabCombo). -->
                                     <Grid Margin="0,8">
@@ -2199,10 +1950,70 @@
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ApplyProfileOnLaunch}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="AutoApplyProfileCheck" VerticalAlignment="Center"
+                                                  Checked="AutoApplyProfileCheck_Changed" Unchecked="AutoApplyProfileCheck_Changed"/>
+                                    </Grid>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
                                         <TextBlock Text="{x:Static res:Strings.SliderLabel_StreamerMode}" Style="{StaticResource SliderLabel}"/>
                                         <ctrl:OffOnToggle Grid.Column="1" x:Name="StreamerModeCheck" VerticalAlignment="Center"
                                                   Checked="StreamerModeCheck_Changed" Unchecked="StreamerModeCheck_Changed"/>
                                     </Grid>
+                                </StackPanel>
+                            </ctrl:SectionCard>
+
+                            <ctrl:SectionCard Grid.Column="1" Margin="7,0,0,14"
+                                              Title="{x:Static res:Strings.Section_Games}" Icon="{StaticResource IconGame}">
+                                <StackPanel>
+                                    <!-- Wheelbase compat mode (main dev 0x12, group 0x1F cmd 19/23).
+                                         Persistent base-side state, read back from the device
+                                         rather than stored in settings — so the toggle shows what
+                                         the base actually holds, including a value PitHouse set. -->
+                                    <Grid x:Name="ForzaCompatRow" Margin="0,8" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ForzaCompatMode}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="ForzaCompatCheck" VerticalAlignment="Center"
+                                                  Checked="ForzaCompatCheck_Changed" Unchecked="ForzaCompatCheck_Changed"/>
+                                    </Grid>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableCoapServer}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="SdkEmulationEnabledCheck" VerticalAlignment="Center"
+                                                  Checked="SdkEmulationEnabledCheck_Changed" Unchecked="SdkEmulationEnabledCheck_Changed"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SdkCoapStatusText" Text=""
+                                                   Style="{StaticResource MutedHintText}"
+                                                   FontFamily="{StaticResource FontMono}"
+                                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </StackPanel>
+                            </ctrl:SectionCard>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Shown while any of its rows is; Wheels takes the full width
+                                 without it (ApplyOptionsDeviceRowVisibility). -->
+                            <ctrl:SectionCard x:Name="HapticsCard" Grid.Column="0" Visibility="Collapsed" Margin="0,0,7,14"
+                                              Title="{x:Static res:Strings.Section_Haptics}" Icon="{StaticResource IconDamper}">
+                                <StackPanel>
                                     <!-- Status line (firmware note) is long and wraps under the selector. -->
                                     <Grid x:Name="WheelbaseLfeSourceRow" Margin="0,4" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
@@ -2224,16 +2035,6 @@
                                         <TextBlock x:Name="WheelbaseLfeSourceStatusText" Text="" Grid.Row="1" Grid.Column="1" Visibility="Collapsed"
                                                    Style="{StaticResource MutedHintText}"
                                                    Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    </Grid>
-                                    <!-- Covers both LFE sources and the classic gearshift bump. -->
-                                    <Grid x:Name="PauseHapticsWithoutWheelRow" Margin="0,8" Visibility="Collapsed">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_PauseHapticsWithoutWheel}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="PauseHapticsWithoutWheelCheck" VerticalAlignment="Center"
-                                                  Checked="PauseHapticsWithoutWheelCheck_Changed" Unchecked="PauseHapticsWithoutWheelCheck_Changed"/>
                                     </Grid>
                                     <!-- What drives the S12: the plugin's S12 tab, or ShakeIt
                                          as one device per pedal / one combined device. -->
@@ -2291,32 +2092,29 @@
                                         <Button Grid.Column="1" Content="Load Cell Settings…" HorizontalAlignment="Left"
                                                 Click="OpenLoadCellSettings" ToolTip="Calibrate a brake pedal once for all profiles."/>
                                     </Grid>
-                                    <Grid x:Name="Ab9DetectionRow" Margin="0,8" Visibility="Collapsed">
+                                    <!-- Covers both LFE sources and the classic gearshift bump. -->
+                                    <Grid x:Name="PauseHapticsWithoutWheelRow" Margin="0,8" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_Ab9Detection}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="Ab9DetectionCheck" VerticalAlignment="Center"
-                                                  Checked="Ab9DetectionCheck_Changed" Unchecked="Ab9DetectionCheck_Changed"/>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_PauseHapticsWithoutWheel}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="PauseHapticsWithoutWheelCheck" VerticalAlignment="Center"
+                                                  Checked="PauseHapticsWithoutWheelCheck_Changed" Unchecked="PauseHapticsWithoutWheelCheck_Changed"/>
                                     </Grid>
-                                    <!-- Wheelbase compat mode (main dev 0x12, group 0x1F cmd 19/23).
-                                         Persistent base-side state, read back from the device
-                                         rather than stored in settings — so the toggle shows what
-                                         the base actually holds, including a value PitHouse set. -->
-                                    <Grid x:Name="ForzaCompatRow" Margin="0,8" Visibility="Collapsed">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ForzaCompatMode}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="ForzaCompatCheck" VerticalAlignment="Center"
-                                                  Checked="ForzaCompatCheck_Changed" Unchecked="ForzaCompatCheck_Changed"/>
-                                    </Grid>
+                                </StackPanel>
+                            </ctrl:SectionCard>
+
+                            <!-- LED keepalive, and wheels of one model each on their own
+                                 device (docs/multi-wheel-same-model.md). The rim list is
+                                 built in SettingsControl.WheelDevices.cs. -->
+                            <ctrl:SectionCard x:Name="WheelsCard" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,14"
+                                              Title="{x:Static res:Strings.Section_WheelDevices}" Icon="{StaticResource IconWheelSpin}">
+                                <StackPanel>
                                     <Grid Margin="0,4">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*" MaxWidth="420"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions>
@@ -2332,193 +2130,78 @@
                                                    Text="{x:Static res:Strings.Hint_KeepaliveTimeout}"
                                                    Style="{StaticResource MutedHintText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_MultipleWheelsPerModel}" Style="{StaticResource SliderLabel}"/>
+                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="MultipleWheelsCheck" VerticalAlignment="Center"
+                                                  Checked="MultipleWheelsCheck_Changed" Unchecked="MultipleWheelsCheck_Changed"/>
+                                    </Grid>
+                                    <Grid x:Name="WheelDevicesList" Margin="0,4,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </ctrl:SectionCard>
-
-                            <!-- Language + SDK stacked beside Settings; SDK fills the
-                                 remaining height so both columns end level. -->
-                            <Grid Grid.Column="1" Margin="7,0,0,0">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-
-                                <ctrl:SectionCard Grid.Row="0" Margin="0,0,0,14"
-                                                  Title="{x:Static res:Strings.Section_Language}" Icon="{StaticResource IconBolt}">
-                                    <StackPanel>
-                                        <Grid Margin="0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_Language}" Style="{StaticResource SliderLabel}"/>
-                                            <ComboBox Grid.Column="1" x:Name="LanguageCombo" Width="200" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                      SelectionChanged="LanguageCombo_Changed"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static res:Strings.Hint_LanguageChangeRestart}"
-                                                       Style="{StaticResource MutedHintText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </ctrl:SectionCard>
-
-                                <ctrl:SectionCard Grid.Row="1" Margin="0,0,0,14"
-                                                  Title="{x:Static res:Strings.Section_Sdk}" Icon="{StaticResource IconBolt}">
-                                    <StackPanel>
-                                        <Grid Margin="0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableCoapServer}" Style="{StaticResource SliderLabel}"/>
-                                            <ctrl:OffOnToggle Grid.Column="1" x:Name="SdkEmulationEnabledCheck" VerticalAlignment="Center"
-                                                      Checked="SdkEmulationEnabledCheck_Changed" Unchecked="SdkEmulationEnabledCheck_Changed"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SdkCoapStatusText" Text=""
-                                                       Style="{StaticResource MutedHintText}"
-                                                       FontFamily="{StaticResource FontMono}"
-                                                       Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                        </Grid>
-                                        <Grid Margin="0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableUdpControl}" Style="{StaticResource SliderLabel}"/>
-                                            <ctrl:OffOnToggle Grid.Column="1" x:Name="UdpControlEnabledCheck" VerticalAlignment="Center"
-                                                      Checked="UdpControlEnabledCheck_Changed" Unchecked="UdpControlEnabledCheck_Changed"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </ctrl:SectionCard>
-                            </Grid>
                         </Grid>
 
-                        <!-- ============ Updates ============
-                             Owned by the SettingsControl.UpdateBanner.cs partial.
-                             Left half: CHANGELOG.md of the selected channel's latest
-                             release. Right half: the update banner (collapsed until a
-                             newer release is detected) above the always-visible
-                             settings rows; these sit in the right column, so their
-                             labels join OptLabelR. -->
-                        <ctrl:SectionCard x:Name="UpdatesSection"
-                                          Title="{x:Static res:Strings.Section_Updates}"
-                                          Subtitle="{x:Static res:Strings.Subtitle_Updates}"
-                                          Icon="{StaticResource IconRefresh}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <!-- Height tracks the settings column, with a floor so it stays readable. -->
-                                <Border Grid.Column="0" Margin="0,0,10,0" MinHeight="300"
-                                        Height="{Binding ActualHeight, ElementName=UpdatesSettingsPanel}"
-                                        BorderBrush="{StaticResource BorderBrush}"
-                                        BorderThickness="1"
-                                        Background="{StaticResource BgDeepBrush}"
-                                        CornerRadius="4" Padding="2">
-                                    <RichTextBox x:Name="ChangelogBox"
-                                                 IsReadOnly="True"
-                                                 IsDocumentEnabled="True"
-                                                 Background="Transparent"
-                                                 BorderThickness="0"
-                                                 Foreground="{StaticResource TextDimBrush}"
-                                                 FontFamily="{StaticResource FontUi}"
-                                                 FontSize="12"
-                                                 Padding="8"
-                                                 VerticalScrollBarVisibility="Auto"/>
-                                </Border>
-                                <StackPanel x:Name="UpdatesSettingsPanel" Grid.Column="1" Margin="10,0,0,0"
-                                            VerticalAlignment="Top">
-                                    <Border x:Name="UpdateBannerBorder"
-                                            Visibility="Collapsed"
-                                            BorderBrush="{StaticResource CyanBrush}"
-                                            BorderThickness="1"
-                                            Background="{StaticResource BgDeepBrush}"
-                                            Padding="12,10"
-                                            Margin="0,0,0,14">
-                                        <StackPanel>
-                                            <TextBlock x:Name="UpdateBannerText"
-                                                       FontFamily="{StaticResource FontUi}"
-                                                       FontSize="13" FontWeight="SemiBold"
-                                                       Foreground="{StaticResource CyanBrush}"
-                                                       TextWrapping="Wrap"
-                                                       Margin="0,0,0,8"/>
-                                            <TextBlock x:Name="UpdateBannerProgressText"
-                                                       Style="{StaticResource MutedHintText}"
-                                                       TextWrapping="Wrap"
-                                                       Visibility="Collapsed"
-                                                       Margin="0,0,0,8"/>
-                                            <WrapPanel>
-                                                <Button x:Name="UpdateBannerInstallButton"
-                                                        Content="{x:Static res:Strings.Button_InstallUpdate}"
-                                                        Click="UpdateBanner_Install_Click"
-                                                        Margin="0,0,8,6"/>
-                                                <Button x:Name="UpdateBannerRestartButton"
-                                                        Content="{x:Static res:Strings.Button_RestartSimHub}"
-                                                        Click="UpdateBanner_Restart_Click"
-                                                        Visibility="Collapsed"
-                                                        Margin="0,0,8,6"/>
-                                                <Button x:Name="UpdateBannerOpenButton"
-                                                        Content="{x:Static res:Strings.Button_OpenReleaseNotes}"
-                                                        Click="UpdateBanner_OpenNotes_Click"
-                                                        Margin="0,0,8,6"/>
-                                                <Button x:Name="UpdateBannerSkipButton"
-                                                        Content="{x:Static res:Strings.Button_SkipThisVersion}"
-                                                        Click="UpdateBanner_Skip_Click"
-                                                        Margin="0,0,8,6"/>
-                                                <Button x:Name="UpdateBannerDismissButton"
-                                                        Content="{x:Static res:Strings.Button_DismissUpdate}"
-                                                        Click="UpdateBanner_Dismiss_Click"
-                                                        Margin="0,0,0,6"/>
-                                            </WrapPanel>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <Grid Margin="0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.Label_CheckForUpdates}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="UpdateCheckEnabledToggle" VerticalAlignment="Center"
-                                                  Click="UpdateCheckEnabled_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.Label_ReleaseChannel}" Style="{StaticResource SliderLabel}"/>
-                                        <ComboBox Grid.Column="1" x:Name="UpdateChannelCombo"
-                                                  MinWidth="160" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                  SelectionChanged="UpdateChannelCombo_SelectionChanged"
-                                                  DropDownOpened="UpdateChannelCombo_DropDownOpened"/>
-                                    </Grid>
-                                    <Grid Margin="0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelR"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.Label_FollowBetaChannel}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="FollowBetaToggle" VerticalAlignment="Center"
-                                                  Click="FollowBeta_Click"/>
-                                    </Grid>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,8,0,0">
-                                        <Button x:Name="UpdateCheckNowButton"
-                                                Content="{x:Static res:Strings.Button_CheckNow}"
-                                                Click="UpdateCheckNow_Click"
-                                                Margin="0,0,12,0"/>
-                                        <TextBlock x:Name="UpdateLastCheckedText"
-                                                   Style="{StaticResource MutedHintText}"
-                                                   VerticalAlignment="Center"/>
-                                    </StackPanel>
+                        <ctrl:SectionCard IsCollapsible="True" IsExpanded="False" Margin="0,0,0,14"
+                                          Title="{x:Static res:Strings.Section_Advanced}" Icon="{StaticResource IconMisc}">
+                            <StackPanel>
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_EnableUdpControl}" Style="{StaticResource SliderLabel}"/>
+                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="UdpControlEnabledCheck" VerticalAlignment="Center"
+                                              Checked="UdpControlEnabledCheck_Changed" Unchecked="UdpControlEnabledCheck_Changed"/>
+                                </Grid>
+                                <Grid x:Name="Ab9DetectionRow" Margin="0,8" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_Ab9Detection}" Style="{StaticResource SliderLabel}"/>
+                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="Ab9DetectionCheck" VerticalAlignment="Center"
+                                              Checked="Ab9DetectionCheck_Changed" Unchecked="Ab9DetectionCheck_Changed"/>
+                                </Grid>
+                                <Grid x:Name="LiveTorqueIntervalRow" Margin="0,4" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*" MaxWidth="420"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_LiveTorqueInterval}" Style="{StaticResource SliderLabel}"/>
+                                    <Slider Grid.Column="1" x:Name="LiveTorqueIntervalSlider" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="1000" TickFrequency="10" SmallChange="10" LargeChange="50" IsSnapToTickEnabled="True" ValueChanged="LiveTorqueIntervalSlider_ValueChanged"/>
+                                    <TextBox Grid.Column="2" x:Name="LiveTorqueIntervalValue" Style="{StaticResource SliderValueEditBox}"
+                                             ui:SliderValueBox.Slider="{Binding ElementName=LiveTorqueIntervalSlider}"
+                                             Text="200 ms"/>
+                                </Grid>
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelW"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_ShowAllTabs}" Style="{StaticResource SliderLabel}"/>
+                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="ShowAllTabsCheck" VerticalAlignment="Center"
+                                              Checked="ShowAllTabsCheck_Changed" Unchecked="ShowAllTabsCheck_Changed"/>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button x:Name="RedeployDefinitionsButton" Content="{x:Static res:Strings.Button_RedeployDefinitions}"
+                                            Click="RedeployDefinitionsButton_Click" MinWidth="120"/>
+                                    <TextBlock x:Name="RedeployDefinitionsStatusText" Text=""
+                                               Style="{StaticResource MutedHintText}"
+                                               VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                            </Grid>
+                                <Separator Margin="0,16,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8">
+                                    <Button x:Name="ClearAllSettingsButton" Content="{x:Static res:Strings.Button_ClearAllSettings}"
+                                            Style="{StaticResource MozaButtonDanger}"
+                                            Click="ClearAllSettingsButton_Click"/>
+                                </StackPanel>
+                                <TextBlock Text="{x:Static res:Strings.Hint_ClearAllSettingsWarning}"
+                                           Style="{StaticResource MutedHintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
                         </ctrl:SectionCard>
 
                         <!-- Hidden: dashboard upload/download UI collapsed while the feature is
@@ -2533,69 +2216,148 @@
                                       Margin="0,8,0,4" Checked="DownloadDashboard_Changed" Unchecked="DownloadDashboard_Changed"/>
                         </StackPanel>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <ctrl:SectionCard Grid.Column="0" Margin="0,0,7,14"
-                                              Title="{x:Static res:Strings.Section_DeviceDefinitions}" Icon="{StaticResource IconRefresh}">
-                                <StackPanel>
-                                    <Grid Margin="0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{x:Static res:Strings.SliderLabel_ShowAllTabs}" Style="{StaticResource SliderLabel}"/>
-                                        <ctrl:OffOnToggle Grid.Column="1" x:Name="ShowAllTabsCheck" VerticalAlignment="Center"
-                                                  Checked="ShowAllTabsCheck_Changed" Unchecked="ShowAllTabsCheck_Changed"/>
-                                    </Grid>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <Button x:Name="RedeployDefinitionsButton" Content="{x:Static res:Strings.Button_RedeployDefinitions}"
-                                                Click="RedeployDefinitionsButton_Click" MinWidth="120"/>
-                                        <TextBlock x:Name="RedeployDefinitionsStatusText" Text=""
-                                                   Style="{StaticResource MutedHintText}"
-                                                   VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-
-                            <ctrl:SectionCard Grid.Column="1" Margin="7,0,0,14"
-                                              Title="{x:Static res:Strings.Section_Reset}" Icon="{StaticResource IconAlert}">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8">
-                                        <Button x:Name="ClearAllSettingsButton" Content="{x:Static res:Strings.Button_ClearAllSettings}"
-                                                Style="{StaticResource MozaButtonDanger}"
-                                                Click="ClearAllSettingsButton_Click"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{x:Static res:Strings.Hint_ClearAllSettingsWarning}"
-                                               Style="{StaticResource MutedHintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </ctrl:SectionCard>
-                        </Grid>
-
-                        <!-- Wheels of one model each on their own device
-                             (docs/multi-wheel-same-model.md). The rim list is built in
-                             SettingsControl.WheelDevices.cs. -->
-                        <ctrl:SectionCard Margin="0,0,0,14"
-                                          Title="{x:Static res:Strings.Section_WheelDevices}" Icon="{StaticResource IconWheelSpin}">
-                            <StackPanel>
-                                <Grid Margin="0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Static res:Strings.SliderLabel_MultipleWheelsPerModel}" Style="{StaticResource SliderLabel}"/>
-                                    <ctrl:OffOnToggle Grid.Column="1" x:Name="MultipleWheelsCheck" VerticalAlignment="Center"
-                                              Checked="MultipleWheelsCheck_Changed" Unchecked="MultipleWheelsCheck_Changed"/>
-                                </Grid>
-                                <Grid x:Name="WheelDevicesList" Margin="0,4,0,0" Visibility="Collapsed"/>
-                            </StackPanel>
-                        </ctrl:SectionCard>
-
                     </StackPanel>
                 </ScrollViewer>
+            </TabItem>
+
+            <!-- ==================== UPDATES TAB ==================== -->
+            <!-- Owned by the SettingsControl.UpdateBanner.cs partial. The settings
+                 card, topped by the update banner while a newer release is offered,
+                 above CHANGELOG.md of the selected channel's latest release. The
+                 header icon shows while an update is offered (TabItem.Tag, null = none). -->
+            <TabItem x:Name="UpdatesTab" Header="{x:Static res:Strings.TabHeader_Updates}">
+                <TabItem.HeaderTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Foreground bound explicitly, as on the Status tab. -->
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+                            <Path Data="{StaticResource IconImport}" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="{StaticResource CyanBrush}" StrokeThickness="2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Margin="7,0,0,0" VerticalAlignment="Center">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabItem}}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </StackPanel>
+                    </DataTemplate>
+                </TabItem.HeaderTemplate>
+                <!-- The changelog takes the height the settings leave and scrolls itself. -->
+                <Grid Margin="22,18,22,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <ctrl:SectionCard Title="{x:Static res:Strings.Section_Updates}"
+                                      Icon="{StaticResource IconRefresh}">
+                        <StackPanel>
+                            <Border x:Name="UpdateBannerBorder"
+                                    Visibility="Collapsed"
+                                    BorderBrush="{StaticResource CyanBrush}"
+                                    BorderThickness="1"
+                                    Background="{StaticResource BgDeepBrush}"
+                                    CornerRadius="4"
+                                    Padding="14,10"
+                                    Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="UpdateBannerText"
+                                                   FontFamily="{StaticResource FontUi}"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource CyanBrush}"
+                                                   TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="UpdateBannerProgressText"
+                                                   Style="{StaticResource MutedHintText}"
+                                                   TextWrapping="Wrap"
+                                                   Visibility="Collapsed"
+                                                   Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <Button x:Name="UpdateBannerInstallButton"
+                                                Content="{x:Static res:Strings.Button_InstallUpdate}"
+                                                Style="{StaticResource MozaButtonPrimary}"
+                                                Click="UpdateBanner_Install_Click"
+                                                Margin="0,0,8,0"/>
+                                        <Button x:Name="UpdateBannerRestartButton"
+                                                Content="{x:Static res:Strings.Button_RestartSimHub}"
+                                                Style="{StaticResource MozaButtonPrimary}"
+                                                Click="UpdateBanner_Restart_Click"
+                                                Visibility="Collapsed"
+                                                Margin="0,0,8,0"/>
+                                        <Button x:Name="UpdateBannerOpenButton"
+                                                Content="{x:Static res:Strings.Button_OpenReleaseNotes}"
+                                                Click="UpdateBanner_OpenNotes_Click"
+                                                Margin="0,0,8,0"/>
+                                        <Button x:Name="UpdateBannerSkipButton"
+                                                Content="{x:Static res:Strings.Button_SkipThisVersion}"
+                                                Click="UpdateBanner_Skip_Click"
+                                                Margin="0,0,8,0"/>
+                                        <Button x:Name="UpdateBannerDismissButton"
+                                                Content="{x:Static res:Strings.Button_DismissUpdate}"
+                                                Click="UpdateBanner_Dismiss_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" MinHeight="40"/>
+                                    <RowDefinition Height="Auto" MinHeight="40"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="{x:Static res:Strings.Label_ReleaseChannel}" Style="{StaticResource SliderLabel}"/>
+                                <ComboBox Grid.Column="1" x:Name="UpdateChannelCombo"
+                                          VerticalAlignment="Center" Margin="0,0,28,0"
+                                          SelectionChanged="UpdateChannelCombo_SelectionChanged"
+                                          DropDownOpened="UpdateChannelCombo_DropDownOpened"/>
+                                <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Label_FollowBetaChannel}" Style="{StaticResource SliderLabel}"/>
+                                <ctrl:OffOnToggle Grid.Row="1" Grid.Column="1" x:Name="FollowBetaToggle" VerticalAlignment="Center"
+                                          Click="FollowBeta_Click"/>
+                                <TextBlock Grid.Column="2" Text="{x:Static res:Strings.Label_CheckForUpdates}" Style="{StaticResource SliderLabel}"/>
+                                <ctrl:OffOnToggle Grid.Column="3" x:Name="UpdateCheckEnabledToggle" VerticalAlignment="Center"
+                                          Click="UpdateCheckEnabled_Click"/>
+                                <Button Grid.Row="1" Grid.Column="2" x:Name="UpdateCheckNowButton"
+                                        Content="{x:Static res:Strings.Button_CheckNow}"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        Click="UpdateCheckNow_Click"/>
+                                <TextBlock Grid.Row="1" Grid.Column="3" x:Name="UpdateLastCheckedText"
+                                           Style="{StaticResource MutedHintText}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                    </ctrl:SectionCard>
+
+                    <ctrl:SectionCard Grid.Row="1" Title="{x:Static res:Strings.Section_Changelog}"
+                                      Icon="{StaticResource IconBook}">
+                        <RichTextBox x:Name="ChangelogBox"
+                                     IsReadOnly="True"
+                                     IsDocumentEnabled="True"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="{StaticResource TextDimBrush}"
+                                     FontFamily="{StaticResource FontUi}"
+                                     FontSize="13"
+                                     Padding="0"
+                                     VerticalScrollBarVisibility="Auto"/>
+                    </ctrl:SectionCard>
+                </Grid>
             </TabItem>
 
             <TabItem x:Name="HelpTab" Header="{x:Static res:Strings.TabHeader_Help}">

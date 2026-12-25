@@ -406,7 +406,7 @@ namespace Azom.UI
                 $"Bite point:     {(plugin.CurrentClutchBitePointPct < 0 ? "—" : plugin.CurrentClutchBitePointPct + "%")} " +
                 $"({biteSource}{(biteChosen != biteSource ? ", chosen " + biteChosen : "")}) = " +
                 $"{BitePct(biteOutput)} clutch pedal output = {BitePct(biteTravel)} travel; " +
-                $"manual {BitePct(plugin.ClutchBiteManualPct)}");
+                $"manual {BitePct(plugin.ClutchBiteManualPct)}; calibrating {plugin.ClutchCalibrationOn}");
             for (int i = 0; i < devs.Count; i++)
             {
                 var d = devs[i];
@@ -565,7 +565,8 @@ namespace Azom.UI
                     $"curve={(cfg.HardwareCurveY != null ? string.Join("/", cfg.HardwareCurveY.Select(v => v.ToString("F0", CultureInfo.InvariantCulture))) : "—")}");
                 sb.AppendLine(
                     $"             pedalFeel: deadzone={cfg.DeadzoneKg.ToString("0.0#", CultureInfo.InvariantCulture)}kg " +
-                    $"maxForce={cfg.MaxForceKg.ToString("F0", CultureInfo.InvariantCulture)}kg " +
+                    $"maxForce={cfg.MaxForceKg.ToString("F0", CultureInfo.InvariantCulture)}kg" +
+                    $"{(MBoosterCurveMath.IsMaxForceUncapped(cfg, d.AxisRole(a)) ? "(max)" : "")} " +
                     $"travel={FmtMm(cfg.TravelStartMm)}..{FmtMm(cfg.TravelEndMm)} " +
                     $"endstop={FmtRaw(cfg.EndstopFrontStiffness)}/{FmtRaw(cfg.EndstopEndStiffness)} " +
                     $"friction={FmtPct(cfg.NaturalFrictionPct)} " +

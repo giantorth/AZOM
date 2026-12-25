@@ -14,7 +14,8 @@ namespace Azom.Integration.ControlDash
     /// and what it was learned for, the live clutch against the bite point, what a
     /// standing start still needs, and the last launch; and "MOZA Clutch Bite Point
     /// Mini" — just the state and the clutch bar, shown only from the moment a
-    /// standing start can be measured until its result has been shown.
+    /// standing start can be measured until its result has been shown, and all the
+    /// while an mBooster clutch is calibrated.
     /// </summary>
     internal static class BitePointDashBuilder
     {
@@ -52,9 +53,10 @@ namespace Azom.Integration.ControlDash
         // ── Full overlay ────────────────────────────────────────────────────
 
         private const int W = 540, H = 208, Pad = 16;
-        private const int PillW = 216, PillH = 30, PillX = W - Pad - PillW, PillY = 10;
         private const int LeftW = 254;
         private const int ChecksX = 290, ChecksTop = 48, CheckH = 21;
+        // Calibration state, in line with the checks.
+        private const int StateY = 10, StateH = 30;
 
         /// <summary>The full overlay djson for the current UI culture.</summary>
         internal static string Build()
@@ -62,10 +64,9 @@ namespace Azom.Integration.ControlDash
             var items = new JArray
             {
                 Rect("Card", 0, 0, W, H, CardColor, radius: 12),
-                Text("Title", Pad, 8, PillX - Pad - 8, 34, Strings.Section_ClutchBitePoint, 16, TextColor, bold: true),
-                Rect("State.Background", PillX, PillY, PillW, PillH, BtnColor, radius: PillH / 2),
-                StateDot(PillX + 12, PillY + (PillH - 10) / 2, 10),
-                StateText(PillX + 30, PillY, PillW - 38, PillH, 15),
+                Text("Title", Pad, 8, ChecksX - Pad - 8, 34, Strings.Section_ClutchBitePoint, 16, TextColor, bold: true),
+                StateDot(ChecksX, StateY + (StateH - 10) / 2, 10),
+                StateText(ChecksX + 18, StateY, W - Pad - ChecksX - 18, StateH, 15),
                 Value(Pad, 46, LeftW, 58, 44, align: 0),
                 Scope(Pad, 104, LeftW, 24, 16, Strings.BiteCal_CarCalibrated, Strings.BiteCal_GameCalibrated),
                 LastLaunch(Pad, 130, LeftW, 22, 14),
@@ -97,11 +98,13 @@ namespace Azom.Integration.ControlDash
             };
             AddAll(children, ClutchBar(MiniPad, 20, MiniW - 2 * MiniPad, 8, 2));
 
-            // Hidden while Not ready / Waiting: shown from Ready through the launch's result.
+            // Hidden while Not ready / Waiting, unless an mBooster clutch is being
+            // calibrated: shown from Ready through the launch's result. With that
+            // calibration off the state stays Not ready.
             var mini = Layer("Mini", 0, 0, MiniW, MiniH, children);
             mini["Bindings"] = new JObject
             {
-                ["Visible"] = Js("Visible", StateVar + "return " + string.Join(" || ",
+                ["Visible"] = Js("Visible", StateVar + "return " + Prop("ClutchBitePointCalibrating") + " == true || " + string.Join(" || ",
                     new[] { BitePointCalState.Armed, BitePointCalState.Releasing, BitePointCalState.Captured, BitePointCalState.TooFast }
                         .Select(s => "s == " + JsStr(s.ToString()))) + ";"),
             };

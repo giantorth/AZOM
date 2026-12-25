@@ -48,7 +48,7 @@ Requires **SimHub 9.12.0+**.
 
 Screen-by-screen walkthrough: **[Install the Plugin](https://giant.orth.cc/guides/install-the-plugin/)** → **[Add Your Device](https://giant.orth.cc/guides/add-your-device/)**. On Linux, start with **[Linux Setup](https://giant.orth.cc/guides/linux-setup/)**.
 
-**Development builds.** Every open pull request publishes per-commit pre-release builds on the [releases page](https://github.com/giantorth/AZOM/releases). Easier: in the plugin, open **Options › Updates** and pick the PR in the release-channel dropdown to install and track it. Expect bugs or broken features — use the stable release if you need something reliable.
+**Development builds.** Every open pull request publishes per-commit pre-release builds on the [releases page](https://github.com/giantorth/AZOM/releases). Easier: in the plugin, open the **Updates** tab and pick the PR in the release-channel dropdown to install and track it. Expect bugs or broken features — use the stable release if you need something reliable.
 
 ## Guides
 

@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Opções</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Ajuda</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Desconectado</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ATUALIZAR</value></data>
@@ -173,16 +172,17 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>Excluir efeito</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>Efeito personalizado</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LER DO DISPOSITIVO</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>CONFIGURAÇÕES</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Geral</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Jogos</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Háptica</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Avançado</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Aplicar configurações do perfil ao iniciar</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRIA DO PAINEL</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Enviar painel ao conectar</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Baixar painéis do volante</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostrar todas as abas (avançado)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>DEFINIÇÕES DE DISPOSITIVO</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostrar todas as abas</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>REIMPLANTAR TODAS AS DEFINIÇÕES</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Gravadas {0} de {1} definições para o PID {2}. Reinicie o SimHub para carregá-las.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>REDEFINIR</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>LIMPAR TODAS AS CONFIGURAÇÕES E PERFIS</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Isto redefinirá todas as configurações e perfis do plugin para os padrões.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>ENVIO DE PAINEL</value></data>
@@ -270,7 +270,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>instalação anterior pendente — reinicie o SimHub primeiro</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>não foi possível gravar na pasta do plugin</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ATUALIZAÇÕES</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// notificador de atualizações no plugin</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ENTRADA</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>SAÍDA</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>CAPACIDADE</value></data>
@@ -442,7 +441,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// o que o volante mostra após o tempo de inatividade</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Velocidade</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Cor</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>IDIOMA</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Idioma</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Requer reinício após a alteração.</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>Importar preset do PitHouse</value></data>
@@ -935,9 +933,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Travamento de roda</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Modo streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Ponto de engate automático</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Antes do ponto de engate (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Depois do ponto de engate (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Fim do curso (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Configuração inicial</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Base do volante</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedais</value></data>
@@ -964,7 +959,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Última largada {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Sucesso · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Ponto de acoplamento da embreagem MOZA Mini</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Mostra a barra da embreagem só enquanto uma largada parada pode ser medida e, depois, o resultado dela.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Mostra a barra da embreagem só enquanto uma largada parada pode ser medida e, depois, o resultado dela. Permanece visível enquanto uma embreagem mBooster é calibrada.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Nova versão do painel do SimHub: {0}. Ao instalá-la, sua cópia atual fica guardada na pasta _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Carro ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Jogo ×{0}</value></data>
@@ -1184,5 +1179,17 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Trepidação (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Aspereza (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Força em repouso (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Carga do motor (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Influência do acelerador (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Máx.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Frequência da vibração como fração da rotação do motor. A 100 %, 3000 rpm dão 50 Hz; a 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Quantas vezes por segundo a embreagem agarra e patina; a vibração cresce e cede. 0 desativa a trepidação.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Quanto a vibração cai a cada vez que a embreagem patina. Com 0, ela se mantém constante.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Quedas aleatórias de força, como com revestimentos de embreagem gastos ou irregulares. 0 é suave.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Quanta vibração resta com o pedal parado, como ao avançar bem devagar. 100 mantém tudo, 0 a interrompe.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Quanto o acelerador aumenta a vibração da embreagem.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possível limitação térmica</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>O motor da base permaneceu no limite de {0}, então o force feedback pode ter sido reduzido nesta sessão.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Atualizações</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE ALTERAÇÕES</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalo de atualização do torque ao vivo</value></data>
 </root>

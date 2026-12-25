@@ -632,9 +632,7 @@ namespace Azom.UI
             // Pedal Feel — the curve the pedal gets, the automatic bite point
             // one included.
             SeedMBoosterAutoBite(fx);
-            float mf = fx?.MaxForceKg ?? -1;
-            MBoosterMaxForceSlider.Value = mf >= 0 ? mf : 200;
-            SetValueText(MBoosterMaxForceValue, MBoosterMaxForceSlider.Value.ToString("F0"));
+            ShowMBoosterMaxForce(fx);
             MBoosterRescaleEffectsEnable.IsChecked = _plugin.MBoosterRescaleEffects;
             bool frictionEnabled = fx?.NaturalFrictionEnabled ?? true;
             MBoosterNaturalFrictionEnable.IsChecked = frictionEnabled;

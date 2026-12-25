@@ -39,6 +39,10 @@ namespace Azom.Settings
         /// every tab uses the active device profile.</summary>
         public WheelGlobalLedSettings? GlobalLed { get; set; }
 
+        /// <summary>Wheelbase ambient LED settings. Absent: not taken over from the base's
+        /// profile yet (<c>DeviceProfileCoordinator.BaseAmbient</c>).</summary>
+        public BaseAmbientSettings? BaseAmbient { get; set; }
+
         /// <summary>FSR V1: the active built-in dashboard index (0..18), selected with the
         /// group-0x32 cmd-0x81 write and reported back by the wheel. Absent: 0.</summary>
         public int? Fsr1ActiveDashboard { get; set; }
@@ -68,7 +72,7 @@ namespace Azom.Settings
         [JsonIgnore]
         internal bool IsEmpty =>
             MzdashFolder == null && TelemetryEnabled == null && Sleep == null && Idle == null
-            && MultiDial == null && NaturalInertia == null && GlobalLed == null
+            && MultiDial == null && NaturalInertia == null && GlobalLed == null && BaseAmbient == null
             && Fsr1ActiveDashboard == null && Cm1ActiveDashboard == null && IdleDashboard == null
             && IdleDashboardIndex == null && IdleDashboardWhenNotDriving == null && ExtensionDrained == null;
     }

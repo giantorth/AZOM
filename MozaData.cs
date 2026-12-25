@@ -212,6 +212,21 @@ namespace Azom
 
         public void ResetLiveTorquePeak() => LiveTorquePeakDeviation = 0;
 
+        // Bumped per live-torque reply; paces AzomPlugin.PollLiveTorque.
+        public volatile int LiveTorqueReplies;
+
+        // Largest |torque| since the last TakeLiveTorqueWindowPeakNm(), in wire
+        // counts; -1 = no reply since.
+        private int _liveTorqueWindowPeak = -1;
+
+        /// <summary>Peak torque in Nm since the previous call, or the latest reading
+        /// when no reply arrived in between. Single consumer: the torque history.</summary>
+        public double TakeLiveTorqueWindowPeakNm()
+        {
+            int dev = System.Threading.Interlocked.Exchange(ref _liveTorqueWindowPeak, -1);
+            return dev >= 0 ? dev / 10.0 : LiveTorqueNm;
+        }
+
         // AB9 status registers, read off the AB9's own pipe on group 0x2B (dev 0x12).
         // Only the ones that carry data: the wheelbase's mosfet/motor/torque registers
         // reply a constant zero on an AB9 and aren't asked. NoAb9Reading = never
@@ -1196,6 +1211,9 @@ namespace Azom
                     if (torqueDev > LiveTorquePeakDeviation
                         && torqueDev <= LiveTorqueMaxPlausibleDeviation)
                         LiveTorquePeakDeviation = torqueDev;
+                    if (torqueDev > System.Threading.Volatile.Read(ref _liveTorqueWindowPeak))
+                        System.Threading.Volatile.Write(ref _liveTorqueWindowPeak, torqueDev);
+                    LiveTorqueReplies++;
                     break;
 
                 // AB9 status registers (diagnostic). Routed here only from the AB9

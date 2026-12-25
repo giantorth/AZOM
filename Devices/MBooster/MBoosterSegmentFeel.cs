@@ -157,17 +157,23 @@ namespace Azom.Devices.MBooster
         // From a point to the nearest of a range.
         private static double Distance(double v, double lo, double hi) => v < lo ? lo - v : v > hi ? v - hi : 0;
 
+        /// <summary>Build-up's share (0..1) of an effect's strength.</summary>
+        /// <param name="near01">As <see cref="TryReach"/> gives it.</param>
+        public static double BuildUp(MBoosterSegmentEffect e, double near01)
+        {
+            double build = Pct(e.BuildUpPct);
+            return 1 - build + build * near01 * near01 * (3 - 2 * near01);
+        }
+
         /// <summary>Effect strength (0..1) before the motor ceiling.</summary>
         /// <param name="moving01">1 while the pedal moves, 0 held still.</param>
         /// <param name="torque01">Engine torque on the clutch: 0 in neutral.</param>
         public static double Strength(MBoosterSegmentEffect e, double near01, double moving01, double torque01)
         {
-            double build = Pct(e.BuildUpPct);
-            double eased = near01 * near01 * (3 - 2 * near01);
             double hold = Pct(e.HoldPct);
             double load = Pct(e.EngineLoadPct);
             return Pct(e.IntensityPct)
-                * (1 - build + build * eased)
+                * BuildUp(e, near01)
                 * (hold + (1 - hold) * moving01)
                 * (1 - load + load * torque01);
         }

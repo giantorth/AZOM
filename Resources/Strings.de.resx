@@ -10,7 +10,6 @@
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Optionen</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Hilfe</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Getrennt</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>AKTUALISIEREN</value></data>
@@ -153,16 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Auslöseschwelle</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Vibrationsabklingen</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>VOM GERÄT LESEN</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>EINSTELLUNGEN</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Spiele</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Haptik</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Profil-Einstellungen beim Start anwenden</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD-TELEMETRIE</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Dashboard beim Verbinden hochladen</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Dashboards vom Lenkrad herunterladen</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Alle Registerkarten anzeigen (erweitert)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>GERÄTEDEFINITIONEN</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Alle Registerkarten anzeigen</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>ALLE DEFINITIONEN NEU BEREITSTELLEN</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>{0} von {1} Definitionen für PID {2} geschrieben. SimHub neu starten, um sie zu übernehmen.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>ZURÜCKSETZEN</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ALLE EINSTELLUNGEN &amp; PROFILE LÖSCHEN</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Damit werden alle Plugin-Einstellungen und Profile auf ihre Standardwerte zurückgesetzt.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>DASHBOARD-UPLOAD</value></data>
@@ -250,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>vorherige Installation steht aus — SimHub zuerst neu starten</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>kein Schreibzugriff auf den Plugin-Ordner</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>AKTUALISIERUNGEN</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// Update-Benachrichtigung im Plugin</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>EINGEHEND</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>AUSGEHEND</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>KAPAZITÄT</value></data>
@@ -422,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// was das Lenkrad nach Ablauf der Leerlaufzeit anzeigt</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Farbe</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>SPRACHE</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Erfordert einen Neustart nach der Änderung.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
@@ -936,9 +934,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Radblockade</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Streamer-Modus</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Automatischer Schleifpunkt</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Vor dem Schleifpunkt (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Nach dem Schleifpunkt (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Ende des Pedalwegs (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Einrichtung</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Lenkradbasis</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedale</value></data>
@@ -965,7 +960,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Letzter Start {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Erfolg · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>MOZA Kupplungs-Schleifpunkt Mini</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Zeigt die Kupplungsleiste nur, solange ein Start aus dem Stand gemessen werden kann, danach dessen Ergebnis.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Zeigt die Kupplungsleiste nur, solange ein Start aus dem Stand gemessen werden kann, danach dessen Ergebnis. Bleibt sichtbar, während eine mBooster-Kupplung kalibriert wird.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Neue SimHub-Dashboard-Version: {0}. Bei der Installation bleibt deine aktuelle Kopie im Ordner _Backups erhalten.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Fahrzeug ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Spiel ×{0}</value></data>
@@ -1185,5 +1180,17 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Rupfen (%)</value></data>
   <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Rauheit (%)</value></data>
   <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Stärke bei Stillstand (%)</value></data>
-  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Motorlast (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Gaseinfluss (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Max.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Vibrationsfrequenz als Anteil der Motordrehzahl. Bei 100 % ergeben 3000 U/min 50 Hz, bei 50 % 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Wie oft pro Sekunde die Kupplung greift und rutscht; die Vibration schwillt dabei an und lässt nach. 0 schaltet das Rupfen aus.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Wie stark die Vibration bei jedem Rutschen der Kupplung abfällt. Bei 0 bleibt sie gleichmäßig.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Zufällige Einbrüche der Stärke, wie bei verschlissenen oder unebenen Kupplungsbelägen. 0 ist glatt.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Wie viel Vibration bleibt, wenn das Pedal still gehalten wird, etwa beim Kriechen. 100 behält alles, 0 stoppt sie.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Wie stark die Gaspedalstellung die Kupplungsvibration verstärkt.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Mögliche thermische Drosselung</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Der Motor der Wheelbase blieb an seiner Grenze von {0}, daher wurde das Force Feedback in dieser Sitzung möglicherweise reduziert.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Aktualisierungen</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>ÄNDERUNGSPROTOKOLL</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Aktualisierungsintervall des Live-Drehmoments</value></data>
 </root>
