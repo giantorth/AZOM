@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices;
+using Azom.Devices.MBooster;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// One pedal a Pedals preset can be imported into — a (controller, HID axis)
@@ -117,7 +117,7 @@ namespace MozaPlugin.UI.Import
                     ++shown;
                     var role = c.AxisRole(axis, s);
                     string pedalPart = multiplePedals
-                        ? $"{deviceLabel} — {string.Format(global::MozaPlugin.Resources.Strings.Label_PedalAxis, shown)}"
+                        ? $"{deviceLabel} — {string.Format(global::Azom.Resources.Strings.Label_PedalAxis, shown)}"
                         : deviceLabel;
                     bool passive = types != null && axis < types.Length && types[axis] == 2;
 
@@ -125,7 +125,7 @@ namespace MozaPlugin.UI.Import
                     // "Brake · ABS"; the pedal number disambiguates two pedals
                     // sharing a role.
                     string rowPrefix = RoleName(role);
-                    if (multiplePedals) rowPrefix += $" — {string.Format(global::MozaPlugin.Resources.Strings.Label_PedalAxis, shown)}";
+                    if (multiplePedals) rowPrefix += $" — {string.Format(global::Azom.Resources.Strings.Label_PedalAxis, shown)}";
 
                     targets.Add(new MBoosterImportTarget(
                         c, axis, role, $"{pedalPart} · {RoleName(role)}", rowPrefix, passive));
@@ -667,7 +667,7 @@ namespace MozaPlugin.UI.Import
 
                 MBoosterUiConstants.ForceRanges(true,
                     out float mfMin, out float mfMax, out float dzMin, out float dzMax);
-                float? dz = dzRaw.HasValue ? (float)Math.Round(Clamp(dzRaw.Value, dzMin, dzMax), 1) : (float?)null;
+                float? dz = dzRaw.HasValue ? (float)Math.Round(Clamp(dzRaw.Value, dzMin, dzMax), MBoosterUiConstants.DeadzoneDecimals) : (float?)null;
                 // Whole kg, like the Max Force slider.
                 float? mf = mfRaw.HasValue ? (float)Math.Round(Clamp(mfRaw.Value, mfMin, mfMax)) : (float?)null;
 
@@ -675,8 +675,8 @@ namespace MozaPlugin.UI.Import
                 {
                     float v = dz.Value;
                     Add("Deadzone (kg)",
-                        _read.DeadzoneKg < 0 ? "(unset)" : _read.DeadzoneKg.ToString("F1", CultureInfo.InvariantCulture),
-                        v.ToString("F1", CultureInfo.InvariantCulture), _read.DeadzoneKg != v, c => c.DeadzoneKg = v);
+                        _read.DeadzoneKg < 0 ? "(unset)" : _read.DeadzoneKg.ToString("0.0#", CultureInfo.InvariantCulture),
+                        v.ToString("0.0#", CultureInfo.InvariantCulture), _read.DeadzoneKg != v, c => c.DeadzoneKg = v);
                 }
                 if (mf.HasValue)
                 {

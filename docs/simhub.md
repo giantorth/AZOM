@@ -69,7 +69,9 @@ this.AddAction("MyPlugin.DoSomething", (a, b) => { ... });
 
 ### Published names
 
-`AddAction` / `AttachDelegate` (the `IPlugin` extensions) register under `PluginManager.GetName(name, typeof(T))` = `typeof(T).Name + "." + name`. `[PluginName]` plays no part, so the MOZA plugin's `AZOM.FfbStrengthUp` is published as **`MozaPlugin.AZOM.FfbStrengthUp`**. `TriggerAction(name)` silently ignores unknown names and does not check `Hidden`. The extension drops any `actionEnd` callback: a triggered action is one atomic call.
+`AddAction` / `AttachDelegate` (the `IPlugin` extensions) register under `PluginManager.GetName(name, typeof(T))` = `typeof(T).Name + "." + name`. `[PluginName]` plays no part, so the MOZA plugin's `FfbStrengthUp` is published as **`AzomPlugin.FfbStrengthUp`** (AZOM 1.x registered `AZOM.FfbStrengthUp` on class `MozaPlugin`: **`MozaPlugin.AZOM.FfbStrengthUp`**). `TriggerAction(name)` silently ignores unknown names and does not check `Hidden`; name lookups are case-insensitive. The extension drops any `actionEnd` callback: a triggered action is one atomic call.
+
+**Aliases.** `PluginManager.AttachDelegate(name, shortAlias, pluginType, …)` also stores the delegate under `shortAlias` verbatim (no type prefix), always hidden; `GetPropertyValue` ignores `IsHidden`, so the alias resolves everywhere a name is looked up. Actions have no alias parameter, but `PluginManager.AddAction(name, pluginType, start, end, hidden)` takes any `Type`, not only an `IPlugin`: only `Type.Name` and `[PluginName]` are read. The plugin publishes its 1.x names this way (`Integration/Common/SimHubRegistrar.cs`): every property and action also answers to `MozaPlugin.AZOM.<name>`, hidden, the actions through the marker type `Azom.Legacy.MozaPlugin`.
 
 ## Dash Studio Dashboards (`.djson`)
 
@@ -112,23 +114,24 @@ Web dash (phone/tablet): `Web/controls.js` `renderButtonItem` sends `pressed`/`r
 
 ### MOZA control dashboard
 
-`Integration/ControlDash/ControlDashBuilder.cs` generates "MOZA Wheelbase Control" from `BaseSettingCatalog`. Each setting is one row: label, then `◄◄` `◄` value `►` `►►` → `MozaPlugin.AZOM.<Name>{DownCoarse,Down,Up,UpCoarse}`; toggles → `<Name>Toggle`. Labels are in the plugin's UI language. Rows are hidden when the property reads -1. Buttons are disabled while `AZOM.BaseConnected` is false, and step buttons are also disabled at the setting's bounds; settings with live bounds (`MinFor`/`MaxFor`: EQ band mode, curve X neighbours) publish them as `AZOM.<Name>Min` / `AZOM.<Name>Max`.
+`Integration/ControlDash/ControlDashBuilder.cs` generates "MOZA Wheelbase Control" from `BaseSettingCatalog`. Each setting is one row: label, then `◄◄` `◄` value `►` `►►` → `AzomPlugin.<Name>{DownCoarse,Down,Up,UpCoarse}`; toggles → `<Name>Toggle`. Labels are in the plugin's UI language. Rows are hidden when the property reads -1. Buttons are disabled while `AzomPlugin.BaseConnected` is false, and step buttons are also disabled at the setting's bounds; settings with live bounds (`MinFor`/`MaxFor`: EQ band mode, curve X neighbours) publish them as `AzomPlugin.<Name>Min` / `AzomPlugin.<Name>Max`.
 
-- **FFB Equalizer:** a vertical `LinearGaugeItem` (`GaugeOrientation` 1, `GaugeAlignment` 0 = fill from the bottom) per band with ▲▲ ▲ / ▼ ▼▼, in frequency order. Two layers: 10-band (scale 500 %) and 6-band (400 %), switched on `AZOM.Equalizer7 >= 0`.
+- **FFB Equalizer:** a vertical `LinearGaugeItem` (`GaugeOrientation` 1, `GaugeAlignment` 0 = fill from the bottom) per band with ▲▲ ▲ / ▼ ▼▼, in frequency order. Two layers: 10-band (scale 500 %) and 6-band (400 %), switched on `AzomPlugin.Equalizer7 >= 0`.
 - **FFB Output Curve:** a plot of (0,0) → points 1–4 → (100, Y5), drawn as rectangles whose `Left`/`Top` are bound to the point properties (no line item exists), plus one card per point: ◄ ► = input (X), ▼ ▲ = output (Y). Point 5 is output-only. X steps are clamped 1 unit inside the neighbouring points, as the curve editor's drag is.
 - Roboto has no ▲►▼◄; arrow glyphs use Cousine, which is also in `DashFonts` (the web dash serves `DashFonts` through `/FontFaces.css`).
 
 ### MOZA clutch bite point overlays
 
-`Integration/ControlDash/BitePointDashBuilder.cs` generates two display-only overlays (`IsOverlay` and `EnableClickThroughOverlay` true; black dashboard background, transparent screen, as the stock overlays): "MOZA Clutch Bite Point" (540×208) and "MOZA Clutch Bite Point Mini" (225×33: state, calibration count and clutch bar in one layer whose `Visible` is bound to `Armed`, `Releasing`, `Captured` or `TooFast`, so it is blank while `NotReady` or `Waiting`). They read the `AZOM.ClutchBitePoint*` properties:
+`Integration/ControlDash/BitePointDashBuilder.cs` generates two display-only overlays (`IsOverlay` and `EnableClickThroughOverlay` true; black dashboard background, transparent screen, as the stock overlays): "MOZA Clutch Bite Point" (540×208) and "MOZA Clutch Bite Point Mini" (225×33: state, calibration count and clutch bar in one layer whose `Visible` is bound to `Armed`, `Releasing`, `Captured` or `TooFast`, so it is blank while `NotReady` or `Waiting`, or to `ClutchBitePointCalibrating`, which keeps it up throughout an mBooster calibration). They read the `AzomPlugin.ClutchBitePoint*` properties:
 
 | Property | Value |
 |---|---|
 | `ClutchBitePoint` | bite point in use, 0–100; -1 uncalibrated |
 | `ClutchBitePointCalibration` | `BitePointCalState`: `NotReady`, `Waiting`, `Armed`, `Releasing`, then `Captured` or `TooFast` for 5 s after a launch kept or skipped |
+| `ClutchBitePointCalibrating` | mBooster clutch calibration is on (`ClutchBitePointCalibrateOn` / `Off` / `Toggle` actions); with an mBooster clutch and this off, the state stays `NotReady` |
 | `ClutchBitePointScope` / `ClutchBitePointSamples` | `Car`, `Game` or `""`; samples behind the value |
 | `ClutchBitePointClutch` | clutch the calibration reads, 0–100; -1 none |
-| `ClutchBitePointInGame` / `HasClutch` / `InGear` / `Stopped` / `ClutchIn` | standing-start conditions on the last data tick, `Stopped` = below 0.5 km/h for 1 s (a spin passes through zero speed); all true = `Armed` |
+| `ClutchBitePointInGame` / `HasClutch` / `InGear` / `Stopped` / `ClutchIn` | standing-start conditions on the last data tick, `Stopped` = below 0.5 km/h for 1 s (a spin passes through zero speed); all true = `Armed` (an mBooster clutch: only while calibrating) |
 | `ClutchBitePointLastSample` / `LastRate` / `LastSkipped` | last launch for the current game and car: bite %, release %/s, too fast to count; -1 / false when none |
 
 ### Install
@@ -201,7 +204,7 @@ From `SimHubWPF.exe` (`MainWindow`) and `SimHub.Plugins.dll` (`PluginManager`), 
 - **Reloads.** A game switch, or enabling/disabling plugins (settings, or the New plugins dialog), runs `PluginManager.End(finalize: false)` and then builds a **new** `PluginManager` with new plugin instances, all in the same process. The list of user plugins is built once at startup (`MainWindow.LoadData` → `InitModel`), so a DLL added later can't be enabled before a restart. `DevicesPlugin` is `IReusable`: it loads devices and evaluates `IDeviceExtensionFilter`s once per process, so extensions attached under one plugin set stay through later reloads.
 - **`PluginManager.GetInstance()`** (public static) returns the current manager, set at the start of its init. **`GetPlugins<IPlugin>()`** lists the enabled plugin instances; it is empty on a new manager until every plugin is constructed, and complete before the first `Init`.
 
-The MOZA plugin calls `RequestApplicationExit(true)` from `MozaPlugin.RestartSimHub()`, called automatically once an in-app update install succeeds; the update banner's "Restart SimHub" button is the fallback if that request can't be issued.
+The MOZA plugin calls `RequestApplicationExit(true)` from `AzomPlugin.RestartSimHub()`, called automatically once an in-app update install succeeds; the update banner's "Restart SimHub" button is the fallback if that request can't be issued.
 
 ## Profile System (`SimHub.Plugins.ProfilesCommon`)
 
@@ -514,6 +517,21 @@ Key fields:
 - `TypeName` — Hardware communication protocol. `"LedsStandardHIDProtocol"` sends LED colors over HID reports. For virtual devices with no real HID hardware, use a placeholder `Vid`/`Pid` (e.g. `0x9999`) that won't match any real device; the HID path then stays idle while the virtual `ILedDeviceManager` injection handles the LED pipeline.
 - `.shdp` files are installed via SimHub's device import UI (not copied to `StandardDevicesTemplatesUser/`).
 
+#### Instance limit
+
+How many instances of one definition the user can add is fixed by the descriptor ctor (`SimHub.Plugins.dll` 9.13.11, obfuscated `킒.킁`):
+
+```csharp
+bool flag = true;
+if (descriptorContent.NeedHardwareInterface)
+    flag &= HardwareInterface.HardwareInterface.CanHaveMultipleInstances();   // + GSI serial-number setting for "gsisimos"
+if (descriptorContent.ScreenFeature.IsEnabled)
+    flag &= ScreenFeature.ScreenDescriptor.CanHaveMultipleInstances();
+MaximumInstances = flag ? 99 : 1;
+```
+
+`LedsStandardHIDProtocol.CanHaveMultipleInstances()` returns `IsSerialNumberPickerEnabled`, so a HID definition without the serial picker allows one instance. The picker lists the HID devices matching the definition's VID/PID, so it only tells devices apart when each has its own HID device. A MOZA wheel rim has none: the HID device is the wheelbase's, the same for every rim. Two rims of one model therefore need two definitions (two `DescriptorUniqueId`s), not two instances of one — see [`multi-wheel-same-model.md`](multi-wheel-same-model.md).
+
 #### Device picture (`thumbnail.png`)
 
 The picture SimHub shows for a Device Builder profile is **not** a `device.json` field — it is a
@@ -593,7 +611,7 @@ RPM per LED (percent of `CarSettings_CurrentDisplayedRPMPercent`; G/R/M = `#00FF
 Mapping, and where it differs:
 
 - RPM → `RPMSegments`, one single-LED segment per LED, `RpmMode` 0. Blinking follows the car's redline instead of Pit House's fixed percentage, and runs in top gear too (`BlinkOnLastGear`).
-- ABS / TC / DRS / flags / limiter → the matching SimHub status effect. Wheel lock has no SimHub effect, so a `CustomStatus` reads `isnull([MozaPlugin.AZOM.WheelLockup], 0)`.
+- ABS / TC / DRS / flags / limiter → the matching SimHub status effect. Wheel lock has no SimHub effect, so a `CustomStatus` reads `isnull([AzomPlugin.WheelLockup], 0)`.
 - Lower `priority` is taken to win (ABS over flags, limiter over RPM), so the list is written in reverse.
 - `whether_single_color` effects carry a `blinkInterval` (50/100 ms, 0 on some), but nothing marks them as blinking, unlike `whether_blink_color`; they are shipped solid. The base limiter's `blinkMode` 3 (wheels: 1) is undecoded and shipped as the same blue/red blink.
 - TC uses the majority pink. CM1 has no preset and gets CM2's (same 16-LED bar); its device.json declares no segments, so the dash kind assumes 3-LED flag segments.
@@ -930,6 +948,12 @@ Two consequences worth knowing:
 
 The folder survives orphaning: SimHub deletes it only when the user removes the device, so settings belonging to a `DeviceTypeID` that no longer resolves stay readable indefinitely. That is what makes a plugin-side migration off a retired device identity possible — see [`docs/DEVELOPMENT.md`](DEVELOPMENT.md#device-extensions-devices) § Migrating off the pre-1.6 wheelbase devices.
 
+**An instance whose definition is gone becomes a hidden orphan** (`DevicesPlugin.LoadDevices`, 9.13.11). SimHub logs `Unknown device type: <DeviceTypeID> <DeviceTypeName>`, keeps the instance in `OrphansIndexInstances` and writes it back into `index.json` on every save, but doesn't list it. So the user can't see or remove it, and it loads again once the definition is back. A plugin that deletes one of its definitions should therefore only do so when no instance of it is left in the roster.
+
+**A feature block dropped from a definition takes its settings with it** (9.13.11). The instance still loads, but `CompositeDeviceInstance.GetSettings` serializes only the children that exist, so SimHub's next save writes `settings.json` without that `CompositeCode` — removing `HapticsFeature` deletes the whole ShakeIt effect tree. The file still has the section until that save, and a device extension's `SetSettings` runs during load, before it (`ConverterExtensions.ConvertToInstance`, 9.13.11: sub-device settings, then extension settings, then `Init`), so an extension can read the file there and carry the section in its own settings.
+
+**Device names.** SimHub's device Rename sets `DeviceInstance.CustomName`, saved as `"CustomName"` in the instance's `settings.json`. `MainDisplayName` (what SimHub shows) is `CustomName`, else `AutomaticName` (set by a few built-in device types), else the definition's name.
+
 ### Gotchas and Practical Notes
 
 **`LedModuleDevice.SetSettings()` KeyNotFoundException:** If a saved device instance exists in `PluginsData/Common/Devices/index.json` and SimHub throws `KeyNotFoundException` inside `LedModuleDevice.SetSettings()` on startup, the root cause is almost always `DeviceTypeID` in `defaults.json` being set to the device's own `StandardDeviceId` string instead of the base template GUID (e.g. `D8415EF5-1052-451F-916F-B286531AD0FE`). `LedModuleDevice.SetSettings()` uses that GUID to resolve handlers in an internal registry; an unrecognized string fails silently in loading but throws on the dictionary lookup inside `SetSettings()`. The error is non-fatal (device still connects) but LED effect profiles saved by the user fail to reload. Fix by using the base GUID as `DeviceTypeID`.
@@ -979,7 +1003,8 @@ The 10 Hz `DispatcherTimer` in the base is **UI preview only** (runs while the s
 - `ProcessEffects` runs every data tick, in game or not; with `Filter == null` the effect value 0..1 becomes `LastOutput` ×100. Unless `IsAllowedOutOfGame`, the base zeroes effects when not `GameRunning && !GamePaused && !GameInMenu && !Spectating`. Disabled containers return early without calling the effect, so effect-held state must be reset in an override.
 - `ShakeItProfile.AddEffect` runs `SetDefaults` → `LoadDefaultSettings` → `LoadDefaultPlatformSettings`, the last one ending in the channels provider's hook (also on Reset effect), which can seed per-channel activations through the public `SettingsStore.GetSettings<DeviceChannelActivationSettings>().Channels` dictionaries.
 - A `MotorsWithFrequency` channel's gain is `globalGain/100 × LastOutput/100 × effectiveGain/100`, maxed across effects; its frequency is the gain²-weighted mean of the effects' tone frequencies (`IToneRenderer.GetCurrentFrequency()`, which is also what the bass-shaker FMOD channel plays).
-- A per-frame frequency: with a `ToneOutput` (or subclass) the container gets a `ToneRenderer`, whose `GetCurrentFrequency()` returns `CustomEffect.TargetFrequency` when the effect (or any effect in its `EffectAggregator`) is a `CustomEffect` with one set; otherwise the `Frequency`→`HighFrequency` map. `CustomEffect` is public and unsealed with a public ctor, so a plugin effect can derive from it, override `GetEffectValue` and set `TargetFrequency` each frame (`MozaClutchEngineContainer`). Overriding the output's `GetEditControl`/`GetTitleControl` to return null hides the stock frequency controls, as SimHub's `NoToneOutput` does.
+- A per-frame frequency: with a `ToneOutput` (or subclass) the container gets a `ToneRenderer`, whose `GetCurrentFrequency()` returns `CustomEffect.TargetFrequency` when the effect (or any effect in its `EffectAggregator`) is a `CustomEffect` with one set; otherwise the `Frequency`→`HighFrequency` map. `CustomEffect` is public and unsealed with a public ctor, so a plugin effect can derive from it, override `GetEffectValue` and set `TargetFrequency` each frame (`MozaClutchEngineContainer`, `MozaClutchBitePointContainer`). Overriding the output's `GetEditControl`/`GetTitleControl` to return null hides the stock frequency controls, as SimHub's `NoToneOutput` does.
+- `ShakeItSettings.InitProfile` calls `SetDefaults` on every container at each profile load, and `EnsureOutputType` replaces an `Output` whose **exact** type isn't `T` with a fresh one. Changing a container's `T` therefore discards every saved output (tone, delay, channel group, export property) unless the container overrides `SetDefaults` to convert the old output first (`MozaClutchBitePointContainer`, `SingleToneOutput` → `MozaFiringToneOutput`).
 - The container reads its own tone through the public `Output` (9.13.8): `EffectsContainerBase<T>.SetDefaults` gives `Shakers` and `MotorsWithFrequency` a `T` (a `SingleToneOutput`'s `SingleToneRenderer.GetCurrentFrequency()` is its `Frequency`), and plain `Motors` a `VibrationOutput` with no tone (`MozaTractionControlContainer` falls back to its default there). SimHub's own `TCActiveEffectContainer` reads `Output` the same way.
 
 Two output-layer concepts that are easy to confuse:
@@ -1204,6 +1229,18 @@ receives the mixed motor values directly.
 Also implement **`IConnectableLedDeviceManager`** (`void EnsureConnected()`, one method) on the
 replacement manager. Without it, `StandardProtocolConnectionDevice.DataUpdate` calls
 `Manager.Display(6 × () => new Color[0], forceRefresh: false)` on **every tick**.
+
+**Dropping the connection sub-device (and its "Connection" tab).** `CompositeDeviceInstance.Devices`
+has a public setter; assigning a list without the connection device removes its tab and leaves no
+primary, so `DataUpdate` takes the uniform path with no `PrimaryDeviceMissing` gating. The motors
+output survives because the motors extension's driver lambda captured the connection device
+*object* at build time, not the list — but **swap its manager first**: `GetInstances()` yields
+`this` plus `Devices`, so once it's dropped nothing can find it. What the dropped device no longer
+does: `DataUpdate`/`SetSettings`/`End` (the composite iterates `Devices`), saving its settings, its
+`SerialPortCanBeScanned` busy-marking of the definition's VID/PID (the plugin's own Arduino-scan veto
+covers MOZA ports), and supplying the instance-level `GetDetectionDescriptor()` — used only by the
+"export template" path, which falls back to the descriptor's own; auto-detection reads the
+descriptor's `DetectionDescriptors`. Verified against the 9.13 decompile.
 
 #### The motors interface
 
@@ -1932,7 +1969,7 @@ public abstract class SerialOutputBase<TSettings> : MotionOutputBase<TSettings>
 `PreviewIcon` is bound as an `Image.Source` (Stretch Uniform, HighQuality scaling) beside the
 output's name, so it takes a pack URI: the stock outputs give their brand logo
 (`/SimHub.Plugins.Motion;component/Ressources/BrandYawVR.png`), `MozaHma150Output` a WPF
-`Resource` in the plugin (`/MozaPlugin;component/Integration/Motion/HMA150.png`).
+`Resource` in the plugin (`/AzomPlugin;component/Integration/Motion/HMA150.png`).
 
 Settings chain: `Simhub.Plugins.Motion.Models.OutputSettingsBase` →
 `ActuatorOrderingSettingsBase(bool allowParkPosition, int actuatorsCount = 8) : OutputSettingsBase,
@@ -2244,7 +2281,7 @@ what the geometry writes is what both read:
   capabilities); effects output degrees and mm, so it bounds the summed pose without scaling them.
   A change while running is eased in (`EffectiveLimit` moves at 5 units/s).
   `MotionIntegration.PresetAxisLimits` turns pitch, roll and heave on once per setup
-  (`MozaPluginSettings.MotionAxisLimitsPresetSetups`), at `MozaMotionController.TryAxisReach` (the
+  (`AzomPluginSettings.MotionAxisLimitsPresetSetups`), at `MozaMotionController.TryAxisReach` (the
   rig size and Max Available Stroke read from the controller; game-stream-0x22.md § Full control);
   an entry already on is kept, and afterwards they are the user's.
 

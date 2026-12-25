@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// Turns a SimHub item's data sources into mzdash <c>binding</c> entries.

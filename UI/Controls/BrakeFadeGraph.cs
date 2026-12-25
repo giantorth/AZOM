@@ -4,7 +4,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using MozaPlugin.Devices.MBooster;
+using Azom.Devices.MBooster;
+using static Azom.Devices.Haptics.HapticsMath;
 
 namespace MozaControls
 {
@@ -573,7 +574,5 @@ namespace MozaControls
             r.Inflate(by, 0);
             return r;
         }
-
-        private static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
     }
 }

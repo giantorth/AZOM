@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Add localized string keys to all MozaPlugin resx files + Strings.Designer.cs.
+Add localized string keys to all AzomPlugin resx files + Strings.Designer.cs.
 
 Input: a JSON file mapping each key to a dict of locale -> value. The English
 value lives under "en" (written to Resources/Strings.resx, the neutral file);
@@ -36,6 +36,7 @@ LOCALES = {
     "Strings.pt.resx": "pt",
     "Strings.qps-ploc.resx": "qps-ploc",
     "Strings.ru.resx": "ru",
+    "Strings.th.resx": "th",
     "Strings.vi.resx": "vi",
     "Strings.zh-Hans.resx": "zh-Hans",
 }

@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Pit House 1.4.2.7's pedal-face arc mm for the travel registers, which

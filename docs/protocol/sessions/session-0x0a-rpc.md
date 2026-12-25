@@ -70,7 +70,7 @@ do not validate ranges.
 
 ### Plugin entry point
 
-[`TelemetrySender.SendRpcCall(method, arg, timeoutMs)`](../../../Telemetry/TelemetrySender.cs)
+[`TelemetrySender.SendRpcCall(method, arg, timeoutMs)`](../../../Telemetry/Sender/TelemetrySender.cs)
 posts the request and returns a `Task<JsonElement?>` that completes when
 the wheel's reply arrives. Replies are routed to waiting tasks by `id`
 through a dictionary so multiple in-flight RPCs are tracked concurrently.

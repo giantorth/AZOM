@@ -5,18 +5,18 @@ using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.PSE;
-using MozaPlugin.Devices.Led;
+using Azom.Devices.Led;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
-    /// SimHub device extension for an LED-only MOZA device (the LedModuleDevice is the
-    /// composite's primary): swaps the LED module's driver for ours on the first
+    /// SimHub device extension for a MOZA device with an LED module (wheel, wheelbase,
+    /// dash, FCS): swaps the LED module's driver for ours on the first
     /// <see cref="DataUpdate"/> where it exists, keeps SimHub's connected state in step
-    /// every frame, and restores the original driver on <see cref="End"/>.
+    /// every frame, and restores the original driver on <see cref="RestoreLedDriver"/>.
     /// </summary>
     internal abstract class MozaLedDeviceExtensionBase<TDriver> : DeviceExtension
-        where TDriver : class, ILedDeviceManager
+        where TDriver : LedDriverBase
     {
         protected TDriver? LedDriver { get; private set; }
         private bool _driverInjected;
@@ -30,12 +30,15 @@ namespace MozaPlugin.Devices.Extensions
         /// <summary>Short device label for log lines ("dash", "fcs").</summary>
         protected abstract string LogLabel { get; }
         protected abstract TDriver CreateDriver();
-        /// <summary>Fire OnConnect/OnDisconnect on a detection change.</summary>
-        protected abstract void UpdateDriverConnection(TDriver driver);
-        /// <summary>Drop the driver from any keepalive/diagnostic registry.</summary>
-        protected abstract void ReleaseDriver(TDriver driver);
         /// <summary>Per-device module setup once the driver is in (e.g. button count).</summary>
         protected virtual void OnInjected(LedModuleDevice lmd) { }
+        /// <summary>Before each injection attempt (the wheelbase takes over its
+        /// connection sub-device here).</summary>
+        protected virtual void BeforeInject() { }
+        /// <summary>A pass that finds no LED module may stop looking: the definition has
+        /// none (a haptics-only wheelbase) rather than SimHub not having composed it yet.</summary>
+        protected virtual bool NoLedModuleIsFinal => false;
+
 
         protected string DeviceName => LinkedDevice?.DeviceDescriptor?.Name ?? "?";
 
@@ -44,6 +47,7 @@ namespace MozaPlugin.Devices.Extensions
         private void InjectLedDriver()
         {
             if (_driverInjected || _injectionGaveUp) return;
+            BeforeInject();
 
             try
             {
@@ -69,6 +73,12 @@ namespace MozaPlugin.Devices.Extensions
                         return;
                     }
                 }
+                if (NoLedModuleIsFinal)
+                {
+                    _driverInjected = true;
+                    MozaLog.Debug($"[AZOM] {LogLabel} device has no LED module ({DeviceName})");
+                    return;
+                }
                 // Retried every DataUpdate until injected, so repeat-suppressed.
                 MozaLog.DebugIfChanged($"{LogLabel}-ext-nolmd:" + DeviceName,
                     $"[AZOM] No LedModuleDevice found on {LogLabel} device instance ({DeviceName})");
@@ -86,8 +96,7 @@ namespace MozaPlugin.Devices.Extensions
             LedDriverInjection.Restore(_injectedSettings, LedDriver, _originalDriver);
             _injectedSettings = null;
             _originalDriver = null;
-            var d = LedDriver;
-            if (d != null) { try { ReleaseDriver(d); } catch { } }
+            try { LedDriver?.Release(); } catch { }
             LedDriver = null;
             _driverInjected = false;
         }
@@ -98,8 +107,7 @@ namespace MozaPlugin.Devices.Extensions
                 InjectLedDriver();
 
             // Notify SimHub when detection changes so it resumes/pauses Display() calls.
-            var d = LedDriver;
-            if (d != null) UpdateDriverConnection(d);
+            LedDriver?.UpdateConnectionState();
         }
     }
 }

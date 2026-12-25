@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Single funnel for all watchdog-driven full-restart escalations. Replaces

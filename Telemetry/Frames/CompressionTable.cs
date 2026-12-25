@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     // Single source of truth for every compression code observed in PitHouse traffic:
     // one row per code with its bit width, encoder and test range.

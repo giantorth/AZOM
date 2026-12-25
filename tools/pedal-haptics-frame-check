@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression check for Protocol/MozaPedalHapticsProtocol.cs frame building.
+"""Regression check for Protocol/PedalHaptics/MozaPedalHapticsProtocol.cs frame building.
 
 Mirrors BuildSetFrame / BuildDisableFrame / BuildQueryFrame / BuildRoadTextureFrame
 in Python and diffs each against known-good bytes: the reference frames for the

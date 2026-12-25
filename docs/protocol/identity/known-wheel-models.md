@@ -10,7 +10,7 @@ the full identity probe order.
 | Model name | Wheel | LED layout | Capability flags `0x05` | Source |
 |------------|-------|------------|-------------------------|--------|
 | `VGS` | Vision GS | 8 button LEDs, no flag LEDs | `01 02 1F 01` | `cs-to-vgs-wheel.ndjson` |
-| `CS V2.1` | CS V2 | (no integrated screen) | `01 02 26 00` | `vgs-to-cs-wheel.ndjson` |
+| `CS V2.1` | CS V2P (owner-confirmed, WKH1X18P) | 10 RPM LEDs, 6 button LEDs, no integrated screen | `01 02 26 00` | `vgs-to-cs-wheel.ndjson`; bundle WKH1X18P: hw `RS21-W00-HW SM-C`, sw `RS21-D01-MC SW`, dev-type `01 02 2D 08`, fw 1.2.8.45 |
 | `W17` | CS Pro | 16 RPM LEDs (single series), 8 button LEDs, no flag LEDs, 4 knobs | n/a | physical hardware inspection |
 | `FSR` | FSR **V1** display wheel (box "FSR1") | integrated display; 10 RPM LEDs, 10 light-up buttons (group `0x3F` live telemetry observed) | not captured | `usb-capture/fsr1/FSR1 with game.pcapng` |
 | `RS Leather # W00` | RS V2 | 10 RPM LEDs, 10 button LEDs (owner-confirmed), no flag LEDs, screenless | not captured | live serial capture, user diagnostics bundle 2026-07-30 (VPV9RA4Z) |
@@ -123,7 +123,7 @@ original `CS` rim answers.)
 **Plugin handling.** The plugin probes `0x18` via the dedicated `es-wheel-*`
 identity commands (device type `es-wheel`, parser hint maps the swapped id
 `0x81` → `es-wheel`), resolving the wheel to the `"ES"`
-[`WheelModelInfo`](../../../Devices/WheelModelInfo.cs) entry (RPM-only,
+[`WheelModelInfo`](../../../Devices/Wheel/WheelModelInfo.cs) entry (RPM-only,
 `HasDisplay=false`). See the detection flow in
 [`wheel-probe-sequence.md`](wheel-probe-sequence.md).
 
@@ -135,5 +135,5 @@ identity commands (device type `es-wheel`, parser hint maps the swapped id
   payload (type, sub-type bytes)
 - [`display-sub-device.md`](display-sub-device.md) — display sub-device
   identity wrapping inside VGS-class wheels
-- [`Devices/WheelModelInfo.cs`](../../../Devices/WheelModelInfo.cs) —
+- [`Devices/Wheel/WheelModelInfo.cs`](../../../Devices/Wheel/WheelModelInfo.cs) —
   plugin-side per-wheel config including LED counts

@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Lifecycle
+namespace Azom.Sdk.Resources.Lifecycle
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/CenterWheel</c>. POST
@@ -40,7 +40,7 @@ namespace MozaPlugin.Sdk.Resources.Lifecycle
 
             try
             {
-                _hardware.WriteIfBaseConnected(CommandName, 1);
+                _hardware.WriteOverrideIfBaseConnected(CommandName, 1);
             }
             catch (Exception ex)
             {

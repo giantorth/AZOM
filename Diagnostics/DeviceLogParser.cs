@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Diagnostics
+namespace Azom.Diagnostics
 {
     /// <summary>
     /// Decodes the b2h FF <c>kind=14</c> device display-log payload.

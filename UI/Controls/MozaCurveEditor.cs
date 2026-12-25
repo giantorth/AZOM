@@ -8,6 +8,46 @@ using System.Windows.Media;
 namespace MozaControls
 {
     /// <summary>
+    /// Takes over a <see cref="MozaCurveEditor"/>'s points while something else
+    /// draws the curve (see <see cref="MozaCurveEditor.DragOwner"/>).
+    /// </summary>
+    public interface ICurveDragOwner
+    {
+        /// <param name="point">Node index, or <see cref="MozaCurveEditor.EndPoint"/>.</param>
+        bool CanDrag(int point);
+
+        /// <summary>A drag of <paramref name="point"/> starts; the ones after
+        /// belong to it even if the nodes are renumbered meanwhile.</summary>
+        void BeginDrag(int point);
+
+        /// <param name="dataX">Pointer X, 0..100 across the plot, unclamped; Shift snaps it.</param>
+        /// <param name="storedY">Pointer Y as a node value (a span percentage in
+        /// span mode), clamped; Shift snaps it. NaN on a collapsed span.</param>
+        void Drag(double dataX, double storedY);
+
+        void EndDrag();
+    }
+
+    /// <summary>How <see cref="MozaCurveEditor.ShowLines"/> draws a line as a wave.</summary>
+    public sealed class CurveLineWave
+    {
+        /// <summary>0..1, 0 = plain.</summary>
+        public double Height01 { get; set; }
+
+        /// <summary>0..1, 1 = tightest.</summary>
+        public double Pitch01 { get; set; }
+
+        /// <summary>Share of the height (0..1) by position across the line's X range (0..1); null = even.</summary>
+        public Func<double, double>? Gain { get; set; }
+
+        /// <summary>An arrow at the line's left end, pointing out of it.</summary>
+        public bool ArrowAtStart { get; set; }
+
+        /// <summary>An arrow at the line's right end, pointing out of it.</summary>
+        public bool ArrowAtEnd { get; set; }
+    }
+
+    /// <summary>
     /// Draggable-node line graph. Used for the 5-point output curves on the
     /// Base / Handbrake / Pedals tabs, and (with the MozaEqualizerLineStyle
     /// variants in Themes/MozaTheme.xaml) for the 6/10-band FFB equalizer.
@@ -346,6 +386,30 @@ namespace MozaControls
                     (d, e) => ((MozaCurveEditor)d).OnLiveXChanged()));
         public double LiveX { get => (double)GetValue(LiveXProperty); set => SetValue(LiveXProperty, value); }
 
+        /// <summary><see cref="ICurveDragOwner"/>'s id for the top-right end point.</summary>
+        public const int EndPoint = -1;
+
+        // Opacity of a point the drag owner holds, as the start point's.
+        private const double LockedPointOpacity = 0.45;
+
+        private ICurveDragOwner? _dragOwner;
+
+        /// <summary>
+        /// Set while something else owns the points (Pedal Feel's Automatic bite
+        /// point): only those it allows can be grabbed, the rest are dimmed, and
+        /// a drag goes to it instead of moving the point. Setting it, even to the
+        /// same owner, redraws for points it now allows or holds.
+        /// </summary>
+        public ICurveDragOwner? DragOwner
+        {
+            get => _dragOwner;
+            set
+            {
+                _dragOwner = value;
+                Recompute();
+            }
+        }
+
         // Yellow dot ON the spline where it first reaches this Y value, in
         // axis units (Pedal Feel: Max Threshold's kg). NaN (default) hides
         // it, as does a curve that never reaches it.
@@ -443,6 +507,146 @@ namespace MozaControls
         public static readonly DependencyProperty ThresholdMarkerTopProperty = ThresholdMarkerTopKey.DependencyProperty;
         public double ThresholdMarkerTop => (double)GetValue(ThresholdMarkerTopProperty);
 
+        // The line picked out under the curve (see ShowLines).
+        private static readonly DependencyPropertyKey SelectedLineGeometryKey =
+            DependencyProperty.RegisterReadOnly(nameof(SelectedLineGeometry), typeof(Geometry),
+                typeof(MozaCurveEditor), new PropertyMetadata(null));
+        public static readonly DependencyProperty SelectedLineGeometryProperty = SelectedLineGeometryKey.DependencyProperty;
+        public Geometry? SelectedLineGeometry => (Geometry?)GetValue(SelectedLineGeometryProperty);
+
+        /// <summary>A click in the plot that grabbed no point, with the index of the
+        /// line between two drawn points above or below it (0 = from the first).</summary>
+        public event Action<int>? LineClicked;
+
+        private Func<int, bool>? _lineSelected;
+        private Func<int, CurveLineWave?>? _lineWave;
+        private int _firstDrawnLine;
+
+        /// <summary>Pick out lines of the curve and draw lines as waves,
+        /// by the index <see cref="LineClicked"/> gives; null for none.</summary>
+        public void ShowLines(Func<int, bool>? selected, Func<int, CurveLineWave?>? wave)
+        {
+            _lineSelected = selected;
+            _lineWave = wave;
+            if (_markerSegments == null) { Recompute(); return; }
+            UpdateLines(_markerSegments);
+        }
+
+        private void UpdateLines((Point p1, Point c1, Point c2, Point p2)[] segments)
+        {
+            SetValue(CurveGeometryKey, LinesGeometry(segments, i => i >= _firstDrawnLine));
+            SetValue(SelectedLineGeometryKey, _lineSelected == null ? null : LinesGeometry(segments, _lineSelected));
+        }
+
+        private Geometry? LinesGeometry((Point p1, Point c1, Point c2, Point p2)[] segments, Func<int, bool> pick)
+        {
+            var geom = new PathGeometry();
+            PathFigure? fig = null;
+            for (int i = 0; i < segments.Length; i++)
+            {
+                if (!pick(i)) { fig = null; continue; }
+                var s = segments[i];
+                if (fig == null)
+                {
+                    fig = new PathFigure { StartPoint = s.p1, IsClosed = false, IsFilled = false };
+                    geom.Figures.Add(fig);
+                }
+                var wave = _lineWave?.Invoke(i);
+                fig.Segments.Add(wave != null ? Wave(s, wave, geom) : new BezierSegment(s.c1, s.c2, s.p2, true));
+            }
+            if (geom.Figures.Count == 0) return null;
+            geom.Freeze();
+            return geom;
+        }
+
+        private const double WaveHeightPx = 9;
+        private const double WaveLongestPx = 40;
+        private const double WaveShortestPx = 6;
+        private const double WaveTaperPx = 11;
+
+        private const double ArrowPx = 8;
+        // From the point's centre to the arrow's tip, clear of its circle.
+        private const double ArrowTipPx = NodeHalf + 3;
+
+        // The line as a sine across its own slope, dying out at both ends so it
+        // still meets the points, and straight under its arrows.
+        private static PathSegment Wave((Point p1, Point c1, Point c2, Point p2) s, CurveLineWave wave, PathGeometry arrows)
+        {
+            double height01 = Clamp01(wave.Height01), pitch01 = Clamp01(wave.Pitch01);
+            // About a point per pixel, so the tightest wave stays smooth.
+            int steps = Math.Max(40, (int)((s.c1 - s.p1).Length + (s.c2 - s.c1).Length + (s.p2 - s.c2).Length));
+            var pts = new Point[steps + 1];
+            var at = new double[steps + 1];
+            for (int i = 0; i <= steps; i++)
+            {
+                double t = i / (double)steps, u = 1 - t;
+                double a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                pts[i] = new Point(a * s.p1.X + b * s.c1.X + c * s.c2.X + d * s.p2.X,
+                                   a * s.p1.Y + b * s.c1.Y + c * s.c2.Y + d * s.p2.Y);
+                if (i > 0) at[i] = at[i - 1] + (pts[i] - pts[i - 1]).Length;
+            }
+            double length = at[steps];
+            // On a short line the arrows close up rather than cross.
+            double tip = Math.Min(ArrowTipPx, length / 5), size = Math.Min(ArrowPx, length / 5);
+            if (wave.ArrowAtStart) AddArrow(arrows, PointAt(pts, at, tip), PointAt(pts, at, tip + size), size);
+            if (wave.ArrowAtEnd) AddArrow(arrows, PointAt(pts, at, length - tip), PointAt(pts, at, length - tip - size), size);
+            double start = wave.ArrowAtStart ? tip + size : 0, end = length - (wave.ArrowAtEnd ? tip + size : 0);
+            double span = end - start;
+
+            double waveLength = WaveLongestPx * Math.Pow(WaveShortestPx / WaveLongestPx, pitch01);
+            // Whole half waves, so it ends on the line.
+            double cycles = Math.Max(1, Math.Round(2 * span / waveLength)) / 2;
+            double taperPx = Math.Min(WaveTaperPx, span / 4);
+            double width = s.p2.X - s.p1.X;
+            var line = new PointCollection(steps);
+            for (int i = 1; i < steps; i++)
+            {
+                var along = pts[i + 1] - pts[i - 1];
+                if (along.Length < 1e-6) continue;
+                along.Normalize();
+                double off = 0;
+                if (taperPx > 0 && at[i] > start && at[i] < end)
+                {
+                    double taper = Math.Min(1, Math.Min(at[i] - start, end - at[i]) / taperPx);
+                    double gain = wave.Gain == null || width <= 0 ? 1 : Clamp01(wave.Gain(Clamp01((pts[i].X - s.p1.X) / width)));
+                    off = WaveHeightPx * height01 * gain * taper * Math.Sin(2 * Math.PI * cycles * (at[i] - start) / span);
+                }
+                line.Add(new Point(pts[i].X + along.Y * off, pts[i].Y - along.X * off));
+            }
+            line.Add(s.p2);
+            return new PolyLineSegment(line, true) { IsSmoothJoin = true };
+        }
+
+        private static double Clamp01(double v) => v > 0 ? Math.Min(1, v) : 0;
+
+        // The point this far along the sampled line.
+        private static Point PointAt(Point[] pts, double[] at, double distance)
+        {
+            int i = Array.BinarySearch(at, distance);
+            return pts[Math.Min(pts.Length - 1, i < 0 ? ~i : i)];
+        }
+
+        private static void AddArrow(PathGeometry geom, Point tip, Point tail, double size)
+        {
+            var back = tail - tip;
+            if (back.Length < 1e-6) return;
+            back.Normalize();
+            var across = new Vector(-back.Y, back.X) * (size * 0.7);
+            var fig = new PathFigure { StartPoint = tip + back * size + across, IsClosed = true, IsFilled = true };
+            fig.Segments.Add(new LineSegment(tip, true));
+            fig.Segments.Add(new LineSegment(tip + back * size - across, true));
+            geom.Figures.Add(fig);
+        }
+
+        // The line whose X range holds the pointer; -1 outside the curve.
+        private int LineAt(Point p)
+        {
+            if (_markerSegments == null || p.Y < PadTop || p.Y > _markerAxisBottomY) return -1;
+            for (int i = 0; i < _markerSegments.Length; i++)
+                if (p.X >= _markerSegments[i].p1.X && p.X <= _markerSegments[i].p2.X) return i;
+            return -1;
+        }
+
         // EndpointRangeMode's two deadzones: the shaded bands, and each one's
         // width in % with its TextBlock's top-left corner (parked off-canvas
         // with no text when that end has none).
@@ -539,6 +743,12 @@ namespace MozaControls
         public static readonly DependencyProperty AnchorEndValueProperty = AnchorEndValueKey.DependencyProperty;
         public string AnchorEndValue => (string)GetValue(AnchorEndValueProperty);
 
+        private static readonly DependencyPropertyKey AnchorEndOpacityKey =
+            DependencyProperty.RegisterReadOnly(nameof(AnchorEndOpacity), typeof(double),
+                typeof(MozaCurveEditor), new PropertyMetadata(1.0));
+        public static readonly DependencyProperty AnchorEndOpacityProperty = AnchorEndOpacityKey.DependencyProperty;
+        public double AnchorEndOpacity => (double)GetValue(AnchorEndOpacityProperty);
+
         // 10 node centre positions exposed individually for Canvas-positioned ellipses
         private static readonly DependencyPropertyKey[] NodeXKeys = new DependencyPropertyKey[10];
         private static readonly DependencyPropertyKey[] NodeYKeys = new DependencyPropertyKey[10];
@@ -556,6 +766,10 @@ namespace MozaControls
         // 10 in-circle value labels (stringified current Y value, integer)
         private static readonly DependencyPropertyKey[] NodeValueKeys = new DependencyPropertyKey[10];
         public static readonly DependencyProperty[] NodeValueProperties = new DependencyProperty[10];
+
+        // 10 node opacities: dimmed while the drag owner holds the node.
+        private static readonly DependencyPropertyKey[] NodeOpacityKeys = new DependencyPropertyKey[10];
+        public static readonly DependencyProperty[] NodeOpacityProperties = new DependencyProperty[10];
 
         // Y-axis labels (text + Canvas.Top position) — 5 slots for the classic
         // ranges, 6 for the 10-band EQ's 0-500-in-100s axis.
@@ -599,6 +813,10 @@ namespace MozaControls
                 NodeValueKeys[i] = DependencyProperty.RegisterReadOnly($"Node{i + 1}Value", typeof(string),
                     typeof(MozaCurveEditor), new PropertyMetadata(string.Empty));
                 NodeValueProperties[i] = NodeValueKeys[i].DependencyProperty;
+
+                NodeOpacityKeys[i] = DependencyProperty.RegisterReadOnly($"Node{i + 1}Opacity", typeof(double),
+                    typeof(MozaCurveEditor), new PropertyMetadata(1.0));
+                NodeOpacityProperties[i] = NodeOpacityKeys[i].DependencyProperty;
             }
             for (int i = 0; i < 6; i++)
             {
@@ -676,6 +894,17 @@ namespace MozaControls
         public string Node9Value => (string)GetValue(NodeValueProperties[8]);
         public string Node10Value => (string)GetValue(NodeValueProperties[9]);
 
+        public double Node1Opacity => (double)GetValue(NodeOpacityProperties[0]);
+        public double Node2Opacity => (double)GetValue(NodeOpacityProperties[1]);
+        public double Node3Opacity => (double)GetValue(NodeOpacityProperties[2]);
+        public double Node4Opacity => (double)GetValue(NodeOpacityProperties[3]);
+        public double Node5Opacity => (double)GetValue(NodeOpacityProperties[4]);
+        public double Node6Opacity => (double)GetValue(NodeOpacityProperties[5]);
+        public double Node7Opacity => (double)GetValue(NodeOpacityProperties[6]);
+        public double Node8Opacity => (double)GetValue(NodeOpacityProperties[7]);
+        public double Node9Opacity => (double)GetValue(NodeOpacityProperties[8]);
+        public double Node10Opacity => (double)GetValue(NodeOpacityProperties[9]);
+
         public string YAxisLabel0 => (string)GetValue(YAxisLabelProperties[0]);
         public string YAxisLabel1 => (string)GetValue(YAxisLabelProperties[1]);
         public string YAxisLabel2 => (string)GetValue(YAxisLabelProperties[2]);
@@ -696,7 +925,6 @@ namespace MozaControls
         private const double PadTop = 14;
         private const double PadBottom = 32;
         private const double XLabelWidth = 32;      // Width of each X-axis label TextBlock
-        private const double YLabelWidth = 26;      // Width of each Y-axis label TextBlock
         private const double XLabelTopOffset = 4;   // Pixels below plot bottom
         // Draggable node diameter. Big enough to host the current value
         // (e.g. "100", "400") at FontMono 11pt inside the circle while
@@ -746,6 +974,8 @@ namespace MozaControls
         // kept separate rather than encoded as a negative _dragNode so every
         // existing `_dragNode >= 0` / `< 0` test keeps its meaning.
         private bool _dragEndAnchor;
+        // The drag owner the drag in progress went to (see DragOwner).
+        private ICurveDragOwner? _ownedDrag;
         private Canvas? _canvas;
 
         // Drag modifiers: Ctrl scales pointer motion by FineDragFactor, Shift
@@ -782,14 +1012,20 @@ namespace MozaControls
         {
             if (_canvas == null) return;
             var p = e.GetPosition(_canvas);
-            _dragNode = FindClosestNode(p);
+            var owner = _dragOwner;
+            _dragNode = FindClosestNode(p, owner);
             // The end anchor sits right next to the last node's own hit area,
             // so whichever centre the pointer is actually nearer wins.
-            _dragEndAnchor = HitEndAnchorCloser(p, _dragNode);
+            _dragEndAnchor = HitEndAnchorCloser(p, _dragNode, owner);
             if (_dragEndAnchor) _dragNode = -1;
             if (_dragNode >= 0 || _dragEndAnchor)
             {
                 _canvas.CaptureMouse();
+                if (owner != null)
+                {
+                    _ownedDrag = owner;
+                    owner.BeginDrag(_dragEndAnchor ? EndPoint : _dragNode);
+                }
                 _lastPointer = p;
                 if (FineModifier)
                 {
@@ -802,6 +1038,13 @@ namespace MozaControls
                     _fineOffset = new Vector();
                     ApplyDrag(p);
                 }
+                e.Handled = true;
+            }
+            else if (LineClicked != null)
+            {
+                int line = LineAt(p);
+                if (line < 0) return;
+                LineClicked(line);
                 e.Handled = true;
             }
         }
@@ -826,11 +1069,15 @@ namespace MozaControls
         // released outside the canvas).
         private void EndDrag()
         {
+            var owned = _ownedDrag;
+            _ownedDrag = null;
             _dragNode = -1;
             _dragEndAnchor = false;
+            owned?.EndDrag();
         }
 
-        private int FindClosestNode(Point p)
+        // Nearest node within grabbing distance that the owner lets go of; -1 for none.
+        private int FindClosestNode(Point p, ICurveDragOwner? owner)
         {
             int n = ClampedNodeCount();
             int best = -1;
@@ -840,6 +1087,7 @@ namespace MozaControls
             double bestDist = r * r;
             for (int i = 0; i < n; i++)
             {
+                if (owner != null && !owner.CanDrag(i)) continue;
                 // NodeXProperties stores the Border's top-left — re-centre
                 // before measuring distance so the hit area is concentric
                 // with the visible circle.
@@ -855,9 +1103,10 @@ namespace MozaControls
 
         // True when the vertically draggable end anchor is both hit and nearer
         // to the pointer than <paramref name="bestNode"/> (-1 = no node hit).
-        private bool HitEndAnchorCloser(Point p, int bestNode)
+        private bool HitEndAnchorCloser(Point p, int bestNode, ICurveDragOwner? owner)
         {
             if (!EndAnchorGrabbable || AnchorEndVisible != Visibility.Visible) return false;
+            if (owner != null && !owner.CanDrag(EndPoint)) return false;
             double r = NodeHalf + 4.0;
             double cx = AnchorEndLeft + NodeHalf;
             double cy = AnchorEndTop + NodeHalf;
@@ -867,6 +1116,16 @@ namespace MozaControls
             double nx = (double)GetValue(NodeXProperties[bestNode]) + NodeHalf;
             double ny = (double)GetValue(NodeYProperties[bestNode]) + NodeHalf;
             return d < (p.X - nx) * (p.X - nx) + (p.Y - ny) * (p.Y - ny);
+        }
+
+        // Pointer X → data X: 0..100 across the plot (its 0.98 compression
+        // undone), unclamped.
+        private double PointerToDataX(Point p, bool snap)
+        {
+            double w = _canvas?.ActualWidth ?? ActualWidth;
+            double plotW = Math.Max(1, w - PadLeft - PadRight);
+            double dataX = (p.X - PadLeft) / (0.98 * plotW) * 100.0;
+            return snap ? Snap(dataX) : dataX;
         }
 
         // Pointer Y → axis units.
@@ -905,6 +1164,12 @@ namespace MozaControls
         {
             bool snap = SnapModifier;
 
+            if (_ownedDrag != null)
+            {
+                _ownedDrag.Drag(PointerToDataX(p, snap), TryPointerToStoredY(p, snap, out double owned) ? owned : double.NaN);
+                return;
+            }
+
             // Top-right anchor: vertical only, writes EndY (see
             // AnchorEndDraggableInY).
             if (_dragEndAnchor)
@@ -934,11 +1199,7 @@ namespace MozaControls
                 && !(LockFirstNodeX && _dragNode == 0)
                 && !(EndpointRangeMode && !isEndpoint))
             {
-                double w = _canvas?.ActualWidth ?? ActualWidth;
-                double plotW = Math.Max(1, w - PadLeft - PadRight);
-                double x01 = (p.X - PadLeft) / (0.98 * plotW);
-                double dataX = x01 * 100.0;
-                if (snap) dataX = Snap(dataX);
+                double dataX = PointerToDataX(p, snap);
 
                 double lo, hi;
                 if (EndpointRangeMode)
@@ -1137,6 +1398,12 @@ namespace MozaControls
                 SetValue(NodeValueKeys[i], string.Empty);
             }
 
+            // Points the drag owner holds are dimmed (see DragOwner).
+            var owner = _dragOwner;
+            for (int i = 0; i < 10; i++)
+                SetValue(NodeOpacityKeys[i], owner != null && i < nodeCount && !owner.CanDrag(i) ? LockedPointOpacity : 1.0);
+            SetValue(AnchorEndOpacityKey, owner != null && !owner.CanDrag(EndPoint) ? LockedPointOpacity : 1.0);
+
             // ---- Catmull-Rom spline ----
             // `real` holds every point the visible curve actually passes
             // through, in order — the draggable nodes, optionally prefixed
@@ -1159,7 +1426,7 @@ namespace MozaControls
             // (unset = its top, Max Force), so both ride with those values
             // instead of being pinned to the plot's corners.
             // Unclamped span here, as the wire computes it (see
-            // MozaMBoosterRegistry.ComputeFeelCurveEndY).
+            // MBoosterCurveMath.ComputeFeelCurveEndY).
             double endY = EndY;
             double endRaw = spanMode
                 ? (double.IsNaN(endY) ? SpanHigh : spanLow + (endY / 100.0) * (SpanHigh - spanLow))
@@ -1189,13 +1456,7 @@ namespace MozaControls
             // start deadzone band stands for it), but keeps the origin as the
             // tangent helper and in `segments`, so the curve's shape and the
             // markers are unchanged.
-            int firstDrawn = EndpointRangeMode && anchorStart ? 1 : 0;
-            var fig = new PathFigure
-            {
-                StartPoint = real[firstDrawn],
-                IsClosed = false,
-                IsFilled = false,
-            };
+            _firstDrawnLine = EndpointRangeMode && anchorStart ? 1 : 0;
             // Cached alongside geometry construction so the live and
             // threshold markers (below) can locate their exact pixel point ON
             // the spline without re-deriving the Catmull-Rom tangents a
@@ -1210,13 +1471,8 @@ namespace MozaControls
                 Point p3 = allPts[i + 3];
                 Point c1 = new Point(p1.X + (p2.X - p0.X) / 6.0, p1.Y + (p2.Y - p0.Y) / 6.0);
                 Point c2 = new Point(p2.X - (p3.X - p1.X) / 6.0, p2.Y - (p3.Y - p1.Y) / 6.0);
-                if (i >= firstDrawn) fig.Segments.Add(new BezierSegment(c1, c2, p2, true));
                 segments[i] = (p1, c1, c2, p2);
             }
-            var geom = new PathGeometry();
-            geom.Figures.Add(fig);
-            geom.Freeze();
-            SetValue(CurveGeometryKey, geom);
 
             UpdateRangeDeadzones(pts, nodeCount, plotW, plotH);
 
@@ -1224,6 +1480,7 @@ namespace MozaControls
             _markerNodePts = pts;
             _markerPlotW = plotW;
             _markerAxisBottomY = PadTop + plotH;
+            UpdateLines(segments);
             UpdateLiveMarker(segments, pts, plotW, PadTop + plotH);
             UpdateThresholdMarker(segments, PadTop + plotH);
 
@@ -1350,7 +1607,7 @@ namespace MozaControls
         /// the already-built spline: map the data-space X to a pixel X, find
         /// which segment contains it, then invert that segment's Bezier X(t)
         /// via bisection (same approach as
-        /// MozaMBoosterRegistry.EvaluateCurveArbitraryX) to read off both the
+        /// MBoosterCurveMath.EvaluateCurveArbitraryX) to read off both the
         /// pixel X and Y at that point — i.e. the dot always sits ON the
         /// curve as currently configured, not just sliding horizontally.
         /// </summary>

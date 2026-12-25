@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// <c>wheel:&lt;name&gt;</c> — profile key for a wheel-resident dashboard, keyed by

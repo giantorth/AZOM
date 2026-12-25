@@ -1,12 +1,13 @@
 using System;
 using System.Diagnostics;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>Automatic bite point calibration's readiness to measure a standing start.</summary>
     public enum BitePointCalState
     {
-        // No game, clutch reading or gear, or paused.
+        // No game, clutch reading or gear, or paused; or an mBooster clutch with
+        // calibration off or its linear feel not on the pedal yet.
         NotReady,
         // Driving; needs the car stopped, in gear, with the clutch pressed in.
         Waiting,

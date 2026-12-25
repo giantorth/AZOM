@@ -1,0 +1,57 @@
+<UserControl x:Class="Azom.Devices.Ui.MozaMBoosterSettingsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:MozaControls"
+             xmlns:ui="clr-namespace:Azom.UI"
+             xmlns:res="clr-namespace:Azom.Resources"
+             xmlns:profilescommon="clr-namespace:SimHub.Plugins.ProfilesCommon;assembly=SimHub.Plugins"
+             Padding="14"
+             TextElement.Foreground="{DynamicResource TextBrush}"
+             TextElement.FontFamily="{DynamicResource FontUi}"
+             TextElement.FontSize="13">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- No ScrollViewer: SimHub's device host scrolls. -->
+    <StackPanel>
+        <!-- Shared plugin status banners, so users who only visit the device
+             page still see them. -->
+        <ui:PluginBanners/>
+
+        <!-- The plugin pane's mBooster tab, here while the source is Device, and
+             its Pedals tab while an mBooster hosts passive pedals; each hosts its
+             shared panel (set in code-behind). Headerless without the Pedals tab.
+             This page's own profile list rides on the strip while it holds the
+             mBooster settings (bound in code-behind), with their Pedals preset
+             import, centred on the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
+        <TabControl x:Name="MBoosterTabs" Style="{StaticResource MozaHeaderTabControl}" Tag="headerless"
+                    SelectionChanged="MBoosterTabs_SelectionChanged">
+            <ctrl:TabStrip.TrailingContent>
+                <StackPanel x:Name="DeviceProfileRow" Orientation="Horizontal" Margin="0,4,0,8" Visibility="Collapsed">
+                    <Button x:Name="ImportPresetButton"
+                            Style="{StaticResource MozaIconButton}"
+                            Content="{StaticResource IconImport}"
+                            ToolTip="{x:Static res:Strings.Import_DialogTitle}"
+                            VerticalAlignment="Top" Margin="0,0,8,0"
+                            Visibility="Collapsed"
+                            Click="ImportPresetButton_Click"/>
+                    <profilescommon:ProfileList x:Name="DeviceProfileList" VerticalAlignment="Center"/>
+                </StackPanel>
+            </ctrl:TabStrip.TrailingContent>
+
+            <TabItem x:Name="MBoosterSettingsTab" Header="{x:Static res:Strings.TabHeader_MBooster}" Visibility="Collapsed">
+                <ContentControl x:Name="MBoosterSettingsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
+            <TabItem x:Name="PedalsTab" Header="{x:Static res:Strings.TabHeader_Pedals}" Visibility="Collapsed">
+                <ContentControl x:Name="PedalsHost" HorizontalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+        </TabControl>
+    </StackPanel>
+</UserControl>

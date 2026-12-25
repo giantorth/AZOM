@@ -53,15 +53,18 @@ namespace SimHubInterfaceTest
             TrackMap();
             AcRawData();
             PropertyNames();
+            Logging();
+            Frozen();
+            WheelPages();
             Reconcile();
         }
 
-        // ── Integration/ControlMapperBridge.cs ────────────────────────────────────
+        // ── Integration/ControlMapper/ControlMapperBridge.cs ────────────────────────────────────
         private void ControlMapper()
         {
             const string A = "ControlMapper";
-            var bridge = PluginType("MozaPlugin.Integration.ControlMapperBridge");
-            var provider = PluginType("MozaPlugin.Integration.MozaVariantProvider");
+            var bridge = PluginType("Azom.Integration.ControlMapperBridge");
+            var provider = PluginType("Azom.Integration.MozaVariantProvider");
             string cmName = Const(bridge, "ControlMapperPluginTypeName");
 
             var pm = HostType("SimHub.Plugins.PluginManager", "SimHub.Plugins");
@@ -181,7 +184,7 @@ namespace SimHubInterfaceTest
 
             // LedDriverInjection resolves the DeviceDriver setter in its static
             // initialiser; read its verdict rather than repeating the lookup.
-            var injection = PluginType("MozaPlugin.Devices.Led.LedDriverInjection");
+            var injection = PluginType("Azom.Devices.Led.LedDriverInjection");
             object canInject = null;
             string err = null;
             try { canInject = injection?.GetProperty("CanInject", AnyStatic)?.GetValue(null); }
@@ -191,10 +194,10 @@ namespace SimHubInterfaceTest
 
             string backing = Const(injection, "ManagerBackingField");
             var connection = HostType("SimHub.Plugins.OutputPlugins.CommonDevices.Devices.StandardProtocolConnectionDevice", "SimHub.Plugins");
-            var ourManager = PluginType("MozaPlugin.Devices.Haptics.MozaBaseConnectionManager");
+            var ourManager = PluginType("Azom.Devices.Haptics.MozaHapticsConnectionManager");
             var managerField = backing == null ? null : Try(() => connection?.GetField(backing, NonPublicInstance));
             Check(A, managerField != null && ourManager != null && managerField.FieldType.IsAssignableFrom(ourManager),
-                $"StandardProtocolConnectionDevice.{backing} exists and takes MozaBaseConnectionManager",
+                $"StandardProtocolConnectionDevice.{backing} exists and takes MozaHapticsConnectionManager",
                 managerField == null ? null : $"declared {managerField.FieldType}", backing);
 
             var settings = HostType("SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules.LedModuleSettings", "SimHub.Plugins");
@@ -204,7 +207,7 @@ namespace SimHubInterfaceTest
 
             // SimHubLedCompat binds LedDeviceState's widest constructor by parameter name
             // in its static constructor. Run it, then read back what it bound.
-            var compat = PluginType("MozaPlugin.Devices.Led.SimHubLedCompat");
+            var compat = PluginType("Azom.Devices.Led.SimHubLedCompat");
             if (compat == null) return;
             try
             {
@@ -236,7 +239,7 @@ namespace SimHubInterfaceTest
         private void Haptics()
         {
             const string A = "Haptics";
-            var bridge = PluginType("MozaPlugin.Devices.Haptics.MozaBaseHapticsBridge");
+            var bridge = PluginType("Azom.Devices.Haptics.MozaBaseHapticsBridge");
             var descriptor = HostType("SimHub.Plugins.Devices.DeviceDescriptor", "SimHub.Plugins");
 
             const string MotorsName = "SimHub.Plugins.DataPlugins.ShakeItV3.Device.StandardProtocolMotorsDeviceExtension";
@@ -345,7 +348,7 @@ namespace SimHubInterfaceTest
         private void AcRawData()
         {
             const string A = "AC raw";
-            string rawName = Const(PluginType("MozaPlugin.Telemetry.Frames.GameDataSnapshot"), "AcRawDataType");
+            string rawName = Const(PluginType("Azom.Telemetry.Frames.GameDataSnapshot"), "AcRawDataType");
             Assembly ac = null;
             string err = null;
             try { ac = Assembly.Load("ACSharedMemory"); }
@@ -373,7 +376,7 @@ namespace SimHubInterfaceTest
             Field(info?.FieldType, "TrackConfiguration", typeof(string), "StaticInfo.TrackConfiguration (string field)");
         }
 
-        // ── Telemetry/SimHubPropertyResolver.cs ─────────────────────────────────────
+        // ── Telemetry/Properties/SimHubPropertyResolver.cs ─────────────────────────────────────
         private void PropertyNames()
         {
             const string A = "Properties";
@@ -385,6 +388,198 @@ namespace SimHubInterfaceTest
             Check(A, m != null && m.GetParameters().Length == 0 && ElementOf(m.ReturnType) == typeof(string),
                 "PluginManager.GetAllPropertiesNames() takes no parameters and returns strings",
                 err ?? (m == null ? null : $"returns {m.ReturnType}"), "GetAllPropertiesNames");
+        }
+
+        // ── Diagnostics/MozaLog.cs: SimHub's log4net ILog, bound by name ──────────
+        private void Logging()
+        {
+            const string A = "Logging";
+            var current = Try(() => HostType("SimHub.Logging", "SimHub.Logging")
+                ?.GetProperty("Current", BindingFlags.Public | BindingFlags.Static));
+            Check(A, current?.GetGetMethod() != null, "SimHub.Logging.Current (public static, readable)", null, "Current");
+
+            var ilog = current?.PropertyType;
+            foreach (var (level, m) in new[]
+            {
+                ("Info", Try(() => ilog?.GetMethod("Info", new[] { typeof(object) }))),
+                ("Debug", Try(() => ilog?.GetMethod("Debug", new[] { typeof(object) }))),
+                ("Warn", Try(() => ilog?.GetMethod("Warn", new[] { typeof(object) }))),
+                ("Error", Try(() => ilog?.GetMethod("Error", new[] { typeof(object) }))),
+            })
+                Check(A, m != null && m.ReturnType == typeof(void),
+                    $"{ilog?.FullName ?? "Current's type"}.{level}(object) returns void",
+                    ilog == null ? "Current unresolved" : m == null ? Nearest(ilog, level) : $"returns {m.ReturnType}", level);
+        }
+
+        // ── Frozen identifiers (docs/azom-2.0-migration.md) ──────────────────────
+        // Names SimHub, AZOM 1.x or users' files persist. Changing one orphans saved
+        // ShakeIt / Motion / device data, profiles or a live PitHouse registry
+        // redirect, so each is pinned here rather than left to a future rename.
+        private void Frozen()
+        {
+            const string A = "Frozen";
+
+            // Short type names: ShakeIt ContainerType / OutputType, Motion TypeName,
+            // device ExtensionSettings keys.
+            foreach (var name in new[]
+            {
+                "MozaClutchBitePointContainer", "MozaClutchEngineContainer", "MozaTractionControlContainer",
+                "MozaFiringToneOutput", "MozaHma150Output",
+                "MozaWheelDeviceExtension", "MozaDashDeviceExtension", "MozaBaseDeviceExtension",
+                "MozaFcsDeviceExtension", "MozaMBoosterDeviceExtension", "MozaPedalHapticsDeviceExtension",
+            })
+            {
+                int n = _types.Count(t => t.Name == name);
+                Check(A, n == 1, $"one type named {name}", n == 0 ? "not found" : $"{n} types share the name");
+            }
+
+            // Device extension properties <extension>.<device>_Moza*Active.
+            foreach (var (type, name) in new[]
+            {
+                ("Azom.Devices.Extensions.MozaWheelDeviceExtension", "_MozaWheelActive"),
+                ("Azom.Devices.Extensions.MozaDashDeviceExtension", "_MozaDashActive"),
+                ("Azom.Devices.Extensions.MozaFcsDeviceExtension", "_MozaFcsActive"),
+                ("Azom.Devices.Extensions.MozaBaseDeviceExtension", "_MozaBaseAmbientActive"),
+            })
+                Check(A, Literals(PluginType(type)).Contains(name), $"{type.Substring(type.LastIndexOf('.') + 1)} publishes <device>{name}");
+
+            // ShakeIt EffectsDefaults\<key>\ folders.
+            ConstIs(A, "Azom.Devices.Haptics.MozaLfeEffectDefaults", "SettingsKey", "MozaWheelbaseLfe");
+            foreach (var (type, key) in new[]
+            {
+                ("Azom.Integration.MozaWheelbaseLfeChannelsProvider", "MozaWheelbaseLfe"),
+                ("Azom.Integration.MozaMBoosterChannelsProvider", "MozaMBooster"),
+                ("Azom.Integration.MozaPedalHapticsChannelsProvider", "MozaPedalHaptics"),
+                ("Azom.Integration.MozaPedalHapticsCombinedChannelsProvider", "MozaPedalHapticsCombined"),
+            })
+            {
+                var getter = Try(() => PluginType(type)?.GetProperty("DefaultSettingsKey", AnyInstance)?.GetMethod);
+                Check(A, Il.StringLiterals(getter).Contains(key), $"{type.Substring(type.LastIndexOf('.') + 1)}.DefaultSettingsKey is \"{key}\"");
+            }
+
+            // DeviceTypeIDs of the shipped and generated device definitions.
+            foreach (var (name, value) in new[]
+            {
+                ("DashCm2Guid", "6a2d9b0f-8b1e-4d32-9c18-1f5ec8a81025"),
+                ("DashCm1Guid", "86f772c3-0cab-4f1b-baa8-39eb178420f9"),
+                ("WheelGenericGuid", "ed153fcb-774d-4cea-97db-5f7096cd1099"),
+                ("WheelOldProtoGuid", "5e70f006-ba71-4987-9e88-840d650b12ef"),
+                ("BaseAmbientGuid", "b8361c60-1bbd-4497-8cb4-af5df7db7251"),
+                ("PedalHapticsThrottleGuid", "554167b0-3c2f-41d8-8e8e-6c3716b9459f"),
+                ("PedalHapticsBrakeGuid", "5a050757-d2bb-498d-8077-22604ce8fff2"),
+                ("PedalHapticsClutchGuid", "779ea51c-b3b3-4977-a4c0-fd8df610cd41"),
+                ("PedalHapticsCombinedGuid", "ceec288f-d739-4891-b0a3-aadc0dbd4ef1"),
+                ("MBoosterShakeItGuid", "5badc96c-de60-4fdf-8070-bba8088ff3dc"),
+                ("FcsGuid", "ef182ec0-0a1b-4435-a533-e4eadd7b323d"),
+            })
+                ConstIs(A, "Azom.Devices.MozaDeviceConstants", name, value);
+
+            // Wheel devices 2, 3, … of one model: their GUIDs are derived, not listed.
+            object numbered = null;
+            string numberedErr = null;
+            try
+            {
+                numbered = PluginType("Azom.Devices.MozaDeviceConstants")?.GetMethod("NumberedWheelGuid", AnyStatic)
+                    ?.Invoke(null, new object[] { "W17", 2 });
+            }
+            catch (Exception e) { numberedErr = Runner.Describe(e); }
+            Check(A, numbered as string == "ed8bcf2b-be66-5ccc-82c3-363e4b02326c",
+                "MozaDeviceConstants.NumberedWheelGuid(\"W17\", 2) is ed8bcf2b-be66-5ccc-82c3-363e4b02326c",
+                numberedErr ?? (numbered == null ? "method not found" : $"is \"{numbered}\""));
+
+            // Exported profile file types.
+            foreach (var (type, ext) in new[]
+            {
+                ("Azom.Settings.MozaProfileStore", "shmozaprofile"),
+                ("Azom.Settings.MozaChannelDefaultsStore", "shmozachannels"),
+                ("Azom.Settings.MozaWheelProfileStore", "shmozawheel"),
+                ("Azom.Settings.MozaDashProfileStore", "shmozadash"),
+                ("Azom.Settings.MozaBaseDeviceProfileStore", "shmozabase"),
+                ("Azom.Settings.MozaFcsDeviceProfileStore", "shmozafcs"),
+            })
+            {
+                var getter = Try(() => PluginType(type)?.GetProperty("FileFilter", AnyInstance)?.GetMethod);
+                Check(A, Il.StringLiterals(getter).Any(l => l.EndsWith("|*." + ext, StringComparison.Ordinal)),
+                    $"{type.Substring(type.LastIndexOf('.') + 1)} files are *.{ext}");
+            }
+
+            // On-disk locations.
+            ConstIs(A, "Azom.Sdk.CoapStubManager", "StubFolder", @"SimHub\MozaPlugin\CoapStub");
+            ConstIs(A, "Azom.AzomPlugin", "LocalDataFolder", "MozaSimHubPlugin");
+
+            // 1.x names the upgrade reads, and the 2.0 names it writes.
+            ConstIs(A, "Azom.Integration.SimHubRegistrar", "LegacyPrefix", "MozaPlugin.AZOM.");
+            ConstIs(A, "Azom.Integration.LegacyPlugin", "SuccessorAwareKey", "AzomSuccessorAware");
+            ConstIs(A, "Azom.Settings.LegacySettingsMigration", "LegacyFileName", "MozaPlugin.MozaPluginSettings.json");
+            ConstIs(A, "Azom.AzomPlugin", "SettingsKey", "Settings");
+            var marker = PluginType("Azom.Legacy.MozaPlugin");
+            Check(A, marker != null && marker.Name == "MozaPlugin"
+                     && marker.GetCustomAttributesData().Any(a => a.AttributeType.FullName == "SimHub.Plugins.PluginNameAttribute"
+                                                                 && a.ConstructorArguments.Count == 1
+                                                                 && (a.ConstructorArguments[0].Value as string) == "AZOM"),
+                "the 1.x action names register under a type named MozaPlugin, [PluginName(\"AZOM\")]");
+        }
+
+        // ── Settings/Wheel/WheelPageData.cs ────────────────────────────────────────────
+        // Not a SimHub contract: a new wheel device starts as a copy of the model's
+        // page (docs/multi-wheel-same-model.md), so a per-page setting WheelPageData
+        // doesn't list would silently start empty on it. Per-page settings live on
+        // DevicePageSettings; a GUID-keyed dictionary anywhere else on the settings
+        // would bypass it.
+        private void WheelPages()
+        {
+            const string A = "WheelPages";
+            var settings = PluginType("Azom.Settings.AzomPluginSettings");
+            var page = PluginType("Azom.Settings.DevicePageSettings");
+            var data = PluginType("Azom.Settings.WheelPageData");
+            if (settings == null || page == null || data == null) return;
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var member in new[] { "ClonedNames", "ExcludedNames" })
+            {
+                IEnumerable<string> names = null;
+                string err = null;
+                try { names = data.GetProperty(member, AnyStatic)?.GetValue(null) as IEnumerable<string>; }
+                catch (Exception e) { err = Runner.Describe(e); }
+                if (names == null)
+                {
+                    _r.Add("FAIL", A, $"WheelPageData.{member} unreadable" + (err != null ? $" — {err}" : ""));
+                    return;
+                }
+                listed.UnionWith(names);
+            }
+            foreach (var p in settings.GetProperties(PublicInstance))
+            {
+                var t = p.PropertyType;
+                if (!t.IsGenericType || t.GetGenericTypeDefinition() != typeof(Dictionary<,>)
+                    || t.GetGenericArguments()[0] != typeof(Guid))
+                    continue;
+                Check(A, p.Name == "DevicePages",
+                    $"AzomPluginSettings.{p.Name} is DevicePages: per-page settings belong on DevicePageSettings");
+            }
+            foreach (var p in page.GetProperties(PublicInstance))
+                Check(A, listed.Contains(p.Name),
+                    $"DevicePageSettings.{p.Name} is copied into a new wheel device or excluded (WheelPageData)");
+            foreach (var name in listed)
+                Check(A, page.GetProperty(name, PublicInstance) != null,
+                    $"WheelPageData lists DevicePageSettings.{name}, which exists");
+        }
+
+        private void ConstIs(string area, string type, string name, string expected)
+        {
+            string actual = Const(PluginType(type), name);
+            Check(area, actual == expected, $"{type.Substring(type.LastIndexOf('.') + 1)}.{name} is \"{expected}\"",
+                actual == null ? null : $"is \"{actual}\"");
+        }
+
+        // String literals in every method a type declares.
+        private static HashSet<string> Literals(Type t)
+        {
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            if (t == null) return set;
+            const BindingFlags All = AnyInstance | AnyStatic | BindingFlags.DeclaredOnly;
+            foreach (var m in t.GetMethods(All).Cast<MethodBase>().Concat(t.GetConstructors(All)))
+                foreach (var l in Il.StringLiterals(m)) set.Add(l);
+            return set;
         }
 
         // ── Coverage ─────────────────────────────────────────────────────────────

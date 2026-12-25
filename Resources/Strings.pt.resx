@@ -5,14 +5,11 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHeader_Base" xml:space="preserve"><value>Base</value></data>
-  <data name="TabHeader_Handbrake" xml:space="preserve"><value>Freio de mão</value></data>
+  <data name="TabHeader_Handbrake" xml:space="preserve"><value>HBP</value></data>
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Pedais</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Opções</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Importar</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Ajuda</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Desconectado</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ATUALIZAR</value></data>
@@ -121,8 +118,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Frequência</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>TROCA DE MARCHA</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Intensidade da vibração</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>PEDAIS MBOOSTER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value></value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Função</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Desativado</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Acelerador</value></data>
@@ -177,22 +172,17 @@
   <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>Excluir efeito</value></data>
   <data name="DefaultName_CustomEffect" xml:space="preserve"><value>Efeito personalizado</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>LER DO DISPOSITIVO</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>PEDAIS</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Porta dos pedais</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>ACESSÓRIOS</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Porta 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Porta 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Porta 3</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>CONFIGURAÇÕES</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Geral</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Jogos</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Háptica</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Avançado</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Aplicar configurações do perfil ao iniciar</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRIA DO PAINEL</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Enviar painel ao conectar</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Baixar painéis do volante</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostrar todas as abas (avançado)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>DEFINIÇÕES DE DISPOSITIVO</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostrar todas as abas</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>REIMPLANTAR TODAS AS DEFINIÇÕES</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Gravadas {0} de {1} definições para o PID {2}. Reinicie o SimHub para carregá-las.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>REDEFINIR</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>LIMPAR TODAS AS CONFIGURAÇÕES E PERFIS</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Isto redefinirá todas as configurações e perfis do plugin para os padrões.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>ENVIO DE PAINEL</value></data>
@@ -280,7 +270,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>instalação anterior pendente — reinicie o SimHub primeiro</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>não foi possível gravar na pasta do plugin</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ATUALIZAÇÕES</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// notificador de atualizações no plugin</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ENTRADA</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>SAÍDA</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>CAPACIDADE</value></data>
@@ -452,7 +441,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// o que o volante mostra após o tempo de inatividade</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Velocidade</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Cor</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>IDIOMA</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Idioma</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Requer reinício após a alteração.</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>Importar preset do PitHouse</value></data>
@@ -502,11 +490,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Parado</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Em execução (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Gerenciador de stub</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>capturando… (captura automática ativa — clique em Parar quando quiser)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>capturando… (abra outra aba e use o dispositivo, depois volte para parar)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>exportado para {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Calibração enviada</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Calibrando — puxe totalmente e depois pare</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Concluído</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Emissor de telemetria indisponível (plugin não inicializado).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Escolha primeiro um arquivo .mzdash ou item da biblioteca.</value></data>
@@ -540,7 +525,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — confirmar exclusão</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Emissor de telemetria indisponível.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove("{0}") expirou. O painel ainda pode estar presente no volante.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>PASTA</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>PREDEFINIÇÃO</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>PERFIL</value></data>
@@ -553,7 +537,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>nenhuma configuração mapeável neste preset</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>todas as {0} configurações já correspondem — nada a aplicar</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} de {1} configurações serão alteradas</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>parado — {0} quadros capturados</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>Arquivo ZIP (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Interpolação</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Calibração dos paddles</value></data>
@@ -837,12 +820,10 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Saída em direto</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Duração do impulso</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Pedais</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Porta 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Volante</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Painel</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Pedais</value></data>
   <data name="HubDevice_Shifter" xml:space="preserve"><value>Câmbio</value></data>
-  <data name="HubDevice_Handbrake" xml:space="preserve"><value>Freio de mão</value></data>
   <data name="HubDevice_EsWheel" xml:space="preserve"><value>Volante ES</value></data>
   <data name="HubDevice_Wheelbase" xml:space="preserve"><value>Base do volante</value></data>
   <data name="HubDevice_Unknown" xml:space="preserve"><value>Dispositivo 0x{0:X2}</value></data>
@@ -952,9 +933,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Travamento de roda</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Modo streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Ponto de engate automático</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Antes do ponto de engate (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Depois do ponto de engate (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Fim do curso (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Configuração inicial</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Base do volante</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Pedais</value></data>
@@ -981,7 +959,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Última largada {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Sucesso · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Ponto de acoplamento da embreagem MOZA Mini</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Mostra a barra da embreagem só enquanto uma largada parada pode ser medida e, depois, o resultado dela.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Mostra a barra da embreagem só enquanto uma largada parada pode ser medida e, depois, o resultado dela. Permanece visível enquanto uma embreagem mBooster é calibrada.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Nova versão do painel do SimHub: {0}. Ao instalá-la, sua cópia atual fica guardada na pasta _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Carro ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Jogo ×{0}</value></data>
@@ -1001,10 +979,234 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Fadiga máxima</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Taxa de atualização (s)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efeitos</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 está em execução</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Reinicie o SimHub para concluir a troca de versão do AZOM.</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0 (AzomPlugin.dll) está instalado, mas desativado no SimHub.</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Mudar para 2.0</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Remover 2.0</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 já está instalado</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x está em execução</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORTAR PAINEL…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Salvar o painel selecionado, suas imagens e seus mapeamentos de canal em um único arquivo .azomdash</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTAR PAINEL…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Instalar um painel .azomdash e seus mapeamentos de canal</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTAR</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>SALVAR…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Substituir</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Eu criei este painel ou tenho permissão para compartilhá-lo, e qualquer pessoa pode usá-lo e modificá-lo dando crédito ao autor</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Enviar ao dispositivo após importar</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Origem</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Painel AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Importada</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Autor</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Conteúdo</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Feito para</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Etiquetas</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Sua tela</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>também serve para {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} elementos · {1} imagens · {2} prévias</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Qualquer tela {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Arquivo inesperado no pacote: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}: longo demais ou contém caracteres não permitidos.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Licença não suportada: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Os dados do pacote estão danificados.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>O arquivo do painel está danificado ou não é um painel.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Nome: até 64 letras, dígitos, espaços, - ou _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Imagem danificada ou em formato não suportado: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Imagem não usada pelo painel: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Imagem não encontrada: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Criado com um AZOM mais recente (formato de pacote {0}). Atualize o AZOM para importá-lo.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Não é um arquivo de painel AZOM válido.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>A prévia {0} não é um PNG utilizável.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>O arquivo, ou algo dentro dele, é maior do que o permitido para painéis compartilhados.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} elementos; um painel compartilhado pode ter no máximo {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>mesmo tamanho e formato</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>feito para esta tela</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>tamanho ou formato diferente</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Este painel</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Padrões de canal</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Não está neste SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>contém caracteres não permitidos</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>vazio</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() não pode ser usado em um mapeamento compartilhado</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript não pode ser usado em um mapeamento compartilhado</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>o painel não usa este canal</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>mais de {0} caracteres</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Canais que o AZOM não alimenta: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Sua pasta personalizada tem um painel com este nome. Escolha outro nome.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Há um painel com este nome no dispositivo.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Há um painel com este nome na sua biblioteca.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} importado</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Falha na importação: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Conecte o volante para instalar os mapeamentos de canal deste painel.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Gerando prévias…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Salvo: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Não foi possível salvar: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Atualiza a cópia importada em {0}; os mapeamentos que você alterou são mantidos.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Exportar painel</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Importar painel</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Não trocado: a troca de painel anterior ainda não terminou.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Não há cópia de "{0}" neste PC para exportar.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>PAINÉIS COMPARTILHADOS…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Encontrar e instalar painéis compartilhados por outros pilotos</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Painéis compartilhados</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Compatível com {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>INSTALAR</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>ATUALIZAR</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>REINSTALAR</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>RETIRAR</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Instalado</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} instalada, v{1} disponível</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Remover "{0}" do catálogo compartilhado? As cópias já instaladas permanecem.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} retirado; sai do catálogo em alguns minutos.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Não foi possível retirar: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MEUS ENVIOS</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Carregando o catálogo…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Não foi possível carregar o catálogo: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Não foi possível atualizar — mostrando o último catálogo baixado.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Baixando {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Falha no download: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>não foi possível acessar o serviço de compartilhamento</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>muitas solicitações — tente novamente mais tarde</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>este PC não é o dono desse painel</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>os dados recebidos estavam corrompidos</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>erro do serviço {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Em verificação</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Aguardando revisão</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Publicando</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Publicado</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Rejeitado</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Problema no serviço</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>A versão {0} está no ar</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Já está no catálogo.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Já aguardando revisão.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Corresponde a um painel de fábrica da MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Igual à versão já publicada.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>PUBLICAR…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Enviar ao catálogo compartilhado; aparece após a revisão</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Enviar "{0}" ao catálogo compartilhado? Ele aparecerá lá após passar pela revisão.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Enviar "{0}" como nova versão do seu painel compartilhado? Ela substituirá a atual após passar pela revisão.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Publicar painel</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Enviando…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Não foi possível enviar: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Enviado para revisão.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Dispositivos</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Dispositivos offline</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Nenhum dispositivo MOZA detectado.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Identificando</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Não conectado</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Reinício necessário</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Não adicionado</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Requer atenção</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Erro</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Base</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Volante</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Dispositivo desconhecido</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>através da base</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>através do hub</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Firmware {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>A definição do dispositivo no SimHub mudou. Reinicie o SimHub para carregá-la.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>A conexão do plugin está desativada.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>A detecção do AB9 está desativada em Opções.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Desativado no SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Adicionar ao SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Ver status</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Dispositivos que requerem atenção: {0}</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Configuração</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Mover configurações da base</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>A aba Base passará para a página do dispositivo da base no SimHub, e as configurações da base de cada perfil passarão para os perfis próprios dessa base.
+
+Continuar?</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>A aba Base voltará para este plugin, e os perfis da base devolverão as configurações da base aos perfis principais.
+
+Continuar?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Mover configurações do mBooster</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>A aba mBooster passará para a página do dispositivo mBooster no SimHub, e as configurações do mBooster de cada perfil passarão para os perfis próprios desse dispositivo.
+
+Continuar?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>A aba mBooster voltará para este plugin, e os perfis do dispositivo mBooster devolverão as configurações do mBooster aos perfis principais.
+
+Continuar?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Abrir dispositivo</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Abrir configurações</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>Presets de {0} não podem ser importados aqui.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Porta {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Porta {0} do hub</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Porta dos pedais</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Pedal passivo</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Volantes</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Vários volantes do mesmo modelo</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Vários volantes do mesmo modelo</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Cada volante do mesmo modelo recebe seu próprio dispositivo no SimHub. O plugin identifica cada volante pelo número de série.
+
+O primeiro volante mantém o dispositivo e as configurações atuais do modelo. Cada um dos outros volantes começa com uma cópia dessas configurações em um novo dispositivo, que você adiciona no SimHub após reiniciar.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Modelo</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Série</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Dispositivo</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Última vez</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>Novo dispositivo</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Esquecer</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Esquecer volante</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Esquecer este volante?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Esquecer este volante? As configurações de {0} serão excluídas.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>nº de série …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID do MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Não informa número de série; usa {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Atualizar firmware</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>O SimHub vai libertar todos os dispositivos MOZA e abrir a ferramenta de firmware da MOZA. Os dispositivos voltam a ligar-se quando a ferramenta for fechada. Continuar?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Ferramenta de firmware não encontrada — instale o MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Aguarde que o envio do painel termine.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Aguarde que a calibração do mBooster termine.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>A libertar os dispositivos…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>A aguardar o fecho de {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Ferramenta de firmware em execução — dispositivos libertados.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>A aguardar que o MOZA Device Service termine…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Não foi possível iniciar a ferramenta de firmware: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Atualização de firmware</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Libertado para a atualização de firmware.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>TARA</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Pausar a háptica da base ao remover o volante</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Curso mínimo do pedal (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Rotação do motor</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Fixa</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Fração da rotação (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Efeitos do segmento</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Aumento gradual (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Frequência de trepidação (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Trepidação (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Aspereza (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Força em repouso (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Influência do acelerador (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Máx.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Frequência da vibração como fração da rotação do motor. A 100 %, 3000 rpm dão 50 Hz; a 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Quantas vezes por segundo a embreagem agarra e patina; a vibração cresce e cede. 0 desativa a trepidação.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Quanto a vibração cai a cada vez que a embreagem patina. Com 0, ela se mantém constante.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Quedas aleatórias de força, como com revestimentos de embreagem gastos ou irregulares. 0 é suave.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Quanta vibração resta com o pedal parado, como ao avançar bem devagar. 100 mantém tudo, 0 a interrompe.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Quanto o acelerador aumenta a vibração da embreagem.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Possível limitação térmica</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>O motor da base permaneceu no limite de {0}, então o force feedback pode ter sido reduzido nesta sessão.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Atualizações</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DE ALTERAÇÕES</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervalo de atualização do torque ao vivo</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>REESCALAR</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Nova base detectada: {0} ({1} Nm) → {2} ({3} Nm), {4}× mais forte. Reescalar a Intensidade do FFB do jogo em todos os perfis para compensar?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Nova base detectada: {0} ({1} Nm) → {2} ({3} Nm), {4}× mais fraca. Reescalar a Intensidade do FFB do jogo em todos os perfis para compensar?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Suporte a ferramentas de IA locais</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>Chats de IA em sites, como claude.ai ou chatgpt.com, ainda não são compatíveis.</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Servidor MCP</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Outros aplicativos locais de programação</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Salvar extensão</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Copiado</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Código</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Conectar</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Código desconhecido ou expirado</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Desconectar</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Conectado em {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Em execução em {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Extensão do Claude Desktop (*.mcpb)|*.mcpb</value></data>
 </root>

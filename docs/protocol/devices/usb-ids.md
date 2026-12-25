@@ -6,7 +6,7 @@ connection class (if any) is allowed to claim the COM port — so a CRP
 pedal set never sees wheelbase probe traffic and the AB9 shifter never
 sees base/hub frames.
 
-Canonical C# source: [`../../../Protocol/MozaUsbIds.cs`](../../../Protocol/MozaUsbIds.cs).
+Canonical C# source: [`../../../Protocol/Common/MozaUsbIds.cs`](../../../Protocol/Common/MozaUsbIds.cs).
 Update both this table and the inventory dictionary together; they are
 expected to stay in sync.
 
@@ -81,18 +81,18 @@ CDC device.
 
 | Category    | Connection class                                                          | Probe target                                                          |
 |-------------|---------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| `Wheelbase` | [`MozaSerialConnection`](../../../Protocol/MozaSerialConnection.cs) wired in [`MozaPlugin.cs`](../../../MozaPlugin.cs) | `MozaProbeTarget.BaseAndHub` — base probe (group `0x2B`) + hub probe (group `0x64`) |
-| `Ab9`       | [`MozaAb9DeviceManager`](../../../Devices/MozaAb9DeviceManager.cs) — one shared lane for the AB9 (`0x1000`) and AB6 (`0x1002`); with both attached only the first-enumerated one is claimed | `MozaProbeTarget.Ab9` — identity probe (group `0x09` dev `0x12`, accepts `0x89` response) |
+| `Wheelbase` | [`MozaSerialConnection`](../../../Protocol/Common/MozaSerialConnection.cs) wired in [`Plugin/AzomPlugin.cs`](../../../Plugin/AzomPlugin.cs) | `MozaProbeTarget.BaseAndHub` — base probe (group `0x2B`) + hub probe (group `0x64`) |
+| `Ab9`       | [`MozaAb9DeviceManager`](../../../Devices/Ab9/MozaAb9DeviceManager.cs) — one shared lane for the AB9 (`0x1000`) and AB6 (`0x1002`); with both attached only the first-enumerated one is claimed | `MozaProbeTarget.Ab9` — identity probe (group `0x09` dev `0x12`, accepts `0x89` response) |
 | `MBooster`  | [`MBoosterDeviceController`](../../../Devices/MBooster/MBoosterDeviceController.cs) (multi-device under [`MozaMBoosterRegistry`](../../../Devices/MBooster/MozaMBoosterRegistry.cs)) | `MozaProbeTarget.MBooster` — registry-only by design; mBooster has no application handshake (see [`mbooster.md`](mbooster.md)) so probe fallback is a no-op |
 | `Pedals`    | Pedals (`dev 0x19`) are enumerated as a sub-device on whichever CDC pipe carries them — the wheelbase pipe (base-attached), the dedicated `Hub` pipe (hub-attached, e.g. a base model with no pedal port), or an S12 pedal vibration unit's own USB pipe (pedals wired into the S12, see [`pedal-haptics.md`](pedal-haptics.md#pedals-wired-into-the-unit)). The owning pipe is recorded in `DeviceDetectionState.PedalsOwner` so settings reads + calibration writes route to it. (Pedals are never opened as their OWN dedicated CDC connection.) | *(no dedicated probe target — found via presence probe `0x00 0x19` on the base, hub and S12 pipes)* |
-| `Shifter`   | Standalone-USB HGP (`0x001E`) / SGP (`0x0023`): a dedicated [`StandalonePeripheralController`](../../../Devices/StandalonePeripheralController.cs) lane per port (registry-only), addressed as root `0x12`. A shifter behind a base/hub is instead a `0x1A` sub-device on that pipe (found by presence probe `0x00 0x1A` on the base + hub pipes, recorded in `DeviceDetectionState.ShifterOwner`). | `MozaProbeTarget.ShifterOnly` (dormant; probe fallback force-disabled) |
+| `Shifter`   | Standalone-USB HGP (`0x001E`) / SGP (`0x0023`): a dedicated [`StandalonePeripheralController`](../../../Devices/Standalone/StandalonePeripheralController.cs) lane per port (registry-only), addressed as root `0x12`. A shifter behind a base/hub is instead a `0x1A` sub-device on that pipe (found by presence probe `0x00 0x1A` on the base + hub pipes, recorded in `DeviceDetectionState.ShifterOwner`). | `MozaProbeTarget.ShifterOnly` (dormant; probe fallback force-disabled) |
 | `Handbrake` | Same model as `Pedals`: handbrake (`dev 0x1B`) is enumerated on whichever pipe carries it (base or hub), with the owning pipe recorded in `DeviceDetectionState.HandbrakeOwner` for routed reads/writes. | *(no dedicated probe target — presence probe `0x00 0x1B` on the base and hub pipes)* |
-| `Stalks`    | *(none — recognised so neither wheelbase nor AB9 probes it; the plugin reads it over **HID only**, see [`../../../Protocol/MozaHidReader.cs`](../../../Protocol/MozaHidReader.cs))* | *(none — but the device **does** have a CDC surface: identity groups, heartbeat, `0x0E`, and a ~1 Hz group `0x4C` read. See [`../open-questions.md`](../open-questions.md) § Group `0x4C`)* |
-| `Hub`       | **Hub-only (no base):** the primary `Wheelbase` `MozaSerialConnection` claims the hub port (its filter admits hub PIDs) and runs the full wheel/session/telemetry pipeline there. **Base + hub both present:** the base stays the primary (the registry walk prefers a `Wheelbase`-category port) and a dedicated [`MozaHubDeviceManager`](../../../Devices/MozaHubDeviceManager.cs) claims the hub port to enumerate its peripherals (pedals/handbrake/port status) in parallel. The `_activePorts` guard stops the dedicated connection from re-opening a hub the primary already holds. | Primary: `MozaProbeTarget.BaseAndHub`. Dedicated: `MozaProbeTarget.HubOnly` (single `0x64` hub probe), registry-only (probe fallback force-disabled). The post-session `0xE4` reply from `hub-port2-loss` calls `MarkHubDetected()` to set `HubProbeSucceeded` for [`TelemetrySender`](../../../Telemetry/TelemetrySender.cs)'s 5-slot enumeration burst (primary pipe only). |
+| `Stalks`    | *(none — recognised so neither wheelbase nor AB9 probes it; the plugin reads it over **HID only**, see [`../../../Protocol/Hid/MozaHidReader.cs`](../../../Protocol/Hid/MozaHidReader.cs))* | *(none — but the device **does** have a CDC surface: identity groups, heartbeat, `0x0E`, and a ~1 Hz group `0x4C` read. See [`../open-questions.md`](../open-questions.md) § Group `0x4C`)* |
+| `Hub`       | **Hub-only (no base):** the primary `Wheelbase` `MozaSerialConnection` claims the hub port (its filter admits hub PIDs) and runs the full wheel/session/telemetry pipeline there. **Base + hub both present:** the base stays the primary (the registry walk prefers a `Wheelbase`-category port) and a dedicated hub lane ([`DeviceLane.Hub`](../../../Devices/Common/DeviceLane.cs)) claims the hub port to enumerate its peripherals (pedals/handbrake/port status) in parallel. The `_activePorts` guard stops the dedicated connection from re-opening a hub the primary already holds. | Primary: `MozaProbeTarget.BaseAndHub`. Dedicated: `MozaProbeTarget.HubOnly` (single `0x64` hub probe), registry-only (probe fallback force-disabled). The post-session `0xE4` reply from `hub-port2-loss` calls `MarkHubDetected()` to set `HubProbeSucceeded` for [`TelemetrySender`](../../../Telemetry/Sender/TelemetrySender.cs)'s 5-slot enumeration burst (primary pipe only). |
 | `Dashboard` | Dedicated `MozaSerialConnection` filtered to dashboard PIDs only (`0x0025`), separate from the wheelbase connection so a standalone CM2 works alongside a base | Registry direct-claims the dashboard port by PID (no probe scan); screen telemetry / config writes address `dev_id=0x12` (CM2 bridge/main). A CM2 *behind* a wheelbase has no own port and is the dash sub-device at `dev_id=0x14` on the wheelbase connection. |
 | `PedalHaptics` | [`PedalHapticsDeviceController`](../../../Devices/PedalHaptics/PedalHapticsDeviceController.cs) (multi-device under [`MozaPedalHapticsRegistry`](../../../Devices/PedalHaptics/MozaPedalHapticsRegistry.cs)), one dedicated connection per S12 plugged straight into the PC, addressed `0x12`. A unit behind a base/hub has no port of its own and is reached on that pipe through the extended envelope (`0x1F` + extended id `0x1E`) instead. See [`pedal-haptics.md`](pedal-haptics.md). | `MozaProbeTarget.PedalHaptics` — registry-only, claimed by PID; probe fallback force-disabled, so this never writes scan bytes to a port it was not handed. |
 | `Motion`    | [`MozaMotionController`](../../../Devices/Motion/MozaMotionController.cs) — one dedicated connection, held whenever the controller is present (heartbeat, enrolment, game-mode streaming for the SimHub Motion output). Not read over HID. Wire protocol: [`../motion/`](../motion/). | `MozaProbeTarget.Motion` — registry-only, claimed by PID; probe fallback force-disabled |
-| `Fcs`       | Dedicated [`StandalonePeripheralController`](../../../Devices/StandalonePeripheralController.cs) lane (descriptor `Fcs`), addressed `0x12`: 500 ms heartbeat, connect-time `0x4E` read sweep, 2 s right-rod poll, `0x0E` log kept. HID joystick read as `MozaHidClass.Fcs`. See [`fcs.md`](fcs.md). | `MozaProbeTarget.FcsOnly` — registry-only, claimed by PID; probe fallback force-disabled |
+| `Fcs`       | Dedicated [`StandalonePeripheralController`](../../../Devices/Standalone/StandalonePeripheralController.cs) lane (descriptor `Fcs`), addressed `0x12`: 500 ms heartbeat, connect-time `0x4E` read sweep, 2 s right-rod poll, `0x0E` log kept. HID joystick read as `MozaHidClass.Fcs`. See [`fcs.md`](fcs.md). | `MozaProbeTarget.FcsOnly` — registry-only, claimed by PID; probe fallback force-disabled |
 | `Unknown`   | Both `Wheelbase` and `Ab9` connections accept unknown PIDs as fallback    | Each runs its own probe; the first matching response wins             |
 
 ## Discovery path
@@ -104,10 +104,10 @@ HKLM\SYSTEM\CurrentControlSet\Enum\USB\VID_346E&PID_xxxx&MI_00\<instance>\Device
 filtering to instances whose `Service` value is `usbser` (the standard
 Windows CDC ACM driver). Live COM ports are cross-checked against
 `SerialPort.GetPortNames()` so ghost registry entries are dropped.
-Implementation: [`../../../Protocol/MozaPortDiscovery.cs`](../../../Protocol/MozaPortDiscovery.cs) — VID at line 32, driver filter at line 194.
+Implementation: [`../../../Protocol/Common/MozaPortDiscovery.cs`](../../../Protocol/Common/MozaPortDiscovery.cs) — VID at line 32, driver filter at line 194.
 
 The same filter applies to the serial-probe fallback in
-[`MozaSerialConnection`](../../../Protocol/MozaSerialConnection.cs) that
+[`MozaSerialConnection`](../../../Protocol/Common/MozaSerialConnection.cs) that
 runs when the registry didn't already hand out a matching port
 (Wine/Proton without USB enumeration, missing driver, fresh Windows
 install, or a partially-enumerated bus where some MOZA devices register
@@ -119,7 +119,7 @@ writes are live `VID_346E` serial interfaces on a non-`usbser` driver;
 every other COM port has no MOZA `Enum\USB` key and is never opened.
 Only without a usable registry walk (Wine without sysfs) are
 unclassified ports swept. Both paths use the per-connection PID filter
-lambdas in `MozaPlugin.cs` and `MozaAb9DeviceManager.cs`.
+lambdas in `Plugin/AzomPlugin.cs` and `MozaAb9DeviceManager.cs`.
 
 ## Hub-on-wheelbase-pipe
 

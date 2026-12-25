@@ -1,4 +1,4 @@
-namespace MozaPlugin.Sdk.Resources.Discovery
+namespace Azom.Sdk.Resources.Discovery
 {
     /// <summary>
     /// Wires the Discovery resource handlers (<c>/MOZARacing/ProductDevice</c>

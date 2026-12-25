@@ -1,12 +1,12 @@
 using System;
 using System.Diagnostics;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Diagnostics;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Assembles a complete Moza telemetry serial frame from game data.
@@ -629,8 +629,7 @@ namespace MozaPlugin.Telemetry.Frames
                 }
             }
 
-            _frameBuffer[_frameBuffer.Length - 1] = MozaProtocol.CalculateWireChecksum(
-                _frameBuffer, _frameBuffer.Length - 1);
+            MozaFrame.Seal(_frameBuffer);
 
             // Return a copy: the write queue holds a reference until the write thread drains it,
             // and we reuse _frameBuffer on the next tick. One Array.Copy is still far cheaper
@@ -646,7 +645,7 @@ namespace MozaPlugin.Telemetry.Frames
         /// <see cref="ChannelDefinition.TestSignal"/> was resolved at
         /// dashboard-load time from overrides + Telemetry.json range +
         /// compression-table fallback (see
-        /// <see cref="MozaPlugin.Telemetry.TestMode.TestSignalCatalog"/>).
+        /// <see cref="Azom.Telemetry.TestMode.TestSignalCatalog"/>).
         ///
         /// Wall-clock-driven so a 1 Hz Gear stepper changes once per real
         /// second regardless of which tier (30 / 500 / 2000 ms) carries it.
@@ -668,8 +667,7 @@ namespace MozaPlugin.Telemetry.Frames
                 }
             }
 
-            _frameBuffer[_frameBuffer.Length - 1] = MozaProtocol.CalculateWireChecksum(
-                _frameBuffer, _frameBuffer.Length - 1);
+            MozaFrame.Seal(_frameBuffer);
 
             var copy = new byte[_frameBuffer.Length];
             Array.Copy(_frameBuffer, 0, copy, 0, copy.Length);

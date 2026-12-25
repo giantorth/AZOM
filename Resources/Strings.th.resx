@@ -1,0 +1,1212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabHeader_Base" xml:space="preserve"><value>ฐาน</value></data>
+  <data name="TabHeader_Handbrake" xml:space="preserve"><value>HBP</value></data>
+  <data name="TabHeader_Pedals" xml:space="preserve"><value>แป้นเหยียบ</value></data>
+  <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
+  <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
+  <data name="TabHeader_Options" xml:space="preserve"><value>ตัวเลือก</value></data>
+  <data name="TabHeader_Help" xml:space="preserve"><value>ความช่วยเหลือ</value></data>
+  <data name="Status_Disconnected" xml:space="preserve"><value>ตัดการเชื่อมต่อ</value></data>
+  <data name="Button_Refresh" xml:space="preserve"><value>รีเฟรช</value></data>
+  <data name="Label_PerformanceOutput" xml:space="preserve"><value>เอาต์พุตประสิทธิภาพ</value></data>
+  <data name="Option_Reserved" xml:space="preserve"><value>สงวนไว้</value></data>
+  <data name="Option_Full" xml:space="preserve"><value>เต็ม</value></data>
+  <data name="Button_CalibrateCenter" xml:space="preserve"><value>ปรับเทียบจุดกึ่งกลาง</value></data>
+  <data name="Brand_Mcu" xml:space="preserve"><value>MCU</value></data>
+  <data name="Brand_Mosfet" xml:space="preserve"><value>MOSFET</value></data>
+  <data name="Brand_Motor" xml:space="preserve"><value>มอเตอร์</value></data>
+  <data name="Section_CoreSettings" xml:space="preserve"><value>การตั้งค่าหลัก</value></data>
+  <data name="Section_GearshiftVibration" xml:space="preserve"><value>การสั่นเมื่อเปลี่ยนเกียร์</value></data>
+  <data name="SliderLabel_WheelRotationAngle" xml:space="preserve"><value>มุมหมุนพวงมาลัย</value></data>
+  <data name="SliderLabel_GameFfbStrength" xml:space="preserve"><value>ความแรง FFB ของเกม</value></data>
+  <data name="SliderLabel_BaseTorqueOutput" xml:space="preserve"><value>เอาต์พุตแรงบิดของฐาน</value></data>
+  <data name="SliderLabel_MaximumWheelSpeed" xml:space="preserve"><value>ความเร็วพวงมาลัยสูงสุด</value></data>
+  <data name="SliderLabel_ShiftIntensity" xml:space="preserve"><value>ความแรงการเปลี่ยนเกียร์</value></data>
+  <data name="SliderLabel_VibrateOnNeutral" xml:space="preserve"><value>สั่นเมื่ออยู่เกียร์ว่าง</value></data>
+  <data name="SliderLabel_ShiftDebounce" xml:space="preserve"><value>ดีบาวน์ซ์การเปลี่ยนเกียร์</value></data>
+  <data name="Section_WheelbaseEffects" xml:space="preserve"><value>เอฟเฟกต์ฐานพวงมาลัย</value></data>
+  <data name="Section_GameEffects" xml:space="preserve"><value>เอฟเฟกต์ของเกม</value></data>
+  <data name="SliderLabel_WheelDamper" xml:space="preserve"><value>การหน่วงพวงมาลัย</value></data>
+  <data name="SliderLabel_WheelFriction" xml:space="preserve"><value>แรงเสียดทานพวงมาลัย</value></data>
+  <data name="SliderLabel_NaturalInertia" xml:space="preserve"><value>ความเฉื่อยตามธรรมชาติ</value></data>
+  <data name="SliderLabel_WheelSpring" xml:space="preserve"><value>สปริงพวงมาลัย</value></data>
+  <data name="SliderLabel_GameDamper" xml:space="preserve"><value>การหน่วงของเกม</value></data>
+  <data name="SliderLabel_GameFriction" xml:space="preserve"><value>แรงเสียดทานของเกม</value></data>
+  <data name="SliderLabel_GameInertia" xml:space="preserve"><value>ความเฉื่อยของเกม</value></data>
+  <data name="SliderLabel_GameSpring" xml:space="preserve"><value>สปริงของเกม</value></data>
+  <data name="Section_Protection" xml:space="preserve"><value>การป้องกัน</value></data>
+  <data name="Section_SoftLimit" xml:space="preserve"><value>ขีดจำกัดแบบนุ่ม</value></data>
+  <data name="SliderLabel_HandsOffProtection" xml:space="preserve"><value>การป้องกันเมื่อปล่อยมือ</value></data>
+  <data name="SliderLabel_SteeringWheelInertia" xml:space="preserve"><value>ความเฉื่อยของพวงมาลัย</value></data>
+  <data name="SliderLabel_Stiffness" xml:space="preserve"><value>ความแข็ง</value></data>
+  <data name="SliderLabel_RetainGameFfb" xml:space="preserve"><value>คง FFB ของเกมไว้</value></data>
+  <data name="Section_FfbEqualizer" xml:space="preserve"><value>อีควอไลเซอร์ FFB</value></data>
+  <data name="Section_FfbOutputCurve" xml:space="preserve"><value>เส้นโค้งเอาต์พุต FFB</value></data>
+  <data name="Button_Linear" xml:space="preserve"><value>เชิงเส้น</value></data>
+  <data name="Button_SCurve" xml:space="preserve"><value>เส้นโค้ง S</value></data>
+  <data name="Button_Exponential" xml:space="preserve"><value>เอ็กซ์โพเนนเชียล</value></data>
+  <data name="Button_Parabolic" xml:space="preserve"><value>พาราโบลา</value></data>
+  <data name="Section_Miscellaneous" xml:space="preserve"><value>อื่น ๆ</value></data>
+  <data name="Section_HighSpeedDamping" xml:space="preserve"><value>การหน่วงที่ความเร็วสูง</value></data>
+  <data name="SliderLabel_ForceFeedbackReversal" xml:space="preserve"><value>กลับทิศแรงป้อนกลับ</value></data>
+  <data name="SliderLabel_StandbyMode" xml:space="preserve"><value>โหมดสแตนด์บาย</value></data>
+  <data name="SliderLabel_AutoStandbyTimeout" xml:space="preserve"><value>สแตนด์บายหลังจาก</value></data>
+  <data name="SliderLabel_BaseStatusLed" xml:space="preserve"><value>LED สถานะของฐาน</value></data>
+  <data name="SliderLabel_Bluetooth" xml:space="preserve"><value>Bluetooth</value></data>
+  <data name="SliderLabel_DampingLevel" xml:space="preserve"><value>ระดับการหน่วง</value></data>
+  <data name="SliderLabel_TriggerSpeed" xml:space="preserve"><value>ความเร็วเริ่มทำงาน</value></data>
+  <data name="Section_PaddleSettings" xml:space="preserve"><value>การตั้งค่าแพดเดิล</value></data>
+  <data name="SliderLabel_PaddlesMode" xml:space="preserve"><value>โหมดแพดเดิล</value></data>
+  <data name="Option_Buttons" xml:space="preserve"><value>ปุ่ม</value></data>
+  <data name="Option_Dpad" xml:space="preserve"><value>D-Pad</value></data>
+  <data name="Option_Combined" xml:space="preserve"><value>รวมกัน</value></data>
+  <data name="Option_Split" xml:space="preserve"><value>แยกกัน</value></data>
+  <data name="SliderLabel_ClutchSplitPoint" xml:space="preserve"><value>จุดแบ่งคลัตช์</value></data>
+  <data name="Option_Knob" xml:space="preserve"><value>ปุ่มหมุน</value></data>
+  <data name="SliderLabel_LeftStickMode" xml:space="preserve"><value>โหมดสติ๊กซ้าย</value></data>
+  <data name="SliderLabel_JoystickAssignment" xml:space="preserve"><value>การกำหนดจอยสติ๊ก</value></data>
+  <data name="Option_None" xml:space="preserve"><value>ไม่มี</value></data>
+  <data name="Option_Left" xml:space="preserve"><value>ซ้าย</value></data>
+  <data name="Option_Right" xml:space="preserve"><value>ขวา</value></data>
+  <data name="Section_Position" xml:space="preserve"><value>ตำแหน่ง</value></data>
+  <data name="Subtitle_LiveHandbrakeInput" xml:space="preserve"><value>// อินพุตเบรกมือแบบเรียลไทม์</value></data>
+  <data name="Label_Position" xml:space="preserve"><value>ตำแหน่ง</value></data>
+  <data name="Label_InputForce" xml:space="preserve"><value>แรงอินพุต</value></data>
+  <data name="Section_Calibration" xml:space="preserve"><value>การปรับเทียบ</value></data>
+  <data name="Subtitle_PullHandbrakeFully" xml:space="preserve"><value>// ดึงเบรกมือจนสุดหนึ่งครั้ง</value></data>
+  <data name="Button_StartCalibration" xml:space="preserve"><value>เริ่มปรับเทียบ</value></data>
+  <data name="Button_Stop" xml:space="preserve"><value>หยุด</value></data>
+  <data name="Section_HandbrakeSettings" xml:space="preserve"><value>การตั้งค่าเบรกมือ</value></data>
+  <data name="SliderLabel_Mode" xml:space="preserve"><value>โหมด</value></data>
+  <data name="Option_Axis" xml:space="preserve"><value>แกน</value></data>
+  <data name="Option_Button" xml:space="preserve"><value>ปุ่ม</value></data>
+  <data name="SliderLabel_ButtonThreshold" xml:space="preserve"><value>เกณฑ์ปุ่ม</value></data>
+  <data name="SliderLabel_ReverseDirection" xml:space="preserve"><value>กลับทิศทาง</value></data>
+  <data name="SliderLabel_RangeStart" xml:space="preserve"><value>จุดเริ่มช่วง</value></data>
+  <data name="SliderLabel_RangeEnd" xml:space="preserve"><value>จุดสิ้นสุดช่วง</value></data>
+  <data name="Section_OutputCurve" xml:space="preserve"><value>เส้นโค้งเอาต์พุต</value></data>
+  <data name="Subtitle_MapPhysicalPullToGame" xml:space="preserve"><value>// แมประยะดึงจริงไปยังอินพุตของเกม</value></data>
+  <data name="Label_Throttle" xml:space="preserve"><value>คันเร่ง</value></data>
+  <data name="Label_Brake" xml:space="preserve"><value>เบรก</value></data>
+  <data name="Label_Clutch" xml:space="preserve"><value>คลัตช์</value></data>
+  <data name="SliderLabel_SensorRatio" xml:space="preserve"><value>อัตราส่วนเซ็นเซอร์</value></data>
+  <data name="Label_AngleSensor" xml:space="preserve"><value>มุม</value></data>
+  <data name="Label_LoadCell" xml:space="preserve"><value>โหลดเซลล์</value></data>
+  <data name="Section_MechanicalLayout" xml:space="preserve"><value>รูปแบบกลไก</value></data>
+  <data name="Option_Ab9Layout5R1" xml:space="preserve"><value>5+R รูปแบบ 1</value></data>
+  <data name="Option_Ab9Layout6R1" xml:space="preserve"><value>6+R รูปแบบ 1</value></data>
+  <data name="Option_Ab9Layout6R2" xml:space="preserve"><value>6+R รูปแบบ 2</value></data>
+  <data name="Option_Ab9Layout7R1" xml:space="preserve"><value>7+R รูปแบบ 1</value></data>
+  <data name="Option_Ab9Layout7R2" xml:space="preserve"><value>7+R รูปแบบ 2</value></data>
+  <data name="Option_Sequential" xml:space="preserve"><value>แบบซีเควนเชียล</value></data>
+  <data name="Option_HPattern" xml:space="preserve"><value>แบบ H</value></data>
+  <data name="Label_ShifterType" xml:space="preserve"><value>ประเภทคันเกียร์</value></data>
+  <data name="Section_Feel" xml:space="preserve"><value>สัมผัส</value></data>
+  <data name="Subtitle_PerAxisMechanicalCharacter" xml:space="preserve"><value>// คุณลักษณะเชิงกลแยกตามแกน</value></data>
+  <data name="SliderLabel_MechanicalResistance" xml:space="preserve"><value>ความต้านทานเชิงกล</value></data>
+  <data name="SliderLabel_Spring" xml:space="preserve"><value>สปริง</value></data>
+  <data name="SliderLabel_NaturalDamping" xml:space="preserve"><value>การหน่วงตามธรรมชาติ</value></data>
+  <data name="SliderLabel_NaturalFriction" xml:space="preserve"><value>แรงเสียดทานตามธรรมชาติ</value></data>
+  <data name="SliderLabel_MaxOutputTorqueLimit" xml:space="preserve"><value>ขีดจำกัดแรงบิดเอาต์พุตสูงสุด</value></data>
+  <data name="Section_EngineVibration" xml:space="preserve"><value>การสั่นของเครื่องยนต์</value></data>
+  <data name="Subtitle_HostRenderedRumble" xml:space="preserve"><value>// การสั่นสะเทือนจาก RPM ที่สร้างโดยโฮสต์</value></data>
+  <data name="SliderLabel_Intensity" xml:space="preserve"><value>ความแรง</value></data>
+  <data name="SliderLabel_Frequency" xml:space="preserve"><value>ความถี่</value></data>
+  <data name="Section_GearShift" xml:space="preserve"><value>การเปลี่ยนเกียร์</value></data>
+  <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>ความแรงการสั่น</value></data>
+  <data name="SliderLabel_Role" xml:space="preserve"><value>บทบาท</value></data>
+  <data name="Option_Disabled" xml:space="preserve"><value>ปิดใช้งาน</value></data>
+  <data name="Option_Throttle" xml:space="preserve"><value>คันเร่ง</value></data>
+  <data name="Option_Brake" xml:space="preserve"><value>เบรก</value></data>
+  <data name="Option_Clutch" xml:space="preserve"><value>คลัตช์</value></data>
+  <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>สัมผัสแป้นเหยียบและการแมปอินพุตซิม</value></data>
+  <data name="Section_PedalFeel" xml:space="preserve"><value>สัมผัสแป้นเหยียบ</value></data>
+  <data name="SliderLabel_DeadzoneKg" xml:space="preserve"><value>เดดโซน (kg)</value></data>
+  <data name="SliderLabel_MaxForceKg" xml:space="preserve"><value>แรงสูงสุด (kg)</value></data>
+  <data name="SliderLabel_TravelRangeMm" xml:space="preserve"><value>จุดเริ่ม / จุดสิ้นสุดระยะเหยียบ (mm)</value></data>
+  <data name="SliderLabel_EndstopFrontStiffness" xml:space="preserve"><value>ความแข็งขีดจำกัดด้านหน้า</value></data>
+  <data name="SliderLabel_EndstopEndStiffness" xml:space="preserve"><value>ความแข็งขีดจำกัดปลายสุด</value></data>
+  <data name="Hint_NaturalFrictionPedalFeel" xml:space="preserve"><value>จำลองแรงเสียดทานที่เป็นอิสระจากเอาต์พุตของเกม</value></data>
+  <data name="Hint_SegmentedDampingExperimental" xml:space="preserve"><value>จำลองแรงหน่วงที่เป็นอิสระจากเอาต์พุตในเกม ระยะเหยียบถูกแบ่งออกเป็นหลายส่วน แต่ละส่วนมีช่วงที่ปรับได้และการหน่วงตามธรรมชาติของตัวเอง ลากเส้นแบ่งเพื่อปรับขนาดส่วน ลากภายในส่วนเพื่อตั้งค่าปริมาณการหน่วงของส่วนนั้น</value></data>
+  <data name="Section_SegmentedDampingPressed" xml:space="preserve"><value>เมื่อเหยียบ</value></data>
+  <data name="Section_SegmentedDampingReleased" xml:space="preserve"><value>เมื่อปล่อย</value></data>
+  <data name="Section_SimInputMapping" xml:space="preserve"><value>การแมปอินพุตซิม</value></data>
+  <data name="SliderLabel_MaxThresholdKg" xml:space="preserve"><value>เกณฑ์สูงสุด (kg)</value></data>
+  <data name="Section_Effects" xml:space="preserve"><value>เอฟเฟกต์</value></data>
+  <data name="Subtitle_EffectsTriggers" xml:space="preserve"><value></value></data>
+  <data name="Section_Abs" xml:space="preserve"><value>ABS</value></data>
+  <data name="Section_TractionControl" xml:space="preserve"><value>ระบบควบคุมการยึดเกาะ</value></data>
+  <data name="Section_WheelSpin" xml:space="preserve"><value>ล้อหมุนฟรี</value></data>
+  <data name="Section_MBoosterGearShift" xml:space="preserve"><value>การเปลี่ยนเกียร์</value></data>
+  <data name="Section_RoadTexture" xml:space="preserve"><value>ผิวถนน</value></data>
+  <data name="Section_BrakeFade" xml:space="preserve"><value>เบรกเฟด</value></data>
+  <data name="Label_Enable" xml:space="preserve"><value>เปิดใช้งาน</value></data>
+  <data name="Label_Test" xml:space="preserve"><value>ทดสอบ</value></data>
+  <data name="Section_Lockup" xml:space="preserve"><value>ล้อล็อก</value></data>
+  <data name="Section_Threshold" xml:space="preserve"><value>เกณฑ์</value></data>
+  <data name="Section_BitePoint" xml:space="preserve"><value>จุดจับคลัตช์</value></data>
+  <data name="Section_EngineContinuous" xml:space="preserve"><value>การสั่นของเครื่องยนต์</value></data>
+  <data name="SliderLabel_FrequencyHz" xml:space="preserve"><value>ความถี่ (Hz)</value></data>
+  <data name="SliderLabel_Smoothness" xml:space="preserve"><value>ความนุ่มนวล</value></data>
+  <data name="SliderLabel_Gain" xml:space="preserve"><value>อัตราขยาย</value></data>
+  <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>ระดับอินพุตเริ่มทำงาน</value></data>
+  <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>การลดทอนการสั่น</value></data>
+  <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>เพิ่มระยะเหยียบและแรงสูงสุดที่ต้องใช้เมื่อเบรกร้อนขึ้น</value></data>
+  <data name="Section_GForce" xml:space="preserve"><value>แรง G (สัมผัสแป้นเหยียบเชิงความเฉื่อย)</value></data>
+  <data name="Hint_GForceExperimental" xml:space="preserve"><value>ดันตัวแป้นเหยียบเองใต้เท้าของคุณตามสัดส่วนของแรง G ตามแนวยาวแบบเรียลไทม์ (การเร่งจะดันไปข้างหน้า การเบรกจะดันกลับ) แทนการสั่น ระยะเหยียบสูงสุดกำหนดว่าแป้นจะเคลื่อนที่ไกลเท่าใดเมื่อแรง G เต็มที่ ความเร็วการตอบสนองกำหนดว่าแป้นจะเคลื่อนไปยังตำแหน่งใหม่เร็วเพียงใด</value></data>
+  <data name="SliderLabel_MaxTravelMm" xml:space="preserve"><value>ระยะเหยียบสูงสุด (mm)</value></data>
+  <data name="SliderLabel_ResponseSpeedPct" xml:space="preserve"><value>ความเร็วการตอบสนอง (%)</value></data>
+  <data name="Section_CustomEffects" xml:space="preserve"><value>เอฟเฟกต์กำหนดเอง</value></data>
+  <data name="Subtitle_CustomEffectsExperimental" xml:space="preserve"><value>// การสั่นที่ผู้ใช้กำหนด ขับเคลื่อนด้วยสูตร SimHub/NCalc</value></data>
+  <data name="Hint_CustomEffectsExperimental" xml:space="preserve"><value>เอฟเฟกต์กำหนดเองแต่ละรายการจะสั่นมอเตอร์โดยใช้พร็อพเพอร์ตี SimHub หรือสูตร NCalc ที่คุณระบุ เอฟเฟกต์กำหนดเองทั้งหมด (รวมถึงเอฟเฟกต์เครื่องยนต์ในตัว) ใช้ช่องสัญญาณเดียวกัน จึงขับมอเตอร์ได้ครั้งละหนึ่งเอฟเฟกต์เท่านั้น โดยเอฟเฟกต์ที่ทำงานอยู่ซึ่งถูกประมวลผลล่าสุดจะมีผล ความถี่/ความแรงทำงานเหมือนแถบเลื่อนของเอฟเฟกต์เครื่องยนต์</value></data>
+  <data name="Hint_CustomEffectFormula" xml:space="preserve"><value>พร็อพเพอร์ตี SimHub (เช่น SpeedKmh) หรือสูตร NCalc (เช่น [Rpms] / [CarSettings_MaxRPM]) เมื่อปิด "ใช้เกณฑ์" ค่านี้ (จำกัดไว้ที่ 0..1) จะปรับสเกลความแรงอย่างต่อเนื่อง เมื่อเปิด เอฟเฟกต์จะสั่นเป็นจังหวะที่ความแรงที่ตั้งไว้ทุกครั้งที่ค่าเท่ากับหรือสูงกว่าเกณฑ์</value></data>
+  <data name="Label_UseThreshold" xml:space="preserve"><value>ใช้เกณฑ์</value></data>
+  <data name="SliderLabel_Name" xml:space="preserve"><value>ชื่อ</value></data>
+  <data name="SliderLabel_Formula" xml:space="preserve"><value>สูตร</value></data>
+  <data name="SliderLabel_Threshold" xml:space="preserve"><value>เกณฑ์</value></data>
+  <data name="Button_AddCustomEffect" xml:space="preserve"><value>+ เพิ่มเอฟเฟกต์กำหนดเอง</value></data>
+  <data name="Button_DeleteCustomEffect" xml:space="preserve"><value>ลบเอฟเฟกต์</value></data>
+  <data name="DefaultName_CustomEffect" xml:space="preserve"><value>เอฟเฟกต์กำหนดเอง</value></data>
+  <data name="Button_ReadFromDevice" xml:space="preserve"><value>อ่านจากอุปกรณ์</value></data>
+  <data name="Section_General" xml:space="preserve"><value>ทั่วไป</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>เกม</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>แฮปติก</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>ขั้นสูง</value></data>
+  <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>ใช้การตั้งค่าโปรไฟล์เมื่อเริ่มโปรแกรม</value></data>
+  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>เทเลเมทรีแดชบอร์ด</value></data>
+  <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>อัปโหลดแดชบอร์ดเมื่อเชื่อมต่อ</value></data>
+  <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>ดาวน์โหลดแดชบอร์ดจากพวงมาลัย</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>แสดงแท็บทั้งหมด</value></data>
+  <data name="Button_RedeployDefinitions" xml:space="preserve"><value>ปรับใช้นิยามทั้งหมดใหม่</value></data>
+  <data name="Status_RedeployedFmt" xml:space="preserve"><value>เขียนนิยามแล้ว {0} จาก {1} รายการสำหรับ PID {2} รีสตาร์ท SimHub เพื่อให้มีผล</value></data>
+  <data name="Button_ClearAllSettings" xml:space="preserve"><value>ล้างการตั้งค่าและโปรไฟล์ทั้งหมด</value></data>
+  <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>การดำเนินการนี้จะรีเซ็ตการตั้งค่าปลั๊กอินและโปรไฟล์ทั้งหมดเป็นค่าเริ่มต้น</value></data>
+  <data name="Section_DashboardUpload" xml:space="preserve"><value>อัปโหลดแดชบอร์ด</value></data>
+  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>ไฟล์ .mzdash ในเครื่อง</value></data>
+  <data name="Option_DashboardLibrary" xml:space="preserve"><value>คลังแดชบอร์ด</value></data>
+  <data name="Button_PickMzdash" xml:space="preserve"><value>เลือก .mzdash…</value></data>
+  <data name="Status_NoFileSelected" xml:space="preserve"><value>(ยังไม่ได้เลือกไฟล์)</value></data>
+  <data name="Label_Dashboard" xml:space="preserve"><value>แดชบอร์ด:</value></data>
+  <data name="Button_UploadNow" xml:space="preserve"><value>อัปโหลดทันที</value></data>
+  <data name="Status_Idle" xml:space="preserve"><value>ว่าง</value></data>
+  <data name="Section_WheelFiles" xml:space="preserve"><value>ไฟล์ในพวงมาลัย</value></data>
+  <data name="DataGridHeader_State" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="DataGridHeader_Title" xml:space="preserve"><value>ชื่อเรื่อง</value></data>
+  <data name="DataGridHeader_LastModified" xml:space="preserve"><value>แก้ไขล่าสุด</value></data>
+  <data name="Button_Delete" xml:space="preserve"><value>ลบ</value></data>
+  <data name="SliderLabel_EnableCoapServer" xml:space="preserve"><value>เปิดใช้งาน iRacing SDK</value></data>
+  <data name="SliderLabel_EnableUdpControl" xml:space="preserve"><value>เปิดใช้งานเซิร์ฟเวอร์ควบคุม UDP</value></data>
+  <data name="Section_About" xml:space="preserve"><value>เกี่ยวกับ</value></data>
+  <data name="Label_AzomTitle" xml:space="preserve"><value>AZOM</value></data>
+  <data name="Label_VersionPlaceholder" xml:space="preserve"><value>เวอร์ชัน —</value></data>
+  <data name="Hint_AboutDescription" xml:space="preserve"><value>ปลั๊กอิน SimHub ที่ไม่เป็นทางการซึ่งสื่อสารกับฮาร์ดแวร์ MOZA Racing โดยตรงผ่านพอร์ตอนุกรม — การกำหนดค่าฮาร์ดแวร์ ไปป์ไลน์เอฟเฟกต์ LED และการสตรีมแดชบอร์ด ไม่มีส่วนเกี่ยวข้องกับ MOZA / Gudsen Technology</value></data>
+  <data name="Hint_SponsorshipsAppreciated" xml:space="preserve"><value>ขอบคุณอย่างยิ่งสำหรับการสนับสนุน เพราะการเพิ่มการรองรับฮาร์ดแวร์ที่ไม่มีอยู่ในมืออาจเป็นเรื่องยาก!</value></data>
+  <data name="Hint_ThanksToTesters" xml:space="preserve"><value>ขอบคุณอย่างมากถึงผู้ทดสอบอัลฟ่าและเบต้ายุคแรกทุกคนที่ยอมเสี่ยงทั้งเวลา — และสติ — ระหว่างที่ค้นหาวิธีทำให้โปรโตคอล MOZA ใช้งานได้ หากไม่มีพวกคุณ ปลั๊กอินนี้คงไม่เกิดขึ้น</value></data>
+  <data name="Button_Github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Button_JoinDiscord" xml:space="preserve"><value>เข้าร่วม Discord</value></data>
+  <data name="Button_SponsorDevelopment" xml:space="preserve"><value>สนับสนุนการพัฒนา</value></data>
+  <data name="Button_Kofi" xml:space="preserve"><value>สนับสนุนผ่าน Ko-fi</value></data>
+  <data name="Tooltip_Github" xml:space="preserve"><value>github.com/giantorth/AZOM</value></data>
+  <data name="Tooltip_JoinDiscord" xml:space="preserve"><value>เข้าร่วม Discord ของโครงการ</value></data>
+  <data name="Tooltip_Sponsor" xml:space="preserve"><value>github.com/sponsors/giantorth</value></data>
+  <data name="Tooltip_Kofi" xml:space="preserve"><value>ko-fi.com/giantorth</value></data>
+  <data name="Section_Guides" xml:space="preserve"><value>คู่มือ</value></data>
+  <data name="Link_AllGuides" xml:space="preserve"><value>คู่มือทั้งหมด</value></data>
+  <data name="Guide_GettingStarted" xml:space="preserve"><value>เริ่มต้นใช้งาน</value></data>
+  <data name="Guide_InstallPlugin" xml:space="preserve"><value>ติดตั้งปลั๊กอิน</value></data>
+  <data name="Guide_LinuxSetup" xml:space="preserve"><value>การตั้งค่าบน Linux</value></data>
+  <data name="Guide_AddDevice" xml:space="preserve"><value>เพิ่มอุปกรณ์ของคุณ</value></data>
+  <data name="Guide_ConfigureWheelbase" xml:space="preserve"><value>กำหนดค่าฐานพวงมาลัย</value></data>
+  <data name="Guide_LfeEffects" xml:space="preserve"><value>เอฟเฟกต์ LFE</value></data>
+  <data name="Guide_PedalsHandbrake" xml:space="preserve"><value>แป้นเหยียบและเบรกมือ</value></data>
+  <data name="Guide_MBooster" xml:space="preserve"><value>สัมผัสแป้นเหยียบและเอฟเฟกต์ mBooster</value></data>
+  <data name="Guide_PedalHaptics" xml:space="preserve"><value>แฮปติกแป้นเหยียบ</value></data>
+  <data name="Guide_Ab9Shifter" xml:space="preserve"><value>ชุดเกียร์แอคทีฟ AB9</value></data>
+  <data name="Guide_HgpSgpShifters" xml:space="preserve"><value>ชุดเกียร์ HGP และ SGP</value></data>
+  <data name="Guide_Stalks" xml:space="preserve"><value>ก้านสวิตช์อเนกประสงค์</value></data>
+  <data name="Guide_ImportProfile" xml:space="preserve"><value>นำเข้าโปรไฟล์</value></data>
+  <data name="Guide_WheelLedsKnobs" xml:space="preserve"><value>LED และปุ่มหมุนของพวงมาลัย</value></data>
+  <data name="Guide_AtsrLeds" xml:space="preserve"><value>LED ขั้นสูงด้วย ATSR</value></data>
+  <data name="Guide_DashboardChannels" xml:space="preserve"><value>แดชบอร์ดและช่องข้อมูล</value></data>
+  <data name="Guide_WheelFiles" xml:space="preserve"><value>ไฟล์ในพวงมาลัยและการอัปโหลดแดชบอร์ด</value></data>
+  <data name="Guide_ControlsActions" xml:space="preserve"><value>การควบคุมและแอ็กชัน</value></data>
+  <data name="Guide_ControlMapper" xml:space="preserve"><value>ตัวแมปการควบคุม</value></data>
+  <data name="Guide_PropertiesActions" xml:space="preserve"><value>ข้อมูลอ้างอิงพร็อพเพอร์ตีและแอ็กชัน</value></data>
+  <data name="Guide_SdkIracing" xml:space="preserve"><value>SDK และ iRacing</value></data>
+  <data name="Guide_PluginOptions" xml:space="preserve"><value>ตัวเลือกปลั๊กอิน</value></data>
+  <data name="Guide_Diagnostics" xml:space="preserve"><value>การวินิจฉัยและรายงานปัญหา</value></data>
+  <data name="Label_UpdateAvailable" xml:space="preserve"><value>มีอัปเดตใหม่</value></data>
+  <data name="Button_OpenReleaseNotes" xml:space="preserve"><value>เปิดบันทึกประจำรุ่น</value></data>
+  <data name="Button_SkipThisVersion" xml:space="preserve"><value>ข้ามเวอร์ชันนี้</value></data>
+  <data name="Button_DismissUpdate" xml:space="preserve"><value>ปิด</value></data>
+  <data name="Banner_SdkSuggestionText" xml:space="preserve"><value>หากต้องการป้องกันไม่ให้ MOZA Pit House เปิดขึ้นมา ให้เปิดใช้งานการรองรับ SDK</value></data>
+  <data name="Button_ConfigureSdk" xml:space="preserve"><value>กำหนดค่า SDK</value></data>
+  <data name="Button_Dismiss" xml:space="preserve"><value>ปิด</value></data>
+  <data name="Button_RestartSimHub" xml:space="preserve"><value>รีสตาร์ท SimHub</value></data>
+  <data name="Label_CheckForUpdates" xml:space="preserve"><value>ตรวจหาอัปเดตโดยอัตโนมัติ</value></data>
+  <data name="Label_ReleaseChannel" xml:space="preserve"><value>ช่องทางการเผยแพร่</value></data>
+  <data name="Option_ReleaseChannelStable" xml:space="preserve"><value>เสถียร</value></data>
+  <data name="Label_FollowBetaChannel" xml:space="preserve"><value>ใช้รุ่นเบต้าต่อไป</value></data>
+  <data name="Button_CheckNow" xml:space="preserve"><value>ตรวจสอบทันที</value></data>
+  <data name="Status_UpdateNeverChecked" xml:space="preserve"><value>ยังไม่เคยตรวจสอบ</value></data>
+  <data name="Status_UpdateChecking" xml:space="preserve"><value>กำลังตรวจสอบ…</value></data>
+  <data name="Status_UpdateUpToDate" xml:space="preserve"><value>เป็นเวอร์ชันล่าสุดแล้ว</value></data>
+  <data name="Status_UpdateFailedNetwork" xml:space="preserve"><value>ตรวจสอบไม่สำเร็จ (เครือข่าย)</value></data>
+  <data name="Status_UpdateFailedHttp" xml:space="preserve"><value>ตรวจสอบไม่สำเร็จ (เซิร์ฟเวอร์)</value></data>
+  <data name="Status_UpdateFailedParse" xml:space="preserve"><value>ตรวจสอบไม่สำเร็จ (รูปแบบการตอบกลับ)</value></data>
+  <data name="Button_InstallUpdate" xml:space="preserve"><value>ติดตั้งอัปเดต</value></data>
+  <data name="Status_DownloadingStart" xml:space="preserve"><value>กำลังเริ่มดาวน์โหลด…</value></data>
+  <data name="Status_Downloading" xml:space="preserve"><value>กำลังดาวน์โหลด {0}% ({1} จาก {2})</value></data>
+  <data name="Status_DownloadingIndeterminate" xml:space="preserve"><value>กำลังดาวน์โหลด… ({0})</value></data>
+  <data name="Status_Extracting" xml:space="preserve"><value>กำลังแตกไฟล์…</value></data>
+  <data name="Status_Installing" xml:space="preserve"><value>กำลังติดตั้ง…</value></data>
+  <data name="Status_InstalledRestartRequired" xml:space="preserve"><value>ติดตั้งอัปเดตแล้ว — รีสตาร์ท SimHub เพื่อโหลด v{0}</value></data>
+  <data name="Status_InstallFailed" xml:space="preserve"><value>ติดตั้งไม่สำเร็จ: {0}</value></data>
+  <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>แพ็กเกจรุ่นไม่ถูกต้อง</value></data>
+  <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>การติดตั้งครั้งก่อนยังค้างอยู่ — รีสตาร์ท SimHub ก่อน</value></data>
+  <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>ไม่สามารถเขียนลงโฟลเดอร์ปลั๊กอิน</value></data>
+  <data name="Section_Updates" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="Label_Inbound" xml:space="preserve"><value>ขาเข้า</value></data>
+  <data name="Label_Outbound" xml:space="preserve"><value>ขาออก</value></data>
+  <data name="Label_Capacity" xml:space="preserve"><value>ความจุ</value></data>
+  <data name="Button_ExportBundle" xml:space="preserve"><value>ส่งออกชุดข้อมูล</value></data>
+  <data name="Button_CopyReference" xml:space="preserve"><value>คัดลอกรหัสอ้างอิง</value></data>
+  <data name="Section_FullDiagReport" xml:space="preserve"><value>รายงานการวินิจฉัยฉบับเต็ม</value></data>
+  <data name="Subtitle_FullDiagReport" xml:space="preserve"><value>// ข้อมูลสำหรับดีบัก</value></data>
+  <data name="Button_Expand" xml:space="preserve"><value>ขยาย</value></data>
+  <data name="Button_Collapse" xml:space="preserve"><value>ยุบ</value></data>
+  <data name="Button_CopyAll" xml:space="preserve"><value>คัดลอกทั้งหมดไปยังคลิปบอร์ด</value></data>
+  <data name="Hint_ClickExpandToRender" xml:space="preserve"><value>คลิกปุ่มขยายเพื่อแสดงรายงานฉบับเต็มแบบหลายส่วน</value></data>
+  <data name="Hint_FullDiagRendered" xml:space="preserve"><value>// {0} บรรทัด · เนื้อหาเดียวกับการส่งออกชุดข้อมูล</value></data>
+  <data name="Hint_FullDiagRenderFailed" xml:space="preserve"><value>// แสดงผลไม่สำเร็จ</value></data>
+  <data name="Hint_MBoosterIntro" xml:space="preserve"><value></value></data>
+  <data name="Title_PickLedColor" xml:space="preserve"><value>เลือกสี LED</value></data>
+  <data name="Label_Palette" xml:space="preserve"><value>จานสี</value></data>
+  <data name="Label_FineTuneRgb" xml:space="preserve"><value>ปรับละเอียด · RGB</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="Button_Ok" xml:space="preserve"><value>ตกลง</value></data>
+  <data name="Hint_NoBaseAmbientDetected" xml:space="preserve"><value>ไม่พบ LED แอมเบียนต์ของฐาน ฐานพวงมาลัย R9/R12 ไม่มีแถบ LED มาให้ แผงนี้จะทำงานเฉพาะกับฐานระดับ R21/R25/R27 เท่านั้น</value></data>
+  <data name="Section_Mode" xml:space="preserve"><value>โหมด</value></data>
+  <data name="SliderLabel_IndicatorState" xml:space="preserve"><value>สถานะไฟแสดง</value></data>
+  <data name="Option_Off" xml:space="preserve"><value>ปิด</value></data>
+  <data name="Option_On" xml:space="preserve"><value>เปิด</value></data>
+  <data name="Option_Constant" xml:space="preserve"><value>สว่างคงที่</value></data>
+  <data name="Option_Breath" xml:space="preserve"><value>หายใจ</value></data>
+  <data name="Option_Cycle" xml:space="preserve"><value>วนสี</value></data>
+  <data name="Option_Rainbow" xml:space="preserve"><value>สายรุ้ง</value></data>
+  <data name="Option_Flow" xml:space="preserve"><value>ไหล</value></data>
+  <data name="Section_Brightness" xml:space="preserve"><value>ความสว่าง</value></data>
+  <data name="SliderLabel_Brightness" xml:space="preserve"><value>ความสว่าง</value></data>
+  <data name="Section_Sleep" xml:space="preserve"><value>โหมดพัก</value></data>
+  <data name="SliderLabel_SleepMode" xml:space="preserve"><value>โหมดพัก</value></data>
+  <data name="SliderLabel_SleepTimeout" xml:space="preserve"><value>เวลาก่อนเข้าโหมดพัก</value></data>
+  <data name="Status_SearchingForDashboard" xml:space="preserve"><value>กำลังค้นหาแดชบอร์ด...</value></data>
+  <data name="Section_IndicatorModes" xml:space="preserve"><value>โหมดไฟแสดง</value></data>
+  <data name="SliderLabel_RpmIndicatorMode" xml:space="preserve"><value>โหมดไฟแสดง RPM</value></data>
+  <data name="Option_SimHubMode" xml:space="preserve"><value>โหมด SimHub</value></data>
+  <data name="Option_AlwaysOn" xml:space="preserve"><value>เปิดตลอด</value></data>
+  <data name="SliderLabel_RpmDisplayMode" xml:space="preserve"><value>โหมดแสดงผล RPM</value></data>
+  <data name="Option_Mode1" xml:space="preserve"><value>โหมด 1</value></data>
+  <data name="Option_Mode2" xml:space="preserve"><value>โหมด 2</value></data>
+  <data name="SliderLabel_FlagsIndicatorMode" xml:space="preserve"><value>โหมดไฟแสดงธง</value></data>
+  <data name="SliderLabel_RpmBrightness" xml:space="preserve"><value>ความสว่าง RPM</value></data>
+  <data name="SliderLabel_FlagsBrightness" xml:space="preserve"><value>ความสว่างไฟธง</value></data>
+  <data name="Section_RpmLedColors" xml:space="preserve"><value>สี LED RPM</value></data>
+  <data name="Section_RpmBlinkColors" xml:space="preserve"><value>สีกะพริบ RPM</value></data>
+  <data name="Subtitle_RpmBlinkColors" xml:space="preserve"><value>// แสดงเมื่อ RPM ถึงเรดไลน์</value></data>
+  <data name="Section_FlagLedColors" xml:space="preserve"><value>สี LED ธง</value></data>
+  <data name="Label_SteeringAngle" xml:space="preserve"><value>มุมพวงมาลัย</value></data>
+  <data name="Toggle_Off" xml:space="preserve"><value>ปิด</value></data>
+  <data name="Toggle_On" xml:space="preserve"><value>เปิด</value></data>
+  <data name="TabHeader_Inputs" xml:space="preserve"><value>อินพุต</value></data>
+  <data name="TabHeader_Dashboard" xml:space="preserve"><value>แดชบอร์ด</value></data>
+  <data name="TabHeader_Leds" xml:space="preserve"><value>LED</value></data>
+  <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
+  <data name="TabHeader_Buttons" xml:space="preserve"><value>ปุ่ม</value></data>
+  <data name="TabHeader_Knobs" xml:space="preserve"><value>ปุ่มหมุน</value></data>
+  <data name="TabHeader_Files" xml:space="preserve"><value>ไฟล์</value></data>
+  <data name="TabHeader_Sleep" xml:space="preserve"><value>โหมดพัก</value></data>
+  <data name="Status_SearchingForWheel" xml:space="preserve"><value>กำลังค้นหาพวงมาลัย...</value></data>
+  <data name="Section_LivePaddles" xml:space="preserve"><value>แพดเดิลแบบเรียลไทม์</value></data>
+  <data name="Label_PaddleLeft" xml:space="preserve"><value>ซ้าย</value></data>
+  <data name="Label_PaddleRight" xml:space="preserve"><value>ขวา</value></data>
+  <data name="Label_PaddleCombined" xml:space="preserve"><value>รวม</value></data>
+  <data name="Section_ActiveButtons" xml:space="preserve"><value>ปุ่มที่กดอยู่</value></data>
+  <data name="Section_Joystick" xml:space="preserve"><value>จอยสติ๊ก</value></data>
+  <data name="Hint_NoJoystickConfig" xml:space="preserve"><value>พวงมาลัยยังไม่ได้รายงานการกำหนดค่าจอยสติ๊ก โปรดเชื่อมต่อพวงมาลัยแล้วรอให้การตรวจสอบข้อมูลระบุตัวตนเสร็จสิ้น</value></data>
+  <data name="Label_EnableDashboardTelemetry" xml:space="preserve"><value>เทเลเมทรี</value></data>
+  <data name="Button_SetFolder" xml:space="preserve"><value>ตั้งโฟลเดอร์…</value></data>
+  <data name="Label_DashFolderStudio" xml:space="preserve"><value>แดชบอร์ด Studio</value></data>
+  <data name="Label_DashFolderPitHouse" xml:space="preserve"><value>แดชบอร์ดของอุปกรณ์</value></data>
+  <data name="Label_DashFolderCustom" xml:space="preserve"><value>กำหนดเอง</value></data>
+  <data name="Status_DashFolderNotFound" xml:space="preserve"><value>ไม่พบ</value></data>
+  <data name="Status_DashFolderNoWheelCopy" xml:space="preserve"><value>ไม่มีสำเนาสำหรับพวงมาลัยนี้</value></data>
+  <data name="Status_DashFolderWheelNotConnected" xml:space="preserve"><value>พวงมาลัยไม่ได้เชื่อมต่อ</value></data>
+  <data name="Status_DashFolderNoDisplay" xml:space="preserve"><value>ไม่พบหน้าจอ</value></data>
+  <data name="Status_DashFolderNone" xml:space="preserve"><value>ไม่มี</value></data>
+  <data name="Button_ClearFolder" xml:space="preserve"><value>ล้าง</value></data>
+  <data name="Button_AutoDetect" xml:space="preserve"><value>ตรวจหาอัตโนมัติ</value></data>
+  <data name="Tooltip_SetFolder" xml:space="preserve"><value>ตั้งโฟลเดอร์ที่มีไฟล์ .mzdash เป็นคลังแดชบอร์ด</value></data>
+  <data name="Button_SendTestPattern" xml:space="preserve"><value>ทดสอบ</value></data>
+  <data name="Button_StopTest" xml:space="preserve"><value>หยุด</value></data>
+  <data name="Section_ChannelMappings" xml:space="preserve"><value>การแมปช่องข้อมูล</value></data>
+  <data name="Hint_ClickPencilForProperty" xml:space="preserve"><value>ใช้ไอคอนดินสอเพื่อเลือกพร็อพเพอร์ตี หรือปุ่มสูตรสำหรับนิพจน์ NCalc / js:</value></data>
+  <data name="Status_LoadingChannelMappings" xml:space="preserve"><value>กำลังโหลดการแมปช่องข้อมูล…</value></data>
+  <data name="DataGridHeader_Channel" xml:space="preserve"><value>ช่องข้อมูล</value></data>
+  <data name="DataGridHeader_SimHubProperty" xml:space="preserve"><value>พร็อพเพอร์ตี SimHub</value></data>
+  <data name="DataGridHeader_CurrentValue" xml:space="preserve"><value>ค่าปัจจุบัน</value></data>
+  <data name="Tooltip_EditMapping" xml:space="preserve"><value>แก้ไขการผูกพร็อพเพอร์ตี SimHub</value></data>
+  <data name="Tooltip_EditFormula" xml:space="preserve"><value>แก้ไขเป็นสูตร (NCalc [property] / js:)</value></data>
+  <data name="Button_ResetToDefaults" xml:space="preserve"><value>รีเซ็ตเป็นค่าเริ่มต้น</value></data>
+  <data name="Button_MasterChannelDefaults" xml:space="preserve"><value>ค่าเริ่มต้นหลัก</value></data>
+  <data name="Title_MasterChannelDefaults" xml:space="preserve"><value>ค่าเริ่มต้นหลักของช่องข้อมูล</value></data>
+  <data name="Button_ResetAllDefaults" xml:space="preserve"><value>รีเซ็ตค่าเริ่มต้นทั้งหมด</value></data>
+  <data name="Button_Close" xml:space="preserve"><value>ปิด</value></data>
+  <data name="Status_OverriddenCountFormat" xml:space="preserve"><value>แทนที่แล้ว {0} จาก {1}</value></data>
+  <data name="Tooltip_RevertToDefault" xml:space="preserve"><value>คืนค่าเริ่มต้น</value></data>
+  <data name="Status_MasterMapperUnavailable" xml:space="preserve"><value>ตัวแมปช่องข้อมูลหลักไม่พร้อมใช้งาน (ดูบันทึก)</value></data>
+  <data name="Button_ResetField" xml:space="preserve"><value>รีเซ็ตฟิลด์</value></data>
+  <data name="Viz_Title" xml:space="preserve"><value>ข้อมูล FSR1 แบบเรียลไทม์</value></data>
+  <data name="Edit_Scale" xml:space="preserve"><value>สเกล</value></data>
+  <data name="Edit_Bias" xml:space="preserve"><value>ค่าชดเชย</value></data>
+  <data name="Status_RenderingPreview" xml:space="preserve"><value>กำลังเรนเดอร์…</value></data>
+  <data name="SliderLabel_StandbyTime" xml:space="preserve"><value>เวลาสแตนด์บาย</value></data>
+  <data name="SliderLabel_IdleDashboard" xml:space="preserve"><value>แดชบอร์ดขณะว่าง</value></data>
+  <data name="SliderLabel_IdleWhenNotDriving" xml:space="preserve"><value>สถานะว่างในเมนู</value></data>
+  <data name="SliderLabel_SyncStatusLed" xml:space="preserve"><value>ซิงค์ LED</value></data>
+  <data name="Option_Time1Min" xml:space="preserve"><value>1 นาที</value></data>
+  <data name="Option_Time2Min" xml:space="preserve"><value>2 นาที</value></data>
+  <data name="Option_Time3Min" xml:space="preserve"><value>3 นาที</value></data>
+  <data name="Option_Time4Min" xml:space="preserve"><value>4 นาที</value></data>
+  <data name="Option_Time5Min" xml:space="preserve"><value>5 นาที</value></data>
+  <data name="Option_Time10Min" xml:space="preserve"><value>10 นาที</value></data>
+  <data name="Option_Time15Min" xml:space="preserve"><value>15 นาที</value></data>
+  <data name="Option_Time20Min" xml:space="preserve"><value>20 นาที</value></data>
+  <data name="Option_Time25Min" xml:space="preserve"><value>25 นาที</value></data>
+  <data name="Option_Time30Min" xml:space="preserve"><value>30 นาที</value></data>
+  <data name="Option_Time35Min" xml:space="preserve"><value>35 นาที</value></data>
+  <data name="Option_Time40Min" xml:space="preserve"><value>40 นาที</value></data>
+  <data name="Option_Time45Min" xml:space="preserve"><value>45 นาที</value></data>
+  <data name="Option_Time1Hour" xml:space="preserve"><value>1 ชั่วโมง</value></data>
+  <data name="Option_Time2Hour" xml:space="preserve"><value>2 ชั่วโมง</value></data>
+  <data name="Option_Time3Hour" xml:space="preserve"><value>3 ชั่วโมง</value></data>
+  <data name="Option_Time4Hour" xml:space="preserve"><value>4 ชั่วโมง</value></data>
+  <data name="Option_Time5Hour" xml:space="preserve"><value>5 ชั่วโมง</value></data>
+  <data name="Section_RpmLedMode" xml:space="preserve"><value>โหมด LED RPM</value></data>
+  <data name="SliderLabel_RpmLedMode" xml:space="preserve"><value>โหมด LED RPM</value></data>
+  <data name="Option_Static" xml:space="preserve"><value>คงที่</value></data>
+  <data name="SliderLabel_RpmIdleEffect" xml:space="preserve"><value>เอฟเฟกต์ขณะว่างของ RPM</value></data>
+  <data name="Option_Breathing" xml:space="preserve"><value>หายใจ</value></data>
+  <data name="Option_ColorCycle" xml:space="preserve"><value>วนสี</value></data>
+  <data name="Option_SandFlow" xml:space="preserve"><value>ทรายไหล</value></data>
+  <data name="Option_RgbPulse" xml:space="preserve"><value>พัลส์ RGB</value></data>
+  <data name="SliderLabel_RpmIdleSpeed" xml:space="preserve"><value>ความเร็วขณะว่างของ RPM</value></data>
+  <data name="Section_RpmLedColorsStatic" xml:space="preserve"><value>สี LED RPM (คงที่)</value></data>
+  <data name="Subtitle_RpmLedColorsStatic" xml:space="preserve"><value>// แสดงเมื่อไม่มีการส่งเทเลเมทรี · คลิก LED เพื่อเปลี่ยนสี</value></data>
+  <data name="Label_LedPlaceholder" xml:space="preserve"><value>LED 01</value></data>
+  <data name="Subtitle_ClickFlagToRecolor" xml:space="preserve"><value>// คลิกธงเพื่อเปลี่ยนสี</value></data>
+  <data name="Label_FlagPlaceholder" xml:space="preserve"><value>ธง 1</value></data>
+  <data name="Section_EsWheelRpmIndicator" xml:space="preserve"><value>ไฟแสดง RPM</value></data>
+  <data name="SliderLabel_IndicatorMode" xml:space="preserve"><value>โหมดไฟแสดง</value></data>
+  <data name="Section_ButtonLedMode" xml:space="preserve"><value>โหมด LED ปุ่ม</value></data>
+  <data name="SliderLabel_ButtonLedMode" xml:space="preserve"><value>โหมด LED ปุ่ม</value></data>
+  <data name="SliderLabel_ButtonIdleEffect" xml:space="preserve"><value>เอฟเฟกต์ขณะว่างของปุ่ม</value></data>
+  <data name="SliderLabel_ButtonIdleSpeed" xml:space="preserve"><value>ความเร็วขณะว่างของปุ่ม</value></data>
+  <data name="Section_ButtonLedColors" xml:space="preserve"><value>สี LED ปุ่ม</value></data>
+  <data name="Subtitle_ButtonLedColors" xml:space="preserve"><value>// คลิกปุ่มเพื่อเปลี่ยนสี · 'ค่าเริ่มต้นระหว่างเทเลเมทรี' จะแทนที่ปุ่มที่ดับอยู่ด้วยสีที่เลือก</value></data>
+  <data name="Label_ButtonPlaceholder" xml:space="preserve"><value>ปุ่ม 01</value></data>
+  <data name="Section_KnobLedMode" xml:space="preserve"><value>โหมด LED ปุ่มหมุน</value></data>
+  <data name="SliderLabel_KnobLedMode" xml:space="preserve"><value>โหมด LED ปุ่มหมุน</value></data>
+  <data name="SliderLabel_KnobDefaultDuringTelemetry" xml:space="preserve"><value>คืนสีเมื่อดับ</value></data>
+  <data name="Tooltip_KnobDefaultDuringTelemetry" xml:space="preserve"><value>เมื่อ SimHub สั่งดับ LED ปุ่มหมุนทั้งหมด ให้คืนสีปุ่มหมุนที่บันทึกไว้ในพวงมาลัยแทนการปล่อยให้มืด</value></data>
+  <data name="Section_KnobTelemetryRestore" xml:space="preserve"><value>การคืนสีเทเลเมทรี</value></data>
+  <data name="SliderLabel_KnobStaticTimeout" xml:space="preserve"><value>เวลาคงที่สูงสุด</value></data>
+  <data name="Tooltip_KnobStaticTimeout" xml:space="preserve"><value>คืนสีดั้งเดิมของปุ่มหมุนเมื่อสีเทเลเมทรีไม่เปลี่ยนแปลงนานเท่านี้ 0 = ปิด</value></data>
+  <data name="SliderLabel_KnobIdleEffect" xml:space="preserve"><value>เอฟเฟกต์ขณะว่างของปุ่มหมุน</value></data>
+  <data name="SliderLabel_KnobIdleSpeed" xml:space="preserve"><value>ความเร็วขณะว่างของปุ่มหมุน</value></data>
+  <data name="Section_KnobSettings" xml:space="preserve"><value>การตั้งค่าปุ่มหมุน</value></data>
+  <data name="Label_SignalMode" xml:space="preserve"><value>โหมดสัญญาณ</value></data>
+  <data name="Subtitle_SignalMode" xml:space="preserve"><value>// วิธีที่ปุ่มหมุนแต่ละตัวรายงานอินพุต</value></data>
+  <data name="SliderLabel_AllRotaries" xml:space="preserve"><value>ปุ่มหมุนทั้งหมด</value></data>
+  <data name="Label_Colours" xml:space="preserve"><value>สี</value></data>
+  <data name="Subtitle_KnobColours" xml:space="preserve"><value>// คลิก LED ใดก็ได้บนวงแหวน หรือแถบสีตรงกลางสำหรับสีที่ใช้งานอยู่ของปุ่มหมุนนั้น</value></data>
+  <data name="Label_KnobEditing" xml:space="preserve"><value>กำลังแก้ไข · ปุ่มหมุน 1 · ใช้งานอยู่</value></data>
+  <data name="Button_FillRingWithSelected" xml:space="preserve"><value>เติมวงแหวนด้วยสีที่เลือก</value></data>
+  <data name="Button_CopyKnobToAll" xml:space="preserve"><value>คัดลอกปุ่มหมุนนี้ไปยังทั้งหมด</value></data>
+  <data name="Section_SleepLight" xml:space="preserve"><value>ไฟโหมดพัก</value></data>
+  <data name="Subtitle_SleepLight" xml:space="preserve"><value>// สิ่งที่พวงมาลัยแสดงหลังหมดเวลาว่าง</value></data>
+  <data name="SliderLabel_Speed" xml:space="preserve"><value>ความเร็ว</value></data>
+  <data name="SliderLabel_Color" xml:space="preserve"><value>สี</value></data>
+  <data name="SliderLabel_Language" xml:space="preserve"><value>ภาษา</value></data>
+  <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>ต้องรีสตาร์ทหลังเปลี่ยน</value></data>
+  <data name="Import_DialogTitle" xml:space="preserve"><value>นำเข้าพรีเซ็ต PitHouse</value></data>
+  <data name="Import_Tab_Browse" xml:space="preserve"><value>เรียกดูไฟล์…</value></data>
+  <data name="Import_Category_Motor" xml:space="preserve"><value>ฐานพวงมาลัย (Motor)</value></data>
+  <data name="Import_Category_Pedals" xml:space="preserve"><value>แป้นเหยียบ</value></data>
+  <data name="Import_NoFolderFound" xml:space="preserve"><value>ไม่พบโฟลเดอร์พรีเซ็ตของ PitHouse โปรดกำหนดพาธเองหรือใช้การเรียกดูไฟล์</value></data>
+  <data name="Import_SetCustomFolder" xml:space="preserve"><value>ตั้งโฟลเดอร์…</value></data>
+  <data name="Import_NoChangesHeader" xml:space="preserve"><value>ค่าทั้งหมดในพรีเซ็ตนี้ตรงกับโปรไฟล์ที่ใช้งานอยู่แล้ว</value></data>
+  <data name="Import_NotImportedHeader" xml:space="preserve"><value>ไม่ได้นำเข้า (ไม่มีรายการที่เทียบเท่าในปลั๊กอิน):</value></data>
+  <data name="Import_ApplyButton" xml:space="preserve"><value>ใช้</value></data>
+  <data name="Import_NextButton" xml:space="preserve"><value>ถัดไป</value></data>
+  <data name="Import_BackButton" xml:space="preserve"><value>ย้อนกลับ</value></data>
+  <data name="Import_BrowseDescription" xml:space="preserve"><value>เลือกไฟล์ JSON พรีเซ็ตของ PitHouse หรือ Motion Manager จากตำแหน่งใดก็ได้ในระบบของคุณ</value></data>
+  <data name="Import_Error_InvalidJson" xml:space="preserve"><value>ไฟล์ไม่ใช่ JSON ที่ถูกต้อง: {0}</value></data>
+  <data name="Import_Error_UnsupportedType" xml:space="preserve"><value>ไม่รองรับพรีเซ็ตประเภท "{0}" รองรับเฉพาะพรีเซ็ต Motor และ Pedals เท่านั้น</value></data>
+  <data name="Status_Connected" xml:space="preserve"><value>เชื่อมต่อแล้ว</value></data>
+  <data name="Status_Recovering" xml:space="preserve"><value>กำลังกู้คืน…</value></data>
+  <data name="Status_Parked" xml:space="preserve"><value>หยุดชั่วคราว</value></data>
+  <data name="Status_TelemetryParked" xml:space="preserve"><value>เทเลเมทรีหยุดทำงานหลังล้มเหลวซ้ำหลายครั้ง — เปิดใช้งานอีกครั้งเพื่อลองใหม่</value></data>
+  <data name="Status_DegradedScreenless" xml:space="preserve"><value>พวงมาลัยไม่มีหน้าจอ — ไม่จำเป็นต้องใช้เทเลเมทรี</value></data>
+  <data name="Banner_PortLocked_Title" xml:space="preserve"><value>ตรวจพบฮาร์ดแวร์ MOZA แต่พอร์ตกำลังถูกใช้งาน</value></data>
+  <data name="Banner_PortLocked_Body" xml:space="preserve"><value>พบอุปกรณ์ MOZA บน {0} แต่พอร์ตถูกแอปพลิเคชันอื่นใช้งานอยู่ โปรดปิด MOZA PitHouse (หรือโปรแกรมอื่นที่สื่อสารกับฐานพวงมาลัย) แล้วคลิกรีเฟรช</value></data>
+  <data name="Banner_PortVanished_Title" xml:space="preserve"><value>พอร์ต MOZA หายไป</value></data>
+  <data name="Banner_PortVanished_Body" xml:space="preserve"><value>อุปกรณ์ MOZA บน {0} ไม่ตอบสนองต่อการเปิดพอร์ตอีกต่อไป โปรดถอดแล้วเสียบฐานพวงมาลัย (หรือสาย USB) ใหม่ แล้วคลิกรีเฟรช</value></data>
+  <data name="Banner_DeviceUnresponsive_Title" xml:space="preserve"><value>อุปกรณ์ MOZA หยุดตอบสนอง</value></data>
+  <data name="Banner_DeviceUnresponsive_Body" xml:space="preserve"><value>อุปกรณ์ MOZA บน {0} หยุดตอบสนองผ่าน USB โปรดลองใช้พอร์ต USB หรือฮับอื่น หรือถอดสายต่อพ่วง USB ที่ใช้อยู่ออก</value></data>
+  <data name="Banner_TelemetryDegraded_Title" xml:space="preserve"><value>พวงมาลัย MOZA ไม่มีหน้าจอ</value></data>
+  <data name="Banner_TelemetryDegraded_Body" xml:space="preserve"><value>เป็นเรื่องปกติสำหรับพวงมาลัยที่ไม่มีหน้าจอ — ไม่ต้องดำเนินการใดๆ</value></data>
+  <data name="Banner_TelemetryParked_Title" xml:space="preserve"><value>เทเลเมทรีหยุดทำงานหลังล้มเหลวซ้ำหลายครั้ง</value></data>
+  <data name="Banner_TelemetryParked_Body" xml:space="preserve"><value>ปิดแล้วเปิดเทเลเมทรีแดชบอร์ดอีกครั้งเพื่อลองใหม่</value></data>
+  <data name="Banner_RestartSimHub_Title" xml:space="preserve"><value>รีสตาร์ท SimHub</value></data>
+  <data name="Banner_RestartSimHub_Body" xml:space="preserve"><value>ปรับใช้นิยามอุปกรณ์ใหม่แล้ว โปรดรีสตาร์ท SimHub เพื่อเพิ่มนิยามเหล่านั้นในส่วนอุปกรณ์</value></data>
+  <data name="Banner_WheelFwOutdated_Title" xml:space="preserve"><value>แนะนำให้อัปเดตเฟิร์มแวร์พวงมาลัย</value></data>
+  <data name="Banner_WheelFwOutdated_BodyFmt" xml:space="preserve"><value>{0} ตอบสนองด้วยโปรโตคอลรุ่นเก่า ฟีเจอร์ของพวงมาลัยจึงถูกจำกัดในเซสชันนี้ โปรดอัปเดตเฟิร์มแวร์พวงมาลัยและฐานพวงมาลัยใน MOZA Pit House แล้วรีสตาร์ท SimHub</value></data>
+  <data name="Banner_WheelFwOutdated_GenericSubject" xml:space="preserve"><value>พวงมาลัยที่เชื่อมต่ออยู่</value></data>
+  <data name="Banner_ProfileNotAdded_TitleFmt" xml:space="preserve"><value>ยังไม่ได้เพิ่ม {0} ใน SimHub</value></data>
+  <data name="Banner_ProfileNotAddedDash_Body" xml:space="preserve"><value>แดชบอร์ด MOZA เชื่อมต่ออยู่ แต่ยังไม่ได้เพิ่มอุปกรณ์นี้ใน SimHub โปรดเปิด อุปกรณ์ &gt; เพิ่มอุปกรณ์ &gt; {0}</value></data>
+  <data name="Banner_ProfileNotAddedBase_Body" xml:space="preserve"><value>ฐานพวงมาลัยเชื่อมต่ออยู่ แต่ยังไม่ได้เพิ่ม '{0}' ใน SimHub โปรดเปิด อุปกรณ์ &gt; เพิ่มอุปกรณ์ &gt; {0}</value></data>
+  <data name="Banner_ProfileNotAddedWheel_Body" xml:space="preserve"><value>พวงมาลัย '{1}' เชื่อมต่ออยู่ แต่ยังไม่ได้เพิ่ม '{0}' ใน SimHub โปรดเปิด อุปกรณ์ &gt; เพิ่มอุปกรณ์ &gt; {0}</value></data>
+  <data name="Banner_ProfileNotAddedPedalHaptics_Title" xml:space="preserve"><value>ยังไม่ได้เพิ่มแฮปติกแป้นเหยียบใน SimHub</value></data>
+  <data name="Banner_ProfileNotAddedPedalHaptics_Body" xml:space="preserve"><value>แฮปติกแป้นเหยียบเชื่อมต่ออยู่ แต่ยังไม่ได้เพิ่มอุปกรณ์แป้นเหยียบใดๆ ใน SimHub โปรดเปิด อุปกรณ์ &gt; เพิ่มอุปกรณ์ &gt; {0}</value></data>
+  <data name="Banner_PortFallbackName" xml:space="preserve"><value>พอร์ต COM ของ MOZA</value></data>
+  <data name="DeviceDef_KnobIndicators" xml:space="preserve"><value>ไฟแสดงปุ่มหมุน</value></data>
+  <data name="Sdk_Status_Disabled" xml:space="preserve"><value>ปิดใช้งาน</value></data>
+  <data name="Sdk_Status_Starting" xml:space="preserve"><value>กำลังเริ่ม…</value></data>
+  <data name="Sdk_Status_Stopped" xml:space="preserve"><value>หยุดแล้ว</value></data>
+  <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>กำลังทำงาน (PID {0})</value></data>
+  <data name="Label_StubManager" xml:space="preserve"><value>ตัวจัดการสตับ</value></data>
+  <data name="Status_ExportedTo" xml:space="preserve"><value>ส่งออกไปยัง {0} แล้ว</value></data>
+  <data name="Status_CalibrationSent" xml:space="preserve"><value>ส่งการปรับเทียบแล้ว</value></data>
+  <data name="Status_Done" xml:space="preserve"><value>เสร็จสิ้น</value></data>
+  <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>ตัวส่งเทเลเมทรีไม่พร้อมใช้งาน (ปลั๊กอินยังไม่ได้เริ่มต้น)</value></data>
+  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>โปรดเลือกไฟล์ .mzdash หรือรายการในคลังก่อน</value></data>
+  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(ยังไม่ได้รับสถานะ configJson)</value></data>
+  <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>ไม่สามารถระบุข้อมูลไบต์ดิบของ "{0}" ได้ — โปรดเลือกไฟล์ในเครื่องแทน</value></data>
+  <data name="Upload_Queued" xml:space="preserve"><value>อยู่ในคิวอัปโหลด — กำลังส่ง "{0}" ไปยังพวงมาลัย…</value></data>
+  <data name="Upload_NotStarted" xml:space="preserve"><value>ยังไม่เริ่มอัปโหลด — พวงมาลัยไม่ได้เชื่อมต่อหรือยังไม่มีเซสชันการจัดการ</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>อัปโหลดเสร็จสิ้น (สถานะ 0x{0})</value></data>
+  <data name="Upload_Stopped" xml:space="preserve"><value>การอัปโหลดหยุดที่ {0}% (สถานะ 0x{1})</value></data>
+  <data name="Upload_Cancelling" xml:space="preserve"><value>กำลังยกเลิกการอัปโหลด…</value></data>
+  <data name="Upload_Cancelled" xml:space="preserve"><value>ยกเลิกการอัปโหลดที่ {0}%</value></data>
+  <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>"{0}" อยู่บนพวงมาลัยแล้วและไม่มีการเปลี่ยนแปลง — ไม่ได้อัปโหลดสิ่งใด</value></data>
+  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>เลือกไฟล์ .mzdash ที่จะอัปโหลด</value></data>
+  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>แดชบอร์ด Moza (*.mzdash)|*.mzdash|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
+  <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>เลือกโฟลเดอร์ที่มีไฟล์แดชบอร์ด .mzdash</value></data>
+  <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>การดำเนินการนี้จะลบการตั้งค่าและโปรไฟล์ทั้งหมดของปลั๊กอินอย่างถาวร
+
+แน่ใจหรือไม่?</value></data>
+  <data name="Dialog_ClearAllSettings_Caption" xml:space="preserve"><value>ล้างการตั้งค่าทั้งหมด</value></data>
+  <data name="Dialog_RedeployDefinitions_Caption" xml:space="preserve"><value>ปรับใช้นิยามอุปกรณ์อีกครั้ง</value></data>
+  <data name="Dialog_RedeployDefinitions_Body" xml:space="preserve"><value>การดำเนินการนี้จะเขียนนิยามอุปกรณ์ SimHub ใหม่สำหรับพวงมาลัย แดชบอร์ด ฐานพวงมาลัย และชุดแฮปติกแป้นเหยียบ MOZA ทุกรุ่นที่รู้จัก โดยให้ตรงกับฐานพวงมาลัยที่เชื่อมต่ออยู่
+
+การแก้ไขไฟล์เหล่านั้นด้วยตนเองจะสูญหายทั้งหมด ดำเนินการต่อหรือไม่?</value></data>
+  <data name="Dialog_ExportFailed" xml:space="preserve"><value>ส่งออกไม่สำเร็จ: {0}</value></data>
+  <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>อ่านไฟล์ .mzdash ไม่สำเร็จ:
+{0}</value></data>
+  <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>ลบ "{0}" ไม่ได้: พวงมาลัยไม่ได้กำหนด ID ให้</value></data>
+  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>ลบ "{0}" ออกจากพวงมาลัยหรือไม่?
+
+DirName: {1}
+Id: {2}</value></data>
+  <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — ยืนยันการลบ</value></data>
+  <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>ตัวส่งเทเลเมทรีไม่พร้อมใช้งาน</value></data>
+  <data name="Import_Label_Folder" xml:space="preserve"><value>โฟลเดอร์</value></data>
+  <data name="Import_Label_Preset" xml:space="preserve"><value>พรีเซ็ต</value></data>
+  <data name="Import_Label_Profile" xml:space="preserve"><value>โปรไฟล์</value></data>
+  <data name="Import_Label_SubjectRole" xml:space="preserve"><value>แป้นเหยียบ</value></data>
+  <data name="Import_Label_ApplyTo" xml:space="preserve"><value>ใช้กับ</value></data>
+  <data name="Import_Label_Changes" xml:space="preserve"><value>การเปลี่ยนแปลง</value></data>
+  <data name="Import_NoMotorPresets" xml:space="preserve"><value>// ไม่มีพรีเซ็ต Motor ในโฟลเดอร์นี้</value></data>
+  <data name="Import_NoPedalsPresets" xml:space="preserve"><value>// ไม่มีพรีเซ็ต Pedals ในโฟลเดอร์นี้</value></data>
+  <data name="Import_NoActiveProfile" xml:space="preserve"><value>ไม่มีโปรไฟล์ SimHub ที่ใช้งานอยู่</value></data>
+  <data name="Import_Footer_NoMappable" xml:space="preserve"><value>ไม่มีการตั้งค่าที่แมปได้ในพรีเซ็ตนี้</value></data>
+  <data name="Import_Footer_AllMatch" xml:space="preserve"><value>การตั้งค่าทั้ง {0} รายการตรงกันแล้ว — ไม่มีสิ่งที่ต้องใช้</value></data>
+  <data name="Import_Footer_WillChange" xml:space="preserve"><value>การตั้งค่า {0} จาก {1} รายการจะเปลี่ยนแปลง</value></data>
+  <data name="Diag_ZipFilter" xml:space="preserve"><value>ไฟล์บีบอัด ZIP (*.zip)|*.zip</value></data>
+  <data name="SliderLabel_Interpolation" xml:space="preserve"><value>การประมาณค่าในช่วง</value></data>
+  <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>การปรับเทียบแพดเดิล</value></data>
+  <data name="Button_RestartWheelbase" xml:space="preserve"><value>รีสตาร์ทฐานพวงมาลัย</value></data>
+  <data name="Button_CalibrateStart" xml:space="preserve"><value>เริ่ม</value></data>
+  <data name="Dialog_RestartWheelbase_Caption" xml:space="preserve"><value>รีสตาร์ทฐานพวงมาลัย</value></data>
+  <data name="Dialog_RestartWheelbase_Body" xml:space="preserve"><value>รีสตาร์ทฐานพวงมาลัยตอนนี้หรือไม่? แรงป้อนกลับจะหายไปชั่วครู่ขณะที่ฐานรีบูต</value></data>
+  <data name="Hint_PaddleCalibrate" xml:space="preserve"><value>กดแพดเดิลทั้งหมดจนสุดค้างไว้ แล้วปล่อย จะบันทึกใน {0} วินาที…</value></data>
+  <data name="Hint_PaddleCalibrateDone" xml:space="preserve"><value>บันทึกการปรับเทียบแพดเดิลแล้ว</value></data>
+  <data name="Hint_CalibratePedal" xml:space="preserve"><value>เหยียบแป้นจนสุดระยะ แล้วปล่อย จะบันทึกใน {0} วินาที…</value></data>
+  <data name="Hint_CalibrateHandbrake" xml:space="preserve"><value>ดึงเบรกมือจนสุด แล้วปล่อย จะบันทึกใน {0} วินาที…</value></data>
+  <data name="Section_Ab9InputMode" xml:space="preserve"><value>โหมดอินพุต</value></data>
+  <data name="Option_Ab9Shifter" xml:space="preserve"><value>คันเกียร์</value></data>
+  <data name="Option_Ab9FlightSim" xml:space="preserve"><value>จำลองการบิน</value></data>
+  <data name="SliderLabel_KeepaliveTimeout" xml:space="preserve"><value>ระยะหมดเวลาการคงสถานะ</value></data>
+  <data name="Hint_KeepaliveTimeout" xml:space="preserve"><value>ระยะเวลาที่ LED คงสถานะสุดท้ายไว้หลังเอฟเฟกต์หยุด ก่อนที่พวงมาลัยจะกลับไปใช้ไฟของตัวเอง</value></data>
+  <data name="SliderLabel_DisplayRotation" xml:space="preserve"><value>การหมุนหน้าจอ</value></data>
+  <data name="Option_RotationSmooth" xml:space="preserve"><value>นุ่มนวล</value></data>
+  <data name="Option_RotationImmediate" xml:space="preserve"><value>ทันที</value></data>
+  <data name="TabHeader_Stalks" xml:space="preserve"><value>ก้านสวิตช์</value></data>
+  <data name="Section_StalkMode" xml:space="preserve"><value>โหมดก้านสวิตช์</value></data>
+  <data name="Option_StalkButtonBox" xml:space="preserve"><value>กล่องปุ่ม</value></data>
+  <data name="Option_StalkTruckSim" xml:space="preserve"><value>คีย์บอร์ด</value></data>
+  <data name="Hint_StalksTruckSim" xml:space="preserve"><value>ในโหมดคีย์บอร์ด ปลั๊กอินจะแปลงการกดก้านสวิตช์เป็นปุ่มคีย์บอร์ดสำหรับเกมที่กำลังเล่น ในโหมดกล่องปุ่ม ก้านสวิตช์จะทำงานเป็นปุ่มธรรมดา</value></data>
+  <data name="Section_StalksKeyMapping" xml:space="preserve"><value>การแมปปุ่ม</value></data>
+  <data name="Subtitle_StalksInteractiveMap" xml:space="preserve"><value>กดก้านสวิตช์เพื่อไฮไลต์ปุ่มของมัน แล้วกำหนดคีย์หรือระดับที่ปัดน้ำฝน/ไฟ</value></data>
+  <data name="Section_StalksWiperSync" xml:space="preserve"><value>ที่ปัดน้ำฝนและไฟ</value></data>
+  <data name="Subtitle_StalksWiperSync" xml:space="preserve"><value>เกมจะปรับระดับที่ปัดน้ำฝน/ไฟทีละขั้นด้วยคีย์วนรอบ ปลั๊กอินจะส่งจำนวนการกดที่ถูกต้องเพื่อให้ตรงกับตำแหน่งก้านสวิตช์</value></data>
+  <data name="SliderLabel_WiperStageCount" xml:space="preserve"><value>จำนวนระดับที่ปัดน้ำฝน</value></data>
+  <data name="Label_WiperForwardWraps" xml:space="preserve"><value>คีย์ที่ปัดน้ำฝนวนกลับรอบ</value></data>
+  <data name="SliderLabel_LightStageCount" xml:space="preserve"><value>จำนวนระดับไฟ</value></data>
+  <data name="Hint_ResyncWipers" xml:space="preserve"><value>ปรับที่ปัดน้ำฝนในเกมกลับไปที่ปิด เพื่อให้ตรงกับระดับที่ปลั๊กอินติดตามอยู่</value></data>
+  <data name="Label_StalksLastPressed" xml:space="preserve"><value>กดล่าสุด: ปุ่ม {0}</value></data>
+  <data name="Button_LoadEts2Defaults" xml:space="preserve"><value>โหลดค่าเริ่มต้น ETS2/ATS</value></data>
+  <data name="Button_ResyncStages" xml:space="preserve"><value>ซิงค์ที่ปัดน้ำฝนและไฟใหม่</value></data>
+  <data name="Label_PedalAxis" xml:space="preserve"><value>แป้นเหยียบ {0}</value></data>
+  <data name="Note_PassivePedalNoEffects" xml:space="preserve"><value>แป้นเหยียบนี้เป็นแบบพาสซีฟ (ไม่มีมอเตอร์) — เอฟเฟกต์การสั่นจะไม่มีผล</value></data>
+  <data name="TabHeader_ShifterHgp" xml:space="preserve"><value>HGP</value></data>
+  <data name="TabHeader_ShifterSgp" xml:space="preserve"><value>SGP</value></data>
+  <data name="Section_ShifterSettings" xml:space="preserve"><value>การตั้งค่าคันเกียร์</value></data>
+  <data name="Section_ShifterLeds" xml:space="preserve"><value>LED</value></data>
+  <data name="Subtitle_ShifterLeds" xml:space="preserve"><value>// LED ที่กำหนดค่าได้ 2 ดวง (SGP)</value></data>
+  <data name="Subtitle_ShifterCalibrate" xml:space="preserve"><value>// เข้าเกียร์ R &gt; เกียร์ 7 &gt; R &gt; เกียร์ว่าง</value></data>
+  <data name="SliderLabel_ShifterPaddleSync" xml:space="preserve"><value>ซิงค์การเปลี่ยนเกียร์ด้วยแพดเดิล</value></data>
+  <data name="Label_ShifterLed1" xml:space="preserve"><value>LED 1 (S1)</value></data>
+  <data name="Label_ShifterLed2" xml:space="preserve"><value>LED 2 (S2)</value></data>
+  <data name="SliderLabel_ShifterBrightness" xml:space="preserve"><value>ความสว่าง LED</value></data>
+  <data name="ShifterColor_Red" xml:space="preserve"><value>สีแดง</value></data>
+  <data name="ShifterColor_Orange" xml:space="preserve"><value>สีส้ม</value></data>
+  <data name="ShifterColor_Yellow" xml:space="preserve"><value>สีเหลือง</value></data>
+  <data name="ShifterColor_Green" xml:space="preserve"><value>สีเขียว</value></data>
+  <data name="ShifterColor_Cyan" xml:space="preserve"><value>สีฟ้าอมเขียว</value></data>
+  <data name="ShifterColor_Blue" xml:space="preserve"><value>สีน้ำเงิน</value></data>
+  <data name="ShifterColor_Purple" xml:space="preserve"><value>สีม่วง</value></data>
+  <data name="ShifterColor_White" xml:space="preserve"><value>สีขาว</value></data>
+  <data name="SliderLabel_Trigger" xml:space="preserve"><value>ทริกเกอร์</value></data>
+  <data name="Preset_AdditiveEngine" xml:space="preserve"><value>เครื่องยนต์แบบบวกเพิ่ม</value></data>
+  <data name="Preset_BigRig" xml:space="preserve"><value>รถบรรทุกใหญ่</value></data>
+  <data name="Preset_DetunedV8" xml:space="preserve"><value>V8 จูนเพี้ยน</value></data>
+  <data name="Label_Defaults" xml:space="preserve"><value>ค่าเริ่มต้น</value></data>
+  <data name="TriggerMode_Level" xml:space="preserve"><value>ตามระดับ</value></data>
+  <data name="TriggerMode_OnChange" xml:space="preserve"><value>เมื่อเปลี่ยนแปลง</value></data>
+  <data name="Label_FormulaLimitsHz" xml:space="preserve"><value>ขีดจำกัดของสูตร (Hz)</value></data>
+  <data name="Label_AlwaysOn" xml:space="preserve"><value>(เปิดตลอด)</value></data>
+  <data name="TabHeader_WheelbaseLfe" xml:space="preserve"><value>เอฟเฟกต์ LFE</value></data>
+  <data name="Section_EnginePresets" xml:space="preserve"><value>พรีเซ็ตเครื่องยนต์</value></data>
+  <data name="Section_EffectsSlot1" xml:space="preserve"><value>ช่องเอฟเฟกต์ 1</value></data>
+  <data name="Section_EffectsSlot2" xml:space="preserve"><value>ช่องเอฟเฟกต์ 2</value></data>
+  <data name="Section_EffectsSlot3" xml:space="preserve"><value>ช่องเอฟเฟกต์ 3</value></data>
+  <data name="Label_Mode" xml:space="preserve"><value>โหมด</value></data>
+  <data name="Mode_Engine" xml:space="preserve"><value>เครื่องยนต์</value></data>
+  <data name="Mode_Abs" xml:space="preserve"><value>ABS</value></data>
+  <data name="Mode_Gearshift" xml:space="preserve"><value>การเปลี่ยนเกียร์</value></data>
+  <data name="Mode_Custom" xml:space="preserve"><value>กำหนดเอง</value></data>
+  <data name="Label_Save" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="Label_Delete" xml:space="preserve"><value>ลบ</value></data>
+  <data name="Label_Import" xml:space="preserve"><value>นำเข้า</value></data>
+  <data name="Label_Export" xml:space="preserve"><value>ส่งออก</value></data>
+  <data name="Preset_RoadRumble" xml:space="preserve"><value>การสั่นสะเทือนจากถนน</value></data>
+  <data name="Section_BugReport" xml:space="preserve"><value>รายงานปัญหา</value></data>
+  <data name="Label_BugReportDescription" xml:space="preserve"><value>อธิบายปัญหา</value></data>
+  <data name="Placeholder_BugReportDescription" xml:space="preserve"><value>อธิบายปัญหา: คุณทำอะไร พวงมาลัยหรือแดชบอร์ดมีอาการอย่างไร และเริ่มเกิดขึ้นเมื่อใด</value></data>
+  <data name="Label_BugReportContact" xml:space="preserve"><value>ช่องทางติดต่อ (ไม่บังคับ — อีเมลหรือ Discord)</value></data>
+  <data name="Hint_BugReportConsent" xml:space="preserve"><value>การส่งรายงานจะอัปโหลดชุดข้อมูลวินิจฉัย (ล็อกของปลั๊กอินและบันทึกการสื่อสารแบบอนุกรม โดยปกปิดตัวระบุฮาร์ดแวร์แล้ว) ไปยังผู้พัฒนาปลั๊กอิน</value></data>
+  <data name="Link_PrivacyPolicy" xml:space="preserve"><value>นโยบายความเป็นส่วนตัว</value></data>
+  <data name="Button_SubmitBugReport" xml:space="preserve"><value>ส่งรายงานปัญหา</value></data>
+  <data name="Status_BugReportUploading" xml:space="preserve"><value>กำลังอัปโหลด…</value></data>
+  <data name="Status_BugReportSubmitted" xml:space="preserve"><value>ส่งรายงานแล้ว รหัสอ้างอิง: {0}</value></data>
+  <data name="Status_BugReportRateLimited" xml:space="preserve"><value>มีรายงานจากการเชื่อมต่อของคุณมากเกินไปในช่วงนี้ — โปรดลองใหม่ภายหลัง</value></data>
+  <data name="Status_BugReportTooLarge" xml:space="preserve"><value>ชุดข้อมูลวินิจฉัยมีขนาดใหญ่เกินกว่าจะอัปโหลดได้</value></data>
+  <data name="Status_BugReportFailed" xml:space="preserve"><value>อัปโหลดไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</value></data>
+  <data name="Status_BugReportEdgeBlocked" xml:space="preserve"><value>การอัปโหลดถูกบล็อกโดย CDN ของเรา ไม่ใช่ที่การเชื่อมต่อของคุณ — โปรดใช้ปุ่มส่งออกชุดข้อมูลแทน</value></data>
+  <data name="Status_BugReportNeedDescription" xml:space="preserve"><value>โปรดอธิบายปัญหาก่อนส่ง</value></data>
+  <data name="Status_BugReportCooldown" xml:space="preserve"><value>โปรดรอสักครู่ก่อนส่งรายงานฉบับถัดไป</value></data>
+  <data name="Tooltip_ExportBundle" xml:space="preserve"><value>บันทึกชุดข้อมูลวินิจฉัยเป็นไฟล์บนคอมพิวเตอร์เครื่องนี้ (ไม่มีการอัปโหลดใด ๆ)</value></data>
+  <data name="Section_StalksGameKeys" xml:space="preserve"><value>คีย์ในเกม</value></data>
+  <data name="Label_WiperForwardKey" xml:space="preserve"><value>ที่ปัดน้ำฝนเพิ่มระดับ</value></data>
+  <data name="Label_WiperBackKey" xml:space="preserve"><value>ที่ปัดน้ำฝนลดระดับ</value></data>
+  <data name="Label_LightCycleKey" xml:space="preserve"><value>วนโหมดไฟ</value></data>
+  <data name="Label_IndicatorLeftKey" xml:space="preserve"><value>ไฟเลี้ยวซ้าย</value></data>
+  <data name="Label_IndicatorRightKey" xml:space="preserve"><value>ไฟเลี้ยวขวา</value></data>
+  <data name="Section_StalksIndicators" xml:space="preserve"><value>ไฟเลี้ยว</value></data>
+  <data name="SliderLabel_IndicatorMinBlink" xml:space="preserve"><value>เวลากะพริบไฟเลี้ยวขั้นต่ำ (วินาที)</value></data>
+  <data name="KeyCapture_Prompt" xml:space="preserve"><value>กดปุ่ม…</value></data>
+  <data name="KeyCapture_None" xml:space="preserve"><value>(ยังไม่ได้ตั้งค่า)</value></data>
+  <data name="StalkKind_None" xml:space="preserve"><value>(ไม่มี)</value></data>
+  <data name="StalkKind_KeyTap" xml:space="preserve"><value>แตะปุ่ม</value></data>
+  <data name="StalkKind_HeldKey" xml:space="preserve"><value>กดปุ่มค้าง</value></data>
+  <data name="StalkKind_LatchKey" xml:space="preserve"><value>ล็อกปุ่มค้าง</value></data>
+  <data name="StalkKind_IndicatorLeft" xml:space="preserve"><value>ไฟเลี้ยว: ซ้าย</value></data>
+  <data name="StalkKind_IndicatorRight" xml:space="preserve"><value>ไฟเลี้ยว: ขวา</value></data>
+  <data name="StalkKind_IndicatorCancel" xml:space="preserve"><value>ไฟเลี้ยว: ยกเลิก</value></data>
+  <data name="StalkKind_WiperSwipe" xml:space="preserve"><value>ที่ปัดน้ำฝน: ปัดครั้งเดียว</value></data>
+  <data name="StalkKind_ReleaseHeld" xml:space="preserve"><value>ปล่อยปุ่มที่กดค้าง</value></data>
+  <data name="StalkKind_WiperStage" xml:space="preserve"><value>ที่ปัดน้ำฝนระดับ {0}</value></data>
+  <data name="StalkKind_LightStage" xml:space="preserve"><value>ไฟระดับ {0}</value></data>
+  <data name="Status_UpdatePrChannelGone" xml:space="preserve"><value>PR ถูกปิดแล้ว — เปลี่ยนไปใช้รุ่นเสถียรแล้ว</value></data>
+  <data name="Label_EqSensitivity" xml:space="preserve"><value>ความไว</value></data>
+  <data name="Label_IdleConstant" xml:space="preserve"><value>ขณะว่าง · คงที่</value></data>
+  <data name="Label_IdleBreathing" xml:space="preserve"><value>ขณะว่าง · หายใจ</value></data>
+  <data name="Label_SleepBreathing" xml:space="preserve"><value>โหมดพัก · หายใจ</value></data>
+  <data name="SliderLabel_StandbySpeedMs" xml:space="preserve"><value>ความเร็วแอนิเมชัน (ms)</value></data>
+  <data name="SliderLabel_SleepSpeedMs" xml:space="preserve"><value>ความเร็วจังหวะหายใจ (ms)</value></data>
+  <data name="Section_IdleEffect" xml:space="preserve"><value>เอฟเฟกต์ขณะว่าง</value></data>
+  <data name="SliderLabel_IdleAnimation" xml:space="preserve"><value>แอนิเมชันขณะว่าง</value></data>
+  <data name="SliderLabel_WheelbaseLfeSource" xml:space="preserve"><value>LFE ของฐานพวงมาลัย</value></data>
+  <data name="Option_WheelbaseLfeSourcePlugin" xml:space="preserve"><value>แท็บปลั๊กอิน</value></data>
+  <data name="Option_WheelbaseLfeSourceShakeIt" xml:space="preserve"><value>อุปกรณ์</value></data>
+  <data name="Status_WheelbaseLfeShakeItUnavailable" xml:space="preserve"><value>ต้องใช้ SimHub 9.12 ขึ้นไป — กำลังใช้แท็บ LFE ของปลั๊กอิน</value></data>
+  <data name="Status_WheelbaseLfeSourceRestartRequired" xml:space="preserve"><value>อัปเดตนิยามอุปกรณ์แล้ว รีสตาร์ท SimHub เพื่อให้มีผล</value></data>
+  <data name="SliderLabel_ForzaCompatMode" xml:space="preserve"><value>ความเข้ากันได้กับ Forza Horizon</value></data>
+  <data name="SliderLabel_Ab9Detection" xml:space="preserve"><value>การตรวจจับชุดเกียร์แบบแอคทีฟ (AB9 / AB6)</value></data>
+  <data name="Label_BaseGraphMode" xml:space="preserve"><value>กราฟ</value></data>
+  <data name="Option_GraphBandwidth" xml:space="preserve"><value>แบนด์วิดท์</value></data>
+  <data name="Option_GraphTorque" xml:space="preserve"><value>แรงบิด</value></data>
+  <data name="Label_Torque" xml:space="preserve"><value>แรงบิด</value></data>
+  <data name="Label_GraphScale" xml:space="preserve"><value>มาตราส่วน</value></data>
+  <data name="Button_EditInStudio" xml:space="preserve"><value>แก้ไขใน Studio</value></data>
+  <data name="Button_NewDashboard" xml:space="preserve"><value>แดชบอร์ดใหม่…</value></data>
+  <data name="Tooltip_EditInStudio" xml:space="preserve"><value>เปิดแดชบอร์ดที่เลือกใน MOZA Dashboard Studio</value></data>
+  <data name="Tooltip_NewDashboard" xml:space="preserve"><value>สร้างแดชบอร์ดใหม่ใน MOZA Dashboard Studio โดยกำหนดขนาดตามหน้าจอที่เชื่อมต่ออยู่</value></data>
+  <data name="Studio_Launched" xml:space="preserve"><value>เปิดใน Studio แล้ว — กดรีเฟรชเมื่อเสร็จ</value></data>
+  <data name="Studio_NotInstalled" xml:space="preserve"><value>ไม่พบ Dashboard Studio — โปรดติดตั้ง MOZA Pit House</value></data>
+  <data name="Studio_LaunchFailed" xml:space="preserve"><value>เริ่ม Studio ไม่สำเร็จ: {0}</value></data>
+  <data name="Studio_NoEditablePath" xml:space="preserve"><value>เลือกแดชบอร์ดที่มีไฟล์อยู่บนดิสก์</value></data>
+  <data name="Studio_NoDeviceInfo" xml:space="preserve"><value>ยังไม่มีข้อมูลหน้าจอ — จะเปิดโดยไม่ระบุอุปกรณ์</value></data>
+  <data name="Studio_NewDashboardSavesTo" xml:space="preserve"><value>บันทึกไปที่ {0}</value></data>
+  <data name="Studio_LibraryReloaded" xml:space="preserve"><value>โหลดคลังใหม่แล้ว — แดชบอร์ด {0} รายการ</value></data>
+  <data name="Option_Ab9Layout5R2" xml:space="preserve"><value>เลย์เอาต์ 5+R แบบที่ 2</value></data>
+  <data name="Option_Ab9LayoutR5" xml:space="preserve"><value>เลย์เอาต์ R+5</value></data>
+  <data name="Option_Ab9LayoutR6" xml:space="preserve"><value>เลย์เอาต์ R+6</value></data>
+  <data name="Option_Ab9LayoutR8" xml:space="preserve"><value>เลย์เอาต์ R+8</value></data>
+  <data name="Section_Ab9StatusProbe" xml:space="preserve"><value>ตรวจสอบสถานะ</value></data>
+  <data name="Label_Ab9PollLive" xml:space="preserve"><value>อ่านค่าแบบเรียลไทม์</value></data>
+  <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>ค่าเลย์เอาต์ที่อ่านกลับ</value></data>
+  <data name="Label_State" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="Label_StateError" xml:space="preserve"><value>ข้อผิดพลาดของสถานะ</value></data>
+  <data name="Label_UploadStatus" xml:space="preserve"><value>สถานะ:</value></data>
+  <data name="Upload_StatusUploading" xml:space="preserve"><value>กำลังอัปโหลด - {0}%</value></data>
+  <data name="Upload_StatusComplete" xml:space="preserve"><value>เสร็จสมบูรณ์ - 100%</value></data>
+  <data name="Upload_StatusStopped" xml:space="preserve"><value>หยุดแล้ว - {0}%</value></data>
+  <data name="Section_UploadSource" xml:space="preserve"><value>แหล่งที่มาของการอัปโหลด</value></data>
+  <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>แฮปติก LFE ของฐานพวงมาลัยถูกย้ายไปอยู่ในอุปกรณ์ฐานพวงมาลัย MOZA แล้ว — เพิ่มอุปกรณ์นั้นเพื่อย้ายเอฟเฟกต์ของคุณไปด้วย</value></data>
+  <data name="Button_TravelCalibration" xml:space="preserve"><value>ปรับเทียบระยะเหยียบ</value></data>
+  <data name="Button_MotorCalibration" xml:space="preserve"><value>ปรับเทียบมอเตอร์</value></data>
+  <data name="Hint_MBoosterTravelCal" xml:space="preserve"><value>กำลังปรับเทียบระยะเหยียบ — มอเตอร์จะขยับแป้นเหยียบเอง จึงอย่าวางเท้าบนแป้น เหลืออีก {0} วินาที…</value></data>
+  <data name="Hint_MBoosterMotorCal" xml:space="preserve"><value>กำลังปรับเทียบมอเตอร์ — อย่าวางเท้าบนแป้นเหยียบ ขั้นตอนนี้ใช้เวลาประมาณหนึ่งนาที เหลืออีก {0} วินาที…</value></data>
+  <data name="Hint_MBoosterCalRebooting" xml:space="preserve"><value>กำลังรีสตาร์ทแป้นเหยียบเพื่อให้เสร็จสิ้น — จะเชื่อมต่อใหม่ภายในไม่กี่วินาที</value></data>
+  <data name="Status_CalibrationFailed" xml:space="preserve"><value>การปรับเทียบล้มเหลว: {0}</value></data>
+  <data name="SliderLabel_DampingPress" xml:space="preserve"><value>การหน่วง (ขณะเหยียบ)</value></data>
+  <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>การหน่วง (ขณะปล่อย)</value></data>
+  <data name="Title_DjsonImport" xml:space="preserve"><value>นำเข้าแดชบอร์ด SimHub</value></data>
+  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>นำเข้าแดชบอร์ด SimHub…</value></data>
+  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>แปลงแดชบอร์ด .djson ของ SimHub เป็น .mzdash ของ MOZA</value></data>
+  <data name="Button_PickDjson" xml:space="preserve"><value>เลือกไฟล์…</value></data>
+  <data name="Button_Convert" xml:space="preserve"><value>แปลง</value></data>
+  <data name="FileFilter_Djson" xml:space="preserve"><value>แดชบอร์ด SimHub (*.djson;*.simhubdash)|*.djson;*.simhubdash|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
+  <data name="Status_DjsonConvertFailed" xml:space="preserve"><value>การแปลงล้มเหลว: {0}</value></data>
+  <data name="Status_DjsonHeavyLoss" xml:space="preserve"><value>วิดเจ็ต {0}% ถูกตัดทิ้ง</value></data>
+  <data name="Label_NodeLimit" xml:space="preserve"><value>ขีดจำกัดโหนด</value></data>
+  <data name="Tooltip_SavedColor" xml:space="preserve"><value>สีที่บันทึกไว้</value></data>
+  <data name="Button_FillOddLeds" xml:space="preserve"><value>เติมสี LED ลำดับคี่</value></data>
+  <data name="Button_FillEvenLeds" xml:space="preserve"><value>เติมสี LED ลำดับคู่</value></data>
+  <data name="SliderLabel_SoftLimitStrength" xml:space="preserve"><value>ความแรง</value></data>
+  <data name="Option_SoftLimitSoft" xml:space="preserve"><value>นุ่ม</value></data>
+  <data name="Option_SoftLimitMiddle" xml:space="preserve"><value>ปานกลาง</value></data>
+  <data name="Option_SoftLimitHard" xml:space="preserve"><value>แข็ง</value></data>
+  <data name="SliderLabel_DeadzoneCompensation" xml:space="preserve"><value>การชดเชยเดดโซนตรงกลาง</value></data>
+  <data name="Motion_Error_PluginUnavailable" xml:space="preserve"><value>การเชื่อมต่อตัวควบคุมโมชันของปลั๊กอิน AZOM ไม่ได้ทำงานอยู่</value></data>
+  <data name="Motion_Error_NotConnected" xml:space="preserve"><value>ตัวควบคุมโมชัน MOZA ไม่ได้เชื่อมต่อ</value></data>
+  <data name="Motion_Error_Enrolling" xml:space="preserve"><value>ตัวควบคุมโมชัน MOZA ยังอยู่ระหว่างเริ่มต้นระบบ</value></data>
+  <data name="Motion_Error_PortUnassignedFmt" xml:space="preserve"><value>พอร์ตแอคชูเอเตอร์ {0} ยังไม่ได้กำหนดมุม</value></data>
+  <data name="Motion_Error_PortDuplicateFmt" xml:space="preserve"><value>พอร์ตแอคชูเอเตอร์ {0} ใช้มุม {1} ซึ่งถูกกำหนดไปแล้ว</value></data>
+  <data name="Motion_Error_ActuatorsMissingFmt" xml:space="preserve"><value>เชื่อมต่อแอคชูเอเตอร์แล้ว {0} จาก {1} ตัว</value></data>
+  <data name="Motion_Error_PortConfigPending" xml:space="preserve"><value>การกำหนดค่าพอร์ตยังไม่เสร็จ: เรียกใช้การทดสอบตัวเองของพอร์ต</value></data>
+  <data name="Motion_Error_FaultFmt" xml:space="preserve"><value>ตัวควบคุมโมชันขัดข้อง: {0}</value></data>
+  <data name="Motion_Corner_FrontLeft" xml:space="preserve"><value>หน้าซ้าย</value></data>
+  <data name="Motion_Corner_FrontRight" xml:space="preserve"><value>หน้าขวา</value></data>
+  <data name="Motion_Corner_RearLeft" xml:space="preserve"><value>หลังซ้าย</value></data>
+  <data name="Motion_Corner_RearRight" xml:space="preserve"><value>หลังขวา</value></data>
+  <data name="Motion_Corner_None" xml:space="preserve"><value>ยังไม่ได้กำหนด</value></data>
+  <data name="Motion_Panel_Status" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="Motion_Panel_Connection" xml:space="preserve"><value>การเชื่อมต่อ</value></data>
+  <data name="Motion_Panel_NotConnected" xml:space="preserve"><value>ไม่ได้เชื่อมต่อ</value></data>
+  <data name="Motion_Panel_State" xml:space="preserve"><value>สถานะการทำงาน</value></data>
+  <data name="Motion_Panel_Mode" xml:space="preserve"><value>โหมดตัวควบคุม</value></data>
+  <data name="Motion_Panel_Firmware" xml:space="preserve"><value>เฟิร์มแวร์</value></data>
+  <data name="Motion_Panel_Actuators" xml:space="preserve"><value>แอคชูเอเตอร์</value></data>
+  <data name="Motion_Panel_Errors" xml:space="preserve"><value>ปัญหา</value></data>
+  <data name="Motion_Panel_None" xml:space="preserve"><value>ไม่มี</value></data>
+  <data name="Motion_Panel_Ports" xml:space="preserve"><value>พอร์ตแอคชูเอเตอร์</value></data>
+  <data name="Motion_Panel_PortFmt" xml:space="preserve"><value>พอร์ต {0}</value></data>
+  <data name="Motion_Panel_Identify" xml:space="preserve"><value>ระบุตัว</value></data>
+  <data name="Motion_Panel_RunPortSelfTest" xml:space="preserve"><value>ใช้การตั้งค่ามุมและเรียกใช้การทดสอบตัวเองของพอร์ต</value></data>
+  <data name="Motion_Panel_RunTravelSelfCheck" xml:space="preserve"><value>เรียกใช้การตรวจสอบตัวเองของระยะเคลื่อนที่</value></data>
+  <data name="Motion_Panel_Setup" xml:space="preserve"><value>การกำหนดค่า</value></data>
+  <data name="Motion_Panel_MaxStroke" xml:space="preserve"><value>ระยะชักสูงสุดที่ใช้ได้ (%)</value></data>
+  <data name="Motion_Panel_RigLength" xml:space="preserve"><value>ระยะห่างแอคชูเอเตอร์จากหน้าถึงหลัง (mm)</value></data>
+  <data name="Motion_Panel_RigWidth" xml:space="preserve"><value>ระยะห่างแอคชูเอเตอร์จากซ้ายถึงขวา (mm)</value></data>
+  <data name="Motion_Panel_Apply" xml:space="preserve"><value>ใช้</value></data>
+  <data name="Motion_Panel_Lighting" xml:space="preserve"><value>แสงไฟ</value></data>
+  <data name="Motion_Panel_Brightness" xml:space="preserve"><value>ความสว่าง (%)</value></data>
+  <data name="Motion_Panel_ZoneFmt" xml:space="preserve"><value>สีโซน {0}</value></data>
+  <data name="Motion_Panel_ChangeColor" xml:space="preserve"><value>เปลี่ยน</value></data>
+  <data name="Motion_Phase_Disconnected" xml:space="preserve"><value>ตัดการเชื่อมต่อ</value></data>
+  <data name="Motion_Phase_Enrolling" xml:space="preserve"><value>กำลังเริ่มต้นระบบ</value></data>
+  <data name="Motion_Phase_Ready" xml:space="preserve"><value>พร้อม</value></data>
+  <data name="Motion_Phase_SelfChecking" xml:space="preserve"><value>การตรวจสอบตัวเองของระยะเคลื่อนที่</value></data>
+  <data name="Motion_Phase_EnteringGame" xml:space="preserve"><value>กำลังเข้าสู่โหมดเกม</value></data>
+  <data name="Motion_Phase_Game" xml:space="preserve"><value>กำลังทำงาน</value></data>
+  <data name="Motion_Phase_Disengaging" xml:space="preserve"><value>กำลังหยุด</value></data>
+  <data name="Motion_Phase_PortSelfTest" xml:space="preserve"><value>การทดสอบตัวเองของพอร์ต</value></data>
+  <data name="Motion_Phase_Faulted" xml:space="preserve"><value>ขัดข้อง</value></data>
+  <data name="Motion_Phase_ManualTest" xml:space="preserve"><value>ทดสอบโมชันแบบแมนนวล</value></data>
+  <data name="Motion_Panel_SlowManualControl" xml:space="preserve"><value>ใช้โหมดแมนนวลความเร็วต่ำของตัวควบคุมสำหรับการควบคุมแบบแมนนวลและตำแหน่ง Hop-in ของ SimHub</value></data>
+  <data name="Banner_MotionPluginDisabled_Title" xml:space="preserve"><value>SimHub Motion ยังไม่ได้เปิดใช้งาน</value></data>
+  <data name="Banner_MotionPluginDisabled_Body" xml:space="preserve"><value>ตัวควบคุมโมชัน MOZA เชื่อมต่ออยู่ แต่ปลั๊กอิน Motion ของ SimHub ยังไม่ได้เปิดใช้งาน โปรดเปิดใช้งานที่ Settings &gt; Plugins จากนั้นเพิ่มตัวควบคุม MOZA HMA150 ใน Motion</value></data>
+  <data name="Banner_ProfileNotAddedMotion_Title" xml:space="preserve"><value>ยังไม่ได้เพิ่ม MOZA HMA150 ใน SimHub Motion</value></data>
+  <data name="Banner_ProfileNotAddedMotion_Body" xml:space="preserve"><value>ตัวควบคุมโมชัน MOZA เชื่อมต่ออยู่ แต่การตั้งค่า SimHub Motion ที่ใช้งานอยู่ไม่มีตัวควบคุม MOZA HMA150 โปรดเพิ่มตัวควบคุมใน Motion แล้วเลือกพรีเซ็ต MOZA HMA150</value></data>
+  <data name="Banner_SimHubOutdated_Title" xml:space="preserve"><value>ต้องอัปเดต SimHub</value></data>
+  <data name="Banner_SimHubOutdated_BodyFmt" xml:space="preserve"><value>SimHub {0} เก่ากว่า {1} ฟีเจอร์บางอย่างของปลั๊กอินจะใช้งานไม่ได้จนกว่าคุณจะอัปเดต SimHub</value></data>
+  <data name="Motion_Panel_Effects" xml:space="preserve"><value>เอฟเฟกต์โมชัน</value></data>
+  <data name="Motion_Panel_Intensity" xml:space="preserve"><value>ความแรง (%)</value></data>
+  <data name="Motion_Panel_Smoothness" xml:space="preserve"><value>ความนุ่มนวล (%)</value></data>
+  <data name="Motion_Effect_Pitch" xml:space="preserve"><value>พิตช์</value></data>
+  <data name="Motion_Effect_Roll" xml:space="preserve"><value>โรล</value></data>
+  <data name="Motion_Effect_Heave" xml:space="preserve"><value>ฮีฟ</value></data>
+  <data name="Motion_Effect_AccelPitch" xml:space="preserve"><value>พิตช์จากความเร่ง</value></data>
+  <data name="Motion_Effect_AccelRoll" xml:space="preserve"><value>โรลจากความเร่ง</value></data>
+  <data name="Motion_Effect_RoadDetail" xml:space="preserve"><value>รายละเอียดผิวถนน</value></data>
+  <data name="Label_EnableSegmentedDamping" xml:space="preserve"><value>เปิดใช้งานการหน่วงแบบแบ่งช่วง</value></data>
+  <data name="Section_PedalDamping" xml:space="preserve"><value>การหน่วงแป้นเหยียบ</value></data>
+  <data name="Motion_Effect_EngineVibration" xml:space="preserve"><value>การสั่นของเครื่องยนต์</value></data>
+  <data name="Motion_Effect_TactileFeedback" xml:space="preserve"><value>การตอบสนองแบบสัมผัส</value></data>
+  <data name="SliderLabel_StalkDebounce" xml:space="preserve"><value>เวลากันเด้งของปุ่ม (ms)</value></data>
+  <data name="Status_PreviewUnavailable" xml:space="preserve"><value>แสดงตัวอย่างไม่ได้</value></data>
+  <data name="Status_PreviewDashboardNotFoundFmt" xml:space="preserve"><value>ไม่พบแดชบอร์ดใน {0}</value></data>
+  <data name="Status_Pressed" xml:space="preserve"><value>กดอยู่</value></data>
+  <data name="Status_Released" xml:space="preserve"><value>ปล่อยแล้ว</value></data>
+  <data name="Tooltip_CustomHuePicker" xml:space="preserve"><value>ตัวเลือกเฉดสีแบบกำหนดเอง</value></data>
+  <data name="Swatch_Magenta" xml:space="preserve"><value>สีม่วงแดง</value></data>
+  <data name="Swatch_PastelRed" xml:space="preserve"><value>สีแดงพาสเทล</value></data>
+  <data name="Swatch_PastelOrange" xml:space="preserve"><value>สีส้มพาสเทล</value></data>
+  <data name="Swatch_PastelYellow" xml:space="preserve"><value>สีเหลืองพาสเทล</value></data>
+  <data name="Swatch_PastelGreen" xml:space="preserve"><value>สีเขียวพาสเทล</value></data>
+  <data name="Swatch_PastelCyan" xml:space="preserve"><value>สีฟ้าอมเขียวพาสเทล</value></data>
+  <data name="Swatch_PastelBlue" xml:space="preserve"><value>สีน้ำเงินพาสเทล</value></data>
+  <data name="Swatch_PastelPurple" xml:space="preserve"><value>สีม่วงพาสเทล</value></data>
+  <data name="Swatch_PastelMagenta" xml:space="preserve"><value>สีม่วงแดงพาสเทล</value></data>
+  <data name="FileFilter_PitHousePreset" xml:space="preserve"><value>พรีเซ็ต PitHouse (*.mzpreset;*.json)|*.mzpreset;*.json|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
+  <data name="Import_Footer_Applied" xml:space="preserve"><value>นำ “{0}” ไปใช้กับโปรไฟล์ที่ใช้งานอยู่แล้ว</value></data>
+  <data name="Label_GlobalSettings" xml:space="preserve"><value>การตั้งค่าส่วนกลาง</value></data>
+  <data name="Status_WheelbaseLfeFirmwareTooOldFmt" xml:space="preserve"><value>เอฟเฟกต์เทเลเมทรี (การสั่นจากเครื่องยนต์ ABS และการเปลี่ยนเกียร์ผ่านฐานพวงมาลัย) ต้องใช้เฟิร์มแวร์ฐานพวงมาลัย 1.2.10.10 ขึ้นไป ฐานนี้ใช้เวอร์ชัน {0} โปรดอัปเดตเฟิร์มแวร์ฐานใน Pit House เพื่อใช้งานเอฟเฟกต์เหล่านี้</value></data>
+  <data name="TabHeader_PedalHaptics" xml:space="preserve"><value>แฮปติก S12</value></data>
+  <data name="SliderLabel_PedalHapticsSource" xml:space="preserve"><value>แฮปติกแป้นเหยียบ</value></data>
+  <data name="Option_PedalHapticsSourcePlugin" xml:space="preserve"><value>แท็บปลั๊กอิน</value></data>
+  <data name="Option_PedalHapticsSourceShakeIt" xml:space="preserve"><value>แยกอุปกรณ์</value></data>
+  <data name="Option_PedalHapticsSourceCombined" xml:space="preserve"><value>อุปกรณ์รวม</value></data>
+  <data name="Status_PedalHapticsShakeItUnavailable" xml:space="preserve"><value>ShakeIt ต้องใช้ SimHub 9.12 ขึ้นไป — กำลังใช้แท็บ S12 ของปลั๊กอิน</value></data>
+  <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>เอาต์พุตแบบเรียลไทม์</value></data>
+  <data name="SliderLabel_PulseLength" xml:space="preserve"><value>ความยาวพัลส์</value></data>
+  <data name="Label_Pedals" xml:space="preserve"><value>แป้นเหยียบ</value></data>
+  <data name="HubDevice_Wheel" xml:space="preserve"><value>พวงมาลัย</value></data>
+  <data name="HubDevice_Dashboard" xml:space="preserve"><value>แดชบอร์ด</value></data>
+  <data name="HubDevice_Pedals" xml:space="preserve"><value>แป้นเหยียบ</value></data>
+  <data name="HubDevice_Shifter" xml:space="preserve"><value>ชุดเกียร์</value></data>
+  <data name="HubDevice_EsWheel" xml:space="preserve"><value>พวงมาลัย ES</value></data>
+  <data name="HubDevice_Wheelbase" xml:space="preserve"><value>ฐานพวงมาลัย</value></data>
+  <data name="HubDevice_Unknown" xml:space="preserve"><value>อุปกรณ์ 0x{0:X2}</value></data>
+  <data name="HubPort_LossFormat" xml:space="preserve"><value>สูญหาย {0:0.#}%</value></data>
+  <data name="SliderLabel_DefaultTab" xml:space="preserve"><value>แท็บเริ่มต้น</value></data>
+  <data name="SliderLabel_MBoosterSource" xml:space="preserve"><value>mBooster</value></data>
+  <data name="Option_MBoosterSourcePlugin" xml:space="preserve"><value>แท็บปลั๊กอิน</value></data>
+  <data name="Option_MBoosterSourceShakeIt" xml:space="preserve"><value>อุปกรณ์</value></data>
+  <data name="Status_MBoosterShakeItUnavailable" xml:space="preserve"><value>ShakeIt ต้องใช้ SimHub 9.12 ขึ้นไป — กำลังใช้แท็บ mBooster ของปลั๊กอิน</value></data>
+  <data name="Banner_ProfileNotAddedMBooster_Title" xml:space="preserve"><value>ยังไม่ได้เพิ่ม mBooster ใน SimHub</value></data>
+  <data name="Banner_ProfileNotAddedMBooster_Body" xml:space="preserve"><value>แป้นเหยียบ mBooster เชื่อมต่อแล้วและตั้งค่าเป็น ShakeIt แต่ยังไม่ได้เพิ่มอุปกรณ์ mBooster ใน SimHub โปรดเปิด อุปกรณ์ &gt; เพิ่มอุปกรณ์ &gt; {0}</value></data>
+  <data name="SliderLabel_Range" xml:space="preserve"><value>ช่วง</value></data>
+  <data name="Button_Calibrate" xml:space="preserve"><value>ปรับเทียบ</value></data>
+  <data name="Motion_Panel_Source" xml:space="preserve"><value>แหล่งที่มาของโมชัน</value></data>
+  <data name="Motion_Source_GameTelemetry" xml:space="preserve"><value>เทเลเมทรีของเกม</value></data>
+  <data name="Motion_Source_SimHubPose" xml:space="preserve"><value>โปรไฟล์ SimHub Motion</value></data>
+  <data name="Motion_Panel_CornerHaptics" xml:space="preserve"><value>รวมแฮปติกตามมุมของ SimHub</value></data>
+  <data name="Option_BitePointCalibrated" xml:space="preserve"><value>ปรับเทียบแล้ว</value></data>
+  <data name="Option_BitePointManual" xml:space="preserve"><value>ตั้งค่าเอง</value></data>
+  <data name="Button_ResetCalibration" xml:space="preserve"><value>รีเซ็ต</value></data>
+  <data name="Label_ClutchSource" xml:space="preserve"><value>แหล่งสัญญาณคลัตช์</value></data>
+  <data name="Option_ClutchSourceMBooster" xml:space="preserve"><value>แป้นเหยียบ mBooster</value></data>
+  <data name="Section_ClutchBitePoint" xml:space="preserve"><value>จุดจับคลัตช์</value></data>
+  <data name="SliderLabel_BiteWidth" xml:space="preserve"><value>ความกว้าง</value></data>
+  <data name="SliderLabel_BiteMinLength" xml:space="preserve"><value>ระยะเวลาต่ำสุด (ms)</value></data>
+  <data name="SliderLabel_BiteMaxLength" xml:space="preserve"><value>ระยะเวลาสูงสุด (ms)</value></data>
+  <data name="SliderLabel_PulseRateHz" xml:space="preserve"><value>อัตราพัลส์ (Hz)</value></data>
+  <data name="Label_BiteTriggerOn" xml:space="preserve"><value>ทริกเกอร์เมื่อ</value></data>
+  <data name="Option_BiteTriggerPress" xml:space="preserve"><value>เหยียบ</value></data>
+  <data name="Option_BiteTriggerRelease" xml:space="preserve"><value>ปล่อย</value></data>
+  <data name="Option_BiteTriggerBoth" xml:space="preserve"><value>ทั้งสองอย่าง</value></data>
+  <data name="Option_ClutchSourceHid" xml:space="preserve"><value>แกน HID</value></data>
+  <data name="Label_HidDevice" xml:space="preserve"><value>อุปกรณ์</value></data>
+  <data name="Button_SetRange" xml:space="preserve"><value>ตั้งช่วง</value></data>
+  <data name="Button_RangeDone" xml:space="preserve"><value>เสร็จสิ้น</value></data>
+  <data name="HidAxis_Slider" xml:space="preserve"><value>สไลเดอร์</value></data>
+  <data name="HidAxis_Dial" xml:space="preserve"><value>ปุ่มหมุน</value></data>
+  <data name="HidAxis_Wheel" xml:space="preserve"><value>ล้อเลื่อน</value></data>
+  <data name="SliderLabel_StartupMusicTrack" xml:space="preserve"><value>แทร็กเพลง</value></data>
+  <data name="SliderLabel_StartupMusicVolume" xml:space="preserve"><value>ระดับเสียงเพลง</value></data>
+  <data name="Section_StartupMusic" xml:space="preserve"><value>เพลงเปิดเครื่อง</value></data>
+  <data name="ControlDash_Title" xml:space="preserve"><value>การควบคุมฐานพวงมาลัย MOZA</value></data>
+  <data name="ControlDash_Description" xml:space="preserve"><value>ปรับการตั้งค่าฐานพวงมาลัยจากโทรศัพท์หรือแท็บเล็ต</value></data>
+  <data name="ControlDash_CurvePoint" xml:space="preserve"><value>จุด {0}</value></data>
+  <data name="Label_BitePrediction" xml:space="preserve"><value>การคาดการณ์</value></data>
+  <data name="Section_ClutchEngine" xml:space="preserve"><value>การสั่นของเครื่องยนต์ที่คลัตช์</value></data>
+  <data name="Label_ClutchClosed" xml:space="preserve"><value>คลัตช์จับสนิท</value></data>
+  <data name="Option_ClutchClosedFade" xml:space="preserve"><value>ค่อย ๆ ลดลงที่จุดจับคลัตช์</value></data>
+  <data name="Option_ClutchClosedBelowBite" xml:space="preserve"><value>ต่ำกว่าจุดจับคลัตช์</value></data>
+  <data name="Option_ClutchClosedReleased" xml:space="preserve"><value>ปล่อยสุด</value></data>
+  <data name="Option_ClutchClosedAlways" xml:space="preserve"><value>ตลอดเวลา</value></data>
+  <data name="SliderLabel_MaxFrequencyHz" xml:space="preserve"><value>ความถี่สูงสุด (Hz)</value></data>
+  <data name="SliderLabel_IdleStrength" xml:space="preserve"><value>ความแรงที่รอบเดินเบา (%)</value></data>
+  <data name="Motion_Panel_CrestBoost" xml:space="preserve"><value>ความแรงเมื่อข้ามเนิน</value></data>
+  <data name="Banner_LinuxAccess_Title" xml:space="preserve"><value>Linux กำลังบล็อกการเข้าถึงอุปกรณ์ MOZA</value></data>
+  <data name="Banner_LinuxAccess_TtyFmt" xml:space="preserve"><value>ผู้ใช้ Linux ของคุณเปิด {0} ไม่ได้ ปลั๊กอินจึงเชื่อมต่อกับอุปกรณ์นี้ไม่ได้</value></data>
+  <data name="Banner_LinuxAccess_HidFmt" xml:space="preserve"><value>ผู้ใช้ Linux ของคุณเปิด {0} ไม่ได้ จึงไม่มีอินพุตการบังคับเลี้ยว แป้นเหยียบ และปุ่ม</value></data>
+  <data name="Banner_LinuxAccess_FixFmt" xml:space="preserve"><value>เพิ่มกฎ udev ที่กำหนด TAG+="uaccess" ให้อุปกรณ์ MOZA (idVendor 346e) ในซับซิสเต็ม {0} แล้วถอดและเสียบอุปกรณ์ใหม่</value></data>
+  <data name="Section_ShakeItClutch" xml:space="preserve"><value>คลัตช์</value></data>
+  <data name="Section_ShakeItTrigger" xml:space="preserve"><value>ทริกเกอร์</value></data>
+  <data name="Section_ShakeItPulse" xml:space="preserve"><value>พัลส์</value></data>
+  <data name="Section_ShakeItEngine" xml:space="preserve"><value>เครื่องยนต์</value></data>
+  <data name="Motion_Panel_EngineVibrationPitch" xml:space="preserve"><value>ระดับโทนการสั่นของเครื่องยนต์ (50 = ปกติ)</value></data>
+  <data name="Motion_Panel_EngineTickover" xml:space="preserve"><value>ความแรงของรอบเดินเบาเครื่องยนต์ (0 = ปิด)</value></data>
+  <data name="Motion_Panel_EngineTickoverNote" xml:space="preserve"><value>เมื่อใช้ตัวเลือกนี้ ให้ปิดเอฟเฟกต์การสั่นของเครื่องยนต์ในโปรไฟล์ SimHub Motion เพื่อไม่ให้ทั้งสองทำงานขัดกัน</value></data>
+  <data name="Label_FfbStyle" xml:space="preserve"><value>สไตล์ FFB</value></data>
+  <data name="Option_FfbStyleSoft" xml:space="preserve"><value>นุ่มนวล</value></data>
+  <data name="Option_FfbStyleNormal" xml:space="preserve"><value>ปกติ</value></data>
+  <data name="Option_FfbStyleStrong" xml:space="preserve"><value>หนักแน่น</value></data>
+  <data name="SliderLabel_KnobIdleColor" xml:space="preserve"><value>สีขณะว่าง</value></data>
+  <data name="Section_MultiModeDial" xml:space="preserve"><value>ปุ่มหมุนหลายโหมด</value></data>
+  <data name="Label_ControlLabels" xml:space="preserve"><value>ป้ายชื่อตัวควบคุม</value></data>
+  <data name="Label_ThumbWheel" xml:space="preserve"><value>ลูกกลิ้งนิ้วโป้ง</value></data>
+  <data name="Motion_Panel_VrMc" xml:space="preserve"><value>การชดเชยการเคลื่อนไหว VR</value></data>
+  <data name="Motion_Panel_VrMcSeatFromFront" xml:space="preserve"><value>ระยะจากแอคชูเอเตอร์ด้านหน้าถึงกึ่งกลางเบาะ (mm)</value></data>
+  <data name="Motion_Panel_VrMcSeatHeight" xml:space="preserve"><value>ความสูงของพื้นเบาะจากพื้นห้อง ขณะแพลตฟอร์มอยู่ตำแหน่งจอด (mm)</value></data>
+  <data name="Motion_Panel_VrMcPivotFmt" xml:space="preserve"><value>จุดหมุนเทียบกับเบาะ: ไปข้างหน้า {0:0} mm และลง {1:0} mm</value></data>
+  <data name="Motion_Panel_MaxPerformance" xml:space="preserve"><value>ประสิทธิภาพสูงสุด</value></data>
+  <data name="Motion_Panel_MaxPerformanceWarning" xml:space="preserve"><value>ประสิทธิภาพสูงสุดจะยกเลิกขีดจำกัดของระยะเคลื่อนที่และความเร็ว ริกของคุณมีแนวโน้มจะกระโดดหรือเลื่อนตำแหน่งเมื่อตั้งค่าใน SimHub ไว้ที่หรือใกล้ค่าสูงสุด ใช้งานโดยยอมรับความเสี่ยงเอง</value></data>
+  <data name="Motion_Panel_VrMcPivotBehindFmt" xml:space="preserve"><value>จุดหมุนเทียบกับเบาะ: ไปข้างหลัง {0:0} mm และลง {1:0} mm</value></data>
+  <data name="Status_SearchingForFcs" xml:space="preserve"><value>กำลังค้นหา FCS...</value></data>
+  <data name="Section_LiveAxes" xml:space="preserve"><value>แกนแบบเรียลไทม์</value></data>
+  <data name="Label_FcsThrottleLever" xml:space="preserve"><value>คันโยกคันเร่ง</value></data>
+  <data name="Label_FcsJoystickX" xml:space="preserve"><value>จอยสติ๊ก X</value></data>
+  <data name="Label_FcsJoystickY" xml:space="preserve"><value>จอยสติ๊ก Y</value></data>
+  <data name="Label_FcsJoystickTwist" xml:space="preserve"><value>การบิดจอยสติ๊ก</value></data>
+  <data name="Label_FcsThumbstickX" xml:space="preserve"><value>ธัมบ์สติ๊ก X</value></data>
+  <data name="Label_FcsThumbstickY" xml:space="preserve"><value>ธัมบ์สติ๊ก Y</value></data>
+  <data name="Label_FcsJoystickXy" xml:space="preserve"><value>จอยสติ๊ก XY</value></data>
+  <data name="Label_FcsThumbstick" xml:space="preserve"><value>ธัมบ์สติ๊ก</value></data>
+  <data name="Section_JoystickModes" xml:space="preserve"><value>โหมดจอยสติ๊ก</value></data>
+  <data name="Label_RightRod" xml:space="preserve"><value>ก้านควบคุมขวา</value></data>
+  <data name="Option_RodNotConnected" xml:space="preserve"><value>ไม่ได้เชื่อมต่อ</value></data>
+  <data name="Option_RodBuiltIn" xml:space="preserve"><value>จอยสติ๊กในตัว</value></data>
+  <data name="SliderLabel_ButtonLightMode" xml:space="preserve"><value>โหมดไฟปุ่ม</value></data>
+  <data name="Label_LedColors" xml:space="preserve"><value>สี LED</value></data>
+  <data name="Section_LedColors" xml:space="preserve"><value>สี LED</value></data>
+  <data name="Banner_ProfileNotAddedFcs_Body" xml:space="preserve"><value>MOZA Farming Control System เชื่อมต่ออยู่ แต่ยังไม่ได้เพิ่มอุปกรณ์นี้ใน SimHub โปรดเปิด อุปกรณ์ &gt; เพิ่มอุปกรณ์ &gt; {0}</value></data>
+  <data name="Hint_FcsCalThrottle" xml:space="preserve"><value>ดันคันโยกคันเร่งไปข้างหน้าจนสุดและดึงกลับจนสุดสองสามครั้ง แล้วกดปุ่มเสร็จสิ้น</value></data>
+  <data name="Hint_FcsCalJoystickXy" xml:space="preserve"><value>โยกจอยสติ๊กไปจนสุดขอบในทุกทิศทาง โดยหมุนวนช้าๆ ตามเข็มนาฬิกาแล้วทวนเข็มนาฬิกา จากนั้นกดปุ่มเสร็จสิ้น</value></data>
+  <data name="Hint_FcsCalTwist" xml:space="preserve"><value>บิดจอยสติ๊กไปทางซ้ายจนสุดและทางขวาจนสุดสองสามครั้ง แล้วกดปุ่มเสร็จสิ้น</value></data>
+  <data name="Hint_FcsCalThumbstick" xml:space="preserve"><value>โยกธัมบ์สติ๊กไปจนสุดขอบในทุกทิศทางสองสามครั้ง แล้วกดปุ่มเสร็จสิ้น</value></data>
+  <data name="Hint_PaddleCalibrateSaving" xml:space="preserve"><value>กำลังบันทึกการปรับเทียบแพดเดิล…</value></data>
+  <data name="Hint_PaddleCalibrateUnconfirmed" xml:space="preserve"><value>พวงมาลัยไม่ได้ยืนยันการปรับเทียบแพดเดิล</value></data>
+  <data name="Hint_PaddleCalibrateFailed" xml:space="preserve"><value>การปรับเทียบแพดเดิลล้มเหลว</value></data>
+  <data name="LedDefaults_ProfileName" xml:space="preserve"><value>เอฟเฟกต์เริ่มต้นของ AZOM</value></data>
+  <data name="LedDefaults_WheelLock" xml:space="preserve"><value>ล้อล็อก</value></data>
+  <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>โหมดสตรีมเมอร์</value></data>
+  <data name="Label_AutoBitePoint" xml:space="preserve"><value>จุดจับคลัตช์อัตโนมัติ</value></data>
+  <data name="GuideCategory_Setup" xml:space="preserve"><value>การติดตั้งและตั้งค่า</value></data>
+  <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>ฐานพวงมาลัย</value></data>
+  <data name="GuideCategory_Pedals" xml:space="preserve"><value>แป้นเหยียบ</value></data>
+  <data name="GuideCategory_ShiftersStalks" xml:space="preserve"><value>ชุดเกียร์และก้านสวิตช์</value></data>
+  <data name="GuideCategory_Leds" xml:space="preserve"><value>LED</value></data>
+  <data name="GuideCategory_Dashboard" xml:space="preserve"><value>แดชบอร์ด</value></data>
+  <data name="GuideCategory_Controls" xml:space="preserve"><value>การควบคุม</value></data>
+  <data name="GuideCategory_Plugin" xml:space="preserve"><value>ปลั๊กอิน</value></data>
+  <data name="BiteCal_Ready" xml:space="preserve"><value>พร้อมปรับเทียบ</value></data>
+  <data name="BiteCal_Measuring" xml:space="preserve"><value>กำลังวัด</value></data>
+  <data name="BiteCal_CarCalibrated" xml:space="preserve"><value>ปรับเทียบรถแล้ว ×{0}</value></data>
+  <data name="BiteCal_GameCalibrated" xml:space="preserve"><value>ปรับเทียบเกมแล้ว ×{0}</value></data>
+  <data name="BiteCal_NotCalibrated" xml:space="preserve"><value>ยังไม่ได้ปรับเทียบ</value></data>
+  <data name="BiteCal_TooFast" xml:space="preserve"><value>เร็วเกินไป</value></data>
+  <data name="BiteDash_Title" xml:space="preserve"><value>จุดจับคลัตช์ MOZA</value></data>
+  <data name="BiteDash_Description" xml:space="preserve"><value>แสดงการปรับเทียบจุดจับคลัตช์ขณะขับขี่</value></data>
+  <data name="BiteCal_NotReady" xml:space="preserve"><value>ยังไม่พร้อม</value></data>
+  <data name="BiteCal_Waiting" xml:space="preserve"><value>กำลังรอ</value></data>
+  <data name="BiteDash_InGame" xml:space="preserve"><value>อยู่ในเกม</value></data>
+  <data name="BiteDash_ClutchSignal" xml:space="preserve"><value>สัญญาณคลัตช์</value></data>
+  <data name="BiteDash_InGear" xml:space="preserve"><value>เข้าเกียร์แล้ว</value></data>
+  <data name="BiteDash_Stopped" xml:space="preserve"><value>หยุดนิ่ง</value></data>
+  <data name="BiteDash_ClutchPressed" xml:space="preserve"><value>เหยียบคลัตช์แล้ว</value></data>
+  <data name="BiteDash_LastLaunch" xml:space="preserve"><value>ออกตัวครั้งล่าสุด {0}% · {1}%/s</value></data>
+  <data name="BiteCal_Captured" xml:space="preserve"><value>สำเร็จ · {0}%</value></data>
+  <data name="BiteDash_MiniTitle" xml:space="preserve"><value>จุดจับคลัตช์ MOZA มินิ</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>แสดงแถบคลัตช์เฉพาะขณะที่วัดการออกตัวได้ จากนั้นแสดงผลลัพธ์ และแสดงค้างไว้ขณะปรับเทียบคลัตช์ mBooster</value></data>
+  <data name="Banner_DashUpdate" xml:space="preserve"><value>แดชบอร์ด SimHub เวอร์ชันใหม่: {0} เมื่อติดตั้ง สำเนาปัจจุบันของคุณจะถูกเก็บไว้ในโฟลเดอร์ _Backups ของแดชบอร์ด</value></data>
+  <data name="BiteCal_CarCount" xml:space="preserve"><value>รถ ×{0}</value></data>
+  <data name="BiteCal_GameCount" xml:space="preserve"><value>เกม ×{0}</value></data>
+  <data name="Label_AutoDeadzone" xml:space="preserve"><value>เดดโซนอัตโนมัติ</value></data>
+  <data name="SliderLabel_MinFrequencyHz" xml:space="preserve"><value>ความถี่ต่ำสุด (Hz)</value></data>
+  <data name="Section_ShakeItRoughness" xml:space="preserve"><value>ความหยาบ</value></data>
+  <data name="SliderLabel_RoughnessRateHz" xml:space="preserve"><value>อัตรา (Hz)</value></data>
+  <data name="SliderLabel_FrequencyRoughness" xml:space="preserve"><value>ความถี่ (%)</value></data>
+  <data name="SliderLabel_IntensityRoughness" xml:space="preserve"><value>ความแรง (%)</value></data>
+  <data name="SliderLabel_WhiteNoise" xml:space="preserve"><value>ไวท์นอยส์ (%)</value></data>
+  <data name="Label_UsableTravelMm" xml:space="preserve"><value>ระยะเหยียบที่ใช้ได้ (mm)</value></data>
+  <data name="Label_DataSource" xml:space="preserve"><value>แหล่งข้อมูล</value></data>
+  <data name="Status_BrakeFadeWaitingPedal" xml:space="preserve"><value>กำลังรอแป้นเหยียบ</value></data>
+  <data name="Status_BrakeFadeWaitingGame" xml:space="preserve"><value>กำลังรอเกม</value></data>
+  <data name="Status_BrakeFadeBelowOnset" xml:space="preserve"><value>ต่ำกว่าจุดเริ่มเฟด</value></data>
+  <data name="Status_BrakeFadeFadingFmt" xml:space="preserve"><value>กำลังเฟด {0}%</value></data>
+  <data name="Status_BrakeFadeFull" xml:space="preserve"><value>เฟดเต็มที่</value></data>
+  <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>อัตราการอัปเดต (วินาที)</value></data>
+  <data name="Label_RescaleEffects" xml:space="preserve"><value>ปรับสเกลเอฟเฟกต์ใหม่</value></data>
+  <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>รีสตาร์ท SimHub เพื่อสลับเวอร์ชัน AZOM ให้เสร็จสมบูรณ์</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x กำลังทำงานอยู่</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>ส่งออกแดชบอร์ด…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>บันทึกแดชบอร์ดที่เลือก พร้อมรูปภาพและการแมปช่องข้อมูล เป็นไฟล์ .azomdash ไฟล์เดียว</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>นำเข้าแดชบอร์ด…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>ติดตั้งแดชบอร์ด .azomdash พร้อมการแมปช่องข้อมูล</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>นำเข้า</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>บันทึก…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>แทนที่</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>ฉันสร้างแดชบอร์ดนี้เองหรือได้รับอนุญาตให้แชร์ และทุกคนสามารถใช้และแก้ไขได้โดยให้เครดิตแก่ผู้สร้าง</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>อัปโหลดไปยังอุปกรณ์หลังนำเข้า</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>ที่มา</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>แดชบอร์ด AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>ที่นำเข้า</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>ผู้สร้าง</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>เนื้อหา</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>คำอธิบาย</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>สร้างสำหรับ</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>แท็ก</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>หน้าจอของคุณ</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>ใช้กับ {0} ได้ด้วย</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>องค์ประกอบ {0} รายการ · รูปภาพ {1} รูป · ภาพตัวอย่าง {2} รูป</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>หน้าจอ {0} ใดก็ได้</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>พบไฟล์ที่ไม่คาดคิดในแพ็กเกจ: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0} ยาวเกินไปหรือมีอักขระที่ไม่อนุญาต</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>สัญญาอนุญาตที่ไม่รองรับ: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>ข้อมูลรายละเอียดของแพ็กเกจเสียหาย</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>ไฟล์แดชบอร์ดเสียหายหรือไม่ใช่แดชบอร์ด</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>ชื่อ: ตัวอักษร ตัวเลข ช่องว่าง - หรือ _ ได้ไม่เกิน 64 ตัว</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>รูปภาพเสียหายหรือเป็นรูปแบบที่ไม่รองรับ: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>รูปภาพที่แดชบอร์ดไม่ได้ใช้: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>ไม่พบรูปภาพ: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>สร้างโดย AZOM เวอร์ชันที่ใหม่กว่า (รูปแบบแพ็กเกจ {0}) โปรดอัปเดต AZOM เพื่อนำเข้า</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>ไม่ใช่ไฟล์แดชบอร์ด AZOM ที่ถูกต้อง</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>ภาพตัวอย่าง {0} ไม่ใช่ไฟล์ PNG ที่ใช้งานได้</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>ไฟล์หรือบางส่วนในไฟล์มีขนาดใหญ่เกินกว่าที่แดชบอร์ดที่แชร์อนุญาต</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>มี {0} องค์ประกอบ แต่แดชบอร์ดที่แชร์มีได้สูงสุด {1} องค์ประกอบ</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>ขนาดและรูปทรงเดียวกัน</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>สร้างมาสำหรับหน้าจอนี้</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>ขนาดหรือรูปทรงต่างกัน</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>แดชบอร์ดนี้</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>ค่าเริ่มต้นของช่องข้อมูล</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>ไม่มีใน SimHub นี้: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>มีอักขระที่ไม่อนุญาต</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>ว่างเปล่า</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>ใช้ {0}() ในการแมปที่แชร์ไม่ได้</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>ใช้ JavaScript ในการแมปที่แชร์ไม่ได้</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>แดชบอร์ดไม่ได้ใช้ช่องข้อมูลนี้</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>ยาวเกิน {0} อักขระ</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>ช่องข้อมูลที่ AZOM ไม่ได้ป้อนข้อมูลให้: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>โฟลเดอร์กำหนดเองของคุณมีแดชบอร์ดชื่อนี้อยู่แล้ว โปรดเลือกชื่ออื่น</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>มีแดชบอร์ดชื่อนี้อยู่บนอุปกรณ์</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>มีแดชบอร์ดชื่อนี้อยู่ในคลังของคุณ</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>นำเข้า {0} แล้ว</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>นำเข้าไม่สำเร็จ: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>เชื่อมต่อพวงมาลัยเพื่อติดตั้งการแมปช่องข้อมูลของแดชบอร์ดนี้</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>กำลังสร้างภาพตัวอย่าง…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>บันทึก {0} แล้ว</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>บันทึกไม่ได้: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>อัปเดตสำเนาที่นำเข้าเมื่อ {0} โดยยังคงการแมปที่คุณเปลี่ยนไว้</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>ส่งออกแดชบอร์ด</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>นำเข้าแดชบอร์ด</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>ไม่ได้สลับ: การสลับแดชบอร์ดครั้งก่อนยังไม่เสร็จ</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>ไม่มีสำเนาของ "{0}" ในพีซีเครื่องนี้ให้ส่งออก</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>เรียกดูที่แชร์…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>ค้นหาและติดตั้งแดชบอร์ดที่นักแข่งคนอื่นแชร์ไว้</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>แดชบอร์ดที่แชร์</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>ค้นหา</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>เหมาะกับ {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>ติดตั้ง</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>ติดตั้งใหม่</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>ถอนออก</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>ติดตั้งแล้ว</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>ติดตั้ง v{0} อยู่ มี v{1} พร้อมใช้งาน</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>นำ "{0}" ออกจากแคตตาล็อกที่แชร์หรือไม่? สำเนาที่ติดตั้งไปแล้วจะยังคงอยู่ที่เดิม</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>ถอน {0} ออกแล้ว จะหายไปจากแคตตาล็อกภายในไม่กี่นาที</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>ถอนออกไม่ได้: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>รายการที่ฉันส่ง</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>กำลังโหลดแคตตาล็อก…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>โหลดแคตตาล็อกไม่ได้: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>อัปเดตไม่ได้ — กำลังแสดงแคตตาล็อกที่ดาวน์โหลดล่าสุด</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} จาก {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>กำลังดาวน์โหลด {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>ดาวน์โหลดไม่สำเร็จ: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>ไม่สามารถเข้าถึงบริการแชร์ได้</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>คำขอมากเกินไป — โปรดลองอีกครั้งภายหลัง</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>พีซีเครื่องนี้ไม่ใช่เจ้าของแดชบอร์ดนั้น</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>ข้อมูลที่ได้รับเสียหาย</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>ข้อผิดพลาดของบริการ {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>กำลังตรวจความถูกต้อง</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>รอการตรวจสอบ</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>กำลังเผยแพร่</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>เผยแพร่แล้ว</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>ถูกปฏิเสธ</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>บริการมีปัญหา</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>เวอร์ชัน {0} เผยแพร่แล้ว</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>มีอยู่ในแคตตาล็อกแล้ว</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>กำลังรอการตรวจสอบอยู่แล้ว</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>ตรงกับแดชบอร์ดจากโรงงานของ MOZA</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>เหมือนกับเวอร์ชันที่เผยแพร่ไปแล้ว</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>เผยแพร่…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>ส่งไปยังแคตตาล็อกที่แชร์ และจะปรากฏหลังผ่านการตรวจสอบ</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>ส่ง "{0}" ไปยังแคตตาล็อกที่แชร์หรือไม่? แดชบอร์ดจะปรากฏในแคตตาล็อกเมื่อผ่านการตรวจสอบ</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>ส่ง "{0}" เป็นเวอร์ชันใหม่ของแดชบอร์ดที่คุณแชร์หรือไม่? เวอร์ชันนี้จะแทนที่เวอร์ชันปัจจุบันเมื่อผ่านการตรวจสอบ</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>เผยแพร่แดชบอร์ด</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>กำลังส่ง…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>ส่งไม่ได้: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>ส่งเพื่อรอการตรวจสอบแล้ว</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>อุปกรณ์</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>อุปกรณ์ออฟไลน์</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>ไม่พบอุปกรณ์ MOZA</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>พร้อม</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>กำลังระบุ</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>ไม่ได้เชื่อมต่อ</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>ออฟไลน์</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>ต้องรีสตาร์ท</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>ยังไม่ได้เพิ่ม</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>ต้องตรวจสอบ</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>ข้อผิดพลาด</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>ฐานพวงมาลัย</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>พวงมาลัย</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>อุปกรณ์ที่ไม่รู้จัก</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>ผ่านฐานพวงมาลัย</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>ผ่านฮับ</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>เฟิร์มแวร์ {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>นิยามอุปกรณ์ SimHub ของอุปกรณ์นี้มีการเปลี่ยนแปลง โปรดรีสตาร์ท SimHub เพื่อโหลด</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>การเชื่อมต่อของปลั๊กอินถูกปิดอยู่</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>การตรวจจับ AB9 ถูกปิดในตัวเลือก</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>ปิดใช้งานใน SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>เพิ่มลงใน SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>ดูสถานะ</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>อุปกรณ์ที่ต้องตรวจสอบ: {0}</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>การกำหนดค่า</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>ย้ายการตั้งค่าฐานพวงมาลัย</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>แท็บฐานจะย้ายไปที่หน้าอุปกรณ์ของฐานพวงมาลัยใน SimHub และการตั้งค่าฐานพวงมาลัยของแต่ละโปรไฟล์จะย้ายไปอยู่ในโปรไฟล์ของฐานพวงมาลัยนั้นเอง
+
+ดำเนินการต่อหรือไม่?</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>แท็บฐานจะย้ายกลับมาที่ปลั๊กอินนี้ และโปรไฟล์ของฐานพวงมาลัยจะคืนการตั้งค่าฐานพวงมาลัยให้กับโปรไฟล์หลัก
+
+ดำเนินการต่อหรือไม่?</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>ย้ายการตั้งค่า mBooster</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>แท็บ mBooster จะย้ายไปที่หน้าอุปกรณ์ mBooster ใน SimHub และการตั้งค่า mBooster ของแต่ละโปรไฟล์จะย้ายไปอยู่ในโปรไฟล์ของอุปกรณ์นั้นเอง
+
+ดำเนินการต่อหรือไม่?</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>แท็บ mBooster จะย้ายกลับมาที่ปลั๊กอินนี้ และโปรไฟล์ของอุปกรณ์ mBooster จะคืนการตั้งค่า mBooster ให้กับโปรไฟล์หลัก
+
+ดำเนินการต่อหรือไม่?</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>เปิดอุปกรณ์</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>เปิดการตั้งค่า</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>ไม่สามารถนำเข้าพรีเซ็ต {0} ที่นี่ได้</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>พอร์ต {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>พอร์ตฮับ {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>พอร์ตแป้นเหยียบ</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>แป้นเหยียบแบบพาสซีฟ</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>พวงมาลัย</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>พวงมาลัยรุ่นเดียวกันหลายตัว</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>พวงมาลัยรุ่นเดียวกันหลายตัว</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>พวงมาลัยรุ่นเดียวกันแต่ละตัวจะมีอุปกรณ์ SimHub ของตัวเอง ปลั๊กอินจะระบุพวงมาลัยแต่ละตัวจากหมายเลขซีเรียล
+
+พวงมาลัยตัวแรกจะใช้อุปกรณ์และการตั้งค่าปัจจุบันของรุ่นนั้นต่อไป พวงมาลัยตัวอื่นๆ จะเริ่มต้นด้วยสำเนาของการตั้งค่าเหล่านั้นบนอุปกรณ์ใหม่ ซึ่งคุณต้องเพิ่มใน SimHub หลังรีสตาร์ท</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>รุ่น</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>หมายเลขซีเรียล</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>อุปกรณ์</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>พบล่าสุด</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>อุปกรณ์ใหม่</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>ลืม</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>ลืมพวงมาลัย</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>ลืมพวงมาลัยนี้หรือไม่?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>ลืมพวงมาลัยนี้หรือไม่? การตั้งค่าของ {0} จะถูกลบ</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>ซีเรียล …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID ของ MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>ไม่ได้รายงานหมายเลขซีเรียล จึงใช้ {0} แทน</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>เฟิร์มแวร์</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>อัปเดตเฟิร์มแวร์</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>เบต้า</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub จะปล่อยอุปกรณ์ MOZA ทั้งหมดและเปิดเครื่องมือเฟิร์มแวร์ของ MOZA อุปกรณ์จะเชื่อมต่อใหม่เมื่อปิดเครื่องมือ ดำเนินการต่อหรือไม่?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>ไม่พบเครื่องมือเฟิร์มแวร์ — โปรดติดตั้ง MOZA Pit House</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>โปรดรอให้การอัปโหลดแดชบอร์ดเสร็จสิ้น</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>โปรดรอให้การปรับเทียบ mBooster เสร็จสิ้น</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>กำลังปล่อยอุปกรณ์…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>กำลังรอให้ {0} ปิด…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>เครื่องมือเฟิร์มแวร์กำลังทำงาน — ปล่อยอุปกรณ์แล้ว</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>กำลังรอให้ MOZA Device Service หยุดทำงาน…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>เครื่องมือเฟิร์มแวร์เริ่มทำงานไม่สำเร็จ: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>อัปเดตเฟิร์มแวร์</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>ปล่อยไว้สำหรับการอัปเดตเฟิร์มแวร์แล้ว</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>ตั้งศูนย์</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>หยุดแฮปติกของฐานชั่วคราวเมื่อถอดพวงมาลัย</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>ระยะเหยียบต่ำสุด (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>รอบเครื่องยนต์</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>คงที่</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>สัดส่วนรอบเครื่อง (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>เอฟเฟกต์ของช่วง</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>การเพิ่มแรงทีละน้อย (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>อัตราการสั่นกระตุก (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>การสั่นกระตุก (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>ความหยาบ (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>ความแรงเมื่อหยุดนิ่ง (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>อิทธิพลของคันเร่ง (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>สูงสุด</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>ความถี่การสั่นเป็นสัดส่วนของรอบเครื่องยนต์ ที่ 100 % รอบ 3000 rpm จะได้ 50 Hz และที่ 50 % จะได้ 25 Hz</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>จำนวนครั้งต่อวินาทีที่คลัตช์จับแล้วลื่น รู้สึกเป็นการสั่นที่แรงขึ้นแล้วคลายลง ค่า 0 คือปิดการสั่นกระตุก</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>การสั่นลดลงมากแค่ไหนทุกครั้งที่คลัตช์ลื่น ค่า 0 คือสั่นสม่ำเสมอ</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>ความแรงลดลงแบบสุ่ม เหมือนผ้าคลัตช์ที่สึกหรือไม่เรียบ ค่า 0 คือเรียบ</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>การสั่นที่เหลืออยู่เมื่อค้างแป้นไว้นิ่ง ๆ เช่นตอนปล่อยรถไหลช้า ๆ ค่า 100 คงไว้ทั้งหมด ค่า 0 คือหยุดสั่น</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>การเหยียบคันเร่งเพิ่มการสั่นของคลัตช์มากแค่ไหน</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>อาจมีการลดกำลังเนื่องจากความร้อน</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>มอเตอร์ของฐานพวงมาลัยอยู่ที่ขีดจำกัด {0} ต่อเนื่อง แรงตอบสนองจึงอาจลดลงในเซสชันนี้</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>บันทึกการเปลี่ยนแปลง</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>ช่วงเวลาอัปเดตแรงบิดแบบเรียลไทม์</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>ปรับสเกล</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>ตรวจพบฐานพวงมาลัยใหม่: {0} ({1} Nm) → {2} ({3} Nm) แรงกว่า {4}× ปรับสเกลความแรง FFB ของเกมในทุกโปรไฟล์ให้สอดคล้องกันหรือไม่</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>ตรวจพบฐานพวงมาลัยใหม่: {0} ({1} Nm) → {2} ({3} Nm) เบากว่า {4}× ปรับสเกลความแรง FFB ของเกมในทุกโปรไฟล์ให้สอดคล้องกันหรือไม่</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>การรองรับเครื่องมือ AI ในเครื่อง</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>ยังไม่รองรับแชต AI บนเว็บไซต์ เช่น claude.ai หรือ chatgpt.com</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>เซิร์ฟเวอร์ MCP</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>คัดลอก</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>แอปเขียนโค้ดอื่นในเครื่อง</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>บันทึกส่วนขยาย</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>คัดลอกแล้ว</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>รหัส</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>เชื่อมต่อ</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>รหัสไม่ถูกต้องหรือหมดอายุ</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>ตัดการเชื่อมต่อ</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>เชื่อมต่อเมื่อ {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>กำลังทำงานที่ {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>ส่วนขยาย Claude Desktop (*.mcpb)|*.mcpb</value></data>
+</root>

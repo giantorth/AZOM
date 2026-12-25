@@ -5,10 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-// SimHub interface test: does a built MozaPlugin.dll still work against a given SimHub
+// SimHub interface test: does a built AzomPlugin.dll still work against a given SimHub
 // installation?
 //
-//   simhub-interface-test --simhub <dir> --plugin <MozaPlugin.dll> [--contract]
+//   simhub-interface-test --simhub <dir> --plugin <AzomPlugin.dll> [--contract]
 //                         [--label <text>] [--report <file.md>] [--expect-version <x.y.z>]
 //
 // <dir> must be a full SimHub installation, not libs/SimHub: the plugin is loaded in an
@@ -166,7 +166,7 @@ namespace SimHubInterfaceTest
         {
             Console.Error.WriteLine($"simhub-interface-test: {error}");
             Console.Error.WriteLine(
-                "usage: simhub-interface-test --simhub <dir> --plugin <MozaPlugin.dll> [--contract] " +
+                "usage: simhub-interface-test --simhub <dir> --plugin <AzomPlugin.dll> [--contract] " +
                 "[--label <text>] [--report <file.md>] [--expect-version <x.y.z>]");
             return 2;
         }

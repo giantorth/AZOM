@@ -1,14 +1,14 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using GameReaderCommon;
 using Newtonsoft.Json.Linq;
 using SimHub.Plugins;
 using SimHub.Plugins.Devices.DeviceExtensions;
-using MozaPlugin.Devices.Haptics;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Protocol;
+using Azom.Devices.Haptics;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Device extension for the pedal-haptics unit's SimHub device. Much
@@ -40,25 +40,16 @@ namespace MozaPlugin.Devices.Extensions
     /// </summary>
     internal class MozaPedalHapticsDeviceExtension : DeviceExtension
     {
-        // Same cadence and reasoning as MozaBaseDeviceExtension: the install is
-        // several reflective reads, and the event it guards against (a profile
-        // switch) is rare. Starts at the limit so the first DataUpdate tries.
-        private const int ProviderInstallEveryNFrames = 60;
-        private int _providerInstallTick = ProviderInstallEveryNFrames;
-
         // Faster than the provider install: this is the delay between switching an
         // effect on and it reaching an oscillator.
         private const int OscillatorSweepEveryNFrames = 10;
         private int _oscillatorSweepTick = OscillatorSweepEveryNFrames;
 
-        private bool _driverInjected;
-        private bool _connectionSwapAttempted;
+        private readonly HapticsTakeover _haptics;
+        // Cached: DataUpdate passes them every tick.
+        private readonly Action<object> _installProvider;
+        private readonly Func<object> _createConnectionManager;
         private bool _registeredActive;
-
-        private object? _motorsDevice;
-        private object? _connectionDevice;
-        private MozaHapticsConnectionManager? _connectionManager;
-        private object? _originalConnectionManager;
 
         // Which motor port this device drives. Resolved in Init from the
         // DeviceTypeID; the three pedal devices differ only by this.
@@ -66,6 +57,13 @@ namespace MozaPlugin.Devices.Extensions
 
         // The combined device: every pedal, one channel each. _pedal is unused.
         private bool _combined;
+
+        public MozaPedalHapticsDeviceExtension()
+        {
+            _haptics = new HapticsTakeover(() => LinkedDevice, "pedal-haptics");
+            _installProvider = InstallProvider;
+            _createConnectionManager = CreateConnectionManager;
+        }
 
         public override string ExtentionTabTitle => _combined
             ? "MOZA Pedal Haptics"
@@ -80,127 +78,36 @@ namespace MozaPlugin.Devices.Extensions
 
             if (!_registeredActive)
             {
-                MozaPlugin.PedalHapticsDeviceExtensionStarted(_combined);
+                AzomPlugin.PedalHapticsDeviceExtensionStarted(_combined);
                 _registeredActive = true;
             }
 
-            // Injection is deferred to DataUpdate() — running it here would beat
-            // SimHub's own sub-device setup, same as on the wheelbase.
+            // The connection takeover waits for DataUpdate — running it here would
+            // beat SimHub's own sub-device setup, same as on the wheelbase.
             TryInstallProvider();
         }
 
-        /// <summary>
-        /// Find the connection sub-device and take over its manager. Retries on
-        /// the next tick while <c>GetInstances()</c> is still empty — SimHub can
-        /// call DataUpdate before it has finished composing the device.
-        /// </summary>
-        private void InjectDrivers()
+        private void TryInstallProvider() => _haptics.InstallProvider(_installProvider);
+
+        private void InstallProvider(object motorsDevice)
         {
-            if (_driverInjected) return;
-
-            bool sawConnection = false;
-            try
-            {
-                foreach (var instance in LinkedDevice.GetInstances())
-                {
-                    if (!sawConnection && IsConnectionDevice(instance))
-                    {
-                        sawConnection = true;
-                        if (!_connectionSwapAttempted)
-                            InjectConnectionManager(instance);
-                    }
-                }
-
-                if (sawConnection) _driverInjected = true;
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[AZOM] Pedal-haptics driver injection deferred: {ex.Message}");
-            }
+            if (_combined)
+                MozaPedalHapticsBridge.TryInstallCombinedChannelsProvider(motorsDevice);
+            else
+                MozaPedalHapticsBridge.TryInstallChannelsProvider(motorsDevice, _pedal);
         }
 
-        private static bool IsConnectionDevice(object instance) =>
-            string.Equals(instance?.GetType().FullName,
-                "SimHub.Plugins.OutputPlugins.CommonDevices.Devices.StandardProtocolConnectionDevice",
-                StringComparison.Ordinal);
-
-        private void InjectConnectionManager(object instance)
-        {
-            _connectionSwapAttempted = true;
-
-            // Guarded: the manager type binds 9.12-era SimHub/BA63 members, so it
-            // must never be loaded on a build that lacks them.
-            if (!MozaPedalHapticsBridge.IsSupported) return;
-
-            try
-            {
-                var manager = (MozaHapticsConnectionManager)(_combined
-                    ? MozaPedalHapticsBridge.CreateCombinedConnectionManager()
-                    : MozaPedalHapticsBridge.CreateConnectionManager(_pedal));
-                var previous = LedDriverInjection.SwapConnectionManager(instance, manager);
-                if (previous == null) return;
-
-                _connectionDevice = instance;
-                _connectionManager = manager;
-                _originalConnectionManager = previous;
-                MozaLog.Info("[AZOM] Took over the pedal-haptics device's connection manager");
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn($"[AZOM] Could not take over the pedal-haptics connection manager: {ex.Message}");
-            }
-        }
-
-        private void TryInstallProvider()
-        {
-            try
-            {
-                if (_motorsDevice == null)
-                    _motorsDevice = FindMotorsDevice();
-                if (_motorsDevice == null) return;
-
-                if (_combined)
-                    MozaPedalHapticsBridge.TryInstallCombinedChannelsProvider(_motorsDevice);
-                else
-                    MozaPedalHapticsBridge.TryInstallChannelsProvider(_motorsDevice, _pedal);
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[AZOM] Pedal-haptics provider install skipped: {ex.Message}");
-            }
-        }
-
-        private object? FindMotorsDevice()
-        {
-            try
-            {
-                foreach (var instance in LinkedDevice.GetInstances())
-                {
-                    // Same sub-device type as the wheelbase's Haptics section, so
-                    // the wheelbase bridge's type-name matcher is reused.
-                    if (MozaBaseHapticsBridge.IsMotorsDeviceExtension(instance))
-                        return instance;
-                }
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Debug($"[AZOM] Could not locate the pedal-haptics Haptics sub-device: {ex.Message}");
-            }
-            return null;
-        }
+        private object CreateConnectionManager() => _combined
+            ? MozaPedalHapticsBridge.CreateCombinedConnectionManager()
+            : MozaPedalHapticsBridge.CreateConnectionManager(_pedal);
 
         public override void DataUpdate(PluginManager pluginManager, ref GameData data)
         {
-            if (!_driverInjected)
-                InjectDrivers();
+            // The Connection tab stays: it is the only place this device's state shows.
+            _haptics.TakeOverConnection(_createConnectionManager, dropSubDevice: false);
+            if (_haptics.ConnectionManager != null) UpdateConnectionState(_haptics.ConnectionManager);
 
-            _connectionManager?.UpdateConnectionState();
-
-            if (++_providerInstallTick >= ProviderInstallEveryNFrames)
-            {
-                _providerInstallTick = 0;
-                TryInstallProvider();
-            }
+            _haptics.TickProviderInstall(_installProvider);
 
             if (++_oscillatorSweepTick >= OscillatorSweepEveryNFrames)
             {
@@ -209,12 +116,18 @@ namespace MozaPlugin.Devices.Extensions
             }
         }
 
+        // Its own method: the manager type binds 9.12-era members, so only JIT it once one exists.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void UpdateConnectionState(object manager)
+            => ((MozaHapticsConnectionManager)manager).UpdateConnectionState();
+
         private void SyncOscillators()
         {
-            if (_motorsDevice == null) return;
+            var motors = _haptics.MotorsDevice;
+            if (motors == null) return;
             var (assigned, released) = _combined
-                ? MozaPedalHapticsBridge.SyncCombinedOscillatorAssignments(_motorsDevice)
-                : MozaPedalHapticsBridge.SyncOscillatorAssignments(_motorsDevice);
+                ? MozaPedalHapticsBridge.SyncCombinedOscillatorAssignments(motors)
+                : MozaPedalHapticsBridge.SyncOscillatorAssignments(motors);
             if (assigned > 0 || released > 0)
                 MozaLog.Debug($"[AZOM] Pedal-haptics "
                             + (_combined ? "combined" : MozaPedalHapticsProtocol.PedalLabel(_pedal).ToLowerInvariant())
@@ -223,18 +136,11 @@ namespace MozaPlugin.Devices.Extensions
 
         public override void End(PluginManager pluginManager)
         {
-            LedDriverInjection.RestoreConnectionManager(
-                _connectionDevice, _connectionManager, _originalConnectionManager);
-            _connectionDevice = null;
-            _connectionManager = null;
-            _originalConnectionManager = null;
-            _connectionSwapAttempted = false;
-            _motorsDevice = null;
-            _driverInjected = false;
+            _haptics.Release();
 
             if (_registeredActive)
             {
-                MozaPlugin.PedalHapticsDeviceExtensionEnded(_combined);
+                AzomPlugin.PedalHapticsDeviceExtensionEnded(_combined);
                 _registeredActive = false;
             }
         }

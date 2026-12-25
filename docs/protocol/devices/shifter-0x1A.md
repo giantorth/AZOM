@@ -11,7 +11,7 @@ Command IDs/groups below are verified against `usb-capture/rs21_parameter.db`
 group `0x53` (83); calibration write group `0x54` (84). All payloads 2 bytes, big-endian.
 
 The plugin implements these as the `shifter-*` command family
-([`Protocol/MozaCommandDatabase.cs`](../../../Protocol/MozaCommandDatabase.cs)); config surface
+([`Protocol/Common/MozaCommandDatabase.cs`](../../../Protocol/Common/MozaCommandDatabase.cs)); config surface
 via the standalone-peripheral lane + a "Shifter" settings tab.
 
 **Write policy.** Every group `0x52` write is an EEPROM commit on the shifter (its group `0x0E`

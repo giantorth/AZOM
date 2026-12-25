@@ -4,12 +4,12 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Diagnostics;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Diagnostics;
+using Azom.Protocol;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Dashboard
+namespace Azom.Telemetry.Dashboard
 {
     /// <summary>
     /// Downloads dashboard mzdash files from the wheel via session 0x0B.
@@ -290,7 +290,7 @@ namespace MozaPlugin.Telemetry.Dashboard
                     while (sent < windowLimit)
                     {
                         _getConnection().Send(frames[sent]);
-                        _retransmitter.Track(frames[sent], anyDevice: true);
+                        _retransmitter.Track(frames[sent]);
                         sent++;
                     }
 
@@ -798,49 +798,16 @@ namespace MozaPlugin.Telemetry.Dashboard
         {
             byte dev = _getTargetDevice();
             var conn = _getConnection();
-            // Port-open command (7C 27 0F 80) — required before FT activate.
-            // PitHouse uses port=5, session=3 for the paired management session.
-            var portOpen = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, dev,
-                0x7C, 0x27, 0x0F, 0x80,
-                0x05, 0x00,  // port 5
-                0x03, 0x00,  // session 3
-                0xFE, 0x01,
-                0x00
-            };
-            portOpen[14] = MozaProtocol.CalculateWireChecksum(portOpen);
-            conn.Send(portOpen);
-
-            // FT activate command (7C 23 46 80)
-            var ftActivate = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, dev,
-                0x7C, 0x23, 0x46, 0x80,
-                0x0D, 0x00,       // port 0x0D
-                ftSession, 0x00,  // session (0x0B)
-                0xFE, 0x01,
-                0x00
-            };
-            ftActivate[14] = MozaProtocol.CalculateWireChecksum(ftActivate);
-            conn.Send(ftActivate);
+            // Port-open (7C 27 0F 80) is required before FT activate. PitHouse uses
+            // port=5, session=3 for the paired management session; FT activate on
+            // port 0x0D.
+            conn.Send(SessionFrames.PortOpen(dev, 0x05, 0x03));
+            conn.Send(SessionFrames.PortActivate(dev, 0x0D, ftSession));
         }
 
         private void SendSessionAck(byte session, ushort ackSeq)
         {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x05,
-                MozaProtocol.TelemetrySendGroup, _getTargetDevice(),
-                0xFC, 0x00,
-                session,
-                (byte)(ackSeq & 0xFF),
-                (byte)(ackSeq >> 8),
-                0x00
-            };
-            frame[9] = MozaProtocol.CalculateWireChecksum(frame);
+            var frame = SessionFrames.Ack(_getTargetDevice(), session, ackSeq);
             // Priority lane: matches TelemetrySender.SendSessionAck — fc:00
             // session acks are time-critical (wheel session timeouts ~1 s) and
             // must not get buried behind tier-def or upload-chunk bursts in the
@@ -856,19 +823,7 @@ namespace MozaPlugin.Telemetry.Dashboard
         /// </summary>
         private void SendSessionClose(byte session, ushort ackSeq)
         {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x06,
-                MozaProtocol.TelemetrySendGroup, _getTargetDevice(),
-                0x7C, 0x00,
-                session,
-                0x00, // type = close
-                (byte)(ackSeq & 0xFF),
-                (byte)(ackSeq >> 8),
-                0x00
-            };
-            frame[10] = MozaProtocol.CalculateWireChecksum(frame);
-            _getConnection().Send(frame);
+            _getConnection().Send(SessionFrames.End(_getTargetDevice(), session, ackSeq));
         }
 
         // ── Response decompression ─────────────────────────────────────────

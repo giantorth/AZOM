@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.StalksTruckSim
+namespace Azom.Devices.StalksTruckSim
 {
     /// <summary>
     /// Translates MOZA Stalks button presses into keyboard output for the running

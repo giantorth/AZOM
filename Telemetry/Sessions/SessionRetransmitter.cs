@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Reliable-stream retransmit queue for SerialStream session-data chunks
-    /// (frames matching <c>7E N 43 17 7C 00 [session] [type=01] [seq_lo seq_hi]
+    /// (frames matching <c>7E N 43 [dev] 7C 00 [session] [type=01] [seq_lo seq_hi]
     /// [payload] [crc32]</c>). PitHouse re-emits each unacked chunk continuously
     /// until the wheel acks via <c>fc:00 [session] [ack_seq:u16 LE]</c>; plugin
     /// previously fired-and-forgot, leaving session-02 chunk rate ~70× below
@@ -147,21 +147,17 @@ namespace MozaPlugin.Telemetry.Sessions
         private const int HeldRetransmitWindow = 8;
 
         /// <summary>
-        /// Inspect <paramref name="frame"/>; if it's a session-data chunk on
-        /// group 0x43 dev 0x17, enqueue it for retransmit. No-op otherwise.
-        /// Frame must be the unstuffed wire form: <c>7E N 43 17 7C 00 sess
-        /// type seq_lo seq_hi …</c>.
+        /// Inspect <paramref name="frame"/>; if it's a group-0x43 session-data
+        /// chunk, enqueue it for retransmit. No-op otherwise. Any target device:
+        /// the wheel and the CM2 both fc:00-ack every data chunk (CM2:
+        /// <c>cm2.pcapng</c>, <c>cm2(1).pcapng</c>). Frame must be the unstuffed
+        /// wire form: <c>7E N 43 dev 7C 00 sess type seq_lo seq_hi …</c>.
         /// </summary>
-        public void Track(byte[] frame, bool anyDevice = false)
+        public void Track(byte[] frame)
         {
             if (frame == null || frame.Length < 12) return;
             if (frame[0] != 0x7E) return;
-            // Default: wheel-target (0x17) frames only — the broad paths
-            // (value frames, property pushes) must not start retransmitting
-            // to CM2 targets whose ack behavior is unverified. Config-session
-            // sends (low-rate, wheel-acked on current firmware) opt in to
-            // any-device tracking so CM2 config sends heal too.
-            if (frame[2] != 0x43 || (!anyDevice && frame[3] != 0x17)) return;
+            if (frame[2] != 0x43) return;
             if (frame[4] != 0x7C || frame[5] != 0x00) return;
             if (frame[7] != 0x01) return;  // data chunks only — skip type=00 ends and type=81 opens
 
@@ -231,12 +227,12 @@ namespace MozaPlugin.Telemetry.Sessions
             }
             if (warn)
             {
-                global::MozaPlugin.MozaLog.Warn(
+                global::Azom.MozaLog.Warn(
                     $"[AZOM] session 0x{session:X2} seq approaching u16 wrap: {seq} (queue={queueSize})");
             }
             if (evictWarn)
             {
-                global::MozaPlugin.MozaLog.Warn(
+                global::Azom.MozaLog.Warn(
                     $"[AZOM] retransmit queue over cap {MaxQueueSize}, evicted oldest " +
                     $"sess=0x{evictedSession:X2} seq={evictedSeq} (queue={evictedQueueSize})");
             }

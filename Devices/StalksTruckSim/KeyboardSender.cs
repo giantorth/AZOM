@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.StalksTruckSim
+namespace Azom.Devices.StalksTruckSim
 {
     /// <summary>
     /// Sends keystrokes to the foreground game via <c>SendInput</c> (scan-code based —

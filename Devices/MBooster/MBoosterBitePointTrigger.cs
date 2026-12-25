@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>Which way the clutch must be moving through the bite point to fire the pulse.</summary>
     public enum MBoosterBitePointDirection
@@ -34,6 +34,20 @@ namespace MozaPlugin.Devices.MBooster
     {
         /// <summary>Extra width (0..1) on the way out, so a pedal resting on an edge doesn't chatter.</summary>
         public const double EdgeHysteresis = 0.01;
+
+        /// <summary>
+        /// The bite point (0..1) a clutch effect uses: the Pedal Feel's Manual
+        /// bite point while set (<paramref name="manualPct"/>, NaN = none), else
+        /// the calibration when chosen and known (<paramref name="calibratedPct"/>,
+        /// -1 = none), else the effect's own level. All in the clutch source's %.
+        /// </summary>
+        public static double BitePoint01(double manualPct, int calibratedPct, bool useCalibrated, int levelPct)
+        {
+            double pct = !double.IsNaN(manualPct) ? manualPct
+                : useCalibrated && calibratedPct >= 0 ? calibratedPct
+                : levelPct;
+            return pct <= 0 ? 0 : pct >= 100 ? 1 : pct / 100.0;
+        }
 
         // The clutch rests within this much of either end; leaving it is a touch.
         private const double RestBand = 0.05;

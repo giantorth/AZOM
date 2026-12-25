@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Timers;
-using MozaPlugin.Protocol;
-using MozaPlugin.Settings;
-using MozaPlugin.Telemetry.TestMode;
+using Azom.Protocol;
+using Azom.Settings;
+using Azom.Telemetry.TestMode;
 
-namespace MozaPlugin.Telemetry.Display
+namespace Azom.Telemetry.Display
 {
     /// <summary>
     /// Standalone driver for the CM1 base-bridged dash (group-0x35 keyed value stream,
@@ -20,10 +20,10 @@ namespace MozaPlugin.Telemetry.Display
     /// <see cref="Cm1DashboardCatalog"/>. Each tick streams the full set as group-0x35
     /// records (one slot per 10-record chunk, latest-wins) plus a ~1 Hz session ping;
     /// handles host-initiated dashboard selects and follows wheel-side switches via the
-    /// <c>Table 7, Param 6 Written: N</c> log (parsed in MozaPlugin). See
+    /// <c>Table 7, Param 6 Written: N</c> log (parsed in AzomPlugin). See
     /// docs/protocol/devices/ (CM1 group-0x35).
     /// </summary>
-    internal sealed class Cm1DisplayDriver : IDisposable
+    internal sealed class Cm1DisplayDriver : DisplayDriverBase
     {
         private const double TickIntervalMs = 50.0;       // ~20 Hz per field (matches ~80 Hz frame cadence)
         private const int ChunkSlotBase = 18;             // dash lane: slots 18..28
@@ -38,104 +38,54 @@ namespace MozaPlugin.Telemetry.Display
         private static readonly Cm1FieldDef[] SlowFields =
             System.Array.FindAll(Cm1DashboardCatalog.Fields, f => f.Slow);
 
-        private readonly MozaSerialConnection _connection;
         private readonly Func<string, double> _resolve;
-
-        private System.Timers.Timer? _timer;
-        private int _tickInProgress;
-        private volatile bool _running;
-        // Start/Stop race from PollStatus and the serial read thread; see
-        // Fsr1DisplayDriver._lifecycleLock.
-        private readonly object _lifecycleLock = new object();
-        private bool _lastConnected;
-        private int _tickCounter;
         private readonly List<Cm1DisplayEmitter.Record> _chunkScratch
             = new List<Cm1DisplayEmitter.Record>(Cm1DisplayEmitter.RecordsPerFrame);
 
         public Cm1DisplayDriver(MozaSerialConnection connection, Func<string, double> resolve)
+            // The dash lane only: leave any co-resident wheel lane (0..8).
+            : base(connection, TickIntervalMs, "CM1", "[AZOM] CM1 display driver started (group-0x35 → 0x14)",
+                   slotBase: ChunkSlotBase, slotCount: LaneSlotCount)
         {
-            _connection = connection;
             _resolve = resolve;
         }
 
-        public bool IsRunning => _running;
-
-        public void Start()
-        {
-            lock (_lifecycleLock)
-            {
-                if (_running) return;
-                _running = true;
-                _tickCounter = 0;
-                _lastConnected = _connection.IsConnected;
-                SendHandshake();
-                _timer = new System.Timers.Timer(TickIntervalMs) { AutoReset = true };
-                _timer.Elapsed += OnTick;
-                _timer.Start();
-            }
-            MozaLog.Info("[AZOM] CM1 display driver started (group-0x35 → 0x14)");
-        }
-
-        public void Stop()
-        {
-            lock (_lifecycleLock)
-            {
-                if (!_running && _timer == null) return;
-                _running = false;
-                if (_timer != null)
-                {
-                    _timer.Stop();
-                    _timer.Elapsed -= OnTick;
-                    _timer.Dispose();
-                    _timer = null;
-                }
-            }
-            // Clear only the dash-lane slots — leave any co-resident wheel lane (0..8).
-            try { _connection.ClearStreamSlots(ChunkSlotBase, LaneSlotCount); } catch { }
-        }
-
-        public void Dispose() => Stop();
-
-        private void SendHandshake()
+        protected override void SendHandshake()
         {
             try
             {
-                _connection.Send(Cm1DisplayEmitter.PresenceProbe);
-                _connection.Send(Cm1DisplayEmitter.SessionPing);
+                Connection.Send(Cm1DisplayEmitter.PresenceProbe);
+                Connection.Send(Cm1DisplayEmitter.SessionPing);
             }
             catch { }
         }
 
-        private void OnTick(object sender, ElapsedEventArgs e)
+        protected override void TickConnected()
         {
-            if (Interlocked.CompareExchange(ref _tickInProgress, 1, 0) != 0) return;
-            try { Tick(); }
-            catch (Exception ex) { MozaLog.Debug($"[AZOM] CM1 driver tick error: {ex.Message}"); }
-            finally { Interlocked.Exchange(ref _tickInProgress, 0); }
-        }
-
-        private void Tick()
-        {
-            bool connected = _connection.IsConnected;
-            if (!connected) { _lastConnected = false; return; }
-            if (!_lastConnected) { _lastConnected = true; SendHandshake(); }
-
-            var plugin = MozaPlugin.Instance;
-            int oneHzEvery = Math.Max(1, (int)Math.Round(1000.0 / TickIntervalMs));
+            var plugin = AzomPlugin.Instance;
+            int oneHzEvery = OneHzEvery;
 
             // ~1 Hz session ping keeps the dash engaged (latest-wins on its own slot).
-            if (_tickCounter % oneHzEvery == 0)
-                _connection.SendStream((StreamKind)PingSlot, Cm1DisplayEmitter.SessionPing);
+            if (TickCounter % oneHzEvery == 0)
+                Connection.SendStream((StreamKind)PingSlot, Cm1DisplayEmitter.SessionPing);
 
             // Telemetry disabled by the user: ping only, no value stream. The test
             // pattern overrides this so the dash can be verified with no game running.
             bool testMode = plugin?.DashboardTestPatternActive ?? false;
-            if (!(plugin?.ActiveDashTelemetryEnabled ?? false) && !testMode) { _tickCounter++; return; }
+            if (!(plugin?.ActiveDashTelemetryEnabled ?? false) && !testMode) { TickCounter++; return; }
 
-            // Host-initiated dashboard switch (group-0x32/0x81 → dev 0x14).
-            int pending = plugin?.TakePendingCm1Select() ?? -1;
-            if (pending >= 0)
-                _connection.Send(Cm1DisplayEmitter.BuildSelect(pending));
+            // Host-initiated dashboard switch (group-0x32/0x81 → dev 0x14). The pending
+            // slot keeps only the latest pick, so rapid picks coalesce behind the gate.
+            if (plugin != null
+                && ParamWriteAllowed)
+            {
+                int pending = plugin.TakePendingCm1Select();
+                if (pending >= 0)
+                {
+                    Connection.Send(Cm1DisplayEmitter.BuildSelect(pending));
+                    NoteParamWrite();
+                }
+            }
 
             var resolve = _resolve;
             long testNowMs = testMode ? DashboardTestPattern.NowMs() : 0;
@@ -178,7 +128,7 @@ namespace MozaPlugin.Telemetry.Display
                     {
                         int slot = slotBase + chunk;
                         if (slot < PingSlot)
-                            _connection.SendStream((StreamKind)slot,
+                            Connection.SendStream((StreamKind)slot,
                                 Cm1DisplayEmitter.BuildValueFrame(group, recs));
                         recs.Clear();
                         chunk++;
@@ -194,10 +144,10 @@ namespace MozaPlugin.Telemetry.Display
             // ChunkSlotBase; slow chunks occupy the slots immediately after them (disjoint,
             // fixed) so the two lanes never alias.
             int firstSlow = StreamFields(FastFields, Cm1DisplayEmitter.GroupPrimary, ChunkSlotBase);
-            if (_tickCounter % SlowLaneEvery == 0)
+            if (TickCounter % SlowLaneEvery == 0)
                 StreamFields(SlowFields, Cm1DisplayEmitter.GroupSecondary, firstSlow);
 
-            _tickCounter++;
+            TickCounter++;
         }
     }
 }

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>One display's dashboard canvas.</summary>
     public readonly struct DisplayCanvas
@@ -15,12 +15,18 @@ namespace MozaPlugin.UI.DjsonImport
         public int Height { get; }
         /// <summary>Human name for the report, e.g. "CS Pro".</summary>
         public string Note { get; }
+        /// <summary>Studio's screen outline (<c>Rectangle</c>, <c>Round</c>,
+        /// <c>CircularTrapezoid</c>); "" when the table doesn't say. Two displays with
+        /// the same size can still differ here — FSR V2 and ESSENZA SCV12 are both
+        /// 847x480.</summary>
+        public string Shape { get; }
 
-        public DisplayCanvas(int width, int height, string note)
+        public DisplayCanvas(int width, int height, string note, string shape = "")
         {
             Width = width;
             Height = height;
             Note = note ?? "";
+            Shape = shape ?? "";
         }
     }
 
@@ -74,7 +80,7 @@ namespace MozaPlugin.UI.DjsonImport
                 if (s_displays != null) return;
                 s_displays = new Dictionary<string, DisplayCanvas>(StringComparer.OrdinalIgnoreCase);
 
-                var root = LoadEmbedded("MozaPlugin.Data.DjsonDisplayMap.json");
+                var root = LoadEmbedded("Azom.Data.DjsonDisplayMap.json");
                 if (root == null) return;
 
                 if (root["default"] is JObject dflt)
@@ -96,7 +102,7 @@ namespace MozaPlugin.UI.DjsonImport
                         continue;
                     }
                     s_displays[prop.Name] = new DisplayCanvas(
-                        w, h, (string?)entry["note"] ?? "");
+                        w, h, (string?)entry["note"] ?? "", (string?)entry["shape"] ?? "");
                 }
             }
         }

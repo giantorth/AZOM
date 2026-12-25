@@ -1,6 +1,7 @@
 using System;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Automatic bite point settings for one pedal (IMBoosterPedalConfig.AutoBiteFeel).
@@ -8,7 +9,13 @@ namespace MozaPlugin.Devices.MBooster
     /// </summary>
     public sealed class MBoosterAutoBiteFeel
     {
+        // On or Manual (Off when false).
         public bool Enabled { get; set; }
+        // Manual: the peak sits at ManualBitePct instead of the calibrated bite
+        // point, and the clutch effects trigger there.
+        public bool Manual { get; set; }
+        // Manual bite point, pedal travel (%); -1 = never set.
+        public int ManualBitePct { get; set; } = -1;
         // Peak half-width, pedal travel (%).
         public int WidthPct { get; set; } = MBoosterUiConstants.AutoBiteWidthDefaultPct;
         // Force up to the peak, just after it and at the end of travel, % of
@@ -17,7 +24,16 @@ namespace MozaPlugin.Devices.MBooster
         public int AfterPct { get; set; } = MBoosterUiConstants.AutoBiteAfterDefaultPct;
         public int EndPct { get; set; } = MBoosterUiConstants.AutoBiteEndDefaultPct;
 
-        public MBoosterAutoBiteFeel Clone() => (MBoosterAutoBiteFeel)MemberwiseClone();
+        /// <summary>On Manual: the curve and the clutch effects use the Manual bite point.</summary>
+        [Newtonsoft.Json.JsonIgnore]
+        public bool IsManual => Enabled && Manual;
+
+        /// <summary>The Manual bite point in pedal travel, as the peak takes it;
+        /// the default where never set.</summary>
+        public int ManualBiteTravelPct() => MBoosterAutoBiteCurve.PeakX(
+            ManualBitePct >= 0 ? ManualBitePct : MBoosterUiConstants.AutoBiteManualDefaultPct);
+
+        public MBoosterAutoBiteFeel Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>When a feel curve push may write the pedal's defaults (0 kg
@@ -51,6 +67,17 @@ namespace MozaPlugin.Devices.MBooster
         private const int MinX = 1;
         private const int MaxX = 99;
 
+        /// <summary>Where the peak goes for a bite point in travel: whole, 2..98.</summary>
+        public static int PeakX(double bitePct) =>
+            Clamp((int)Math.Round(bitePct, MidpointRounding.AwayFromZero), MinX + 1, MaxX - 1);
+
+        /// <summary>The peak's node index. Before is the node below it, After the one above.</summary>
+        public static int PeakNode(double bitePct, int widthPct)
+        {
+            Layout(bitePct, widthPct, out _, out _, out _, out int nLeft);
+            return nLeft + 1;
+        }
+
         /// <param name="bitePct">Bite point, pedal travel 0..100.</param>
         /// <param name="y">Node Y, % of the Deadzone→Max Force span (InputCurveY's units).</param>
         /// <param name="x">Node X, % of travel (InputCurveX's units), whole and increasing.</param>
@@ -59,22 +86,11 @@ namespace MozaPlugin.Devices.MBooster
             out float[] y, out float[] x, out float endY)
         {
             int n = MBoosterUiConstants.PedalFeelNodeCount;
-            int free = n - PeakNodes;
-            int w = Clamp(widthPct, MBoosterUiConstants.AutoBiteWidthMinPct, MBoosterUiConstants.AutoBiteWidthMaxPct);
-            int bite = Clamp((int)Math.Round(bitePct, MidpointRounding.AwayFromZero), MinX + 1, MaxX - 1);
-            int left = Math.Max(MinX, bite - w);
-            int right = Math.Min(MaxX, bite + w);
+            Layout(bitePct, widthPct, out int bite, out int left, out int right, out int nLeft);
+            int nRight = n - PeakNodes - nLeft;
             double before = Clamp(beforePct, 0, 100);
             double after = Clamp(afterPct, 0, 100);
             double end = Clamp(endPct, 0, 100);
-
-            // Whole X positions left free on each side; together always more
-            // than `free`, since Width is at most 25.
-            int leftRoom = left - MinX;
-            int rightRoom = MaxX - right;
-            int nLeft = (int)Math.Round(free * (double)left / (left + 100 - right), MidpointRounding.AwayFromZero);
-            nLeft = Clamp(nLeft, Math.Max(0, free - rightRoom), Math.Min(free, leftRoom));
-            int nRight = free - nLeft;
 
             x = new float[n];
             y = new float[n];
@@ -97,6 +113,24 @@ namespace MozaPlugin.Devices.MBooster
                 y[k] = Pct(after + (end - after) * (xi - right) / (100 - right));
             }
             endY = Pct(end);
+        }
+
+        // The peak and its two sides in travel, and how many of the free nodes
+        // go below Before.
+        private static void Layout(double bitePct, int widthPct, out int bite, out int left, out int right, out int nLeft)
+        {
+            int free = MBoosterUiConstants.PedalFeelNodeCount - PeakNodes;
+            int w = Clamp(widthPct, MBoosterUiConstants.AutoBiteWidthMinPct, MBoosterUiConstants.AutoBiteWidthMaxPct);
+            bite = PeakX(bitePct);
+            left = Math.Max(MinX, bite - w);
+            right = Math.Min(MaxX, bite + w);
+
+            // Whole X positions left free on each side; together always more
+            // than `free`, since Width is at most 25.
+            int leftRoom = left - MinX;
+            int rightRoom = MaxX - right;
+            nLeft = (int)Math.Round(free * (double)left / (left + 100 - right), MidpointRounding.AwayFromZero);
+            nLeft = Clamp(nLeft, Math.Max(0, free - rightRoom), Math.Min(free, leftRoom));
         }
 
         private static float Pct(double v) => (float)Math.Round(v, MBoosterUiConstants.PedalFeelYDecimals);

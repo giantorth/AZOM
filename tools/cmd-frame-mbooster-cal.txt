@@ -32,7 +32,7 @@
 7e 03 23 12 21 00 00 e4       | mbooster-status-21      read
 7e 03 23 12 22 00 00 e5       | mbooster-status-22      read
 7e 03 23 12 23 00 00 e6       | mbooster-status-23      read
-7e 05 23 12 24 00 00 00 00 e9 | mbooster-status-24      read
+7e 05 23 12 24 00 00 00 00 e9 | mbooster-pressure-weight read
 
 # --- the rest of Pit House's per-cycle config read set, which
 #     RequestCalibrationReads was missing

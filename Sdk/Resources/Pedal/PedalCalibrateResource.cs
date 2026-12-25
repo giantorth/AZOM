@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Pedal
+namespace Azom.Sdk.Resources.Pedal
 {
     /// <summary>
     /// Shared scaffolding for pedal calibration-trigger resources. Each

@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Resources;
+using Azom.Resources;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Reads + validates a PitHouse preset JSON file from disk. Returns a

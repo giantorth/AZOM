@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
-    /// <summary>Saved clutch travel times (MozaPluginSettings.MBoosterBitePointTravelTimes).</summary>
+    /// <summary>Saved clutch travel times (AzomPluginSettings.MBoosterBitePointTravelTimes).</summary>
     public sealed class MBoosterBitePointTravelTimes
     {
         /// <summary>From the released end to the bite zone, ms, oldest first.</summary>

@@ -35,11 +35,11 @@ just the payload. Builder is `Telemetry/Sessions/SessionPropertyPushBuilder.Wrap
 
 Four FF records, in this order, on session 0x02 within ~150 ms of session
 open. Plugin emits them from
-[`Telemetry/TelemetrySender.SendSessionInitHandshake`](../../../Telemetry/TelemetrySender.cs).
+[`Telemetry/Sender/TelemetrySender.SendSessionInitHandshake`](../../../Telemetry/Sender/TelemetrySender.cs).
 
 | Kind | Name             | Wire size | Status in plugin (2026-05-13) |
 |-----:|------------------|----------:|-------------------------------|
-|    2 | `init_nonce`     |      16 B | Sent. Body partially decoded. |
+|    2 | `init_clock`     |      16 B | Sent. Host time + UTC offset — see below. |
 |    7 | `init_enum`      |      12 B | Sent. Value is the **constant `[3][0]`** — see below. |
 |    8 | `init_catalog_a` |  ~1.7–2 KB| **NOT sent.** Decode incomplete; replay tested and locks wheel. |
 |   11 | `init_catalog_b` |    ~2.5 KB| **NOT sent.** Decode incomplete; replay tested and locks wheel. |
@@ -59,6 +59,28 @@ the ~10 KB of inflated kind=8 + kind=11 catalogs against its internal
 master tables. Until the host receives both kind=10 and kind=16, the
 wheel will not echo `kind=4` dashboard-switch records and will not bind
 post-switch tier-defs to display widgets.
+
+### kind=2 — `init_clock` sets the display's clock
+
+```
+ff 10 00 00 00  <inner_crc32 LE>  02 00 00 00  <unix_seconds:u32 LE>  00 00 00 00  <utc_offset_seconds:i32 LE>
+```
+
+The offset is the host's **current** UTC offset, DST included. PitHouse captures
+from one US Pacific host:
+
+| Captures | Offset bytes | Value |
+|----------|--------------|------:|
+| 2026-07-31 … 2026-10-31 | `90 9d ff ff` | −25200 (UTC−7) |
+| 2026-11-13, 2026-12-16 | `80 8f ff ff` | −28800 (UTC−8) |
+
+A dashboard that shows the display's own clock gets its hour from this. The
+plugin sent a fixed `90 9d ff ff` until 2026-12-24, which fits the report of
+right minutes and a wrong hour on a CM2 (GitHub #198).
+
+PitHouse also sends the record again during long sessions, sometimes exactly an
+hour apart (`pithouse-r16-2nm-20261031.jsonl`: 16:42:25 and 17:42:25 UTC). The
+plugin sends it only with the init handshake.
 
 ### kind=7 — `init_enum` is a constant, NOT a dashboard slot
 
@@ -288,8 +310,9 @@ if the pull cadence is ever raised.
 
 ### Aligning display-log times with host time
 
-The display's wall clock is not synced to the host — bundles show whole-hour
-offsets (+1 h, +6 h), i.e. a timezone mismatch, and the plugin's bundle file
+The display's wall clock can differ from the host's by whole hours (+1 h and
++6 h seen in bundles, all from builds that sent a fixed UTC−7 in
+[`kind=2`](#kind2--init_clock-sets-the-displays-clock)), and the plugin's bundle file
 stamps each line with the host **receive** time, not when it was logged. While a pull returns a full 100 lines
 the plugin is still draining backlog, and receive time can trail the logged
 time by minutes (bundle `5RWB04RE`: ~6 min), so a naive "receive minus logged"
@@ -353,7 +376,7 @@ bodies 4 bytes too long, reading `size` bytes from offset 13 instead of
 
 ## Why the host must send kind=8 / kind=11
 
-`kind=2` (`init_nonce`) and `kind=7` (`init_enum`) alone are insufficient.
+`kind=2` (`init_clock`) and `kind=7` (`init_enum`) alone are insufficient.
 Cross-capture validation in `tools/bridge-decode-ff-init` against
 `sim/logs/bridge-20260429-163951.jsonl` shows the wheel responds kind=10
 + kind=16 ONLY after all four records. The kind=8 and kind=11 records
@@ -419,12 +442,8 @@ re-embedded thoughtlessly. Re-derive byte content from
 
 The records carry session-bound state that becomes invalid when replayed:
 
-- `kind=2` body offsets 0..3 are a fresh Unix timestamp (the plugin
-  already regenerates this — see
-  [`../findings/2026-05-07-sess02-ff-kinds-reference.md`](../findings/2026-05-07-sess02-ff-kinds-reference.md)
-  body-decode section), but offsets 12..15 vary per capture and are
-  almost certainly a derived value (CRC of the timestamp+magic, or a
-  session salt the wheel verifies).
+- `kind=2` carries the host's current time and UTC offset, which the plugin
+  generates itself (see [above](#kind2--init_clock-sets-the-displays-clock)).
 - `kind=8` size grows monotonically within a single PitHouse session
   (1740, 1769, 1780, …, 2050 B observed in one capture) which strongly
   suggests it encodes session-cumulative state, not a static blob.
@@ -452,9 +471,9 @@ beyond what the wheel's input handler can recover from cleanly.
 2. Decode `kind=11` body record boundaries (currently parsed as a flat
    `[id:u32 BE][name_len:u32 BE][name:UTF-16-BE]` stream — verify there
    are no embedded sub-fields or session-derived values).
-3. Decode `kind=2` body offsets 12..15. Compare against a CRC32 of the
-   leading 12 bytes; if not a CRC, treat as a salt and search for the
-   generator (e.g. wheel-side nonce echoed in `wheel_init_a`/`b`).
+3. ~~Decode `kind=2` body offsets 12..15.~~ **Done 2026-12-24** — not part of
+   the record: the value is 12 bytes, and `tools/bridge-decode-ff-init` reads
+   4 bytes past its end.
 4. Re-derive whether the wheel actually requires the FULL kind=8 / kind=11
    payloads, or whether a minimal valid record (empty list, or only the
    records the host has authority over) is sufficient.

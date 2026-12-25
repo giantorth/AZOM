@@ -1,9 +1,9 @@
 using System;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.Extensions;
-using MozaPlugin.Settings;
+using Azom.Devices;
+using Azom.Devices.Extensions;
+using Azom.Settings;
 
-namespace MozaPlugin.Hardware
+namespace Azom.Hardware
 {
     /// <summary>
     /// FCS (farming control panel) writes. LED settings follow the FCS device profile
@@ -153,7 +153,8 @@ namespace MozaPlugin.Hardware
         public void ApplyFcsExtensionSettings(MozaFcsExtensionSettings extSettings)
         {
             var profile = _plugin.ActiveFcsProfile;
-            extSettings.ApplyTo(_data, profile);
+            if (profile != null)
+                DrainExtensionOnce(Settings.DeviceProfileCoordinator.FcsPageGuid, () => extSettings.DrainInto(profile));
             ApplyFcsToHardware();
             _plugin.PersistSettings();
         }

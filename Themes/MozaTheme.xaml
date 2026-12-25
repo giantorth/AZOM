@@ -121,6 +121,16 @@
         <GradientStop Color="{StaticResource AmberColor}" Offset="0"/>
         <GradientStop Color="#00FFB84D" Offset="1"/>
     </LinearGradientBrush>
+    <!-- Status-row traffic graph fills: stay tinted to the baseline so a
+         row-sized graph reads as solid areas, not lines. -->
+    <LinearGradientBrush x:Key="BwInAreaBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#9900E5FF" Offset="0"/>
+        <GradientStop Color="#3300E5FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BwOutAreaBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#99FFB84D" Offset="0"/>
+        <GradientStop Color="#33FFB84D" Offset="1"/>
+    </LinearGradientBrush>
     <!-- Third-series fill (blue) — mBooster pedal-trace graph's Clutch line. -->
     <LinearGradientBrush x:Key="BwThirdFillBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource BlueColor}" Offset="0"/>
@@ -302,6 +312,34 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+    </Style>
+
+    <!-- Square icon-only button. Content is a stroked MozaIcons Geometry, drawn in
+         the button's Foreground so it follows the hover/disabled colours, at
+         IconButtonGlyphSize (override it in a container's Resources). -->
+    <sys:Double x:Key="IconButtonGlyphSize">14</sys:Double>
+    <Style x:Key="MozaIconButton" TargetType="Button" BasedOn="{StaticResource MozaButton}">
+        <Setter Property="Padding" Value="7"/>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Path Data="{Binding}" Stretch="Uniform"
+                          Width="{DynamicResource IconButtonGlyphSize}" Height="{DynamicResource IconButtonGlyphSize}"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.5" Fill="{x:Null}"
+                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Curve preset button: icon of the curve; the tooltip names it. -->
+    <Style x:Key="CurvePresetButton" TargetType="Button" BasedOn="{StaticResource MozaIconButton}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+        <Style.Resources>
+            <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
+        </Style.Resources>
     </Style>
 
     <!-- ============================================================ -->
@@ -994,10 +1032,13 @@
                 <Path Stroke="{StaticResource AmberBrush}" StrokeThickness="1.5"
                       StrokeDashArray="4 3" Opacity="0.85"
                       Data="{Binding ReferenceLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
-                <!-- Curve -->
+                <!-- The line picked out under the curve (see MozaCurveEditor.ShowLines) -->
+                <Path Stroke="White" StrokeThickness="7" Opacity="0.55" Fill="{x:Null}"
+                      Data="{Binding SelectedLineGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
+                <!-- Curve. Only its arrow heads are filled figures. -->
                 <Path Stroke="{TemplateBinding AccentBrush}" StrokeThickness="{TemplateBinding CurveStrokeThickness}"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      Fill="{x:Null}"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Fill="{TemplateBinding AccentBrush}"
                       Effect="{StaticResource CyanGlowSoftEffect}"
                       Data="{Binding CurveGeometry, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <!-- Deadzone widths in %, centred in their bands. Width must stay
@@ -1023,7 +1064,8 @@
                      The START point is dimmed — it can't be dragged at all, its value
                      comes from the Deadzone slider. The END point is styled like a
                      normal node because AnchorEndDraggableInY makes it draggable
-                     vertically; every current ShowAnchorPoints user sets that. -->
+                     vertically; every current ShowAnchorPoints user sets that. It and
+                     the nodes dim the same way while MozaCurveEditor.DragOwner holds them. -->
                 <Border Width="28" Height="28" CornerRadius="14" Opacity="0.45" IsHitTestVisible="False"
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="{TemplateBinding AnchorStartBorderThickness}"
@@ -1040,6 +1082,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="{TemplateBinding AnchorEndBorderThickness}"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding AnchorEndOpacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Visibility="{Binding AnchorEndVisible, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding AnchorEndLeft, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding AnchorEndTop, RelativeSource={RelativeSource TemplatedParent}}">
@@ -1073,6 +1116,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node1Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node1X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node1Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node1Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1085,6 +1129,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node2Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node2X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node2Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node2Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1097,6 +1142,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node3Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node3X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node3Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node3Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1109,6 +1155,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node4Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node4X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node4Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node4Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1121,6 +1168,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node5Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node5X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node5Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node5Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1133,6 +1181,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node6Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node6X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node6Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node6Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1145,6 +1194,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node7Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node7X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node7Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node7Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1157,6 +1207,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node8Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node8X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node8Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node8Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1169,6 +1220,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node9Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node9X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node9Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node9Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1181,6 +1233,7 @@
                         Background="#FF1E242A"
                         BorderBrush="{TemplateBinding AccentBrush}" BorderThickness="2"
                         Effect="{StaticResource CyanGlowSoftEffect}"
+                        Opacity="{Binding Node10Opacity, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Left="{Binding Node10X, RelativeSource={RelativeSource TemplatedParent}}"
                         Canvas.Top="{Binding Node10Y, RelativeSource={RelativeSource TemplatedParent}}">
                     <TextBlock Text="{Binding Node10Value, RelativeSource={RelativeSource TemplatedParent}}"
@@ -1550,10 +1603,9 @@
     <!-- ============================================================ -->
     <!-- Read-only-looking value box that reveals editable chrome on
          hover/focus. Wire it to a slider with the SliderValueBox.Slider
-         attached behavior (clr-namespace MozaPlugin.UI) — focus strips the
+         attached behavior (clr-namespace Azom.UI) — focus strips the
          unit suffix, Enter/blur pushes the typed value back to the slider.
-         The main settings page keeps its own copy of this key with a GotFocus
-         EventSetter; this shared version relies on the attached behavior. -->
+         The main settings page keeps its own copy of this key. -->
     <Style x:Key="SliderValueEditBox" TargetType="TextBox">
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>

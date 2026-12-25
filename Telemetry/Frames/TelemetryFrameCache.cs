@@ -1,7 +1,8 @@
 using System;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Pre-cached and per-call frame construction for <see cref="TelemetrySender"/>:
@@ -39,11 +40,11 @@ namespace MozaPlugin.Telemetry.Frames
 
         // Peripheral output-poll frames — wire-parity polls (handbrake/pedals).
         // Cadence: presence ~22 Hz, handbrake-output ~10 Hz, pedals ~7 Hz.
-        internal static readonly byte[] HandbrakePresenceFrame = BuildShortFrame(0x5A, 0x1B, new byte[] { 0x00 });
-        internal static readonly byte[] HandbrakeOutputFrame   = BuildShortFrame(0x5D, 0x1B, new byte[] { 0x01, 0x00, 0x00 });
-        internal static readonly byte[] PedalThrottleOutFrame  = BuildShortFrame(0x25, 0x19, new byte[] { 0x01, 0x00, 0x00 });
-        internal static readonly byte[] PedalBrakeOutFrame     = BuildShortFrame(0x25, 0x19, new byte[] { 0x02, 0x00, 0x00 });
-        internal static readonly byte[] PedalClutchOutFrame    = BuildShortFrame(0x25, 0x19, new byte[] { 0x03, 0x00, 0x00 });
+        internal static readonly byte[] HandbrakePresenceFrame = MozaFrame.Build(0x5A, 0x1B, new byte[] { 0x00 });
+        internal static readonly byte[] HandbrakeOutputFrame   = MozaFrame.Build(0x5D, 0x1B, new byte[] { 0x01, 0x00, 0x00 });
+        internal static readonly byte[] PedalThrottleOutFrame  = MozaFrame.Build(0x25, 0x19, new byte[] { 0x01, 0x00, 0x00 });
+        internal static readonly byte[] PedalBrakeOutFrame     = MozaFrame.Build(0x25, 0x19, new byte[] { 0x02, 0x00, 0x00 });
+        internal static readonly byte[] PedalClutchOutFrame    = MozaFrame.Build(0x25, 0x19, new byte[] { 0x03, 0x00, 0x00 });
 
         // LED state read polls (`0x40/0x17 1F 03 [group] 00 00 00 00`).
         // Group 1 (RPM bar) ~1 Hz; group 2 (Single) ~0.2 Hz.
@@ -60,58 +61,24 @@ namespace MozaPlugin.Telemetry.Frames
         // per-group telemetry engagement; ~1 Hz is enough. Restored 2026-05-28.
         // If the firmware-warning noise becomes a problem, replace with a
         // documented read-set shape rather than removing entirely.
-        internal static readonly byte[] LedStatePollGroup1 = BuildShortFrame(0x40, 0x17, new byte[] { 0x1F, 0x03, 0x01, 0x00, 0x00, 0x00, 0x00 });
-        internal static readonly byte[] LedStatePollGroup2 = BuildShortFrame(0x40, 0x17, new byte[] { 0x1F, 0x03, 0x02, 0x00, 0x00, 0x00, 0x00 });
+        internal static readonly byte[] LedStatePollGroup1 = MozaFrame.Build(0x40, 0x17, new byte[] { 0x1F, 0x03, 0x01, 0x00, 0x00, 0x00, 0x00 });
+        internal static readonly byte[] LedStatePollGroup2 = MozaFrame.Build(0x40, 0x17, new byte[] { 0x1F, 0x03, 0x02, 0x00, 0x00, 0x00, 0x00 });
 
-        private static byte[] BuildShortFrame(byte group, byte dev, byte[] payload)
-        {
-            var frame = new byte[payload.Length + 5];
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)payload.Length;
-            frame[2] = group;
-            frame[3] = dev;
-            Array.Copy(payload, 0, frame, 4, payload.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
-
-        private static byte[] BuildKeepaliveFrame(byte dev)
-        {
-            var frame = new byte[] { MozaProtocol.MessageStart, 0x01, MozaProtocol.TelemetrySendGroup, dev, 0x00, 0x00 };
-            frame[5] = MozaProtocol.CalculateWireChecksum(frame);
-            return frame;
-        }
+        private static byte[] BuildKeepaliveFrame(byte dev) => MozaFrame.Build(MozaProtocol.TelemetrySendGroup, dev, 0x00);
 
         // ── Cached frame construction ───────────────────────────────────────
 
         internal void BuildCachedFrames()
         {
-            _cachedModeFrame = BuildStaticFrame(new byte[] {
-                MozaProtocol.MessageStart, 4,
-                MozaProtocol.TelemetryModeGroup, MozaProtocol.DeviceWheel,
-                0x28, 0x02, 0x01, 0x00 });
+            _cachedModeFrame = MozaFrame.Build(MozaProtocol.TelemetryModeGroup, MozaProtocol.DeviceWheel,
+                0x28, 0x02, 0x01, 0x00);
 
-            _cachedSequenceFrame = BuildStaticFrame(new byte[] {
-                MozaProtocol.MessageStart, 6,
-                0x2D, MozaProtocol.DeviceBase,
-                0xF5, 0x31, 0x00, 0x00, 0x00, 0x00 });
+            _cachedSequenceFrame = MozaFrame.Build(0x2D, MozaProtocol.DeviceBase,
+                0xF5, 0x31, 0x00, 0x00, 0x00, 0x00);
 
             _cachedHeartbeatFrames = new byte[13][];
             for (int i = 0; i < 13; i++)
-            {
-                byte dev = (byte)(18 + i);
-                var frame = new byte[] { MozaProtocol.MessageStart, 0x00, 0x00, dev, 0x00 };
-                frame[4] = MozaProtocol.CalculateWireChecksum(frame);
-                _cachedHeartbeatFrames[i] = frame;
-            }
-        }
-
-        private static byte[] BuildStaticFrame(byte[] body)
-        {
-            var frame = new byte[body.Length + 1];
-            Array.Copy(body, 0, frame, 0, body.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(body);
-            return frame;
+                _cachedHeartbeatFrames[i] = MozaFrame.Build(0x00, (byte)(18 + i));
         }
 
         private byte _sequenceCounter;
@@ -122,8 +89,7 @@ namespace MozaPlugin.Telemetry.Frames
         {
             byte seq = _sequenceCounter++;
             _cachedSequenceFrame[9] = seq;
-            _cachedSequenceFrame[10] = MozaProtocol.CalculateWireChecksum(
-                _cachedSequenceFrame, _cachedSequenceFrame.Length - 1);
+            MozaFrame.Seal(_cachedSequenceFrame);
             // Return a copy: the write queue holds a reference until the write thread
             // drains it, and we mutate _cachedSequenceFrame on the next tick.
             var copy = new byte[_cachedSequenceFrame.Length];
@@ -134,25 +100,14 @@ namespace MozaPlugin.Telemetry.Frames
         // ── Display probe frames (live TargetDeviceId read) ─────────────────
 
         internal byte[] BuildDisplayFrame(byte cmd)
-        {
-            var frame = new byte[] { MozaProtocol.MessageStart, 0x01,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                cmd, 0x00 };
-            frame[5] = MozaProtocol.CalculateWireChecksum(frame);
-            return frame;
-        }
+            => MozaFrame.Build(MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId, cmd);
 
         internal byte[] BuildDisplayFrameWithData(byte cmd, byte[] data)
         {
-            var frame = new byte[4 + 1 + data.Length + 1]; // start+N+grp+dev + cmd + data + checksum
-            frame[0] = MozaProtocol.MessageStart;
-            frame[1] = (byte)(1 + data.Length); // N = cmd + data
-            frame[2] = MozaProtocol.TelemetrySendGroup;
-            frame[3] = _sender.TargetDeviceId;
-            frame[4] = cmd;
-            Array.Copy(data, 0, frame, 5, data.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
-            return frame;
+            var frame = MozaFrame.Create(MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId, 1 + data.Length);
+            frame[MozaFrame.PayloadOffset] = cmd;
+            Array.Copy(data, 0, frame, MozaFrame.PayloadOffset + 1, data.Length);
+            return MozaFrame.Seal(frame);
         }
 
         // ── Display-config cache ────────────────────────────────────────────
@@ -190,21 +145,10 @@ namespace MozaPlugin.Telemetry.Frames
                 byte ab2 = (byte)(0x07 + 2 * page);
                 byte ab4 = (byte)(0x05 + 2 * page);
 
-                var configFrame = new byte[] { MozaProtocol.MessageStart, 0x0A, MozaProtocol.TelemetrySendGroup,
-                    MozaProtocol.DeviceWheel, 0x7C, 0x27, 0x0F, 0x80, b2, 0x00, b4, 0x00, 0xFE, 0x01, 0x00 };
-                configFrame[14] = MozaProtocol.CalculateWireChecksum(configFrame);
-
-                var activateFrame = new byte[] { MozaProtocol.MessageStart, 0x0A, MozaProtocol.TelemetrySendGroup,
-                    MozaProtocol.DeviceWheel, 0x7C, 0x23, 0x46, 0x80, ab2, 0x00, ab4, 0x00, 0xFE, 0x01, 0x00 };
-                activateFrame[14] = MozaProtocol.CalculateWireChecksum(activateFrame);
-
-                var configFrame2 = new byte[] { MozaProtocol.MessageStart, 0x06, MozaProtocol.TelemetrySendGroup,
-                    MozaProtocol.DeviceWheel, 0x7C, 0x27, 0x0F, 0x00, z, 0x00, 0x00 };
-                configFrame2[10] = MozaProtocol.CalculateWireChecksum(configFrame2);
-
-                frames[page * 3 + 0] = configFrame;
-                frames[page * 3 + 1] = activateFrame;
-                frames[page * 3 + 2] = configFrame2;
+                frames[page * 3 + 0] = SessionFrames.PortOpen(MozaProtocol.DeviceWheel, b2, b4);
+                frames[page * 3 + 1] = SessionFrames.PortActivate(MozaProtocol.DeviceWheel, ab2, ab4);
+                frames[page * 3 + 2] = MozaFrame.Build(MozaProtocol.TelemetrySendGroup, MozaProtocol.DeviceWheel,
+                    0x7C, 0x27, 0x0F, 0x00, z, 0x00);
             }
 
             _cachedDisplayConfigFrames = frames;

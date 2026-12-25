@@ -1,11 +1,11 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Frames;
-using MozaPlugin.Telemetry.Sessions;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Frames;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Routes inbound 0xC3 / device 0x71 chunks: fc:00 acks, 7c:00 device-init
@@ -15,10 +15,6 @@ namespace MozaPlugin.Telemetry.Lifecycle
     internal sealed class TelemetryInboundDispatcher
     {
         private readonly TelemetrySender _sender;
-
-        // Reassembler log tags, shared so the per-chunk path doesn't format them.
-        private const string Sess09Tag = "sess=0x09";
-        private const string Sess0aTag = "sess=0x0a";
 
         public TelemetryInboundDispatcher(TelemetrySender sender)
         {
@@ -136,6 +132,12 @@ namespace MozaPlugin.Telemetry.Lifecycle
             // before redirecting the uploader's ActiveSession (don't let
             // NoteDeviceInit re-point to a session DashboardDownloader has claimed).
             _sender.Dispatcher.DispatchOpen(session, openSeq);
+            // A device-init restarts the wheel's seq at open-seq + 1, also
+            // mid-connection (0x03 during an upload on the 2026-08 W17).
+            if (session == 0x03 || session == 0x0b)
+                _sender.ResetTileServerSeq(session);
+            else if (session == 0x09 || session == 0x0a)
+                _sender.ConfigJson.ResetSession(session);
             if (session >= 0x04 && session <= 0x0b
                 && _sender.Dispatcher.GetOwner(session) == null)
             {
@@ -264,9 +266,9 @@ namespace MozaPlugin.Telemetry.Lifecycle
             // configJson state push. Older firmware: 0x09. 2026-04+: 0x0a —
             // the modern session with live reconciliation (PitHouse uses it
             // exclusively). When both primes get answered the wheel pushes on
-            // BOTH; latch onto 0x0a at the first sight of it and stop feeding
-            // 0x09 chunks into the shared reassembler (two interleaved seq
-            // spaces corrupt it). Wheels that never speak 0x0a stay on 0x09.
+            // BOTH, each in its own seq space, so ConfigJsonClient reassembles
+            // them separately. RPC replies ride the same sessions and leave
+            // through ConfigJsonClient.OtherMessage.
             if (session == 0x09 || session == 0x0a)
             {
                 if (session == 0x09) _sender._session09InboundSeq = seq;
@@ -286,8 +288,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
                 // gap that stays at the pre-gap value, so the wheel sees the
                 // missing-chunk ack window and auto-retransmits.
                 _sender.Watchdog.NoteConfigJsonChunkArrived();
-                var result = _sender.ConfigJson.OnChunk(
-                    seq, chunkPayload, out int ackSeq, session == 0x09 ? Sess09Tag : Sess0aTag);
+                var result = _sender.ConfigJson.OnChunk(session, seq, chunkPayload, out int ackSeq);
                 if (ackSeq >= 0)
                     _sender.SendSessionAckInternal(session, (ushort)ackSeq);
 
@@ -333,21 +334,6 @@ namespace MozaPlugin.Telemetry.Lifecycle
                 }
             }
 
-            // Session 0x0a: RPC reply channel. Ack already sent above (shared
-            // handler with configJson); don't double-ack. Own reassembler: the
-            // configJson one is shared with 0x09. TryDecompress consumes each
-            // complete message and keeps the next one's head if it rode along.
-            if (session == 0x0a
-                && _sender.Session0aInbox.AddChunk(seq, chunkPayload, Sess0aTag))
-            {
-                byte[]? replyBlob;
-                while ((replyBlob = _sender.Session0aInbox.TryDecompress()) != null)
-                {
-                    if (_sender.Rpc.HasWaiters)
-                        _sender.Rpc.HandleReply(replyBlob);
-                }
-            }
-
             // Tile-server state push. Older firmware: 0x03. KS Pro / 2026-04+: 0x0b.
             if (session == 0x03 || session == 0x0b)
             {
@@ -369,14 +355,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
                     {
                         // Seq dedup: skip retransmits so parser buffer doesn't
                         // accumulate duplicate copies.
-                        bool isNew;
-                        var seqMap = _sender.TileServerHighestSeqMap;
-                        lock (seqMap)
-                        {
-                            isNew = !seqMap.TryGetValue(session, out int prev) || seq > prev;
-                            if (isNew) seqMap[session] = seq;
-                        }
-                        if (isNew)
+                        if (_sender.IsNewTileServerChunk(session, seq))
                         {
                             byte[] net = new byte[netLen];
                             Array.Copy(chunkPayload, 0, net, 0, netLen);

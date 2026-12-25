@@ -5,11 +5,11 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
-using MozaPlugin.Sdk.PitHouseUdp.Handlers;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
+using Azom.Sdk.PitHouseUdp.Handlers;
 
-namespace MozaPlugin.Sdk.PitHouseUdp
+namespace Azom.Sdk.PitHouseUdp
 {
     /// <summary>
     /// UDP listener for the second PitHouse-equivalent control protocol —
@@ -34,11 +34,11 @@ namespace MozaPlugin.Sdk.PitHouseUdp
     ///
     /// <para>
     /// Started and stopped alongside <see cref="MozaSdkCoapServer"/> from
-    /// <c>MozaPlugin.Init</c>; the two together form the PitHouse-stub
+    /// <c>AzomPlugin.Init</c>; the two together form the PitHouse-stub
     /// surface third-party tools talk to.
     /// </para>
     /// </summary>
-    public sealed class MozaControlUdpServer : IDisposable
+    public sealed class MozaControlUdpServer : LoopbackUdpServer
     {
         /// <summary>
         /// PitHouse UDP control-port — protocol-fixed at 40288. PitHouse
@@ -54,13 +54,6 @@ namespace MozaPlugin.Sdk.PitHouseUdp
         private readonly Dictionary<int, IPitHousePacketHandler> _handlers
             = new Dictionary<int, IPitHousePacketHandler>();
 
-        private readonly object _stateGate = new object();
-        private UdpClient? _udp;
-        private Thread? _thread;
-        private volatile bool _stopRequested;
-        private volatile bool _running;
-        private string _status = "Disabled";
-        private int _boundPort;
 
         // Throttle "unknown PacketId" warnings so a misbehaving client
         // can't flood the log. Sample 1-in-N per distinct PacketId.
@@ -81,6 +74,7 @@ namespace MozaPlugin.Sdk.PitHouseUdp
         /// <param name="hardware">Hardware applier — write handlers route
         ///   through it to reach the wheelbase.</param>
         internal MozaControlUdpServer(MozaData data, HardwareApplier hardware)
+            : base(ControlPort, "[PitHouseUdp]", "control server", "MozaControlUdpServer")
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (hardware == null) throw new ArgumentNullException(nameof(hardware));
@@ -104,206 +98,11 @@ namespace MozaPlugin.Sdk.PitHouseUdp
             _handlers[handler.PacketId] = handler;
         }
 
-        public string Status
-        {
-            get { lock (_stateGate) return _status; }
-        }
+        private protected override string ListeningDetail => $" ({_handlers.Count} handler(s))";
 
-        /// <summary>
-        /// Bind the UDP socket and spawn the receive thread. Idempotent.
-        /// Errors set <see cref="Status"/> and are logged; the call
-        /// swallows exceptions so a bad port doesn't prevent plugin
-        /// startup.
-        /// </summary>
-        public void Start()
-        {
-            lock (_stateGate)
-            {
-                if (_running)
-                {
-                    MozaLog.Warn("[PitHouseUdp] server already running; Start() ignored.");
-                    return;
-                }
-
-                int desiredPort = ControlPort;
-
-                try
-                {
-                    var endpoint = new IPEndPoint(IPAddress.Loopback, desiredPort);
-                    var udp = new UdpClient(endpoint);
-                    LoopbackUdpSocket.DisableConnectionReset(udp, "[PitHouseUdp]");
-
-                    // No ReceiveTimeout: ReceiveLoop uses Socket.Poll for
-                    // its 200 ms wake-up budget. The prior approach set
-                    // ReceiveTimeout=200 and caught the resulting
-                    // SocketException(TimedOut) silently, but SimHub's
-                    // AppDomain.FirstChanceException listener logs every
-                    // thrown exception regardless of catch — at ~5 Hz it
-                    // spammed SimHub.txt with thousands of "First chance
-                    // exception" stack traces and made the log unusable
-                    // for real errors. Poll returns a bool on timeout
-                    // (no exception) so the steady-state idle loop stays
-                    // exception-free.
-
-                    _udp = udp;
-                    _boundPort = ((IPEndPoint)udp.Client.LocalEndPoint!).Port;
-                    _stopRequested = false;
-
-                    _thread = new Thread(ReceiveLoop)
-                    {
-                        IsBackground = true,
-                        Name = "MozaControlUdpServer",
-                    };
-                    _running = true;
-                    _status = $"Listening on 127.0.0.1:{_boundPort}";
-                    _thread.Start();
-
-                    MozaLog.Info($"[PitHouseUdp] control server listening on 127.0.0.1:{_boundPort} ({_handlers.Count} handler(s))");
-                }
-                catch (SocketException sx)
-                {
-                    bool inUse = sx.SocketErrorCode == SocketError.AddressAlreadyInUse;
-                    _status = inUse
-                        ? $"Port {desiredPort} in use by another process"
-                        : $"Error: {sx.SocketErrorCode} ({sx.Message})";
-                    MozaLog.Error($"[PitHouseUdp] bind failed on port {desiredPort}: {sx.SocketErrorCode}: {sx.Message}");
-                    CleanupSocketLocked();
-                }
-                catch (Exception ex)
-                {
-                    _status = $"Error: {ex.Message}";
-                    MozaLog.Error($"[PitHouseUdp] start failed: {ex}");
-                    CleanupSocketLocked();
-                }
-            }
-        }
-
-        /// <summary>
-        /// Stop the receive thread and close the socket. Idempotent.
-        /// Waits at most 1 s for the receive thread to exit.
-        /// </summary>
-        public void Stop()
-        {
-            Thread? t;
-            UdpClient? udp;
-            lock (_stateGate)
-            {
-                if (!_running && _udp == null)
-                {
-                    _status = "Disabled";
-                    return;
-                }
-
-                _stopRequested = true;
-                t = _thread;
-                udp = _udp;
-                try { udp?.Close(); } catch { /* swallow */ }
-            }
-
-            if (t != null)
-            {
-                try
-                {
-                    if (!t.Join(1000))
-                        MozaLog.Warn("[PitHouseUdp] receive thread did not exit within 1s; leaving as background daemon.");
-                }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[PitHouseUdp] thread join: {ex.Message}");
-                }
-            }
-
-            lock (_stateGate)
-            {
-                CleanupSocketLocked();
-                _running = false;
-                _thread = null;
-                _status = "Disabled";
-                _boundPort = 0;
-            }
-
-            MozaLog.Info("[PitHouseUdp] control server stopped");
-        }
-
-        public void Dispose() => Stop();
-
-        // ----- receive loop -----
-
-        private void ReceiveLoop()
-        {
-            UdpClient? udp;
-            lock (_stateGate) udp = _udp;
-
-            while (!_stopRequested && udp != null)
-            {
-                // Wait up to 200 ms for data or stop-check budget. Poll
-                // returns false on timeout (no exception), true when data
-                // is ready / the socket is closed / an error is pending.
-                // Receive is only called when Poll says data is ready,
-                // so the idle loop never throws SocketException(TimedOut).
-                bool ready;
-                try
-                {
-                    ready = udp.Client.Poll(200_000, SelectMode.SelectRead);
-                }
-                catch (SocketException sx)
-                {
-                    if (sx.SocketErrorCode == SocketError.Interrupted) break;
-                    if (sx.SocketErrorCode == SocketError.OperationAborted) break;
-                    if (_stopRequested) break;
-                    MozaLog.Debug($"[PitHouseUdp] poll socket error: {sx.SocketErrorCode}: {sx.Message}");
-                    continue;
-                }
-                catch (ObjectDisposedException)
-                {
-                    break;
-                }
-                if (!ready) continue;
-
-                IPEndPoint? remote = null;
-                byte[] datagram;
-                try
-                {
-                    var any = new IPEndPoint(IPAddress.Any, 0);
-                    datagram = udp.Receive(ref any);
-                    remote = any;
-                }
-                catch (SocketException sx)
-                {
-                    if (sx.SocketErrorCode == SocketError.Interrupted) break;
-                    if (sx.SocketErrorCode == SocketError.OperationAborted) break;
-                    if (_stopRequested) break;
-                    MozaLog.Debug($"[PitHouseUdp] receive socket error: {sx.SocketErrorCode}: {sx.Message}");
-                    continue;
-                }
-                catch (ObjectDisposedException)
-                {
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    if (_stopRequested) break;
-                    MozaLog.Warn($"[PitHouseUdp] receive failed: {ex.GetType().Name}: {ex.Message}");
-                    continue;
-                }
-
-                if (remote == null || datagram == null || datagram.Length == 0) continue;
-
-                try
-                {
-                    HandleDatagram(udp, remote, datagram);
-                }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[PitHouseUdp] handler threw: {ex.GetType().Name}: {ex.Message}");
-                    // No reply on error — RSF treats absence-of-reply as
-                    // "read failed", which is the closest available
-                    // signal to the client side.
-                }
-            }
-        }
-
-        private void HandleDatagram(UdpClient udp, IPEndPoint remote, byte[] datagram)
+        // No reply when a handler throws: RSF treats absence of a reply as "read
+        // failed", the closest signal the client has.
+        private protected override void HandleDatagram(UdpClient udp, IPEndPoint remote, byte[] datagram)
         {
             var sw = Stopwatch.StartNew();
 
@@ -401,17 +200,6 @@ namespace MozaPlugin.Sdk.PitHouseUdp
             }
             if ((n % UnknownLogEvery) != 1) return;
             MozaLog.Debug($"[PitHouseUdp] unknown PacketId {packetId} from {remote} (sample 1/{UnknownLogEvery})");
-        }
-
-        // must hold _stateGate
-        private void CleanupSocketLocked()
-        {
-            if (_udp != null)
-            {
-                try { _udp.Close(); } catch { /* swallow */ }
-                try { ((IDisposable)_udp).Dispose(); } catch { /* swallow */ }
-                _udp = null;
-            }
         }
     }
 }

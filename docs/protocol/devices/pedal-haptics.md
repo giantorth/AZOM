@@ -7,9 +7,9 @@ strongly to vibrate; the module only produces it.
 
 USB: VID `0x346E`, PID `0x002F`, CDC (a virtual serial port), 115200 8N1.
 
-Plugin implementation: `Protocol/MozaPedalHapticsProtocol.cs`,
-`Devices/PedalHaptics/`, `Integration/MozaPedalHapticsChannelsProvider.cs`,
-`Devices/Haptics/MozaPedalHapticsBridge.cs`, `UI/SettingsControl.PedalHaptics.cs`
+Plugin implementation: `Protocol/PedalHaptics/MozaPedalHapticsProtocol.cs`,
+`Devices/PedalHaptics/`, `Integration/ShakeIt/MozaPedalHapticsChannelsProvider.cs`,
+`Devices/Haptics/MozaPedalHapticsBridge.cs`, `UI/Pane/SettingsControl.PedalHaptics.cs`
 (S12 Haptics tab). Frame-level regression check:
 `tools/pedal-haptics-frame-check` (no capture, hardware or build needed).
 
@@ -193,7 +193,7 @@ group `0x0E` from `0x91` (`PD Linked:[T 1 B 1 C 1]`, per-pedal min/max/angle,
 `Sensor Dir`, `P-Sens raw`), while the base pipe never answered the `0x19`
 presence probe.
 
-The USB lane therefore carries a `RelayedPedalsLane` (`Devices/RelayedPedalsLane.cs`)
+The USB lane therefore carries a `RelayedPedalsLane` (`Devices/Common/RelayedPedalsLane.cs`)
 that probes `0x19` on the S12 pipe and, on the ACK, becomes `PedalsOwner` with its
 own device manager, retransmit tracker and prober — the same handling the
 Universal Hub pipe gets. The host→`0x19` direction through the S12 had not been
@@ -210,7 +210,7 @@ the brake bar at 100 % while the S12's HID went unread.
 
 ## How the plugin uses this
 
-**Options > S12 pedal haptics** picks what drives the unit:
+**Options › Haptics › Pedal haptics** picks what drives the unit:
 **Plugin S12 tab**, **ShakeIt per pedal** or **ShakeIt combined**
 (`PedalHapticsSource` + `PedalHapticsCombinedDevice`). ShakeIt is the default. Both sources
 write the same slots, so exactly one does: with the plugin tab chosen the
@@ -233,12 +233,12 @@ card's band. Settings are per profile (`MozaProfile.PedalHaptics`).
   **one enable frame carrying the pulse as its duration** — the unit stops it
   by itself, so no disable follows (`PostBurst`). Engine (4) and Road Texture (8)
   don't time out on duration, so those stream for the pulse length instead.
-- **Road Texture** carries a position. Its default is `AZOM.RoadPosition`:
+- **Road Texture** carries a position. Its default is `AzomPlugin.RoadPosition`:
   vertical acceleration, high-passed and centred on 50, since SimHub has no
   generic suspension-travel channel. The scale assumes m/s² and is unverified
   against a live replay.
 - Default triggers use SimHub's `ABSActive` / `TCActive` / `Gear` / pedal
-  positions and the plugin's `AZOM.WheelLockup` / `AZOM.WheelSlip` (0/1, the
+  positions and the plugin's `AzomPlugin.WheelLockup` / `AzomPlugin.WheelSlip` (0/1, the
   same detection as the mBooster Lockup / Wheel Spin — see "Wheel lock / spin
   source" in [mbooster.md](mbooster.md); 0 when the game gives no source).
   Every card starts disabled.

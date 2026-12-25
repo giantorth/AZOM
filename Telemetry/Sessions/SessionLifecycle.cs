@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Session open/close state machine for <see cref="TelemetrySender"/>:
@@ -206,7 +206,7 @@ namespace MozaPlugin.Telemetry.Sessions
         /// to co-exist with a concurrent PitHouse instance, but SimHub + PitHouse
         /// can't share the serial port anyway, and the burst of 96 close+open
         /// frames at 4ms pacing saturated the write queue for 4s. During that
-        /// window the <see cref="MozaPlugin.PollStatus"/> watchdog (2s interval,
+        /// window the <see cref="AzomPlugin.PollStatus"/> watchdog (2s interval,
         /// 3-miss threshold) would fire mid-handshake and reset the wheel state,
         /// looping forever before telemetry could start.
         ///
@@ -295,7 +295,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 {
                     if (cancel.IsCancellationRequested
                         || _sender.StateIsIdle || !_sender.ConnectionRef.IsConnected) return null;
-                    bool acked = TryCloseSession(port, CloseAckTimeoutMs);
+                    bool acked = TryCloseSession(port, CloseAckTimeoutMs, cancel);
                     anyAcked |= acked;
                     MozaLog.Debug(
                         $"[AZOM] SessionClose 0x{port:X2} {(acked ? "acked" : "no ack within " + CloseAckTimeoutMs + "ms")}{tag}");
@@ -333,7 +333,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 && !cancel.IsCancellationRequested && !_sender.StateIsIdle
                 && _sender.ConnectionRef.IsConnected)
             {
-                bool acked9 = TryCloseSession(0x09, CloseAckTimeoutMs);
+                bool acked9 = TryCloseSession(0x09, CloseAckTimeoutMs, cancel);
                 anyCloseAcked |= acked9;
                 MozaLog.Info(
                     "[AZOM] Forced sess=0x09 close (EMPTY configJson dashboard list) to " +
@@ -401,7 +401,7 @@ namespace MozaPlugin.Telemetry.Sessions
                     && !cancel.IsCancellationRequested && !_sender.StateIsIdle
                     && _sender.ConnectionRef.IsConnected)
                 {
-                    bool acked9b = TryCloseSession(0x09, CloseAckTimeoutMs);
+                    bool acked9b = TryCloseSession(0x09, CloseAckTimeoutMs, cancel);
                     MozaLog.Info(
                         "[AZOM] Forced sess=0x09 close (EMPTY configJson dashboard list, post-settle) " +
                         $"{(acked9b ? "(acked)" : "(no ack)")}");
@@ -412,10 +412,10 @@ namespace MozaPlugin.Telemetry.Sessions
             // an ack that lands after that open's own budget expired still
             // counts as its late ack.
             int mgmtAckGen0 = AckGen(MgmtSession);
-            byte mgmtPort = TryOpenSession(MgmtSession, OpenAckTimeoutMs);
+            byte mgmtPort = TryOpenSession(MgmtSession, OpenAckTimeoutMs, cancel);
             if (_sender.StateIsIdle || !_sender.ConnectionRef.IsConnected) return;
             int telemAckGen0 = AckGen(TelemSession);
-            byte telemetryPort = TryOpenSession(TelemSession, OpenAckTimeoutMs);
+            byte telemetryPort = TryOpenSession(TelemSession, OpenAckTimeoutMs, cancel);
 
             // Slow-bring-up hardware (CS-Pro on Universal Hub): wheel takes
             // 12-15 s to first ack a session-control frame after device-lock.
@@ -500,10 +500,10 @@ namespace MozaPlugin.Telemetry.Sessions
                         $"retrying sess=0x{MgmtSession:X2}/0x{TelemSession:X2} opens with " +
                         $"{WheelReadyRetryMs}ms budget");
                     if (_sender.ConnectionRef.IsConnected)
-                        mgmtPort = TryOpenSession(MgmtSession, WheelReadyRetryMs);
+                        mgmtPort = TryOpenSession(MgmtSession, WheelReadyRetryMs, cancel);
                     if (_sender.StateIsIdle || !_sender.ConnectionRef.IsConnected) return;
                     if (_sender.ConnectionRef.IsConnected)
-                        telemetryPort = TryOpenSession(TelemSession, WheelReadyRetryMs);
+                        telemetryPort = TryOpenSession(TelemSession, WheelReadyRetryMs, cancel);
                 }
                 else if (gotLateAck)
                 {
@@ -517,9 +517,9 @@ namespace MozaPlugin.Telemetry.Sessions
                     // never acks sess=0x01, so the mgmt retry will time out
                     // and we fall through to the MgmtSession default below.
                     if (mgmtPort == 0 && _sender.ConnectionRef.IsConnected)
-                        mgmtPort = TryOpenSession(MgmtSession, 1_000);
+                        mgmtPort = TryOpenSession(MgmtSession, 1_000, cancel);
                     if (telemetryPort == 0 && _sender.ConnectionRef.IsConnected)
-                        telemetryPort = TryOpenSession(TelemSession, 1_000);
+                        telemetryPort = TryOpenSession(TelemSession, 1_000, cancel);
                 }
                 else
                 {
@@ -540,16 +540,16 @@ namespace MozaPlugin.Telemetry.Sessions
                     {
                         if (cancel.IsCancellationRequested
                             || _sender.StateIsIdle || !_sender.ConnectionRef.IsConnected) return;
-                        bool ackedW = TryCloseSession(wport, CloseAckTimeoutMs);
+                        bool ackedW = TryCloseSession(wport, CloseAckTimeoutMs, cancel);
                         MozaLog.Debug(
                             $"[AZOM] SessionClose 0x{wport:X2} " +
                             $"{(ackedW ? "acked" : "no ack within " + CloseAckTimeoutMs + "ms")} (wide escalation)");
                     }
                     if (_sender.ConnectionRef.IsConnected)
-                        mgmtPort = TryOpenSession(MgmtSession, OpenAckTimeoutMs);
+                        mgmtPort = TryOpenSession(MgmtSession, OpenAckTimeoutMs, cancel);
                     if (_sender.StateIsIdle || !_sender.ConnectionRef.IsConnected) return;
                     if (_sender.ConnectionRef.IsConnected)
-                        telemetryPort = TryOpenSession(TelemSession, OpenAckTimeoutMs);
+                        telemetryPort = TryOpenSession(TelemSession, OpenAckTimeoutMs, cancel);
                 }
             }
 
@@ -579,7 +579,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 {
                     if (cancel.IsCancellationRequested
                         || _sender.StateIsIdle || !_sender.ConnectionRef.IsConnected) return;
-                    telemetryPort = TryOpenSession(TelemSession, TelemOpenRetryBudgetMs);
+                    telemetryPort = TryOpenSession(TelemSession, TelemOpenRetryBudgetMs, cancel);
                     MozaLog.Debug(
                         $"[AZOM] Telem open retry round {round}/{TelemOpenRetryRounds}: " +
                         $"{(telemetryPort != 0 ? "acked" : "no ack")}");
@@ -603,7 +603,7 @@ namespace MozaPlugin.Telemetry.Sessions
             // and SendTierDefinition (Math.Max(2, seq+1)) produce
             // correct first-use values.
             // Under the seq lock for consistency with the tick-thread writers.
-            lock (_sender._session02SeqLock) { _sender._session02OutboundSeq = TelemSession + 1; } // port=2 → first data seq=3
+            lock (_sender.Session02Seq.Lock) { _sender.Session02Seq.Next = TelemSession + 1; } // port=2 → first data seq=3
 
             if (telemetryPort != 0)
             {
@@ -648,13 +648,20 @@ namespace MozaPlugin.Telemetry.Sessions
         /// for diagnostic logging but not used to gate the open — firmware
         /// variants legitimately echo non-matching seqs and rejecting those
         /// breaks disable+re-enable recovery in the field.
+        ///
+        /// The ack window starts once the frame is on the wire (see
+        /// <see cref="SendAndAwaitWire"/>).
         /// </summary>
-        internal byte TryOpenSession(byte session, int timeoutMs)
+        internal byte TryOpenSession(byte session, int timeoutMs, CancellationToken cancel)
         {
             try { _ackReceived.Reset(); } catch (ObjectDisposedException) { return 0; }
             int gen0 = AckGen(session);
 
-            SendSessionOpen(session, session);
+            if (!SendAndAwaitWire(BuildSessionOpenFrame(session, session), "OpenSession", session, cancel))
+                return 0;
+            // Re-base at wire time: stale keepalives acked while the open sat
+            // queued must not seed the fresh generation's baseline.
+            ResetContigAck(session);
 
             if (!WaitForAck(session, gen0, timeoutMs, "OpenSession")) return 0;
             int gotAckSeq = Volatile.Read(ref _ackSeqBySession[session]);
@@ -705,15 +712,57 @@ namespace MozaPlugin.Telemetry.Sessions
         /// Best-effort: a timeout is NOT fatal. Callers proceed with the
         /// subsequent open regardless; firmwares that omit close-acks
         /// degrade to the prior blind-blast behavior.
+        ///
+        /// The ack window starts once the frame is on the wire (see
+        /// <see cref="SendAndAwaitWire"/>). An ack that lands while it is still
+        /// queued counts: the wheel acks closes only for sessions it still holds.
         /// </summary>
-        internal bool TryCloseSession(byte session, int timeoutMs)
+        internal bool TryCloseSession(byte session, int timeoutMs, CancellationToken cancel)
         {
             try { _ackReceived.Reset(); } catch (ObjectDisposedException) { return false; }
             int gen0 = AckGen(session);
 
-            SendSessionClose(session);
+            if (!SendAndAwaitWire(BuildSessionCloseFrame(session), "SessionClose", session, cancel))
+                return false;
 
             return WaitForAck(session, gen0, timeoutMs, null);
+        }
+
+        // Liveness cap on the wire wait only; a cold-start backlog drains in a few
+        // seconds (3.5 s in bundle C2PFR74Y).
+        private const int WireWaitCapMs = 10_000;
+        private const int WireWaitSliceMs = 50;
+        private const int WireWaitLogMs = 250;
+
+        /// <summary>
+        /// Queue an ack-timed session-control frame on the paced FIFO (so it keeps
+        /// its order against queued session traffic) and block until it is written.
+        /// At cold start the FIFO can sit seconds behind the connect-time settings
+        /// burst: an ack window started at enqueue expires before the frame is sent,
+        /// so a stale wheel's close-acks miss the settle in ProbeAndOpenSessions and
+        /// land in the next open's window instead. False if the frame was discarded
+        /// or the start abandoned.
+        /// </summary>
+        private bool SendAndAwaitWire(byte[] frame, string what, byte session, CancellationToken cancel)
+        {
+            var written = _sender.ConnectionRef.SendTracked(frame);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (!written.Wait(WireWaitSliceMs))
+            {
+                if (cancel.IsCancellationRequested
+                    || _sender.StateIsIdle || !_sender.ConnectionRef.IsConnected) return false;
+                if (sw.ElapsedMilliseconds >= WireWaitCapMs)
+                {
+                    MozaLog.Warn(
+                        $"[AZOM] {what} 0x{session:X2} still queued after {WireWaitCapMs}ms — " +
+                        "starting its ack window anyway");
+                    return true;
+                }
+            }
+            if (!written.Result) return false;
+            if (sw.ElapsedMilliseconds >= WireWaitLogMs)
+                MozaLog.Debug($"[AZOM] {what} 0x{session:X2} waited {sw.ElapsedMilliseconds}ms in the write queue");
+            return true;
         }
 
         /// <summary>
@@ -723,45 +772,26 @@ namespace MozaPlugin.Telemetry.Sessions
         /// </summary>
         internal void SendSessionClose(byte session)
         {
-            // Length byte is the payload count (cmd + data, not incl. group/dev/cksum).
-            // Payload is 6 bytes: 7C 00 <session> 00 <ack_lo> <ack_hi>. Must match
-            // len=6 — a shorter frame with len=6 caused the wheel/sim to over-read
-            // and corrupt the next frame in the stream, breaking the read loop.
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x06,
-                // Target the active dashboard device (wheel 0x17 / CM2 0x14|0x12),
-                // matching SendSessionOpen — closing on the wheel left a CM2's
-                // stale sessions open and spammed the wheel with rejected cmds.
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x00,          // type=0x00 (end marker)
-                0x00, 0x00,             // ack_seq = 0 (LE)
-                0x00                    // checksum placeholder
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
-            _sender.ConnectionRef.Send(frame);
+            _sender.ConnectionRef.Send(BuildSessionCloseFrame(session));
         }
+
+        // 7C 00 <session> 00 00 00 — len 6: a shorter frame declaring len 6 made the
+        // wheel/sim over-read into the next frame and break the read loop. Targets
+        // the active dashboard device (wheel 0x17 / CM2 0x14|0x12), as
+        // SendSessionOpen does — closing on the wheel left a CM2's stale sessions open.
+        private byte[] BuildSessionCloseFrame(byte session)
+            => SessionFrames.End(_sender.TargetDeviceId, session, 0);
 
         internal void SendSessionOpen(byte session, byte port)
         {
             // Fresh seq generation incoming — clear the gap-aware contiguous
             // ack baseline so the re-opened session re-bases cleanly.
             ResetContigAck(session);
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x81,          // session byte + type (channel open)
-                port, 0x00,             // seq = port (LE)
-                port, 0x00,             // session_id = port (LE)
-                0xFD, 0x02,             // receive_window = 765 (LE)
-                0x00                    // checksum placeholder
-            };
-            frame[14] = MozaProtocol.CalculateWireChecksum(frame);
-            _sender.ConnectionRef.Send(frame);
+            _sender.ConnectionRef.Send(BuildSessionOpenFrame(session, port));
         }
+
+        private byte[] BuildSessionOpenFrame(byte session, byte port)
+            => SessionFrames.Open(_sender.TargetDeviceId, session, port);
 
         /// <summary>
         /// Send the paired PORT-OPEN + FT-ACTIVATE control frames that make the
@@ -776,31 +806,8 @@ namespace MozaPlugin.Telemetry.Sessions
         /// </summary>
         internal void SendFileTransferActivate(byte ftSession)
         {
-            var portOpen = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x27, 0x0F, 0x80,
-                0x05, 0x00,             // port 5
-                0x03, 0x00,             // session 3
-                0xFE, 0x01,
-                0x00                    // checksum placeholder
-            };
-            portOpen[14] = MozaProtocol.CalculateWireChecksum(portOpen);
-            _sender.ConnectionRef.Send(portOpen);
-
-            var ftActivate = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x23, 0x46, 0x80,
-                (byte)(ftSession + 2), 0x00,
-                ftSession, 0x00,
-                0xFE, 0x01,
-                0x00                    // checksum placeholder
-            };
-            ftActivate[14] = MozaProtocol.CalculateWireChecksum(ftActivate);
-            _sender.ConnectionRef.Send(ftActivate);
+            _sender.ConnectionRef.Send(SessionFrames.PortOpen(_sender.TargetDeviceId, 0x05, 0x03));
+            _sender.ConnectionRef.Send(SessionFrames.PortActivate(_sender.TargetDeviceId, (byte)(ftSession + 2), ftSession));
         }
 
         internal void SendSessionAck(byte session, ushort ackSeq)
@@ -814,17 +821,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 Interlocked.Increment(ref _suppressedAckCount);
                 return;
             }
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x05,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0xFC, 0x00,
-                session,
-                (byte)(ackSeq & 0xFF),
-                (byte)(ackSeq >> 8),
-                0x00
-            };
-            frame[9] = MozaProtocol.CalculateWireChecksum(frame);
+            var frame = SessionFrames.Ack(_sender.TargetDeviceId, session, ackSeq);
             // Priority lane: acks must not get buried behind tier-def bursts in
             // the one-shot FIFO. Wheel times out sessions whose acks lag past
             // ~1 s and silently drops them (observed root cause of issue #43
@@ -852,36 +849,13 @@ namespace MozaPlugin.Telemetry.Sessions
         /// seq hole that pins the wheel's cumulative ack forever).</returns>
         internal byte[] SendSessionPrime(byte session, ushort seq)
         {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x01,                  // type=0x01 (data chunk)
-                (byte)(seq & 0xFF),
-                (byte)(seq >> 8),
-                0x00, 0x00,                     // ack_seq = 0
-                0x00, 0x00,                     // 2 bytes of empty data (matches Pithouse)
-                0x00                            // checksum placeholder
-            };
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
+            // Data chunk with ack_seq 0 + 2 empty data bytes (matches Pithouse).
+            var frame = SessionFrames.Data(_sender.TargetDeviceId, session, seq, new byte[4]);
             _sender.ConnectionRef.Send(frame);
             return frame;
         }
 
         internal void SendSessionEnd(byte session, ushort seq)
-        {
-            var end = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x06,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x00,
-                session, 0x00,
-                (byte)(seq & 0xFF), (byte)((seq >> 8) & 0xFF),
-                0x00
-            };
-            end[end.Length - 1] = MozaProtocol.CalculateWireChecksum(end);
-            _sender.ConnectionRef.Send(end);
-        }
+            => _sender.ConnectionRef.Send(SessionFrames.End(_sender.TargetDeviceId, session, seq));
     }
 }

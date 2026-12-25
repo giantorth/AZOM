@@ -1,0 +1,270 @@
+<UserControl x:Class="Azom.UI.PluginBanners"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:MozaControls"
+             xmlns:res="clr-namespace:Azom.Resources"
+             xmlns:ui="clr-namespace:Azom.UI">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Unified cross-page banner stack: status hints + update notification +
+         SDK nudge. Self-refreshing (see PluginBanners.xaml.cs); each element
+         collapses independently, so the whole control is zero-height when
+         nothing is active. Hosted at the top of the plugin pane and every
+         SimHub device page. The host supplies the outer horizontal margin. -->
+    <StackPanel>
+
+        <!-- 0. AZOM 1.x (MozaPlugin.dll) is loaded alongside this session: a
+             SimHub restart finishes the switch. Driven by PluginBanners.xaml.cs
+             (Integration/Legacy/LegacyPlugin.cs). -->
+        <Border x:Name="LegacyPluginBanner"
+                Visibility="Collapsed" Margin="0,8,0,0"
+                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+                Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static res:Strings.Banner_AzomSwitchRestart}"
+                               FontFamily="{StaticResource FontUi}" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource CyanBrush}"
+                               TextWrapping="Wrap"/>
+                    <TextBlock x:Name="LegacyPluginBannerErrorText"
+                               Style="{StaticResource MutedHintText}"
+                               TextWrapping="Wrap" Visibility="Collapsed" Margin="0,2,0,0"/>
+                </StackPanel>
+                <Button x:Name="LegacyPluginRestartButton" Grid.Column="1"
+                        VerticalAlignment="Center" Margin="12,0,0,0"
+                        Content="{x:Static res:Strings.Button_RestartSimHub}"
+                        Click="LegacyPluginRestart_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- 0b. A wheelbase of another torque is attached: rescale every profile's
+             Game FFB Strength, or keep it (BaseFfbRescale). -->
+        <Border x:Name="NewBaseBanner"
+                Visibility="Collapsed" Margin="0,8,0,0"
+                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+                Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" x:Name="NewBaseBannerText"
+                           FontFamily="{StaticResource FontUi}" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource CyanBrush}"
+                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Content="{x:Static res:Strings.Button_Rescale}"
+                            Click="NewBaseRescale_Click" Margin="0,0,8,0"/>
+                    <Button Content="{x:Static res:Strings.Button_Cancel}"
+                            Click="NewBaseCancel_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 1. Status-hint banners (port-locked, restart-required,
+             profile-not-added, telemetry parked/degraded). -->
+        <ItemsControl x:Name="HintList" KeyboardNavigation.TabNavigation="None">
+            <ItemsControl.Style>
+                <Style TargetType="ItemsControl">
+                    <Style.Triggers>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ItemsControl.Style>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type ui:StatusHint}">
+                    <Border Style="{StaticResource BannerBorder}" Margin="0,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold"
+                                       Foreground="#FFD7A0"/>
+                            <TextBlock Text="{Binding Body}" Foreground="#FFD7A0"
+                                       TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            <!-- Restart button: only the device-definition-deployed
+                                 banner shows it (ShowRestartButton). Wired to
+                                 AzomPlugin.RestartSimHub() via HintRestart_Click. -->
+                            <Button Content="{x:Static res:Strings.Button_RestartSimHub}"
+                                    Click="HintRestart_Click"
+                                    HorizontalAlignment="Left" Margin="0,8,0,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource MozaButton}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShowRestartButton}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- 1b. Plugin pane only: the device hints above moved to its Status tab;
+             this line counts the devices needing attention and opens the tab. -->
+        <Border x:Name="StatusSummaryBanner" Style="{StaticResource BannerBorder}"
+                Margin="0,8,0,0" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StatusSummaryText" Grid.Column="0" FontWeight="Bold"
+                           Foreground="#FFD7A0" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Style="{StaticResource MozaButton}"
+                        Content="{x:Static res:Strings.Button_ViewStatus}"
+                        Click="StatusSummaryOpen_Click"
+                        VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- 2. Update notification banner: newer release available (or an
+             install pending a restart). Dismiss hides that version; the full
+             controls (channel, skip, check-now, notes) live on the plugin
+             pane's Updates tab. Driven by PluginBanners.xaml.cs. -->
+        <!-- Host collapses while the pane's Updates tab shows its own banner. -->
+        <Grid x:Name="HeaderUpdateHost">
+            <Border x:Name="HeaderUpdateBanner"
+                    Visibility="Collapsed"
+                    Margin="0,8,0,0"
+                    BorderBrush="{StaticResource CyanBrush}"
+                    BorderThickness="1"
+                    Background="{StaticResource BgDeepBrush}"
+                    CornerRadius="4"
+                    Padding="12,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock x:Name="HeaderUpdateBannerText"
+                                   FontFamily="{StaticResource FontUi}"
+                                   FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource CyanBrush}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock x:Name="HeaderUpdateBannerProgressText"
+                                   Style="{StaticResource MutedHintText}"
+                                   TextWrapping="Wrap"
+                                   Visibility="Collapsed"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button x:Name="HeaderUpdateInstallButton"
+                                Content="{x:Static res:Strings.Button_InstallUpdate}"
+                                Click="HeaderUpdateInstall_Click"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="HeaderUpdateRestartButton"
+                                Content="{x:Static res:Strings.Button_RestartSimHub}"
+                                Click="HeaderUpdateRestart_Click"
+                                Visibility="Collapsed"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="HeaderUpdateNotesButton"
+                                Content="{x:Static res:Strings.Button_OpenReleaseNotes}"
+                                Click="HeaderUpdateNotes_Click"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="HeaderUpdateDismissButton"
+                                Content="{x:Static res:Strings.Button_DismissUpdate}"
+                                Click="HeaderUpdateDismiss_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 3. One-time nudge for users without SDK support enabled. Dismissal
+             is persisted (SdkPromptDismissed). Driven by PluginBanners.xaml.cs.
+             The Configure button navigates to the plugin pane's Options tab
+             (where the SDK toggles live) and is hidden on device pages. -->
+        <Border x:Name="SdkPromptBanner"
+                Visibility="Collapsed" Margin="0,8,0,0"
+                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+                Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{x:Static res:Strings.Banner_SdkSuggestionText}"
+                           FontFamily="{StaticResource FontUi}" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource CyanBrush}"
+                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button x:Name="SdkPromptConfigureButton"
+                            Content="{x:Static res:Strings.Button_ConfigureSdk}"
+                            Click="SdkPromptConfigure_Click" Margin="0,0,8,0"/>
+                    <Button x:Name="SdkPromptDismissButton"
+                            Content="{x:Static res:Strings.Button_Dismiss}"
+                            Click="SdkPromptDismiss_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 4. One-time notice that the pre-1.6 "Wheelbase LFE haptics" device was
+             folded into the model-named wheelbase device. Shown while
+             LegacyLfeMigrationPending; cleared by the import itself (see
+             MozaBaseDeviceExtension.TryImportLegacySettings) or by Dismiss. -->
+        <Border x:Name="LegacyLfeBanner"
+                Visibility="Collapsed" Margin="0,8,0,0"
+                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+                Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{x:Static res:Strings.Banner_LegacyLfeMigrated_Body}"
+                           FontFamily="{StaticResource FontUi}" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource CyanBrush}"
+                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" x:Name="LegacyLfeDismissButton"
+                        Content="{x:Static res:Strings.Button_Dismiss}"
+                        VerticalAlignment="Center" Margin="12,0,0,0"
+                        Click="LegacyLfeDismiss_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- 5. A generated SimHub dashboard has a new version, but the installed
+             copy was saved in Dash Studio since (DashTemplateInstaller.PendingNames). -->
+        <Border x:Name="DashUpdateBanner"
+                Visibility="Collapsed" Margin="0,8,0,0"
+                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+                Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" x:Name="DashUpdateBannerText"
+                           FontFamily="{StaticResource FontUi}" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource CyanBrush}"
+                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Content="{x:Static res:Strings.Button_InstallUpdate}"
+                            Click="DashUpdateInstall_Click" Margin="0,0,8,0"/>
+                    <Button Content="{x:Static res:Strings.Button_Dismiss}"
+                            Click="DashUpdateDismiss_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+    </StackPanel>
+</UserControl>

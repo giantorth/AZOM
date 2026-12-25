@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Azom.Devices.Haptics;
+using Azom.Settings;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Shared bounds for the Pedal Feel "Start/End of Travel (mm)" range
@@ -39,12 +41,17 @@ namespace MozaPlugin.Devices.MBooster
         // Pit House's 37kg.
         public const float ActiveMaxForceMinKg = 0f;
         public const float ActiveMaxForceMaxKg = 200f;
+        // Max Force slider ceiling while the pedal's Max box is off.
+        public const float CappedMaxForceKg = 50f;
         public const float ActiveDeadzoneMinKg = 0f;
         public const float ActiveDeadzoneMaxKg = 37f;
         public const float PassiveMaxForceMinKg = 4f;
         public const float PassiveMaxForceMaxKg = 20f;
         public const float PassiveDeadzoneMinKg = 0f;
         public const float PassiveDeadzoneMaxKg = 8f;
+        // Deadzone is kept to 0.01 kg (the wire steps 200/65536 ≈ 0.003 kg);
+        // its box shows 0.1.
+        public const int DeadzoneDecimals = 2;
 
         /// <summary>
         /// Max Force / Deadzone bounds for one pedal. Active/passive is the
@@ -117,8 +124,7 @@ namespace MozaPlugin.Devices.MBooster
 
         // Bite Point's Trigger Input Level slider bounds — full 0-100%
         // range, unlike Threshold's 50-100%: a clutch's bite point can sit
-        // anywhere across the pedal's travel depending on the car. See
-        // MBoosterEffectWorker.UpdateBitePointRequest.
+        // anywhere across the pedal's travel depending on the car.
         public const float BitePointTriggerMinPct = 0f;
         public const float BitePointTriggerMaxPct = 100f;
 
@@ -144,6 +150,10 @@ namespace MozaPlugin.Devices.MBooster
         public const int BitePointPulseRateMaxHz = 25;
         public const int BitePointPulseRateDefaultHz = 10;
 
+        // Segment effects' judder rate: the 50 Hz frame stream still shapes a
+        // stick-slip cycle at 20 Hz.
+        public const int SegmentJudderRateMaxHz = 20;
+
         // Automatic bite point (MBoosterAutoBiteCurve): the peak's half-width
         // in pedal travel (%), and the force before it, after it and at the end
         // of travel (% of the Deadzone→Max Force span).
@@ -152,16 +162,30 @@ namespace MozaPlugin.Devices.MBooster
         public const int AutoBiteWidthDefaultPct = 8;
         public const int AutoBiteBeforeDefaultPct = 50;
         public const int AutoBiteAfterDefaultPct = 40;
-        public const int AutoBiteEndDefaultPct = 40;
+        // Full force at the floor: it is what pushes the pedal back up.
+        public const int AutoBiteEndDefaultPct = 100;
+        // Manual's bite point (travel %) when picked with no calibrated one to start from.
+        public const int AutoBiteManualDefaultPct = 50;
+
+        // Top of Bite Point's Engine RPM tone: Engine's hardware-safe top on the same wire frame.
+        public const float BitePointRpmFreqMaxHz = EngineFreqMaxHz;
+
+        // Bite Point's RPM fraction bounds: the share (%) of the engine's
+        // revolutions per second its Engine RPM tone plays.
+        public const int BitePointRpmFractionMinPct = 1;
+        public const int BitePointRpmFractionMaxPct = 100;
+        public const int BitePointRpmFractionDefaultPct = 100;
 
         /// <summary>
-        /// The ripple rate a Bite Point with no Pulse rate set plays: before the
-        /// setting existed the ripple ran at the tone frequency but was only
-        /// sampled every 20 ms, so it played the beat against 50 Hz (40 Hz → -10).
-        /// Signed, so untouched profiles reproduce that output exactly.
+        /// A Bite Point's tone, unclamped: with Engine RPM <paramref name="rpmFractionPct"/>
+        /// of the engine's revolutions per second while it runs, else <paramref name="fixedHz"/>.
         /// </summary>
-        public static double BitePointLegacyPulseRateHz(double toneHz) =>
-            toneHz - 50.0 * Math.Round(toneHz / 50.0);
+        public static double BitePointToneHz(MBoosterBitePointFrequencyMode mode, double fixedHz, double rpm, int rpmFractionPct)
+        {
+            if (mode != MBoosterBitePointFrequencyMode.EngineRpm || !(rpm >= EngineVibrationMath.EngineOffRpm)) return fixedHz;
+            int pct = Math.Max(BitePointRpmFractionMinPct, Math.Min(BitePointRpmFractionMaxPct, rpmFractionPct));
+            return EngineVibrationMath.RevolutionsPerSecond(rpm) * pct / 100.0;
+        }
 
         // Brake Fade's Onset / Maximum Fade Temperature bounds, °C
         // (MBoosterTelemetrySnapshot.BrakeTempC's unit) — see
@@ -266,7 +290,7 @@ namespace MozaPlugin.Devices.MBooster
         // the output curve is now HardwareCurveY. Pedal Feel (InputCurveY)
         // is a REAL hardware write, populating
         // mbooster-brake-feelcurve-1..6 (cmdId 0xAB selectors 0x08-0x0D) —
-        // see MozaMBoosterRegistry.ComputeFeelCurveY and
+        // see MBoosterCurveMath.ComputeFeelCurveY and
         // MBoosterDeviceController.PushFeelCurveResync. See
         // docs/protocol/devices/mbooster.md "Sim Input Mapping" / "Pedal Feel".
         // Pedal Feel's 6 draggable nodes sit between the (0,0) Deadzone point
@@ -322,9 +346,18 @@ namespace MozaPlugin.Devices.MBooster
         RoadTexture     = 1 << 5,
         Lockup          = 1 << 6,
         Threshold       = 1 << 7,
-        BitePoint       = 1 << 8,
         GForce          = 1 << 9,
         BrakeFade       = 1 << 10,
+        SegmentEffects  = 1 << 11,
+    }
+
+    /// <summary>Where a Bite Point's tone comes from, in the ShakeIt effect and the Pedal Feel segment effects.</summary>
+    public enum MBoosterBitePointFrequencyMode
+    {
+        // The set Frequency.
+        Fixed,
+        // A share of the engine's revolutions per second while it runs, else the set Frequency.
+        EngineRpm,
     }
 
     /// <summary>
@@ -390,37 +423,7 @@ namespace MozaPlugin.Devices.MBooster
         // fixed 30-point hysteresis gap before it re-arms. Default 60 exactly
         // reproduces Threshold's original verified trigger point. See
         // MBoosterEffectWorker.UpdateThresholdRequest.
-        // Bite Point (Clutch-only): 0..100 (BitePointTriggerMinPct/MaxPct) —
-        // the fallback bite point when no calibration is used; the pulse plays
-        // within BitePointWidthPct of it (MBoosterBitePointTrigger).
         public int TriggerLevelPct { get; set; } = 60;
-
-        // Bite Point-only: trigger at the current game's calibrated bite point
-        // when one exists, else at TriggerLevelPct (the fallback).
-        public bool UseCalibratedBitePoint { get; set; } = true;
-
-        // Bite Point-only: clutch travel (%) either side of the bite point that
-        // triggers the pulse (MBoosterUiConstants.BitePointWidthMinPct/MaxPct).
-        public int BitePointWidthPct { get; set; } = MBoosterUiConstants.BitePointWidthDefaultPct;
-
-        // Bite Point-only: shortest and longest pulse, ms
-        // (MBoosterUiConstants.BitePointMin/MaxLength*; see MBoosterBitePointTrigger).
-        public int BitePointMinLengthMs { get; set; } = MBoosterUiConstants.BitePointMinLengthDefaultMs;
-        public int BitePointMaxLengthMs { get; set; } = MBoosterUiConstants.BitePointMaxLengthDefaultMs;
-
-        // Bite Point-only: fire ahead of a fast clutch after a touch
-        // (MBoosterBitePointTrigger).
-        public bool BitePointPredict { get; set; }
-
-        // Bite Point-only: Smoothness ripple rate, Hz (MBoosterUiConstants
-        // .BitePointPulseRateMinHz/MaxHz). Null = never set: derived from
-        // FrequencyHz the way the ripple always played
-        // (MBoosterUiConstants.BitePointLegacyPulseRateHz).
-        public float? BitePointPulseRateHz { get; set; }
-
-        // Bite Point-only: fire passing the bite point pressing, releasing or
-        // both (MBoosterBitePointTrigger).
-        public MBoosterBitePointDirection BitePointDirection { get; set; } = MBoosterBitePointDirection.Both;
 
         // Threshold-only, 0..100 — how much the pulse fades after its
         // initial burst. Generalizes MBoosterEffectSynthesizer
@@ -485,34 +488,7 @@ namespace MozaPlugin.Devices.MBooster
         // percentage is sent straight to the device every frame.
         public int ResponseSpeedPct { get; set; } = 50;
 
-        public MBoosterEffectSettings Clone() =>
-            new MBoosterEffectSettings
-            {
-                Enabled = Enabled,
-                IntensityPct = IntensityPct,
-                FrequencyHz = FrequencyHz,
-                SmoothnessPct = SmoothnessPct,
-                GainPct = GainPct,
-                TriggerLevelPct = TriggerLevelPct,
-                UseCalibratedBitePoint = UseCalibratedBitePoint,
-                BitePointWidthPct = BitePointWidthPct,
-                BitePointMinLengthMs = BitePointMinLengthMs,
-                BitePointMaxLengthMs = BitePointMaxLengthMs,
-                BitePointPredict = BitePointPredict,
-                BitePointPulseRateHz = BitePointPulseRateHz,
-                BitePointDirection = BitePointDirection,
-                DecayPct = DecayPct,
-                BrakeFadeOnsetC = BrakeFadeOnsetC,
-                BrakeFadeFullC = BrakeFadeFullC,
-                BrakeFadeAddedTravelMm = BrakeFadeAddedTravelMm,
-                BrakeFadeAddedThresholdPct = BrakeFadeAddedThresholdPct,
-                BrakeFadeSourceFormula = BrakeFadeSourceFormula,
-                BrakeFadeUpdateSec = BrakeFadeUpdateSec,
-                VibrateOnNeutral = VibrateOnNeutral,
-                DebounceMs = DebounceMs,
-                MaxTravelMm = MaxTravelMm,
-                ResponseSpeedPct = ResponseSpeedPct,
-            };
+        public MBoosterEffectSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -565,21 +541,7 @@ namespace MozaPlugin.Devices.MBooster
         // Pit House's own factory-enabled state.
         public bool DampingEnabled { get; set; } = true;
 
-        public MBoosterSegmentedDampingSettings Clone() =>
-            new MBoosterSegmentedDampingSettings
-            {
-                Divider1Pressed = Divider1Pressed,
-                Divider2Pressed = Divider2Pressed,
-                Seg1Pressed = Seg1Pressed,
-                Seg2Pressed = Seg2Pressed,
-                Seg3Pressed = Seg3Pressed,
-                Divider1Released = Divider1Released,
-                Divider2Released = Divider2Released,
-                Seg1Released = Seg1Released,
-                Seg2Released = Seg2Released,
-                Seg3Released = Seg3Released,
-                DampingEnabled = DampingEnabled,
-            };
+        public MBoosterSegmentedDampingSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -590,7 +552,7 @@ namespace MozaPlugin.Devices.MBooster
     /// the already-verified Engine (effect type 4) frame shape — see
     /// MBoosterEffectWorker.ProcessCustomEffect. <see cref="Formula"/> is
     /// evaluated once per tick via the same SimHub NCalc engine the
-    /// telemetry channel-mapper uses (Telemetry/NCalcExpressionEvaluator.cs)
+    /// telemetry channel-mapper uses (Telemetry/Properties/NCalcExpressionEvaluator.cs)
     /// — either a bare SimHub property path (e.g. <c>SpeedKmh</c>) or a full
     /// <c>[prop]</c> NCalc formula.
     /// </summary>
@@ -606,7 +568,7 @@ namespace MozaPlugin.Devices.MBooster
         public bool Enabled { get; set; } = false;
 
         // A SimHub property path or NCalc formula — see
-        // Telemetry/NCalcExpressionEvaluator.LooksLikeExpression.
+        // Telemetry/Properties/NCalcExpressionEvaluator.LooksLikeExpression.
         public string Formula { get; set; } = "";
 
         // Optional trigger gate: when true, the effect vibrates at a fixed
@@ -622,18 +584,7 @@ namespace MozaPlugin.Devices.MBooster
         public float FrequencyHz { get; set; } = 50;
         public int IntensityPct { get; set; } = 50; // 0..100
 
-        public MBoosterCustomEffect Clone() =>
-            new MBoosterCustomEffect
-            {
-                Id = Id,
-                Name = Name,
-                Enabled = Enabled,
-                Formula = Formula,
-                ThresholdEnabled = ThresholdEnabled,
-                Threshold = Threshold,
-                FrequencyHz = FrequencyHz,
-                IntensityPct = IntensityPct,
-            };
+        public MBoosterCustomEffect Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -657,9 +608,6 @@ namespace MozaPlugin.Devices.MBooster
         MBoosterEffectSettings WheelSpin { get; set; }
         MBoosterEffectSettings GearShift { get; set; }
         MBoosterEffectSettings GForce { get; set; }
-        // Clutch-only — see MBoosterEffectWorker.UpdateBitePointRequest and
-        // MBoosterUiConstants.BitePointTriggerMinPct/MaxPct/FreqMinHz/MaxHz.
-        MBoosterEffectSettings BitePoint { get; set; }
         System.Collections.Generic.List<MBoosterCustomEffect> CustomEffects { get; set; }
     }
 
@@ -692,6 +640,9 @@ namespace MozaPlugin.Devices.MBooster
         float InputCurveEndY { get; set; }
         float DeadzoneKg { get; set; }
         float MaxForceKg { get; set; }
+        // The Max box beside Max Force; null = never set, see
+        // MBoosterCurveMath.IsMaxForceUncapped.
+        bool? MaxForceUncapped { get; set; }
         float TravelStartMm { get; set; }
         float TravelEndMm { get; set; }
         float EndstopFrontStiffness { get; set; }
@@ -706,6 +657,8 @@ namespace MozaPlugin.Devices.MBooster
         MBoosterSegmentedDampingSettings SegmentedDamping { get; set; }
         // Automatic bite point Pedal Feel; null = never set.
         MBoosterAutoBiteFeel? AutoBiteFeel { get; set; }
+        // Effects set on segments of the Pedal Feel graph; null = none ever set.
+        List<MBoosterSegmentEffect>? SegmentEffects { get; set; }
         // Sim Input Mapping start follows the Pedal Feel Deadzone.
         bool AutoDeadzone { get; set; }
     }
@@ -745,6 +698,7 @@ namespace MozaPlugin.Devices.MBooster
         public float InputCurveEndY { get; set; } = -1;
         public float DeadzoneKg { get; set; } = -1;
         public float MaxForceKg { get; set; } = -1;
+        public bool? MaxForceUncapped { get; set; } = null;
         public float TravelStartMm { get; set; } = -1;
         public float TravelEndMm { get; set; } = -1;
         public float EndstopFrontStiffness { get; set; } = -1;
@@ -758,6 +712,8 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterSegmentedDampingSettings SegmentedDamping { get; set; } = new MBoosterSegmentedDampingSettings();
         // See MBoosterDeviceSettings.AutoBiteFeel.
         public MBoosterAutoBiteFeel? AutoBiteFeel { get; set; } = null;
+        // See MBoosterDeviceSettings.SegmentEffects.
+        public List<MBoosterSegmentEffect>? SegmentEffects { get; set; } = null;
         // See MBoosterDeviceSettings.AutoDeadzone.
         public bool AutoDeadzone { get; set; }
 
@@ -771,50 +727,9 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterEffectSettings WheelSpin { get; set; } = new MBoosterEffectSettings { FrequencyHz = 30 };
         public MBoosterEffectSettings GearShift { get; set; } = new MBoosterEffectSettings { FrequencyHz = 22 };
         public MBoosterEffectSettings GForce { get; set; } = new MBoosterEffectSettings { MaxTravelMm = 10, ResponseSpeedPct = 50 };
-        // Clutch-only — see MBoosterDeviceSettings.BitePoint for the field
-        // rationale (same defaults).
-        public MBoosterEffectSettings BitePoint { get; set; } = new MBoosterEffectSettings { FrequencyHz = 40, TriggerLevelPct = 50, SmoothnessPct = 100 };
         public List<MBoosterCustomEffect> CustomEffects { get; set; } = new List<MBoosterCustomEffect>();
 
-        public MBoosterPedalSettings Clone() =>
-            new MBoosterPedalSettings
-            {
-                Direction = Direction,
-                Min = Min,
-                Max = Max,
-                CurveY = CurveY == null ? null : (float[])CurveY.Clone(),
-                CurveX = CurveX == null ? null : (float[])CurveX.Clone(),
-                HardwareCurveY = HardwareCurveY == null ? null : (float[])HardwareCurveY.Clone(),
-                SensorOutputRatioPct = SensorOutputRatioPct,
-                MaxThresholdKg = MaxThresholdKg,
-                InputCurveY = InputCurveY == null ? null : (float[])InputCurveY.Clone(),
-                InputCurveX = InputCurveX == null ? null : (float[])InputCurveX.Clone(),
-                InputCurveEndY = InputCurveEndY,
-                DeadzoneKg = DeadzoneKg,
-                MaxForceKg = MaxForceKg,
-                TravelStartMm = TravelStartMm,
-                TravelEndMm = TravelEndMm,
-                EndstopFrontStiffness = EndstopFrontStiffness,
-                EndstopEndStiffness = EndstopEndStiffness,
-                NaturalFrictionPct = NaturalFrictionPct,
-                NaturalFrictionEnabled = NaturalFrictionEnabled,
-                DampingPressPct = DampingPressPct,
-                DampingReleasePct = DampingReleasePct,
-                SegmentedDamping = SegmentedDamping?.Clone() ?? new MBoosterSegmentedDampingSettings(),
-                AutoBiteFeel = AutoBiteFeel?.Clone(),
-                AutoDeadzone = AutoDeadzone,
-                Abs = Abs?.Clone() ?? new MBoosterEffectSettings(),
-                Lockup = Lockup?.Clone() ?? new MBoosterEffectSettings(),
-                Threshold = Threshold?.Clone() ?? new MBoosterEffectSettings(),
-                Engine = Engine?.Clone() ?? new MBoosterEffectSettings(),
-                RoadTexture = RoadTexture?.Clone() ?? new MBoosterEffectSettings(),
-                TractionControl = TractionControl?.Clone() ?? new MBoosterEffectSettings(),
-                WheelSpin = WheelSpin?.Clone() ?? new MBoosterEffectSettings(),
-                GearShift = GearShift?.Clone() ?? new MBoosterEffectSettings(),
-                GForce = GForce?.Clone() ?? new MBoosterEffectSettings(),
-                BitePoint = BitePoint?.Clone() ?? new MBoosterEffectSettings(),
-                CustomEffects = CustomEffects?.Select(c => c.Clone()).ToList() ?? new List<MBoosterCustomEffect>(),
-            };
+        public MBoosterPedalSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
@@ -866,7 +781,7 @@ namespace MozaPlugin.Devices.MBooster
         public MBoosterEffectSettings WheelSpin { get; set; } = new MBoosterEffectSettings { FrequencyHz = 30 };
         // Gear Shift — a one-shot pulse fired on every detected gear change
         // (any->any, same pulse regardless of up/down), mirroring the
-        // wheelbase's own gear-shift-vibration feature (MozaPlugin
+        // wheelbase's own gear-shift-vibration feature (AzomPlugin
         // .CheckGearshiftEvent): string-latch edge detection on SimHub's
         // Gear telemetry, warm-up guard, neutral-transition suppression
         // (VibrateOnNeutral) and a debounce window (DebounceMs) to absorb
@@ -897,11 +812,6 @@ namespace MozaPlugin.Devices.MBooster
         // default to 60/20, exactly reproducing the original verified
         // 0.6-brake trigger and 80% sustain.
         public MBoosterEffectSettings Threshold { get; set; } = new MBoosterEffectSettings { FrequencyHz = 70, TriggerLevelPct = 60, DecayPct = 20 };
-        // Clutch-only — TriggerLevelPct defaults to a rough mid-travel
-        // guess (50), unlike Threshold's confirmed 60; a bite point varies
-        // by car and the user is expected to tune it. See
-        // MBoosterEffectWorker.UpdateBitePointRequest.
-        public MBoosterEffectSettings BitePoint { get; set; } = new MBoosterEffectSettings { FrequencyHz = 40, TriggerLevelPct = 50, SmoothnessPct = 100 };
         public MBoosterEffectSettings Engine    { get; set; } = new MBoosterEffectSettings { IntensityPct = 50 };
 
         // Road Texture (effect type 9) reuses IntensityPct and SmoothnessPct
@@ -954,7 +864,7 @@ namespace MozaPlugin.Devices.MBooster
         // Retired host-side output curve: 6 node Y values (CurveY) at
         // draggable X (CurveX, null = 100/6 * k), applied to AZOM's own
         // telemetry only, never the device or the game. Read once by
-        // MozaPlugin.MigrateMBoosterOutputCurveToDevice into HardwareCurveY/
+        // AzomPlugin.MigrateMBoosterOutputCurveToDevice into HardwareCurveY/
         // Min/Max, then cleared.
         public float[]? CurveY { get; set; } = null;
         public float[]? CurveX { get; set; } = null;
@@ -969,7 +879,7 @@ namespace MozaPlugin.Devices.MBooster
         // (axes 1+), keyed by HID axis index. Axis 0 (the master) keeps its
         // calibration in the flat Direction/Min/Max/HardwareCurveY fields above
         // (unchanged for the existing UI). Absent key = that pedal uses no
-        // calibration override. See MozaPlugin.ApplyMBoosterToHardware, which
+        // calibration override. See AzomPlugin.ApplyMBoosterToHardware, which
         // writes each pedal's calibration to its role-specific command.
         public Dictionary<int, MBoosterPedalSettings> Pedals { get; set; }
             = new Dictionary<int, MBoosterPedalSettings>();
@@ -996,9 +906,9 @@ namespace MozaPlugin.Devices.MBooster
         // calibration: its nodes (0-100% of the Deadzone-Max Force span)
         // populate mbooster-brake-feelcurve-1..6 directly (cmdId 0xAB
         // selectors 0x08-0x0D). Null = use the default Linear shape
-        // (MozaMBoosterRegistry.FeelCurveFractions) — existing profiles are
+        // (MBoosterCurveMath.FeelCurveFractions) — existing profiles are
         // unaffected until the user opens this section. See
-        // MozaMBoosterRegistry.ComputeFeelCurveY,
+        // MBoosterCurveMath.ComputeFeelCurveY,
         // MBoosterDeviceController.PushFeelCurveResync, and
         // docs/protocol/devices/mbooster.md "Pedal Feel".
         public float[]? InputCurveY { get; set; } = null;
@@ -1015,9 +925,9 @@ namespace MozaPlugin.Devices.MBooster
         // the Deadzone-Max Force span — confirmed by 4 throttle/clutch
         // Deadzone/Max Force sweeps that left this curve at its default and
         // saw the X selectors stay bit-for-bit constant throughout (see
-        // MozaMBoosterRegistry.FeelCurveFractions for the capture list).
+        // MBoosterCurveMath.FeelCurveFractions for the capture list).
         // Null = default fixed breakpoints (MozaMBoosterRegistry
-        // .FeelCurveFractions). See MozaMBoosterRegistry.ComputeFeelCurveX
+        // .FeelCurveFractions). See MBoosterCurveMath.ComputeFeelCurveX
         // and MBoosterDeviceController.PushFeelCurveResync.
         public float[]? InputCurveX { get; set; } = null;
 
@@ -1053,6 +963,7 @@ namespace MozaPlugin.Devices.MBooster
         // override". Previously host-side-only (200 = off default); see
         // docs/protocol/devices/mbooster.md "Pedal Feel".
         public float MaxForceKg { get; set; } = -1;
+        public bool? MaxForceUncapped { get; set; } = null;
 
         // Start/End of pedal travel, in mm (Pit House's own calibration
         // control, not a host-side shim). Reverse-engineered from two real
@@ -1128,81 +1039,45 @@ namespace MozaPlugin.Devices.MBooster
         // docs/protocol/devices/mbooster.md "Segmented Damping".
         public MBoosterSegmentedDampingSettings SegmentedDamping { get; set; } = new MBoosterSegmentedDampingSettings();
 
-        // Automatic bite point: while on, a clutch pedal's Pedal Feel curve is
-        // MBoosterAutoBiteCurve's template peaking at the calibrated bite point
-        // instead of InputCurveY/X/EndY, which stay as they are. Null = never set.
+        // Automatic bite point: while On or Manual, a clutch pedal's Pedal Feel
+        // curve is MBoosterAutoBiteCurve's template peaking at the calibrated
+        // (On) or the set (Manual) bite point instead of InputCurveY/X/EndY,
+        // which stay as they are. Null = never set.
         public MBoosterAutoBiteFeel? AutoBiteFeel { get; set; } = null;
+
+        // Clutch effects on segments of the Pedal Feel graph, at most one per
+        // segment and kind. Edits publish a new list, as the effect worker reads
+        // it without a lock.
+        public List<MBoosterSegmentEffect>? SegmentEffects { get; set; } = null;
 
         // Automatic deadzone: while on, the UI keeps Min (the Sim Input
         // Mapping start) where the output leaves 0 as the pedal leaves the
-        // Pedal Feel Deadzone — see MozaMBoosterRegistry.AutoDeadzoneStartPct.
+        // Pedal Feel Deadzone — see MBoosterCurveMath.AutoDeadzoneStartPct.
         // Min itself stays the stored, written value.
         public bool AutoDeadzone { get; set; }
 
-        // Auto-sleep timeout in minutes (0 = off, 1..300), register 0xB4 on
-        // the host unit. -1 = no override.
-        public int SleepMinutes { get; set; } = -1;
+        // Pre-global auto-sleep timeout, now AzomPluginSettings.MBoosterSleepMinutes.
+        // Read once by the migration, never written back.
+        [Newtonsoft.Json.JsonProperty("SleepMinutes")]
+        public int LegacySleepMinutes { get; set; } = -1;
+        public bool ShouldSerializeLegacySleepMinutes() => false;
 
-        public MBoosterDeviceSettings Clone()
-        {
-            return new MBoosterDeviceSettings
-            {
-                Role = Role,
-                AxisRoles = AxisRoles == null ? null : (MBoosterRole[])AxisRoles.Clone(),
-                Pedals = Pedals == null
-                    ? new Dictionary<int, MBoosterPedalSettings>()
-                    : Pedals.ToDictionary(kv => kv.Key, kv => kv.Value?.Clone() ?? new MBoosterPedalSettings()),
-                Abs = Abs?.Clone() ?? new MBoosterEffectSettings(),
-                TractionControl = TractionControl?.Clone() ?? new MBoosterEffectSettings(),
-                WheelSpin = WheelSpin?.Clone() ?? new MBoosterEffectSettings(),
-                GearShift = GearShift?.Clone() ?? new MBoosterEffectSettings(),
-                GForce = GForce?.Clone() ?? new MBoosterEffectSettings(),
-                Lockup = Lockup?.Clone() ?? new MBoosterEffectSettings(),
-                Threshold = Threshold?.Clone() ?? new MBoosterEffectSettings(),
-                BitePoint = BitePoint?.Clone() ?? new MBoosterEffectSettings(),
-                Engine = Engine?.Clone() ?? new MBoosterEffectSettings(),
-                RoadTexture = RoadTexture?.Clone() ?? new MBoosterEffectSettings(),
-                BrakeFade = BrakeFade?.Clone() ?? new MBoosterEffectSettings(),
-                CustomEffects = CustomEffects?.Select(c => c.Clone()).ToList() ?? new List<MBoosterCustomEffect>(),
-                Direction = Direction,
-                Min = Min,
-                Max = Max,
-                CurveY = CurveY == null ? null : (float[])CurveY.Clone(),
-                CurveX = CurveX == null ? null : (float[])CurveX.Clone(),
-                HardwareCurveY = HardwareCurveY == null ? null : (float[])HardwareCurveY.Clone(),
-                SensorOutputRatioPct = SensorOutputRatioPct,
-                MaxThresholdKg = MaxThresholdKg,
-                InputCurveY = InputCurveY == null ? null : (float[])InputCurveY.Clone(),
-                InputCurveX = InputCurveX == null ? null : (float[])InputCurveX.Clone(),
-                InputCurveEndY = InputCurveEndY,
-                DeadzoneKg = DeadzoneKg,
-                MaxForceKg = MaxForceKg,
-                TravelStartMm = TravelStartMm,
-                TravelEndMm = TravelEndMm,
-                EndstopFrontStiffness = EndstopFrontStiffness,
-                EndstopEndStiffness = EndstopEndStiffness,
-                NaturalFrictionPct = NaturalFrictionPct,
-                NaturalFrictionEnabled = NaturalFrictionEnabled,
-                DampingPressPct = DampingPressPct,
-                DampingReleasePct = DampingReleasePct,
-                SegmentedDamping = SegmentedDamping?.Clone() ?? new MBoosterSegmentedDampingSettings(),
-                AutoBiteFeel = AutoBiteFeel?.Clone(),
-                AutoDeadzone = AutoDeadzone,
-                SleepMinutes = SleepMinutes,
-            };
-        }
+        public MBoosterDeviceSettings Clone() => SettingsCopy.Deep(this);
     }
 
     /// <summary>
     /// Subset of game telemetry the mBooster effect worker reads each tick.
-    /// Populated from SimHub's data in <c>MozaPlugin.DataUpdate</c> and
+    /// Populated from SimHub's data in <c>AzomPlugin.DataUpdate</c> and
     /// published via <c>MozaMBoosterRegistry.OnDataUpdate</c>.
     /// All speed fields are in m/s for consistency (the protocol note's
     /// "unit gotcha" warns about mixing m/s and km/h — we normalise here).
     /// </summary>
     public readonly struct MBoosterTelemetrySnapshot
     {
+        // SimHub's GameRunning, raw (stays true while paused or in a menu).
         public readonly bool   GameRunning;
+        // Running and not paused / in a menu: gates every game-driven effect.
+        public readonly bool   GameActive;
         public readonly double Rpm;
         // Car's redline RPM (SimHub's MaxRpm), 0 when the game doesn't report
         // it. Drives Engine's RPM→frequency coupling — see MBoosterEffectWorker
@@ -1242,7 +1117,7 @@ namespace MozaPlugin.Devices.MBooster
         public readonly double BrakeTempC;
         public readonly string? BrakeTempUnit;
         // Monotonic gear-shift counter — incremented once in
-        // MozaPlugin.DataUpdate each tick SimHub's Gear string differs from
+        // AzomPlugin.DataUpdate each tick SimHub's Gear string differs from
         // the previous one (its own string latch, independent of the
         // wheelbase's/AB9's). A counter rather than a one-tick bool edge
         // because the Gear Shift effect worker samples this snapshot on its
@@ -1257,29 +1132,24 @@ namespace MozaPlugin.Devices.MBooster
         // to the shift edge, so the worker reads valid neutral-ness even when
         // it samples a tick or two after GearShiftSeq advanced.
         public readonly bool GearIsNeutral;
-        // The current game's calibrated clutch bite point, 0..100; -1 when uncalibrated.
-        public readonly int ClutchBitePointPct;
-        // Bite Point trigger input: true = the worker's own pedal position, else
-        // BitePointClutch01 (0..1, NaN when the configured source has no value).
-        public readonly bool BitePointUsesOwnPedal;
-        public readonly double BitePointClutch01;
-        // Live clutch reader (HID axis source), preferred over BitePointClutch01
-        // so the motor tick doesn't wait for SimHub's frame. Null otherwise.
-        public readonly Func<double>? BitePointLiveClutch01;
+        // The calibrated bite point in the clutch pedal's output, 0..100; NaN
+        // when unknown (AzomPlugin.ClutchBiteOutputPct).
+        public readonly double ClutchBiteOutputPct;
+        // The clutch is being calibrated (AzomPlugin.ClutchCalibrationOn).
+        public readonly bool ClutchCalibrating;
 
         public MBoosterTelemetrySnapshot(
-            bool gameRunning, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
+            bool gameRunning, bool gameActive, double rpm, double maxRpm, double idleRpm, double brake, double throttle,
             bool absActive, bool tcActive,
             double vehicleSpeedMs, double wheelLock01, double wheelSpin01,
             double suspensionHeaveG, double longitudinalG,
-            double brakeTempC, string? brakeTempUnit, int gearShiftSeq, bool gearIsNeutral, int clutchBitePointPct,
-            bool bitePointUsesOwnPedal, double bitePointClutch01, Func<double>? bitePointLiveClutch01)
+            double brakeTempC, string? brakeTempUnit, int gearShiftSeq, bool gearIsNeutral,
+            double clutchBiteOutputPct, bool clutchCalibrating = false)
         {
-            BitePointLiveClutch01 = bitePointLiveClutch01;
-            ClutchBitePointPct = clutchBitePointPct;
-            BitePointUsesOwnPedal = bitePointUsesOwnPedal;
-            BitePointClutch01 = bitePointClutch01;
+            ClutchCalibrating = clutchCalibrating;
+            ClutchBiteOutputPct = clutchBiteOutputPct;
             GameRunning = gameRunning;
+            GameActive = gameActive;
             Rpm = rpm;
             MaxRpm = maxRpm;
             IdleRpm = idleRpm;
@@ -1299,6 +1169,16 @@ namespace MozaPlugin.Devices.MBooster
         }
 
         public static readonly MBoosterTelemetrySnapshot Empty =
-            new MBoosterTelemetrySnapshot(false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, -1, true, double.NaN, null);
+            new MBoosterTelemetrySnapshot(false, false, 0, 0, 800, 0, 0, false, false, 0, 0, 0, 0, 0, 0, null, 0, false, double.NaN);
+
+        /// <summary>
+        /// This snapshot with no active game: the game-driven signals zeroed.
+        /// Brake temperature (Brake Fade), the shift counter and the bite-point
+        /// inputs carry over.
+        /// </summary>
+        public MBoosterTelemetrySnapshot WithoutGame() =>
+            new MBoosterTelemetrySnapshot(GameRunning, false, 0, 0, IdleRpm, 0, 0, false, false, 0, 0, 0, 0, 0,
+                BrakeTempC, BrakeTempUnit, GearShiftSeq, GearIsNeutral,
+                ClutchBiteOutputPct, ClutchCalibrating);
     }
 }

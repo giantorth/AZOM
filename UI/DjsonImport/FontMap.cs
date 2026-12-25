@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// SimHub font family → a family the wheel actually has.
@@ -28,7 +28,7 @@ namespace MozaPlugin.UI.DjsonImport
 
         public FontMap()
         {
-            var root = LoadEmbedded("MozaPlugin.Data.DjsonFontMap.json");
+            var root = LoadEmbedded("Azom.Data.DjsonFontMap.json");
             if (root == null) return;
 
             string? dflt = (string?)root["default"];

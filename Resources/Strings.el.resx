@@ -5,14 +5,11 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHeader_Base" xml:space="preserve"><value>Βάση</value></data>
-  <data name="TabHeader_Handbrake" xml:space="preserve"><value>Χειρόφρενο</value></data>
+  <data name="TabHeader_Handbrake" xml:space="preserve"><value>HBP</value></data>
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Πεντάλ</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Hub</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Επιλογές</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Εισαγωγή</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Βοήθεια</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Αποσυνδεδεμένο</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ΑΝΑΝΕΩΣΗ</value></data>
@@ -119,8 +116,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Συχνότητα</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>ΑΛΛΑΓΗ ΤΑΧΥΤΗΤΑΣ</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Ένταση Δόνησης</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>ΠΕΝΤΆΛ MBOOSTER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// host-rendered εφφέ · ρόλος + θέση ανά συσκευή</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Ρόλος</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Απενεργοποιημένο</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Γκάζι</value></data>
@@ -157,22 +152,17 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Επίπεδο ενεργοποίησης</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Απόσβεση δόνησης</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>ΑΝΑΓΝΩΣΗ ΑΠΟ ΣΥΣΚΕΥΗ</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>ΠΕΝΤΆΛ</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Θύρα Πεντάλ</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>ΑΞΕΣΟΥΑΡ</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Θύρα 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Θύρα 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Θύρα 3</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>ΡΥΘΜΙΣΕΙΣ</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Γενικά</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Παιχνίδια</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Απτική ανάδραση</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Για προχωρημένους</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Εφαρμογή ρυθμίσεων προφίλ κατά την εκκίνηση</value></data>
   <data name="Section_DashboardTelemetry" xml:space="preserve"><value>ΤΗΛΕΜΕΤΡΙΑ ΟΘΟΝΗΣ ΟΡΓΑΝΩΝ</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Μεταφόρτωση οθόνης κατά τη σύνδεση</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Λήψη οθόνης από το τιμόνι</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Εμφάνιση όλων των καρτελών (για προχωρημένους)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>ΟΡΙΣΜΟΙ ΣΥΣΚΕΥΩΝ</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Εμφάνιση όλων των καρτελών</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>ΕΠΑΝΕΓΚΑΤΑΣΤΑΣΗ ΟΛΩΝ ΤΩΝ ΟΡΙΣΜΩΝ</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Γράφτηκαν {0} από {1} ορισμούς για το PID {2}. Επανεκκινήστε το SimHub για να εφαρμοστούν.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>ΕΠΑΝΑΦΟΡΑ</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ΔΙΑΓΡΑΦΗ ΟΛΩΝ ΤΩΝ ΡΥΘΜΙΣΕΩΝ &amp; ΠΡΟΦΙΛ</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Αυτό θα επαναφέρει όλες τις ρυθμίσεις plugin και τα προφίλ στις προεπιλογές τους.</value></data>
   <data name="Section_DashboardUpload" xml:space="preserve"><value>ΜΕΤΑΦΟΡΤΩΣΗ ΟΘΟΝΗΣ</value></data>
@@ -260,7 +250,6 @@
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>Εκκρεμεί προηγούμενη εγκατάσταση — επανεκκινήστε πρώτα το SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο του προσθέτου</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ΕΝΗΜΕΡΩΣΕΙΣ</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// Ειδοποιήσεις ενημερώσεων εντός του προσθέτου</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ΕΙΣΕΡΧΟΜΕΝΑ</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ΕΞΕΡΧΟΜΕΝΑ</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>ΧΩΡΗΤΙΚΟΤΗΤΑ</value></data>
@@ -432,7 +421,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// Τι εμφανίζει το τιμόνι μετά τη λήξη του χρόνου αδράνειας</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Ταχύτητα</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Χρώμα</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>ΓΛΩΣΣΑ</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Γλώσσα</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>Απαιτεί επανεκκίνηση μετά την αλλαγή.</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>Εισαγωγή Preset PitHouse</value></data>
@@ -482,11 +470,8 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Σταματημένο</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Εκτελείται (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Διαχειριστής stub</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>Καταγραφή… (η συνεχής καταγραφή είναι ενεργή — κάντε κλικ στο Διακοπή όταν είστε έτοιμοι)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>Καταγραφή… (ανοίξτε άλλη καρτέλα και χρησιμοποιήστε τη συσκευή, μετά επιστρέψτε για διακοπή)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>εξαγωγή στο {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Η βαθμονόμηση στάλθηκε</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Βαθμονόμηση — τραβήξτε πλήρως και μετά σταματήστε</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Έτοιμο</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Ο αποστολέας τηλεμετρίας δεν είναι διαθέσιμος (το πρόσθετο δεν αρχικοποιήθηκε).</value></data>
   <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Επιλέξτε πρώτα ένα αρχείο .mzdash ή μια καταχώριση βιβλιοθήκης.</value></data>
@@ -520,7 +505,6 @@ DirName: {1}
 Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — επιβεβαίωση διαγραφής</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Ο αποστολέας τηλεμετρίας δεν είναι διαθέσιμος.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>Το completelyRemove(«{0}») έληξε. Το ταμπλό μπορεί να εξακολουθεί να υπάρχει στο τιμόνι.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ΦΑΚΕΛΟΣ</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>ΠΡΟΕΠΙΛΟΓΗ</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>ΠΡΟΦΙΛ</value></data>
@@ -533,7 +517,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>καμία αντιστοιχίσιμη ρύθμιση σε αυτή την προεπιλογή</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>και οι {0} ρυθμίσεις ταιριάζουν ήδη — δεν υπάρχει τίποτα προς εφαρμογή</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} από {1} ρυθμίσεις θα αλλάξουν</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>σταμάτησε — καταγράφηκαν {0} πλαίσια</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>Αρχείο ZIP (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Παρεμβολή</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Βαθμονόμηση πτερυγίων</value></data>
@@ -837,12 +820,10 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Ζωντανή έξοδος</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Διάρκεια παλμού</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Πεντάλ</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Θύρα 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Τιμόνι</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Ταμπλό</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Πεντάλ</value></data>
   <data name="HubDevice_Shifter" xml:space="preserve"><value>Λεβιέ ταχυτήτων</value></data>
-  <data name="HubDevice_Handbrake" xml:space="preserve"><value>Χειρόφρενο</value></data>
   <data name="HubDevice_EsWheel" xml:space="preserve"><value>Τιμόνι ES</value></data>
   <data name="HubDevice_Wheelbase" xml:space="preserve"><value>Βάση τιμονιού</value></data>
   <data name="HubDevice_Unknown" xml:space="preserve"><value>Συσκευή 0x{0:X2}</value></data>
@@ -952,9 +933,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Μπλοκάρισμα τροχού</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Λειτουργία streamer</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Αυτόματο σημείο εμπλοκής</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>Πριν το σημείο εμπλοκής (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>Μετά το σημείο εμπλοκής (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Τέλος διαδρομής (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Εγκατάσταση</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>Βάση τιμονιού</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Πεντάλ</value></data>
@@ -981,7 +959,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Τελευταία εκκίνηση {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Επιτυχία · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>MOZA Σημείο εμπλοκής συμπλέκτη Μίνι</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Εμφανίζει τη μπάρα του συμπλέκτη μόνο όσο μπορεί να μετρηθεί μια εκκίνηση από στάση, και μετά το αποτέλεσμά της.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Εμφανίζει τη μπάρα του συμπλέκτη μόνο όσο μπορεί να μετρηθεί μια εκκίνηση από στάση, και μετά το αποτέλεσμά της. Παραμένει ορατή όσο βαθμονομείται συμπλέκτης mBooster.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Νέα έκδοση πίνακα SimHub: {0}. Η εγκατάσταση κρατά το τρέχον αντίγραφό σας στον φάκελο _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Αυτοκίνητο ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Παιχνίδι ×{0}</value></data>
@@ -1001,10 +979,234 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Πλήρης εξασθένηση</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Ρυθμός Ενημέρωσης (s)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Επανακλιμάκωση εφέ</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>Το AZOM 2.0 εκτελείται</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Επανεκκινήστε το SimHub για να ολοκληρωθεί η αλλαγή έκδοσης του AZOM.</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>Το AZOM 2.0 (AzomPlugin.dll) είναι εγκατεστημένο αλλά απενεργοποιημένο στο SimHub.</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Μετάβαση στο 2.0</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Αφαίρεση του 2.0</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>Το AZOM 2.0 είναι ήδη εγκατεστημένο</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Το AZOM 1.x εκτελείται</value></data>
+  <data name="Button_ExportDashboard" xml:space="preserve"><value>ΕΞΑΓΩΓΗ ΤΑΜΠΛΟ…</value></data>
+  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Αποθήκευση του επιλεγμένου ταμπλό, των εικόνων και των αντιστοιχίσεων καναλιών του σε ένα αρχείο .azomdash</value></data>
+  <data name="Button_ImportDashboard" xml:space="preserve"><value>ΕΙΣΑΓΩΓΗ ΤΑΜΠΛΟ…</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Εγκατάσταση ταμπλό .azomdash μαζί με τις αντιστοιχίσεις καναλιών του</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>ΕΙΣΑΓΩΓΗ</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>ΑΠΟΘΗΚΕΥΣΗ…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Αντικατάσταση</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Δημιούργησα αυτό το ταμπλό ή έχω άδεια να το μοιραστώ, και οποιοσδήποτε μπορεί να το χρησιμοποιεί και να το τροποποιεί αναφέροντας τον δημιουργό</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Μεταφόρτωση στη συσκευή μετά την εισαγωγή</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Προέλευση</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Ταμπλό AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Εισαγωγές</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Δημιουργός</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Περιεχόμενα</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Σχεδιασμένο για</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Ετικέτες</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Η οθόνη σας</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>ταιριάζει και σε {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>{0} στοιχεία · {1} εικόνες · {2} προεπισκοπήσεις</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Οποιαδήποτε οθόνη {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Μη αναμενόμενο αρχείο στο πακέτο: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>Το πεδίο «{0}» είναι πολύ μεγάλο ή περιέχει μη επιτρεπόμενους χαρακτήρες.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Μη υποστηριζόμενη άδεια: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Τα στοιχεία του πακέτου είναι κατεστραμμένα.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Το αρχείο ταμπλό είναι κατεστραμμένο ή δεν είναι ταμπλό.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Όνομα: έως 64 γράμματα, ψηφία, κενά, - ή _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Η εικόνα είναι κατεστραμμένη ή σε μη υποστηριζόμενη μορφή: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Εικόνα που δεν χρησιμοποιείται από το ταμπλό: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Η εικόνα δεν βρέθηκε: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Δημιουργήθηκε από νεότερο AZOM (μορφή πακέτου {0}). Ενημερώστε το AZOM για να το εισαγάγετε.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Δεν είναι έγκυρο αρχείο ταμπλό AZOM.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Η προεπισκόπηση {0} δεν είναι έγκυρο PNG.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Το αρχείο, ή κάτι μέσα σε αυτό, είναι μεγαλύτερο από όσο επιτρέπεται για κοινόχρηστα ταμπλό.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>{0} στοιχεία· ένα κοινόχρηστο ταμπλό μπορεί να έχει έως {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>ίδιο μέγεθος και σχήμα</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>σχεδιασμένο για αυτή την οθόνη</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>διαφορετικό μέγεθος ή σχήμα</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Αυτό το ταμπλό</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Προεπιλογές καναλιών</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Δεν υπάρχει σε αυτό το SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>περιέχει μη επιτρεπόμενους χαρακτήρες</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>κενό</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>το {0}() δεν επιτρέπεται σε κοινόχρηστη αντιστοίχιση</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>το JavaScript δεν επιτρέπεται σε κοινόχρηστη αντιστοίχιση</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>το ταμπλό δεν χρησιμοποιεί αυτό το κανάλι</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>μεγαλύτερο από {0} χαρακτήρες</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Κανάλια που δεν τροφοδοτεί το AZOM: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>Ο προσαρμοσμένος φάκελός σας έχει ταμπλό με αυτό το όνομα. Επιλέξτε άλλο όνομα.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>Υπάρχει ταμπλό με αυτό το όνομα στη συσκευή.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>Υπάρχει ταμπλό με αυτό το όνομα στη βιβλιοθήκη σας.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>Εισήχθη: {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Η εισαγωγή απέτυχε: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Συνδέστε το τιμόνι για να εγκατασταθούν οι αντιστοιχίσεις καναλιών αυτού του ταμπλό.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Δημιουργία προεπισκοπήσεων…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Αποθηκεύτηκε: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Η αποθήκευση απέτυχε: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Ενημερώνει το αντίγραφο που εισήχθη {0}· οι αντιστοιχίσεις που αλλάξατε διατηρούνται.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Εξαγωγή ταμπλό</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Εισαγωγή ταμπλό</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Δεν έγινε εναλλαγή: η προηγούμενη εναλλαγή ταμπλό δεν έχει ολοκληρωθεί.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Δεν υπάρχει αντίγραφο του «{0}» σε αυτόν τον υπολογιστή για εξαγωγή.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>ΚΟΙΝΟΧΡΗΣΤΑ ΤΑΜΠΛΟ…</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Βρείτε και εγκαταστήστε ταμπλό που έχουν μοιραστεί άλλοι οδηγοί</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Κοινόχρηστα ταμπλό</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Ταιριάζει σε {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>ΕΓΚΑΤΑΣΤΑΣΗ</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>ΕΝΗΜΕΡΩΣΗ</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>ΕΠΑΝΕΓΚΑΤΑΣΤΑΣΗ</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>ΑΠΟΣΥΡΣΗ</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Εγκατεστημένο</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>Εγκατεστημένη v{0}, διαθέσιμη v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Αφαίρεση του «{0}» από τον κατάλογο κοινόχρηστων ταμπλό; Τα αντίγραφα που έχουν ήδη εγκατασταθεί παραμένουν.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>Το {0} αποσύρθηκε· θα αφαιρεθεί από τον κατάλογο σε λίγα λεπτά.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Η απόσυρση απέτυχε: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>ΟΙ ΥΠΟΒΟΛΕΣ ΜΟΥ</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Φόρτωση καταλόγου…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του καταλόγου: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Η ενημέρωση απέτυχε — εμφανίζεται ο τελευταίος κατάλογος που λήφθηκε.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Λήψη {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Η λήψη απέτυχε: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>η υπηρεσία κοινής χρήσης δεν είναι προσβάσιμη</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>πάρα πολλά αιτήματα — δοκιμάστε ξανά αργότερα</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>αυτός ο υπολογιστής δεν είναι κάτοχος αυτού του ταμπλό</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>τα δεδομένα που λήφθηκαν ήταν κατεστραμμένα</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>σφάλμα υπηρεσίας {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Αναμονή έγκρισης</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Δημοσίευση</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Δημοσιεύτηκε</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Απορρίφθηκε</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Πρόβλημα υπηρεσίας</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Η έκδοση {0} είναι διαθέσιμη</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Υπάρχει ήδη στον κατάλογο.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Αναμένει ήδη έγκριση.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Ταιριάζει με εργοστασιακό ταμπλό της MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Ίδιο με την έκδοση που έχει ήδη δημοσιευτεί.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>ΔΗΜΟΣΙΕΥΣΗ…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Υποβολή στον κατάλογο κοινόχρηστων ταμπλό· εμφανίζεται μετά την έγκριση</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Υποβολή του «{0}» στον κατάλογο κοινόχρηστων ταμπλό; Θα εμφανιστεί εκεί μετά την έγκριση.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Υποβολή του «{0}» ως νέας έκδοσης του κοινόχρηστου ταμπλό σας; Θα αντικαταστήσει την τρέχουσα μετά την έγκριση.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Δημοσίευση ταμπλό</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Υποβολή…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Η υποβολή απέτυχε: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Υποβλήθηκε για έγκριση.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Συσκευές</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Συσκευές εκτός σύνδεσης</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Δεν εντοπίστηκαν συσκευές MOZA.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Έτοιμο</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Αναγνώριση</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Χωρίς σύνδεση</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Εκτός σύνδεσης</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Απαιτείται επανεκκίνηση</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Δεν προστέθηκε</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Χρειάζεται προσοχή</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Σφάλμα</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>Βάση</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Τιμόνι</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Άγνωστη συσκευή</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>μέσω της βάσης</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>μέσω του hub</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Υλικολογισμικό {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Ο ορισμός συσκευής του SimHub άλλαξε. Επανεκκινήστε το SimHub για να φορτωθεί.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>Η σύνδεση του πρόσθετου είναι απενεργοποιημένη.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>Η ανίχνευση AB9 είναι απενεργοποιημένη στις Επιλογές.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Απενεργοποιημένο στο SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Προσθήκη στο SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Προβολή κατάστασης</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Συσκευές που χρειάζονται προσοχή: {0}</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Διαμόρφωση</value></data>
+  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Μετακίνηση ρυθμίσεων βάσης</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα μετακινηθεί στη σελίδα συσκευής της βάσης στο SimHub και οι ρυθμίσεις βάσης κάθε προφίλ θα μεταφερθούν εκεί στα δικά της προφίλ.
+
+Συνέχεια;</value></data>
+  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα επιστρέψει σε αυτό το πρόσθετο και τα προφίλ της βάσης θα επιστρέψουν τις ρυθμίσεις βάσης στα κύρια προφίλ.
+
+Συνέχεια;</value></data>
+  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Μετακίνηση ρυθμίσεων mBooster</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Η καρτέλα mBooster θα μετακινηθεί στη σελίδα συσκευής mBooster στο SimHub και οι ρυθμίσεις mBooster κάθε προφίλ θα μεταφερθούν εκεί στα δικά της προφίλ.
+
+Συνέχεια;</value></data>
+  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Η καρτέλα mBooster θα επιστρέψει σε αυτό το πρόσθετο και τα προφίλ της συσκευής mBooster θα επιστρέψουν τις ρυθμίσεις mBooster στα κύρια προφίλ.
+
+Συνέχεια;</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Άνοιγμα συσκευής</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>Τα presets {0} δεν μπορούν να εισαχθούν εδώ.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Θύρα {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Θύρα {0} του hub</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Θύρα πεντάλ</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Παθητικό πεντάλ</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Τιμόνια</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Πολλά τιμόνια του ίδιου μοντέλου</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Πολλά τιμόνια του ίδιου μοντέλου</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Κάθε τιμόνι του ίδιου μοντέλου αποκτά δική του συσκευή στο SimHub. Το πρόσθετο αναγνωρίζει κάθε τιμόνι από τον σειριακό του αριθμό.
+
+Το πρώτο τιμόνι κρατά την τρέχουσα συσκευή και τις ρυθμίσεις του μοντέλου. Κάθε άλλο τιμόνι ξεκινά με αντίγραφο αυτών των ρυθμίσεων σε νέα συσκευή, την οποία προσθέτετε στο SimHub μετά από επανεκκίνηση.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Μοντέλο</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Σειριακός</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Τελευταία εμφάνιση</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>Νέα συσκευή</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Διαγραφή τιμονιού</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Διαγραφή αυτού του τιμονιού;</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Διαγραφή αυτού του τιμονιού; Οι ρυθμίσεις του {0} θα διαγραφούν.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>σειριακός …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID του MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Δεν αναφέρει σειριακό αριθμό· χρησιμοποιεί το {0}.</value></data>
+  <data name="Section_StatusFirmware" xml:space="preserve"><value>Υλικολογισμικό</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Ενημέρωση υλικολογισμικού</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Δοκιμαστική</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>Το SimHub θα αποδεσμεύσει όλες τις συσκευές MOZA και θα ανοίξει το εργαλείο υλικολογισμικού της MOZA. Οι συσκευές επανασυνδέονται μόλις κλείσει το εργαλείο. Συνέχεια;</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Δεν βρέθηκε το εργαλείο υλικολογισμικού — εγκαταστήστε το MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Περιμένετε να ολοκληρωθεί η μεταφόρτωση της οθόνης.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Περιμένετε να ολοκληρωθεί η βαθμονόμηση του mBooster.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Αποδέσμευση συσκευών…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Αναμονή για κλείσιμο του {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Το εργαλείο υλικολογισμικού εκτελείται — οι συσκευές αποδεσμεύτηκαν.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Αναμονή για τερματισμό του MOZA Device Service…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Το εργαλείο υλικολογισμικού δεν ξεκίνησε: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Ενημέρωση υλικολογισμικού</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Αποδεσμεύτηκε για την ενημέρωση υλικολογισμικού.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>ΑΠΟΒΑΡΟ</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Παύση απτικών εφέ βάσης όταν αφαιρείται το τιμόνι</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Ελάχιστη διαδρομή πεντάλ (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Στροφές κινητήρα</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Σταθερή</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Ποσοστό στροφών (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Εφέ τμήματος</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Κλιμάκωση (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Ρυθμός τραντάγματος (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Τράνταγμα (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Τραχύτητα (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Ένταση σε ακινησία (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Επιρροή γκαζιού (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Μέγ.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Συχνότητα δόνησης ως ποσοστό των στροφών του κινητήρα. Στο 100 %, οι 3000 σ.α.λ. δίνουν 50 Hz· στο 50 %, 25 Hz.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Πόσες φορές το δευτερόλεπτο ο συμπλέκτης πιάνει και γλιστρά· η δόνηση δυναμώνει και υποχωρεί. Το 0 απενεργοποιεί το τράνταγμα.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Πόσο πέφτει η δόνηση κάθε φορά που γλιστρά ο συμπλέκτης. Στο 0 μένει σταθερή.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Τυχαίες πτώσεις της έντασης, όπως με φθαρμένες ή ανομοιόμορφες επενδύσεις συμπλέκτη. Το 0 είναι ομαλό.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Πόση δόνηση μένει όσο το πεντάλ κρατιέται ακίνητο, όπως όταν το αυτοκίνητο κυλά αργά. Το 100 την κρατά όλη, το 0 τη σταματά.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Πόσο ενισχύει το γκάζι τη δόνηση του συμπλέκτη.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Πιθανός θερμικός περιορισμός</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Το μοτέρ της βάσης παρέμεινε στο όριο των {0}, επομένως το force feedback ενδέχεται να μειώθηκε σε αυτήν τη συνεδρία.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>ΙΣΤΟΡΙΚΟ ΑΛΛΑΓΩΝ</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Διάστημα ενημέρωσης ζωντανής ροπής</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>ΑΝΑΠΡΟΣΑΡΜΟΓΗ</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Εντοπίστηκε νέα βάση: {0} ({1} Nm) → {2} ({3} Nm), {4}× ισχυρότερη. Αντίστοιχη αναπροσαρμογή της Ισχύος FFB Παιχνιδιού σε όλα τα προφίλ;</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Εντοπίστηκε νέα βάση: {0} ({1} Nm) → {2} ({3} Nm), {4}× ασθενέστερη. Αντίστοιχη αναπροσαρμογή της Ισχύος FFB Παιχνιδιού σε όλα τα προφίλ;</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Υποστήριξη τοπικών εργαλείων ΤΝ</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>Οι συνομιλίες ΤΝ σε ιστότοπους, όπως claude.ai ή chatgpt.com, δεν υποστηρίζονται ακόμη.</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Διακομιστής MCP</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Αντιγραφή</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Άλλες τοπικές εφαρμογές προγραμματισμού</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Αποθήκευση επέκτασης</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Αντιγράφηκε</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Άγνωστος ή ληγμένος κωδικός</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Συνδέθηκε στις {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Εκτελείται στο {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Επέκταση Claude Desktop (*.mcpb)|*.mcpb</value></data>
 </root>

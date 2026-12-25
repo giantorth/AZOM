@@ -2,7 +2,7 @@
 """Render the exact wire frame a registered MozaCommandDatabase entry emits.
 
 Parses the `AddCommand(...)` table straight out of
-Protocol/MozaCommandDatabase.cs, then rebuilds MozaCommand.BuildReadMessage /
+Protocol/Common/MozaCommandDatabase.cs, then rebuilds MozaCommand.BuildReadMessage /
 BuildWriteInt and MozaProtocol.CalculateWireChecksum in Python. That makes it
 possible to check a command's on-wire bytes against a real Pit House capture
 WITHOUT building or running the plugin — which is the only way to verify a new
@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DB = REPO_ROOT / "Protocol" / "MozaCommandDatabase.cs"
+DB = REPO_ROOT / "Protocol" / "Common" / "MozaCommandDatabase.cs"
 
 MESSAGE_START = 0x7E
 MAGIC_VALUE = 0x0D

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.PitHouseUdp.Handlers
+namespace Azom.Sdk.PitHouseUdp.Handlers
 {
     /// <summary>
     /// PacketId 3 — set steering lock. Body shape (observed from RSF):
@@ -68,7 +68,7 @@ namespace MozaPlugin.Sdk.PitHouseUdp.Handlers
             // rotation in half-degree units (1 raw = 2°). RSF — and other
             // third-party tools that copied PitHouse's external API — pass
             // whole degrees. The plugin's own slider does the same divide
-            // before writing (UI/SettingsControl.xaml.cs RotationSlider_ValueChanged:
+            // before writing (UI/Pane/SettingsControl.xaml.cs RotationSlider_ValueChanged:
             // `int raw = deg / 2`). Without this conversion the wheel
             // either clamps silently or applies twice the requested lock,
             // which manifests as "RSF wrote but nothing changed".
@@ -84,11 +84,11 @@ namespace MozaPlugin.Sdk.PitHouseUdp.Handlers
             // limit first lets the max-angle write land live, in one shot. Matches the
             // UI rotation slider (SettingsControl) and button action (SimHubRegistrar).
             // Capture-confirmed 2026-06-23 (Param 33 stuck at 1350 with max-first).
-            // The base gate is WriteIfBaseConnected's own, so the skip report below
+            // The base gate is WriteOverrideIfBaseConnected's own, so the skip report below
             // reflects what it actually did.
             bool wrote = false;
-            if (appliedLimitRaw.HasValue) wrote |= _hardware.WriteIfBaseConnected("base-limit", appliedLimitRaw.Value);
-            if (appliedMaxRaw.HasValue) wrote |= _hardware.WriteIfBaseConnected("base-max-angle", appliedMaxRaw.Value);
+            if (appliedLimitRaw.HasValue) wrote |= _hardware.WriteOverrideIfBaseConnected("base-limit", appliedLimitRaw.Value);
+            if (appliedMaxRaw.HasValue) wrote |= _hardware.WriteOverrideIfBaseConnected("base-max-angle", appliedMaxRaw.Value);
 
             if (!wrote)
             {

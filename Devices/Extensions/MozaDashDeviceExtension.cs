@@ -4,10 +4,10 @@ using System.Windows.Controls;
 using Newtonsoft.Json.Linq;
 using SimHub.Plugins;
 using SimHub.Plugins.Devices;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Devices.Ui;
+using Azom.Devices.Led;
+using Azom.Devices.Ui;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// SimHub device extension for MOZA Dashboard.
@@ -22,18 +22,15 @@ namespace MozaPlugin.Devices.Extensions
 
         protected override string LogLabel => "dash";
         protected override MozaDashLedDeviceManager CreateDriver() => new MozaDashLedDeviceManager();
-        protected override void UpdateDriverConnection(MozaDashLedDeviceManager driver) => driver.UpdateConnectionState();
-        // Release clears the Latest diagnostics static.
-        protected override void ReleaseDriver(MozaDashLedDeviceManager driver) => driver.Release();
 
         public override void Init(PluginManager pluginManager)
         {
             pluginManager.AttachDelegate(
                 LinkedDevice.DeviceDescriptor.Name + "_MozaDashActive",
                 this.GetType(),
-                () => MozaPlugin.Instance?.IsDashDetected ?? false);
+                () => AzomPlugin.Instance?.IsDashDetected ?? false);
 
-            MozaPlugin.DashDeviceExtensionActive = true;
+            AzomPlugin.DashDeviceExtensionActive = true;
         }
 
         public override void End(PluginManager pluginManager)
@@ -42,7 +39,7 @@ namespace MozaPlugin.Devices.Extensions
                 LinkedDevice.DeviceDescriptor.Name + "_MozaDashActive",
                 this.GetType());
 
-            MozaPlugin.DashDeviceExtensionActive = false;
+            AzomPlugin.DashDeviceExtensionActive = false;
             MozaLog.Debug("[AZOM] Dash device extension ended");
 
             RestoreLedDriver();
@@ -56,7 +53,7 @@ namespace MozaPlugin.Devices.Extensions
         {
             _settings = new MozaDashExtensionSettings();
 
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null)
                 _settings.CaptureFromCurrent(plugin.Settings, plugin.Data,
                     plugin.DeviceProfiles?.DashProfileFor(PageGuid, seed: false));
@@ -64,7 +61,7 @@ namespace MozaPlugin.Devices.Extensions
 
         public override JToken GetSettings()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null)
                 _settings.CaptureFromCurrent(plugin.Settings, plugin.Data,
                     plugin.DeviceProfiles?.DashProfileFor(PageGuid, seed: false));
@@ -78,7 +75,7 @@ namespace MozaPlugin.Devices.Extensions
 
             if (!isDefault)
             {
-                var plugin = MozaPlugin.Instance;
+                var plugin = AzomPlugin.Instance;
                 if (plugin != null)
                     plugin.HardwareApplier.ApplyDashExtensionSettings(_settings, PageGuid);
             }

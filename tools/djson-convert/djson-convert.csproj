@@ -29,11 +29,11 @@
     <!-- Same logical names the plugin uses: the pipeline loads these through
          Assembly.GetExecutingAssembly(), which here is this tool. -->
     <EmbeddedResource Include="../../Data/DjsonPropertyMap.json"
-                      LogicalName="MozaPlugin.Data.DjsonPropertyMap.json" />
+                      LogicalName="Azom.Data.DjsonPropertyMap.json" />
     <EmbeddedResource Include="../../Data/DjsonFontMap.json"
-                      LogicalName="MozaPlugin.Data.DjsonFontMap.json" />
+                      LogicalName="Azom.Data.DjsonFontMap.json" />
     <EmbeddedResource Include="../../Data/DjsonDisplayMap.json"
-                      LogicalName="MozaPlugin.Data.DjsonDisplayMap.json" />
+                      LogicalName="Azom.Data.DjsonDisplayMap.json" />
   </ItemGroup>
 
   <ItemGroup>

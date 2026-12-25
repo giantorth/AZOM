@@ -1,0 +1,146 @@
+<Window x:Class="Azom.UI.DashboardShare.ShareBrowseDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:MozaControls"
+        xmlns:res="clr-namespace:Azom.Resources"
+        Title="{x:Static res:Strings.Title_ShareBrowse}"
+        Width="980" Height="760" MinWidth="700" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Background="{DynamicResource SurfaceOpaqueBrush}"
+        TextElement.Foreground="{DynamicResource TextBrush}"
+        TextElement.FontFamily="{DynamicResource FontUi}"
+        TextElement.FontSize="13">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/UI/DashboardShare/ShareDialogStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="18,14,18,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareSearch}"/>
+            <TextBox Grid.Column="1" x:Name="SearchBox" Margin="0" TextChanged="Filter_Changed"/>
+            <CheckBox Grid.Column="2" x:Name="FitsCheck" Margin="16,0,0,0" VerticalAlignment="Center"
+                      Foreground="{StaticResource TextBrush}" Visibility="Collapsed"
+                      Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+            <TextBlock Grid.Column="3" x:Name="CountText" Style="{StaticResource MutedHintText}"
+                       Margin="16,0,0,0" VerticalAlignment="Center"/>
+            <Button Grid.Column="4" x:Name="RefreshButton" Content="{x:Static res:Strings.Button_Refresh}"
+                    Click="Refresh_Click"/>
+        </Grid>
+
+        <ListBox Grid.Row="1" x:Name="EntryList" BorderThickness="1"
+                 BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource BgDeepBrush}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                    <Setter Property="Padding" Value="10,8"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border Padding="{TemplateBinding Padding}" BorderThickness="0,0,0,1"
+                                        BorderBrush="{DynamicResource BorderBrush}" Background="Transparent">
+                                    <ContentPresenter/>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="240" Height="96" Margin="0,0,14,0" VerticalAlignment="Top"
+                                BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="Black">
+                            <Image Source="{Binding Thumbnail}" Stretch="Uniform"/>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding Name}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Meta}" Style="{StaticResource MutedHintText}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding DisplayText}" Foreground="{Binding DisplayBrush}" Margin="0,4,0,0"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Description}" ToolTip="{Binding Description}" Margin="0,4,0,0"
+                                       Style="{StaticResource MutedHintText}" TextWrapping="Wrap" MaxHeight="36"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="14,0,0,0" MinWidth="130">
+                            <Button Content="{Binding ActionText}" IsEnabled="{Binding CanAct}"
+                                    Style="{StaticResource MozaButtonPrimary}" Click="Install_Click" Tag="{Binding}"/>
+                            <TextBlock Text="{Binding InstalledText}" Style="{StaticResource MutedHintText}"
+                                       Margin="0,6,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
+                            <Button Content="{x:Static res:Strings.Button_ShareWithdraw}" Margin="0,8,0,0"
+                                    Visibility="{Binding IsOwned, Converter={StaticResource BoolToVis}}"
+                                    Click="Withdraw_Click" Tag="{Binding}"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" x:Name="SubmissionsPanel" Margin="0,14,0,0" Visibility="Collapsed">
+            <Grid Margin="0,0,0,6">
+                <TextBlock Style="{StaticResource ShareSection}" Margin="0" VerticalAlignment="Center"
+                           Text="{x:Static res:Strings.Section_ShareMySubmissions}"/>
+                <Button HorizontalAlignment="Right" Content="{x:Static res:Strings.Button_Refresh}"
+                        Click="RefreshSubmissions_Click"/>
+            </Grid>
+            <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="SubmissionList" Foreground="{StaticResource TextBrush}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Text="{Binding When}" Style="{StaticResource MutedHintText}"/>
+                                <TextBlock Grid.Column="2" Text="{Binding StateText}"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Detail}" ToolTip="{Binding Detail}"
+                                           Style="{StaticResource MutedHintText}" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock x:Name="StatusText" Style="{StaticResource MutedHintText}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" Margin="0,0,110,0"/>
+            <Button HorizontalAlignment="Right" Content="{x:Static res:Strings.Button_Close}" MinWidth="90"
+                    Click="Close_Click"/>
+        </Grid>
+    </Grid>
+</Window>

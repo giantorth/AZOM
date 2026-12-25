@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Per-effect waveform synthesis for the Moza mBooster vibration motor.
@@ -51,11 +51,11 @@ namespace MozaPlugin.Devices.MBooster
         /// rationale as <see cref="SynthesizeTractionControl"/>). Not a
         /// protocol-verified reference — a deliberate reuse of ABS's
         /// already-tuned "feel" for a tactile engagement cue, gated by
-        /// pedal position rather than a wheel-slip/activation signal (see
-        /// MBoosterEffectWorker.UpdateBitePointRequest). <paramref name="phase"/>
+        /// pedal position rather than a wheel-slip/activation signal (ShakeIt's
+        /// MozaClutchBitePointContainer). <paramref name="phase"/>
         /// is the Pulse rate oscillator's, not the tone's: the ripple is sampled
-        /// once per 20 ms frame, so tying it to the tone only ever played the
-        /// tone's beat against 50 Hz (MBoosterUiConstants.BitePointLegacyPulseRateHz).
+        /// once per 20 ms frame, so tying it to the tone would only play the
+        /// tone's beat against 50 Hz.
         /// </summary>
         public static double SynthesizeBitePoint(double intensity, double phase, double smoothness01)
         {
@@ -65,6 +65,21 @@ namespace MozaPlugin.Devices.MBooster
             double depth = 0.5 - 0.4 * smoothness01;
             double wave = (1.0 - depth) + depth * Math.Sin(phase);
             return wave * intensity;
+        }
+
+        /// <summary>
+        /// CLUTCH segment effects — the strength of a slipping clutch. Judder is
+        /// stick-slip: the grip builds over three quarters of a cycle and lets go
+        /// in the last. Roughness takes a random share off, as uneven facings do.
+        /// Not a protocol-verified reference.
+        /// </summary>
+        public static double SynthesizeClutch(double intensity, double judderPhase, double judderDepth01, double roughness01, double elapsedSec)
+        {
+            double cycle = judderPhase / (2 * Math.PI);
+            cycle -= Math.Floor(cycle);
+            double grip = cycle < 0.75 ? cycle / 0.75 : (1 - cycle) / 0.25;
+            double noise = 0.5 + 0.5 * ValueNoise(elapsedSec, RoadTextureFineKeyframeSec, 0);
+            return intensity * (1 - judderDepth01 * (1 - grip)) * (1 - roughness01 * (1 - noise));
         }
 
         /// <summary>

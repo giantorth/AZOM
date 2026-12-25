@@ -1,4 +1,6 @@
-namespace MozaPlugin.Devices.StalksTruckSim
+using Azom.Settings;
+
+namespace Azom.Devices.StalksTruckSim
 {
     /// <summary>
     /// Operating mode for the MOZA Multi-Function Stalks.
@@ -67,7 +69,7 @@ namespace MozaPlugin.Devices.StalksTruckSim
 
     /// <summary>
     /// Per-button configuration in truck-sim mode. Plain serializable POCO — stored
-    /// in <c>MozaPluginSettings</c> as a <c>Dictionary&lt;int, StalkAction&gt;</c>
+    /// in <c>AzomPluginSettings</c> as a <c>Dictionary&lt;int, StalkAction&gt;</c>
     /// keyed by 0-based stalk button index.
     /// </summary>
     public sealed class StalkAction
@@ -82,6 +84,6 @@ namespace MozaPlugin.Devices.StalksTruckSim
         /// <see cref="StalkActionKind.WiperStage"/> / <see cref="StalkActionKind.LightStage"/>.</summary>
         public int Stage { get; set; }
 
-        public StalkAction Clone() => new StalkAction { Kind = Kind, Key = Key, Stage = Stage };
+        public StalkAction Clone() => SettingsCopy.Deep(this);
     }
 }

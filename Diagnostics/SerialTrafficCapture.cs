@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace MozaPlugin.Diagnostics
+namespace Azom.Diagnostics
 {
     /// <summary>
     /// Process-wide, always-on ring of timestamped serial frames, split into two
@@ -189,7 +189,7 @@ namespace MozaPlugin.Diagnostics
         /// <summary>
         /// Idempotent enable: turns capture on without clearing the buffer or
         /// resetting the capture clock. No-op when already enabled. This is the
-        /// primary entry point — MozaPlugin.Init calls it before any device
+        /// primary entry point — AzomPlugin.Init calls it before any device
         /// traffic so the startup segment covers the full connect/handshake,
         /// and it survives the game-switch plugin reload.
         /// </summary>

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Builds and emits the tier-definition on the wheel's tier-def session.
@@ -30,7 +30,7 @@ namespace MozaPlugin.Telemetry.Frames
         private int _tierDefBlindSentRounds;
         private int _tierDefBlindLastTickCount;
         private static int TierDefBlindMaxRounds
-            => global::MozaPlugin.Telemetry.RetryBackoff.TierDefBlindMs.Length;
+            => global::Azom.Telemetry.RetryBackoff.TierDefBlindMs.Length;
 
         // Tier-def binding completeness (last emission). Channels whose URL
         // isn't in the wheel's catalog get chIndex=0 → wheel can't bind them.
@@ -344,9 +344,7 @@ namespace MozaPlugin.Telemetry.Frames
             // rejected — its catalog+END=9 land on 0x02 while we emitted on 0x01
             // with END=0, so the wheel acked then CLOSED 0x01). Era-agnostic.
             byte tierDefSession = _sender.ResolveTierDefSession();
-            byte flagByte = _sender.FlagByte;
-            bool onFlagByte = tierDefSession == flagByte && flagByte != 0;
-            object seqLock = onFlagByte ? _sender.Session02SeqLock : _sender.Session01SeqLock;
+            var counter = _sender.TierDefCounter(tierDefSession);
 
             // Host-side only (no wire bytes); kept outside the seq lock so the
             // profile lock never nests inside it.
@@ -356,11 +354,9 @@ namespace MozaPlugin.Telemetry.Frames
             // Reserve seq range under the per-session lock so no other writer
             // (V0 value frames, FF property pushes, RPC reply) interleaves a
             // seq into the middle of our chunk train.
-            lock (seqLock)
+            lock (counter.Lock)
             {
-            int seq = onFlagByte
-                ? Math.Max(2, _sender.Session02OutboundSeq)
-                : Math.Max(2, _sender.Session01OutboundSeq);
+            int seq = Math.Max(2, counter.Next);
 
             // Send wrapper: under blind-retransmit policy (Era2026), every
             // tier-def chunk is also tracked by the retransmitter for the
@@ -574,13 +570,8 @@ namespace MozaPlugin.Telemetry.Frames
                 }
             }
 
-            // Persist the new seq counter on whichever session we actually
-            // emitted on (matches the seqLock pick above).
-            if (onFlagByte)
-                _sender.Session02OutboundSeq = seq;
-            else
-                _sender.Session01OutboundSeq = seq;
-            } // lock (seqLock)
+            counter.Next = seq;
+            } // lock (counter.Lock)
         }
 
         private void CaptureSubscriptionDiag(byte session, string format,
@@ -637,7 +628,7 @@ namespace MozaPlugin.Telemetry.Frames
                 Interlocked.CompareExchange(ref _tierDefBlindFrames, null, frames);
                 return;
             }
-            var schedule = global::MozaPlugin.Telemetry.RetryBackoff.TierDefBlindMs;
+            var schedule = global::Azom.Telemetry.RetryBackoff.TierDefBlindMs;
             int gateMs = schedule[Math.Min(_tierDefBlindSentRounds, schedule.Length - 1)];
             if (Environment.TickCount - _tierDefBlindLastTickCount < gateMs) return;
 
