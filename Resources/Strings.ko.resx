@@ -1241,4 +1241,5 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ 힘과 Pedal Feel 곡선으로 추정한 이동 거리입니다.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>목표 {1}초 동안 {0}</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Pedal Feel 곡선에서 위치를 하나로 정할 수 없습니다.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>가속 페달 출력이 한계에 도달했습니다. 각도 값이 없으면 ≥는 최소 이동 거리를 표시합니다.</value></data>
 </root>

@@ -1242,4 +1242,5 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Course estimée à partir de la force et de la courbe Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Objectif de {0} en {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>La courbe Pedal Feel ne donne pas de position unique.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>La sortie de l’accélérateur est au maximum. Sans mesure d’angle, ≥ indique la course minimale.</value></data>
 </root>

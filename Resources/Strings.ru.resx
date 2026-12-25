@@ -1242,4 +1242,5 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Ход рассчитан по усилию и кривой Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Цель — {0} за {1} с</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>По кривой Pedal Feel нельзя однозначно определить ход.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Выход газа достиг предела. Угол недоступен. Знак ≥ показывает минимальный ход.</value></data>
 </root>

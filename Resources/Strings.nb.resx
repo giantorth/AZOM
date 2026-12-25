@@ -1247,4 +1247,5 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Vandring anslått fra kraft og Pedal Feel-kurven.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Mål på {0} på {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Ingen entydig posisjon på Pedal Feel-kurven.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Gassutgangen har nådd grensen. Uten vinkelmåling viser ≥ minste vandring.</value></data>
 </root>

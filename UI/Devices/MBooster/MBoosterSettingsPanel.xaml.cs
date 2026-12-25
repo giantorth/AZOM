@@ -212,7 +212,9 @@ namespace Azom.UI
                 && selected.OwnsSingletonRegisters(idx);
             double ratio = cfg?.SensorOutputRatioPct ?? -1;
             int direction = cfg?.Direction ?? -1;
-            if (showForce && selected.TryCalibDeviceForAxis(idx, out byte dev))
+            byte dev = 0;
+            bool haveUnit = showForce && selected.TryCalibDeviceForAxis(idx, out dev);
+            if (haveUnit)
             {
                 int reported = selected.OutputRegisterValue(dev, LoadCellRatioRecovery.Register);
                 if (reported >= 0) ratio = reported;
@@ -228,10 +230,11 @@ namespace Azom.UI
                 // Use the nominal threshold. The device may include compensation.
                 var editor = MBoosterInputCurveEditor;
                 double threshold = MBoosterMaxThresholdSlider.Value;
-                bool connected = selected.IsConnected && selected.IsAxisConnected(idx);
-                int raw = connected ? selected.PedalThetaRaw(role, LiveForceMaxAge) : -1;
+                bool connected = haveUnit && selected.IsConnected && selected.IsAxisConnected(idx);
+                int raw = connected ? selected.PedalThetaRaw(dev, role, LiveForceMaxAge) : -1;
                 double anglePct = direction < 0 ? double.NaN : MBoosterTravelReadout.AnglePct(raw, direction == 1, ratio);
                 double travelPct = anglePct;
+                bool lowerBound = false;
                 string? estimate = null;
                 if (ratio > 0 && ratio <= 100 && connected)
                 {
@@ -246,14 +249,19 @@ namespace Azom.UI
                 else if (role == MBoosterRole.Throttle && live && connected &&
                     MBoosterTravelReadout.NeedsMappedTravel(ratio, anglePct, throttle))
                 {
-                    travelPct = cfg == null ? double.NaN :
-                        MBoosterCurveMath.PedalTravelPct(cfg, selected, idx, throttle);
-                    estimate = Strings.LoadCell_Estimated;
+                    travelPct = double.NaN;
+                    if (MBoosterCurveMath.ResolveOutputMapping(cfg, selected, idx, out int min, out int max, out var curve))
+                    {
+                        travelPct = MBoosterCurveMath.OutputMappingTravelOf(min, max, curve, throttle);
+                        // Once output clips, the inverse gives only the first possible position.
+                        lowerBound = MBoosterTravelReadout.IsLowerBound(travelPct, throttle, max, curve);
+                    }
+                    estimate = lowerBound ? Strings.LoadCell_Clipped : Strings.LoadCell_Estimated;
                 }
-                TravelCaption.Text = estimate != null && !double.IsNaN(travelPct)
+                TravelCaption.Text = !lowerBound && estimate != null && !double.IsNaN(travelPct)
                     ? Strings.LoadCell_Travel + " ≈" : Strings.LoadCell_Travel;
-                SetPedalReadings(kg, threshold, MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, threshold), travelPct);
-                editor.LiveX = travelPct;
+                SetPedalReadings(kg, threshold, MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, threshold), travelPct, lowerBound);
+                editor.LiveX = lowerBound ? double.NaN : travelPct;
 
                 // Reuse the same HID sample as the trace, even if the load cell
                 // has stopped reporting or either force scale has saturated.
@@ -296,8 +304,10 @@ namespace Azom.UI
             // Only use values reported by this unit. A profile can differ
             // from the device and the device can report a compensated threshold.
             int ratio = -1, threshold = -1;
+            string source = "";
             if (controller.IsConnected && controller.TryCalibDeviceForAxis(axis, out byte dev))
             {
+                source = $" [0x{dev:X2}]";
                 ratio = controller.OutputRegisterValue(dev, "mbooster-brake-angle-ratio");
                 threshold = controller.OutputRegisterValue(dev, "mbooster-brake-threshold");
             }
@@ -305,12 +315,12 @@ namespace Azom.UI
             string mix = ratio >= 0 ? $"{ratio}%" : "—";
             string limit = threshold >= 0 ? $"{MozaMBoosterProtocol.DecodeThresholdKg(threshold):F2} kg" : "—";
             string angle = raw < 0 ? "—" : raw.ToString();
-            LoadCellDetails.Text = $"θ  {angle}   ·   {Strings.Label_LoadCell}  {force}\n" +
+            LoadCellDetails.Text = $"θ{source}  {angle}   ·   {Strings.Label_LoadCell}  {force}\n" +
                 $"{Strings.Label_HidDevice}   ·   {Strings.SliderLabel_SensorRatio} {mix}   ·   {Strings.SliderLabel_MaxThresholdKg} {limit}" +
                 (note == null ? "" : "\n" + note);
         }
 
-        private void SetPedalReadings(double kg, double threshold, double pressurePct, double travelPct)
+        private void SetPedalReadings(double kg, double threshold, double pressurePct, double travelPct, bool lowerBound)
         {
             double capped = Math.Max(0, Math.Min(kg, threshold));
             PressurePct.Text = double.IsNaN(pressurePct) ? "—" : $"{pressurePct:F1}%";
@@ -318,8 +328,9 @@ namespace Azom.UI
 
             // Measure from the configured start, on the same arc as Usable travel.
             double mm = MBoosterTravelReadout.DistanceMm(travelPct, _usableTravelMm);
-            ForceTravelPct.Text = double.IsNaN(travelPct) ? "—" : $"{travelPct:F1}%";
-            TravelMm.Text = double.IsNaN(mm) ? "—" : $"{mm:F1}";
+            string prefix = lowerBound ? "≥" : "";
+            ForceTravelPct.Text = double.IsNaN(travelPct) ? "—" : $"{prefix}{travelPct:F1}%";
+            TravelMm.Text = double.IsNaN(mm) ? "—" : $"{prefix}{mm:F1}";
         }
 
         // Pit House's Pedal Feel page re-reads pressure_weight every 80 ms, 250 ms
@@ -341,7 +352,7 @@ namespace Azom.UI
             {
                 _mboosterForcePolledAt = now;
                 c.RequestPressureWeight(dev);
-                if (angleRole != MBoosterRole.Disabled) c.RequestPedalTheta(angleRole);
+                if (angleRole != MBoosterRole.Disabled) c.RequestPedalTheta(dev, angleRole);
             }
             float n = c.PressureWeightN(dev, LiveForceMaxAge);
             return float.IsNaN(n) ? double.NaN : PitHouseKg(n);

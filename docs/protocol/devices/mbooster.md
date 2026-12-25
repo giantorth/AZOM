@@ -1875,9 +1875,13 @@ uses that fraction of the configured usable arc. The captures have no
 independent displacement reference to verify the physical stop or the
 linearity of intermediate distances.
 
-Command 1 kept returning zero on the throttle even with HID above 80%,
-at both 26.9 mm and 16 mm usable spans. The two-byte values are sampled
-separately from HID. Firmware and connection topology may affect them.
+In this pair the brake was the USB host (`0x12`) and the throttle was on
+`0x1e`. Command 1 **on the host** kept returning zero even with throttle
+HID above 80%, at both 26.9 mm and 16 mm usable spans. AZOM now addresses
+group `0x25` to the selected pedal's own unit, using the same role map as
+the pressure read. Replies are keyed by both source unit and role. A
+host reply (`0x21`) cannot overwrite a chained reply (`0xd1` or `0xe1`).
+The tooltip includes the requested unit address and raw theta.
 
 ### Brake load-cell compensation
 
@@ -3540,8 +3544,11 @@ Active brakes and throttles show three separate readings.
   direction applied. The displayed distance is the fraction of the
   configured usable pedal-face arc from Start. On a throttle that returns
   zero theta with a moving HID axis, AZOM estimates the position by
-  reversing Sim Input Mapping. Mapped output cannot distinguish positions
-  beyond a clipped endpoint.
+  reversing Sim Input Mapping. If output saturates early, this supplies
+  only a lower bound. For example, with a linear 5% end deadzone, 100%
+  output corresponds to 95–100% travel. Without a usable angle, AZOM
+  shows ≥95% and hides the dot. With an angle, both the dot and distance
+  continue to follow the pedal after output saturates.
 - **Output** repeats the HID sample used for the selected role's trace.
 
 When the device includes a load-cell share, theta already depends on

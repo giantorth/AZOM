@@ -1247,4 +1247,5 @@ El primer volante conserva el dispositivo y los ajustes actuales del modelo. Cad
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Recorrido estimado según la fuerza y la curva Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Objetivo de {0} en {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>La curva Pedal Feel no indica una posición única.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>La salida del acelerador está al límite. Sin lectura del ángulo, ≥ indica el recorrido mínimo.</value></data>
 </root>

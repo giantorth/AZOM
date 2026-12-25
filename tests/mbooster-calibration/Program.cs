@@ -51,6 +51,13 @@ static class Program
         Check(!Travel.NeedsMappedTravel(0, 63.2, 65.3) && !Travel.NeedsMappedTravel(0, 0, 0) &&
               !Travel.NeedsMappedTravel(1, 0, 65.3) && !Travel.NeedsMappedTravel(100, double.NaN, 65.3),
             "Preserve valid throttle angles and never substitute HID for mixed or load-cell travel");
+        var linear = new float[] { 20, 40, 60, 80, 100 };
+        Check(Travel.IsLowerBound(95, 100, 95, linear) && !Travel.IsLowerBound(94, 99, 95, linear) &&
+              !Travel.IsLowerBound(100, 100, 100, linear) && !Travel.IsLowerBound(double.NaN, 100, 95, linear),
+              "End deadzone only gives a lower bound when throttle output is saturated");
+        Check(!Travel.NeedsMappedTravel(0, Travel.AnglePct(63569, false, 0), 100) &&
+              !Travel.NeedsMappedTravel(0, Travel.AnglePct(65535, false, 0), 100),
+              "A valid angle beyond the mapping end takes precedence over clipped HID");
         Check(Travel.AnglePct(0, false, 0) == 0 && Travel.AnglePct(65535, false, 0) == 100 &&
             Travel.AnglePct(65535, true, 0) == 0 && Travel.AnglePct(0, true, 0) == 100, "Angle endpoints and direction");
         Check(double.IsNaN(Travel.AnglePct(-1, false, 0)) && double.IsNaN(Travel.AnglePct(65536, true, 0)),

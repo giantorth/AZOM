@@ -1298,5 +1298,6 @@ namespace Azom.Resources
         public static string LoadCell_FeelEstimate => Get("LoadCell_FeelEstimate");
         public static string LoadCell_Target => Get("LoadCell_Target");
         public static string LoadCell_Ambiguous => Get("LoadCell_Ambiguous");
+        public static string LoadCell_Clipped => Get("LoadCell_Clipped");
     }
 }

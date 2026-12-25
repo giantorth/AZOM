@@ -1241,4 +1241,5 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Curso estimado pela força e pela curva Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Meta de {0} em {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>A curva Pedal Feel não indica uma posição única.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>A saída do acelerador atingiu o limite. Sem leitura do ângulo, ≥ indica o curso mínimo.</value></data>
 </root>

@@ -11,6 +11,12 @@ namespace Azom.Devices.MBooster
         internal static bool NeedsMappedTravel(double ratio, double anglePct, double outputPct) =>
             ratio == 0 && (double.IsNaN(anglePct) || (anglePct < 0.05 && outputPct > 0));
 
+        // Only used for an inverse HID estimate. A reported angle remains usable
+        // on both sides of the output mapping's end deadzone.
+        internal static bool IsLowerBound(double travelPct, double outputPct, int max, float[] curve) =>
+            travelPct >= 0 && travelPct < 99.95 && outputPct > 0 &&
+            (outputPct >= 100 || (max < 100 && curve.Length > 0 && outputPct == curve[curve.Length - 1]));
+
         // On the tested firmware theta already includes the load-cell share.
         // Only a known angle-only configuration can supply position directly.
         internal static double AnglePct(int raw, bool reversed, double loadCellPct)

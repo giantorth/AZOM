@@ -1239,4 +1239,5 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>Awoo Arf!</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Yip Awoo {0} {1}!</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Woof Woof!</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Arf Ruff!</value></data>
 </root>

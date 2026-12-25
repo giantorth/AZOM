@@ -1242,4 +1242,5 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Weg aus Kraft und Pedal Feel geschätzt.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Ziel {0} in {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Keine eindeutige Position auf der Pedal Feel-Kurve.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Gassignal am Limit. Ohne Winkelwert zeigt ≥ den Mindestweg an.</value></data>
 </root>

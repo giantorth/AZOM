@@ -1242,4 +1242,5 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Hành trình ước tính từ lực và đường cong Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Mục tiêu {0} trong {1} giây</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Không có vị trí duy nhất trên đường cong Pedal Feel.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Đầu ra chân ga đã đạt giới hạn. Khi không có số đo góc, ≥ cho biết hành trình tối thiểu.</value></data>
 </root>

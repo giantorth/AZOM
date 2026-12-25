@@ -1537,28 +1537,18 @@ namespace Azom.Devices.MBooster
 
         private const string PressureWeightName = "mbooster-pressure-weight";
 
-        // Pit House reads group 0x25 by role from the lane host, including
-        // chained pedals. Pressure, in contrast, is addressed to each unit.
-        private const string ThrottleTheta = "mbooster-throttle-output";
-        private const string BrakeTheta = "mbooster-brake-output";
-        private readonly Dictionary<MBoosterRole, (int Raw, long Ticks)> _pedalTheta =
-            new Dictionary<MBoosterRole, (int, long)>();
+        private readonly MBoosterPedalTheta _pedalTheta = new MBoosterPedalTheta();
 
-        internal void RequestPedalTheta(MBoosterRole role)
+        // The host can report zero for a pedal connected to a chained unit.
+        // Address the same physical unit as the pressure read.
+        internal void RequestPedalTheta(byte device, MBoosterRole role)
         {
-            if (role == MBoosterRole.Throttle) SendRead(ThrottleTheta, HostDeviceId);
-            if (role == MBoosterRole.Brake) SendRead(BrakeTheta, HostDeviceId);
+            string? command = MBoosterPedalTheta.Command(role);
+            if (command != null) SendRead(command, device);
         }
 
-        internal int PedalThetaRaw(MBoosterRole role, TimeSpan maxAge)
-        {
-            lock (_statusLock)
-            {
-                if (!_pedalTheta.TryGetValue(role, out var sample)) return -1;
-                long age = System.Diagnostics.Stopwatch.GetTimestamp() - sample.Ticks;
-                return age <= maxAge.TotalSeconds * System.Diagnostics.Stopwatch.Frequency ? sample.Raw : -1;
-            }
-        }
+        internal int PedalThetaRaw(byte device, MBoosterRole role, TimeSpan maxAge) =>
+            _pedalTheta.Read(device, role, maxAge);
 
         private void StorePressureWeight(byte device, in ParsedResponse r)
         {
@@ -1957,7 +1947,8 @@ namespace Azom.Devices.MBooster
             lock (_statusLock) _statusRegs.Clear();
             // Register values describe a live unit; a stale one would let the
             // next apply skip a write the reconnected unit needs.
-            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); _pedalTheta.Clear(); _ratioSamples.Clear(); }
+            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); _ratioSamples.Clear(); }
+            _pedalTheta.Clear();
             // The next connect-time apply resends every feel-curve X.
             lock (_lastFeel) _lastFeel.Clear();
             lock (_lastSegDamp) { _lastSegDamp.Clear(); _plainDampingLatest.Clear(); }
@@ -2007,6 +1998,12 @@ namespace Azom.Devices.MBooster
                 var probe = MozaResponseParser.Parse(data, busHint: "mbooster");
                 if (probe.HasValue && probe.Value.Name != null)
                 {
+                    if (data[0] == 0xa5 && (probe.Value.Name == MBoosterPedalTheta.Throttle ||
+                        probe.Value.Name == MBoosterPedalTheta.Brake))
+                    {
+                        _pedalTheta.Store(probe.Value);
+                        return; // High-rate position samples do not belong in the chain probe log.
+                    }
                     StoreCalib((byte)unswapped, probe.Value.Name, probe.Value.IntValue);
                     // A calibration routine driving a CHAINED pedal reads its
                     // motor-locate status back through this branch, not the
@@ -2089,14 +2086,9 @@ namespace Azom.Devices.MBooster
                 case "mbooster-device-type":
                     MozaLog.Debug($"[AZOM/mBooster] {ShortIdentity(Identity)} device-type=[{ToHex(r.ArrayValue)}]");
                     break;
-                case ThrottleTheta:
-                case BrakeTheta:
-                    // A5, host, role selector, two bytes of position.
-                    if (data.Length == 5 && data[0] == 0xa5 && data[1] == _swappedHostId)
-                    {
-                        var role = r.Name == ThrottleTheta ? MBoosterRole.Throttle : MBoosterRole.Brake;
-                        lock (_statusLock) _pedalTheta[role] = (r.IntValue, System.Diagnostics.Stopwatch.GetTimestamp());
-                    }
+                case MBoosterPedalTheta.Throttle:
+                case MBoosterPedalTheta.Brake:
+                    if (data[0] == 0xa5 && data[1] == _swappedHostId) _pedalTheta.Store(r);
                     break;
                 case PressureWeightName:
                     // Polled every 80 ms while shown: no per-read log.

@@ -1242,4 +1242,5 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ 根据力度和 Pedal Feel 曲线估算的行程。</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>目标为 {1} 秒内达到 {0}</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>无法从 Pedal Feel 曲线确定唯一位置。</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>油门输出已达上限。无法读取角度时，≥ 表示最小行程。</value></data>
 </root>

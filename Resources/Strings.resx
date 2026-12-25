@@ -1249,4 +1249,5 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Travel estimated from force and the Pedal Feel curve.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Target {0} in {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>No unique position on the Pedal Feel curve.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Throttle output is at its limit. Without an angle reading, ≥ shows the minimum travel.</value></data>
 </root>

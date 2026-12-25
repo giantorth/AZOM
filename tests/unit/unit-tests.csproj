@@ -26,6 +26,8 @@
     <Compile Include="../../Diagnostics/ThermalLimitMonitor.cs" Link="Linked/ThermalLimitMonitor.cs" />
     <Compile Include="../../Protocol/Common/MozaCommand.cs" Link="Linked/MozaCommand.cs" />
     <Compile Include="../../Protocol/Common/MozaCommandDatabase.cs" Link="Linked/MozaCommandDatabase.cs" />
+    <Compile Include="../../Protocol/Common/MozaResponseParser.cs" Link="Linked/MozaResponseParser.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterPedalTheta.cs" Link="Linked/MBoosterPedalTheta.cs" />
     <Compile Include="../../Protocol/MBooster/MozaMBoosterProtocol.cs" Link="Linked/MozaMBoosterProtocol.cs" />
     <Compile Include="../../Protocol/PedalHaptics/MozaPedalHapticsProtocol.cs" Link="Linked/MozaPedalHapticsProtocol.cs" />
     <Compile Include="../../Protocol/Motion/MozaMotionProtocol.cs" Link="Linked/MozaMotionProtocol.cs" />

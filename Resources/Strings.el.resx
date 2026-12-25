@@ -1241,4 +1241,5 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Εκτίμηση διαδρομής από τη δύναμη και την καμπύλη Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Στόχος {0} σε {1} δευτ.</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Δεν υπάρχει μοναδική θέση στην καμπύλη Pedal Feel.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Η έξοδος γκαζιού έφτασε στο όριο. Χωρίς μέτρηση γωνίας, το ≥ δείχνει την ελάχιστη διαδρομή.</value></data>
 </root>
