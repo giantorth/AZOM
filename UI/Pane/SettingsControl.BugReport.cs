@@ -45,7 +45,7 @@ namespace Azom.UI
         {
             var ticketId = _lastBugReportTicketId;
             if (string.IsNullOrEmpty(ticketId)) return;
-            try { Clipboard.SetText(ticketId); }
+            try { ClipboardText.Set(this, ticketId!); }
             catch { /* clipboard may be contested under Wine */ }
         }
 

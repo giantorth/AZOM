@@ -978,6 +978,9 @@ namespace Azom
                 _sdk.SetEmulationEnabled(_settings.SdkEmulationEnabled);
                 _sdk.SetUdpControlEnabled(_settings.UdpControlEnabled);
 
+                _mcp = new Mcp.McpLifecycleCoordinator(this);
+                _mcp.SetEnabled(_settings.McpServerEnabled);
+
                 StartDeviceIoWatch();
             }
             catch (Exception ex)

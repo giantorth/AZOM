@@ -1203,4 +1203,18 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Button_Rescale" xml:space="preserve"><value>RESCALE</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>New wheelbase detected: {0} ({1} Nm) → {2} ({3} Nm), {4}× stronger. Rescale Game FFB Strength in all profiles to match?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>New wheelbase detected: {0} ({1} Nm) → {2} ({3} Nm), {4}× weaker. Rescale Game FFB Strength in all profiles to match?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Local AI tool support</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>AI chats on websites, such as claude.ai or chatgpt.com, are not supported yet.</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>MCP server</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Other local coding apps</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Save extension</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Copied</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Code</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Unknown or expired code</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Connected {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Running on {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop extension (*.mcpb)|*.mcpb</value></data>
 </root>

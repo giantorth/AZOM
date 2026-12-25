@@ -683,6 +683,10 @@ namespace Azom.Settings
         // 40288 silently fail to connect.
         public bool UdpControlEnabled { get; set; } = true;
 
+        // The local MCP server for AI apps. Its port and connected app live in mcp.json, not
+        // here: these settings go into bug reports.
+        public bool McpServerEnabled { get; set; } = false;
+
         // Custom path for the PitHouse Presets folder used by the
         // "Import Profile" feature. Empty = auto-discover from
         // %USERPROFILE%\Documents\MOZA Pit House\Presets. Surface for Wine /

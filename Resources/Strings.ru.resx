@@ -1196,4 +1196,18 @@ Id: {2}</value></data>
   <data name="Button_Rescale" xml:space="preserve"><value>ПЕРЕСЧИТАТЬ</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× мощнее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× слабее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Поддержка локальных ИИ-инструментов</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>ИИ-чаты на сайтах, таких как claude.ai или chatgpt.com, пока не поддерживаются.</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Сервер MCP</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Другие локальные приложения для программирования</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Сохранить расширение</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Скопировано</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Код</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Подключить</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Неизвестный или просроченный код</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Отключить</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Подключено {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Работает на {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Расширение Claude Desktop (*.mcpb)|*.mcpb</value></data>
 </root>

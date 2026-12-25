@@ -1196,4 +1196,18 @@ Id: {2}</value></data>
   <data name="Button_Rescale" xml:space="preserve"><value>缩放</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>检测到新底座：{0}（{1} Nm）→ {2}（{3} Nm），扭矩为原来的 {4}×。是否相应缩放所有配置文件的游戏力反馈强度？</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>检测到新底座：{0}（{1} Nm）→ {2}（{3} Nm），原底座扭矩为其 {4}×。是否相应缩放所有配置文件的游戏力反馈强度？</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>本地 AI 工具支持</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>暂不支持网站上的 AI 聊天，例如 claude.ai 或 chatgpt.com。</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>MCP 服务器</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>其他本地编程应用</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>保存扩展</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>已复制</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>代码</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>连接</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>代码未知或已过期</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>断开连接</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>连接时间：{0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>正在运行于 {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop 扩展 (*.mcpb)|*.mcpb</value></data>
 </root>

@@ -42,7 +42,7 @@ namespace Azom.UI
             {
                 _lfePresetsInitialized = true;
                 BaseLfeScope.Poll = () => _plugin.GetLfeScopeSamples();
-                SeedBuiltInPresets();
+                if (BaseLfePresetLibrary.Seed(_plugin.Settings)) _plugin.SaveSettings();
                 RefreshLfePresetList();
             }
             SelectLfePreset();
@@ -383,39 +383,6 @@ namespace Azom.UI
         // RefreshDisplay tick — so the dropdown selection isn't clobbered.
         private List<BaseLfePreset> _lfePresets = new List<BaseLfePreset>();
         private bool _lfePresetsInitialized;
-
-        // Bump when FactoryLfePresets changes so existing libraries get refreshed.
-        private const int CurrentLfeSeedVersion = 2;
-
-        // The factory presets, generated from code. Seeded into the editable list;
-        // thereafter they're ordinary editable/deletable presets.
-        private static List<BaseLfePreset> FactoryLfePresets() => new List<BaseLfePreset>
-        {
-            new BaseLfePreset { Name = Strings.Label_Defaults, Settings = new BaseLfeSettings() },
-            new BaseLfePreset { Name = Strings.Preset_AdditiveEngine, Settings = BaseLfeSettings.AdditiveEngine() },
-            new BaseLfePreset { Name = Strings.Preset_BigRig, Settings = BaseLfeSettings.BigRig() },
-            new BaseLfePreset { Name = Strings.Preset_DetunedV8, Settings = BaseLfeSettings.DetunedV8() },
-            new BaseLfePreset { Name = Strings.Preset_RoadRumble, Settings = BaseLfeSettings.RoadRumble() },
-        };
-
-        // Seed / refresh the factory presets into the persisted list up to the current
-        // seed version. Adds missing factory presets and refreshes factory-NAMED ones
-        // to the latest definition; user-named presets are never touched. A factory
-        // preset the user renamed survives; one they edited in place is refreshed.
-        private void SeedBuiltInPresets()
-        {
-            var settings = _plugin.Settings;
-            if (settings == null || settings.BaseLfePresetsSeedVersion >= CurrentLfeSeedVersion) return;
-            var list = settings.BaseLfePresets ??= new List<BaseLfePreset>();
-            foreach (var f in FactoryLfePresets())
-            {
-                var existing = list.Find(u => string.Equals(u.Name, f.Name, StringComparison.OrdinalIgnoreCase));
-                if (existing != null) existing.Settings = f.Settings;
-                else list.Add(f);
-            }
-            settings.BaseLfePresetsSeedVersion = CurrentLfeSeedVersion;
-            _plugin.SaveSettings();
-        }
 
         // Rebuild the dropdown items from the persisted list (factory + user, all
         // uniform). Selection is then synced from the profile.

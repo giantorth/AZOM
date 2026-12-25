@@ -1201,4 +1201,18 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Button_Rescale" xml:space="preserve"><value>SKALER</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Ny wheelbase oppdaget: {0} ({1} Nm) → {2} ({3} Nm), {4}× sterkere. Skalere FFB-styrke (spill) i alle profiler tilsvarende?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Ny wheelbase oppdaget: {0} ({1} Nm) → {2} ({3} Nm), {4}× svakere. Skalere FFB-styrke (spill) i alle profiler tilsvarende?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Støtte for lokale KI-verktøy</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>KI-chatter på nettsteder, som claude.ai eller chatgpt.com, støttes ikke ennå.</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>MCP-server</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Kopier</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Andre lokale kodeapper</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Lagre utvidelse</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Kopiert</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Kode</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Koble til</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Ukjent eller utløpt kode</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Koble fra</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Koblet til {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Kjører på {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop-utvidelse (*.mcpb)|*.mcpb</value></data>
 </root>

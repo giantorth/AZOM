@@ -2355,74 +2355,167 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
                     <StackPanel>
 
-                        <!-- ============ About / Project links + Guides ============ -->
+                        <!-- ============ About / Project links and AI apps, beside Guides ============ -->
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="14"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <ctrl:SectionCard Grid.Column="0"
-                                              Title="{x:Static res:Strings.Section_About}"
-                                              Icon="{StaticResource IconShield}">
-                                <StackPanel>
-                                    <Grid Margin="0,0,0,12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{x:Static res:Strings.Label_AzomTitle}"
-                                                       FontFamily="{StaticResource FontUi}"
-                                                       FontSize="22" FontWeight="SemiBold"
-                                                       Foreground="{StaticResource TextBrush}"/>
-                                            <TextBlock x:Name="AboutVersionText"
-                                                       Text="{x:Static res:Strings.Label_VersionPlaceholder}"
-                                                       FontFamily="{StaticResource FontMono}"
-                                                       FontSize="13"
-                                                       Foreground="{StaticResource CyanBrush}"
-                                                       Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </Grid>
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <ctrl:SectionCard Title="{x:Static res:Strings.Section_About}"
+                                                  Icon="{StaticResource IconShield}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{x:Static res:Strings.Label_AzomTitle}"
+                                                           FontFamily="{StaticResource FontUi}"
+                                                           FontSize="22" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextBrush}"/>
+                                                <TextBlock x:Name="AboutVersionText"
+                                                           Text="{x:Static res:Strings.Label_VersionPlaceholder}"
+                                                           FontFamily="{StaticResource FontMono}"
+                                                           FontSize="13"
+                                                           Foreground="{StaticResource CyanBrush}"
+                                                           Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
 
-                                    <TextBlock TextWrapping="Wrap"
-                                               Style="{StaticResource MutedHintText}"
-                                               Margin="0,0,0,16"
-                                               Text="{x:Static res:Strings.Hint_AboutDescription}"/>
-                                    <TextBlock TextWrapping="Wrap"
-                                               Style="{StaticResource MutedHintText}"
-                                               FontStyle="Italic"
-                                               Foreground="{StaticResource TextDimBrush}"
-                                               Margin="0,0,0,16"
-                                               Text="{x:Static res:Strings.Hint_ThanksToTesters}"/>
-                                    <TextBlock TextWrapping="Wrap"
-                                               Style="{StaticResource MutedHintText}"
-                                               Margin="0,0,0,12"
-                                               Text="{x:Static res:Strings.Hint_SponsorshipsAppreciated}"/>
-                                    <WrapPanel Margin="0,0,0,-8">
-                                        <Button Content="{x:Static res:Strings.Button_Github}"
-                                                Click="AboutGitHubButton_Click"
-                                                Margin="0,0,8,8"
-                                                ToolTip="{x:Static res:Strings.Tooltip_Github}"/>
-                                        <Button Content="{x:Static res:Strings.Button_JoinDiscord}"
-                                                Click="AboutDiscordButton_Click"
-                                                Margin="0,0,8,8"
-                                                ToolTip="{x:Static res:Strings.Tooltip_JoinDiscord}"/>
-                                        <Button Content="{x:Static res:Strings.Button_SponsorDevelopment}"
-                                                Click="AboutSponsorButton_Click"
-                                                Foreground="{StaticResource GreenBrush}"
-                                                BorderBrush="#6639FF88"
-                                                Margin="0,0,8,8"
-                                                ToolTip="{x:Static res:Strings.Tooltip_Sponsor}"/>
-                                        <Button Content="{x:Static res:Strings.Button_Kofi}"
-                                                Click="AboutKofiButton_Click"
-                                                Foreground="{StaticResource RedBrush}"
-                                                BorderBrush="#6639FF88"
-                                                Margin="0,0,8,8"
-                                                ToolTip="{x:Static res:Strings.Tooltip_Kofi}"/>
-                                    </WrapPanel>
-                                </StackPanel>
-                            </ctrl:SectionCard>
+                                        <TextBlock TextWrapping="Wrap"
+                                                   Style="{StaticResource MutedHintText}"
+                                                   Margin="0,0,0,16"
+                                                   Text="{x:Static res:Strings.Hint_AboutDescription}"/>
+                                        <TextBlock TextWrapping="Wrap"
+                                                   Style="{StaticResource MutedHintText}"
+                                                   FontStyle="Italic"
+                                                   Foreground="{StaticResource TextDimBrush}"
+                                                   Margin="0,0,0,16"
+                                                   Text="{x:Static res:Strings.Hint_ThanksToTesters}"/>
+                                        <TextBlock TextWrapping="Wrap"
+                                                   Style="{StaticResource MutedHintText}"
+                                                   Margin="0,0,0,12"
+                                                   Text="{x:Static res:Strings.Hint_SponsorshipsAppreciated}"/>
+                                        <WrapPanel Margin="0,0,0,-8">
+                                            <Button Content="{x:Static res:Strings.Button_Github}"
+                                                    Click="AboutGitHubButton_Click"
+                                                    Margin="0,0,8,8"
+                                                    ToolTip="{x:Static res:Strings.Tooltip_Github}"/>
+                                            <Button Content="{x:Static res:Strings.Button_JoinDiscord}"
+                                                    Click="AboutDiscordButton_Click"
+                                                    Margin="0,0,8,8"
+                                                    ToolTip="{x:Static res:Strings.Tooltip_JoinDiscord}"/>
+                                            <Button Content="{x:Static res:Strings.Button_SponsorDevelopment}"
+                                                    Click="AboutSponsorButton_Click"
+                                                    Foreground="{StaticResource GreenBrush}"
+                                                    BorderBrush="#6639FF88"
+                                                    Margin="0,0,8,8"
+                                                    ToolTip="{x:Static res:Strings.Tooltip_Sponsor}"/>
+                                            <Button Content="{x:Static res:Strings.Button_Kofi}"
+                                                    Click="AboutKofiButton_Click"
+                                                    Foreground="{StaticResource RedBrush}"
+                                                    BorderBrush="#6639FF88"
+                                                    Margin="0,0,8,8"
+                                                    ToolTip="{x:Static res:Strings.Tooltip_Kofi}"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </ctrl:SectionCard>
+
+                                <!-- The local MCP server (Mcp/, docs/mcp.md). -->
+                                <ctrl:SectionCard Grid.Row="1"
+                                                  Title="{x:Static res:Strings.Section_AiApps}" Icon="{StaticResource IconBolt}">
+                                    <StackPanel Grid.IsSharedSizeScope="True">
+                                        <TextBlock Text="{x:Static res:Strings.Mcp_WebsitesNote}" Style="{StaticResource MutedHintText}"
+                                                   TextWrapping="Wrap"/>
+                                        <Grid Margin="0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_McpServer}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                            <ctrl:OffOnToggle Grid.Column="1" x:Name="McpServerCheck" VerticalAlignment="Center"
+                                                      Checked="McpServerCheck_Changed" Unchecked="McpServerCheck_Changed"/>
+                                            <TextBlock Grid.Column="2" x:Name="McpStatusText" Style="{StaticResource MutedHintText}"
+                                                       VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <!-- How to set an app up; hidden while one is connected. -->
+                                        <StackPanel x:Name="McpSetupRows" Visibility="Collapsed">
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpCopyW"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Claude Code" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                                <TextBox Grid.Column="1" x:Name="McpClaudeCodeBox" Style="{StaticResource LfeNameBox}"
+                                                         FontFamily="{StaticResource FontMono}" IsReadOnly="True"/>
+                                                <Button Grid.Column="2" Content="{x:Static res:Strings.Button_McpCopy}" Margin="8,0,0,0"
+                                                        Click="McpCopyButton_Click" Tag="{Binding ElementName=McpClaudeCodeBox}"/>
+                                            </Grid>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpCopyW"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Codex" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                                <TextBox Grid.Column="1" x:Name="McpCodexBox" Style="{StaticResource LfeNameBox}"
+                                                         FontFamily="{StaticResource FontMono}" IsReadOnly="True"/>
+                                                <Button Grid.Column="2" Content="{x:Static res:Strings.Button_McpCopy}" Margin="8,0,0,0"
+                                                        Click="McpCopyButton_Click" Tag="{Binding ElementName=McpCodexBox}"/>
+                                            </Grid>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpCopyW"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Static res:Strings.Label_McpOtherApps}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                                <TextBox Grid.Column="1" x:Name="McpAddressBox" Style="{StaticResource LfeNameBox}"
+                                                         FontFamily="{StaticResource FontMono}" IsReadOnly="True"/>
+                                                <Button Grid.Column="2" Content="{x:Static res:Strings.Button_McpCopy}" Margin="8,0,0,0"
+                                                        Click="McpCopyButton_Click" Tag="{Binding ElementName=McpAddressBox}"/>
+                                            </Grid>
+                                        </StackPanel>
+                                        <Grid x:Name="McpExtensionRow" Margin="0,4" Visibility="Collapsed">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Claude Desktop" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                            <Button Grid.Column="1" Content="{x:Static res:Strings.Button_SaveMcpExtension}"
+                                                    Click="McpSaveExtensionButton_Click"/>
+                                            <TextBlock Grid.Column="2" x:Name="McpActionStatusText" Style="{StaticResource MutedHintText}"
+                                                       VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <Grid x:Name="McpCodeRow" Margin="0,16,0,0" Visibility="Collapsed">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="McpCodeLabel" Text="{x:Static res:Strings.SliderLabel_McpCode}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                            <TextBox Grid.Column="1" x:Name="McpCodeBox" Style="{StaticResource LfeNameBox}"
+                                                     FontFamily="{StaticResource FontMono}" Width="110" MaxLength="12"
+                                                     KeyDown="McpCodeBox_KeyDown"/>
+                                            <Button Grid.Column="2" x:Name="McpConnectButton" Content="{x:Static res:Strings.Button_McpConnect}"
+                                                    Click="McpConnectButton_Click" MinWidth="90" Margin="8,0,0,0"/>
+                                            <TextBlock Grid.Column="3" x:Name="McpCodeStatusText" Style="{StaticResource MutedHintText}"
+                                                       VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </ctrl:SectionCard>
+                            </Grid>
 
                             <ctrl:SectionCard Grid.Column="2"
                                               Title="{x:Static res:Strings.Section_Guides}"

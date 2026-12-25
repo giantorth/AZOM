@@ -1193,4 +1193,18 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="Button_Rescale" xml:space="preserve"><value>AWOOO!</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Sniff sniff! New Grr: {0} ({1} Nm) → {2} ({3} Nm), {4}× BIG dog. Howl to match in every Bork?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Sniff sniff! New Grr: {0} ({1} Nm) → {2} ({3} Nm), {4}× small pup. Howl to match in every Bork?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Arf Woof Bork Yap</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>Woof arf bork ruff, yap claude.ai arf chatgpt.com, grr woof bark awoo.</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Yip Bork!</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Yap!</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Woof Ruff Bork Yap</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Awoo Arf!</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Bork!</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Yap</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Woof!</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Grrr Ruff Arf</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Barff!</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Ruff {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Ruff {0} Ruff!</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Woof Arf (*.mcpb)|*.mcpb</value></data>
 </root>

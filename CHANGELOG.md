@@ -23,6 +23,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Thermal throttling warning;** the wheelbase shows a notice until SimHub restarts once its motor has stayed at the Performance Output limit (60 °C Reserved, 70 °C Full) for 30 s, and `AzomPlugin.ThermalThrottling` is true while it's there.
 - **New wheelbase detection;** connecting a wheelbase of another torque offers to rescale Game FFB Strength in every profile, showing how many times stronger or weaker it is.
 - **Live torque update interval;** Options › Advanced sets how often the wheelbase's torque is read, 20-1000 ms, for the torque graph and properties.
+- **AI apps can help with settings;** the MCP server in Help › Local AI tool support lets Claude and other AI apps explain, compare and change profiles and settings, with undo (off by default).
 
 ## Changed
 

@@ -48,6 +48,14 @@
     <Compile Include="../../Devices/MBooster/MBoosterBitePointDetector.cs" Link="Linked/MBoosterBitePointDetector.cs" />
     <Compile Include="../../Devices/Haptics/EngineVibrationMath.cs" Link="Linked/EngineVibrationMath.cs" />
     <Compile Include="../../Settings/Common/SettingsCopy.cs" Link="Linked/SettingsCopy.cs" />
+    <Compile Include="../../Devices/StalksTruckSim/StalkAction.cs" Link="Linked/StalkAction.cs" />
+    <Compile Include="../../Devices/StalksTruckSim/KeyCodes.cs" Link="Linked/KeyCodes.cs" />
+    <Compile Include="../../Mcp/Protocol/*.cs" LinkBase="Linked/Mcp" />
+    <Compile Include="../../Mcp/Settings/*.cs" LinkBase="Linked/Mcp" />
+    <Compile Include="../../Mcp/Guides/*.cs" LinkBase="Linked/Mcp" />
+    <EmbeddedResource Include="../../Resources/McpGuides/*.md" LogicalName="Azom.Mcp.Guides.%(Filename).md" />
+    <Compile Include="../../Mcp/Extension/*.cs" LinkBase="Linked/Mcp" />
+    <EmbeddedResource Include="../../Resources/McpExtension/index.js" LogicalName="Azom.Mcp.Extension.index.js" />
     <Compile Include="../../Settings/Base/FfbBaseReference.cs" Link="Linked/FfbBaseReference.cs" />
   </ItemGroup>
 
