@@ -447,6 +447,8 @@ namespace Azom.UI
         private readonly Dictionary<byte, (bool Start, bool End)> _mboosterTravelDirty =
             new Dictionary<byte, (bool Start, bool End)>();
 
+        private double _usableTravelMm = double.NaN;
+
         /// <summary>Usable travel in arc mm, from the ends the slider shows.</summary>
         private void UpdateMBoosterTravelSpan()
         {
@@ -454,8 +456,8 @@ namespace Azom.UI
             if (slider == null || MBoosterTravelSpanValue == null) return;
             double start = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.LowValue));
             double end = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.HighValue));
-            MBoosterTravelSpanValue.Text = MBoosterTravelArc.ShownSpanMm(start, end)
-                .ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+            _usableTravelMm = MBoosterTravelArc.ShownSpanMm(start, end);
+            MBoosterTravelSpanValue.Text = _usableTravelMm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
             UpdateMBoosterRescaleGain();
         }
 
@@ -599,9 +601,7 @@ namespace Azom.UI
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
                 s.MaxThresholdKg = v;
-                QueueMBoosterPedalFeelPush("brake-threshold", (c, dev) =>
-                    c.SendIntWrite("mbooster-brake-threshold",
-                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeThresholdKg(v), dev));
+                PushMBoosterThreshold(s);
                 ApplyMBoosterAutoDeadzone();
             });
         }

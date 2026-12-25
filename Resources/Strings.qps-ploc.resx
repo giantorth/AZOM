@@ -1207,4 +1207,54 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Ruff {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Ruff {0} Ruff!</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Woof Arf (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Woof Woof!</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Arf Ruff!</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Bork Arf!</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Ruff Awoo!</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Awoo Woof!</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Yip Ruff!</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Woof Arf!</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Arf Awoo!</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Bork Woof!</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Ruff Ruff!</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Awoo Arf!</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Yip Awoo!</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Woof Woof!</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Arf Ruff!</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Bork Arf {0} {1}!</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Ruff Awoo!</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Awoo Woof {0} {1}!</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Yip Ruff!</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Woof Arf!</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Arf Awoo {0} {1} {2}!</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Bork Woof {0} {1}!</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Ruff Ruff!</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Awoo Arf!</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Yip Awoo!</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Woof Woof!</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Arf Ruff!</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Bork Arf!</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Ruff Awoo {0}!</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Awoo Woof!</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Yip Ruff {0}!</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Woof Arf!</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Arf Awoo!</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Bork Woof {0}!</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Ruff Ruff!</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Awoo Arf!</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Yip Awoo!</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Woof Woof!</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Arf Ruff!</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Bork Arf!</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Ruff Awoo!</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Awoo Woof!</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Yip Ruff!</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Woof Arf!</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Arf Awoo!</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Bork Woof!</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Ruff Ruff!</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>Awoo Arf!</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Yip Awoo {0} {1}!</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Woof Woof!</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Arf Ruff!</value></data>
 </root>

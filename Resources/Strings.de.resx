@@ -1210,4 +1210,54 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Verbunden am {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Läuft auf {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude-Desktop-Erweiterung (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Loadcell-Einstellungen</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Druck</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Weg</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Ausgabe</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Weg aus Gassignal geschätzt.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Gilt für diese Bremse in allen Profilen.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Loadcell-Korrektur</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Kalibrierfaktor</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Effektiver Schwellenwert</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Bremspedal anschließen und auswählen.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter speichert, Esc verwirft.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>0,5000–1,0000 mit bis zu 4 Nachkommastellen eingeben.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Für dieses Pedal gespeichert.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Zuerst Bremsfading und andere Kalibrierungen beenden.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Bei der Kalibrierung wird {0} auf 100 % gesetzt, danach wieder auf {1} %.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Verbindung und Pedaleinstellungen prüfen und erneut versuchen.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Dieselbe Bremse erneut anschließen und {0} ({1} %) prüfen.</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Neu starten</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Weiter</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Je Richtung {0} Messwerte aus mindestens {1} von {2} Abschnitten sammeln.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Messwerte {0} · Im Bereich {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Messung gestoppt</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Weiterer Durchgang nötig</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Fuß anheben. Weiter behält die Messwerte, Neu starten löscht sie.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Fuß von der Bremse nehmen</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Ende des Countdowns abwarten.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Bremssignal in Ruhe zu hoch. Totzone und Schwelle prüfen.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Bis {0} drücken</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Langsam loslassen</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Dem grünen Bereich {0} s folgen. Halten ist nicht nötig.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Langsamer, Richtung beibehalten.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Gutes Tempo. Weiter so.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Pause in {0} s</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Bewegung gestoppt</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Langsam durch die Totzone bewegen.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Drücken und Loslassen weichen ab. Effekte ausschalten und mit gleichem Tempo wiederholen.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Zuordnung prüfen. Lineare Kurve ohne Effekte versuchen.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Totzone prüfen und positive Schwelle einstellen.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Messwerte</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Abschnitte</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Keine neuen Sensordaten. Pedalanschluss prüfen.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Zeit abgelaufen. Pedal loslassen und neu starten.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Speichern fehlgeschlagen. Einstellungsordner prüfen.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Nur Winkel. Keine Korrektur wirksam.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Warte auf Bestätigung durch das Pedal…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Position unbekannt</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Weg aus Kraft und Pedal Feel geschätzt.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Ziel {0} in {1} s</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Keine eindeutige Position auf der Pedal Feel-Kurve.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Gassignal am Limit. Ohne Winkelwert zeigt ≥ den Mindestweg an.</value></data>
 </root>

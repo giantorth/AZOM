@@ -1217,4 +1217,54 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Connected {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Running on {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop extension (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Load Cell Settings</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Pressure</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Travel</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Output</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Travel estimated from throttle output.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Applies to this brake across all profiles.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Load Cell Compensation</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Calibration factor</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Effective threshold</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Connect and select a brake pedal.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter to save, Esc to cancel.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Enter 0.5000–1.0000, up to 4 decimals.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Saved for this pedal.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Stop brake fade and other calibrations first.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Calibration temporarily sets {0} to 100%, then restores {1}%.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Check the connection and pedal settings, then retry.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Reconnect the same brake and verify {0} ({1}%).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Each way, collect {0} samples across at least {1} of {2} sections.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Readings {0} · In range {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Measurement stopped</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Another pass needed</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Lift your foot. Continue keeps the samples. Restart clears them.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Take your foot off the brake</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Wait for the countdown to finish.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Brake output is high at rest. Check deadzone and threshold.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Press to {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Release slowly</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Follow the green band for {0} s. No need to hold.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Slow down. Keep the same direction.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Good pace. Keep going.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Pausing in {0} s</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Movement stopped</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Move gently through the deadzone.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Press and release differ. Disable effects and repeat at the same speed.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Check the mapping. Try a linear curve with effects off.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Check the deadzone and set a positive threshold.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Samples</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>No fresh sensor data. Check the pedal connection.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Time expired. Release the pedal and restart.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Could not save. Check the settings folder.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Angle only. Compensation has no effect.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Waiting for the pedal to confirm the settings…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Position unavailable</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Travel estimated from force and the Pedal Feel curve.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Target {0} in {1} s</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>No unique position on the Pedal Feel curve.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Throttle output is at its limit. Without an angle reading, ≥ shows the minimum travel.</value></data>
 </root>

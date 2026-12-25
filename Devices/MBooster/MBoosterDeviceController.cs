@@ -411,6 +411,26 @@ namespace Azom.Devices.MBooster
         /// roles, no effects", never as axis-order defaults.</summary>
         public MBoosterDeviceSettings? CurrentSettings => SettingsReady ? _settingsLookup() : null;
 
+        internal Func<string, MBoosterLoadCellPreference?>? LoadCellLookup { get; set; }
+
+        internal string? LoadCellSerial(byte dev)
+        {
+            if (dev == HostDeviceId) return string.IsNullOrWhiteSpace(Serial) ? null : Serial;
+            lock (_unitIdentity)
+                return _unitIdentity.TryGetValue(dev, out var parts) &&
+                    !string.IsNullOrEmpty(parts[0]) && !string.IsNullOrEmpty(parts[1])
+                    ? parts[0] + parts[1] : null;
+        }
+
+        internal float ThresholdKg(IMBoosterPedalConfig? cfg, MBoosterRole role, byte dev)
+        {
+            if (cfg == null || role != MBoosterRole.Brake || cfg.MaxThresholdKg <= 0)
+                return cfg?.MaxThresholdKg ?? -1;
+            var serial = LoadCellSerial(dev);
+            var pref = serial == null ? null : LoadCellLookup?.Invoke(serial);
+            return MBoosterLoadCell.DeviceKg(cfg, role, pref);
+        }
+
         /// <summary>The settings gate just opened — rebuild the role map, whose
         /// single-pedal branch reads the role from the settings.</summary>
         public void OnSettingsResolved() => RecomputeChainRoleMap();
@@ -1517,6 +1537,19 @@ namespace Azom.Devices.MBooster
 
         private const string PressureWeightName = "mbooster-pressure-weight";
 
+        private readonly MBoosterPedalTheta _pedalTheta = new MBoosterPedalTheta();
+
+        // The host can report zero for a pedal connected to a chained unit.
+        // Address the same physical unit as the pressure read.
+        internal void RequestPedalTheta(byte device, MBoosterRole role)
+        {
+            string? command = MBoosterPedalTheta.Command(role);
+            if (command != null) SendRead(command, device);
+        }
+
+        internal int PedalThetaRaw(byte device, MBoosterRole role, TimeSpan maxAge) =>
+            _pedalTheta.Read(device, role, maxAge);
+
         private void StorePressureWeight(byte device, in ParsedResponse r)
         {
             if (r.Name != PressureWeightName || !(r.FloatValue is float n) || float.IsNaN(n) || float.IsInfinity(n)) return;
@@ -1528,16 +1561,28 @@ namespace Azom.Devices.MBooster
         /// (Pit House's <c>pressure_weight</c>); see <see cref="PressureWeightN"/>.</summary>
         public bool RequestPressureWeight(byte device) => SendRead(PressureWeightName, device);
 
+        internal (float Newtons, long Ticks) LastPressureWeight(byte device)
+        {
+            lock (_statusLock)
+                return _pressureWeight.TryGetValue(device, out var sample) ? sample : (float.NaN, 0L);
+        }
+
         /// <summary>The live load-cell force <paramref name="device"/> last
         /// reported, in N; NaN when nothing arrived within
         /// <paramref name="maxAge"/>.</summary>
         public float PressureWeightN(byte device, TimeSpan maxAge)
         {
-            (float Newtons, long Ticks) v;
-            lock (_statusLock)
-                if (!_pressureWeight.TryGetValue(device, out v)) return float.NaN;
+            var v = LastPressureWeight(device);
             double age = (System.Diagnostics.Stopwatch.GetTimestamp() - v.Ticks) / (double)System.Diagnostics.Stopwatch.Frequency;
             return age <= maxAge.TotalSeconds ? v.Newtons : float.NaN;
+        }
+
+        private readonly Dictionary<byte, (float Value, long Ticks)> _ratioSamples =
+            new Dictionary<byte, (float, long)>();
+
+        internal (float Value, long Ticks) LastSensorRatio(byte device)
+        {
+            lock (_statusLock) return _ratioSamples.TryGetValue(device, out var value) ? value : (-1f, 0L);
         }
 
         private void StoreOutputRegister(byte device, in ParsedResponse r)
@@ -1548,6 +1593,8 @@ namespace Azom.Devices.MBooster
             {
                 _outputRegs[key] = RegisterValue(r);
                 if (r.FloatValue is float f) _outputFloatRegs[key] = f;
+                if (r.Name == LoadCellRatioRecovery.Register && r.FloatValue is float ratio)
+                    _ratioSamples[device] = (ratio, System.Diagnostics.Stopwatch.GetTimestamp());
             }
         }
 
@@ -1884,6 +1931,10 @@ namespace Azom.Devices.MBooster
             // carries it (same rationale as HardwareApplier's own flush teardown).
             try { StopCalibFlushTimer(flush: false); } catch { }
             lock (_calibLock) _deviceCalib.Clear();
+            // A different physical pedal may occupy a chain slot after
+            // reconnect. Do not combine cached and freshly read serial halves.
+            lock (_unitIdentity) _unitIdentity.Clear();
+            _serialPartA = _serialPartB = "";
             // Re-probe proven chained ids on the next connect — their answers
             // are what the role map needs, and _deviceCalib was just cleared.
             // The discovered set itself is kept: it identifies this rig's
@@ -1896,7 +1947,8 @@ namespace Azom.Devices.MBooster
             lock (_statusLock) _statusRegs.Clear();
             // Register values describe a live unit; a stale one would let the
             // next apply skip a write the reconnected unit needs.
-            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); }
+            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); _ratioSamples.Clear(); }
+            _pedalTheta.Clear();
             // The next connect-time apply resends every feel-curve X.
             lock (_lastFeel) _lastFeel.Clear();
             lock (_lastSegDamp) { _lastSegDamp.Clear(); _plainDampingLatest.Clear(); }
@@ -1946,6 +1998,12 @@ namespace Azom.Devices.MBooster
                 var probe = MozaResponseParser.Parse(data, busHint: "mbooster");
                 if (probe.HasValue && probe.Value.Name != null)
                 {
+                    if (data[0] == 0xa5 && (probe.Value.Name == MBoosterPedalTheta.Throttle ||
+                        probe.Value.Name == MBoosterPedalTheta.Brake))
+                    {
+                        _pedalTheta.Store(probe.Value);
+                        return; // High-rate position samples do not belong in the chain probe log.
+                    }
                     StoreCalib((byte)unswapped, probe.Value.Name, probe.Value.IntValue);
                     // A calibration routine driving a CHAINED pedal reads its
                     // motor-locate status back through this branch, not the
@@ -2027,6 +2085,10 @@ namespace Azom.Devices.MBooster
                     break;
                 case "mbooster-device-type":
                     MozaLog.Debug($"[AZOM/mBooster] {ShortIdentity(Identity)} device-type=[{ToHex(r.ArrayValue)}]");
+                    break;
+                case MBoosterPedalTheta.Throttle:
+                case MBoosterPedalTheta.Brake:
+                    if (data[0] == 0xa5 && data[1] == _swappedHostId) _pedalTheta.Store(r);
                     break;
                 case PressureWeightName:
                     // Polled every 80 ms while shown: no per-read log.
@@ -2690,11 +2752,14 @@ namespace Azom.Devices.MBooster
         /// <paramref name="device"/> selects WHICH mBooster unit on a chain (0x12
         /// host / 0x1d / 0x1e) — used to target a chained unit's own load cell.
         /// Omitted = this lane's host sub-device.</summary>
-        public bool SendFloatWrite(string commandName, float value, byte? device = null)
+        public bool SendFloatWrite(string commandName, float value, byte? device = null) =>
+            SendFloatWrite(commandName, value, device, force: false);
+
+        internal bool SendFloatWrite(string commandName, float value, byte? device, bool force)
         {
             if (!_connection.IsConnected) return false;
             byte dev = device ?? HostDeviceId;
-            if (UnitHoldsFloat(dev, commandName, value)) return true;
+            if (!force && UnitHoldsFloat(dev, commandName, value)) return true;
             var cmd = MozaCommandDatabase.Get(commandName);
             if (cmd == null) return false;
             var msg = cmd.BuildWriteFloat(dev, value);
@@ -3564,9 +3629,10 @@ namespace Azom.Devices.MBooster
                     changed = true;
                     continue;
                 }
-                var cfg = SingletonOwnerConfig(dev);
+                var cfg = SingletonOwnerConfig(dev, out var ownerRole);
                 float restoreMm = (cfg?.TravelEndMm ?? -1) >= 0 ? cfg!.TravelEndMm : o.BaseTravelEndMm;
-                float restoreKg = (cfg?.MaxThresholdKg ?? -1) >= 0 ? cfg!.MaxThresholdKg : o.BaseThresholdKg;
+                float configuredKg = ThresholdKg(cfg, ownerRole, dev);
+                float restoreKg = configuredKg >= 0 ? configuredKg : o.BaseThresholdKg;
                 bool travelPending = o.TravelEndMm >= 0 && !ResolveBrakeFadeLeftover(dev, "mbooster-brake-travel-end",
                     MozaMBoosterProtocol.EncodeTravelMm(o.TravelEndMm),
                     restoreMm >= 0 ? MozaMBoosterProtocol.EncodeTravelMm(restoreMm) : -1, timedOut);
@@ -3623,8 +3689,9 @@ namespace Azom.Devices.MBooster
         /// <summary>The config of the pedal that owns <paramref name="dev"/>'s
         /// brake-named singleton registers (Travel, Max Threshold), as the
         /// connect apply addresses them; null when none does yet.</summary>
-        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev)
+        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev, out MBoosterRole ownerRole)
         {
+            ownerRole = MBoosterRole.Disabled;
             var s = CurrentSettings;
             if (s == null) return null;
             var connected = _connectedAxes;
@@ -3633,6 +3700,7 @@ namespace Azom.Devices.MBooster
             {
                 if (connected != null && (axis >= connected.Length || !connected[axis])) continue;
                 if (!OwnsSingletonRegisters(axis) || !TryCalibDeviceForAxis(axis, out byte d) || d != dev) continue;
+                ownerRole = AxisRole(axis, s);
                 return MozaMBoosterRegistry.PeekPedalConfig(s, axis, sole);
             }
             return null;

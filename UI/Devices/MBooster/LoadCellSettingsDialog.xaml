@@ -1,0 +1,116 @@
+<Window x:Class="Azom.UI.LoadCellSettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Azom.Resources"
+        xmlns:ctrl="clr-namespace:MozaControls"
+        Title="{x:Static res:Strings.LoadCell_Settings}" Width="680" SizeToContent="Height"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource SurfaceOpaqueBrush}"
+        TextElement.Foreground="{DynamicResource TextBrush}"
+        TextElement.FontFamily="{DynamicResource FontUi}"
+        TextElement.FontSize="13">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Button" BasedOn="{StaticResource MozaButton}"/>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource LabelText}"/>
+            <Style x:Key="Reading" TargetType="TextBlock" BasedOn="{StaticResource ValueText}">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Padding" Value="0,5"/>
+                <Setter Property="FontSize" Value="14"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <StackPanel Margin="18,14">
+        <ctrl:SectionCard Title="{x:Static res:Strings.LoadCell_Settings}" Icon="{StaticResource IconPedals}">
+            <StackPanel Grid.IsSharedSizeScope="True">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="SettingLabel" MinWidth="168"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Static res:Strings.Option_Brake}"/>
+                    <ComboBox Grid.Column="1" x:Name="Pedals" Style="{StaticResource MozaCombo}" SelectionChanged="PedalChanged"
+                              ToolTip="{x:Static res:Strings.LoadCell_Select}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource LabelText}" FontSize="13"
+                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+                <TextBlock x:Name="ConnectionHint" Margin="0,12,0,0" Style="{StaticResource MutedHintText}"
+                           Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                <StackPanel x:Name="Editor">
+                    <TextBlock Margin="0,8,0,14" Style="{StaticResource MutedHintText}" TextWrapping="Wrap"
+                               Text="{x:Static res:Strings.LoadCell_Shared}"/>
+                    <Border Height="1" Background="{StaticResource BorderBrush}"/>
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingLabel"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ctrl:OffOnToggle Grid.ColumnSpan="3" x:Name="ForceFixToggle" FontSize="14.5" Content="{x:Static res:Strings.LoadCell_Compensation}"
+                                         Checked="ForceFixToggle_Changed" Unchecked="ForceFixToggle_Changed"/>
+                        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.LoadCell_Factor}"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="ForceFixFactor" Margin="0,8,0,0" Width="102"
+                                 Style="{StaticResource SliderValueEditBox}" TextAlignment="Center"
+                                 AutomationProperties.Name="{x:Static res:Strings.LoadCell_Factor}"
+                                 KeyDown="ForceFixFactor_KeyDown" LostKeyboardFocus="ForceFixFactor_LostFocus"
+                                 TextChanged="ForceFixFactor_TextChanged" ToolTip="{x:Static res:Strings.LoadCell_Edit}"/>
+                        <Button Grid.Row="1" Grid.Column="2" x:Name="ForceFixAuto" Content="{x:Static res:Strings.Button_Calibrate}" Margin="0,8,0,0"
+                                Style="{StaticResource MozaButtonPrimary}" HorizontalAlignment="Right" MinWidth="108"
+                                Click="ForceFixAuto_Click"/>
+                    </Grid>
+                    <TextBlock x:Name="ForceFixHint" Margin="0,10,0,14" Style="{StaticResource MutedHintText}" TextWrapping="Wrap"/>
+                    <Border Height="1" Background="{StaticResource BorderBrush}"/>
+                    <DockPanel Margin="0,14,0,8">
+                        <TextBlock Text="{x:Static res:Strings.Import_Label_Profile}" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ProfileInfo" Style="{StaticResource SectionSubText}" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                    </DockPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{x:Static res:Strings.SliderLabel_MaxThresholdKg}" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Column="1" x:Name="Nominal" Style="{StaticResource Reading}"/>
+                        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.LoadCell_Effective}" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ThresholdInfo" Style="{StaticResource Reading}"/>
+                        <Border Grid.Column="2" Grid.RowSpan="2" Width="1" Margin="16,2" Background="{StaticResource BorderBrush}"/>
+                        <TextBlock Grid.Column="3" Text="{x:Static res:Strings.SliderLabel_SensorRatio}"/>
+                        <TextBlock Grid.Column="4" x:Name="SensorRatio" Style="{StaticResource Reading}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{x:Static res:Strings.Label_HidDevice}" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="1" Grid.Column="4" x:Name="DeviceThreshold" Style="{StaticResource Reading}"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ctrl:SectionCard>
+
+        <TextBlock x:Name="RestoreWarning" Style="{StaticResource MutedHintText}" TextWrapping="Wrap"
+                   Foreground="{StaticResource AmberBrush}" Margin="0,0,0,6"/>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Button_Close}" MinWidth="90" Click="CloseClick" IsCancel="True"/>
+            <TextBlock x:Name="ForceFixEditStatus" Style="{StaticResource MutedHintText}" TextWrapping="Wrap"
+                       Margin="0,0,14,0" Foreground="{StaticResource CyanBrush}"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

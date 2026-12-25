@@ -26,6 +26,8 @@
     <Compile Include="../../Diagnostics/ThermalLimitMonitor.cs" Link="Linked/ThermalLimitMonitor.cs" />
     <Compile Include="../../Protocol/Common/MozaCommand.cs" Link="Linked/MozaCommand.cs" />
     <Compile Include="../../Protocol/Common/MozaCommandDatabase.cs" Link="Linked/MozaCommandDatabase.cs" />
+    <Compile Include="../../Protocol/Common/MozaResponseParser.cs" Link="Linked/MozaResponseParser.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterPedalTheta.cs" Link="Linked/MBoosterPedalTheta.cs" />
     <Compile Include="../../Protocol/MBooster/MozaMBoosterProtocol.cs" Link="Linked/MozaMBoosterProtocol.cs" />
     <Compile Include="../../Protocol/PedalHaptics/MozaPedalHapticsProtocol.cs" Link="Linked/MozaPedalHapticsProtocol.cs" />
     <Compile Include="../../Protocol/Motion/MozaMotionProtocol.cs" Link="Linked/MozaMotionProtocol.cs" />
@@ -42,6 +44,9 @@
     <Compile Include="../../Devices/MBooster/MBoosterAutoBiteFeel.cs" Link="Linked/MBoosterAutoBiteFeel.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterEffectSynthesizer.cs" Link="Linked/MBoosterEffectSynthesizer.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterTypes.cs" Link="Linked/MBoosterTypes.cs" />
+    <Compile Include="../../Devices/MBooster/MBoosterLoadCell.cs" Link="Linked/MBoosterLoadCell.cs" />
+    <Compile Include="../../Devices/MBooster/LoadCellRatioRecovery.cs" Link="Linked/LoadCellRatioRecovery.cs" />
+    <Compile Include="../../Devices/Common/AtomicFile.cs" Link="Linked/AtomicFile.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterTravelArc.cs" Link="Linked/MBoosterTravelArc.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterBitePointTrigger.cs" Link="Linked/MBoosterBitePointTrigger.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterBitePointTravel.cs" Link="Linked/MBoosterBitePointTravel.cs" />

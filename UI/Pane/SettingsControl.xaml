@@ -2083,6 +2083,15 @@
                                                    Style="{StaticResource MutedHintText}"
                                                    Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     </Grid>
+                                    <Grid x:Name="LoadCellSettingsRow" Margin="0,4" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="OptLabelL"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="mBooster" Style="{StaticResource SliderLabel}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Content="{x:Static res:Strings.LoadCell_Settings}" HorizontalAlignment="Left"
+                                                Click="OpenLoadCellSettings" ToolTip="{x:Static res:Strings.LoadCell_Shared}"/>
+                                    </Grid>
                                     <!-- Covers both LFE sources and the classic gearshift bump. -->
                                     <Grid x:Name="PauseHapticsWithoutWheelRow" Margin="0,8" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>

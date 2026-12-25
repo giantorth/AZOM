@@ -1822,19 +1822,96 @@ the motor moves the pedal and it read 0):
 - **Position beside it.** `currentPercent` is `<role>_theta` (group `0x25`
   cmds `1..3`), mirrored when the role's direction is reversed. Pit House's
   calibration page sets Range Start/End from `<role>_theta` and its Sim
-  Input Mapping graph plots (`<role>_theta`, HID output), so theta is the
-  position before the output mapping. Its raw scale is unconfirmed: the
-  2026-09-08 calibration sweep read 0 → 19660 → 0.
+  Input Mapping graph plots (`<role>_theta`, HID output). The 2026-09-08
+  motor calibration sweep read 0 → 19660 → 0. That peak is not a full-scale
+  reference. See the [pedal capture](#what-theta-reports) below.
 
 AZOM registers it as `mbooster-pressure-weight` (float) and keeps it in the
-status read set. While the Pedal Feel "Input Force" readout is on screen,
+status read set. While the Pedal Feel live readout is on screen,
 the panel polls the selected active pedal's unit on Pit House's cadence and
-shows N / 9.8 kg (`MBoosterSettingsPanel.PollMBoosterLiveForceKg`); a
+converts N to kg by dividing by 9.8 (`MBoosterSettingsPanel.PollMBoosterLiveForceKg`). A
 reading older than 1 s isn't shown. Passive pedals have no load-cell
 reading and show no kg. The TARE button beside it sets Deadzone to that
 reading, rounded to 0.01 kg (Deadzone's stored precision; its box shows
 0.1) and clamped to the slider's range, as a slider edit would
 (`MBoosterTare_Click`); it is disabled while there is no reading.
+
+### What theta reports
+
+On one USB pair of active pedals, the brake's group `0x25` command 2
+changed with **Sensor Ratio and Max Threshold**. These samples are from
+separate sweeps, with the same 25.6 mm usable span and 33 kg Max Force.
+Force here is the plugin's load-cell reading, without an external scale.
+
+| Load cell share | Max Threshold | Force | Raw theta | Raw / 65535 |
+|---:|---:|---:|---:|---:|
+| 100% | 30 kg | 9.901 kg | 21673 | 33.1% |
+| 100% | 15 kg | 10.021 kg | 43817 | 66.9% |
+| 100% | 15 kg | 16.885 kg | 65535 | 100% |
+| 50% | 15 kg | 9.889 kg | 33119 | 50.5% |
+| 0% | 15 kg | 9.997 kg | 23128 | 35.3% |
+| 0% | 15 kg | 15.749 kg | 36634 | 55.9% |
+
+With compensation enabled and 100% load cell, the normalized signal
+tracked force divided by the nominal threshold and saturated during a
+partial stroke. The 50% run gave an intermediate reading around 10 kg.
+These separate passes do not establish an exact mixing law.
+
+**Angle-only endpoint check.** Three further press–hold–release sweeps
+used the same brake and 25.6 mm usable span, with a reported 0% load-cell
+share, normal direction, 6.48 kg Deadzone, 15.28 kg Max Force and 15 kg
+Max Threshold. All three reached 65535 and returned to zero.
+
+| Sweep | Force at first theta = 65535 | Peak force | Peak HID |
+|---:|---:|---:|---:|
+| 1 | 14.924 kg | 16.598 kg | 100% |
+| 2 | 15.856 kg | 17.483 kg | 100% |
+| 3 | 15.545 kg | 19.886 kg | 100% |
+
+On sweep 3, theta stayed at 65535 from 4.213 to 7.726 s across 38
+distinct replies while the force rose and fell. This supports
+`theta / 65535` for the angle-only signal on this brake. Travel in mm
+uses that fraction of the configured usable arc. The captures have no
+independent displacement reference to verify the physical stop or the
+linearity of intermediate distances.
+
+In this pair the brake was the USB host (`0x12`) and the throttle was on
+`0x1e`. Command 1 **on the host** kept returning zero even with throttle
+HID above 80%, at both 26.9 mm and 16 mm usable spans. AZOM now addresses
+group `0x25` to the selected pedal's own unit, using the same role map as
+the pressure read. Replies are keyed by both source unit and role. A
+host reply (`0x21`) cannot overwrite a chained reply (`0xd1` or `0xe1`).
+The tooltip includes the requested unit address and raw theta.
+
+### Brake load-cell compensation
+
+Open **Options → Haptics → Load Cell Settings** or the shortcut on the
+active brake page. Compensation defaults to off. AZOM stores the accepted
+factor and switch by the motor pedal's case-sensitive serial number in
+`MBoosterLoadCells`. A profile stores its nominal Max Threshold. Reading
+preferences leaves settings unchanged. For an enabled brake the device
+gets `nominal kg × factor` before wire encoding. For example, 30 kg and
+0.9156 request 27.468 kg. Brake Fade uses the same baseline. The factor
+does not rescale pressure readings, Max Force, or the HID axis.
+
+The wizard isolates the load-cell channel while collecting a slow press
+and release. Each direction needs at least 16 samples spanning 6 of 8
+sections. Release tracking continues through the deadzone to rest. The
+fit pairs pressure samples with interpolated brake output, reverses Sim
+Input Mapping and excludes clipped output. It fits the slope of unmapped
+output against force divided by the **device** threshold, balancing the
+sections and rejecting outliers. Press and release must agree within
+0.035. The accepted factor is their mean, rounded to four decimals.
+Values from 0.995 through 1.01 give unity and disable compensation.
+The fit aligns two device signals. Absolute force needs a reference scale.
+
+Before temporarily setting Sensor Ratio to 100%, AZOM records the original
+ratio in `MBoosterRatioRecovery.json` in the plugin's local data folder.
+Closing the wizard restores the current profile's explicit ratio, including
+zero, or the original reading if unset. After interruption the reconnect
+timer checks the same brake serial and requests fresh readback before
+restoring a remaining 100% override. Other values are left alone. Check
+Sensor Ratio on the device if the recovery warning persists.
 
 ### Registers with no decoded meaning
 
@@ -3453,48 +3530,45 @@ against outside a real shift.
 
 ### Live position indicator on the curves
 
-Both the Pedal Feel input curve and the Sim Input Mapping output curve
-show a live dot on the spline (plus a dashed guide line down to the
-X axis) tracking the pedal as it's pressed, at 30Hz
-(`SettingsControl.UpdateMBoosterCurveMarkers`, which sets
-`MozaCurveEditor.LiveX` on both editors — this used to also drive a
-standalone position bar in the Pedal Role card, since removed in favor
-of these two curve markers).
+The **Pedal Feel** dot and vertical guide follow Travel at 30 Hz.
+`MBoosterSettingsPanel.UpdateMBoosterCurveMarkers` sets
+`MozaCurveEditor.LiveX` in percent and uses NaN to hide a missing
+position. The live dot on **Sim Input Mapping** stays hidden.
 
-`MozaCurveEditor.LiveX` is a data-space X (0–100, same domain as
-`XAxisLabels`); `NaN` (default) hides the indicator. `Recompute()`
-maps it to a pixel X via the same `XAxisLabels`/`XLabelFractions`
-correspondence used for tick labels (linear interpolation between
-whichever two labels bracket it), locates which cached Bezier segment
-contains that pixel X, then inverts that segment's X(t) via bisection
-— the same approach as `EvaluateInputCurve`, just in pixel space — to
-read off the exact point ON the spline. The two editors get different
-values so each shows what it actually receives:
+Active brakes and throttles show three separate readings.
 
-- **Input Curve**: travel. `AxisPedalPosition` — the HID reading as the
-  unit reports it (on a routed lane, the base's reading mirrored in by
-  role) — is the unit's output, after its Sim Input Mapping, so it is read
-  back through that mapping (`MBoosterCurveMath.PedalTravelPct`) as
-  [Automatic bite point](#automatic-bite-point--the-curve-drawn-from-the-calibrated-bite-point)
-  resolves it: the least travel that gives the reading
-  (`OutputMappingTravelOf`). No output reads as 0, since travel up to Min
-  doesn't show; a reading at the mapping's top sits where it first gets
-  there, since travel past it doesn't show either. Only while the angle
-  sensor alone drives the output — Sensor Output Ratio 0, the profile's
-  (Automatic bite point holds it there) or else the unit's read-back. With
-  a load cell share the reading isn't travel, and it is plotted as is.
-  The "Input Force" readout's % uses the same value; its kg is the unit's
-  live load cell (see
-  [Live load-cell force](#live-load-cell-force--0x24-pressure_weight)).
-- **Output Curve**: hidden since the curve moved onto the device (see
-  [Sim Input Mapping](#sim-input-mapping)) — AZOM has no reading of its
-  input to place.
+- **Pressure** shows the live load-cell kg capped at the nominal Max
+  Threshold. Its percent is the fraction from Deadzone to that threshold,
+  clamped to 0–100%. The tooltip includes the uncapped kg and raw theta.
+- **Travel** follows [theta](#what-theta-reports) at 0% load cell, with
+  direction applied. The displayed distance is the fraction of the
+  configured usable pedal-face arc from Start. On a throttle that returns
+  zero theta with a moving HID axis, AZOM estimates the position by
+  reversing Sim Input Mapping. If output saturates early, this supplies
+  only a lower bound. For example, with a linear 5% end deadzone, 100%
+  output corresponds to 95–100% travel. Without a usable angle, AZOM
+  shows ≥95% and hides the dot. With an angle, both the dot and distance
+  continue to follow the pedal after output saturates.
+- **Output** repeats the HID sample used for the selected role's trace.
+
+When the device includes a load-cell share, theta already depends on
+force. AZOM marks Travel **≈** and estimates it by intersecting the
+**uncapped** force with the drawn Pedal Feel spline. It uses the actual
+node positions, Deadzone, Max Force and final point, independently of
+Max Threshold. Below Deadzone it shows the start. At a plateau, multiple
+intersections or no match, the estimate and dot disappear. The tooltip
+explains each estimate. Friction, effects and a moving foot can change
+force at a given position. This is a static estimate of pedal travel.
+
+For other roles the existing indicator still reads the HID axis through
+`MBoosterCurveMath.PedalTravelPct` when possible and falls back to the
+axis value otherwise.
 
 The Pedal Feel curve also carries a yellow **Max Threshold** dot
 (`MozaCurveEditor.ThresholdY`, set by
 `SettingsControl.UpdateMBoosterThresholdMarker` straight from the two
 sliders) where the drawn curve first reaches Max Threshold's kg — the
-leftmost peak when several do, since that's where the sim hits 100%, or the
+first intersection when several exist, or the
 curve's start if it already begins above. Shown while Threshold is below Max
 Force and the curve actually reaches it; editing the curve moves it.
 

@@ -1209,4 +1209,54 @@ Id: {2}</value></data>
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>เชื่อมต่อเมื่อ {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>กำลังทำงานที่ {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>ส่วนขยาย Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>ตั้งค่าโหลดเซลล์</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>แรงกด</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>ระยะเหยียบ</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>เอาต์พุต</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>ประมาณระยะเหยียบจากสัญญาณคันเร่ง</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>ใช้กับเบรกนี้ในทุกโปรไฟล์</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>ชดเชยค่าโหลดเซลล์</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>ตัวคูณการปรับเทียบ</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>เกณฑ์ที่ใช้จริง</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>เชื่อมต่อและเลือกแป้นเบรก</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>กด Enter เพื่อบันทึก หรือ Esc เพื่อยกเลิก</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>ป้อน 0.5000–1.0000 ทศนิยมไม่เกิน 4 ตำแหน่ง</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>บันทึกสำหรับแป้นนี้แล้ว</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>หยุดเอฟเฟกต์เบรกเฟดและการปรับเทียบอื่นก่อน</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>การปรับเทียบจะตั้ง {0} เป็น 100% ชั่วคราวแล้วคืนเป็น {1}%</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>ตรวจสอบการเชื่อมต่อและการตั้งค่าแป้นแล้วลองอีกครั้ง</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>เชื่อมต่อเบรกเดิมอีกครั้งและตรวจสอบ {0} ({1}%)</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>เริ่มใหม่</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>ดำเนินการต่อ</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>เก็บ {0} ตัวอย่างในอย่างน้อย {1} จาก {2} ช่วงต่อทิศทาง</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>ค่าที่อ่าน {0} · ในช่วง {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>หยุดการวัดแล้ว</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>ต้องวัดอีกรอบ</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>ยกเท้าออก เลือกดำเนินการต่อเพื่อเก็บตัวอย่าง หรือเริ่มใหม่เพื่อล้าง</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>ยกเท้าออกจากเบรก</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>รอให้นับถอยหลังเสร็จ</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>สัญญาณเบรกขณะพักสูง ตรวจสอบระยะฟรีและเกณฑ์</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>เหยียบถึง {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>ค่อย ๆ ปล่อย</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>ตามแถบสีเขียวเป็นเวลา {0} วินาที ไม่ต้องค้าง</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>ช้าลงโดยไม่เปลี่ยนทิศทาง</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>จังหวะดีแล้ว ทำต่อไป</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>หยุดชั่วคราวใน {0} วินาที</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>หยุดเคลื่อนไหวแล้ว</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>ค่อย ๆ เหยียบผ่านระยะฟรี</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>ผลตอนเหยียบและปล่อยต่างกัน ปิดเอฟเฟกต์แล้วทำซ้ำด้วยความเร็วเท่ากัน</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>ตรวจสอบการแมป ลองใช้เส้นตรงโดยปิดเอฟเฟกต์</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>ตรวจสอบระยะฟรีและตั้งเกณฑ์ให้มากกว่าศูนย์</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>ตัวอย่าง</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>ช่วง</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>ไม่มีข้อมูลใหม่จากเซ็นเซอร์ ตรวจสอบการเชื่อมต่อแป้น</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>หมดเวลา ปล่อยแป้นแล้วเริ่มใหม่</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>บันทึกไม่ได้ ตรวจสอบโฟลเดอร์การตั้งค่า</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>ใช้เฉพาะมุม การชดเชยไม่มีผล</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>รอแป้นยืนยันการตั้งค่า…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>ไม่มีข้อมูลตำแหน่ง</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ ประเมินระยะเหยียบจากแรงและกราฟ Pedal Feel</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>เป้าหมาย {0} ใน {1} วินาที</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>ไม่สามารถระบุตำแหน่งเดียวจากกราฟ Pedal Feel ได้</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>สัญญาณคันเร่งถึงขีดจำกัดแล้ว หากไม่มีค่ามุม ≥ จะแสดงระยะเหยียบขั้นต่ำ</value></data>
 </root>

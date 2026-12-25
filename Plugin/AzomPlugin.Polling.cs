@@ -232,6 +232,8 @@ namespace Azom
             // Slice I: reconnect-timer mBooster Refresh re-enabled.
             try { _mboosterRegistry?.Refresh(); }
             catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Refresh: {ex.Message}"); }
+            try { RecoverLoadCellRatios(); }
+            catch (Exception ex) { MozaLog.Warn($"[AZOM/mBooster] Sensor Ratio recovery: {ex.Message}"); }
             // Routed-mBooster identity probes that lost their reply get a
             // re-burst on the same cadence (capped — see the method).
             try { NudgeRoutedMBoosterProbes(); }

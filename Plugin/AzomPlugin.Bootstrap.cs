@@ -615,6 +615,8 @@ namespace Azom
                     brakeFadeOverridesLookup: LookupMBoosterBrakeFadeOverrides,
                     onBrakeFadeOverridesChanged: OnMBoosterBrakeFadeOverridesChanged,
                     rescaleEffects: () => MBoosterRescaleEffects);
+                _mboosterRegistry.LoadCellLookup = LoadCellPreference;
+
                 // Pedal-haptics registry — owns routed lanes handed over by the
                 // device prober plus any USB unit it discovers by PID. Each USB
                 // unit also carries a lane for pedals wired into it. Initial walk

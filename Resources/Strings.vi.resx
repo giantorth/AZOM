@@ -1210,4 +1210,54 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Đã kết nối lúc {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Đang chạy tại {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Tiện ích mở rộng Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Cài đặt cảm biến lực</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Lực nhấn</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Hành trình</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Đầu ra</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Ước tính hành trình từ đầu ra chân ga.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Áp dụng cho phanh này trong mọi hồ sơ.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Bù cảm biến lực</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Hệ số hiệu chuẩn</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Ngưỡng hiệu dụng</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Kết nối và chọn bàn đạp phanh.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter để lưu, Esc để hủy.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Nhập 0,5000–1,0000 với tối đa 4 chữ số thập phân.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Đã lưu cho bàn đạp này.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Tắt hiệu ứng suy giảm phanh và các hiệu chuẩn khác trước.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Hiệu chuẩn tạm đặt {0} thành 100% rồi khôi phục {1}%.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Kiểm tra kết nối và cài đặt bàn đạp rồi thử lại.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Kết nối lại đúng phanh và kiểm tra {0} ({1}%).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Bắt đầu lại</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Mỗi chiều cần {0} mẫu trên ít nhất {1} trong {2} đoạn.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Số đo {0} · Trong phạm vi {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Đã dừng đo</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Cần đo thêm một lượt</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Nhấc chân lên. Tiếp tục giữ lại mẫu, bắt đầu lại sẽ xóa mẫu.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Nhấc chân khỏi phanh</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Đợi đếm ngược kết thúc.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Tín hiệu phanh khi nghỉ cao. Kiểm tra vùng chết và ngưỡng.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Nhấn đến {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Nhả từ từ</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Theo dải xanh trong {0} giây, không cần giữ.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Chậm lại, giữ nguyên hướng.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Nhịp tốt. Tiếp tục.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Tạm dừng sau {0} giây</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Đã dừng chuyển động</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Đi nhẹ qua vùng chết.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Kết quả nhấn và nhả khác nhau. Tắt hiệu ứng và lặp lại cùng tốc độ.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Kiểm tra ánh xạ. Thử đường tuyến tính khi tắt hiệu ứng.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Kiểm tra vùng chết và đặt ngưỡng lớn hơn 0.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Mẫu</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Đoạn</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Không có dữ liệu cảm biến mới. Kiểm tra kết nối bàn đạp.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Hết giờ. Nhả bàn đạp rồi bắt đầu lại.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Không thể lưu. Kiểm tra thư mục cài đặt.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Chỉ dùng góc. Bù lực không có tác dụng.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Đang chờ bàn đạp xác nhận cài đặt…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Không có dữ liệu vị trí</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Hành trình ước tính từ lực và đường cong Pedal Feel.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Mục tiêu {0} trong {1} giây</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Không có vị trí duy nhất trên đường cong Pedal Feel.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Đầu ra chân ga đã đạt giới hạn. Khi không có số đo góc, ≥ cho biết hành trình tối thiểu.</value></data>
 </root>

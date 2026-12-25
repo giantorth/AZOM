@@ -210,14 +210,35 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Top">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <Ellipse Width="9" Height="9" Fill="{StaticResource GreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="{x:Static res:Strings.Label_Throttle}" Style="{StaticResource MutedHintText}" Margin="0,0,16,0"/>
-                        <Ellipse Width="9" Height="9" Fill="{StaticResource RedBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="{x:Static res:Strings.Label_Brake}" Style="{StaticResource MutedHintText}" Margin="0,0,16,0"/>
-                        <Ellipse Width="9" Height="9" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="{x:Static res:Strings.Label_Clutch}" Style="{StaticResource MutedHintText}"/>
-                    </StackPanel>
+                    <WrapPanel Margin="0,0,0,4">
+                        <WrapPanel.Resources>
+                            <Style x:Key="TracePercent" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                                <Setter Property="FontSize" Value="13"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                                <Setter Property="TextAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Width" Value="47"/>
+                                <Setter Property="Margin" Value="3,0,0,0"/>
+                                <Setter Property="Text" Value="—"/>
+                            </Style>
+                        </WrapPanel.Resources>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource GreenBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{x:Static res:Strings.Label_Throttle}" Style="{StaticResource MutedHintText}"/>
+                            <TextBlock x:Name="TraceThrottlePct" Style="{StaticResource TracePercent}" Foreground="{StaticResource GreenBrush}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource RedBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{x:Static res:Strings.Label_Brake}" Style="{StaticResource MutedHintText}"/>
+                            <TextBlock x:Name="TraceBrakePct" Style="{StaticResource TracePercent}" Foreground="{StaticResource RedBrush}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{x:Static res:Strings.Label_Clutch}" Style="{StaticResource MutedHintText}"/>
+                            <TextBlock x:Name="TraceClutchPct" Style="{StaticResource TracePercent}" Foreground="{StaticResource BlueBrush}"/>
+                        </StackPanel>
+                    </WrapPanel>
                     <ctrl:BandwidthSparkline x:Name="MBoosterPedalTraceViz" Height="70"
                                               InBrush="{StaticResource RedBrush}"
                                               InFillBrush="{StaticResource McuFillBrush}"
@@ -338,16 +359,52 @@
                                      curve editor in the middle column. Wraps onto 2 lines instead. -->
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.SliderLabel_DeadzoneKg}" Style="{StaticResource SliderLabel}"
                                            MinWidth="0" MaxWidth="70" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <!-- Live "position % · kg" readout, updated at 30 Hz in
-                                     UpdateMBoosterCurveMarkers; kg is the unit's load cell
-                                     (PollMBoosterLiveForceKg). Tare sets Deadzone to that kg. -->
-                                <Grid Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                <!-- Keep one visible polling target for both header layouts. -->
+                                <Grid Grid.Row="0" Grid.Column="1" x:Name="MBoosterLiveHeader" HorizontalAlignment="Center" Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" x:Name="MBoosterPedalFeelLiveLabel" Text="{x:Static res:Strings.Label_InputForce}" Style="{StaticResource SliderLabel}"
-                                               VerticalAlignment="Center" Margin="0"/>
+                                               MinWidth="0" TextAlignment="Center" VerticalAlignment="Center" Margin="0"/>
+                                    <Grid x:Name="MBoosterForceReadouts" Visibility="Collapsed" VerticalAlignment="Center"
+                                          Background="Transparent" ToolTipService.ShowDuration="30000">
+                                        <Grid.ToolTip>
+                                            <ToolTip>
+                                                <StackPanel>
+                                                    <TextBlock x:Name="LoadCellDetails" TextWrapping="Wrap" MaxWidth="440"/>
+                                                </StackPanel>
+                                            </ToolTip>
+                                        </Grid.ToolTip>
+                                        <Grid.Resources>
+                                            <Style x:Key="ForceReading" TargetType="TextBlock" BasedOn="{StaticResource LabelText}">
+                                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                                                <Setter Property="FontSize" Value="14"/>
+                                                <Setter Property="TextAlignment" Value="Right"/>
+                                            </Style>
+                                        </Grid.Resources>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto" MinWidth="56"/>
+                                            <ColumnDefinition Width="Auto" MinWidth="51"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" MinHeight="20"/>
+                                            <RowDefinition Height="Auto" MinHeight="20"/>
+                                            <RowDefinition Height="Auto" MinHeight="20"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{x:Static res:Strings.LoadCell_Pressure}" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Column="1" x:Name="PressurePct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
+                                        <TextBlock Grid.Column="2" x:Name="PressureKg" Style="{StaticResource ForceReading}"/>
+                                        <TextBlock Grid.Column="3" Text="kg" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Row="1" x:Name="TravelCaption" Text="{x:Static res:Strings.LoadCell_Travel}" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ForceTravelPct" Style="{StaticResource ForceReading}" Foreground="{StaticResource CyanBrush}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="2" x:Name="TravelMm" Style="{StaticResource ForceReading}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="mm" Style="{StaticResource ForceReading}" Foreground="{StaticResource TextMutedBrush}" TextAlignment="Left" Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.LoadCell_Output}" Style="{StaticResource LabelText}" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="PedalOutputPct" Style="{StaticResource ForceReading}"/>
+                                    </Grid>
                                     <Button Grid.Column="1" x:Name="MBoosterTareButton" Content="{x:Static res:Strings.Button_Tare}" Padding="10,2" Margin="8,0,0,0"
                                             VerticalAlignment="Center" IsEnabled="False" Click="MBoosterTare_Click"/>
                                 </Grid>
@@ -755,6 +812,9 @@
                                          ui:SliderValueBox.Slider="{Binding ElementName=MBoosterMaxThresholdSlider}"
                                          Text="100"/>
                             </Grid>
+                            <Button x:Name="ForceFixPanel" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                    Content="{x:Static res:Strings.LoadCell_Settings}" Click="OpenLoadCellSettings" Visibility="Collapsed"
+                                    ToolTip="{x:Static res:Strings.LoadCell_Shared}"/>
                             </StackPanel><!-- MBoosterLoadCellPanel -->
 
                             <!-- Data-store sliders, driven by MBoosterCurveEditor: Y1 is the

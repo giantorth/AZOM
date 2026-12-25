@@ -395,7 +395,7 @@ namespace Azom.Devices.MBooster
             }
             if (_brakeFadeAppliedThresholdKg >= 0)
             {
-                float baseKg = RestoreBase(pedalConfig?.MaxThresholdKg ?? -1, _brakeFadeFromThresholdKg);
+                float baseKg = RestoreBase(_device.ThresholdKg(pedalConfig, _device.AxisRole(_pedalAxisIndex), _brakeFadeDevice), _brakeFadeFromThresholdKg);
                 if (baseKg < 0 || Math.Abs(_brakeFadeAppliedThresholdKg - baseKg) < 0.5f)
                     _brakeFadeAppliedThresholdKg = -1;
                 else if (_device.SendIntWrite("mbooster-brake-threshold", MozaMBoosterProtocol.EncodeThresholdKg(baseKg), _brakeFadeDevice))
@@ -1503,7 +1503,7 @@ namespace Azom.Devices.MBooster
             bool ownsRegisters = _device.OwnsSingletonRegisters(_pedalAxisIndex)
                 && _device.TryCalibDeviceForAxis(_pedalAxisIndex, out byte ownDev) && ownDev == dev;
             float cfgMm = pedalConfig?.TravelEndMm ?? -1;
-            float cfgKg = pedalConfig?.MaxThresholdKg ?? -1;
+            float cfgKg = _device.ThresholdKg(pedalConfig, MBoosterRole.Brake, dev);
             float baseMm = cfgMm >= 0 ? cfgMm
                 : _brakeFadeAppliedTravelEndMm >= 0 ? _brakeFadeFromTravelEndMm
                 : ownsRegisters ? _device.UnfadedTravelEndMm(dev) : -1;

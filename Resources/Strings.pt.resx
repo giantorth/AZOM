@@ -1209,4 +1209,54 @@ O primeiro volante mantém o dispositivo e as configurações atuais do modelo. 
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Conectado em {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Em execução em {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Extensão do Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Ajustes da célula de carga</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Pressão</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Curso</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Saída</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Curso estimado pela saída do acelerador.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Aplica-se a este freio em todos os perfis.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Compensação da célula de carga</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Fator de calibração</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Limite efetivo</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Conecte e selecione um pedal de freio.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter salva, Esc cancela.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Digite 0,5000–1,0000 com até 4 casas decimais.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Salvo para este pedal.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Pare a fadiga do freio e outras calibrações primeiro.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>A calibração define {0} como 100% e depois restaura {1}%.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Confira a conexão e os ajustes do pedal e tente novamente.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Reconecte o mesmo freio e confira {0} ({1}%).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Reiniciar</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Colete {0} amostras em pelo menos {1} de {2} trechos por sentido.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Leituras {0} · Na faixa {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Medição interrompida</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>É necessária outra passagem</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Tire o pé. Continuar mantém as amostras. Reiniciar as apaga.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Tire o pé do freio</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Aguarde o fim da contagem regressiva.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Sinal alto em repouso. Confira a zona morta e o limite.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Pressione até {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Solte devagar</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Siga a faixa verde por {0} s sem parar.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Mais devagar, sem inverter o sentido.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Bom ritmo. Continue.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Pausa em {0} s</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Movimento interrompido</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Atravesse a zona morta suavemente.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>As passagens diferem. Desative os efeitos e repita na mesma velocidade.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Confira o mapeamento. Tente uma curva linear sem efeitos.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Confira a zona morta e defina um limite positivo.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Amostras</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Trechos</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Sem dados novos. Confira a conexão do pedal.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Tempo esgotado. Solte o pedal e reinicie.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Falha ao salvar. Confira a pasta de configurações.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Só ângulo. A compensação não tem efeito.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Aguardando confirmação dos ajustes pelo pedal…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Posição indisponível</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Curso estimado pela força e pela curva Pedal Feel.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Meta de {0} em {1} s</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>A curva Pedal Feel não indica uma posição única.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>A saída do acelerador atingiu o limite. Sem leitura do ângulo, ≥ indica o curso mínimo.</value></data>
 </root>

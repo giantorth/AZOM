@@ -1210,4 +1210,54 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Connectée le {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>En cours sur {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Extension Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Réglages du capteur de force</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Pression</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Course</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Sortie</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Course estimée à partir du signal d’accélérateur.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>S’applique à ce frein dans tous les profils.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Compensation du capteur de force</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Facteur d’étalonnage</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Seuil effectif</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Connectez et sélectionnez une pédale de frein.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Entrée pour enregistrer, Échap pour annuler.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Entrez 0,5000 à 1,0000 avec 4 décimales au plus.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Enregistré pour cette pédale.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Arrêtez la perte de freinage et les autres étalonnages.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>L’étalonnage règle {0} sur 100 %, puis rétablit {1} %.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Vérifiez la connexion et les réglages de la pédale, puis réessayez.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Reconnectez le même frein et vérifiez {0} ({1} %).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Recommencer</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>Dans chaque sens, recueillez {0} mesures sur au moins {1} des {2} zones.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Mesures {0} · Dans la plage {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Mesure interrompue</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Un autre passage est nécessaire</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Levez le pied. Continuer conserve les mesures, Recommencer les efface.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Retirez le pied du frein</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Attendez la fin du compte à rebours.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Freinage élevé au repos. Vérifiez la zone morte et le seuil.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Appuyez jusqu’à {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Relâchez doucement</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Suivez la bande verte pendant {0} s sans vous arrêter.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Ralentissez sans changer de sens.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Bon rythme. Continuez.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Pause dans {0} s</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Mouvement arrêté</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Traversez doucement la zone morte.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Les deux passages diffèrent. Désactivez les effets et recommencez à la même vitesse.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Vérifiez la courbe. Essayez une courbe linéaire sans effets.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Vérifiez la zone morte et réglez un seuil positif.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Mesures</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Zones</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Aucune nouvelle mesure. Vérifiez la connexion de la pédale.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Délai dépassé. Relâchez la pédale et recommencez.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Échec de l’enregistrement. Vérifiez le dossier des réglages.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Angle seul. La compensation est sans effet.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>En attente de confirmation des réglages par la pédale…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Position indisponible</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Course estimée à partir de la force et de la courbe Pedal Feel.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Objectif de {0} en {1} s</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>La courbe Pedal Feel ne donne pas de position unique.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>La sortie de l’accélérateur est au maximum. Sans mesure d’angle, ≥ indique la course minimale.</value></data>
 </root>

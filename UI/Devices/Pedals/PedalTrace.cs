@@ -31,9 +31,16 @@ namespace Azom.UI
         /// <summary>Append the current positions (zeros while HID input is down).</summary>
         internal void Push(MozaData data, bool connected)
         {
-            UiHelpers.PushSample(_brake, connected ? data.BrakePosition : 0, Samples);
-            UiHelpers.PushSample(_throttle, connected ? data.ThrottlePosition : 0, Samples);
-            UiHelpers.PushSample(_clutch, connected ? data.ClutchPosition : 0, Samples);
+            Push(connected ? data.BrakePosition : 0, connected ? data.ThrottlePosition : 0,
+                connected ? data.ClutchPosition : 0);
+        }
+
+        // The mBooster legend and trace share a single snapshot in tenths of a percent.
+        internal void Push(double brake, double throttle, double clutch)
+        {
+            UiHelpers.PushSample(_brake, brake, Samples);
+            UiHelpers.PushSample(_throttle, throttle, Samples);
+            UiHelpers.PushSample(_clutch, clutch, Samples);
         }
     }
 }

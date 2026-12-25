@@ -1210,4 +1210,54 @@ Id: {2}</value></data>
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>连接时间：{0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>正在运行于 {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop 扩展 (*.mcpb)|*.mcpb</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>压力传感器设置</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>压力</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>行程</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>输出</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>行程由油门输出估算。</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>此刹车的所有配置共用此设置。</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>压力传感器补偿</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>校准系数</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>有效阈值</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>请连接并选择刹车踏板。</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>按 Enter 保存，按 Esc 取消。</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>请输入 0.5000–1.0000，最多 4 位小数。</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>已保存此踏板的设置。</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>请先停止刹车衰减效果和其他校准。</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>校准时将{0}临时设为 100%，随后恢复为 {1}%。</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>请检查连接和踏板设置后重试。</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>请重新连接原刹车并检查{0}（{1}%）。</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>重新开始</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>继续</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>每个方向采集 {0} 个样本，至少覆盖 {2} 段中的 {1} 段。</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>读数 {0} · 范围内 {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>测量已停止</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>需要再测一次</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>请抬脚。选择继续可保留样本，重新开始将清除样本。</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>请将脚移开刹车</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>请等待倒计时结束。</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>静止时刹车输出过高。请检查死区和阈值。</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>踩至 {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>缓慢松开</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>跟随绿色区域移动 {0} 秒，无需停留。</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>放慢速度，保持方向。</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>速度合适，请继续。</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>{0} 秒后暂停</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>踏板已停止移动</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>平稳通过死区。</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>踩下和松开的结果不一致。请关闭效果并以相同速度重试。</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>请检查映射，尝试关闭效果并使用线性曲线。</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>请检查死区并将阈值设为正数。</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>样本</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>区段</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>没有新的传感器数据。请检查踏板连接。</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>已超时。请松开踏板并重新开始。</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>无法保存。请检查设置文件夹。</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>仅使用角度，补偿不起作用。</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>正在等待踏板确认设置…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>位置不可用</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ 根据力度和 Pedal Feel 曲线估算的行程。</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>目标为 {1} 秒内达到 {0}</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>无法从 Pedal Feel 曲线确定唯一位置。</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>油门输出已达上限。无法读取角度时，≥ 表示最小行程。</value></data>
 </root>

@@ -250,6 +250,11 @@ namespace Azom.Settings
         public Dictionary<string, MBoosterBrakeFadeOverride[]> MBoosterBrakeFadeOverrides { get; set; }
             = new Dictionary<string, MBoosterBrakeFadeOverride[]>(StringComparer.OrdinalIgnoreCase);
 
+        // Per motor pedal, independent of both profile stores. Serial numbers
+        // can contain case-sensitive characters.
+        public Dictionary<string, MBoosterLoadCellPreference> MBoosterLoadCells { get; set; }
+            = new Dictionary<string, MBoosterLoadCellPreference>(StringComparer.Ordinal);
+
         // Auto-sleep timeout per mBooster lane in minutes (0 = off, 1..300), keyed
         // like the per-profile device settings. Absent = the unit keeps its own.
         // Global: register 0xB4 is on the host unit, not part of a profile.
