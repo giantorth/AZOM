@@ -31,6 +31,16 @@ namespace Azom.Devices.StalksTruckSim
         public static string Encode(ushort code)
             => code == 0 ? "" : ScPrefix + code.ToString(code > 0xFF ? "X4" : "X2", CultureInfo.InvariantCulture);
 
+        /// <summary>A stored key by its name in <see cref="Names"/>, whatever the keyboard
+        /// layout; as stored when it has none.</summary>
+        public static string NameOf(string? key)
+        {
+            ushort code = Parse(key);
+            foreach (var n in Names)
+                if (code != 0 && n.Value == code) return n.Key;
+            return key ?? "";
+        }
+
         /// <summary>Scan code for a captured virtual key, with the E0 flag applied for
         /// nav-cluster / right-side keys. Returns 0 for unsupported keys.</summary>
         public static ushort FromVirtualKey(int vk)

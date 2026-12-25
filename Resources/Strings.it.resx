@@ -1196,6 +1196,23 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="TabHeader_Updates" xml:space="preserve"><value>Aggiornamenti</value></data>
   <data name="Section_Changelog" xml:space="preserve"><value>REGISTRO DELLE MODIFICHE</value></data>
   <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Intervallo di aggiornamento della coppia in tempo reale</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>RISCALA</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Nuova base rilevata: {0} ({1} Nm) → {2} ({3} Nm), {4}× più potente. Riscalare di conseguenza l'Intensità FFB di Gioco in tutti i profili?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Nuova base rilevata: {0} ({1} Nm) → {2} ({3} Nm), {4}× meno potente. Riscalare di conseguenza l'Intensità FFB di Gioco in tutti i profili?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Supporto per strumenti di IA locali</value></data>
+  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>Le chat di IA sui siti web, come claude.ai o chatgpt.com, non sono ancora supportate.</value></data>
+  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Server MCP</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Copia</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Altre app locali di programmazione</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Salva estensione</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Copiato</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Codice</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Connetti</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Codice sconosciuto o scaduto</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Disconnetti</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Connessa il {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>In esecuzione su {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Estensione Claude Desktop (*.mcpb)|*.mcpb</value></data>
   <data name="LoadCell_Settings" xml:space="preserve"><value>Impostazioni cella di carico</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Pressione</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Corsa</value></data>

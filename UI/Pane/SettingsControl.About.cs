@@ -258,7 +258,7 @@ namespace Azom.UI
 
         private void DiagCopyAll_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            try { System.Windows.Clipboard.SetText(BuildDiagnosticsDump(AzomPlugin.IsStreamerMode)); }
+            try { ClipboardText.Set(this, BuildDiagnosticsDump(AzomPlugin.IsStreamerMode)); }
             catch { /* clipboard may be contested under Wine */ }
         }
 

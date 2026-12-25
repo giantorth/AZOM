@@ -139,6 +139,9 @@ namespace Azom.UI
             var home = plugin?.BaseSettingsHome;
             if (home != null)
                 sb.Append(Environment.NewLine + "Base tab:       " + home.Describe());
+            var rescale = plugin?.BaseFfbRescale;
+            if (rescale != null)
+                sb.Append(Environment.NewLine + "FFB set for:    " + rescale.DescribeState());
             var mboosterHome = plugin?.MBoosterSettingsHome;
             if (mboosterHome != null)
                 sb.Append(Environment.NewLine + "mBooster:       " + mboosterHome.Describe());

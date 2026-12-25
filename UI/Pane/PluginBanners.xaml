@@ -47,6 +47,31 @@
             </Grid>
         </Border>
 
+        <!-- 0b. A wheelbase of another torque is attached: rescale every profile's
+             Game FFB Strength, or keep it (BaseFfbRescale). -->
+        <Border x:Name="NewBaseBanner"
+                Visibility="Collapsed" Margin="0,8,0,0"
+                BorderBrush="{StaticResource CyanBrush}" BorderThickness="1"
+                Background="{StaticResource BgDeepBrush}" CornerRadius="4" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" x:Name="NewBaseBannerText"
+                           FontFamily="{StaticResource FontUi}" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource CyanBrush}"
+                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Content="{x:Static res:Strings.Button_Rescale}"
+                            Click="NewBaseRescale_Click" Margin="0,0,8,0"/>
+                    <Button Content="{x:Static res:Strings.Button_Cancel}"
+                            Click="NewBaseCancel_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
         <!-- 1. Status-hint banners (port-locked, restart-required,
              profile-not-added, telemetry parked/degraded). -->
         <ItemsControl x:Name="HintList" KeyboardNavigation.TabNavigation="None">

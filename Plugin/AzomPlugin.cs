@@ -161,6 +161,9 @@ namespace Azom
         /// <summary>SDK-emulation lifecycle (CoAP server, stub child, UDP control
         /// server). Null until Init constructs it.</summary>
         internal Sdk.SdkLifecycleCoordinator? SdkLifecycle => _sdk;
+        private Mcp.McpLifecycleCoordinator? _mcp;
+        /// <summary>The local MCP server for AI apps. Null until Init constructs it.</summary>
+        internal Mcp.McpLifecycleCoordinator? McpLifecycle => _mcp;
         internal global::Azom.Protocol.PendingResponseTracker PendingResponses { get; }
             = new global::Azom.Protocol.PendingResponseTracker();
         // Internal: ProfileCoordinator.ClearSettings replaces this field with a
@@ -235,6 +238,7 @@ namespace Azom
 
         // Game-start edge latch for the per-session torque peak (AzomPlugin.MaxTorque).
         private bool _lastGameRunningForTorquePeak;
+        internal bool IsGameRunning => _lastGameRunningForTorquePeak;
         // CAS re-entry guard: a 5 s reconnect tick can outlast its interval
         // (probe fallback ~600 ms/port under Wine, Disconnect joins at 1 s) —
         // overlapping ticks must not run TryConnect* concurrently on a lane.
@@ -341,6 +345,9 @@ namespace Azom
         // Where the Base tab's settings live — see Settings/Base/BaseSettingsHome.cs.
         private BaseSettingsHome _baseSettingsHome = null!;
         internal BaseSettingsHome? BaseSettingsHome => _baseSettingsHome;
+        // Rescale offer after a wheelbase swap — see Settings/Base/BaseFfbRescale.cs.
+        private BaseFfbRescale? _baseFfbRescale;
+        internal BaseFfbRescale? BaseFfbRescale => _baseFfbRescale;
         // Where the mBooster settings live — see Settings/MBooster/MBoosterSettingsHome.cs.
         private MBoosterSettingsHome _mboosterSettingsHome = null!;
         internal MBoosterSettingsHome? MBoosterSettingsHome => _mboosterSettingsHome;

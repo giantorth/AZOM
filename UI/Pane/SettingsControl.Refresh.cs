@@ -68,6 +68,7 @@ namespace Azom.UI
                     RefreshUpdatesTab();
                     InitTelemetryTab();
                     RefreshSdkStatusTick();
+                    RefreshMcpStatusTick();
                     // Last: the per-tab refreshes above each set their own tab's
                     // Visibility from detection, so the override only sticks if it
                     // runs after them. Turning it back off needs no undo here —

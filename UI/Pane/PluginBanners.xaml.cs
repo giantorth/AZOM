@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using Azom.Devices;
 using Azom.Integration;
 using Azom.Resources;
 using Azom.UI.UpdateCheck;
@@ -88,6 +89,7 @@ namespace Azom.UI
         internal void Refresh()
         {
             RefreshLegacyPluginBanner();
+            RefreshNewBaseBanner();
             RefreshHints();
             // Skip the update repaint mid-install so it doesn't clobber the live
             // progress line (progress + completion are event-driven instead).
@@ -121,6 +123,36 @@ namespace Azom.UI
             var plugin = AzomPlugin.Instance;
             bool ok = plugin != null ? plugin.RestartSimHub() : AzomPlugin.RequestSimHubRestart(null);
             if (!ok) LegacyPluginRestartButton.IsEnabled = true;
+        }
+
+        // ===== 0b. Wheelbase of another torque =====
+
+        private void RefreshNewBaseBanner()
+        {
+            var offer = AzomPlugin.Instance?.BaseFfbRescale?.Pending;
+            NewBaseBanner.Visibility = offer != null ? Visibility.Visible : Visibility.Collapsed;
+            if (offer == null) return;
+            // Torque ratio, always shown above 1.
+            bool stronger = offer.To.RatedNm > offer.From.RatedNm;
+            double ratio = stronger ? offer.To.RatedNm / offer.From.RatedNm : offer.From.RatedNm / offer.To.RatedNm;
+            NewBaseBannerText.Text = string.Format(
+                stronger ? Strings.Banner_NewBaseStrongerFmt : Strings.Banner_NewBaseWeakerFmt,
+                BaseModelInfo.GetFriendlyName(offer.From.Model), offer.From.RatedNm.ToString("0.#"),
+                BaseModelInfo.GetFriendlyName(offer.To.Model), offer.To.RatedNm.ToString("0.#"),
+                ratio.ToString("0.00"));
+        }
+
+        private void NewBaseRescale_Click(object sender, RoutedEventArgs e)
+        {
+            try { AzomPlugin.Instance?.BaseFfbRescale?.Accept(); }
+            catch (Exception ex) { MozaLog.Warn($"[PluginBanners] FFB rescale failed: {ex}"); }
+            RefreshNewBaseBanner();
+        }
+
+        private void NewBaseCancel_Click(object sender, RoutedEventArgs e)
+        {
+            AzomPlugin.Instance?.BaseFfbRescale?.Decline();
+            RefreshNewBaseBanner();
         }
 
         // ===== 1. Status hints (device ones fold into the Status tab on the plugin pane) =====

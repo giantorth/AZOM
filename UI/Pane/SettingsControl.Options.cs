@@ -62,6 +62,7 @@ namespace Azom.UI
                 LiveTorqueIntervalSlider.Value = s.LiveTorquePollIntervalMs;
                 LiveTorqueIntervalValue.Text = $"{(int)LiveTorqueIntervalSlider.Value} ms";
                 SyncSdkToggles();
+                SyncMcpToggle();
             }
         }
 
@@ -493,6 +494,7 @@ namespace Azom.UI
                 ProfileListControl.DataContext = _plugin.ProfileStore;
             }
             ApplySdkServers();
+            ApplyMcpServer();
             if (_stalksWired)
             {
                 BuildStalkRows();

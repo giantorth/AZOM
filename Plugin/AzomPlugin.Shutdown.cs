@@ -238,6 +238,7 @@ namespace Azom
             // PitHouse UDP control server holds the same references and uses
             // the same shutdown pattern.
             Teardown("SDK servers", () => _sdk?.StopServers());
+            Teardown("MCP server", () => _mcp?.Stop());
         }
 
         private void TeardownDisplayDrivers()

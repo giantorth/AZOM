@@ -32,6 +32,40 @@ namespace Azom.Settings
         private IReadOnlyList<Guid> Pages =>
             _plugin.Settings?.BaseTabDevicePages ?? (IReadOnlyList<Guid>)Array.Empty<Guid>();
 
+        /// <summary>The main profiles, as a <see cref="HoldingList"/>.</summary>
+        internal static readonly Guid MainList = Guid.Empty;
+
+        /// <summary>
+        /// The profile list holding the Base tab's settings: a wheelbase page's store
+        /// GUID, <see cref="MainList"/>, or null while unresolved (see
+        /// <see cref="Profile"/>). Any thread.
+        /// </summary>
+        internal Guid? HoldingList
+        {
+            get
+            {
+                var settings = _plugin.Settings;
+                if (settings == null) return null;
+                var pages = settings.BaseTabDevicePages;
+                if (!_plugin.WheelbaseLfeRoutedToShakeIt || pages == null || pages.Count == 0)
+                    return MainList;
+                var page = _devices.CurrentBasePageGuid;
+                if (!page.HasValue) return null;
+                // Not moved yet: the main profile is still the source, and Settle
+                // moves it as soon as it runs for this base.
+                return pages.Contains(page.Value) ? page : MainList;
+            }
+        }
+
+        /// <summary>Every profile of a <see cref="HoldingList"/>. UI thread.</summary>
+        internal IEnumerable<IBaseTabFields> ProfilesIn(Guid list)
+        {
+            IEnumerable<IBaseTabFields>? profiles = list == MainList
+                ? _plugin.Settings?.ProfileStore?.Profiles
+                : (IEnumerable<IBaseTabFields>?)_devices.BaseStore(list, seed: false)?.Profiles;
+            return profiles ?? Enumerable.Empty<IBaseTabFields>();
+        }
+
         /// <summary>
         /// The profile the Base tab's settings are read from and saved to: the
         /// attached base's device profile once its list holds them, else the main
@@ -43,18 +77,10 @@ namespace Azom.Settings
         {
             get
             {
-                var settings = _plugin.Settings;
-                if (settings == null) return null;
-                var main = settings.ProfileStore?.CurrentProfile;
-                var pages = settings.BaseTabDevicePages;
-                if (!_plugin.WheelbaseLfeRoutedToShakeIt || pages == null || pages.Count == 0)
-                    return main;
-                var page = _devices.CurrentBasePageGuid;
-                if (!page.HasValue) return null;
-                // Not moved yet: the main profile is still the source, and Settle
-                // moves it as soon as it runs for this base.
-                if (!pages.Contains(page.Value)) return main;
-                return _devices.BaseStore(page.Value, seed: false)?.CurrentProfile;
+                var list = HoldingList;
+                if (!list.HasValue) return null;
+                if (list.Value == MainList) return _plugin.Settings?.ProfileStore?.CurrentProfile;
+                return _devices.BaseStore(list.Value, seed: false)?.CurrentProfile;
             }
         }
 
@@ -110,6 +136,7 @@ namespace Azom.Settings
             var pairs = ProfileTwins.Pair(main.Profiles, store.Profiles, _ => true,
                 m => DeviceProfileMigration.NewWithIdentityOf<MozaProfile, MozaBaseDeviceProfile>(m), out int added);
             foreach (var p in pairs) BaseTabFields.Copy(p.Key, p.Value);
+            _plugin.BaseFfbRescale?.OnSettingsMoved(MainList, page);
 
             _plugin.Settings.BaseTabDevicePages = new List<Guid>(Pages) { page };
             MozaLog.Info($"[AZOM] Moved the Base tab's settings from {main.Profiles.Count} main profile(s) "
@@ -134,6 +161,7 @@ namespace Azom.Settings
                 var pairs = ProfileTwins.Pair(store.Profiles, main.Profiles, d => BaseTabFields.HasAny(d),
                     d => DeviceProfileMigration.NewWithIdentityOf<MozaBaseDeviceProfile, MozaProfile>(d), out added);
                 foreach (var p in pairs) BaseTabFields.Copy(p.Key, p.Value);
+                _plugin.BaseFfbRescale?.OnSettingsMoved(source, MainList);
             }
 
             // Every moved list goes back to LEDs only.

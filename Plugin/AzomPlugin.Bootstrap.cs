@@ -98,6 +98,7 @@ namespace Azom
                 _multiDial = new Devices.MultiDialCoordinator(this, _profileCoordinator);
                 _deviceProfiles = new DeviceProfileCoordinator(this, _profileCoordinator);
                 _baseSettingsHome = new BaseSettingsHome(this, _deviceProfiles);
+                _baseFfbRescale = new BaseFfbRescale(this);
                 _mboosterSettingsHome = new MBoosterSettingsHome(this, _deviceProfiles);
                 _idleDashboards = new IdleDashboardCoordinator(this, _profileCoordinator, _fsr1Cm1Mapping);
                 _channelMapping = new ChannelMappingCoordinator(this);
@@ -978,6 +979,9 @@ namespace Azom
                 _sdk = new Sdk.SdkLifecycleCoordinator(_data, _hardwareApplier);
                 _sdk.SetEmulationEnabled(_settings.SdkEmulationEnabled);
                 _sdk.SetUdpControlEnabled(_settings.UdpControlEnabled);
+
+                _mcp = new Mcp.McpLifecycleCoordinator(this);
+                _mcp.SetEnabled(_settings.McpServerEnabled);
 
                 StartDeviceIoWatch();
             }

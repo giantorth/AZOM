@@ -187,6 +187,13 @@
     <EmbeddedResource Include="Data\Dashes\*.mzdash">
       <LogicalName>Azom.Data.Dashes.%(Filename).mzdash</LogicalName>
     </EmbeddedResource>
+    <!-- What AI apps read about AZOM (Mcp/Guides/McpGuides.cs). -->
+    <EmbeddedResource Include="Resources\McpGuides\*.md">
+      <LogicalName>Azom.Mcp.Guides.%(Filename).md</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\McpExtension\index.js">
+      <LogicalName>Azom.Mcp.Extension.index.js</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
   <!-- Build CoapStub before this project. Do NOT add UndefineProperties

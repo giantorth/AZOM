@@ -485,6 +485,11 @@ namespace Azom.Settings
         // device threads read it. See Settings/Base/BaseSettingsHome.cs.
         public List<Guid> BaseTabDevicePages { get; set; } = new List<Guid>();
 
+        // The wheelbase each profile list's Game FFB Strength was set for, keyed by
+        // wheelbase page GUID (Guid.Empty = the main profiles). Replaced, never
+        // mutated. See Settings/Base/BaseFfbRescale.cs.
+        public Dictionary<Guid, FfbBaseReference> FfbStrengthBases { get; set; } = new Dictionary<Guid, FfbBaseReference>();
+
         // S12 pedal haptics as one SimHub device with a channel per pedal, instead
         // of one device per pedal. Both definitions are kept so effects can be
         // carried across; only the chosen one is driven. Initializer stays false
@@ -682,6 +687,10 @@ namespace Azom.Settings
         // explicitly. When false, no UDP listener binds and clients on
         // 40288 silently fail to connect.
         public bool UdpControlEnabled { get; set; } = true;
+
+        // The local MCP server for AI apps. Its port and connected app live in mcp.json, not
+        // here: these settings go into bug reports.
+        public bool McpServerEnabled { get; set; } = false;
 
         // Custom path for the PitHouse Presets folder used by the
         // "Import Profile" feature. Empty = auto-discover from
