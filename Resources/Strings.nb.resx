@@ -1215,4 +1215,5 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Koblet til {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Kjører på {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop-utvidelse (*.mcpb)|*.mcpb</value></data>
+  <data name="Check_StretchToFill" xml:space="preserve"><value>Strekk til hele skjermen</value></data>
 </root>

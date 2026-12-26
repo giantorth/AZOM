@@ -67,6 +67,9 @@ namespace Azom.UI.DjsonImport
                 ["TyreBackLeftTempText"]      = ("DataCorePlugin.GameData.TyreTemperatureRearLeft", Fmt.Int),
                 ["TyreBackRightTempText"]     = ("DataCorePlugin.GameData.TyreTemperatureRearRight", Fmt.Int),
 
+                ["FuelLiterPerLapsText"]      = ("DataCorePlugin.Computed.Fuel_LitersPerLap", Fmt.TwoDecimals),
+                ["LiveDeltaToBestText"]       = ("DataCorePlugin.GameData.DeltaToSessionBest", Fmt.Delta),
+
                 ["OilTemperatureText"]        = ("DataCorePlugin.GameData.OilTemperature", Fmt.Int),
             };
 
@@ -196,6 +199,10 @@ namespace Azom.UI.DjsonImport
                 // A widget's page selector is handled by the widget inliner, which turns it
                 // into per-page visibility — not a binding on the host node.
                 if (sourceTarget == "InitialScreenIndex") continue;
+
+                // A toggle image's state is handled by its converter, which switches the
+                // two images on it.
+                if (sourceTarget == "Value" && node.Kind == IrKind.Image) continue;
 
                 string? target = MapTarget(sourceTarget, node.Kind);
                 if (target == null)

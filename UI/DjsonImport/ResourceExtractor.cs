@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using Newtonsoft.Json.Linq;
 
 namespace Azom.UI.DjsonImport
 {
@@ -32,6 +33,36 @@ namespace Azom.UI.DjsonImport
         private readonly HashSet<string> _unresolvable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ZipArchive?> _openArchives =
             new Dictionary<string, ZipArchive?>(StringComparer.OrdinalIgnoreCase);
+
+        private readonly HashSet<JObject> _embeddedRead = new HashSet<JObject>();
+
+        /// <summary>Index the images a <c>.djson</c> carries inline as base64
+        /// (<c>Images[].Data</c>), as older dashboards do. Archive entries of the same name
+        /// win. Call for the dashboard and for every widget as it is inlined.</summary>
+        internal void AddEmbedded(JObject root)
+        {
+            if (!_embeddedRead.Add(root)) return;
+            foreach (var image in DjsonReader.Items(root["Images"]))
+            {
+                string name = DjsonReader.Str(image, "Name").Trim();
+                string data = DjsonReader.Str(image, "Data");
+                if (name.Length == 0 || data.Length == 0) continue;
+
+                if (!Index.TryGetValue(name, out var list))
+                {
+                    list = new List<ImageCandidate>(1);
+                    Index[name] = list;
+                }
+                list.Add(new ImageCandidate
+                {
+                    Name = name,
+                    Ext = DjsonReader.Str(image, "Extension"),
+                    EntryName = name,
+                    Base64 = data,
+                });
+                _unresolvable.Remove(name);
+            }
+        }
 
         /// <summary>Start a fresh <see cref="Resources"/> list. Earlier conversion passes
         /// resolve images for content the final tree may not keep (pages held back by the
@@ -111,6 +142,20 @@ namespace Azom.UI.DjsonImport
 
         private byte[]? ReadCandidate(ImageCandidate c)
         {
+            if (c.Base64 != null)
+            {
+                try
+                {
+                    // Tolerate a data: URI prefix; a comma is never base64.
+                    return Convert.FromBase64String(c.Base64.Substring(c.Base64.IndexOf(',') + 1));
+                }
+                catch (FormatException ex)
+                {
+                    Report?.Notes.Add($"embedded image '{c.Name}' could not be decoded: {ex.Message}");
+                    return null;
+                }
+            }
+
             if (c.ArchivePath == null)
             {
                 try { return File.ReadAllBytes(c.FilePath!); }
@@ -169,16 +214,19 @@ namespace Azom.UI.DjsonImport
         public int EntryIndex { get; set; }
         /// <summary>Loose file, when <see cref="ArchivePath"/> is null.</summary>
         public string? FilePath { get; set; }
+        /// <summary>Inline content from the <c>.djson</c> itself, when embedded.</summary>
+        public string? Base64 { get; set; }
     }
 
     /// <summary>
     /// Extracts a SimHub dashboard's images into the content-addressed layout the wheel
     /// expects.
     ///
-    /// <para>SimHub does <b>not</b> embed image bytes in the <c>.djson</c> — the top-level
-    /// <c>Images[]</c> array is metadata only (name, extension, size, MD5) and the bytes
-    /// live in a sibling ZIP named <c>&lt;Dashboard&gt;.djson.ressources</c> (SimHub's own
-    /// French spelling, two s). Items reference an image by bare name.</para>
+    /// <para>The top-level <c>Images[]</c> array is usually metadata only (name, extension,
+    /// size, MD5), with the bytes in a sibling ZIP named
+    /// <c>&lt;Dashboard&gt;.djson.ressources</c> (SimHub's own French spelling, two s). Older
+    /// dashboards have no archive and carry the bytes inline as base64 in <c>Data</c>
+    /// (<see cref="ImageSet.AddEmbedded"/>). Items reference an image by bare name.</para>
     ///
     /// <para>Files are written to <c>Resource/MD5/&lt;md5&gt;.&lt;ext&gt;</c> beside the
     /// dashboard, which is where <c>DashboardUploader</c> looks when building the upload

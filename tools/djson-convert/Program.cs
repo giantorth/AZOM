@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 // the plugin reads it through DashboardProfileStore, and this tool reads the same
 // Data/Telemetry.json directly.
 //
-//   usage: djson-convert <input> <output-dir> [--telemetry <T.json>] [--display <t>] [--quiet]
+//   usage: djson-convert <input> <output-dir> [--telemetry <T.json>] [--display <t>] [--stretch] [--quiet]
 //
 // --display sizes the canvas for a specific MOZA screen by its reported productType
 // ("W17 Display", "S09 Display", ...). Worth using: a CM2 is 1280x720, the same 16:9 most
@@ -33,7 +33,7 @@ internal static class Program
         {
             Console.Error.WriteLine(
                 "usage: djson-convert <input.djson|.simhubdash|dir> <output-dir> "
-                + "[--telemetry <Telemetry.json>] [--display <productType>] [--quiet]");
+                + "[--telemetry <Telemetry.json>] [--display <productType>] [--stretch] [--quiet]");
             return 2;
         }
 
@@ -41,6 +41,7 @@ internal static class Program
         string outputRoot = args[1];
         string telemetryPath = Path.Combine(RepoRoot(), "Data", "Telemetry.json");
         bool quiet = false;
+        bool stretch = false;
         string? display = null;
         int? maxNodes = null;
         string? simhub = null;
@@ -54,6 +55,7 @@ internal static class Program
                 case "--max-nodes" when i + 1 < args.Length && int.TryParse(args[i + 1], out int mn):
                     maxNodes = mn; i++; break;
                 case "--simhub" when i + 1 < args.Length: simhub = args[++i]; break;
+                case "--stretch": stretch = true; break;
                 case "--quiet": quiet = true; break;
                 default:
                     Console.Error.WriteLine($"unknown argument '{args[i]}'");
@@ -79,6 +81,7 @@ internal static class Program
         }
         Console.WriteLine($"canvas : {converter.CanvasWidth}x{converter.CanvasHeight}"
             + (display == null ? " (default)" : $" for {display}"));
+        converter.StretchToFill = stretch;
         if (maxNodes.HasValue) converter.MaxNodes = maxNodes.Value;
         Console.WriteLine($"budget : {converter.MaxNodes} nodes for page expansion");
 

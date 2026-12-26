@@ -1209,4 +1209,5 @@ Id: {2}</value></data>
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Συνδέθηκε στις {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Εκτελείται στο {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Επέκταση Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="Check_StretchToFill" xml:space="preserve"><value>Τέντωμα σε όλη την οθόνη</value></data>
 </root>

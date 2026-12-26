@@ -1213,4 +1213,5 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Connessa il {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>In esecuzione su {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Estensione Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="Check_StretchToFill" xml:space="preserve"><value>Allunga a schermo intero</value></data>
 </root>

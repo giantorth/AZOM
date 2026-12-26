@@ -817,6 +817,10 @@ namespace Azom.Settings
         // firmware, so this is the knob for bisecting the real limit against hardware.
         public int DjsonImportMaxNodes { get; set; } = 0;
 
+        /// <summary>SimHub dashboard import: fill the wheel's screen instead of keeping the
+        /// source's aspect ratio.</summary>
+        public bool DjsonImportStretchToFill { get; set; } = false;
+
         // Dashboard sharing (Files tab Export…): the author name the export dialog
         // pre-fills, and where its Save dialog opens. Convenience only.
         public string ShareAuthorName { get; set; } = "";

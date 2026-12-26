@@ -23,6 +23,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Thermal throttling warning;** the wheelbase shows a notice until SimHub restarts once its motor has stayed at the Performance Output limit (60 °C Reserved, 70 °C Full) for 30 s, and `AzomPlugin.ThermalThrottling` is true while it's there.
 - **New wheelbase detection;** connecting a wheelbase of another torque offers to rescale Game FFB Strength in every profile, showing how many times stronger or weaker it is.
 - **Live torque update interval;** Options › Advanced sets how often the wheelbase's torque is read, 20-1000 ms, for the torque graph and properties.
+- **Stretch to fill for converted SimHub dashboards;** an option in the convert dialog fills the wheel's screen instead of keeping the dashboard's shape.
 - **AI apps can help with settings;** the MCP server in Help › Local AI tool support lets Claude and other AI apps explain, compare and change profiles and settings, with undo (off by default).
 
 ## Changed
@@ -49,6 +50,10 @@ All notable changes to the AZOM plugin are documented here.
 
 ### Dashboards
 
+- **Converted SimHub dashboards fill the ESSENZA SCV12 screen;** its display wasn't always recognised, and they were sized for the smaller CS Pro one.
+- **Moving and resizing elements in converted dashboards land in the right place;** positions, sizes and font sizes set by a formula weren't scaled to the wheel's screen.
+- **Converted dashboards keep embedded images, groups and on/off images;** they were dropped.
+- **Text and thin borders in converted dashboards stay readable;** text is no longer cut off where the wheel's font is wider, and borders are at least 1 px.
 - **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
 - **Channel mappings are saved to the dashboard the wheel shows;** a pick made while the previous switch was still finishing no longer leaves the selection, and later mapping edits, on a different dashboard.
 - **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone instead of the PC's time zone.

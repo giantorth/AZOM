@@ -90,6 +90,9 @@ namespace Azom.UI.DjsonImport
         public double PaddingLeft { get; set; }
         public double PaddingRight { get; set; }
         public bool WrapText { get; set; }
+        /// <summary>Shrink already applied to <see cref="FontSize"/> for a wheel font wider
+        /// than the source's; a bound font size needs the same.</summary>
+        public double WidthCorrection { get; set; } = 1;
     }
 
     /// <summary>Linear and circular gauge geometry. <c>CircularGauge.qml</c> is a
@@ -130,6 +133,11 @@ namespace Azom.UI.DjsonImport
         /// <summary>methods[1] — a JS expression over <c>_result</c>. <c>"_result"</c>
         /// is the identity and the most common value in ground truth.</summary>
         public string Format { get; set; } = "_result";
+
+        /// <summary>Linear map from source-canvas units to wheel units, for a bound
+        /// position or size: the emitted value is <c>Expression * Scale + Offset</c>.</summary>
+        public double Scale { get; set; } = 1;
+        public double Offset { get; set; }
     }
 
     /// <summary>Format-neutral element tree. The djson reader fills it, the canvas

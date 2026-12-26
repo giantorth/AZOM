@@ -1209,4 +1209,5 @@ Id: {2}</value></data>
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>{0}에 연결됨</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>{0}에서 실행 중</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop 확장 프로그램 (*.mcpb)|*.mcpb</value></data>
+  <data name="Check_StretchToFill" xml:space="preserve"><value>화면에 맞게 늘리기</value></data>
 </root>

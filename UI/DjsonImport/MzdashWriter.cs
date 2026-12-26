@@ -185,19 +185,36 @@ namespace Azom.UI.DjsonImport
                 {
                     // Always a 2-step chain: compute, then format. 630 of the 633 bindings
                     // in factory dashboards have exactly this shape.
-                    ["methods"] = new JArray(b.Expression, b.Format),
+                    ["methods"] = new JArray(ScaledExpression(b), b.Format),
                     ["type"] = "METHOD_CHAINING",
                 };
             }
             return o;
         }
 
+        private static string ScaledExpression(IrBinding b)
+        {
+            if (b.Scale == 1 && b.Offset == 0) return b.Expression;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            return $"(Number({b.Expression})*{b.Scale.ToString("0.######", inv)}"
+                 + $"+({b.Offset.ToString("0.###", inv)}))";
+        }
+
+        /// <summary>The renderer holds font sizes in an <c>int</c> and masks an element to
+        /// its box, so round down rather than let the text grow past it.</summary>
+        private static JValue FontSize(double v)
+            => new JValue(Math.Max(1, (long)Math.Floor(v + 1e-6)));
+
+        /// <summary>A border scaled below one pixel renders as a faint smear; keep any
+        /// border the source had at least one pixel wide.</summary>
+        private static JValue BorderWidth(double v) => Round(v > 0 && v < 1 ? 1 : v);
+
         private static JObject General(IrNode node) => new JObject
         {
             ["backgroundColor"] = Color(node.Background),
             ["borderColor"] = Color(node.BorderColor),
             ["borderRadius"] = Round(node.BorderRadius),
-            ["borderWidth"] = Round(node.BorderWidth),
+            ["borderWidth"] = BorderWidth(node.BorderWidth),
             ["height"] = Round(node.Height),
             ["locked"] = node.Locked,
             ["visible"] = node.Visible,
@@ -265,13 +282,13 @@ namespace Azom.UI.DjsonImport
 
         private static JObject BorderStyle(IrBorder b) => new JObject
         {
-            ["allBorders"] = Round(b.IsUniformWidth ? b.Top : 0),
+            ["allBorders"] = BorderWidth(b.IsUniformWidth ? b.Top : 0),
             ["allCornerRadius"] = Round(b.IsUniformRadius ? b.RadiusTopLeft : 0),
             ["borderColor"] = Color(b.Color),
-            ["bordersBottom"] = Round(b.Bottom),
-            ["bordersLeft"] = Round(b.Left),
-            ["bordersRight"] = Round(b.Right),
-            ["bordersTop"] = Round(b.Top),
+            ["bordersBottom"] = BorderWidth(b.Bottom),
+            ["bordersLeft"] = BorderWidth(b.Left),
+            ["bordersRight"] = BorderWidth(b.Right),
+            ["bordersTop"] = BorderWidth(b.Top),
             ["radiusBottomLeft"] = Round(b.RadiusBottomLeft),
             ["radiusBottomRight"] = Round(b.RadiusBottomRight),
             ["radiusTopLeft"] = Round(b.RadiusTopLeft),
@@ -285,7 +302,7 @@ namespace Azom.UI.DjsonImport
             {
                 ["fontColor"] = Color(t.Color),
                 ["fontFamily"] = t.FontFamily,
-                ["fontSize"] = Round(t.FontSize),
+                ["fontSize"] = FontSize(t.FontSize),
                 ["fontWeight"] = t.FontWeight,
                 ["horizontalAlignment"] = t.HorizontalAlignment,
                 ["paddingBottom"] = Round(t.PaddingBottom),
@@ -310,7 +327,7 @@ namespace Azom.UI.DjsonImport
         {
             ["backgroundColor"] = Color(node.Background),
             ["borderColor"] = Color(node.Border.Color),
-            ["borderWidth"] = Round(node.Border.Top),
+            ["borderWidth"] = BorderWidth(node.Border.Top),
         };
 
         private static JObject LinearGauge(IrNode node)

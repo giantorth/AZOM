@@ -21,8 +21,9 @@ namespace Azom.UI.DjsonImport
     /// the same coordinates on every page still lands in the same place.</item>
     /// </list>
     ///
-    /// <para>Aspect ratio is preserved, so a source that does not match the wheel's ratio
-    /// leaves gutters rather than distorting. Content outside the declared canvas stays
+    /// <para>Aspect ratio is preserved by default, so a source that does not match the
+    /// wheel's ratio leaves gutters rather than distorting; stretching fills the canvas
+    /// instead. Content outside the declared canvas stays
     /// outside it — that is where the author put it.</para>
     /// </summary>
     public static class CanvasFitter
@@ -39,9 +40,10 @@ namespace Azom.UI.DjsonImport
         /// </summary>
         /// <param name="sourceWidth">The source's declared canvas width. Zero or negative
         /// falls back to the union of every screen's content.</param>
+        /// <param name="stretch">Scale each axis on its own to fill the canvas.</param>
         public static void Fit(IrDashboard dashboard, int canvasWidth, int canvasHeight,
                                double sourceWidth, double sourceHeight,
-                               ConversionReport report)
+                               ConversionReport report, bool stretch = false)
         {
             double frameX = 0, frameY = 0;
             double frameW = sourceWidth, frameH = sourceHeight;
@@ -63,14 +65,20 @@ namespace Azom.UI.DjsonImport
 
             if (frameW <= 0 || frameH <= 0) return;
 
-            double scale = Math.Min(canvasWidth / frameW, canvasHeight / frameH);
-            double offsetX = (canvasWidth - frameW * scale) / 2.0;
-            double offsetY = (canvasHeight - frameH * scale) / 2.0;
+            double scaleX = canvasWidth / frameW, scaleY = canvasHeight / frameH;
+            double scale = Math.Min(scaleX, scaleY);
+            if (stretch)
+                report.Notes.Add(System.FormattableString.Invariant(
+                    $"stretched to fill the canvas: {scaleX:0.###} across, {scaleY:0.###} down"));
+            else
+                scaleX = scaleY = scale;
+            double offsetX = (canvasWidth - frameW * scaleX) / 2.0;
+            double offsetY = (canvasHeight - frameH * scaleY) / 2.0;
 
             foreach (var screen in dashboard.Screens)
             {
                 foreach (var child in screen.Children)
-                    Transform(child, scale, frameX, frameY, offsetX, offsetY);
+                    Transform(child, scaleX, scaleY, frameX, frameY, offsetX, offsetY);
 
                 screen.X = 0;
                 screen.Y = 0;
@@ -86,21 +94,40 @@ namespace Azom.UI.DjsonImport
         /// <summary>
         /// Scale and translate a subtree: <c>out = (in - origin) * scale + offset</c>.
         ///
+        /// <para>With different scales per axis, text, borders and strokes take the smaller
+        /// one. An element turned on its side swaps the axes, since its width runs down the
+        /// screen, and one that must keep its shape (a circular gauge, or anything turning
+        /// at runtime) scales uniformly about its centre.</para>
+        ///
         /// <para>Also used for widget inlining, where a referenced dashboard is drawn into
         /// a host rectangle and so needs the same treatment one level down.</para>
         /// </summary>
-        public static void Transform(IrNode node, double scale,
+        public static void Transform(IrNode node, double scaleX, double scaleY,
                                      double originX, double originY,
                                      double offsetX, double offsetY)
         {
+            double scale = Math.Min(scaleX, scaleY);
+
             // A layer has no geometry of its own on the wheel, but its children do — and
             // Repetitions has already been expanded into their absolute coordinates.
             if (node.Kind != IrKind.Layer)
             {
-                node.X = (node.X - originX) * scale + offsetX;
-                node.Y = (node.Y - originY) * scale + offsetY;
-                node.Width *= scale;
-                node.Height *= scale;
+                double kx = scaleX, ky = scaleY;
+                double angle = Math.Abs(node.Effect.Rotation) % 180;
+                if (node.Kind == IrKind.CircularGauge
+                    || node.Bindings.Exists(b => b.Target == "effect.rotation"))
+                    kx = ky = scale;
+                else if (angle >= 45 && angle <= 135)
+                    (kx, ky) = (scaleY, scaleX);
+
+                // Keep the centre where the axis scales put it.
+                double nodeOffsetX = offsetX + node.Width * (scaleX - kx) / 2;
+                double nodeOffsetY = offsetY + node.Height * (scaleY - ky) / 2;
+
+                node.X = (node.X - originX) * scaleX + nodeOffsetX;
+                node.Y = (node.Y - originY) * scaleY + nodeOffsetY;
+                node.Width *= kx;
+                node.Height *= ky;
 
                 node.BorderWidth *= scale;
                 node.BorderRadius *= scale;
@@ -110,24 +137,44 @@ namespace Azom.UI.DjsonImport
                 if (node.Text != null)
                 {
                     node.Text.FontSize *= scale;
-                    node.Text.PaddingTop *= scale;
-                    node.Text.PaddingBottom *= scale;
-                    node.Text.PaddingLeft *= scale;
-                    node.Text.PaddingRight *= scale;
+                    node.Text.PaddingTop *= ky;
+                    node.Text.PaddingBottom *= ky;
+                    node.Text.PaddingLeft *= kx;
+                    node.Text.PaddingRight *= kx;
                 }
 
                 // Gauge min/max/value are data, not geometry — only the stroke scales.
                 if (node.Gauge != null)
                     node.Gauge.StrokeThickness *= scale;
+
+                foreach (var b in node.Bindings)
+                {
+                    switch (b.Target)
+                    {
+                        case "general.x": TransformBinding(b, scaleX, originX, nodeOffsetX); break;
+                        case "general.y": TransformBinding(b, scaleY, originY, nodeOffsetY); break;
+                        case "general.width": TransformBinding(b, kx, 0, 0); break;
+                        case "general.height": TransformBinding(b, ky, 0, 0); break;
+                        case "text.fontSize": TransformBinding(b, scale, 0, 0); break;
+                    }
+                }
             }
 
             foreach (var c in node.Children)
-                Transform(c, scale, originX, originY, offsetX, offsetY);
+                Transform(c, scaleX, scaleY, originX, originY, offsetX, offsetY);
+        }
+
+        /// <summary>A bound position or size yields source-canvas units at runtime, so it
+        /// needs the same transform as the static value it replaces.</summary>
+        private static void TransformBinding(IrBinding b, double scale, double origin, double offset)
+        {
+            b.Scale *= scale;
+            b.Offset = (b.Offset - origin) * scale + offset;
         }
 
         /// <summary>Scale a subtree in place about its own origin, for widget inlining.</summary>
         public static void ScaleAndOffset(IrNode node, double scale, double offsetX, double offsetY)
-            => Transform(node, scale, 0, 0, offsetX, offsetY);
+            => Transform(node, scale, scale, 0, 0, offsetX, offsetY);
 
         /// <summary>The bounding box of everything that will actually render, across every
         /// screen. Layers are skipped: they carry no geometry in mzdash.</summary>

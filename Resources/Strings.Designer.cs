@@ -1266,5 +1266,6 @@ namespace Azom.Resources
         public static string Button_Rescale => Get("Button_Rescale");
         public static string Banner_NewBaseStrongerFmt => Get("Banner_NewBaseStrongerFmt");
         public static string Banner_NewBaseWeakerFmt => Get("Banner_NewBaseWeakerFmt");
+        public static string Check_StretchToFill => Get("Check_StretchToFill");
     }
 }

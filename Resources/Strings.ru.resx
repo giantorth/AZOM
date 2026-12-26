@@ -1210,4 +1210,5 @@ Id: {2}</value></data>
   <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Подключено {0}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Работает на {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Расширение Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="Check_StretchToFill" xml:space="preserve"><value>Растянуть на весь экран</value></data>
 </root>

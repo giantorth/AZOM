@@ -56,7 +56,10 @@ namespace Azom.UI.DjsonImport
 
             lock (Gate)
             {
-                if (s_displays != null && s_displays.TryGetValue(productType!.Trim(), out var hit))
+                // Some factory dashboards declare the bare family: "W06" for "W06 Display".
+                string type = productType!.Trim();
+                if (s_displays != null && (s_displays.TryGetValue(type, out var hit)
+                                           || s_displays.TryGetValue(type + " Display", out hit)))
                 {
                     known = true;
                     return hit;
