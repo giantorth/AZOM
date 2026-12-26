@@ -157,6 +157,14 @@ namespace Azom.UI.DjsonImport
                     foreach (var n in ConvertLayer(item, name)) yield return n;
                     yield break;
 
+                case "GroupItem":
+                    foreach (var n in ConvertGroup(item, name)) yield return n;
+                    yield break;
+
+                case "ToggleImageItem":
+                    foreach (var n in ConvertToggleImage(item, name)) yield return n;
+                    yield break;
+
                 case "WidgetItem":
                     foreach (var n in ConvertWidget(item, name)) yield return n;
                     yield break;
@@ -207,6 +215,11 @@ namespace Azom.UI.DjsonImport
                 _report.Record(shortType, ItemOutcome.Dropped,
                     "its telemetry source has no MOZA channel");
                 yield break;
+            }
+            if (node.Text != null)
+            {
+                foreach (var b in node.Bindings)
+                    if (b.Target == "text.fontSize") b.Scale *= node.Text.WidthCorrection;
             }
 
             _report.Record(shortType, OutcomeFor(shortType));
@@ -269,8 +282,51 @@ namespace Azom.UI.DjsonImport
         {
             node.X += dx;
             node.Y += dy;
+            foreach (var b in node.Bindings)
+            {
+                if (b.Target == "general.x") b.Offset += dx;
+                else if (b.Target == "general.y") b.Offset += dy;
+            }
             foreach (var c in node.Children) Translate(c, dx, dy);
         }
+
+        /// <summary>A group's children are positioned relative to the group, unlike a
+        /// layer's, and it can have a box of its own. Becomes a layer with the children moved
+        /// to absolute coordinates and the box, if visible, drawn first.</summary>
+        private IEnumerable<IrNode> ConvertGroup(JObject item, string name)
+        {
+            var layer = new IrNode
+            {
+                Kind = IrKind.Layer,
+                Name = name,
+                Visible = DjsonReader.Bool(item, "Visible", true),
+            };
+            layer.Effect.Opacity = Opacity(item);
+            _bindings.Apply(item, layer, "GroupItem");
+
+            var box = Rectangle(item);
+            box.Name = name + " box";
+            ApplyCommon(item, box);
+            box.X = box.Y = 0;
+            box.Visible = true;            // the layer carries these
+            box.Effect.Opacity = 100;
+            bool bordered = IsVisible(box.Border.Color)
+                && (box.Border.Top > 0 || box.Border.Bottom > 0 || box.Border.Left > 0 || box.Border.Right > 0);
+            if (IsVisible(box.Background) || bordered) layer.Children.Add(box);
+
+            foreach (var child in DjsonReader.Items(item["Childrens"]))
+                AddConverted(layer.Children, child);
+            Translate(layer, DjsonReader.Num(item, "Left"), DjsonReader.Num(item, "Top"));
+
+            if (DjsonReader.Num(item, "Rotation") != 0)
+                _report.Notes.Add($"group '{name}' is rotated as a whole — its children keep their own angles");
+
+            _report.Record("GroupItem", ItemOutcome.Converted);
+            if (layer.Children.Count > 0) yield return layer;
+        }
+
+        private static bool IsVisible(IrColor c)
+            => c.IsGradient || !c.Hex.StartsWith("#00", StringComparison.Ordinal);
 
         /// <summary>A <c>WidgetItem</c> includes another <c>.djson</c>. mzdash is a single
         /// self-contained file, so the reference is resolved and inlined at convert time.</summary>
@@ -307,6 +363,7 @@ namespace Azom.UI.DjsonImport
                         $"'{fileName}' failed to parse: {error}");
                     yield break;
                 }
+                _images.AddEmbedded(root);
 
                 var host = new IrNode
                 {
@@ -542,6 +599,9 @@ namespace Azom.UI.DjsonImport
             string resolved = _fonts.Resolve(family, out bool mapped);
             if (!mapped && family.Length > 0) _report.NoteUnmappedFont(family);
 
+            int weight = ParseWeight(DjsonReader.Str(item, "FontWeight", "Normal"));
+            double correction = _fonts.WidthCorrection(family, resolved, weight);
+
             var node = new IrNode
             {
                 Kind = IrKind.Text,
@@ -554,8 +614,9 @@ namespace Azom.UI.DjsonImport
                         ? DjsonReader.Str(item, "Text")
                         : DjsonReader.Str(item, "DesignerText"),
                     FontFamily = resolved,
-                    FontSize = DjsonReader.Num(item, "FontSize", 20),
-                    FontWeight = ParseWeight(DjsonReader.Str(item, "FontWeight", "Normal")),
+                    FontSize = DjsonReader.Num(item, "FontSize", 20) * correction,
+                    WidthCorrection = correction,
+                    FontWeight = weight,
                     Color = ColorOf(item, "TextColor", "#FFFFFFFF"),
                     HorizontalAlignment = HAlign(DjsonReader.Int(item, "HorizontalAlignment", 1)),
                     VerticalAlignment = VAlign(DjsonReader.Int(item, "VerticalAlignment", 1)),
@@ -745,8 +806,7 @@ namespace Azom.UI.DjsonImport
                 {
                     Target = "image.src",
                     Expression = test,
-                    Format = "((function(m){return m[String(_result)]||'';})({'true':"
-                           + NCalcToJs.JsString(onSrc) + ",'false':" + NCalcToJs.JsString(offSrc) + "}))",
+                    Format = ImageSwitch(onSrc, offSrc),
                 });
                 _report.Record("ShiftLightItem", ItemOutcome.Converted,
                     "on/off images switched at the LED's RPM threshold");
@@ -770,6 +830,72 @@ namespace Azom.UI.DjsonImport
 
             _report.Record("ShiftLightItem", ItemOutcome.Substituted,
                 "LED images not in the bundle — replaced by an RPM-threshold ellipse");
+            yield return node;
+        }
+
+        /// <summary>Formatter step choosing between two image paths on a boolean result.</summary>
+        private static string ImageSwitch(string onSrc, string offSrc)
+            => "((function(m){return m[String(_result)]||'';})({'true':"
+             + NCalcToJs.JsString(onSrc) + ",'false':" + NCalcToJs.JsString(offSrc) + "}))";
+
+        /// <summary>An on/off image pair switched by <c>Value</c>. With
+        /// <c>StackImagesWhenOn</c> the off image stays under the on image, so the two are
+        /// emitted separately and only the upper one is switched.</summary>
+        private IEnumerable<IrNode> ConvertToggleImage(JObject item, string name)
+        {
+            string onName = DjsonReader.Str(item, "OnImage"), offName = DjsonReader.Str(item, "OffImage");
+            bool haveOn = _images.TryResolve(onName, out var onSrc);
+            bool haveOff = _images.TryResolve(offName, out var offSrc);
+            if (!haveOn && onName.Length > 0) _report.Notes.Add($"image '{onName}' (item '{name}') not found in the resource archive");
+            if (!haveOff && offName.Length > 0) _report.Notes.Add($"image '{offName}' (item '{name}') not found in the resource archive");
+            if (!haveOn && !haveOff)
+            {
+                _report.Record("ToggleImageItem", ItemOutcome.Dropped, "neither image is available");
+                yield break;
+            }
+
+            bool isOn = DjsonReader.Bool(item, "Value");
+            var spec = DjsonReader.Obj(DjsonReader.Obj(item, "Bindings"), "Value");
+            // Leaf bindings wait for the real pass — see ContainerBindingsOnly.
+            string? value = spec == null || _bindings.ContainerBindingsOnly
+                ? null : _bindings.TranslateExpression(spec);
+            string? test = value == null ? null : $"(!!Number({value}))";
+
+            IrNode Picture(string src)
+            {
+                var n = new IrNode { Kind = IrKind.Image, Name = name, ImageSrc = src };
+                ApplyCommon(item, n);
+                _bindings.Apply(item, n, "ToggleImageItem");
+                return n;
+            }
+
+            _report.Record("ToggleImageItem", ItemOutcome.Converted);
+
+            if (DjsonReader.Bool(item, "StackImagesWhenOn") && haveOn && haveOff)
+            {
+                yield return Picture(offSrc);
+                if (test == null && !isOn) yield break;
+
+                var on = Picture(onSrc);
+                var visible = on.Bindings.Find(b => b.Target == "general.visible");
+                if (test != null && visible != null)
+                    visible.Expression = $"(({visible.Expression})&&{test})";
+                else if (test != null && on.Visible)
+                    on.Bindings.Add(new IrBinding { Target = "general.visible", Expression = test });
+                yield return on;
+                yield break;
+            }
+
+            var node = Picture(isOn ? onSrc : offSrc);
+            if (test != null)
+            {
+                node.Bindings.Add(new IrBinding
+                {
+                    Target = "image.src",
+                    Expression = test,
+                    Format = ImageSwitch(onSrc, offSrc),
+                });
+            }
             yield return node;
         }
 

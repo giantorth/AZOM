@@ -88,7 +88,7 @@ Verified by decompiling `SimHub.Plugins.dll` / `SimHub.Plugins.Web.dll` (9.13) a
 
 Top level: `Version` 2, `Id`, `BaseWidth`/`BaseHeight`, `BackgroundColor`, `Screens[]`, `Images[]`, `Metadata`, `IsOverlay`, `EnableClickThroughOverlay` (defaults true — an overlay with buttons must set false). Screens: `Name`, `ScreenId` (GUID), `InGameScreen`/`IdleScreen`/`PitScreen`, `Items[]`.
 
-Items are polymorphic via `"$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.<X>, SimHub.Plugins"` (must be the first key). Group items (`Layer`, `ButtonItem` — it derives from `GroupItem`) hold `Childrens[]`; child coordinates are **absolute canvas coordinates**, not relative to the parent.
+Items are polymorphic via `"$type": "SimHub.Plugins.OutputPlugins.GraphicalDash.Models.<X>, SimHub.Plugins"` (must be the first key). Group items (`Layer`, `ButtonItem` — it derives from `GroupItem`) hold `Childrens[]`; a `Layer`'s child coordinates are **absolute canvas coordinates**, not relative to the parent, while a `GroupItem`'s children are **relative to the group's own `Left`/`Top`** (stock AudiConcept, Lovely widgets).
 
 Bindings: `"Bindings": { "<Property>": { "Formula": { "Expression": "...", "Interpreter": 1 }, "Mode": 2, "TargetPropertyName": "<Property>" } }`. `Interpreter` absent = NCalc (`[Plugin.Prop]`), 1 = JavaScript (`$prop('Plugin.Prop')`). `FormatString` is a .NET numeric format (`0`, `0.0`, `0\%`). Any public item property can be a target (`Text`, `Visible`, `Opacity` 0–100, `BackgroundColor`, `TextColor`, `IsEnabled`, `TriggerAction`, …).
 

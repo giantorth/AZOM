@@ -62,6 +62,11 @@
     <Compile Include="../../Mcp/Extension/*.cs" LinkBase="Linked/Mcp" />
     <EmbeddedResource Include="../../Resources/McpExtension/index.js" LogicalName="Azom.Mcp.Extension.index.js" />
     <Compile Include="../../Settings/Base/FfbBaseReference.cs" Link="Linked/FfbBaseReference.cs" />
+    <Compile Include="../../UI/DjsonImport/*.cs" LinkBase="Linked/DjsonImport"
+             Exclude="../../UI/DjsonImport/PluginChannelCatalog.cs;../../UI/DjsonImport/DjsonImportDialog.xaml.cs" />
+    <EmbeddedResource Include="../../Data/DjsonPropertyMap.json" LogicalName="Azom.Data.DjsonPropertyMap.json" />
+    <EmbeddedResource Include="../../Data/DjsonFontMap.json" LogicalName="Azom.Data.DjsonFontMap.json" />
+    <EmbeddedResource Include="../../Data/DjsonDisplayMap.json" LogicalName="Azom.Data.DjsonDisplayMap.json" />
   </ItemGroup>
 
   <ItemGroup>

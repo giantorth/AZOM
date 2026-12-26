@@ -34,6 +34,7 @@ namespace Azom.UI.DjsonImport
 
         private readonly DashboardProfileStore _store;
         private readonly JArray? _idealDeviceInfos;
+        private readonly string? _connectedProductType;
         private readonly string? _libraryFolder;
 
         private string? _sourcePath;
@@ -56,13 +57,17 @@ namespace Azom.UI.DjsonImport
         /// <param name="idealDeviceInfos">The connected display's descriptor from the
         /// wheel's own configJson, or null when no wheel is connected. Never substitute
         /// Studio's built-in literal — it describes one specific wheel.</param>
+        /// <param name="connectedProductType">The attached display's own <c>productType</c>,
+        /// or null when it isn't known. Sizes the canvas ahead of the descriptor, which
+        /// only says what a stored dashboard was authored for.</param>
         /// <param name="settings">Plugin settings, for the persisted node ceiling. The
         /// caller saves after the dialog closes.</param>
         public DjsonImportDialog(DashboardProfileStore store, JArray? idealDeviceInfos,
-                                 string? libraryFolder, AzomPluginSettings? settings)
+                                 string? connectedProductType, string? libraryFolder, AzomPluginSettings? settings)
         {
             _store = store;
             _idealDeviceInfos = idealDeviceInfos;
+            _connectedProductType = connectedProductType;
             _libraryFolder = libraryFolder;
             _settings = settings;
             InitializeComponent();
@@ -71,6 +76,7 @@ namespace Azom.UI.DjsonImport
                 ? settings.DjsonImportMaxNodes
                 : DjsonConverter.DefaultMaxNodes;
             NodeLimitBox.Text = limit.ToString();
+            StretchCheck.IsChecked = settings?.DjsonImportStretchToFill == true;
         }
 
         private readonly AzomPluginSettings? _settings;
@@ -120,8 +126,9 @@ namespace Azom.UI.DjsonImport
             string sourcePath = _sourcePath!;
             string? libraryFolder = _libraryFolder;
             JArray? idealDeviceInfos = _idealDeviceInfos;
-            string? productType = ProductTypeOf(idealDeviceInfos);
+            string? productType = ResolveProductType(_connectedProductType, idealDeviceInfos);
             int maxNodes = ReadNodeLimit();
+            bool stretch = StretchCheck.IsChecked == true;
 
             ConversionResult? result;
             var previousCursor = Mouse.OverrideCursor;
@@ -143,12 +150,13 @@ namespace Azom.UI.DjsonImport
                     // authored at, so targeting it needs almost no rescale.
                     converter.TargetDisplay(productType);
                     converter.MaxNodes = maxNodes;
+                    converter.StretchToFill = stretch;
                     return converter.Convert(sourcePath, outputRoot!);
                 });
             }
             catch (Exception ex)
             {
-                if (_settings != null) _settings.DjsonImportMaxNodes = maxNodes;
+                RememberOptions(maxNodes, stretch);
                 MozaLog.Warn($"[AZOM] DjsonImportDialog: conversion threw: {ex}");
                 ShowSummary(string.Format(Strings.Status_DjsonConvertFailed, ex.Message), error: true);
                 return;
@@ -165,7 +173,7 @@ namespace Azom.UI.DjsonImport
                     "no output directory"), error: true);
                 return;
             }
-            if (_settings != null) _settings.DjsonImportMaxNodes = maxNodes;
+            RememberOptions(maxNodes, stretch);
 
             ReportText.Text = result.Report.ToText();
 
@@ -193,6 +201,13 @@ namespace Azom.UI.DjsonImport
             ShowSummary(summary, error: heavy);
         }
 
+        private void RememberOptions(int maxNodes, bool stretch)
+        {
+            if (_settings == null) return;
+            _settings.DjsonImportMaxNodes = maxNodes;
+            _settings.DjsonImportStretchToFill = stretch;
+        }
+
         private void OpenStudio_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrEmpty(_convertedPath)) return;
@@ -217,6 +232,7 @@ namespace Azom.UI.DjsonImport
             _converting = converting;
             PickButton.IsEnabled = !converting;
             NodeLimitBox.IsEnabled = !converting;
+            StretchCheck.IsEnabled = !converting;
             ConvertButton.IsEnabled = !converting && !string.IsNullOrEmpty(_sourcePath);
             StudioButton.IsEnabled = !converting && !string.IsNullOrEmpty(_convertedPath);
             CloseButton.IsEnabled = !converting;
@@ -249,18 +265,28 @@ namespace Azom.UI.DjsonImport
             return Path.GetDirectoryName(sourcePath);
         }
 
-        /// <summary>The connected display's <c>productType</c> from its own descriptor,
-        /// which is what <see cref="DisplayCanvasMap"/> keys on. Null when no wheel is
-        /// connected, leaving the converter on its 780x248 default.</summary>
-        private static string? ProductTypeOf(JArray? idealDeviceInfos)
+        /// <summary>The <c>productType</c> to size the canvas for: the attached display's
+        /// own, else the first one in the descriptor <see cref="DisplayCanvasMap"/> knows.
+        /// Null when no wheel is connected, leaving the converter on its default.</summary>
+        private static string? ResolveProductType(string? connected, JArray? idealDeviceInfos)
         {
-            if (idealDeviceInfos == null) return null;
+            string? unknown = string.IsNullOrWhiteSpace(connected) ? null : connected;
+            if (IsKnownDisplay(connected)) return connected;
+            if (idealDeviceInfos == null) return unknown;
             foreach (var entry in idealDeviceInfos)
             {
                 string? type = (string?)entry?["productType"];
-                if (!string.IsNullOrWhiteSpace(type)) return type;
+                if (string.IsNullOrWhiteSpace(type)) continue;
+                if (IsKnownDisplay(type)) return type;
+                unknown ??= type;
             }
-            return null;
+            return unknown;
+        }
+
+        private static bool IsKnownDisplay(string? productType)
+        {
+            DisplayCanvasMap.Resolve(productType, out bool known);
+            return known;
         }
 
         /// <summary>SimHub's stock template folder, so the picker opens somewhere useful.

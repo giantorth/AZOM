@@ -47,13 +47,23 @@ namespace Azom.UI.DjsonImport
         public int CanvasWidth { get; set; } = CanvasFitter.WheelWidth;
         public int CanvasHeight { get; set; } = CanvasFitter.WheelHeight;
 
+        /// <summary>Fill the canvas, distorting a source of another shape, rather than
+        /// keeping its aspect ratio with empty gutters.</summary>
+        public bool StretchToFill { get; set; }
+
         /// <summary>Set the canvas from a display's reported <c>productType</c>
         /// (<c>"W17 Display"</c>, <c>"S09 Display"</c>, …). Returns false and leaves the
         /// canvas alone when the type isn't in <c>Data/DjsonDisplayMap.json</c>.</summary>
         public bool TargetDisplay(string? productType)
         {
             var canvas = DisplayCanvasMap.Resolve(productType, out bool known);
-            if (!known) return false;
+            if (!known)
+            {
+                _displayNote = string.IsNullOrWhiteSpace(productType)
+                    ? $"no display connected — sized for the default {CanvasWidth}x{CanvasHeight}"
+                    : $"'{productType}' is not a known display — sized for the default {CanvasWidth}x{CanvasHeight}";
+                return false;
+            }
             CanvasWidth = canvas.Width;
             CanvasHeight = canvas.Height;
             _displayNote = string.IsNullOrEmpty(canvas.Note)
@@ -258,6 +268,7 @@ namespace Azom.UI.DjsonImport
                 _channels.ResetAllocations();
 
                 using var images = ResourceExtractor.Extract(djsonPath, outputDir, StudioImageRoot, report, SimHubRoot);
+                images.AddEmbedded(root);
                 var widgets = new WidgetSource(sourceDir);
 
                 // Pass 1 — the probe. Allocation off, no page expansion. It settles two
@@ -361,7 +372,7 @@ namespace Azom.UI.DjsonImport
                 }
 
                 CanvasFitter.Fit(dashboard, CanvasWidth, CanvasHeight,
-                                 report.SourceWidth, report.SourceHeight, report);
+                                 report.SourceWidth, report.SourceHeight, report, StretchToFill);
 
                 var writer = new MzdashWriter();
                 var document = writer.Build(

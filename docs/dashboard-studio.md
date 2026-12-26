@@ -294,6 +294,25 @@ Getting these wrong writes an out-of-enum value that renders as the default with
 | `text.fontWeight` | 100…900 in steps of 100 | `500` |
 | any `*.type` on a colour | `SOLID`, `GRADIENT_LINEAR`, `GRADIENT_RADIAL`, `GRADIENT_ANGULAR`, `GRADIENT_DIAMOND` | `SOLID` |
 
+### How the renderer draws an element
+
+From the element QML compiled into Studio (whether the wheel firmware runs the same QML is
+not verified):
+
+- **`text.fontSize` is an `int` fed to `font.pixelSize`**, so fractions are truncated. All 52
+  factory dashboards in `bin/dashes` use whole numbers.
+- **Every element is masked to its own box** (`OpacityMask`), so text wider or taller than its
+  box is cut off. The `.djson` importer shrinks text whose wheel font is wider than the source
+  font, from the `widths` table in [`Data/DjsonFontMap.json`](../Data/DjsonFontMap.json).
+- **Borders are drawn from `borderStyle.borders*`** as an antialiased canvas fill; a width below
+  1 px comes out faint. `general.borderWidth` isn't drawn.
+- A vertical `linearGauge` grows from the bottom with `AlignLeft`, from the top with `AlignRight`.
+- A bound `general.{x,y,width,height}` or `text.fontSize` replaces the static value outright, in
+  canvas pixels.
+
+`productType` also appears without its suffix in factory files: `W06` (the only Essenza one),
+`W13` and `S09`.
+
 ### Prebinding library — MOZA's own canonical bindings
 
 28 prebuilt widgets ship with a `defaultBinding`, which is the vendor's own answer for how
