@@ -1,6 +1,6 @@
 # Firmware update mode
 
-The Status tab's Firmware card launches MOZA's standalone firmware tool from the PitHouse
+The Status tab's Update firmware button launches MOZA's standalone firmware tool from the PitHouse
 install. While it runs the plugin holds **no** device handle and opens none, then reconnects
 everything once the tool and its device service are gone. The Connection toggle uses the same
 release.
@@ -133,9 +133,9 @@ Idle ─button / tool seen─▶ Releasing ─no handles─▶ Running ─tool g
 
 ### UI
 
-Status tab → Firmware card (`SettingsControl.FirmwareUpdate.cs`): Update firmware (YesNo
+Status tab → Devices card, header right (`SettingsControl.FirmwareUpdate.cs`): Update firmware (YesNo
 confirm), branch picker (`FirmwareUpdateBranch` setting: Stable = `release`, Beta), Cancel while
-releasing, one state line. Top-bar pill reads "Firmware update"; unclaimed MOZA ports read
+releasing, one state line above the device list. Top-bar pill reads "Firmware update"; unclaimed MOZA ports read
 "Released for the firmware update". Diagnostics: `DeviceIo:` line (holds, released, phase,
 handles in flight).
 

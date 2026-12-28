@@ -1157,7 +1157,6 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>seriale …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Non riporta un numero di serie; usa {0}.</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>Aggiorna firmware</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub rilascerà tutti i dispositivi MOZA e aprirà lo strumento firmware di MOZA. I dispositivi si ricollegano alla chiusura dello strumento. Continuare?</value></data>

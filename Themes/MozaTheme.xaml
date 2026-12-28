@@ -131,6 +131,10 @@
         <GradientStop Color="#99FFB84D" Offset="0"/>
         <GradientStop Color="#33FFB84D" Offset="1"/>
     </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GreenAreaBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#9939FF88" Offset="0"/>
+        <GradientStop Color="#3339FF88" Offset="1"/>
+    </LinearGradientBrush>
     <!-- Third-series fill (blue) — mBooster pedal-trace graph's Clutch line. -->
     <LinearGradientBrush x:Key="BwThirdFillBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource BlueColor}" Offset="0"/>

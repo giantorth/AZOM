@@ -73,6 +73,15 @@ namespace Azom.UI
             }
         }
 
+        /// <summary>Mean outbound rate over the newest <paramref name="count"/> samples.</summary>
+        public double RecentOut(int count)
+        {
+            double sum = 0;
+            lock (_gate)
+                foreach (var rate in _rates.ToRightAligned(count)) sum += rate.Out;
+            return sum / count;
+        }
+
         public static string FormatRate(double bytesPerSec)
         {
             if (bytesPerSec < 1024) return $"{bytesPerSec:F0} B/s";

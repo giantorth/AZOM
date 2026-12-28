@@ -1159,7 +1159,6 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>serienr. …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU-UID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Rapporterer ikke serienummer; bruker {0}.</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>Fastvare</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>Oppdater fastvare</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub frigjør alle MOZA-enheter og åpner MOZAs fastvareverktøy. Enhetene kobles til igjen når verktøyet lukkes. Fortsette?</value></data>

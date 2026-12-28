@@ -165,7 +165,7 @@
 
             <!-- Status tab row (UI/Status/DeviceStatus.cs DeviceStatusRow): product
                  render (slot kept empty when none ships), name, connection/firmware
-                 line, the wheelbase's temperatures and torque, live traffic, actions,
+                 line, the wheelbase's motor temperature and torque, live traffic, actions,
                  state, and problem text beneath. A child
                  is indented under the device it's reached through, with a connector
                  from the middle of the parent's picture slot (geometry:
@@ -210,9 +210,21 @@
                                     <!-- Name and detail at the left, readouts right-aligned against
                                          the actions. Short of room the graphs shrink first, then the
                                          readouts drop from the left; the name trims only after that.
-                                         Each graph's reading sits against it in a box sized for its
-                                         widest value, so the graphs hold still as readings change. -->
+                                         Each graph's reading, its max beneath, sits against it in a
+                                         box sized for the widest value, so the graphs hold still as readings change. -->
                                     <ctrl:PriorityLinePanel Grid.Column="0" MinShrinkWidth="40">
+                                        <ctrl:PriorityLinePanel.Resources>
+                                            <Style x:Key="StatusLiveText" TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                                                <Setter Property="FontSize" Value="12"/>
+                                            </Style>
+                                            <Style x:Key="StatusMaxText" TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                                                <Setter Property="FontSize" Value="10"/>
+                                                <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
+                                                <Setter Property="Margin" Value="0,1,0,0"/>
+                                            </Style>
+                                        </ctrl:PriorityLinePanel.Resources>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
                                                        TextTrimming="CharacterEllipsis"/>
@@ -221,58 +233,37 @@
                                                        TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
                                         </StackPanel>
-                                        <!-- Wheelbase only (DeviceStatusBaseTelemetry): MCU/MOSFET/Motor
-                                             temperatures in the Base tab's colors, then |torque| over the
-                                             traffic graph's minute, scaled to the rated Nm, and its
-                                             current reading. Left of the traffic graph, so that one still
-                                             lines up with every other row's. -->
-                                        <Grid Margin="16,0,0,0" VerticalAlignment="Center"
-                                              Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
-                                            <Grid.Resources>
-                                                <Style x:Key="StatusTempLabel" TargetType="TextBlock">
-                                                    <Setter Property="FontSize" Value="10"/>
-                                                    <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
-                                                </Style>
-                                                <Style x:Key="StatusTempValue" TargetType="TextBlock">
-                                                    <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
-                                                    <Setter Property="FontSize" Value="12"/>
-                                                    <Setter Property="Margin" Value="0,1,0,0"/>
-                                                </Style>
-                                            </Grid.Resources>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Brand_Mcu}" Style="{StaticResource StatusTempLabel}"/>
-                                            <TextBlock Grid.Column="1" Text="{x:Static res:Strings.Brand_Mosfet}" Style="{StaticResource StatusTempLabel}" Margin="12,0,0,0"/>
-                                            <TextBlock Grid.Column="2" Text="{x:Static res:Strings.Brand_Motor}" Style="{StaticResource StatusTempLabel}" Margin="12,0,0,0"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding BaseTelemetry.McuText}" Style="{StaticResource StatusTempValue}"
-                                                       Foreground="{StaticResource RedBrush}"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BaseTelemetry.MosfetText}" Style="{StaticResource StatusTempValue}"
-                                                       Foreground="{StaticResource CyanBrush}" Margin="12,1,0,0"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding BaseTelemetry.MotorText}" Style="{StaticResource StatusTempValue}"
-                                                       Foreground="{StaticResource GreenBrush}" Margin="12,1,0,0"/>
-                                        </Grid>
+                                        <!-- Wheelbase only (DeviceStatusBaseTelemetry): motor temperature over
+                                             the Base tab graph's 5 minutes, scaled to the motor's thermal limit,
+                                             then |torque| over the traffic graph's minute, scaled to the rated
+                                             Nm. Left of the traffic graph, so that one still lines up with every
+                                             other row's. -->
+                                        <ctrl:BandwidthSparkline ctrl:PriorityLinePanel.ShrinkWidth="160" Height="36" MinHeight="0" Margin="16,0,0,0" ToolTip="{x:Static res:Strings.Brand_Motor}"
+                                                                 InSamples="{Binding BaseTelemetry.Motor}" MaxValue="{Binding BaseTelemetry.MotorScale}"
+                                                                 InBrush="{StaticResource GreenBrush}"
+                                                                 InFillBrush="{StaticResource GreenAreaBrush}"
+                                                                 LineThickness="2.5"
+                                                                 Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}"/>
+                                        <StackPanel Width="64" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{x:Static res:Strings.Brand_Motor}"
+                                                    Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{Binding BaseTelemetry.MotorText}" Style="{StaticResource StatusLiveText}" Foreground="{StaticResource GreenBrush}"/>
+                                            <TextBlock Text="{Binding BaseTelemetry.MotorMaxText}" Style="{StaticResource StatusMaxText}"/>
+                                        </StackPanel>
                                         <ctrl:BandwidthSparkline ctrl:PriorityLinePanel.ShrinkWidth="160" Height="36" MinHeight="0" Margin="16,0,0,0"
                                                                  InSamples="{Binding BaseTelemetry.Torque}" MaxValue="{Binding BaseTelemetry.TorqueScale}"
                                                                  InBrush="{StaticResource AmberBrush}"
                                                                  InFillBrush="{StaticResource BwOutAreaBrush}"
                                                                  LineThickness="2.5"
                                                                  Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}"/>
-                                        <TextBlock Text="{Binding BaseTelemetry.TorqueText}" Width="64" Margin="8,0,0,0"
-                                                   VerticalAlignment="Center"
-                                                   FontFamily="{StaticResource FontMono}" FontSize="12"
-                                                   Foreground="{StaticResource AmberBrush}"
-                                                   Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}"/>
+                                        <StackPanel Width="72" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                    Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{Binding BaseTelemetry.TorqueText}" Style="{StaticResource StatusLiveText}" Foreground="{StaticResource AmberBrush}"/>
+                                            <TextBlock Text="{Binding BaseTelemetry.TorqueMaxText}" Style="{StaticResource StatusMaxText}"/>
+                                        </StackPanel>
                                         <!-- Traffic to and from the device on its pipe over the last
                                              minute (DeviceStatusTraffic): inbound cyan, outbound amber,
                                              on a log scale of the serial link's byte cap, then the
-                                             outbound rate, refreshed once a second. -->
+                                             outbound rate and its max, refreshed once a second. -->
                                         <ctrl:BandwidthSparkline ctrl:PriorityLinePanel.ShrinkWidth="240" Height="36" MinHeight="0" Margin="16,0,0,0"
                                                                  InSamples="{Binding Traffic.In}" OutSamples="{Binding Traffic.Out}"
                                                                  InBrush="{StaticResource CyanBrush}"
@@ -281,11 +272,11 @@
                                                                  OutFillBrush="{StaticResource BwOutAreaBrush}"
                                                                  LineThickness="2.5" MaxValue="1"
                                                                  Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}"/>
-                                        <TextBlock Text="{Binding Traffic.OutText}" Width="72" Margin="8,0,0,0"
-                                                   VerticalAlignment="Center"
-                                                   FontFamily="{StaticResource FontMono}" FontSize="12"
-                                                   Foreground="{StaticResource AmberBrush}"
-                                                   Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}"/>
+                                        <StackPanel Width="88" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                    Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{Binding Traffic.OutText}" Style="{StaticResource StatusLiveText}" Foreground="{StaticResource AmberBrush}"/>
+                                            <TextBlock Text="{Binding Traffic.OutMaxText}" Style="{StaticResource StatusMaxText}"/>
+                                        </StackPanel>
                                     </ctrl:PriorityLinePanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right"
                                                 Margin="12,0,0,0">
@@ -459,7 +450,34 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
                     <StackPanel>
                         <ctrl:SectionCard Title="{x:Static res:Strings.Section_StatusDevices}" Icon="{StaticResource IconDiag}">
+                            <!-- MOZA's FirmwareManager from the PitHouse install; every device is
+                                 released while it runs (SettingsControl.FirmwareUpdate.cs,
+                                 docs/firmware-update.md). -->
+                            <ctrl:SectionCard.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="FirmwareUpdateCancelButton" Content="{x:Static res:Strings.Button_Cancel}"
+                                            Click="FirmwareUpdateCancelButton_Click" Margin="0,0,10,0"
+                                            VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    <ComboBox x:Name="FirmwareBranchCombo" MinWidth="110" Margin="0,0,10,0"
+                                              VerticalAlignment="Center"
+                                              SelectionChanged="FirmwareBranchCombo_SelectionChanged"/>
+                                    <Button x:Name="FirmwareUpdateButton" Content="{x:Static res:Strings.Button_UpdateFirmware}"
+                                            Click="FirmwareUpdateButton_Click" MinWidth="120" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </ctrl:SectionCard.Header>
                             <StackPanel>
+                                <TextBlock x:Name="FirmwareUpdateStatusText" TextWrapping="Wrap"
+                                           HorizontalAlignment="Right" Margin="0,0,0,10">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MutedHintText}">
+                                            <Style.Triggers>
+                                                <Trigger Property="Text" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                                 <TextBlock x:Name="StatusEmptyText" Text="{x:Static res:Strings.Status_NoDevicesDetected}"
                                            Style="{StaticResource MutedHintText}" Visibility="Collapsed"/>
                                 <ItemsControl x:Name="StatusDeviceList" Focusable="False" Grid.IsSharedSizeScope="True"
@@ -470,23 +488,6 @@
                                           Icon="{StaticResource IconMisc}" Visibility="Collapsed">
                             <ItemsControl x:Name="StatusOfflineList" Focusable="False"
                                           ItemTemplate="{StaticResource DeviceStatusRowTemplate}"/>
-                        </ctrl:SectionCard>
-                        <!-- MOZA's FirmwareManager from the PitHouse install; every device is
-                             released while it runs (SettingsControl.FirmwareUpdate.cs,
-                             docs/firmware-update.md). -->
-                        <ctrl:SectionCard Title="{x:Static res:Strings.Section_StatusFirmware}" Icon="{StaticResource IconBolt}">
-                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                <Button x:Name="FirmwareUpdateButton" Content="{x:Static res:Strings.Button_UpdateFirmware}"
-                                        Click="FirmwareUpdateButton_Click" MinWidth="120" VerticalAlignment="Center"/>
-                                <ComboBox x:Name="FirmwareBranchCombo" MinWidth="110" Margin="10,0,0,0"
-                                          VerticalAlignment="Center"
-                                          SelectionChanged="FirmwareBranchCombo_SelectionChanged"/>
-                                <Button x:Name="FirmwareUpdateCancelButton" Content="{x:Static res:Strings.Button_Cancel}"
-                                        Click="FirmwareUpdateCancelButton_Click" Margin="10,0,0,0"
-                                        VerticalAlignment="Center" Visibility="Collapsed"/>
-                                <TextBlock x:Name="FirmwareUpdateStatusText" Style="{StaticResource MutedHintText}"
-                                           VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
-                            </StackPanel>
                         </ctrl:SectionCard>
                     </StackPanel>
                 </ScrollViewer>

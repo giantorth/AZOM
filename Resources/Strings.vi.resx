@@ -1154,7 +1154,6 @@ Vô lăng đầu tiên giữ thiết bị và cài đặt hiện tại của m�
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>số sê-ri …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Không báo số sê-ri; dùng {0}.</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>Cập nhật firmware</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Bản beta</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub sẽ giải phóng mọi thiết bị MOZA và mở công cụ firmware của MOZA. Thiết bị sẽ kết nối lại khi công cụ được đóng. Tiếp tục?</value></data>

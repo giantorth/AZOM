@@ -193,18 +193,21 @@ namespace Azom.UI
         public double[] Out { get; private set; } = NoSamples;
         /// <summary>Outbound rate over the last second.</summary>
         public string OutText { get; private set; } = "";
+        /// <summary>Highest <see cref="OutText"/> rate this session; empty until any traffic.</summary>
+        public string OutMaxText { get; private set; } = "";
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public DeviceStatusTraffic() { }
 
         /// <param name="inBytesPerSec">Bytes/s, oldest first.</param>
-        public DeviceStatusTraffic(double[] inBytesPerSec, double[] outBytesPerSec, double outLastSecond)
+        public DeviceStatusTraffic(double[] inBytesPerSec, double[] outBytesPerSec, double outLastSecond, double outMax)
         {
             IsActive = true;
             In = ToLogShare(inBytesPerSec);
             Out = ToLogShare(outBytesPerSec);
             OutText = BandwidthHistory.FormatRate(outLastSecond);
+            OutMaxText = outMax > 0 ? $"max {BandwidthHistory.FormatRate(outMax)}" : "";
         }
 
         private static double[] ToLogShare(double[] bytesPerSec)
@@ -215,7 +218,7 @@ namespace Azom.UI
             return share;
         }
 
-        /// <param name="counter">Also take <see cref="OutText"/>; the host passes it once a second.</param>
+        /// <param name="counter">Also take the rate texts; the host passes it once a second.</param>
         public void CopyFrom(DeviceStatusTraffic other, bool counter)
         {
             bool activityChanged = IsActive != other.IsActive;
@@ -223,14 +226,16 @@ namespace Azom.UI
             if (!ReferenceEquals(In, other.In)) { In = other.In; Raise(nameof(In)); }
             if (!ReferenceEquals(Out, other.Out)) { Out = other.Out; Raise(nameof(Out)); }
             // A row coming back shows a fresh figure, not the one it went idle with.
-            if ((counter || activityChanged) && OutText != other.OutText) { OutText = other.OutText; Raise(nameof(OutText)); }
+            if (!counter && !activityChanged) return;
+            if (OutText != other.OutText) { OutText = other.OutText; Raise(nameof(OutText)); }
+            if (OutMaxText != other.OutMaxText) { OutMaxText = other.OutMaxText; Raise(nameof(OutMaxText)); }
         }
 
         private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     /// <summary>
-    /// The wheelbase row's live readouts: its temperatures, and torque over the
+    /// The wheelbase row's live readouts: motor temperature, and torque over the
     /// same minute as the row's traffic graph. Kept out of row equality and
     /// copied in place, as <see cref="DeviceStatusTraffic"/> is.
     /// </summary>
@@ -240,41 +245,49 @@ namespace Azom.UI
 
         /// <summary>The base is reporting; otherwise nothing shows.</summary>
         public bool IsActive { get; private set; }
+        /// <summary>Motor temperature in °C, oldest first; 0 while the base was away.</summary>
+        public double[] Motor { get; private set; } = NoSamples;
+        /// <summary>The temperature graph's ceiling in °C.</summary>
+        public double MotorScale { get; private set; }
+        public string MotorText { get; private set; } = "";
+        public string MotorMaxText { get; private set; } = "";
         /// <summary>|Torque| in Nm, oldest first.</summary>
         public double[] Torque { get; private set; } = NoSamples;
         /// <summary>The torque graph's ceiling in Nm.</summary>
         public double TorqueScale { get; private set; }
         public string TorqueText { get; private set; } = "";
-        public string McuText { get; private set; } = "";
-        public string MosfetText { get; private set; } = "";
-        public string MotorText { get; private set; } = "";
+        public string TorqueMaxText { get; private set; } = "";
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public DeviceStatusBaseTelemetry() { }
 
-        public DeviceStatusBaseTelemetry(double[] torqueNm, double torqueScaleNm, double torqueNowNm,
-            string mcuText, string mosfetText, string motorText)
+        public DeviceStatusBaseTelemetry(double[] motorC, double motorScaleC, string motorText, string motorMaxText,
+            double[] torqueNm, double torqueScaleNm, double torqueNowNm, double torqueMaxNm)
         {
             IsActive = true;
+            Motor = motorC;
+            MotorScale = motorScaleC;
+            MotorText = motorText;
+            MotorMaxText = motorMaxText;
             Torque = torqueNm;
             TorqueScale = torqueScaleNm;
             TorqueText = $"{torqueNowNm:F1} Nm";
-            McuText = mcuText;
-            MosfetText = mosfetText;
-            MotorText = motorText;
+            TorqueMaxText = torqueMaxNm > 0 ? $"max {torqueMaxNm:F1} Nm" : "";
         }
 
         public void CopyFrom(DeviceStatusBaseTelemetry other)
         {
             if (IsActive != other.IsActive) { IsActive = other.IsActive; Raise(nameof(IsActive)); }
-            // Scale before samples, so the graph's last rebuild has both.
+            // Scales before samples, so each graph's last rebuild has both.
+            if (MotorScale != other.MotorScale) { MotorScale = other.MotorScale; Raise(nameof(MotorScale)); }
+            if (!ReferenceEquals(Motor, other.Motor)) { Motor = other.Motor; Raise(nameof(Motor)); }
+            if (MotorText != other.MotorText) { MotorText = other.MotorText; Raise(nameof(MotorText)); }
+            if (MotorMaxText != other.MotorMaxText) { MotorMaxText = other.MotorMaxText; Raise(nameof(MotorMaxText)); }
             if (TorqueScale != other.TorqueScale) { TorqueScale = other.TorqueScale; Raise(nameof(TorqueScale)); }
             if (!ReferenceEquals(Torque, other.Torque)) { Torque = other.Torque; Raise(nameof(Torque)); }
             if (TorqueText != other.TorqueText) { TorqueText = other.TorqueText; Raise(nameof(TorqueText)); }
-            if (McuText != other.McuText) { McuText = other.McuText; Raise(nameof(McuText)); }
-            if (MosfetText != other.MosfetText) { MosfetText = other.MosfetText; Raise(nameof(MosfetText)); }
-            if (MotorText != other.MotorText) { MotorText = other.MotorText; Raise(nameof(MotorText)); }
+            if (TorqueMaxText != other.TorqueMaxText) { TorqueMaxText = other.TorqueMaxText; Raise(nameof(TorqueMaxText)); }
         }
 
         private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

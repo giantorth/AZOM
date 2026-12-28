@@ -5,7 +5,7 @@ using Azom.Resources;
 
 namespace Azom.UI
 {
-    // Status tab → Firmware card (docs/firmware-update.md).
+    // Status tab → Devices card header (docs/firmware-update.md).
     public partial class SettingsControl : UserControl
     {
         private void InitFirmwareUpdateCard()

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using Azom.Protocol;
 
@@ -16,9 +18,25 @@ namespace Azom.UI
         private readonly int _capacity;
         // The newest samples spanning one second.
         private readonly int _samplesPerSecond;
-        // Indexed by bus id; null until that id has carried a byte.
-        private readonly ConditionalWeakTable<BusTrafficCounters, BandwidthHistory?[]> _pipes =
-            new ConditionalWeakTable<BusTrafficCounters, BandwidthHistory?[]>();
+        private readonly ConditionalWeakTable<BusTrafficCounters, Pipe> _pipes =
+            new ConditionalWeakTable<BusTrafficCounters, Pipe>();
+
+        private sealed class Pipe
+        {
+            // Indexed by bus id; null until that id has carried a byte.
+            public readonly BandwidthHistory?[] Ids = new BandwidthHistory?[256];
+            public readonly List<Group> Groups = new List<Group>();
+        }
+
+        // A set of bus ids Take has asked for, whose highest outbound rate is kept
+        // from then on (a sum's max can't be had from each id's own).
+        private sealed class Group
+        {
+            public readonly bool[] Includes;
+            public double OutMax;
+
+            public Group(bool[] includes) => Includes = includes;
+        }
 
         /// <param name="sampleIntervalMs">How often <see cref="Sample"/> runs.</param>
         public DeviceTrafficHistory(int capacity, int sampleIntervalMs)
@@ -35,7 +53,8 @@ namespace Azom.UI
             {
                 foreach (var pipe in live)
                 {
-                    var ids = _pipes.GetValue(pipe, _ => new BandwidthHistory?[256]);
+                    var state = _pipes.GetValue(pipe, _ => new Pipe());
+                    var ids = state.Ids;
                     for (int id = 0; id < ids.Length; id++)
                     {
                         long rx = pipe.RxBytes(id);
@@ -48,6 +67,13 @@ namespace Azom.UI
                         }
                         h.Record(rx, tx);
                     }
+                    foreach (var g in state.Groups)
+                    {
+                        double sum = 0;
+                        for (int id = 0; id < ids.Length; id++)
+                            if (g.Includes[id]) sum += ids[id]?.RecentOut(_samplesPerSecond) ?? 0;
+                        if (sum > g.OutMax) g.OutMax = sum;
+                    }
                 }
             }
         }
@@ -58,14 +84,18 @@ namespace Azom.UI
         {
             var inSum = new double[_capacity];
             var outSum = new double[_capacity];
+            var wanted = new bool[256];
+            for (int id = 0; id < wanted.Length; id++) wanted[id] = includes(id);
+            double outMax = 0;
             lock (_gate)
             {
-                if (_pipes.TryGetValue(pipe, out var ids))
+                if (_pipes.TryGetValue(pipe, out var state))
                 {
+                    var ids = state.Ids;
                     for (int id = 0; id < ids.Length; id++)
                     {
                         var h = ids[id];
-                        if (h == null || !includes(id)) continue;
+                        if (h == null || !wanted[id]) continue;
                         var s = h.Take();
                         for (int i = 0; i < _capacity; i++)
                         {
@@ -73,12 +103,25 @@ namespace Azom.UI
                             outSum[i] += s.Out[i];
                         }
                     }
+                    var group = state.Groups.Find(g => g.Includes.SequenceEqual(wanted));
+                    if (group == null)
+                    {
+                        state.Groups.Add(group = new Group(wanted));
+                        for (int end = _samplesPerSecond; end <= _capacity; end++)
+                            group.OutMax = Math.Max(group.OutMax, MeanOfSecond(outSum, end));
+                    }
+                    outMax = group.OutMax;
                 }
             }
-            double outLastSecond = 0;
-            for (int i = _capacity - _samplesPerSecond; i < _capacity; i++)
-                outLastSecond += outSum[i];
-            return new Series(inSum, outSum, outLastSecond / _samplesPerSecond);
+            return new Series(inSum, outSum, MeanOfSecond(outSum, _capacity), outMax);
+        }
+
+        // Mean of the second of samples before index `end`.
+        private double MeanOfSecond(double[] samples, int end)
+        {
+            double sum = 0;
+            for (int i = end - _samplesPerSecond; i < end; i++) sum += samples[i];
+            return sum / _samplesPerSecond;
         }
 
         /// <summary>Bytes/s, oldest first.</summary>
@@ -88,12 +131,16 @@ namespace Azom.UI
             public readonly double[] Out;
             /// <summary>Mean outbound rate over the last second.</summary>
             public readonly double OutLastSecond;
+            /// <summary>Highest one-second mean outbound rate since these bus ids were
+            /// first asked for, the window before that included.</summary>
+            public readonly double OutMax;
 
-            public Series(double[] inSamples, double[] outSamples, double outLastSecond)
+            public Series(double[] inSamples, double[] outSamples, double outLastSecond, double outMax)
             {
                 In = inSamples;
                 Out = outSamples;
                 OutLastSecond = outLastSecond;
+                OutMax = outMax;
             }
         }
     }

@@ -1153,7 +1153,6 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>ซีเรียล …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID ของ MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>ไม่ได้รายงานหมายเลขซีเรียล จึงใช้ {0} แทน</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>เฟิร์มแวร์</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>อัปเดตเฟิร์มแวร์</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>เบต้า</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub จะปล่อยอุปกรณ์ MOZA ทั้งหมดและเปิดเครื่องมือเฟิร์มแวร์ของ MOZA อุปกรณ์จะเชื่อมต่อใหม่เมื่อปิดเครื่องมือ ดำเนินการต่อหรือไม่?</value></data>

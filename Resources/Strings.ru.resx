@@ -1154,7 +1154,6 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>серийный …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Не сообщает серийный номер; использует {0}.</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>Прошивка</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>Обновить прошивку</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Бета</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub освободит все устройства MOZA и откроет утилиту прошивки MOZA. Устройства переподключатся после закрытия утилиты. Продолжить?</value></data>

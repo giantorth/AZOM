@@ -651,7 +651,7 @@ namespace Azom.UI
                 var others = claimed[pipe];
                 bool end = ends.TryGetValue(pipe, out var e) && ReferenceEquals(e, r);
                 var s = history.Take(pipe.Traffic, id => Array.IndexOf(own, (byte)id) >= 0 || (end && !others[id]));
-                r.TrafficView = new DeviceStatusTraffic(s.In, s.Out, s.OutLastSecond);
+                r.TrafficView = new DeviceStatusTraffic(s.In, s.Out, s.OutLastSecond, s.OutMax);
             }
         }
 
@@ -687,10 +687,17 @@ namespace Azom.UI
                 if (r.Key != DeviceStatusKeys.Base) continue;
                 string unit = data.UseFahrenheit ? "°F" : "°C";
                 string Temp(int raw) => $"{resolver.ConvertTemp(raw):F0} {unit}";
+                var temps = plugin.TemperatureHistory.Take();
+                var motorC = new double[temps.Motor.Length];
+                for (int i = 0; i < motorC.Length; i++) motorC[i] = temps.Motor[i] / 100.0;
+                int limitRaw = Diagnostics.ThermalLimitMonitor.LimitRawFor(data.TempStrategy);
+                if (limitRaw == 0) limitRaw = Diagnostics.ThermalLimitMonitor.FullLimitRaw;
                 var torque = plugin.TorqueHistory;
                 r.BaseTelemetryView = new DeviceStatusBaseTelemetry(
-                    torque.Take(AzomPlugin.StatusTorqueSamples), torque.ScaleNm(data.BaseRatedNm), data.LiveTorqueNm,
-                    Temp(data.McuTemp), Temp(data.MosfetTemp), Temp(data.MotorTemp));
+                    motorC, limitRaw / 100.0, Temp(data.MotorTemp),
+                    temps.MotorMaxRaw >= 0 ? "max " + Temp(temps.MotorMaxRaw) : "",
+                    torque.Take(AzomPlugin.StatusTorqueSamples), torque.ScaleNm(data.BaseRatedNm),
+                    data.LiveTorqueNm, data.LiveTorquePeakNm);
                 return;
             }
         }

@@ -1151,7 +1151,6 @@ First Yip Boof Bork-box Grr. Other Yip Rrrf copy Grr, new Bork-box Wroof!</value
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>snrf …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>Woof UID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>No Snrf! Woof {0}.</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>Grrowl!</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>Awoo Grrowl!</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Yip!</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>Woof Grr Bark Awoo Grrowl Wroof? Bork!</value></data>

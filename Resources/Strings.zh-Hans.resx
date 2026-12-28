@@ -1154,7 +1154,6 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>序列号 …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU 唯一标识 …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>未报告序列号；使用 {0}。</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>固件</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>更新固件</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>测试版</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub 将释放所有 MOZA 设备并打开 MOZA 固件升级工具。关闭该工具后设备会重新连接。是否继续？</value></data>

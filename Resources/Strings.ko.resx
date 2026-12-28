@@ -1153,7 +1153,6 @@ Id: {2}</value></data>
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>일련번호 …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU 고유 ID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>일련번호를 보고하지 않아 {0}을(를) 사용합니다.</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>펌웨어</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>펌웨어 업데이트</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>베타</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub가 모든 MOZA 장치를 해제하고 MOZA 펌웨어 도구를 엽니다. 도구를 닫으면 장치가 다시 연결됩니다. 계속하시겠습니까?</value></data>

@@ -1154,7 +1154,6 @@ Das erste Lenkrad behält das bisherige Gerät und die Einstellungen des Modells
   <data name="Label_WheelSerialFmt" xml:space="preserve"><value>Seriennr. …{0}</value></data>
   <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU-UID …{0}</value></data>
   <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Meldet keine Seriennummer; nutzt {0}.</value></data>
-  <data name="Section_StatusFirmware" xml:space="preserve"><value>Firmware</value></data>
   <data name="Button_UpdateFirmware" xml:space="preserve"><value>Firmware aktualisieren</value></data>
   <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Beta</value></data>
   <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub gibt alle MOZA-Geräte frei und öffnet das Firmware-Tool von MOZA. Die Geräte verbinden sich wieder, sobald das Tool geschlossen wird. Fortfahren?</value></data>
