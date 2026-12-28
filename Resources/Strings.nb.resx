@@ -619,7 +619,7 @@ Id: {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Trykk</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Vandring</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>Utgang</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>Vandring anslått fra gassignalet.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Vandring anslått fra pedalsignalet.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>Gjelder denne bremsen i alle profiler.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>Lastcellekompensasjon</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>Kalibreringsfaktor</value></data>
@@ -664,7 +664,7 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Vandring anslått fra kraft og Pedal Feel-kurven.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Mål på {0} på {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Ingen entydig posisjon på Pedal Feel-kurven.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>Gassutgangen har nådd grensen. Uten vinkelmåling viser ≥ minste vandring.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Pedalutgangen har nådd grensen. Uten vinkelmåling viser ≥ minste vandring.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>PEDALFØLELSE &amp; SIM-INNGANGSKARTLEGGING</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>Bremsefading</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Øker pedalvandringen og den maksimale kraften som kreves når bremsene blir varme.</value></data>

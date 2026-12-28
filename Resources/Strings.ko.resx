@@ -613,7 +613,7 @@ Id: {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>압력</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>이동 거리</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>출력</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>가속 페달 출력으로 추정한 이동 거리입니다.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>페달 출력으로 추정한 이동 거리입니다.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>모든 프로필에서 이 브레이크에 적용됩니다.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>로드셀 보정</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>보정 계수</value></data>
@@ -658,7 +658,7 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ 힘과 Pedal Feel 곡선으로 추정한 이동 거리입니다.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>목표 {1}초 동안 {0}</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Pedal Feel 곡선에서 위치를 하나로 정할 수 없습니다.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>가속 페달 출력이 한계에 도달했습니다. 각도 값이 없으면 ≥는 최소 이동 거리를 표시합니다.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>페달 출력이 한계에 도달했습니다. 각도 값이 없으면 ≥는 최소 이동 거리를 표시합니다.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>페달 느낌 및 시뮬레이션 입력 매핑</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>브레이크 페이드</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>브레이크가 뜨거워질수록 필요한 이동 거리와 최대 힘을 늘립니다.</value></data>

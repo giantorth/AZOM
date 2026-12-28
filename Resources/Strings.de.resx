@@ -614,7 +614,7 @@ Id: {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Druck</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Weg</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>Ausgabe</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>Weg aus Gassignal geschätzt.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Weg aus Pedalsignal geschätzt.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>Gilt für diese Bremse in allen Profilen.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>Loadcell-Korrektur</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>Kalibrierfaktor</value></data>
@@ -659,7 +659,7 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Weg aus Kraft und Pedal Feel geschätzt.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Ziel {0} in {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Keine eindeutige Position auf der Pedal Feel-Kurve.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>Gassignal am Limit. Ohne Winkelwert zeigt ≥ den Mindestweg an.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Pedalsignal am Limit. Ohne Winkelwert zeigt ≥ den Mindestweg an.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>PEDALGEFÜHL &amp; SIM-EINGABEZUORDNUNG</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>Bremsfading</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Erhöht Pedalweg und maximale Kraft, wenn sich die Bremsen erhitzen.</value></data>

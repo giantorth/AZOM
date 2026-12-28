@@ -108,7 +108,7 @@
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Pressure</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Travel</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>Output</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>Travel estimated from throttle output.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Travel estimated from pedal output.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>Applies to this brake across all profiles.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>Load Cell Compensation</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>Calibration factor</value></data>
@@ -153,7 +153,7 @@
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Travel estimated from force and the Pedal Feel curve.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Target {0} in {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>No unique position on the Pedal Feel curve.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>Throttle output is at its limit. Without an angle reading, ≥ shows the minimum travel.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Pedal output is at its limit. Without an angle reading, ≥ shows the minimum travel.</value></data>
   <data name="Section_MechanicalLayout" xml:space="preserve"><value>MECHANICAL LAYOUT</value></data>
   <data name="Option_Ab9Layout5R1" xml:space="preserve"><value>5+R Layout 1</value></data>
   <data name="Option_Ab9Layout6R1" xml:space="preserve"><value>6+R Layout 1</value></data>

@@ -6,7 +6,7 @@ namespace Azom.Devices.MBooster
     // and must never be mixed with a second copy of the force signal.
     internal static class MBoosterTravelReadout
     {
-        // The Throttle role can report zero theta while its USB axis moves.
+        // A unit can report zero theta while its USB axis moves.
         // Only angle-only output is safe to invert as an angle measurement.
         internal static bool NeedsMappedTravel(double ratio, double anglePct, double outputPct) =>
             ratio == 0 && (double.IsNaN(anglePct) || (anglePct < 0.05 && outputPct > 0));

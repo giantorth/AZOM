@@ -203,7 +203,6 @@ namespace Azom.UI
             bool mboosterOn = all || _plugin.MBoosterRegistry?.Devices.Count > 0;
             SetRowVisible(PedalHapticsSourceRow, s12On);
             SetRowVisible(MBoosterSourceRow, mboosterOn);
-            SetRowVisible(LoadCellSettingsRow, mboosterOn);
             bool hapticsOn = baseOn || s12On || mboosterOn;
             SetRowVisible(HapticsCard, hapticsOn);
             Grid.SetColumn(WheelsCard, hapticsOn ? 1 : 0);

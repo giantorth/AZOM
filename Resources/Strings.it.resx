@@ -617,7 +617,7 @@ Id: {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Pressione</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Corsa</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>Uscita</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>Corsa stimata dal segnale dell’acceleratore.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Corsa stimata dal segnale del pedale.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>Vale per questo freno in tutti i profili.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>Compensazione cella di carico</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>Fattore di calibrazione</value></data>
@@ -662,7 +662,7 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Corsa stimata dalla forza e dalla curva Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Obiettivo di {0} in {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>La curva Pedal Feel non indica una posizione univoca.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>L’uscita dell’acceleratore è al limite. Senza lettura dell’angolo, ≥ indica la corsa minima.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>L’uscita del pedale è al limite. Senza lettura dell’angolo, ≥ indica la corsa minima.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>SENSAZIONE DEL PEDALE &amp; MAPPATURA INPUT SIM</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>Fading dei Freni</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Aumenta la corsa e la forza massima necessarie man mano che i freni si scaldano.</value></data>

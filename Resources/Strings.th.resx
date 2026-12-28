@@ -101,7 +101,7 @@
   <data name="LoadCell_Pressure" xml:space="preserve"><value>แรงกด</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>ระยะเหยียบ</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>เอาต์พุต</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>ประมาณระยะเหยียบจากสัญญาณคันเร่ง</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>ประมาณระยะเหยียบจากสัญญาณแป้นเหยียบ</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>ใช้กับเบรกนี้ในทุกโปรไฟล์</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>ชดเชยค่าโหลดเซลล์</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>ตัวคูณการปรับเทียบ</value></data>
@@ -146,7 +146,7 @@
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ ประเมินระยะเหยียบจากแรงและกราฟ Pedal Feel</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>เป้าหมาย {0} ใน {1} วินาที</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>ไม่สามารถระบุตำแหน่งเดียวจากกราฟ Pedal Feel ได้</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>สัญญาณคันเร่งถึงขีดจำกัดแล้ว หากไม่มีค่ามุม ≥ จะแสดงระยะเหยียบขั้นต่ำ</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>สัญญาณแป้นเหยียบถึงขีดจำกัดแล้ว หากไม่มีค่ามุม ≥ จะแสดงระยะเหยียบขั้นต่ำ</value></data>
   <data name="Section_MechanicalLayout" xml:space="preserve"><value>รูปแบบกลไก</value></data>
   <data name="Option_Ab9Layout5R1" xml:space="preserve"><value>5+R รูปแบบ 1</value></data>
   <data name="Option_Ab9Layout6R1" xml:space="preserve"><value>6+R รูปแบบ 1</value></data>

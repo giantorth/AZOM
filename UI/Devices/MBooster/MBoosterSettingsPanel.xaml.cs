@@ -234,6 +234,7 @@ namespace Azom.UI
                 int raw = connected ? selected.PedalThetaRaw(dev, role, LiveForceMaxAge) : -1;
                 double anglePct = direction < 0 ? double.NaN : MBoosterTravelReadout.AnglePct(raw, direction == 1, ratio);
                 double travelPct = anglePct;
+                double output = role == MBoosterRole.Throttle ? throttle : brake;
                 bool lowerBound = false;
                 string? estimate = null;
                 if (ratio > 0 && ratio <= 100 && connected)
@@ -243,24 +244,24 @@ namespace Azom.UI
                     travelPct = editor.EstimateTravelPct(kg);
                     estimate = Strings.LoadCell_FeelEstimate;
                 }
-                // Some throttle units return a constant zero for theta even
-                // as their HID axis moves. In angle-only mode we can invert
+                // Some units return no theta, or a constant zero, even as
+                // their HID axis moves. In angle-only mode we can invert
                 // Sim Input Mapping without counting force a second time.
-                else if (role == MBoosterRole.Throttle && live && connected &&
-                    MBoosterTravelReadout.NeedsMappedTravel(ratio, anglePct, throttle))
+                else if (live && connected &&
+                    MBoosterTravelReadout.NeedsMappedTravel(ratio, anglePct, output))
                 {
                     travelPct = double.NaN;
                     if (MBoosterCurveMath.ResolveOutputMapping(cfg, selected, idx, out int min, out int max, out var curve))
                     {
-                        travelPct = MBoosterCurveMath.OutputMappingTravelOf(min, max, curve, throttle);
+                        travelPct = MBoosterCurveMath.OutputMappingTravelOf(min, max, curve, output);
                         // Once output clips, the inverse gives only the first possible position.
-                        lowerBound = MBoosterTravelReadout.IsLowerBound(travelPct, throttle, max, curve);
+                        lowerBound = MBoosterTravelReadout.IsLowerBound(travelPct, output, max, curve);
                     }
                     estimate = lowerBound ? Strings.LoadCell_Clipped : Strings.LoadCell_Estimated;
                 }
                 TravelCaption.Text = !lowerBound && estimate != null && !double.IsNaN(travelPct)
                     ? Strings.LoadCell_Travel + " ≈" : Strings.LoadCell_Travel;
-                SetPedalReadings(kg, threshold, MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, threshold), travelPct, lowerBound);
+                SetPedalReadings(kg, MBoosterTravelReadout.ForcePct(kg, editor.SpanLow, threshold), travelPct, lowerBound);
                 editor.LiveX = lowerBound ? double.NaN : travelPct;
 
                 // Reuse the same HID sample as the trace, even if the load cell
@@ -320,11 +321,10 @@ namespace Azom.UI
                 (note == null ? "" : "\n" + note);
         }
 
-        private void SetPedalReadings(double kg, double threshold, double pressurePct, double travelPct, bool lowerBound)
+        private void SetPedalReadings(double kg, double pressurePct, double travelPct, bool lowerBound)
         {
-            double capped = Math.Max(0, Math.Min(kg, threshold));
             PressurePct.Text = double.IsNaN(pressurePct) ? "—" : $"{pressurePct:F1}%";
-            PressureKg.Text = double.IsNaN(capped) ? "—" : $"{capped:F1}";
+            PressureKg.Text = double.IsNaN(kg) ? "—" : $"{Math.Max(0, kg):F1}";
 
             // Measure from the configured start, on the same arc as Usable travel.
             double mm = MBoosterTravelReadout.DistanceMm(travelPct, _usableTravelMm);

@@ -426,10 +426,22 @@ namespace Azom.Devices.MBooster
         {
             if (cfg == null || role != MBoosterRole.Brake || cfg.MaxThresholdKg <= 0)
                 return cfg?.MaxThresholdKg ?? -1;
-            var serial = LoadCellSerial(dev);
-            var pref = serial == null ? null : LoadCellLookup?.Invoke(serial);
-            return MBoosterLoadCell.DeviceKg(cfg, role, pref);
+            return MBoosterLoadCell.DeviceKg(cfg, role, LoadCellPreference(dev));
         }
+
+        private MBoosterLoadCellPreference? LoadCellPreference(byte dev)
+        {
+            var serial = LoadCellSerial(dev);
+            return serial == null ? null : LoadCellLookup?.Invoke(serial);
+        }
+
+        /// <summary>Device kg per nominal kg of Max Threshold; 1 without compensation.</summary>
+        internal double ThresholdFactor(MBoosterRole role, byte dev) =>
+            role == MBoosterRole.Brake ? MBoosterLoadCell.Factor(role, LoadCellPreference(dev)) : 1;
+
+        /// <summary><see cref="UnfadedThresholdKg"/> in the units a profile stores.</summary>
+        internal float NominalThresholdKg(MBoosterRole role, byte dev) =>
+            MBoosterLoadCell.NominalKg(UnfadedThresholdKg(dev), ThresholdFactor(role, dev));
 
         /// <summary>The settings gate just opened — rebuild the role map, whose
         /// single-pedal branch reads the role from the settings.</summary>

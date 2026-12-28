@@ -614,7 +614,7 @@ Id: {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Lực nhấn</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Hành trình</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>Đầu ra</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>Ước tính hành trình từ đầu ra chân ga.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Ước tính hành trình từ đầu ra bàn đạp.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>Áp dụng cho phanh này trong mọi hồ sơ.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>Bù cảm biến lực</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>Hệ số hiệu chuẩn</value></data>
@@ -659,7 +659,7 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Hành trình ước tính từ lực và đường cong Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Mục tiêu {0} trong {1} giây</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Không có vị trí duy nhất trên đường cong Pedal Feel.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>Đầu ra chân ga đã đạt giới hạn. Khi không có số đo góc, ≥ cho biết hành trình tối thiểu.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Đầu ra bàn đạp đã đạt giới hạn. Khi không có số đo góc, ≥ cho biết hành trình tối thiểu.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>CẢM GIÁC BÀN ĐẠP &amp; ÁNH XẠ ĐẦU VÀO SIM</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>Mất Phanh Do Nhiệt</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Tăng hành trình và lực tối đa cần thiết khi phanh nóng lên.</value></data>

@@ -121,6 +121,7 @@ namespace Azom.UI
         {
             if (_suppressEvents || _forceDialog != null) return;
             var dialog = new ForceCalibrationDialog { Owner = this };
+            HostBackdrop.Attach(dialog, this, "load cell calibration");
             _forceDialog = dialog;
             dialog.Retry += StartForceCalibration;
             dialog.Accept += AcceptForceCalibration;
@@ -200,7 +201,7 @@ namespace Azom.UI
                 return;
             }
             _forceRun = new ForceRun(c, cfg, axis, dev, _plugin.MBoosterSettingsProfileName,
-                raw, min, max, curve, _plugin.LoadCellPreference(p.Serial)?.Factor10000 ?? MBoosterLoadCell.DefaultFactor);
+                raw, min, max, curve, _plugin.LoadCellPreference(p.Serial)?.Factor10000 ?? MBoosterLoadCell.Unity);
             // A mixed (or angle-only) HID report cannot identify the force
             // scale. Isolate that channel without editing the profile or curve.
             if (ratio != 100)

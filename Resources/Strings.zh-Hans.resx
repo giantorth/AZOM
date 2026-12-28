@@ -614,7 +614,7 @@ Id: {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>压力</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>行程</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>输出</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>行程由油门输出估算。</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>行程由踏板输出估算。</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>此刹车的所有配置共用此设置。</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>压力传感器补偿</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>校准系数</value></data>
@@ -659,7 +659,7 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ 根据力度和 Pedal Feel 曲线估算的行程。</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>目标为 {1} 秒内达到 {0}</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>无法从 Pedal Feel 曲线确定唯一位置。</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>油门输出已达上限。无法读取角度时，≥ 表示最小行程。</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>踏板输出已达上限。无法读取角度时，≥ 表示最小行程。</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>踏板手感与模拟输入映射</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>刹车热衰减</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>刹车升温时增加所需的行程和最大力度。</value></data>

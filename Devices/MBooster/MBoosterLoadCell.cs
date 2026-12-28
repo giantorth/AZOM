@@ -5,14 +5,16 @@ namespace Azom.Devices.MBooster
     public sealed class MBoosterLoadCellPreference
     {
         public bool Enabled { get; set; }
-        public int Factor10000 { get; set; } = MBoosterLoadCell.DefaultFactor;
+        /// <summary>Device/nominal threshold × 10000; 0 = not calibrated.</summary>
+        public int Factor10000 { get; set; }
     }
 
     // Keep MaxThresholdKg in user units. Only profile values pass through this
     // conversion. Read-backs and Brake Fade override records are in device kg.
     internal static class MBoosterLoadCell
     {
-        internal const int DefaultFactor = 9153;
+        internal const float MaxKg = 200f;
+        internal const int Unity = 10000;
 
         internal static bool ValidFactor(int value) => value >= 5000 && value <= 10000;
 
@@ -28,11 +30,17 @@ namespace Azom.Devices.MBooster
         {
             if (cfg == null) return -1;
             float kg = cfg.MaxThresholdKg;
-            // Threshold scales only the load-cell channel. The pedal applies
-            // Sensor Ratio separately, including zero weight in angle-only mode.
-            if (kg <= 0 || role != MBoosterRole.Brake || preference?.Enabled != true) return kg;
-            int factor = preference.Factor10000;
-            return ValidFactor(factor) ? (float)(kg * (double)factor / 10000.0) : kg;
+            return kg <= 0 ? kg : (float)(kg * Factor(role, preference));
         }
+
+        // Threshold scales only the load-cell channel. The pedal applies
+        // Sensor Ratio separately, including zero weight in angle-only mode.
+        internal static double Factor(MBoosterRole role, MBoosterLoadCellPreference? preference) =>
+            role == MBoosterRole.Brake && preference?.Enabled == true && ValidFactor(preference.Factor10000)
+                ? preference.Factor10000 / (double)Unity : 1;
+
+        /// <summary>Inverse of <see cref="DeviceKg"/>: a register's kg in user units.</summary>
+        internal static float NominalKg(float deviceKg, double factor) =>
+            deviceKg <= 0 ? deviceKg : (float)System.Math.Min(MaxKg, deviceKg / factor);
     }
 }

@@ -38,7 +38,7 @@ namespace Azom.UI
         private const string RatioRegister = LoadCellRatioRecovery.Register;
         private const string ThresholdRegister = "mbooster-brake-threshold";
 
-        internal LoadCellSettingsDialog(AzomPlugin plugin, MBoosterDeviceController? controller = null, byte? unit = null)
+        internal LoadCellSettingsDialog(AzomPlugin plugin, MBoosterDeviceController controller, byte unit)
         {
             _plugin = plugin;
             InitializeComponent();
@@ -46,6 +46,14 @@ namespace Azom.UI
             _timer.Tick += Tick;
             Loaded += (s,e) => _timer.Start();
             Closed += (s,e) => { _timer.Stop(); CloseForceFixCalibration(); };
+        }
+
+        internal static void Open(AzomPlugin plugin, FrameworkElement opener,
+            MBoosterDeviceController controller, byte unit)
+        {
+            var dialog = new LoadCellSettingsDialog(plugin, controller, unit) { Owner = GetWindow(opener) };
+            HostBackdrop.Attach(dialog, opener, "load cell settings");
+            dialog.ShowDialog();
         }
 
         private IEnumerable<Target> Connected()
@@ -142,10 +150,10 @@ namespace Azom.UI
 
         private void Seed(Target p, string status = "")
         {
-            var pref = _plugin.LoadCellPreference(p.Serial) ?? new MBoosterLoadCellPreference();
+            var pref = _plugin.LoadCellPreference(p.Serial);
             _suppressEvents = true;
-            ForceFixFactor.Text = (pref.Factor10000 / 10000m).ToString("F4", CultureInfo.CurrentCulture);
-            ForceFixToggle.IsChecked = pref.Enabled;
+            ForceFixFactor.Text = pref == null ? "" : (pref.Factor10000 / 10000m).ToString("F4", CultureInfo.CurrentCulture);
+            ForceFixToggle.IsChecked = pref?.Enabled == true;
             _suppressEvents = _factorDirty = false;
             ForceFixEditStatus.Text = status;
         }
@@ -168,7 +176,9 @@ namespace Azom.UI
             DeviceThreshold.Text = device;
             bool busy = Busy(c);
             ForceFixAuto.IsEnabled = restored && kg > 0 && raw > 0 && ratio >= 0 && ratio <= 100 && !busy;
-            ForceFixToggle.IsEnabled = ForceFixFactor.IsEnabled = !busy && kg > 0;
+            ForceFixFactor.IsEnabled = !busy && kg > 0;
+            // Nothing to compensate with until this pedal has a factor.
+            ForceFixToggle.IsEnabled = ForceFixFactor.IsEnabled && _plugin.LoadCellPreference(p.Serial) != null;
             ForceFixHint.Text = busy ? Strings.LoadCell_Busy
                 : kg <= 0 ? Strings.LoadCell_Range
                 : !restored || ratio < 0 || ratio > 100 || raw != MozaMBoosterProtocol.EncodeThresholdKg(kg)
@@ -204,7 +214,8 @@ namespace Azom.UI
         {
             var p = Pedal;
             if (_suppressEvents || p == null) return;
-            var pref = _plugin.LoadCellPreference(p.Serial) ?? new MBoosterLoadCellPreference();
+            var pref = _plugin.LoadCellPreference(p.Serial);
+            if (pref == null) { Seed(p); return; }
             Commit(p, ForceFixToggle.IsChecked == true, pref.Factor10000, Strings.LoadCell_Saved);
         }
 
@@ -219,14 +230,15 @@ namespace Azom.UI
         {
             var p = Pedal;
             if (!_factorDirty || p == null) return;
+            var pref = _plugin.LoadCellPreference(p.Serial);
+            if (pref == null && string.IsNullOrWhiteSpace(ForceFixFactor.Text)) { Seed(p); return; }
             if (!TryParseFactor(ForceFixFactor.Text, out int value))
             {
                 Seed(p, Strings.LoadCell_Invalid);
                 return;
             }
-            var pref = _plugin.LoadCellPreference(p.Serial) ?? new MBoosterLoadCellPreference();
-            if (value == pref.Factor10000) { Seed(p); return; }
-            Commit(p, pref.Enabled, value, Strings.LoadCell_Saved);
+            if (value == pref?.Factor10000) { Seed(p); return; }
+            Commit(p, pref?.Enabled == true, value, Strings.LoadCell_Saved);
         }
 
         internal static bool TryParseFactor(string input, out int result)

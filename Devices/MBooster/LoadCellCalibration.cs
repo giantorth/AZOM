@@ -64,14 +64,14 @@ namespace Azom.Devices.MBooster
         private bool _additional;
 
         internal LoadCellCalibration(double thresholdKg, double minFraction, double maxFraction,
-            double hintFactor = 0.9153)
+            double hintFactor = 1)
         {
             _threshold = thresholdKg;
             _min = minFraction;
             _max = maxFraction;
             // The previous factor estimates a comfortable target only. It never
             // scales the measured data or the regression.
-            _estimate = hintFactor >= 0.5 && hintFactor <= 1 ? hintFactor : 0.9153;
+            _estimate = hintFactor >= 0.5 && hintFactor <= 1 ? hintFactor : 1;
             if (!(thresholdKg > 0 && thresholdKg <= 200 && minFraction >= 0 &&
                   maxFraction <= 1 && maxFraction > minFraction))
                 Fail(Issue.Settings);

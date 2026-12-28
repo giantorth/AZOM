@@ -116,7 +116,8 @@ static class Program
         Check(Sweep(15, 0.9153, nonlinear: true).Phase == Phase.Failed, "Unmodelled nonlinear response");
         Check(Sweep(15, 0.9153, offset: 0.08).Phase == Phase.Failed, "Unmodelled offset");
         Check(Sweep(15, 1.08).Phase == Phase.Failed, "Unsupported scale");
-        Check(Sweep(15, 0.42).Phase == Phase.Failed, "Excessive correction");
+        var excessive = Sweep(15, 0.42, steps: 60);
+        Check(excessive.Phase == Phase.Failed && excessive.Problem == Issue.Scale, "Excessive correction");
         Check(Sweep(100, 0.9153, 0.2).Phase == Phase.Failed, "Insufficient safe range");
         Check(new LoadCellCalibration(0, 0, 1).Phase == Phase.Failed, "Unset threshold");
         var broken = new LoadCellCalibration(15, 0, 1);

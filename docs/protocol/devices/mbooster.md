@@ -1885,14 +1885,22 @@ The tooltip includes the requested unit address and raw theta.
 
 ### Brake load-cell compensation
 
-Open **Options → Haptics → Load Cell Settings** or the shortcut on the
-active brake page. Compensation defaults to off. AZOM stores the accepted
+Open **Load Cell Settings** on the active brake's page. Compensation defaults to off. AZOM stores the accepted
 factor and switch by the motor pedal's case-sensitive serial number in
 `MBoosterLoadCells`. A profile stores its nominal Max Threshold. Reading
-preferences leaves settings unchanged. For an enabled brake the device
+preferences leaves settings unchanged. There is no factor until the pedal
+is calibrated or one is entered, and the switch stays disabled until then.
+For an enabled brake the device
 gets `nominal kg × factor` before wire encoding. For example, 30 kg and
-0.9156 request 27.468 kg. Brake Fade uses the same baseline. The factor
-does not rescale pressure readings, Max Force, or the HID axis.
+0.9156 request 27.468 kg. Brake Fade is configured and shown in nominal kg;
+only its register writes are compensated. The factor does not rescale
+pressure readings, Max Force, or the HID axis.
+
+A profile without a Max Threshold takes the unit's (Brake Fade's override
+excluded), divided by the factor, once the lane's serials have settled
+(`AzomPlugin.AdoptUnitThreshold`). The register keeps its value, and a
+compensated read-back is never compensated again. Until the unit reports
+one the slider shows 200 kg, unsaved.
 
 The wizard isolates the load-cell channel while collecting a slow press
 and release. Each direction needs at least 16 samples spanning 6 of 8
@@ -1906,7 +1914,8 @@ Values from 0.995 through 1.01 give unity and disable compensation.
 The fit aligns two device signals. Absolute force needs a reference scale.
 
 Before temporarily setting Sensor Ratio to 100%, AZOM records the original
-ratio in `MBoosterRatioRecovery.json` in the plugin's local data folder.
+ratio in the plugin settings (`MBoosterSensorRatioRestore`, global, by pedal
+serial) and saves them at once.
 Closing the wizard restores the current profile's explicit ratio, including
 zero, or the original reading if unset. After interruption the reconnect
 timer checks the same brake serial and requests fresh readback before
@@ -3537,13 +3546,13 @@ position. The live dot on **Sim Input Mapping** stays hidden.
 
 Active brakes and throttles show three separate readings.
 
-- **Pressure** shows the live load-cell kg capped at the nominal Max
-  Threshold. Its percent is the fraction from Deadzone to that threshold,
-  clamped to 0–100%. The tooltip includes the uncapped kg and raw theta.
+- **Pressure** shows the live load-cell kg, uncapped. Its percent is the
+  fraction from Deadzone to the nominal Max Threshold, clamped to 0–100%.
+  The tooltip includes raw theta.
 - **Travel** follows [theta](#what-theta-reports) at 0% load cell, with
   direction applied. The displayed distance is the fraction of the
-  configured usable pedal-face arc from Start. On a throttle that returns
-  zero theta with a moving HID axis, AZOM estimates the position by
+  configured usable pedal-face arc from Start. On a pedal that returns no
+  or zero theta with a moving HID axis, AZOM estimates the position by
   reversing Sim Input Mapping. If output saturates early, this supplies
   only a lower bound. For example, with a linear 5% end deadzone, 100%
   output corresponds to 95–100% travel. Without a usable angle, AZOM

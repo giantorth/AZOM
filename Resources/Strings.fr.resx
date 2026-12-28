@@ -614,7 +614,7 @@ Id : {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Pression</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Course</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>Sortie</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>Course estimée à partir du signal d’accélérateur.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Course estimée à partir du signal de la pédale.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>S’applique à ce frein dans tous les profils.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>Compensation du capteur de force</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>Facteur d’étalonnage</value></data>
@@ -659,7 +659,7 @@ Id : {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Course estimée à partir de la force et de la courbe Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Objectif de {0} en {1} s</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>La courbe Pedal Feel ne donne pas de position unique.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>La sortie de l’accélérateur est au maximum. Sans mesure d’angle, ≥ indique la course minimale.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>La sortie de la pédale est au maximum. Sans mesure d’angle, ≥ indique la course minimale.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>RESSENTI DE LA PÉDALE &amp; MAPPAGE D'ENTRÉE SIM</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>Fading des Freins</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Augmente la course et la force maximale nécessaires à mesure que les freins chauffent.</value></data>

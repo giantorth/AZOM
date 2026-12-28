@@ -57,6 +57,11 @@ namespace Azom.Settings
             ScheduleSave();
         }
 
+        /// <summary>Write the settings before returning, for a value that must
+        /// survive a crash in the next moment. Throws when the save fails.</summary>
+        internal void PersistSettingsNow() =>
+            _plugin.SaveCommonSettings(AzomPlugin.SettingsKey, _plugin.Settings);
+
         private readonly object _saveDebounceLock = new object();
 
         // Debounce disk writes during rapid slider changes

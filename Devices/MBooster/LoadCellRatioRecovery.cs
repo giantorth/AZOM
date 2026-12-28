@@ -1,40 +1,31 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using Newtonsoft.Json;
 
 namespace Azom.Devices.MBooster
 {
-    // The device persists Sensor Ratio. A debounced settings save could be lost
-    // between switching to 100% and a crash, so record the previous value first.
+    // The device persists Sensor Ratio, so the previous value must be on disk
+    // before switching to 100%: the store saves at once when told to.
     internal sealed class LoadCellRatioRecovery
     {
         internal const string Register = "mbooster-brake-angle-ratio";
-        private readonly string _path;
+        private readonly Func<Dictionary<string, int>?> _load;
+        private readonly Action<Dictionary<string, int>, bool> _store;
         private readonly Func<long> _clock;
         private readonly object _gate = new object();
         private readonly HashSet<string> _active = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, long> _requested = new Dictionary<string, long>(StringComparer.Ordinal);
-        private Dictionary<string, int>? _original;
 
-        internal LoadCellRatioRecovery(string path, Func<long>? clock = null)
+        internal LoadCellRatioRecovery(Func<Dictionary<string, int>?> load,
+            Action<Dictionary<string, int>, bool> store, Func<long>? clock = null)
         {
-            _path = path;
+            _load = load;
+            _store = store;
             _clock = clock ?? Stopwatch.GetTimestamp;
         }
 
-        private Dictionary<string, int> Originals => _original ??= File.Exists(_path)
-            ? JsonConvert.DeserializeObject<Dictionary<string, int>>(File.ReadAllText(_path))
-                ?? throw new InvalidDataException("Invalid Sensor Ratio recovery data.")
-            : new Dictionary<string, int>(StringComparer.Ordinal);
-
-        private void Save(Dictionary<string, int> values)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            AtomicFile.WriteAllText(_path, JsonConvert.SerializeObject(values));
-            _original = values;
-        }
+        private Dictionary<string, int> Originals =>
+            _load() ?? new Dictionary<string, int>(StringComparer.Ordinal);
 
         internal bool TryBegin(string serial, int ratio)
         {
@@ -42,7 +33,7 @@ namespace Azom.Devices.MBooster
             lock (_gate)
             {
                 if (Originals.ContainsKey(serial)) return false;
-                Save(new Dictionary<string, int>(Originals, StringComparer.Ordinal) { [serial] = ratio });
+                _store(new Dictionary<string, int>(Originals, StringComparer.Ordinal) { [serial] = ratio }, true);
                 _active.Add(serial);
                 return true;
             }
@@ -81,7 +72,7 @@ namespace Azom.Devices.MBooster
                         {
                             var remaining = new Dictionary<string, int>(Originals, StringComparer.Ordinal);
                             remaining.Remove(serial);
-                            Save(remaining);
+                            _store(remaining, false);
                             _requested.Remove(serial);
                             return;
                         }

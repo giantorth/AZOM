@@ -613,7 +613,7 @@ Id: {2}</value></data>
   <data name="LoadCell_Pressure" xml:space="preserve"><value>Πίεση</value></data>
   <data name="LoadCell_Travel" xml:space="preserve"><value>Διαδρομή</value></data>
   <data name="LoadCell_Output" xml:space="preserve"><value>Έξοδος</value></data>
-  <data name="LoadCell_Estimated" xml:space="preserve"><value>Εκτίμηση διαδρομής από το σήμα γκαζιού.</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Εκτίμηση διαδρομής από το σήμα του πεντάλ.</value></data>
   <data name="LoadCell_Shared" xml:space="preserve"><value>Ισχύει για αυτό το φρένο σε όλα τα προφίλ.</value></data>
   <data name="LoadCell_Compensation" xml:space="preserve"><value>Αντιστάθμιση κυψέλης φορτίου</value></data>
   <data name="LoadCell_Factor" xml:space="preserve"><value>Συντελεστής βαθμονόμησης</value></data>
@@ -658,7 +658,7 @@ Id: {2}</value></data>
   <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Εκτίμηση διαδρομής από τη δύναμη και την καμπύλη Pedal Feel.</value></data>
   <data name="LoadCell_Target" xml:space="preserve"><value>Στόχος {0} σε {1} δευτ.</value></data>
   <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Δεν υπάρχει μοναδική θέση στην καμπύλη Pedal Feel.</value></data>
-  <data name="LoadCell_Clipped" xml:space="preserve"><value>Η έξοδος γκαζιού έφτασε στο όριο. Χωρίς μέτρηση γωνίας, το ≥ δείχνει την ελάχιστη διαδρομή.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Η έξοδος του πεντάλ έφτασε στο όριο. Χωρίς μέτρηση γωνίας, το ≥ δείχνει την ελάχιστη διαδρομή.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>ΑΙΣΘΗΣΗ ΠΕΝΤΑΛ &amp; ΑΝΤΙΣΤΟΙΧΙΣΗ ΕΙΣΟΔΟΥ ΠΡΟΣΟΜΟΙΩΣΗΣ</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>Εξασθένηση Φρένων</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Αυξάνει τη διαδρομή και τη μέγιστη απαιτούμενη δύναμη καθώς ζεσταίνονται τα φρένα.</value></data>

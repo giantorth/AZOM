@@ -10,7 +10,7 @@ namespace Azom.UI
         {
             var c = CurrentMBoosterController();
             if (c == null || !c.TryCalibDeviceForAxis(_mboosterEffectPedalIndex, out byte dev)) return;
-            new LoadCellSettingsDialog(_plugin, c, dev) { Owner = Window.GetWindow(this) }.ShowDialog();
+            LoadCellSettingsDialog.Open(_plugin, this, c, dev);
         }
 
         private float PedalThresholdKg(IMBoosterPedalConfig? cfg)
@@ -31,11 +31,5 @@ namespace Azom.UI
                 if (c.SendIntWrite(register, raw, dev)) c.SendRead(register, dev);
             });
         }
-    }
-
-    public partial class SettingsControl
-    {
-        private void OpenLoadCellSettings(object sender, RoutedEventArgs e) =>
-            new LoadCellSettingsDialog(_plugin) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 }
