@@ -114,8 +114,7 @@ namespace Azom.Devices.Ui
         /// <summary>
         /// Build rows for a CM1 base-bridged dash (group-0x35) — the flat
         /// <see cref="Telemetry.Display.Cm1DashboardCatalog"/> field set. Each row maps a 16-bit
-        /// field key to a SimHub property; values are streamed as big-endian float32.
-        /// Default mappings are blank (best-effort labels only) so users assign channels.
+        /// field key to a SimHub property.
         /// </summary>
         public static BuildResult BuildForCm1(AzomPlugin plugin)
         {
@@ -134,8 +133,8 @@ namespace Azom.Devices.Ui
                     FieldId = f.FieldId,
                     Name = f.Label + (f.Decoded ? "" : "  (raw)"),
                     Url = "cm1/" + f.FieldId,
-                    Compression = "float32",
-                    CapabilityText = "float",
+                    Compression = f.Integer ? "int32" : "float32",
+                    CapabilityText = f.Integer ? "int" : "float",
                     SimHubProperty = m?.Property ?? f.DefaultProperty,
                     Scale = m?.Scale ?? f.Scale,
                 });

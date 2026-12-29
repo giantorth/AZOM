@@ -16,6 +16,7 @@ namespace Azom.Telemetry
         CatalogAdvert = 2,
         CatalogCount = 4,
         SessionAck = 8,
+        DisplayReply = 16,
     }
 
     /// <summary>
@@ -110,6 +111,59 @@ namespace Azom.Telemetry
             }
         }
 
+        private bool Cm2SenderLive
+        {
+            get { var s = _plugin._cm2Sender; return s != null && (!s.StateIsIdle || s.StartInProgress); }
+        }
+
+        /// <summary>Stop the CM2 sender if it is running or starting. Stop() always sends
+        /// the session closes, so calling it on an idle sender every reconcile would keep
+        /// writing them to the dash.</summary>
+        private void StopCm2Sender()
+        {
+            if (!Cm2SenderLive) return;
+            try { _plugin._cm2Sender!.Stop(); } catch { }
+        }
+
+        // Pre-session classification window for a bridged dash. Covers three PollStatus
+        // ticks (~5 s each): probe, settle, and one lost probe.
+        private static readonly long ClassifyHoldTicks = TimeSpan.FromSeconds(16).Ticks;
+        // UtcNow.Ticks the window opened (Interlocked), 0 = no bridged dash seen yet.
+        private long _classifyHoldSinceUtcTicks;
+
+        /// <summary>True while a bridged dash is still unclassified and inside the
+        /// pre-session window. Any display identity reply ends it: a CM1 has no display
+        /// sub-device to answer with.</summary>
+        private bool ClassifyHoldActive
+        {
+            get
+            {
+                if (_plugin.DashIsCm1 || HasCm2Evidence
+                    || (Cm2EvidenceFlags & Cm2Evidence.DisplayReply) != 0) return false;
+                long now = DateTime.UtcNow.Ticks;
+                long since = System.Threading.Interlocked.CompareExchange(
+                    ref _classifyHoldSinceUtcTicks, now, 0);
+                return since == 0 || now - since < ClassifyHoldTicks;
+            }
+        }
+
+        // The provisional CM2 definition was written for this dash-presence cycle.
+        private bool _cm2DefinitionEnsured;
+
+        /// <summary>Write the CM2 definition once the pre-session window closed without a
+        /// CM1 verdict.</summary>
+        private void EnsureCm2Definition()
+        {
+            if (_cm2DefinitionEnsured) return;
+            _cm2DefinitionEnsured = true;
+            try
+            {
+                if (DeviceDefinitionDeployer.DeployDashboard(_plugin.Connection?.DiscoveredPid))
+                    _plugin.DeviceDefinitionDeployed = true;
+            }
+            catch (Exception ex) { MozaLog.Debug($"[AZOM] CM2 device-definition deploy skipped: {ex.Message}"); }
+        }
+
         private readonly object _cm2ReconcileLock = new object();
         private int _cm2ReconcileRequested;
 
@@ -149,7 +203,7 @@ namespace Azom.Telemetry
                 if ((DateTime.UtcNow.Ticks - since) / TimeSpan.TicksPerMillisecond < TeardownDwellMs)
                     return; // within dwell — leave the CM2 sender + wheel flags untouched
 
-                if (_plugin._cm2Sender != null) { try { _plugin._cm2Sender.Stop(); } catch { } }
+                StopCm2Sender();
                 if (_plugin._cm1Driver != null && _plugin._cm1Driver.IsRunning) { try { _plugin._cm1Driver.Stop(); } catch { } }
                 // Wheel sender no longer shares the bus with a CM2 sender.
                 if (_plugin.TelemetrySender != null)
@@ -167,7 +221,7 @@ namespace Azom.Telemetry
             // to a bus-bridged dash; a USB dash on PID 0x0025 is always a real CM2.)
             if (busCm2 && _plugin.DashIsCm1)
             {
-                if (_plugin._cm2Sender != null) { try { _plugin._cm2Sender.Stop(); } catch { } }
+                StopCm2Sender();
                 if (_plugin.TelemetrySender != null)
                 {
                     _plugin.TelemetrySender.SharesConnection = false;
@@ -176,6 +230,11 @@ namespace Azom.Telemetry
                 StartCm1DriverIfNeeded();
                 return;
             }
+
+            // Unclassified bridged dash: let TickCm1Discriminator probe it first, so a CM1
+            // never sees a tier-def cold start (it answers none of it, and the class would
+            // only settle after the ~80 s start had timed out).
+            if (busCm2 && ClassifyHoldActive && !Cm2SenderLive) return;
 
             var conn = usbCm2 ? _plugin.DashboardConnection : _plugin.Connection;
             if (conn == null) return;
@@ -423,6 +482,14 @@ namespace Azom.Telemetry
         // enough that a slow tier-def CM2's catalog still arrives first and wins via
         // the CatalogCount check.
         private static readonly TimeSpan Cm1FastDecideAfter = TimeSpan.FromSeconds(5);
+        // Before any session is open there is no catalog to wait for, only the display
+        // identity (answered in milliseconds). Under one PollStatus interval so the next
+        // tick decides.
+        private static readonly TimeSpan Cm1PreSessionDecideAfter = TimeSpan.FromSeconds(4);
+        // Identity re-asks after a latch: a CM2 whose display was still booting answers
+        // one of these and reverses the latch.
+        private const int LatchedIdentityProbes = 12;
+        private int _latchedIdentityProbesLeft;
         // Sender Active edge: a restart (Active → not) resets the cycle so a stale
         // 0x8E answer / anchor can't fast-latch once the sender is back.
         private bool _cm2WasActive;
@@ -565,6 +632,8 @@ namespace Azom.Telemetry
                 // evidence from the re-attached dash clears it if it was wrong.
                 ResetDiscriminationCycle();
                 System.Threading.Interlocked.Exchange(ref _cm2Evidence, 0);
+                System.Threading.Interlocked.Exchange(ref _classifyHoldSinceUtcTicks, 0);
+                _cm2DefinitionEnsured = false;
                 _cm2WasActive = false;
                 return;
             }
@@ -584,9 +653,16 @@ namespace Azom.Telemetry
                     UnlatchCm1("positive CM2 evidence while latched");
                     return;
                 }
+                if (_latchedIdentityProbesLeft > 0)
+                {
+                    _latchedIdentityProbesLeft--;
+                    try { _plugin.DeviceManager.SendDisplayProbe(MozaProtocol.DeviceDash); } catch { }
+                }
                 StartCm1DriverIfNeeded();
                 return;
             }
+
+            if (!ClassifyHoldActive) EnsureCm2Definition();
 
             if (HasCm2Evidence)
             {
@@ -609,8 +685,11 @@ namespace Azom.Telemetry
                 // (so !Enabled): let it reach Active first.
                 return;
             }
-            // else: no tier-def sender for this dash and none in flight (the dash lane is
-            // disabled, or this rig has no wheel). Classify from the probe alone.
+            // else: no tier-def sender for this dash and none in flight (pre-session window,
+            // or the dash lane is disabled). Classify from the probes alone — unless its
+            // display answered, which a CM1's can't: then only a running session may decide.
+            else if ((Cm2EvidenceFlags & Cm2Evidence.DisplayReply) != 0) return;
+            bool preSession = !active;
 
             if (_discriminateSinceUtc == DateTime.MinValue) _discriminateSinceUtc = DateTime.UtcNow;
 
@@ -630,6 +709,8 @@ namespace Azom.Telemetry
                 {
                     System.Threading.Interlocked.Exchange(ref _lastCm1ProbeUtcTicks, now);
                     _cm1ProbeCount++;
+                    if (preSession)
+                        try { _plugin.DeviceManager.SendDisplayProbe(MozaProtocol.DeviceDash); } catch { }
                     try { _plugin.DeviceManager.SendCm1ParamProbe(); } catch { }
                 }
                 return;
@@ -637,14 +718,15 @@ namespace Azom.Telemetry
 
             // Positive CM1 signal received. Latch after a short settle so a slow CM2
             // whose catalog lands inside the window still wins via the evidence veto.
-            if (elapsed >= Cm1FastDecideAfter)
+            var settle = preSession ? Cm1PreSessionDecideAfter : Cm1FastDecideAfter;
+            if (elapsed >= settle)
                 LatchDashAsCm1("answered param-read (0x8E) — positive CM1 signal "
-                    + $"(settled {Cm1FastDecideAfter.TotalSeconds:F0}s)");
+                    + $"(settled {settle.TotalSeconds:F0}s)");
         }
 
         /// <summary>Latch the bus-bridged dash as a CM1 for THIS session: set the
         /// in-memory flag, deploy the CM1 device definition (its own GUID/tab) and
-        /// drop the speculative CM2 copy MarkDashDetected wrote before we could tell
+        /// drop any speculative CM2 copy written before we could tell
         /// them apart (guarded against a real USB CM2), tear down the tier-def
         /// sender, and start the CM1 driver. The flag is session-only — re-derived
         /// each boot by the discriminator — so there is nothing to persist here.
@@ -658,6 +740,7 @@ namespace Azom.Telemetry
             }
             MozaLog.Warn($"[AZOM] Bridged dash → CM1 (group-0x35): {reason}; {DescribeDiscriminator()}; handing off to CM1 driver");
             _plugin.DashIsCm1 = true;
+            _latchedIdentityProbesLeft = LatchedIdentityProbes;
 
             try
             {
@@ -668,7 +751,7 @@ namespace Azom.Telemetry
             }
             catch (Exception ex) { MozaLog.Debug($"[AZOM] CM1 device-definition deploy skipped: {ex.Message}"); }
 
-            try { _plugin._cm2Sender?.Stop(); } catch { }
+            StopCm2Sender();
             if (_plugin.TelemetrySender != null)
             {
                 _plugin.TelemetrySender.SharesConnection = false;

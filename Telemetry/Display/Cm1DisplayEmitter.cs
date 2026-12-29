@@ -8,8 +8,8 @@ namespace Azom.Telemetry.Display
     /// Builds the group-<c>0x35</c> keyed value-stream frames for the CM1 base-bridged
     /// dash (device id <c>0x14</c>). Unlike the FSR1's positional group-0x42 records, the
     /// CM1 stream is flat: each record is a 16-bit field key followed by a big-endian
-    /// float32 value:
-    /// <code>7E &lt;6N&gt; 35 14  [&lt;keyHi&gt;&lt;keyLo&gt;&lt;float32 BE&gt;] * N  &lt;csum&gt;</code>
+    /// float32 or int32 value (per key, see <see cref="Cm1FieldDef.Integer"/>):
+    /// <code>7E &lt;6N&gt; 35 14  [&lt;keyHi&gt;&lt;keyLo&gt;&lt;value BE32&gt;] * N  &lt;csum&gt;</code>
     /// (group <c>0x36</c> is a lower-rate secondary stream, same record shape.) Records are
     /// streamed round-robin, 10 per frame. Handshake/switch mirror the FSR1 family but
     /// address dev <c>0x14</c>. Frame structure + encoding are proven against
@@ -35,12 +35,23 @@ namespace Azom.Telemetry.Display
         internal const int MinDashboardIndex = Cm1DashboardCatalog.MinDashboardIndex;
         internal const int MaxDashboardIndex = Cm1DashboardCatalog.MaxDashboardIndex;
 
-        /// <summary>One field's wire value: a field key + its resolved float.</summary>
+        /// <summary>One field's wire value: a field key + its 32 value bits.</summary>
         internal readonly struct Record
         {
             public readonly byte[] Key;   // 2 bytes, wire order
-            public readonly float Value;
-            public Record(byte[] key, float value) { Key = key; Value = value; }
+            public readonly uint Bits;
+            public Record(byte[] key, float value) { Key = key; Bits = FloatBits.ToUInt32(value); }
+            public Record(byte[] key, int value) { Key = key; Bits = unchecked((uint)value); }
+        }
+
+        /// <summary>Encode <paramref name="value"/> the way <paramref name="field"/>'s channel
+        /// is typed: a rounded int32 or a float32.</summary>
+        internal static Record Encode(Cm1FieldDef field, double value)
+        {
+            if (!field.Integer) return new Record(field.Key, (float)value);
+            if (double.IsNaN(value)) value = 0;
+            double r = Math.Round(value, MidpointRounding.AwayFromZero);
+            return new Record(field.Key, (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, r)));
         }
 
         /// <summary>
@@ -62,7 +73,7 @@ namespace Azom.Telemetry.Display
         /// <summary>
         /// Build a value frame for <paramref name="records"/> (≤ <see cref="RecordsPerFrame"/>)
         /// on <paramref name="group"/> (0x35 primary / 0x36 secondary). Each record is 6
-        /// bytes: 2-byte key + big-endian float32.
+        /// bytes: 2-byte key + big-endian 32-bit value.
         /// </summary>
         internal static byte[] BuildValueFrame(byte group, IReadOnlyList<Record> records)
         {
@@ -75,8 +86,10 @@ namespace Azom.Telemetry.Display
                 var rec = records[i];
                 frame[o++] = rec.Key[0];
                 frame[o++] = rec.Key[1];
-                FloatBits.WriteF32BE(frame, o, rec.Value);
-                o += 4;
+                frame[o++] = (byte)(rec.Bits >> 24);
+                frame[o++] = (byte)(rec.Bits >> 16);
+                frame[o++] = (byte)(rec.Bits >> 8);
+                frame[o++] = (byte)rec.Bits;
             }
             return MozaFrame.Seal(frame);
         }

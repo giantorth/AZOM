@@ -609,7 +609,7 @@ local LFE_EFFECTS = { [0] = "gearshift", [1] = "engine", [2] = "abs" }
 -- Groups whose payload has no command-ID prefix at all: the payload is a
 -- record/value stream. Never label their first bytes as a "Cmd ID".
 --   0x00 bus heartbeat (N=0)
---   0x35/0x36 CM1 keyed value stream (payload = [key u16 BE][f32 BE] * N)
+--   0x35/0x36 CM1 keyed value stream (payload = [key u16 BE][f32 or i32 BE] * N)
 --   0x42 FSR1 display push (payload = [type][b1][b2][00][00][data])
 --   0x43 handled entirely by decode_43 (opcode, keepalive, or wrapped identity)
 --   0x4D S12 vibration; decode_pedal_haptics names every field, and on the
@@ -723,6 +723,7 @@ local pf = {
     -- CM1 keyed value stream (0x35 / 0x36)
     cm1_key     = ProtoField.uint16("moza.cm1.key",      "Field Key",       base.HEX),
     cm1_value   = ProtoField.float ("moza.cm1.value",    "Value (BE f32)"),
+    cm1_ivalue  = ProtoField.int32 ("moza.cm1.ivalue",   "Value (BE i32)", base.DEC),
 
     -- Identity
     id_string   = ProtoField.string("moza.identity.string", "Identity String"),
@@ -1309,16 +1310,24 @@ local function decode_fsr1(tvb, t, off, n)
 end
 
 -- Groups 0x35 / 0x36 — CM1 keyed value stream: N/6 records of
--- [key u16 BE][value f32 BE].  docs/protocol/devices/dash-0x14.md § 0x35
+-- [key u16 BE][value f32 or i32 BE].  docs/protocol/devices/dash-0x14.md § 0x35
+local CM1_INT_KEYS = {
+    [0xD9E2] = true, [0xDA67] = true, [0xDA68] = true, [0xDA69] = true,
+    [0xF530] = true, [0xF531] = true, [0xF533] = true, [0xF534] = true,
+    [0xF535] = true, [0xF536] = true, [0xF537] = true, [0xF538] = true,
+    [0xF53B] = true, [0xF562] = true,
+}
 local function decode_cm1(tvb, t, off, n)
     local recs = math.floor(n / 6)
     for i = 0, recs - 1 do
         local ro = off + i * 6
         local rt = t:add(moza, tvb(ro, 6), string.format("Record %d", i))
         rt:add(pf.cm1_key,   tvb(ro, 2))
-        rt:add(pf.cm1_value, tvb(ro + 2, 4))
+        local key = tvb(ro, 2):uint()
+        local is_int = CM1_INT_KEYS[key]
+        rt:add(is_int and pf.cm1_ivalue or pf.cm1_value, tvb(ro + 2, 4))
         rt:append_text(string.format(": key=0x%04X value=%g",
-            tvb(ro, 2):uint(), tvb(ro + 2, 4):float()))
+            key, is_int and tvb(ro + 2, 4):int() or tvb(ro + 2, 4):float()))
     end
     local rem = n % 6
     if rem > 0 then t:add(pf.data, tvb(off + recs * 6, rem)) end

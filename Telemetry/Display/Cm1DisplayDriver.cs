@@ -91,7 +91,7 @@ namespace Azom.Telemetry.Display
             long testNowMs = testMode ? DashboardTestPattern.NowMs() : 0;
             // Resolved once per tick, not per field; the mapping dict is a copy-on-write snapshot.
             var cm1Maps = plugin?.GetActiveCm1Mappings();
-            float ValueFor(Cm1FieldDef f)
+            double ValueFor(Cm1FieldDef f)
             {
                 Fsr1FieldMapping? m = null;
                 if (cm1Maps != null && !string.IsNullOrEmpty(f.FieldId)
@@ -103,13 +103,13 @@ namespace Azom.Telemetry.Display
                 if (testMode)
                 {
                     double max = DashboardTestPattern.NaturalMax(f.FieldId, prop);
-                    return (float)(DashboardTestPattern.Sweep(f.FieldId, max, testNowMs) * f.Scale);
+                    return DashboardTestPattern.Sweep(f.FieldId, max, testNowMs) * f.Scale;
                 }
                 if (string.IsNullOrEmpty(prop))
-                    return 0f;
+                    return 0.0;
                 double raw = resolve != null ? resolve(prop) : 0.0;
                 // per-field gain (+ bias for °F unit-variant keys); user Scale overrides the gain
-                return (float)(raw * (m?.Scale ?? f.Scale) + f.Bias);
+                return raw * (m?.Scale ?? f.Scale) + f.Bias;
             }
 
             // Stream a field array as keyed value frames on `group`, 10 records per chunk, one
@@ -123,7 +123,7 @@ namespace Azom.Telemetry.Display
                 int chunk = 0;
                 for (int i = 0; i < fields.Length; i++)
                 {
-                    recs.Add(new Cm1DisplayEmitter.Record(fields[i].Key, ValueFor(fields[i])));
+                    recs.Add(Cm1DisplayEmitter.Encode(fields[i], ValueFor(fields[i])));
                     if (recs.Count == per || i == fields.Length - 1)
                     {
                         int slot = slotBase + chunk;

@@ -413,23 +413,20 @@ namespace Azom.Devices
 
             // A dash reached through the primary pipe (base or hub) is the meter at
             // 0x14 (0x12 is the base main). PitHouse cm2.pcapng drives this CM2's
-            // session + telemetry on 0x14. Deploy the CM2 profile PROVISIONALLY and
-            // probe display identity at 0x14 — the class (CM2 vs CM1) isn't known
-            // yet; DualDisplayCoordinator.TickCm1Discriminator decides, and swaps the
-            // definition via LatchDashAsCm1 if this turns out to be a CM1.
+            // session + telemetry on 0x14. Probe display identity there — the class (CM2
+            // vs CM1) isn't known yet; DualDisplayCoordinator.TickCm1Discriminator
+            // decides and deploys the matching definition.
             bool bridgedDash = _plugin.IsCm2BehindBaseCandidate;
             if (bridgedDash)
                 _deviceManager.SendDisplayProbe(MozaProtocol.DeviceDash);
 
-            // A dash latched CM1 this session must not get the CM2 definition back on
-            // re-attach; the discriminator restores it if evidence says CM2.
-            if (!_plugin.DashIsCm1 && DeviceDefinitionDeployer.DeployDashboard(_connection.DiscoveredPid))
+            if (!bridgedDash && !_plugin.DashIsCm1 && DeviceDefinitionDeployer.DeployDashboard(_connection.DiscoveredPid))
                 _plugin.DeviceDefinitionDeployed = true;
             _plugin.HardwareApplier.ApplyDashToHardware();
             // The Dash tab's RPM indicator mode shows the dash's stored value.
             _deviceManager.ReadSetting("dash-rpm-indicator-mode");
             MozaLog.Info(bridgedDash
-                ? "[AZOM] Dashboard detected (bridged dash at 0x14 — provisionally deployed the CM2 profile, probing display identity)"
+                ? "[AZOM] Dashboard detected (bridged dash at 0x14 — probing for CM2 or CM1)"
                 : "[AZOM] Dashboard detected");
 
             // DECOUPLED: a bus CM2 is driven by the dedicated _cm2Sender, never the
@@ -1528,13 +1525,22 @@ namespace Azom.Devices
                         // evidence for the CM1 discriminator (and what un-latches a
                         // mis-latched CM1). A display WHEEL answers this probe too, hence
                         // the device-id check; display replies carry the raw (swapped) id.
-                        if ((deviceId == MozaProtocol.DeviceDash || deviceId == MozaProtocol.DashDeviceIdSwapped)
-                            && _plugin.IsCm2BehindBaseCandidate
-                            && MozaDeviceConstants.IsCm2DisplayModel(_data.DisplayModelName))
-                            _plugin.DualDisplay?.NoteCm2Evidence(global::Azom.Telemetry.Cm2Evidence.DisplayModel);
+                        bool fromBridgedDash =
+                            (deviceId == MozaProtocol.DeviceDash || deviceId == MozaProtocol.DashDeviceIdSwapped)
+                            && _plugin.IsCm2BehindBaseCandidate;
+                        if (fromBridgedDash)
+                        {
+                            _plugin.DualDisplay?.NoteCm2Evidence(
+                                MozaDeviceConstants.IsCm2DisplayModel(_data.DisplayModelName)
+                                    ? global::Azom.Telemetry.Cm2Evidence.DisplayModel
+                                    : global::Azom.Telemetry.Cm2Evidence.DisplayReply);
+                            // Ends the pre-session classification hold: start the CM2 lane now.
+                            try { _plugin.EnsureCm2Pipeline(); }
+                            catch (Exception ex) { MozaLog.Debug($"[AZOM] EnsureCm2Pipeline on display identity skipped: {ex.Message}"); }
+                        }
                         // Bridged CM2 confirmed by display identity. The CM2 itself is
-                        // driven by the dedicated _cm2Sender at 0x14 (EnsureCm2Pipeline,
-                        // already running) — NOT the main sender. This block only
+                        // driven by the dedicated _cm2Sender at 0x14 (EnsureCm2Pipeline
+                        // above) — NOT the main sender. This block only
                         // re-asserts the CM2 meter LED config now that the dash is
                         // confirmed and the profile is loaded.
                         //

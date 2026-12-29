@@ -124,6 +124,12 @@ namespace UnitTests
                 new Cm1DisplayEmitter.Record(new byte[] { 0x01, 0x7E }, 1234.5f),
                 new Cm1DisplayEmitter.Record(new byte[] { 0x02, 0x03 }, -1f),
             }));
+            yield return ("cm1 int values", () => Cm1DisplayEmitter.BuildValueFrame(Cm1DisplayEmitter.GroupPrimary, new[]
+            {
+                Cm1DisplayEmitter.Encode(Cm1DashboardCatalog.ByFieldId("f534")!, 8000),
+                Cm1DisplayEmitter.Encode(Cm1DashboardCatalog.ByFieldId("f535")!, -1),
+                Cm1DisplayEmitter.Encode(Cm1DashboardCatalog.ByFieldId("f531")!, 99.6),
+            }));
             yield return ("cm1 ping", () => Cm1DisplayEmitter.SessionPing);
             yield return ("cm1 presence", () => Cm1DisplayEmitter.PresenceProbe);
             yield return ("fsr1 keepalive", () => Fsr1DisplayEmitter.Keepalive43);

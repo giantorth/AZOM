@@ -76,6 +76,8 @@ All notable changes to the AZOM plugin are documented here.
 - **Dashboard lists, switches, uploads and deletes are more reliable;** lost, late or repeated chunks no longer reset the list, force a resend or make the wheel reconnect, and a cancelled upload closes on the first try.
 - **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.
 - **The CM2 dashboard page shows its own pending switch;** a waiting wheel switch no longer locks its selector.
+- **A CM1 dash shows correct speed, RPM, gear, pedals and tyre temperatures;** they were sent in the wrong format or scale.
+- **A CM1 dash is recognised within about 10 s of connecting;** it was set up as a CM2 first, which took over a minute.
 - **CM1 dashboard picks write its memory less;** repeat picks send nothing, and quick picks send only the last one.
 - **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
 
