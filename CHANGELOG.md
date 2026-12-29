@@ -6,6 +6,7 @@ All notable changes to the AZOM plugin are documented here.
 
 ## Added
 
+- **mBooster load cell calibration;** Load Cell Settings (on the brake's page) matches Max Threshold to the brake's measured force, per pedal and across profiles, and Pedal Feel shows Pressure, Travel and Output separately.
 - **Share dashboards as one file;** Export and Import on the Dashboard and Files tabs save and install a `.azomdash` with the dashboard, its images, previews and channel mappings, custom channels included, labelled with the displays it fits.
 - **Browse and publish shared dashboards;** Browse shared lists the reviewed community catalog filtered to the attached display, and Publish in the export dialog submits a dashboard for review.
 - **Status tab;** the new first tab lists each MOZA device with its picture, state, live bandwidth graph (plus motor temperature and torque graphs for the wheelbase) and what it still needs, adds missing devices to SimHub in one click, opens each device's settings or SimHub page from its row, and shows devices added in SimHub that aren't connected.

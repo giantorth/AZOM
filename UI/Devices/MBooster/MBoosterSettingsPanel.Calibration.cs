@@ -118,7 +118,7 @@ namespace Azom.UI
         }
 
         /// <summary>The selected pedal's own End of Travel (screw mm) and Max
-        /// Threshold (kg) as its unit reports them, Brake Fade's override
+        /// Threshold (nominal kg) as its unit reports them, Brake Fade's override
         /// excluded (<see cref="MBoosterDeviceController.UnfadedTravelEndMm"/>);
         /// -1 unknown, or when this pedal doesn't own the unit's singleton
         /// registers.</summary>
@@ -128,7 +128,7 @@ namespace Azom.UI
             if (c == null || !c.OwnsSingletonRegisters(_mboosterEffectPedalIndex)
                 || !TryMBoosterCalibDevice(c, _mboosterEffectPedalIndex, out byte dev))
                 return (-1, -1);
-            return (c.UnfadedTravelEndMm(dev), c.UnfadedThresholdKg(dev));
+            return (c.UnfadedTravelEndMm(dev), c.NominalThresholdKg(MBoosterSelectedPedalRole(), dev));
         }
 
         private void MBoosterRangeStartSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => SetMBoosterRangeEnd(true, e.NewValue);
@@ -447,6 +447,8 @@ namespace Azom.UI
         private readonly Dictionary<byte, (bool Start, bool End)> _mboosterTravelDirty =
             new Dictionary<byte, (bool Start, bool End)>();
 
+        private double _usableTravelMm = double.NaN;
+
         /// <summary>Usable travel in arc mm, from the ends the slider shows.</summary>
         private void UpdateMBoosterTravelSpan()
         {
@@ -454,8 +456,8 @@ namespace Azom.UI
             if (slider == null || MBoosterTravelSpanValue == null) return;
             double start = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.LowValue));
             double end = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.HighValue));
-            MBoosterTravelSpanValue.Text = MBoosterTravelArc.ShownSpanMm(start, end)
-                .ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+            _usableTravelMm = MBoosterTravelArc.ShownSpanMm(start, end);
+            MBoosterTravelSpanValue.Text = _usableTravelMm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
             UpdateMBoosterRescaleGain();
         }
 
@@ -599,9 +601,7 @@ namespace Azom.UI
                 var s = CurrentMBoosterEffectTarget();
                 if (s == null) return;
                 s.MaxThresholdKg = v;
-                QueueMBoosterPedalFeelPush("brake-threshold", (c, dev) =>
-                    c.SendIntWrite("mbooster-brake-threshold",
-                        global::Azom.Protocol.MozaMBoosterProtocol.EncodeThresholdKg(v), dev));
+                PushMBoosterThreshold(s);
                 ApplyMBoosterAutoDeadzone();
             });
         }

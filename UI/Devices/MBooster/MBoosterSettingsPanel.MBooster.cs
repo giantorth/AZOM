@@ -692,7 +692,7 @@ namespace Azom.UI
             if (!unsetOnly || thr < 0)
             {
                 MBoosterMaxThresholdSlider.Value = thr >= 0 ? thr
-                    : own.ThresholdKg >= 0 ? Math.Round(own.ThresholdKg) : 100;
+                    : own.ThresholdKg >= 0 ? Math.Round(own.ThresholdKg) : MBoosterLoadCell.MaxKg;
                 SetValueText(MBoosterMaxThresholdValue, MBoosterMaxThresholdSlider.Value.ToString("F0"));
             }
 

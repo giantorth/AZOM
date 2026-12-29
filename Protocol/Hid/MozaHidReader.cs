@@ -798,6 +798,10 @@ namespace Azom.Protocol
                                 if (pedalSource == false && IsPedalUsage(usage)) return;
 
                                 int pct = NormalizePct(logical, range.min, range.max);
+                                // Keep the HID fraction for the pedal legend on standalone
+                                // pedals and mBooster units connected through a base.
+                                int tenths = (int)Math.Round(Math.Max(0.0, Math.Min(1.0,
+                                    (logical - range.min) / (double)(range.max - range.min))) * 1000.0);
 
                                 if (kind == MozaHidClass.Pedals)
                                 {
@@ -807,9 +811,9 @@ namespace Azom.Protocol
                                     // throttle<brake<clutch usage ordering).
                                     switch (usage)
                                     {
-                                        case UsageRx: _data.ThrottlePosition = pct; break;
-                                        case UsageRy: _data.BrakePosition    = pct; break;
-                                        case UsageRz: _data.ClutchPosition   = pct; break;
+                                        case UsageRx: _data.ThrottleHidTenths = tenths; _data.ThrottlePosition = pct; break;
+                                        case UsageRy: _data.BrakeHidTenths = tenths; _data.BrakePosition = pct; break;
+                                        case UsageRz: _data.ClutchHidTenths = tenths; _data.ClutchPosition = pct; break;
                                     }
                                     return;
                                 }
@@ -817,12 +821,12 @@ namespace Azom.Protocol
                                 switch (usage)
                                 {
                                     case UsageY:      _data.CombinedPaddlePosition = pct; break;
-                                    case UsageZ:      _data.ThrottlePosition       = pct; break;
+                                    case UsageZ:      _data.ThrottleHidTenths = tenths; _data.ThrottlePosition = pct; break;
                                     case UsageRx:     _data.RightPaddlePosition    = pct; break;
                                     case UsageRy:     _data.LeftPaddlePosition     = pct; break;
-                                    case UsageRz:     _data.BrakePosition          = pct; break;
-                                    case UsageSlider: _data.ClutchPosition         = pct; break;
-                                    case UsageSimThr: _data.ClutchPosition         = pct; break;
+                                    case UsageRz:     _data.BrakeHidTenths = tenths; _data.BrakePosition = pct; break;
+                                    case UsageSlider:
+                                    case UsageSimThr: _data.ClutchHidTenths = tenths; _data.ClutchPosition = pct; break;
                                     case UsageDial:   _data.HandbrakePosition      = pct; break;
                                     case UsageSimRud: _data.HandbrakePosition      = pct; break;
                                 }

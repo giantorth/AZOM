@@ -158,7 +158,7 @@ namespace Azom.Devices.MBooster
         /// <summary>Configured End of Travel (screw mm; -1 = not set) and what the pedal holds now.</summary>
         public readonly float BaseTravelEndMm;
         public readonly float TravelEndMm;
-        /// <summary>Configured Max Threshold (kg; -1 = not set) and what the pedal holds now.</summary>
+        /// <summary>Configured Max Threshold (nominal kg; -1 = not set) and what the pedal holds now, without load-cell compensation.</summary>
         public readonly float BaseThresholdKg;
         public readonly float ThresholdKg;
 

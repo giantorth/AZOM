@@ -1772,6 +1772,25 @@ namespace MozaControls
                 RangeEndDeadzoneTextKey, RangeEndDeadzoneLeftKey, RangeEndDeadzoneTopKey);
         }
 
+        // Pedal Feel: reuse the exact spline and axis transform of the marker.
+        // Unlike the yellow threshold dot, a position needs a unique crossing.
+        internal double EstimateTravelPct(double kg)
+        {
+            double height = _markerAxisBottomY - PadTop;
+            if (!SpanMode || !AnchorAtOrigin || !AnchorAtTopRight || !AllowHorizontalDrag ||
+                _markerSegments == null || _markerPlotW <= 0 || height <= 0 ||
+                !(SpanHigh > SpanLow) || double.IsNaN(kg) || double.IsInfinity(kg)) return double.NaN;
+            if (kg < SpanLow) return 0;
+            double force = Math.Min(kg, SpanHigh);
+            double y = PadTop + (1 - (force - YMin) / Math.Max(1, YMax - YMin)) * height;
+            var inverse = new CurveInverse(y);
+            foreach (var s in _markerSegments)
+                inverse.Add(s.p1.X, s.c1.X, s.c2.X, s.p2.X, s.p1.Y, s.c1.Y, s.c2.Y, s.p2.Y);
+            double pct = 100 * (inverse.UniqueX - PadLeft) / (0.98 * _markerPlotW);
+            if (kg > SpanHigh && pct < 100 - 1e-6) return double.NaN;
+            return Math.Max(0, Math.Min(100, pct));
+        }
+
         // Threshold dot (see ThresholdY): where the drawn curve first reaches
         // that height, leftmost when several peaks do, so editing the curve
         // moves it to wherever the line now gets there. Hidden when it never

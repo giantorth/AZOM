@@ -882,9 +882,9 @@ namespace Azom.Protocol
             AddCommand("mbooster-clutch-y3",   "mbooster", 35, 36, new byte[] { 0x18 }, 4, "float");
             AddCommand("mbooster-clutch-y4",   "mbooster", 35, 36, new byte[] { 0x19 }, 4, "float");
             AddCommand("mbooster-clutch-y5",   "mbooster", 35, 36, new byte[] { 0x1D }, 4, "float");
-            // Read-only group 37: Pit House's `<role>_theta`, the pedal's
-            // position before the output mapping (its calibration page sets
-            // Range Start/End from it). Raw scale unconfirmed.
+            // Read-only group 37: Pit House's `<role>_theta`. On the tested
+            // brake this 16-bit signal includes the configured load-cell share.
+            // See "What theta reports" in docs/protocol/devices/mbooster.md.
             AddCommand("mbooster-throttle-output", "mbooster", 37, 0xFF, new byte[] { 1 }, 2, "int");
             AddCommand("mbooster-brake-output",    "mbooster", 37, 0xFF, new byte[] { 2 }, 2, "int");
             AddCommand("mbooster-clutch-output",   "mbooster", 37, 0xFF, new byte[] { 3 }, 2, "int");

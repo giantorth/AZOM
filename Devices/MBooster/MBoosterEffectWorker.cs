@@ -395,7 +395,7 @@ namespace Azom.Devices.MBooster
             }
             if (_brakeFadeAppliedThresholdKg >= 0)
             {
-                float baseKg = RestoreBase(pedalConfig?.MaxThresholdKg ?? -1, _brakeFadeFromThresholdKg);
+                float baseKg = RestoreBase(_device.ThresholdKg(pedalConfig, _device.AxisRole(_pedalAxisIndex), _brakeFadeDevice), _brakeFadeFromThresholdKg);
                 if (baseKg < 0 || Math.Abs(_brakeFadeAppliedThresholdKg - baseKg) < 0.5f)
                     _brakeFadeAppliedThresholdKg = -1;
                 else if (_device.SendIntWrite("mbooster-brake-threshold", MozaMBoosterProtocol.EncodeThresholdKg(baseKg), _brakeFadeDevice))
@@ -1503,7 +1503,7 @@ namespace Azom.Devices.MBooster
             bool ownsRegisters = _device.OwnsSingletonRegisters(_pedalAxisIndex)
                 && _device.TryCalibDeviceForAxis(_pedalAxisIndex, out byte ownDev) && ownDev == dev;
             float cfgMm = pedalConfig?.TravelEndMm ?? -1;
-            float cfgKg = pedalConfig?.MaxThresholdKg ?? -1;
+            float cfgKg = _device.ThresholdKg(pedalConfig, MBoosterRole.Brake, dev);
             float baseMm = cfgMm >= 0 ? cfgMm
                 : _brakeFadeAppliedTravelEndMm >= 0 ? _brakeFadeFromTravelEndMm
                 : ownsRegisters ? _device.UnfadedTravelEndMm(dev) : -1;
@@ -1512,8 +1512,10 @@ namespace Azom.Devices.MBooster
                 : ownsRegisters ? _device.UnfadedThresholdKg(dev) : -1;
             float targetMm = MBoosterBrakeFade.TravelEndMm(baseMm, fade01,
                 bf?.BrakeFadeAddedTravelMm ?? MBoosterUiConstants.BrakeFadeAddedTravelDefaultMm);
-            float targetKg = MBoosterBrakeFade.ThresholdKg(baseKg, fade01,
-                bf?.BrakeFadeAddedThresholdPct ?? MBoosterUiConstants.BrakeFadeAddedThresholdDefaultPct);
+            // The fade is configured in nominal kg; only the register is compensated.
+            double factor = _device.ThresholdFactor(MBoosterRole.Brake, dev);
+            float targetKg = (float)(factor * MBoosterBrakeFade.ThresholdKg(MBoosterLoadCell.NominalKg(baseKg, factor), fade01,
+                bf?.BrakeFadeAddedThresholdPct ?? MBoosterUiConstants.BrakeFadeAddedThresholdDefaultPct));
             bool wrote = UpdateBrakeFadeTravelEnd(baseMm, targetMm, due);
             wrote |= UpdateBrakeFadeThreshold(baseKg, targetKg, due);
             if (wrote)
@@ -1524,7 +1526,8 @@ namespace Azom.Devices.MBooster
 
             PublishBrakeFadeStatus(new MBoosterBrakeFadeStatus(fade01,
                 baseMm, _brakeFadeAppliedTravelEndMm >= 0 ? _brakeFadeAppliedTravelEndMm : baseMm,
-                baseKg, _brakeFadeAppliedThresholdKg >= 0 ? _brakeFadeAppliedThresholdKg : baseKg));
+                MBoosterLoadCell.NominalKg(baseKg, factor),
+                MBoosterLoadCell.NominalKg(_brakeFadeAppliedThresholdKg >= 0 ? _brakeFadeAppliedThresholdKg : baseKg, factor)));
         }
 
         private bool BrakeFadeWriteIntervalElapsed(int intervalSec) =>

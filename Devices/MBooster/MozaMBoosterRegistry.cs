@@ -113,6 +113,7 @@ namespace Azom.Devices.MBooster
         private readonly Action<string, byte[]>? _onAxisTypesResolved;
         private readonly Func<MBoosterDeviceController, bool>? _settingsReady;
         private readonly Action<string, string>? _onChainUnitSerialResolved;
+        internal Func<string, MBoosterLoadCellPreference?>? LoadCellLookup { get; set; }
         private readonly Func<string, MBoosterBrakeFadeOverride[]?>? _brakeFadeOverridesLookup;
         private readonly Action<MBoosterDeviceController>? _onBrakeFadeOverridesChanged;
         private readonly MBoosterShakeItSink? _shakeItSink;
@@ -382,6 +383,7 @@ namespace Azom.Devices.MBooster
         /// </summary>
         private void Wire(MBoosterDeviceController c)
         {
+            c.LoadCellLookup = LoadCellLookup;
             if (_settingsReady != null) c.SettingsGate = () => _settingsReady(c);
             c.ChainUnitSerialResolved += ser =>
             {
@@ -794,20 +796,40 @@ namespace Azom.Devices.MBooster
                         if (role == MBoosterRole.Disabled) continue;
                         // MozaData position fields are int (0..100, the same scale
                         // the existing HID reader writes). Round explicitly.
-                        int v100 = (int)Math.Round(c.LastAxisPositions[a] * 100.0);
+                        double pct = c.LastAxisPositions[a] * 100.0;
+                        int tenths = (int)Math.Round(Math.Min(100.0, Math.Max(0.0, pct)) * 10.0);
+                        int v100 = (int)Math.Round(pct);
                         if (v100 < 0) v100 = 0; if (v100 > 100) v100 = 100;
                         switch (role)
                         {
                             case MBoosterRole.Throttle:
-                                if (!throttleSet) { _data.ThrottlePosition = v100; throttleSet = true; if (v100 > _maxThrottleSeen) _maxThrottleSeen = v100; }
+                                if (!throttleSet)
+                                {
+                                    _data.ThrottleHidTenths = tenths;
+                                    _data.ThrottlePosition = v100;
+                                    throttleSet = true;
+                                    if (v100 > _maxThrottleSeen) _maxThrottleSeen = v100;
+                                }
                                 else { LogCollisionOnce("throttle", c.Identity); }
                                 break;
                             case MBoosterRole.Brake:
-                                if (!brakeSet) { _data.BrakePosition = v100; brakeSet = true; if (v100 > _maxBrakeSeen) _maxBrakeSeen = v100; }
+                                if (!brakeSet)
+                                {
+                                    _data.BrakeHidTenths = tenths;
+                                    _data.BrakePosition = v100;
+                                    brakeSet = true;
+                                    if (v100 > _maxBrakeSeen) _maxBrakeSeen = v100;
+                                }
                                 else { LogCollisionOnce("brake", c.Identity); }
                                 break;
                             case MBoosterRole.Clutch:
-                                if (!clutchSet) { _data.ClutchPosition = v100; clutchSet = true; if (v100 > _maxClutchSeen) _maxClutchSeen = v100; }
+                                if (!clutchSet)
+                                {
+                                    _data.ClutchHidTenths = tenths;
+                                    _data.ClutchPosition = v100;
+                                    clutchSet = true;
+                                    if (v100 > _maxClutchSeen) _maxClutchSeen = v100;
+                                }
                                 else { LogCollisionOnce("clutch", c.Identity); }
                                 break;
                         }
