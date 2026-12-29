@@ -247,7 +247,7 @@ namespace UnitTests
 
         public static void TestOnlineGuidesMatchReadme()
         {
-            var readme = Regex.Matches(File.ReadAllText(Path.Combine(Repo(), "README.md")), @"giant\.orth\.cc/guides/([a-z0-9-]+)/")
+            var readme = Regex.Matches(File.ReadAllText(Path.Combine(Repo(), "README.md")), Regex.Escape(McpGuides.OnlineIndex) + "([a-z0-9-]+)/")
                 .Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x);
             Assert.Equal(string.Join(" ", readme), string.Join(" ", McpGuides.Online.Select(g => g.Slug).OrderBy(x => x)), "slugs");
         }
