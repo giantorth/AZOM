@@ -14,7 +14,7 @@
 
 **The MOZA Bridge for SimHub** — an unofficial, open-source SimHub plugin that turns SimHub into complete replacement software for your MOZA sim racing hardware, on Windows and on Linux.
 
-### 📖 **Documentation lives at [giant.orth.cc](https://giant.orth.cc/)**
+### 📖 **Documentation lives at [azom.app](https://azom.app/)**
 
 Everything below is a summary. The full guides — install, per-tab walkthroughs, LED and dashboard setup, the complete property and action reference — are on the site.
 
@@ -46,7 +46,7 @@ This plugin opens up MOZA hardware to the wider world of SimHub. Drive your LEDs
 
 Requires **SimHub 9.12.0+**.
 
-Screen-by-screen walkthrough: **[Install the Plugin](https://giant.orth.cc/guides/install-the-plugin/)** → **[Add Your Device](https://giant.orth.cc/guides/add-your-device/)**. On Linux, start with **[Linux Setup](https://giant.orth.cc/guides/linux-setup/)**.
+Screen-by-screen walkthrough: **[Install the Plugin](https://azom.app/guides/install-the-plugin/)** → **[Add Your Device](https://azom.app/guides/add-your-device/)**. On Linux, start with **[Linux Setup](https://azom.app/guides/linux-setup/)**.
 
 **Development builds.** Every open pull request publishes per-commit pre-release builds on the [releases page](https://github.com/giantorth/AZOM/releases). Easier: in the plugin, open the **Updates** tab and pick the PR in the release-channel dropdown to install and track it. Expect bugs or broken features — use the stable release if you need something reliable.
 
@@ -54,29 +54,29 @@ Screen-by-screen walkthrough: **[Install the Plugin](https://giant.orth.cc/guide
 
 | | | |
 |---|---|---|
-| **Setup** | [Getting Started](https://giant.orth.cc/guides/getting-started/) | Download to connected wheel in a few minutes |
-| | [Install the Plugin](https://giant.orth.cc/guides/install-the-plugin/) | Every screen of the install, in order |
-| | [Linux Setup](https://giant.orth.cc/guides/linux-setup/) | SimHub under Wine via `linux-simracing-utils` |
-| | [Add Your Device](https://giant.orth.cc/guides/add-your-device/) | Register the wheel as a native SimHub device |
-| | [Import a Profile](https://giant.orth.cc/guides/import-a-profile/) | Load a Pit House preset, with a diff before applying |
-| **Wheelbase** | [Configure the Wheelbase](https://giant.orth.cc/guides/configure-the-wheelbase/) | Rotation, FFB strength, damping, equalizer, output curve |
-| | [LFE Effects](https://giant.orth.cc/guides/lfe-effects/) | Host-rendered low-frequency haptics through the base |
-| **Pedals** | [Pedals & Handbrake](https://giant.orth.cc/guides/pedals-and-handbrake/) | Range, direction, calibration, output curves |
-| | [mBooster](https://giant.orth.cc/guides/mbooster/) | Active-pedal feel in mm and kg, plus telemetry haptics |
-| | [Pedal Haptics](https://giant.orth.cc/guides/pedal-haptics/) | S12 vibration units as SimHub ShakeIt devices |
-| **Shifters & Stalks** | [AB9 Active Shifter](https://giant.orth.cc/guides/ab9-shifter/) | Shift pattern, mechanical feel, vibration |
-| | [HGP & SGP Shifters](https://giant.orth.cc/guides/hgp-sgp-shifters/) | Passive H-pattern and sequential shifters |
-| | [Multi-Function Stalks](https://giant.orth.cc/guides/stalks/) | Button box, or keyboard keys for any game, per profile |
-| **LEDs** | [Wheel LEDs & Knobs](https://giant.orth.cc/guides/wheel-leds-and-knobs/) | RPM lights, knob rings, onboard idle effects |
-| | [Advanced LEDs with ATSR](https://giant.orth.cc/guides/atsr-led-profiles/) | Telemetry-driven effects from ATSR-EVO |
-| **Dashboard** | [Dashboard & Channels](https://giant.orth.cc/guides/dashboard-and-channels/) | Stream telemetry to the wheel LCD, bind every channel |
-| | [Wheel Files & Dashboard Upload](https://giant.orth.cc/guides/wheel-files/) | Upload `.mzdash` layouts, convert SimHub dashboards |
-| **Controls** | [Controls & Actions](https://giant.orth.cc/guides/controls-and-actions/) | Bind wheel buttons to AZOM actions |
-| | [Control Mapper](https://giant.orth.cc/guides/control-mapper/) | Make several wheels act as one virtual controller |
-| | [Properties & Actions Reference](https://giant.orth.cc/guides/properties-and-actions/) | Every `AzomPlugin.*` property and action, with ranges |
-| **Plugin** | [SDK & iRacing](https://giant.orth.cc/guides/sdk-and-iracing/) | The embedded MOZA SDK server, for iRacing and 360 Hz |
-| | [Plugin Options](https://giant.orth.cc/guides/options/) | Plugin-wide switches, updates, device definitions |
-| | [Diagnostics & Bug Reports](https://giant.orth.cc/guides/diagnostics-and-bug-reports/) | The Help tab: diagnostic report, redacted bundles |
+| **Setup** | [Getting Started](https://azom.app/guides/getting-started/) | Download to connected wheel in a few minutes |
+| | [Install the Plugin](https://azom.app/guides/install-the-plugin/) | Every screen of the install, in order |
+| | [Linux Setup](https://azom.app/guides/linux-setup/) | SimHub under Wine via `linux-simracing-utils` |
+| | [Add Your Device](https://azom.app/guides/add-your-device/) | Register the wheel as a native SimHub device |
+| | [Import a Profile](https://azom.app/guides/import-a-profile/) | Load a Pit House preset, with a diff before applying |
+| **Wheelbase** | [Configure the Wheelbase](https://azom.app/guides/configure-the-wheelbase/) | Rotation, FFB strength, damping, equalizer, output curve |
+| | [LFE Effects](https://azom.app/guides/lfe-effects/) | Host-rendered low-frequency haptics through the base |
+| **Pedals** | [Pedals & Handbrake](https://azom.app/guides/pedals-and-handbrake/) | Range, direction, calibration, output curves |
+| | [mBooster](https://azom.app/guides/mbooster/) | Active-pedal feel in mm and kg, plus telemetry haptics |
+| | [Pedal Haptics](https://azom.app/guides/pedal-haptics/) | S12 vibration units as SimHub ShakeIt devices |
+| **Shifters & Stalks** | [AB9 Active Shifter](https://azom.app/guides/ab9-shifter/) | Shift pattern, mechanical feel, vibration |
+| | [HGP & SGP Shifters](https://azom.app/guides/hgp-sgp-shifters/) | Passive H-pattern and sequential shifters |
+| | [Multi-Function Stalks](https://azom.app/guides/stalks/) | Button box, or keyboard keys for any game, per profile |
+| **LEDs** | [Wheel LEDs & Knobs](https://azom.app/guides/wheel-leds-and-knobs/) | RPM lights, knob rings, onboard idle effects |
+| | [Advanced LEDs with ATSR](https://azom.app/guides/atsr-led-profiles/) | Telemetry-driven effects from ATSR-EVO |
+| **Dashboard** | [Dashboard & Channels](https://azom.app/guides/dashboard-and-channels/) | Stream telemetry to the wheel LCD, bind every channel |
+| | [Wheel Files & Dashboard Upload](https://azom.app/guides/wheel-files/) | Upload `.mzdash` layouts, convert SimHub dashboards |
+| **Controls** | [Controls & Actions](https://azom.app/guides/controls-and-actions/) | Bind wheel buttons to AZOM actions |
+| | [Control Mapper](https://azom.app/guides/control-mapper/) | Make several wheels act as one virtual controller |
+| | [Properties & Actions Reference](https://azom.app/guides/properties-and-actions/) | Every `AzomPlugin.*` property and action, with ranges |
+| **Plugin** | [SDK & iRacing](https://azom.app/guides/sdk-and-iracing/) | The embedded MOZA SDK server, for iRacing and 360 Hz |
+| | [Plugin Options](https://azom.app/guides/options/) | Plugin-wide switches, updates, device definitions |
+| | [Diagnostics & Bug Reports](https://azom.app/guides/diagnostics-and-bug-reports/) | The Help tab: diagnostic report, redacted bundles |
 
 ## What It Does
 
@@ -100,7 +100,7 @@ Tested on old-protocol wheels (ES series), new-protocol wheels (Vision GS / GS V
 </td>
 <td width="50%" align="center" valign="top">
 <a href="https://github.com/ATSR-Alex/ATSR-Hub-EVO/"><img src="docs/images/atsr-logomark-mono-white-lrg.webp" alt="ATSR-EVO" width="360"></a>
-<p><a href="https://github.com/ATSR-Alex/ATSR-Hub-EVO/">ATSR-Hub EVO</a> — more than just fancy lighting. An all-in-one LED framework with an effect editor, TC/ABS alerts, spotter notifications, input-driven effects and car-specific shift lights for hundreds of cars. See <a href="https://giant.orth.cc/guides/atsr-led-profiles/">Advanced LEDs</a> for ready-made MOZA profiles.</p>
+<p><a href="https://github.com/ATSR-Alex/ATSR-Hub-EVO/">ATSR-Hub EVO</a> — more than just fancy lighting. An all-in-one LED framework with an effect editor, TC/ABS alerts, spotter notifications, input-driven effects and car-specific shift lights for hundreds of cars. See <a href="https://azom.app/guides/atsr-led-profiles/">Advanced LEDs</a> for ready-made MOZA profiles.</p>
 </td>
 </tr>
 </table>
@@ -135,7 +135,7 @@ Spanish language with English dub and subtitles available.
 ## Community & Support
 
 - **[Discord](https://discord.gg/J4enw43e62)** — discuss features and development.
-- **[Report a problem](https://giant.orth.cc/guides/diagnostics-and-bug-reports/)** — the plugin's Help tab submits a redacted diagnostic bundle in one click. See the **[privacy policy](https://giant.orth.cc/privacy/)** for what is sent and how long it is kept.
+- **[Report a problem](https://azom.app/guides/diagnostics-and-bug-reports/)** — the plugin's Help tab submits a redacted diagnostic bundle in one click. See the **[privacy policy](https://azom.app/privacy/)** for what is sent and how long it is kept.
 - **[Sponsor](https://github.com/sponsors/giantorth)** / **[Ko-fi](https://ko-fi.com/giantorth)** — the money just buys more MOZA hardware to support.
 
 ## Code signing policy
@@ -147,7 +147,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - **Committers and reviewers:** [giantorth](https://github.com/giantorth)
 - **Approvers:** [giantorth](https://github.com/giantorth)
 
-**Privacy:** what the plugin sends, and when, is described in the [privacy policy](https://giant.orth.cc/privacy/).
+**Privacy:** what the plugin sends, and when, is described in the [privacy policy](https://azom.app/privacy/).
 
 ## Building from Source
 
@@ -155,4 +155,4 @@ See [DEVELOPMENT.md](docs/DEVELOPMENT.md) for build instructions (Windows & Linu
 
 Protocol reference: [docs/protocol/](docs/protocol/README.md). USB capture guide: [docs/usb-capture.md](docs/usb-capture.md). SimHub plugin API notes: [docs/simhub.md](docs/simhub.md).
 
-The website is a separate repository: [giantorth/giant.orth.cc](https://github.com/giantorth/giant.orth.cc).
+The website is a separate repository: [giantorth/azom.app](https://github.com/giantorth/azom.app).

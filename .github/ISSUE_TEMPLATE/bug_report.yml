@@ -7,7 +7,7 @@ body:
       value: |
         ### Report from inside the plugin first
 
-        In SimHub, open **AZOM › Help › Report a problem**, describe the issue and click **Submit bug report**. It sends your description with a redacted diagnostic bundle (logs, serial capture, settings) straight to the developer, privately. That is usually all that's needed. See the [bug-report guide](https://giant.orth.cc/guides/diagnostics-and-bug-reports/).
+        In SimHub, open **AZOM › Help › Report a problem**, describe the issue and click **Submit bug report**. It sends your description with a redacted diagnostic bundle (logs, serial capture, settings) straight to the developer, privately. That is usually all that's needed. See the [bug-report guide](https://azom.app/guides/diagnostics-and-bug-reports/).
 
         Opening an issue as well? Click **Copy Reference** after submitting and paste it below.
 

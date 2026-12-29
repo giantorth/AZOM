@@ -10,7 +10,7 @@ namespace Azom.Mcp
     /// and the online guides, which are for the user. Host-free.</summary>
     internal static class McpGuides
     {
-        internal const string OnlineIndex = "https://giant.orth.cc/guides/";
+        internal const string OnlineIndex = "https://azom.app/guides/";
         private const string ResourcePrefix = "Azom.Mcp.Guides.";
 
         /// <summary>Slugs: the online guides on the same subject.</summary>

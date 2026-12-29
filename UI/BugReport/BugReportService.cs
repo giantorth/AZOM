@@ -26,7 +26,7 @@ namespace Azom.UI.BugReport
         // Worker endpoint. Set at deploy time — see worker/README.md. Kept as a
         // single constant so there is exactly one place to point at the deployed
         // Worker (or a `wrangler dev` URL while testing).
-        public const string ReportEndpoint = "https://bugreport.giant.orth.cc/report";
+        public const string ReportEndpoint = "https://bugreport.azom.app/report";
 
         // Same Worker on workers.dev, which is outside the zone and so cannot be
         // CDN-challenged. See worker/README.md § HTTP surface.

@@ -1439,7 +1439,7 @@ mBooster pedal feel and effects work contributed by [@tacodevhaydz](https://gith
 
 > **Breaking:** KS Pro users must reconfigure knob effects — 4 ghost buttons were
 > removed, shifting the knob LED index by 4. Updated ATSR profiles are available in
-> the [ATSR LED profiles guide](https://giant.orth.cc/guides/atsr-led-profiles/).
+> the [ATSR LED profiles guide](https://azom.app/guides/atsr-led-profiles/).
 
 ### Added
 

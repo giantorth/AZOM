@@ -30,12 +30,12 @@ namespace Azom.UI
         // ── Diagnostics tab ─────────────────────────────────────────────
         // ===== About-tab link handlers =====
 
-        private const string AboutGuidesUrl  = "https://giant.orth.cc/guides/";
+        private const string AboutGuidesUrl  = "https://azom.app/guides/";
         private const string AboutGitHubUrl  = "https://github.com/giantorth/AZOM";
         private const string AboutDiscordUrl = "https://discord.gg/J4enw43e62";
         private const string AboutSponsorUrl = "https://github.com/sponsors/giantorth";
         private const string AboutKofiUrl    = "https://ko-fi.com/giantorth";
-        private const string PrivacyPolicyUrl = "https://giant.orth.cc/privacy/";
+        private const string PrivacyPolicyUrl = "https://azom.app/privacy/";
 
         private void AboutGuidesIndexButton_Click(object sender, System.Windows.RoutedEventArgs e) => UiHelpers.OpenExternalUrl(AboutGuidesUrl);
         private void AboutGitHubButton_Click(object sender, System.Windows.RoutedEventArgs e)  => UiHelpers.OpenExternalUrl(AboutGitHubUrl);

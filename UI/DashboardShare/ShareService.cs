@@ -122,7 +122,7 @@ namespace Azom.UI.DashboardShare
         // The custom domain first; the workers.dev host is outside the zone, so the
         // zone's bot protection can't challenge it. Only an edge block or a transport
         // failure moves on — an answer from the Worker is final.
-        internal const string ServiceEndpoint = "https://share.giant.orth.cc";
+        internal const string ServiceEndpoint = "https://share.azom.app";
         internal const string ServiceEndpointFallback = "https://azom-share.ryan-894.workers.dev";
         private static readonly string[] s_endpoints = { ServiceEndpoint, ServiceEndpointFallback };
 
