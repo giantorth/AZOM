@@ -223,7 +223,8 @@ namespace Azom.Telemetry
             // wire and would race a nudge. The watcher's TickIfArmed slides
             // its sample timestamp forward in this case so the post-burst
             // gap is measured from now.
-            bool busy = _hotSwitch.IsBurstPending;
+            // A page press on the device defers it too, until its new page is known.
+            bool busy = _hotSwitch.IsBurstPending || _slotTracker.IsPagePressPending;
             // A standalone dash that echoed our kind=4 has the switch; nudging it just
             // re-runs its dashboard load (visible jump) and churns the very catalog
             // this is meant to settle. Sample-only there; wheel lanes keep nudging.

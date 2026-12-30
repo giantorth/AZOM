@@ -261,6 +261,9 @@ namespace Azom.Telemetry
         /// a switch is needed.</summary>
         public int ShowingSlot => _slotTracker.ShowingSlot;
 
+        /// <summary>0-based page of <see cref="ShowingSlot"/>.</summary>
+        public int ShowingPage => _slotTracker.PageFor(_slotTracker.ShowingSlot);
+
         /// <summary>Reset per-instance kind=4 slot tracking on hot-swap.</summary>
         internal void ResetBindingTracking()
         {
@@ -286,6 +289,10 @@ namespace Azom.Telemetry
         /// echoes of host-initiated switches.
         /// </summary>
         public event Action<int>? WheelInitiatedSwitch;
+
+        /// <summary>Raised when the page of the dashboard on screen is changed on the
+        /// device; <see cref="ShowingPage"/> is the new one.</summary>
+        public event Action? DevicePageChanged;
 
         /// <summary>
         /// True if a catalog re-sync probe has fired this instance — the

@@ -38,6 +38,7 @@ namespace Azom.Settings
 
         /// <summary>CM2 dashboard pick (screenless-wheel / no-wheel rigs drive it from here).</summary>
         public string? TelemetryDashboardKey { get; set; }
+        public int TelemetryDashboardPage { get; set; } = -1;
 
         /// <summary>CM2: dashboard key → channel URL → SimHub property path.</summary>
         public Dictionary<string, Dictionary<string, string>> ChannelMappings { get; set; }
@@ -61,6 +62,7 @@ namespace Azom.Settings
             DashRpmBlinkColors = DeviceProfileCopy.Arr(p.DashRpmBlinkColors);
             DashFlagColors = DeviceProfileCopy.Arr(p.DashFlagColors);
             TelemetryDashboardKey = p.TelemetryDashboardKey;
+            TelemetryDashboardPage = p.TelemetryDashboardPage;
             ChannelMappings = DeviceProfileCopy.Mappings(p.ChannelMappings);
             Cm1Mappings = DeviceProfileCopy.FieldMap(p.Cm1Mappings);
         }

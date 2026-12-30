@@ -288,6 +288,15 @@ namespace Azom.Telemetry
             ArmInitialNegotiation();
         }
 
+        internal void RaiseDevicePageChanged()
+        {
+            try { DevicePageChanged?.Invoke(); }
+            catch (Exception ex)
+            {
+                MozaLog.Warn($"[AZOM] DevicePageChanged handler threw: {ex.Message}");
+            }
+        }
+
         internal void RaiseWheelInitiatedSwitch(int slot)
         {
             // Same convergence cycle as host-initiated switches — the wheel
@@ -375,9 +384,9 @@ namespace Azom.Telemetry
         /// or inside the post-emit cooldown). Callers that own a one-shot — e.g.
         /// <c>DualDisplayCoordinator.TickCm2DashboardReassert</c> — must not consume
         /// it on <c>false</c>, or the switch is lost for the pipeline's lifetime.</returns>
-        public bool SwitchToProfile(uint slotIndex, MultiStreamProfile? newProfile)
+        public bool SwitchToProfile(uint slotIndex, MultiStreamProfile? newProfile, int? pageIndex = null)
         {
-            bool emitted = SendDashboardSwitch(slotIndex);
+            bool emitted = SendDashboardSwitch(slotIndex, pageIndex: pageIndex);
             if (newProfile != null) Profile = newProfile;
             if (!emitted) return false;
 

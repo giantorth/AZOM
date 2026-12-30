@@ -255,6 +255,8 @@ namespace Azom.Telemetry
                 // Dispose in End()/CleanupPartialInit.
                 _plugin._cm2Sender.WheelInitiatedSwitch +=
                     _plugin.DashboardBindingCoordinator.OnCm2InitiatedSwitch;
+                _plugin._cm2Sender.DevicePageChanged +=
+                    _plugin.DashboardBindingCoordinator.OnCm2PageChanged;
             }
             else if (_plugin._cm2Sender.StateIsIdle)
                 _plugin._cm2Sender.Rebind(conn); // no-op when already on this connection
@@ -449,7 +451,11 @@ namespace Azom.Telemetry
             // claiming up front burned the re-assert for the pipeline's whole lifetime and
             // left the CM2 on whatever dashboard it booted on. On failure we fall through
             // unclaimed and the next PollStatus tick retries.
-            if (_plugin.OnCm2DashboardSwitched((uint)slot))
+            // The page belongs to the profile's pick, not to an idle dashboard.
+            int? page = _plugin.IdleDashboards?.Cm2OverrideName == null
+                ? _plugin.DashboardBindingCoordinator.SavedPage(_plugin.DeviceProfiles?.Cm2DashboardProfile, saved)
+                : null;
+            if (_plugin.OnCm2DashboardSwitched((uint)slot, page))
             {
                 _cm2ReassertAttempted = true;
             }

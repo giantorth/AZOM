@@ -40,6 +40,12 @@ namespace Azom.Telemetry.Dashboard
             => key != null && key.StartsWith(BuiltinPrefix, StringComparison.OrdinalIgnoreCase)
                 ? key.Substring(BuiltinPrefix.Length) : null;
 
+        /// <summary>The dashboard name any key form carries (a legacy <c>wheel:&lt;id&gt;</c>
+        /// yields the id); null when there is none.</summary>
+        public static string? NameOf(string? key)
+            => WheelDashboardKey.IsWheelKey(key) ? key!.Substring(WheelDashboardKey.Prefix.Length)
+               : FileDashboardName(key) ?? BuiltinName(key);
+
         /// <summary>The first slot named <paramref name="name"/> (case-insensitive); -1 when none.</summary>
         public static int SlotOf(IReadOnlyList<string>? slots, string? name)
         {

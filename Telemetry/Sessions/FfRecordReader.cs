@@ -83,6 +83,32 @@ namespace Azom.Telemetry.Sessions
             return true;
         }
 
+        /// <summary>Find a CRC-valid kind=4 dashboard-switch record in a session-data
+        /// chunk (4-byte chunk CRC trailer included, already verified by the caller).</summary>
+        public static bool TryFindDashboardSwitch(byte[] payload, out int slot, out int page)
+        {
+            slot = -1;
+            page = -1;
+            if (payload == null || payload.Length <= 4) return false;
+            int len = payload.Length - 4;
+
+            for (int at = 0; at < len; at++)
+            {
+                if (payload[at] != 0xFF) continue;
+                if (!TryParse(payload, at, len,
+                        out uint kind, out int valueOffset, out int valueLength, out _, out _))
+                    continue;
+                if (kind != SessionPropertyPushBuilder.DashSwitchField1 || valueLength != 8) continue;
+                uint s = ReadU32LE(payload, valueOffset);
+                uint p = ReadU32LE(payload, valueOffset + 4);
+                if (s > 255 || p > 255) continue;
+                slot = (int)s;
+                page = (int)p;
+                return true;
+            }
+            return false;
+        }
+
         private static uint ReadU32LE(byte[] buf, int offset)
         {
             return (uint)(buf[offset]

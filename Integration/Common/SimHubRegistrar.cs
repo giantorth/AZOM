@@ -291,6 +291,10 @@ namespace Azom.Integration
             Act("DashboardNext", (a, b) => CycleDashboard(+1));
             Act("DashboardPrev", (a, b) => CycleDashboard(-1));
 
+            // Cycle the pages of the dashboard on screen (wraparound).
+            Act("DashboardPageNext", (a, b) => CycleDashboardPage(+1));
+            Act("DashboardPagePrev", (a, b) => CycleDashboardPage(-1));
+
             // Dashboard telemetry on/off for the active wheel page.
             Act("DashboardTelemetryToggle", (a, b) => ToggleDashboardTelemetry());
             Act("DashboardTelemetryOn", (a, b) =>
@@ -810,6 +814,44 @@ namespace Azom.Integration
             string selected = list[target];
             if (!_plugin.SwitchWheelDashboardTo((uint)target, selected)) return;
             MozaLog.Debug($"[AZOM] Dashboard cycle {(delta > 0 ? "next" : "prev")} → slot {target} \"{selected}\" via action");
+        }
+
+        // Wheel screen, else a CM2 dash. FSR1/CM1 dashboards have no pages.
+        private void CycleDashboardPage(int delta)
+        {
+            var sender = _plugin.WheelUsesTierDefDisplaySender ? _plugin.TelemetrySender : _plugin.ActiveCm2Sender;
+            var list = sender?.WheelState?.ConfigJsonList;
+            int slot = sender?.ShowingSlot ?? -1;
+            if (sender == null || list == null || slot < 0 || slot >= list.Count)
+            {
+                MozaLog.Debug("[AZOM] Dashboard page cycle ignored: no dashboard known on screen");
+                return;
+            }
+            int n = DashboardPageCount(sender, list[slot]);
+            if (n < 2)
+            {
+                MozaLog.Debug($"[AZOM] Dashboard page cycle ignored: \"{list[slot]}\" " +
+                              (n == 1 ? "has one page" : "page count unknown"));
+                return;
+            }
+            int target = ((sender.ShowingPage + delta) % n + n) % n;
+            if (_plugin.DashboardBindingCoordinator.SwitchDashboardPage(sender, target))
+                MozaLog.Debug($"[AZOM] Dashboard page {(delta > 0 ? "next" : "prev")} → {target + 1}/{n} of \"{list[slot]}\" via action");
+        }
+
+        // 0 = unknown. The device sends no page count, so read the mzdash. Without one,
+        // its preview images are a lower bound: one per page on MOZA's own dashboards,
+        // often a single one on shared or uploaded ones. So is the page on screen.
+        private int DashboardPageCount(TelemetrySender sender, string name)
+        {
+            int count = _plugin.DashboardBindingCoordinator.MzdashPageCount(name);
+            var state = sender.WheelState;
+            if (count == 0 && state != null)
+                foreach (var entry in state.EnabledDashboards)
+                    if (entry.MatchesName(name))
+                        count = Math.Max(count, entry.PreviewImageFilePaths.Count);
+            int showing = sender.ShowingPage;
+            return showing > 0 ? Math.Max(count, showing + 1) : count;
         }
 
         // Page labels match DashboardManagementControl's combo for FSR1/CM1.

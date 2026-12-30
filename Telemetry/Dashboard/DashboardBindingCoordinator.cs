@@ -472,6 +472,14 @@ namespace Azom.Telemetry
             if (lastApplied != null
                 && string.Equals(lastApplied, key, StringComparison.OrdinalIgnoreCase))
             {
+                // Two profiles can use different pages of the same dashboard.
+                var lane = _plugin.TelemetrySender;
+                if (lane != null && lane.IsActive && _plugin.IdleDashboards?.WheelEngaged != true
+                    && IsShowing(lane, DashboardKey.NameOf(key)))
+                {
+                    if (lane.IsInSilenceCooldown) return false;
+                    RecallPage(lane, profile, DashboardKey.NameOf(key)!);
+                }
                 MozaLog.Debug("[AZOM] ApplyTelemetryDashboardFromProfile: already applied " +
                               key + " in this plugin instance — no-op");
                 return true;
@@ -614,7 +622,7 @@ namespace Azom.Telemetry
                         _plugin.ActiveTelemetryProfileName = targetName;
                         _plugin.ActiveTelemetryMzdashPath = mzdashPath;
                         _plugin.PersistSettings();
-                        OnDashboardSwitched((uint)slot);
+                        OnDashboardSwitched((uint)slot, sender, SavedPage(profile, targetName));
                         _plugin.RaiseDashboardSelectionChangedInternal();
                         SetLastAppliedKey(key);
                         return true;
@@ -624,6 +632,7 @@ namespace Azom.Telemetry
                     _plugin.ActiveTelemetryMzdashPath = mzdashPath;
                     _plugin.PersistSettings();
                     ApplyTelemetrySettings();
+                    RecallPage(sender, profile, targetName);
                     _plugin.RaiseDashboardSelectionChangedInternal();
                     SetLastAppliedKey(key);
                     return true;
@@ -632,7 +641,7 @@ namespace Azom.Telemetry
                 _plugin.ActiveTelemetryProfileName = targetName;
                 _plugin.ActiveTelemetryMzdashPath = mzdashPath;
                 _plugin.PersistSettings();
-                OnDashboardSwitched((uint)slot);
+                OnDashboardSwitched((uint)slot, sender, SavedPage(profile, targetName));
                 _plugin.RaiseDashboardSelectionChangedInternal();
                 SetLastAppliedKey(key);
                 return true;
@@ -790,15 +799,16 @@ namespace Azom.Telemetry
             bool hostEverEngaged = cm2.LastEmittedKind4Slot >= 0;
             if (cm2.ShowingSlot == slot && hostEverEngaged)
             {
-                MozaLog.Info($"[AZOM] Profile dashboard '{targetName}' (CM2 slot {slot}) already bound; no wire action needed");
+                MozaLog.Info($"[AZOM] Profile dashboard '{targetName}' (CM2 slot {slot}) already bound; no switch needed");
                 _plugin.ActiveCm2DashboardName = targetName;
                 _plugin.PersistSettings();
+                RecallPage(cm2, profile, targetName);
                 return true;
             }
             MozaLog.Info($"[AZOM] Applying profile dashboard '{targetName}' to CM2 lane (slot {slot}, key={key})");
             _plugin.ActiveCm2DashboardName = targetName;
             _plugin.PersistSettings();
-            _plugin.OnCm2DashboardSwitched((uint)slot);
+            _plugin.OnCm2DashboardSwitched((uint)slot, SavedPage(profile, targetName));
             _plugin.RaiseDashboardSelectionChangedInternal();
             return true;
         }
@@ -845,9 +855,11 @@ namespace Azom.Telemetry
         /// <summary>Switch a specific sender's dashboard to <paramref name="slot"/>
         /// (FF kind=4, then the hot burst or a Stop/Start). The wheel sender and the
         /// CM2 sender each switch their own device independently.</summary>
+        /// <param name="page">0-based page to open; null = its first, or the current one
+        /// when the dashboard is already showing.</param>
         /// <returns><c>false</c> when the switch never reached the wire, so a caller
         /// holding a one-shot can retry rather than consume it.</returns>
-        public bool OnDashboardSwitched(uint slot, TelemetrySender? sender)
+        public bool OnDashboardSwitched(uint slot, TelemetrySender? sender, int? page = null)
         {
             if (sender == null || !sender.Enabled) return false;
             bool isWheel = ReferenceEquals(sender, _plugin.TelemetrySender);
@@ -891,7 +903,102 @@ namespace Azom.Telemetry
             }
             // SwitchToProfile emits FF kind=4 then bursts or restarts; profile already
             // staged so pass null to keep current.
-            return sender.SwitchToProfile(slot, null);
+            return sender.SwitchToProfile(slot, null, page);
+        }
+
+        // ── Dashboard page ───────────────────────────────────────────────────
+
+        private static bool IsShowing(TelemetrySender? sender, string? name)
+        {
+            var list = sender?.WheelState?.ConfigJsonList;
+            int slot = sender?.ShowingSlot ?? -1;
+            return list != null && slot >= 0 && slot < list.Count && !string.IsNullOrEmpty(name)
+                && string.Equals(list[slot], name, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Record a profile's dashboard. A pick of another dashboard also restarts
+        /// its page: the one on screen, else the first.</summary>
+        internal static void SetProfileDashboard(IDashboardKeyProfile profile, string? key, TelemetrySender? sender)
+        {
+            string? name = DashboardKey.NameOf(key);
+            if (!string.Equals(DashboardKey.NameOf(profile.TelemetryDashboardKey), name, StringComparison.OrdinalIgnoreCase))
+                profile.TelemetryDashboardPage = name == null ? -1
+                    : IsShowing(sender, name) ? sender!.ShowingPage : 0;
+            profile.TelemetryDashboardKey = key;
+        }
+
+        /// <summary>The page to reopen <paramref name="name"/> at; null = none recorded. A
+        /// page the dashboard no longer has reads as its first.</summary>
+        internal int? SavedPage(IDashboardKeyProfile? profile, string name)
+        {
+            int page = profile?.TelemetryDashboardPage ?? -1;
+            if (page < 0) return null;
+            if (page == 0) return 0;
+            int count = MzdashPageCount(name);
+            return count > 0 && page >= count ? 0 : page;
+        }
+
+        /// <summary>Pages in the PC's copy of a dashboard; 0 = no copy, or unreadable.</summary>
+        internal int MzdashPageCount(string name)
+        {
+            try
+            {
+                var bytes = global::Azom.UI.DashboardLibraryResolver.ResolveBytes(_plugin.DashCache, _plugin.DashProfileStore, name);
+                if (bytes == null) return 0;
+                using (var reader = new StreamReader(new MemoryStream(bytes)))
+                    return (Newtonsoft.Json.Linq.JObject.Parse(reader.ReadToEnd())["children"]
+                            as Newtonsoft.Json.Linq.JArray)?.Count ?? 0;
+            }
+            catch (Exception ex)
+            {
+                MozaLog.Debug($"[AZOM] Page count of '{name}' unreadable: {ex.Message}");
+                return 0;
+            }
+        }
+
+        // The dashboard is already showing: only its page may differ.
+        private void RecallPage(TelemetrySender sender, IDashboardKeyProfile profile, string name)
+        {
+            if (profile.TelemetryDashboardPage == sender.ShowingPage) return;
+            if (!(SavedPage(profile, name) is int page) || page == sender.ShowingPage) return;
+            MozaLog.Info($"[AZOM] Profile dashboard '{name}': back to page {page + 1}");
+            sender.SendDashboardSwitch((uint)sender.ShowingSlot, anchorSlotRoundTrip: false, pageIndex: page);
+        }
+
+        /// <summary>A user's pick of a page of the dashboard on screen. False when it
+        /// couldn't be sent now.</summary>
+        internal bool SwitchDashboardPage(TelemetrySender sender, int page)
+        {
+            int slot = sender.ShowingSlot;
+            if (slot < 0 || !sender.SendDashboardSwitch((uint)slot, anchorSlotRoundTrip: false, pageIndex: page))
+                return false;
+            RecordPage(sender);
+            return true;
+        }
+
+        public void OnWheelPageChanged() => RecordPage(_plugin.TelemetrySender);
+
+        public void OnCm2PageChanged() => RecordPage(_plugin.ActiveCm2Sender);
+
+        // Save the page on screen to the lane's profile, while it shows the profile's own
+        // dashboard: not an idle one, one browsed to on the wheel, or the previous
+        // profile's while the new one's is still pending.
+        private void RecordPage(TelemetrySender? sender)
+        {
+            if (sender == null) return;
+            bool cm2 = !ReferenceEquals(sender, _plugin.TelemetrySender);
+            var idle = _plugin.IdleDashboards;
+            if (cm2 ? idle?.Cm2OverrideName != null : idle?.WheelEngaged == true) return;
+            if (IsPendingDashboardApply(cm2)) return;
+            IDashboardKeyProfile? profile = cm2
+                ? _plugin.DeviceProfiles?.Cm2DashboardProfile
+                : _plugin.DeviceProfiles?.WheelDashboardKeyProfile;
+            if (profile == null || !IsShowing(sender, DashboardKey.NameOf(profile.TelemetryDashboardKey))) return;
+            int page = sender.ShowingPage;
+            if (profile.TelemetryDashboardPage == page) return;
+            profile.TelemetryDashboardPage = page;
+            _plugin.PersistSettings();
+            MozaLog.Debug($"[AZOM] Profile '{profile.Name}': {(cm2 ? "CM2" : "wheel")} dashboard page {page + 1} saved");
         }
 
         /// <summary>
@@ -1014,6 +1121,8 @@ namespace Azom.Telemetry
                 {
                     // A switch made on the wheel ends the idle dashboard until the next game.
                     _plugin.IdleDashboards?.YieldWheel();
+                    // Back on the profile's own dashboard, at whatever page it opened.
+                    RecordPage(sender);
                 }
 
                 if (sender.Profile != null)

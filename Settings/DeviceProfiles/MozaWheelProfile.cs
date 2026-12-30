@@ -69,6 +69,7 @@ namespace Azom.Settings
         public string? TelemetryMzdashPath { get; set; }
         /// <summary>Same key format as <c>ChannelMappingCoordinator.GetActiveDashboardKeyCandidates</c>.</summary>
         public string? TelemetryDashboardKey { get; set; }
+        public int TelemetryDashboardPage { get; set; } = -1;
 
         /// <summary>Dashboard key → channel URL → SimHub property path.</summary>
         public Dictionary<string, Dictionary<string, string>> ChannelMappings { get; set; }
@@ -109,6 +110,7 @@ namespace Azom.Settings
             TelemetryProfileName = p.TelemetryProfileName;
             TelemetryMzdashPath = p.TelemetryMzdashPath;
             TelemetryDashboardKey = p.TelemetryDashboardKey;
+            TelemetryDashboardPage = p.TelemetryDashboardPage;
             ChannelMappings = DeviceProfileCopy.Mappings(p.ChannelMappings);
             Fsr1Mappings = DeviceProfileCopy.Fsr1(p.Fsr1Mappings);
         }
@@ -139,5 +141,7 @@ namespace Azom.Settings
     {
         string Name { get; }
         string? TelemetryDashboardKey { get; set; }
+        /// <summary>0-based page of that dashboard; -1 = never recorded.</summary>
+        int TelemetryDashboardPage { get; set; }
     }
 }

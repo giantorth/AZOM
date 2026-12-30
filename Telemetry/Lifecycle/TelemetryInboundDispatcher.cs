@@ -59,6 +59,13 @@ namespace Azom.Telemetry.Lifecycle
                 return;
             }
 
+            // b8 02 00/01: next/previous page pressed on the device.
+            if (cmd1 == 0xB8 && cmd2 == 0x02 && data.Length == 5)
+            {
+                _sender.SlotTracker.NotePagePress();
+                return;
+            }
+
             // 7c:00 data chunks.
             if (cmd1 == 0x7C && cmd2 == 0x00 && data.Length >= 8)
             {

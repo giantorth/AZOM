@@ -94,13 +94,14 @@ namespace Azom.Telemetry.Sessions
             return WrapFfRecord(kv);
         }
 
-        /// <summary>Dashboard-switch FF record. <paramref name="slotIndex"/> = 0-based configJsonList index.</summary>
-        public static byte[] BuildDashboardSwitchBody(uint slotIndex)
+        /// <summary>Dashboard-switch FF record. <paramref name="slotIndex"/> = 0-based configJsonList
+        /// index, <paramref name="pageIndex"/> = 0-based page within that dashboard.</summary>
+        public static byte[] BuildDashboardSwitchBody(uint slotIndex, uint pageIndex)
         {
             var kv = new byte[12];
             WriteU32LE(kv, 0, DashSwitchField1);  // field1 = 4
             WriteU32LE(kv, 4, slotIndex);          // field2 = 0-based configJsonList index
-            WriteU32LE(kv, 8, 0u);                 // field3 = 0
+            WriteU32LE(kv, 8, pageIndex);          // field3 = 0-based page
             return WrapFfRecord(kv);
         }
 

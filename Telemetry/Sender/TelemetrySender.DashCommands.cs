@@ -153,6 +153,8 @@ namespace Azom.Telemetry
         /// Wheel uses configJsonList ordering, 0-based.
         /// See <c>docs/protocol/findings/2026-04-30-dashboard-switch-3f27.md</c>.
         /// </summary>
+        /// <param name="pageIndex">0-based page; null = keep the page on screen when
+        /// <paramref name="slotIndex"/> is already showing, else page 0.</param>
         /// <returns><c>true</c> if a kind=4 frame was actually emitted on
         /// the wire (so callers know a Stop+Start cycle is now needed and
         /// the wheel's sess=0x09 timeout has been re-armed). <c>false</c>
@@ -160,7 +162,7 @@ namespace Azom.Telemetry
         /// or still inside the post-emit cooldown window — in which case
         /// the wheel state has not changed and no follow-up restart is
         /// required.</returns>
-        public bool SendDashboardSwitch(uint slotIndex, bool anchorSlotRoundTrip = true)
+        public bool SendDashboardSwitch(uint slotIndex, bool anchorSlotRoundTrip = true, int? pageIndex = null)
         {
             if (!_connection.IsConnected) return false;
             // Block kind=4 emission during the post-emit silence window or
@@ -179,8 +181,9 @@ namespace Azom.Telemetry
                 return false;
             }
 
+            int page = pageIndex ?? _slotTracker.PageFor((int)slotIndex);
             byte[] body = global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder
-                .BuildDashboardSwitchBody(slotIndex);
+                .BuildDashboardSwitchBody(slotIndex, (uint)page);
             _propertyPushQueue.SendBody(body);
             // Arm the UI cooldown (IsInSilenceCooldown) and the
             // SendDashboardSwitch self-gate above. The wheel's sess=0x09
@@ -195,7 +198,7 @@ namespace Azom.Telemetry
             // Record the slot we just bound so callers can detect
             // redundant subsequent emits (catalog probe + profile-apply
             // racing to the same slot is the common case).
-            _slotTracker.NoteHostEmittedKind4((int)slotIndex);
+            _slotTracker.NoteHostEmittedKind4((int)slotIndex, page);
             // Anchor the display watchdog's slot round-trip window for every
             // kind=4 source (resync probe, SwitchToProfile, convergence nudge)
             // — EXCEPT a convergence nudge to a slot the wheel already reports
@@ -207,7 +210,7 @@ namespace Azom.Telemetry
             if (anchorSlotRoundTrip)
                 _watchdog.NoteHostEmittedKind4((int)slotIndex);
             MozaLog.Debug(
-                $"[AZOM] Sent dashboard-switch FF-record: slot={slotIndex} " +
+                $"[AZOM] Sent dashboard-switch FF-record: slot={slotIndex} page={page} " +
                 $"on FF session 0x{ResolveFfSession():X2} (mirror of tier-def session)");
             return true;
         }

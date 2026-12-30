@@ -41,6 +41,9 @@ All notable changes to the AZOM plugin are documented here.
 ### Plugin
 
 - **Stretch to fill for converted SimHub dashboards;** fills the wheel's screen instead of keeping the dashboard's shape.
+- **Next/previous dashboard page actions;** `DashboardPageNext` and `DashboardPagePrev` change the page of the dashboard on the wheel's or CM2's screen.
+- **The dashboard preview's page arrows also change the page on the screen;** and the preview follows a page change made on the wheel.
+- **Each profile remembers its dashboard's page;** on the wheel and the CM2.
 - **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
 
 ## Changed
@@ -76,6 +79,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **Converted SimHub dashboards look right on the wheel;** they fill the ESSENZA SCV12 screen, formula-driven positions and sizes are scaled, embedded images, groups and on/off images are kept, and text and thin borders stay readable.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is detected at startup.
+- **Changing page right after a dashboard switch sticks;** the wheel was sent back to page 1 for a few seconds.
 - **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone.
 - **Truck dashboards with the rest stop timer send its value in a format the wheel accepts;** the old one could freeze speed, RPM and lamps.
 - **Channel mappings are saved to the dashboard the wheel shows;** a pick made during a switch could leave edits on a different one.

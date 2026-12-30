@@ -41,7 +41,8 @@ namespace Azom.Settings
                     if (cands.Count > 0 && !string.Equals(cands[0],
                             Telemetry.Dashboard.DashboardKey.Builtin(Telemetry.TelemetrySender.CatalogProfileName),
                             StringComparison.OrdinalIgnoreCase))
-                        holder.TelemetryDashboardKey = cands[0];
+                        global::Azom.Telemetry.DashboardBindingCoordinator.SetProfileDashboard(
+                            holder, cands[0], _plugin.TelemetrySender);
                 }
             }
             catch { /* candidate resolver is conservative; ignore early-init errors */ }

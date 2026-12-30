@@ -73,6 +73,7 @@ namespace Azom.Devices.Ui
                 RefreshDashboardManagement();
                 PopulateIdleDashboardCombo();
                 UpdateDashboardPreview();
+                SyncPreviewPage();
             }
             catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-dashmgmt", $"[AZOM] Dashboard tab tick failed: {ex}"); }
         }
@@ -1240,7 +1241,12 @@ namespace Azom.Devices.Ui
             byte[]? cached = name != null && !custom ? _plugin.DashCache?.TryGetRawContent(name) : null;
             if (!force && _previewKeyValid && name == _previewName && ReferenceEquals(cached, _previewCacheRef)
                 && stamp == _previewStamp) return;
-            if (name != _previewName) _previewPage = 0;
+            if (name != _previewName)
+            {
+                _previewPage = 0;
+                _previewPagePending = false;
+                _previewPageFollowed = -1;
+            }
             _previewKeyValid = true;
             _previewName = name;
             _previewCacheRef = cached;
@@ -1339,6 +1345,48 @@ namespace Azom.Devices.Ui
             int count = _previewPages.Count;
             if (count < 2) return;
             _previewPage = ((_previewPage + delta) % count + count) % count;
+            ShowPreviewPage();
+            _previewPagePending = true;
+            SyncPreviewPage();
+        }
+
+        // A page picked here that the screen doesn't show yet: a click inside the
+        // post-switch cooldown goes out on a later tick.
+        private bool _previewPagePending;
+        // Last page followed from the screen; -1 = the selected dashboard isn't on it.
+        private int _previewPageFollowed = -1;
+
+        /// <summary>Keep the preview and the screen on the same page while the screen
+        /// shows the selected dashboard.</summary>
+        private void SyncPreviewPage()
+        {
+            var sender = ActiveSender;
+            var list = sender?.WheelState?.ConfigJsonList;
+            int slot = sender?.ShowingSlot ?? -1;
+            if (!IsMzdashSurface || sender == null || !sender.IsActive
+                || list == null || slot < 0 || slot >= list.Count
+                || !string.Equals(list[slot], _previewName, StringComparison.OrdinalIgnoreCase))
+            {
+                _previewPagePending = false;
+                _previewPageFollowed = -1;
+                return;
+            }
+            if (_previewPages.Count == 0) return;
+
+            if (_previewPagePending)
+            {
+                if (_previewPage != sender.ShowingPage
+                    && !_plugin!.DashboardBindingCoordinator.SwitchDashboardPage(sender, _previewPage))
+                    return;
+                _previewPagePending = false;
+                _previewPageFollowed = _previewPage;
+                return;
+            }
+
+            int showing = sender.ShowingPage;
+            if (showing == _previewPageFollowed || showing >= _previewPages.Count) return;
+            _previewPageFollowed = showing;
+            _previewPage = showing;
             ShowPreviewPage();
         }
 

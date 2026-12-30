@@ -21,6 +21,8 @@
     <Compile Include="../../Protocol/Common/MozaProtocol.cs" Link="Linked/MozaProtocol.cs" />
     <Compile Include="../../Protocol/Common/MozaFrame.cs" Link="Linked/MozaFrame.cs" />
     <Compile Include="../../Telemetry/Sessions/SessionFrames.cs" Link="Linked/SessionFrames.cs" />
+    <Compile Include="../../Telemetry/Sessions/FfRecordReader.cs" Link="Linked/FfRecordReader.cs" />
+    <Compile Include="../../Telemetry/Sessions/SessionPropertyPushBuilder.cs" Link="Linked/SessionPropertyPushBuilder.cs" />
     <Compile Include="../../Telemetry/Sessions/Zlib.cs" Link="Linked/Zlib.cs" />
     <Compile Include="../../Telemetry/Frames/TierDefinitionBuilder.Crc32.cs" Link="Linked/TierDefinitionBuilder.Crc32.cs" />
     <Compile Include="../../Diagnostics/BoundedRing.cs" Link="Linked/BoundedRing.cs" />
@@ -41,6 +43,8 @@
     <Compile Include="../../Telemetry/Sessions/DisplaySettingSync.cs" Link="Linked/DisplaySettingSync.cs" />
     <Compile Include="../../Telemetry/Sessions/SessionRetransmitter.cs" Link="Linked/SessionRetransmitter.cs" />
     <Compile Include="../../Telemetry/Dashboard/ConfigJsonClient.cs" Link="Linked/ConfigJsonClient.cs" />
+    <Compile Include="../../Telemetry/Dashboard/DashboardKey.cs" Link="Linked/DashboardKey.cs" />
+    <Compile Include="../../Telemetry/Dashboard/WheelDashboardKey.cs" Link="Linked/WheelDashboardKey.cs" />
     <Compile Include="../../Telemetry/Dashboard/WheelDashboardState.cs" Link="Linked/WheelDashboardState.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterSegmentFeel.cs" Link="Linked/MBoosterSegmentFeel.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterAutoBiteFeel.cs" Link="Linked/MBoosterAutoBiteFeel.cs" />

@@ -82,8 +82,8 @@ namespace Azom
                 if (_settings != null) _settings.Cm2SelectedDashboard = name;
                 var profile = _deviceProfiles?.DashProfileFor(Cm2PageGuid);
                 if (profile != null)
-                    profile.TelemetryDashboardKey = name.Length > 0
-                        ? Telemetry.Dashboard.WheelDashboardKey.Prefix + name : null;
+                    global::Azom.Telemetry.DashboardBindingCoordinator.SetProfileDashboard(profile,
+                        name.Length > 0 ? Telemetry.Dashboard.WheelDashboardKey.Prefix + name : null, _cm2Sender);
                 // A first-ever pick gives pickless profiles a key for their legacy bucket.
                 if (_settings != null) DeviceProfileMigration.MigrateCm2MappingKeys(_settings);
             }
@@ -116,8 +116,8 @@ namespace Azom
         /// <summary>Switch the CM2 dash to a dashboard slot (FF kind=4 on the CM2
         /// sender), independent of the wheel. Returns false when the switch never
         /// reached the wire.</summary>
-        internal bool OnCm2DashboardSwitched(uint slot) =>
-            _dashboardBindingCoordinator.OnDashboardSwitched(slot, ActiveCm2Sender);
+        internal bool OnCm2DashboardSwitched(uint slot, int? page = null) =>
+            _dashboardBindingCoordinator.OnDashboardSwitched(slot, ActiveCm2Sender, page);
 
         // Surface configJson wheel state for the Diagnostics tab.
         internal WheelDashboardState? WheelStateForDiagnostics =>

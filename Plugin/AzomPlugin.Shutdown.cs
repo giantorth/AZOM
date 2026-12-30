@@ -251,7 +251,10 @@ namespace Azom
             Teardown("CM2 sender unsubscribe", () =>
             {
                 if (_cm2Sender != null && _dashboardBindingCoordinator != null)
+                {
                     _cm2Sender.WheelInitiatedSwitch -= _dashboardBindingCoordinator.OnCm2InitiatedSwitch;
+                    _cm2Sender.DevicePageChanged -= _dashboardBindingCoordinator.OnCm2PageChanged;
+                }
             });
             Teardown("CM2 sender", () => _cm2Sender?.Dispose());
             _cm2Sender = null;
@@ -282,6 +285,7 @@ namespace Azom
                 {
                     _telemetrySender.DashboardPipelineParked -= _dashboardBindingCoordinator.OnDashboardPipelineParked;
                     _telemetrySender.WheelInitiatedSwitch -= _dashboardBindingCoordinator.OnWheelInitiatedSwitch;
+                    _telemetrySender.DevicePageChanged -= _dashboardBindingCoordinator.OnWheelPageChanged;
                 }
             });
             Teardown("profile store detach", () => _profileCoordinator?.DetachProfileStore());

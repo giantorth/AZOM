@@ -53,15 +53,42 @@ namespace Azom.Telemetry.Display
         private volatile int _showingSlot = -1;
         public int ShowingSlot => _showingSlot;
 
+        // 0-based page of _showingSlot, from our kind=4 or the device's.
+        private volatile int _showingPage;
+
+        // The device announces a page press (b8 02) ~350 ms before the kind=4 that
+        // carries the new page; a kind=4 of ours in between would name the old one.
+        private const int PagePressHoldMs = 1000;
+        private long _pagePressUtcTicks;
+
+        // Within this long of our own kind=4, one from the device naming another page of
+        // the same dashboard is an answer to an older request, not a page change.
+        private const int HostEchoWindowMs = 2000;
+        private long _hostKind4UtcTicks;
+
+        /// <summary>0-based page to name in a kind=4 for <paramref name="slot"/>: the page
+        /// on screen, or 0 when the slot isn't the one showing.</summary>
+        public int PageFor(int slot) => slot == _showingSlot ? _showingPage : 0;
+
+        public void NotePagePress()
+            => System.Threading.Interlocked.Exchange(ref _pagePressUtcTicks, DateTime.UtcNow.Ticks);
+
+        /// <summary>True while a page press on the device may not have reported its page yet.</summary>
+        public bool IsPagePressPending
+            => DateTime.UtcNow.Ticks - System.Threading.Interlocked.Read(ref _pagePressUtcTicks)
+               < PagePressHoldMs * TimeSpan.TicksPerMillisecond;
+
         public WheelSlotTracker(TelemetrySender sender)
         {
             _sender = sender;
         }
 
         /// <summary>Set when the host emits FF kind=4 (SendDashboardSwitch).</summary>
-        public void NoteHostEmittedKind4(int slot)
+        public void NoteHostEmittedKind4(int slot, int page)
         {
             _lastEmittedKind4Slot = slot;
+            System.Threading.Interlocked.Exchange(ref _hostKind4UtcTicks, DateTime.UtcNow.Ticks);
+            _showingPage = page;
             _showingSlot = slot;
         }
 
@@ -71,6 +98,7 @@ namespace Azom.Telemetry.Display
             _lastEmittedKind4Slot = -1;
             _wheelReportedSlot = -1;
             _showingSlot = -1;
+            _showingPage = 0;
             _pendingSwitchSlot = -1;
             _pendingSwitchFromKind4 = false;
             _detectedSlotFieldA = -1;
@@ -167,6 +195,7 @@ namespace Azom.Telemetry.Display
             int prevSlot = _wheelReportedSlot;
             int prevShowing = _showingSlot;
             _wheelReportedSlot = slot;
+            if (slot != prevShowing) _showingPage = 0;
             _showingSlot = slot;
             MozaLog.Debug($"[AZOM] Wheel reported active dashboard slot={slot} (was {prevSlot})");
 
@@ -250,7 +279,29 @@ namespace Azom.Telemetry.Display
         /// </summary>
         public void TryAbsorbKind4Echo(byte[] chunkPayload, bool crcValid)
         {
-            if (!crcValid || !TryDecodeKind4Echo(chunkPayload, out int slot)) return;
+            if (!crcValid || !FfRecordReader.TryFindDashboardSwitch(chunkPayload, out int slot, out int page)) return;
+            int prevPage = _showingPage;
+            if (page != prevPage && slot == _showingSlot)
+            {
+                if (!IsPagePressPending
+                    && DateTime.UtcNow.Ticks - System.Threading.Interlocked.Read(ref _hostKind4UtcTicks)
+                       < HostEchoWindowMs * TimeSpan.TicksPerMillisecond)
+                {
+                    MozaLog.Debug($"[AZOM] device kind=4 slot={slot} page={page}: keeping page {prevPage}, just sent by us");
+                }
+                else
+                {
+                    // Page change within the dashboard on screen: same channels, nothing to re-bind.
+                    _showingPage = page;
+                    MozaLog.Debug($"[AZOM] device kind=4 slot={slot}: page {prevPage} → {page}");
+                    _sender.RaiseDevicePageChanged();
+                    if (slot != _lastEmittedKind4Slot) return;
+                }
+            }
+            else
+            {
+                _showingPage = page;
+            }
             if (slot != _lastEmittedKind4Slot)
             {
                 int prev = _wheelReportedSlot;
@@ -259,6 +310,7 @@ namespace Azom.Telemetry.Display
                 _showingSlot = slot;
                 MozaLog.Debug($"[AZOM] device kind=4 slot={slot} (not an echo; lastEmitted={_lastEmittedKind4Slot}, was {prev})");
                 FollowDeviceSwitch(slot, prev, prevShowing, deviceSentKind4: true);
+                if (_showingSlot != slot) _showingPage = prevPage;   // rolled back as out of range
                 return;
             }
             _sender.NotePostSwitchKind4Confirmed(slot);
@@ -267,33 +319,6 @@ namespace Azom.Telemetry.Display
             _wheelReportedSlot = slot;
             _showingSlot = slot;
             MozaLog.Debug($"[AZOM] kind=4 echo confirmed slot={slot} (was {prevSlot})");
-        }
-
-        /// <summary>Find a CRC-valid kind=4 FF record in a session-data chunk (4-byte
-        /// chunk CRC trailer included, as fed to <see cref="TryAbsorbType04Slot"/>)
-        /// whose chunk CRC the caller has already verified.</summary>
-        internal static bool TryDecodeKind4Echo(byte[] payload, out int slot)
-        {
-            slot = -1;
-            if (payload == null || payload.Length <= 4) return false;
-            int len = payload.Length - 4;
-
-            for (int at = 0; at < len; at++)
-            {
-                if (payload[at] != 0xFF) continue;
-                if (!FfRecordReader.TryParse(payload, at, len,
-                        out uint kind, out int valueOffset, out int valueLength, out _, out _))
-                    continue;
-                if (kind != SessionPropertyPushBuilder.DashSwitchField1 || valueLength != 8) continue;
-                uint s = (uint)(payload[valueOffset] | (payload[valueOffset + 1] << 8)
-                              | (payload[valueOffset + 2] << 16) | (payload[valueOffset + 3] << 24));
-                uint pad = (uint)(payload[valueOffset + 4] | (payload[valueOffset + 5] << 8)
-                                | (payload[valueOffset + 6] << 16) | (payload[valueOffset + 7] << 24));
-                if (pad != 0 || s > 255) continue;
-                slot = (int)s;
-                return true;
-            }
-            return false;
         }
     }
 }

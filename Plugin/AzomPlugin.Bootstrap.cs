@@ -922,6 +922,7 @@ namespace Azom
                 // its hot-reneg burst at the new slot; we just need to sync
                 // our profile state + UI to match what the wheel committed.
                 _telemetrySender.WheelInitiatedSwitch += _dashboardBindingCoordinator.OnWheelInitiatedSwitch;
+                _telemetrySender.DevicePageChanged += _dashboardBindingCoordinator.OnWheelPageChanged;
 
                 // Initialize dashboard cache for download-on-connect.
                 string cacheDir = System.IO.Path.Combine(
