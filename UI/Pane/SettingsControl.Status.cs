@@ -67,6 +67,7 @@ namespace Azom.UI
                 {
                     _statusDevices![i].Traffic.CopyFrom(report.Devices[i].Traffic, counter);
                     _statusDevices[i].BaseTelemetry.CopyFrom(report.Devices[i].BaseTelemetry);
+                    _statusDevices[i].Dashboard.CopyFrom(report.Devices[i].Dashboard);
                 }
             }
             if (!DeviceStatusRow.ListEquals(_statusOffline, report.Offline))
@@ -109,6 +110,19 @@ namespace Azom.UI
         {
             var tab = TabFor(row.Tab);
             if (IsTabShown(tab)) MainTabs.SelectedItem = tab;
+        }
+
+        // Also raised as the row follows the device: only an index other than the
+        // row's own is a pick.
+        private void StatusRowDashboard_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!(sender is ComboBox combo) || !(combo.DataContext is DeviceStatusRow row)) return;
+            int index = combo.SelectedIndex;
+            if (index < 0 || index == row.Dashboard.Selected) return;
+            DeviceStatusBuilder.SwitchDashboard(_plugin, row, index);
+            // Back to what the screen shows if the switch didn't go out.
+            row.Dashboard.CopyFrom(DeviceStatusBuilder.ReadDashboard(_plugin, row.Key));
+            combo.SetCurrentValue(ComboBox.SelectedIndexProperty, row.Dashboard.Selected);
         }
 
         // A row click is a press and release on the same row; its buttons take

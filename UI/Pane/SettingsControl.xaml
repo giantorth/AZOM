@@ -165,7 +165,7 @@
 
             <!-- Status tab row (UI/Status/DeviceStatus.cs DeviceStatusRow): product
                  render (slot kept empty when none ships), name, connection/firmware
-                 line, the wheelbase's motor temperature and torque, live traffic, actions,
+                 line, a screen's dashboard picker, the wheelbase's motor temperature and torque, live traffic, actions,
                  state, and problem text beneath. A child
                  is indented under the device it's reached through, with a connector
                  from the middle of the parent's picture slot (geometry:
@@ -233,6 +233,14 @@
                                                        TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
                                         </StackPanel>
+                                        <!-- Devices with a screen: the dashboard it shows; a pick switches it. -->
+                                        <ComboBox Width="190" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                  ToolTip="{x:Static res:Strings.TabHeader_Dashboard}"
+                                                  ItemsSource="{Binding Dashboards}"
+                                                  SelectedIndex="{Binding Dashboard.Selected, Mode=OneWay}"
+                                                  IsEnabled="{Binding Dashboard.CanSwitch}"
+                                                  SelectionChanged="StatusRowDashboard_Changed"
+                                                  Visibility="{Binding HasDashboards, Converter={StaticResource BoolToVisibility}}"/>
                                         <!-- Wheelbase only (DeviceStatusBaseTelemetry): motor temperature over
                                              the Base tab graph's 5 minutes, scaled to the motor's thermal limit,
                                              then |torque| over the traffic graph's minute, scaled to the rated

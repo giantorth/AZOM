@@ -294,11 +294,41 @@ namespace Azom.UI
     }
 
     /// <summary>
+    /// A screen row's dashboard on screen, and whether it can be switched now.
+    /// Kept out of row equality and copied in place, as <see cref="DeviceStatusTraffic"/>
+    /// is; the list it indexes is the row's <see cref="DeviceStatusRow.Dashboards"/>.
+    /// </summary>
+    internal sealed class DeviceStatusDashboard : INotifyPropertyChanged
+    {
+        /// <summary>Index into the row's dashboards; -1 while unknown.</summary>
+        public int Selected { get; private set; } = -1;
+        public bool CanSwitch { get; private set; }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public DeviceStatusDashboard() { }
+
+        public DeviceStatusDashboard(int selected, bool canSwitch)
+        {
+            Selected = selected;
+            CanSwitch = canSwitch;
+        }
+
+        public void CopyFrom(DeviceStatusDashboard other)
+        {
+            if (Selected != other.Selected) { Selected = other.Selected; Raise(nameof(Selected)); }
+            if (CanSwitch != other.CanSwitch) { CanSwitch = other.CanSwitch; Raise(nameof(CanSwitch)); }
+        }
+
+        private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    /// <summary>
     /// One line of the Status tab, in tree order: a device's children follow it,
     /// one <see cref="Depth"/> deeper. Immutable apart from <see cref="CanOpenSettings"/>,
     /// which the host sets from its tab visibility before diffing, and
-    /// <see cref="Traffic"/> and <see cref="BaseTelemetry"/>, which it updates in
-    /// place; equality covers every other field so an unchanged list skips the re-render.
+    /// <see cref="Traffic"/>, <see cref="BaseTelemetry"/> and <see cref="Dashboard"/>,
+    /// which it updates in place; equality covers every other field so an unchanged list skips the re-render.
     /// </summary>
     internal sealed class DeviceStatusRow : IEquatable<DeviceStatusRow>
     {
@@ -326,6 +356,13 @@ namespace Azom.UI
 
         /// <summary>Wheelbase row only (inactive elsewhere); own holder, as <see cref="Traffic"/>.</summary>
         public DeviceStatusBaseTelemetry BaseTelemetry { get; }
+
+        /// <summary>The dashboards a device with a screen can show, in slot order; empty elsewhere.</summary>
+        public IReadOnlyList<string> Dashboards { get; }
+        public bool HasDashboards => Dashboards.Count != 0;
+
+        /// <summary>Own holder, as <see cref="Traffic"/>.</summary>
+        public DeviceStatusDashboard Dashboard { get; }
 
         public DeviceStatusSeverity Severity => SeverityOf(State);
 
@@ -367,7 +404,8 @@ namespace Azom.UI
         public DeviceStatusRow(string key, string name, string detail, DeviceStatusState state, string stateText,
             IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null,
             int depth = 0, bool isLastChild = false, string? thumbnailKey = null, DeviceStatusTraffic? traffic = null,
-            DeviceStatusBaseTelemetry? baseTelemetry = null)
+            DeviceStatusBaseTelemetry? baseTelemetry = null, IReadOnlyList<string>? dashboards = null,
+            DeviceStatusDashboard? dashboard = null)
         {
             Key = key ?? "";
             Name = name ?? "";
@@ -383,6 +421,8 @@ namespace Azom.UI
             ThumbnailKey = thumbnailKey ?? "";
             Traffic = traffic ?? new DeviceStatusTraffic();
             BaseTelemetry = baseTelemetry ?? new DeviceStatusBaseTelemetry();
+            Dashboards = dashboards ?? Array.Empty<string>();
+            Dashboard = dashboard ?? new DeviceStatusDashboard();
         }
 
         public static DeviceStatusSeverity SeverityOf(DeviceStatusState state)
@@ -416,10 +456,18 @@ namespace Azom.UI
                   && IsLastChild == other.IsLastChild
                   && string.Equals(ThumbnailKey, other.ThumbnailKey, StringComparison.Ordinal)
                   && CanOpenSettings == other.CanOpenSettings
-                  && Messages.Count == other.Messages.Count))
+                  && SameTexts(Messages, other.Messages)
+                  && SameTexts(Dashboards, other.Dashboards)))
                 return false;
-            for (int i = 0; i < Messages.Count; i++)
-                if (!string.Equals(Messages[i], other.Messages[i], StringComparison.Ordinal)) return false;
+            return true;
+        }
+
+        private static bool SameTexts(IReadOnlyList<string> a, IReadOnlyList<string> b)
+        {
+            if (ReferenceEquals(a, b)) return true;
+            if (a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++)
+                if (!string.Equals(a[i], b[i], StringComparison.Ordinal)) return false;
             return true;
         }
 

@@ -6,6 +6,8 @@ using Azom.Devices.Extensions;
 using Azom.Devices.MBooster;
 using Azom.Protocol;
 using Azom.Resources;
+using Azom.Telemetry;
+using Azom.Telemetry.Display;
 
 namespace Azom.UI
 {
@@ -61,6 +63,8 @@ namespace Azom.UI
             public byte[]? TrafficIds;
             public DeviceStatusTraffic? TrafficView;
             public DeviceStatusBaseTelemetry? BaseTelemetryView;
+            public IReadOnlyList<string>? Dashboards;
+            public DeviceStatusDashboard? DashboardView;
 
             public Draft(string key, string name, MozaDeviceCategory category, string? coverKey = null)
             {
@@ -89,7 +93,8 @@ namespace Azom.UI
                 parts.AddRange(DetailParts);
                 return new DeviceStatusRow(Key, Name, string.Join(Separator, parts), State, StateText(State),
                     Messages.ToArray(), Identity, Tab, SimHubInstance, depth, isLastChild,
-                    Art ?? DeviceThumbnails.KeyFor(Identity), TrafficView, BaseTelemetryView);
+                    Art ?? DeviceThumbnails.KeyFor(Identity), TrafficView, BaseTelemetryView,
+                    Dashboards, DashboardView);
             }
         }
 
@@ -107,6 +112,7 @@ namespace Azom.UI
             {
                 AttachTraffic(plugin, rows);
                 AttachBaseTelemetry(plugin, rows);
+                AttachDashboards(plugin, rows);
             }
 
             var simHub = includeSimHubDevices ? TryReadSimHubDevices(plugin) : null;
@@ -192,10 +198,8 @@ namespace Azom.UI
 
             if (plugin.IsDashDetected)
             {
-                // A USB dash is always a CM2; a bridged one is whichever the CM1
-                // discriminator settled on.
                 bool usb = plugin.DashboardUsbConnected;
-                bool cm1 = !usb && plugin.DashIsCm1;
+                bool cm1 = IsCm1Row(plugin);
                 rows.Add(new Draft(DeviceStatusKeys.Dash,
                         WithoutBrand(cm1 ? DeviceDefinitionDeployer.DashCm1DeviceName : DeviceDefinitionDeployer.DashCm2DeviceName),
                         MozaDeviceCategory.Dashboard)
@@ -392,6 +396,10 @@ namespace Azom.UI
                 default: return null;
             }
         }
+
+        // A USB dash is always a CM2; a bridged one is whichever the CM1
+        // discriminator settled on.
+        private static bool IsCm1Row(AzomPlugin plugin) => !plugin.DashboardUsbConnected && plugin.DashIsCm1;
 
         // ===== USB ports nothing accounts for =====
 
@@ -700,6 +708,91 @@ namespace Azom.UI
                     data.LiveTorqueNm, data.LiveTorquePeakNm);
                 return;
             }
+        }
+
+        // ===== Dashboards =====
+
+        // The FSR V1 and CM1 show fixed built-in pages.
+        private static readonly string[] Fsr1Pages = PageNames(Fsr1DisplayEmitter.MaxDashboardIndex + 1);
+        private static readonly string[] Cm1Pages =
+            PageNames(Cm1DisplayEmitter.MaxDashboardIndex - Cm1DisplayEmitter.MinDashboardIndex + 1);
+
+        private static string[] PageNames(int count)
+        {
+            var names = new string[count];
+            for (int i = 0; i < count; i++) names[i] = $"Dashboard {i + 1}";
+            return names;
+        }
+
+        private static void AttachDashboards(AzomPlugin plugin, List<Draft> rows)
+        {
+            foreach (var r in rows)
+            {
+                if (r.Key != DeviceStatusKeys.Wheel && r.Key != DeviceStatusKeys.Dash) continue;
+                r.Dashboards = DashboardsOf(plugin, r.Key);
+                r.DashboardView = ReadDashboard(plugin, r.Key);
+            }
+        }
+
+        /// <summary>The dashboards the wheel or dash row's screen offers, in slot order.</summary>
+        private static IReadOnlyList<string> DashboardsOf(AzomPlugin plugin, string key)
+        {
+            bool dash = key == DeviceStatusKeys.Dash;
+            if (dash && IsCm1Row(plugin)) return Cm1Pages;
+            if (!dash && plugin.IsFsr1DisplayWheel) return Fsr1Pages;
+            if (!dash && !plugin.ShouldDriveDashboard()) return Array.Empty<string>();
+            var sender = dash ? plugin.ActiveCm2Sender : plugin.TelemetrySender;
+            return sender?.WheelState?.ConfigJsonList ?? Array.Empty<string>();
+        }
+
+        /// <summary>What that screen shows now (an idle dashboard included), and whether a switch would go out.</summary>
+        public static DeviceStatusDashboard ReadDashboard(AzomPlugin plugin, string key)
+        {
+            bool dash = key == DeviceStatusKeys.Dash;
+            if (dash && IsCm1Row(plugin))
+                return new DeviceStatusDashboard(
+                    plugin.GetActiveCm1Index() - Cm1DisplayEmitter.MinDashboardIndex, plugin.IsCm1DriverRunning);
+            if (!dash && plugin.IsFsr1DisplayWheel)
+                return new DeviceStatusDashboard(plugin.GetActiveFsr1Index(), plugin.IsFsr1DriverRunning);
+
+            var names = DashboardsOf(plugin, key);
+            TelemetrySender? sender = dash ? plugin.ActiveCm2Sender : plugin.TelemetrySender;
+            int slot = sender?.ShowingSlot ?? -1;
+            if (slot < 0 || slot >= names.Count)
+            {
+                // Not reported yet: the saved pick.
+                string saved = dash ? plugin.ActiveCm2DashboardName : plugin.ActiveTelemetryProfileName;
+                slot = -1;
+                for (int i = 0; i < names.Count && slot < 0; i++)
+                    if (string.Equals(names[i], saved, StringComparison.OrdinalIgnoreCase)) slot = i;
+            }
+            return new DeviceStatusDashboard(slot,
+                sender != null && sender.CanSendDashboardSwitch && !plugin.IsPendingDashboardApply(dash));
+        }
+
+        /// <summary>Switch the row's screen to a dashboard of its list, as the device page's list does.</summary>
+        public static void SwitchDashboard(AzomPlugin plugin, DeviceStatusRow row, int index)
+        {
+            // The device's list may have changed since the row was built.
+            var names = DashboardsOf(plugin, row.Key);
+            if (index < 0 || index >= names.Count || index >= row.Dashboards.Count
+                || !string.Equals(names[index], row.Dashboards[index], StringComparison.Ordinal)) return;
+
+            if (row.Key == DeviceStatusKeys.Dash)
+            {
+                if (IsCm1Row(plugin))
+                {
+                    plugin.SetActiveCm1Index(index + Cm1DisplayEmitter.MinDashboardIndex, sendToWheel: true);
+                    return;
+                }
+                plugin.ActiveCm2DashboardName = names[index];
+                plugin.SaveSettings();
+                plugin.OnCm2DashboardSwitched((uint)index);
+            }
+            else if (plugin.IsFsr1DisplayWheel)
+                plugin.SetActiveFsr1Index(index, sendToWheel: true);
+            else
+                plugin.SwitchWheelDashboardTo((uint)index, names[index]);
         }
 
         // ===== Problems =====

@@ -7,6 +7,7 @@ All notable changes to the AZOM plugin are documented here.
 ## Highlights
 
 - **Status tab;** every MOZA device with its picture, state, live graphs and what it still needs, with one-click adding to SimHub and shortcuts to its settings.
+- **Dashboard picker on the Status tab;** shows and switches the dashboard on the wheel's and dash's screens.
 - **Update firmware from the Status tab;** opens MOZA's firmware tool from the Pit House install (stable or beta), releasing every MOZA device until it closes.
 - **Multiple wheels of the same model;** each is recognised by serial number and gets its own SimHub device, LED effects, profiles and Control Mapper mappings (Options › Wheels).
 - **Share dashboards as one file;** export and import a `.azomdash` with the dashboard, its images and channel mappings.
