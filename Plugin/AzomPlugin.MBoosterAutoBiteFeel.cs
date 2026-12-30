@@ -22,7 +22,8 @@ namespace Azom
     /// curve stays.
     ///
     /// The data thread keeps the unit on the right curve as the game, vehicle,
-    /// calibration or mapping changes, writing only while the clutch is released.
+    /// calibration or mapping changes, writing only while the clutch is released,
+    /// except when calibration is switched: that writes at once.
     ///
     /// Manual goes the other way for the clutch effects: its bite point in
     /// travel, through the mapping into output, then for a source other than
@@ -41,8 +42,6 @@ namespace Azom
         private const int MapHistorySize = 64;
         private static readonly TimeSpan MapSaveInterval = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan AutoBiteCheckInterval = TimeSpan.FromMilliseconds(250);
-        // A queued push still not on the unit after this is queued again.
-        private static readonly TimeSpan AutoBiteRequeueAfter = TimeSpan.FromSeconds(2);
         // Clutch travel (%) below which the pedal counts as released.
         private const double AutoBiteRestPct = 5.0;
 
@@ -56,7 +55,6 @@ namespace Azom
         private bool _mapDirty;
         private DateTime _mapSavedAt;
         private DateTime _autoBiteCheckedAt;
-        private DateTime _autoBiteQueuedAt;
         // ClutchCalibrationOn as of the last tick.
         private bool _calibrationWasOn;
         // Calibrating, but the pedal hasn't been sent the Linear curve yet.
@@ -287,7 +285,8 @@ namespace Azom
         // Push the resolved curve when it differs from what the unit was last
         // sent — the automatic one, or the stored one once the bite point is
         // gone — while the clutch is released. Turning the option off is the
-        // UI's to push. Calibration's Linear curve goes on and comes off here.
+        // UI's to push. Calibration's Linear curve goes on and comes off here,
+        // wherever the clutch is.
         private void KeepAutoBiteFeelPushed(MBoosterDeviceController c, int axis, double pedalPct)
         {
             var now = DateTime.UtcNow;
@@ -297,8 +296,10 @@ namespace Azom
                 _calibrationWasOn = calibrating;
                 _calibrationFeelPending = calibrating;
                 _calibrationFeelRestore = !calibrating;
-                _autoBiteCheckedAt = _autoBiteQueuedAt = default;
+                _autoBiteCheckedAt = default;
             }
+            // Before the interval, so the first released tick is checked.
+            if (pedalPct >= AutoBiteRestPct && !_calibrationFeelPending && !_calibrationFeelRestore) return;
             if (now - _autoBiteCheckedAt < AutoBiteCheckInterval) return;
             _autoBiteCheckedAt = now;
             if (!IsMBoosterSettingsResolved(c)) return;
@@ -307,29 +308,26 @@ namespace Azom
             if (cfg == null || (cfg.AutoBiteFeel?.Enabled != true && !calibrating && !_calibrationFeelRestore)) return;
             if (!c.OwnsSingletonRegisters(axis) || !c.TryCalibDeviceForAxis(axis, out byte dev)) return;
             bool auto = ResolveMBoosterFeelCurve(cfg, c, axis, out double dz, out double mf, out var y, out var x, out float endY);
-            if (!FeelPushAllowed(MBoosterFeelPushGuard.IfSetOrSent, auto, cfg, c, dev)) return;
+            if (!FeelPushAllowed(MBoosterFeelPushGuard.IfSetOrSent, auto, cfg, c, dev))
+            {
+                _calibrationFeelRestore = false;
+                return;
+            }
             if (c.IsFeelCurvePushed(dev, dz, mf, y, x, endY))
             {
                 _calibrationFeelPending = _calibrationFeelRestore = false;
                 return;
             }
-            if (pedalPct >= AutoBiteRestPct || now - _autoBiteQueuedAt < AutoBiteRequeueAfter) return;
+            // An edit still settling pushes the resolved curve itself.
+            if (c.IsCalibWritePending(MBoosterDeviceController.FeelCurveWriteKey(dev))) return;
 
-            _autoBiteQueuedAt = now;
             MozaLog.Info(calibrating ? "[AZOM/mBooster] Clutch feel curve: linear for calibration"
                 : !auto ? "[AZOM/mBooster] Clutch feel curve: stored curve"
                 : cfg.AutoBiteFeel?.IsManual == true
                     ? $"[AZOM/mBooster] Clutch feel curve: Manual bite point at {AutoBiteTravelPct(cfg, c, axis):F0}% travel"
                     : $"[AZOM/mBooster] Clutch feel curve: bite point at {ClutchBiteOutputPct:F1}% output, {ClutchBiteTravelPct(cfg, c, axis):F1}% travel");
-            // Resolved again when it runs, after the coalescing delay; skipped if
-            // the clutch has been pressed since.
-            c.QueueCalibWrite($"{dev:x2}:feel-curve", () =>
-            {
-                if (c.AxisPedalPosition(axis) * 100.0 >= AutoBiteRestPct) return;
-                var cfgNow = MozaMBoosterRegistry.PeekPedalConfig(c.CurrentSettings, axis, c.SoleConnectedAxis())
-                             ?? new MBoosterPedalSettings();
-                PushResolvedFeelCurve(cfgNow, c, axis, dev, guard: MBoosterFeelPushGuard.IfSetOrSent);
-            });
+            c.PushFeelCurveResync(dz, mf, y, x, endY, dev);
+            _calibrationFeelPending = _calibrationFeelRestore = false;
         }
     }
 }

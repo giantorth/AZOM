@@ -141,7 +141,7 @@ namespace Azom.UI
             if (!controller.TryCalibDeviceForAxis(axisIndex, out byte dev)) return;
             // Resolved when the coalesced write runs: the automatic bite point
             // curve when it applies, else the stored one.
-            controller.QueueCalibWrite($"{dev:x2}:feel-curve", () =>
+            controller.QueueCalibWrite(MBoosterDeviceController.FeelCurveWriteKey(dev), () =>
                 plugin.PushResolvedFeelCurve(s, controller, axisIndex, dev, guard: guard));
         }
 

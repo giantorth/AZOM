@@ -2939,6 +2939,15 @@ namespace Azom.Devices.MBooster
             }
         }
 
+        /// <summary>The <see cref="QueueCalibWrite"/> key of a unit's feel curve.</summary>
+        internal static string FeelCurveWriteKey(byte device) => $"{device:x2}:feel-curve";
+
+        /// <summary>A write under <paramref name="key"/> is still parked.</summary>
+        internal bool IsCalibWritePending(string key)
+        {
+            lock (_pendingCalibLock) return _pendingCalibWrites.ContainsKey(key);
+        }
+
         private void FlushPendingCalibWrites()
         {
             Action[] due;

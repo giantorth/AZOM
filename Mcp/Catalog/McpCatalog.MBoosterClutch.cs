@@ -51,7 +51,7 @@ namespace Azom.Mcp
                     changed(s);
                     // The common apply leaves the automatic curve on the pedal when the profile stores none.
                     if (live && next == off && c.TryCalibDeviceForAxis(axis, out byte dev))
-                        c.QueueCalibWrite($"{dev:x2}:feel-curve", () => _plugin.PushResolvedFeelCurve(s, c, axis, dev, guard: MBoosterFeelPushGuard.IfSetOrSent));
+                        c.QueueCalibWrite(MBoosterDeviceController.FeelCurveWriteKey(dev), () => _plugin.PushResolvedFeelCurve(s, c, axis, dev, guard: MBoosterFeelPushGuard.IfSetOrSent));
                 },
             });
 
