@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using Azom.Protocol;
 using Azom.Telemetry;
 using Azom.Telemetry.Dashboard;
 using Azom.UI;
@@ -107,9 +108,20 @@ namespace Azom.Mcp
                     + "{\"do\":\"add\",\"in\":1,\"elements\":[{\"type\":\"Text\",\"name\":\"Gear\",\"x\":300,\"y\":20,\"w\":180,\"h\":200,\"text\":\"N\",\"size\":160,\"bind\":{\"text\":{\"value\":\"v1/gameData/Gear\",\"format\":\"gear\"}}}]}\n"
                     + "{\"do\":\"set\",\"ids\":[4,5],\"to\":{\"color\":\"#FFE04C\"}}  {\"do\":\"remove\",\"ids\":[6]}  {\"do\":\"move\",\"ids\":[7],\"in\":1,\"before\":4}  "
                     + "{\"do\":\"copy\",\"ids\":[8],\"from\":\"Other dashboard\",\"in\":1,\"to\":{\"x\":10}}\n"
-                    + "in is the id of a page or Layer (0 for a new page, type Screen). A later element covers an earlier one; before puts it under that one.",
+                    + "in is the id of a page or Layer (0 for a new page, type Screen). A later element covers an earlier one; before puts it under that one. "
+                    + "Use one Image for artwork (add_dashboard_image), never many shapes: too many elements exceed the screen's memory.",
                 InputSchema = McpContent.Schema(("name", "string", NameArg, true), ("changes", "array", "The changes, in order.", true)),
                 Run = a => Edit(McpContent.Needed(a, "name"), a["changes"] as JArray ?? throw new McpToolException("changes needs a list.")),
+            },
+            new McpTool
+            {
+                Name = "add_dashboard_image", Title = "Add an image to a dashboard", ReadOnly = false,
+                Description = "Store a PNG or JPEG with a dashboard that was created here, for Image elements. The answer has the src to give the element with edit_dashboard; nothing shows it until then. "
+                    + "Make the image as large as its element, PNG when it needs transparency. Give file or data: file when you can save one to an image folder, data only for very small images.",
+                InputSchema = McpContent.Schema(("name", "string", NameArg, true),
+                    ("file", "string", "Full path of the image, in one of the image_folders of list_dashboards or a folder in them.", false),
+                    ("data", "string", "The image itself, as base64.", false)),
+                Run = a => AddImage(McpContent.Needed(a, "name"), McpContent.Text(a, "file"), McpContent.Text(a, "data")),
             },
             new McpTool
             {
@@ -249,6 +261,7 @@ namespace Azom.Mcp
                 ["library"] = library,
                 ["note"] = "Only dashboards marked editable can be changed here; create_dashboard with copy_of makes an editable copy of another.",
             };
+            result["image_folders"] = new JArray(ImageFolders());
             if (screens.Count == 0) result["no_screen"] = "No screen that takes dashboards is connected.";
             if (!DashboardPreviewRenderer.IsAvailable) result["no_preview"] = "preview_dashboard needs MOZA Pit House, which isn't installed.";
             return result;
@@ -381,6 +394,65 @@ namespace Azom.Mcp
             }
         }
 
+        private JToken AddImage(string name, string? file, string? data)
+        {
+            NeedOurs(name);
+            if ((file == null) == (data == null)) throw new McpToolException("Give either file or data.");
+            var picture = data != null ? DashboardPicture.FromBase64(data) : DashboardPicture.Read(ImageFile(file!));
+            lock (s_files)
+            {
+                var doc = Open(name);
+                string? warning = picture.CheckSize(doc.Width, doc.Height);
+                string to = ImagePath(name, picture.FileName);
+                if (!File.Exists(to))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    File.WriteAllBytes(to, picture.Bytes);
+                }
+                MozaLog.Info($"[AZOM/Mcp] Image {picture.FileName} added to dashboard '{name}'");
+                var result = new JObject { ["src"] = picture.Src, ["size"] = $"{picture.Width}x{picture.Height}", ["kilobytes"] = (picture.Bytes.Length + 1023) / 1024 };
+                if (warning != null) result["warnings"] = new JArray(warning);
+                result["next"] = "Give it to an element of type Image as src, with edit_dashboard.";
+                return result;
+            }
+        }
+
+        /// <summary>As the app writes files: under Wine it runs outside, so it needs the unix path.</summary>
+        private string[] ImageFolders() => _plugin.DashboardLibraryFolders().Select(f => WineHost.IsWine ? WineHost.ToUnixPath(f) ?? f : f).ToArray();
+
+        /// <summary>Only from the dashboard library's folders. Everything else is refused before
+        /// the disk is asked, so the answer doesn't tell whether a file exists. A network path
+        /// isn't even resolved: that would send the user's Windows sign-in to its server.</summary>
+        private byte[] ImageFile(string path)
+        {
+            path = DosPath(path);
+            bool onDrive = path.Length > 3 && char.IsLetter(path[0]) && path[1] == ':' && (path[2] == '\\' || path[2] == '/');
+            try
+            {
+                if (!onDrive || !DashboardPicture.IsIn(path, _plugin.DashboardLibraryFolders()))
+                    throw new McpToolException("Images are only read from the dashboard folders and what is in them. Save it in one of these: " + string.Join(", ", ImageFolders()));
+                var info = new FileInfo(path);
+                if (!info.Exists) throw new McpToolException("There is no such file.");
+                if (info.Length > ShareBundleFormat.MaxImageBytes) throw new McpToolException($"The image is larger than {ShareBundleFormat.MaxImageBytes / 1024 / 1024} MB.");
+                return File.ReadAllBytes(path);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException)
+            {
+                throw new McpToolException("The file can't be read: " + ex.Message);
+            }
+        }
+
+        private static string DosPath(string path)
+        {
+            if (path[0] != '/' || path.StartsWith("//", StringComparison.Ordinal)) return path;
+            if (WineHost.PrefixRoot is string prefix)
+                foreach (var c in new[] { "/drive_c/", "/dosdevices/c:/" })
+                    if (path.StartsWith(prefix + c, StringComparison.Ordinal)) return @"C:\" + path.Substring((prefix + c).Length).Replace('/', '\\');
+            return WineHost.UnixPath(path) ?? path;
+        }
+
+        private static string ImagePath(string name, string fileName) => Path.Combine(FolderOf(name), "Resource", "MD5", fileName);
+
         private JToken Restore(string name, int? version)
         {
             NeedOurs(name);
@@ -411,7 +483,7 @@ namespace Azom.Mcp
             foreach (var folder in folders.Distinct())
                 foreach (var image in DashboardImageResolver.Resolve(text, folder))
                 {
-                    string to = Path.Combine(FolderOf(name), "Resource", "MD5", image.FileName);
+                    string to = ImagePath(name, image.FileName);
                     if (image.Path == null || File.Exists(to)) continue;
                     Directory.CreateDirectory(Path.GetDirectoryName(to)!);
                     File.Copy(image.Path, to);

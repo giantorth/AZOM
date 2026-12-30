@@ -140,6 +140,46 @@ namespace UnitTests
             Assert.Equal(3, DashboardCheck.Run(d, null, false).Count, "hidden layer");
         }
 
+        public static void TestPictures()
+        {
+            const string dot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+            static string Says(Action a)
+            {
+                try { a(); }
+                catch (McpToolException ex) { return ex.Message; }
+                return "";
+            }
+            var p = DashboardPicture.FromBase64("data:image/png;base64," + dot);
+            Assert.Equal((1, 1), (p.Width, p.Height), "png size");
+            Assert.True(DashboardElements.Image.IsMatch(p.Src) && p.Src.EndsWith(".png"), p.Src);
+            Assert.True(p.CheckSize(780, 248) == null, "fits");
+
+            var bytes = Convert.FromBase64String(dot);
+            Assert.True(Says(() => DashboardPicture.Read(bytes.Take(bytes.Length - 12).ToArray())).Contains("not complete"), "cut off");
+            bytes[45] ^= 1;
+            Assert.True(Says(() => DashboardPicture.Read(bytes)).Contains("damaged"), "damaged");
+            Assert.True(Says(() => DashboardPicture.FromBase64("?")).Contains("base64"), "base64");
+            Assert.True(Says(() => DashboardPicture.Read(new byte[] { 0x4D, 0x5A, 0, 0 })).Contains("PNG or a JPEG"), "other type");
+
+            static byte[] Jpeg(int w, int h) => new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 2, 0xFF, 0xC2, 0, 8, 8, (byte)(h >> 8), (byte)h, (byte)(w >> 8), (byte)w, 0, 0xFF, 0xD9 };
+            var j = DashboardPicture.Read(Jpeg(2340, 744));
+            Assert.Equal((2340, 744), (j.Width, j.Height), "jpeg size");
+            Assert.True(j.CheckSize(780, 248)!.Contains("only costs memory"), "larger than the dashboard");
+            Assert.True(Says(() => DashboardPicture.Read(Jpeg(2341, 744)).CheckSize(780, 248)).Contains("Nothing was added"), "too large");
+        }
+
+        public static void TestPictureFolders()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "dashes"), sub = Path.Combine(root, "A", "Resource");
+            var folders = new[] { Path.Combine(Path.GetTempPath(), "other"), root + Path.DirectorySeparatorChar };
+            Assert.True(DashboardPicture.IsIn(Path.Combine(root, "a.png"), folders), "in it");
+            Assert.True(DashboardPicture.IsIn(Path.Combine(sub, "a.png"), folders), "below");
+            Assert.True(DashboardPicture.IsIn(Path.Combine(sub, "..", "a.png"), folders), "up, but still in it");
+            Assert.True(!DashboardPicture.IsIn(Path.Combine(root, "..", "a.png"), folders), "up and out");
+            Assert.True(!DashboardPicture.IsIn(root + "2" + Path.DirectorySeparatorChar + "a.png", folders), "same start");
+            Assert.True(!DashboardPicture.IsIn(Path.Combine(root, "a.png"), new string[0]), "no folders");
+        }
+
         /// <summary>MZDASH_DIR=folder: every real dashboard reads, and what is read can be added again.</summary>
         public static void TestRealDashboards()
         {
@@ -170,6 +210,15 @@ namespace UnitTests
                 }
             }
             Console.WriteLine($"  {files} files, {elements} elements, {warned} warnings");
+            int pictures = 0;
+            foreach (var file in dir.Split(':').SelectMany(x => Directory.GetFiles(x, "*", SearchOption.AllDirectories)).Where(f => DashboardElements.Image.IsMatch(f.Replace('\\', '/'))))
+                try
+                {
+                    DashboardPicture.Read(File.ReadAllBytes(file));
+                    pictures++;
+                }
+                catch (McpToolException ex) { Console.WriteLine($"  {Path.GetFileName(file)}: {ex.Message}"); }
+            Console.WriteLine($"  {pictures} images");
         }
     }
 }

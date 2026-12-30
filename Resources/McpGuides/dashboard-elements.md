@@ -33,7 +33,7 @@ Colours are "#RRGGBB" or "#AARRGGBB" (transparency first), or "transparent". A b
 
 **Ellipse**: background, border and border_color draw the ellipse itself.
 
-**Image**: src, an image as "MD5/....png", stretched to the box. Only images of existing dashboards can be used: copy the element from there with copy, or use its src after copying one. Prefer shapes and text.
+**Image**: src, an image as "MD5/....png", stretched to the box. `add_dashboard_image` adds one and gives its src. For an image of another dashboard, copy the element from there with copy; after that its src can be used here too. Prefer one Image to an object made of many shapes: every element takes memory on the screen.
 
 **LinearGauge**, a bar: value, min, max, color, grows (right, left, up, down, sideways, up_and_down). The background is the empty part. linearGauge.alternateStyle.useAlternateStyle switches to linearGauge.alternateStyle.gaugeColor.
 

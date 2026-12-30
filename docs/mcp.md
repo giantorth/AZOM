@@ -18,7 +18,7 @@ No certificate is involved: the server speaks plain HTTP and is only reachable f
 | Kind | Names |
 |---|---|
 | Read | `get_status`, `get_guide`, `describe_settings`, `find_properties`, `list_profiles`, `get_profile`, `compare_profiles`, `list_changes`, `list_dashboards`, `read_dashboard`, `find_channels`, `preview_dashboard` |
-| Change | `create_profile`, `rename_profile`, `switch_profile`, `change_settings`, `undo_change`, `create_dashboard`, `edit_dashboard`, `restore_dashboard`, `upload_dashboard` |
+| Change | `create_profile`, `rename_profile`, `switch_profile`, `change_settings`, `undo_change`, `create_dashboard`, `edit_dashboard`, `add_dashboard_image`, `restore_dashboard`, `upload_dashboard` |
 | Prompts | `tune_ffb`, `game_profile`, `make_dashboard`, `explain_settings` |
 | Resources | `azom://guide/<topic>`, `azom://online-guides` |
 
@@ -28,12 +28,13 @@ No certificate is involved: the server speaks plain HTTP and is only reachable f
 
 - `create_dashboard` makes an empty dashboard for a screen or copies one from the library into `%LOCALAPPDATA%\MozaSimHubPlugin\SharedDashboards\<name>`, with a marker file (`azom-mcp.json`). Only dashboards with the marker can be edited; all others are read and copied.
 - `edit_dashboard` takes a list of changes (add, set, remove, move, copy) by element id. A call is all or nothing. It returns warnings, for example for text that doesn't fit its box, and channels that nothing feeds.
+- `add_dashboard_image` takes a PNG or JPEG as a path on the PC or as base64 and stores it in the dashboard's `Resource/MD5`, named by its hash. A path has to be in one of the dashboard library's folders (`DashboardLibraryFolders`: Pit House's copy for the wheel, Studio's projects, the shared dashboards, the custom folder) or below; `list_dashboards` gives them as `image_folders`, under Wine as unix paths. Anything else is refused without looking whether it exists, and network paths always, since opening one sends the Windows sign-in to that server. It refuses incomplete files, more than 4 MB, and more than three times the dashboard's width or height (the largest image seen on a wheel is 2340x744 on 780x248). As base64 the 2 MB limit on a request comes first.
 - The last 30 versions are in `%LOCALAPPDATA%\MozaSimHubPlugin\DashboardVersions\<name>`, for `restore_dashboard`.
 - `preview_dashboard` returns the pages as PNG, rendered by Dashboard Studio ([dashboard-studio.md](dashboard-studio.md)); it needs Pit House.
 - `upload_dashboard` refuses a dashboard for another size or outline and more than 817 elements. It waits up to 38 s, then answers with the progress; the next call follows the same upload. It shows the dashboard through the setting `wheel_screen.dashboard` or `dash.dashboard`, so that can be undone. If that dashboard is already showing, the switch is sent again, and the wheel draws the new version (checked on a CS Pro, 2026-12-29).
 - What the AI knows about design and format is in `Resources/McpGuides/dashboard-design.md` and `dashboard-elements.md`. The sizes, fonts and idioms in them come from `tools/mzdash-survey.py` over Pit House's dashboards and the community ones.
 
-Not available over MCP: deleting dashboards on the PC or the device, adding image files, firmware updates, calibration, raw serial commands, file paths, bug reports, deleting profiles, saving or deleting LFE presets, picking the controller axis for the clutch source, switching the haptics source, and the plugin options for language, default tab, connection, updates, several wheels of one model, and the SDK, UDP and MCP servers.
+Not available over MCP: deleting dashboards on the PC or the device, firmware updates, calibration, raw serial commands, settings that are file paths, bug reports, deleting profiles, saving or deleting LFE presets, picking the controller axis for the clutch source, switching the haptics source, and the plugin options for language, default tab, connection, updates, several wheels of one model, and the SDK, UDP and MCP servers.
 
 ## Security
 

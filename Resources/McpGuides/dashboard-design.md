@@ -8,7 +8,7 @@ A dashboard is a picture of a fixed size with elements on it. Each element has a
 2. Know what the user wants: what they drive, which values matter, the style. Ask if they haven't said. "Like X, but ..." is a copy of X; anything else starts empty.
 3. `create_dashboard`. Dashboards from Dashboard Studio, Pit House or the catalog are never changed: `copy_of` makes a copy to edit.
 4. `find_channels` for every value you plan to show. Don't guess channel names.
-5. `edit_dashboard`, block by block: background and boxes, then values, then bars and warnings. Read `dashboard-elements` first for the properties.
+5. `edit_dashboard`, block by block: background and boxes, then values, then bars and warnings. Artwork is one Image, not many shapes (see Images, not piles of shapes). Read `dashboard-elements` first for the properties.
 6. Read the warnings in the answer, and look at `preview_dashboard`. Fix what is cut off, crowded or misaligned, and look again.
 7. Tell the user what is on it. When they agree, `upload_dashboard`: it sends it and shows it.
 
@@ -37,9 +37,22 @@ Font sizes are pixels. The sizes are the usual ones (smallest to largest) in MOZ
 - One thing dominates: usually the gear in the middle, with speed near it. Then what is watched every lap: delta, lap times. Settings (TC, ABS, brake bias, map) and tyres are small and at the sides.
 - On 780x248 three columns work well: left lap times or tyres, middle gear, right delta, fuel and settings. Put the RPM bar across the whole top, 15 to 30 high.
 - Use a grid: the same gaps (4 to 10) and box sizes, edges in line. Work out the numbers before adding.
-- 40 to 120 elements are normal, on one or two pages. A typical second page has tyres, fuel or lap details.
-- The limit is 817 elements. More is refused: it can lock a wheel up.
+- Use as few elements as the job needs; every one takes memory on the screen, on all pages together. 40 to 120 are normal, on one or two pages. A typical second page has tyres, fuel or lap details.
+- 817 elements is where the upload is refused, because more can lock a wheel up. It is not a target: a dashboard below it can still be too much for the screen.
 - Each value gets a short label (GEAR, LAST, TC) in a smaller, dimmer font than the value.
+
+## Images, not piles of shapes
+
+Never build a picture out of many elements: that is how a dashboard gets over the screen's memory limit. Anything that is drawn and doesn't change is one Image: textures, rust, scratches, bolts, hazard stripes, logos, icons, car outlines, gauge faces with their ticks, decorated frames.
+
+- Put all fixed artwork of a page in one background Image where you can, with the live elements on top.
+- Elements are for what changes: values, bars, needles, warnings. A plain box or line is still one Rectangle.
+- A picture with two states is two Images with visible bound, not a set of shapes that change colour.
+- About to add more than three or four shapes for one object? Stop and use an Image.
+- `add_dashboard_image` stores a PNG or JPEG with the dashboard and gives the src for the Image element. If you can run code, draw the picture with it, save it in one of the image_folders from `list_dashboards` (best in this dashboard's own folder, with a name like background.png) and give its path. Files anywhere else are refused. Images of dashboards in the library can be used too.
+- Make an image exactly as large as its element: a larger one only takes memory. PNG when something has to show through, JPEG for a full background.
+- Leave the places of the live values calm and dark in the picture, and keep text out of it, except for labels that never change.
+- If you can't make an image, leave the decoration out or keep it to a few plain shapes, and ask the user to put a picture in one of the image_folders. Don't imitate it with shapes.
 
 ## Style
 

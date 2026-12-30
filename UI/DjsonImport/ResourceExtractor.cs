@@ -311,7 +311,7 @@ namespace Azom.UI.DjsonImport
         }
 
         /// <summary>File type from the first bytes, or null when unrecognised.</summary>
-        private static string? SniffExtension(byte[] b)
+        internal static string? SniffExtension(byte[] b)
         {
             if (b.Length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return ".png";
             if (b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return ".jpg";

@@ -22,6 +22,7 @@
     <Compile Include="../../Protocol/Common/MozaFrame.cs" Link="Linked/MozaFrame.cs" />
     <Compile Include="../../Telemetry/Sessions/SessionFrames.cs" Link="Linked/SessionFrames.cs" />
     <Compile Include="../../Telemetry/Sessions/Zlib.cs" Link="Linked/Zlib.cs" />
+    <Compile Include="../../Telemetry/Frames/TierDefinitionBuilder.Crc32.cs" Link="Linked/TierDefinitionBuilder.Crc32.cs" />
     <Compile Include="../../Diagnostics/BoundedRing.cs" Link="Linked/BoundedRing.cs" />
     <Compile Include="../../Diagnostics/ThermalLimitMonitor.cs" Link="Linked/ThermalLimitMonitor.cs" />
     <Compile Include="../../Protocol/Common/MozaCommand.cs" Link="Linked/MozaCommand.cs" />
