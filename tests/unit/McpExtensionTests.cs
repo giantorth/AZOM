@@ -68,7 +68,7 @@ namespace UnitTests
                 var off = Talk(dir)!;
                 Assert.Equal(6, off.Length, "offline: one answer per request");
                 Assert.Equal("2025-06-18", (string?)Answer(off, 1)["result"]!["protocolVersion"], "offline initialize");
-                Assert.True(Text(off, 2).Contains("SimHub has to be running"), "offline call");
+                Assert.True(Text(off, 2).Contains("click AZOM in its left menu"), "offline call");
                 Assert.Equal(4, Answer(off, 6)["result"]!["tools"]!.Count(), "offline tools");
             }
             finally { Directory.Delete(dir, true); }

@@ -1252,9 +1252,7 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Button_Rescale" xml:space="preserve"><value>RESCALE</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>New wheelbase detected: {0} ({1} Nm) → {2} ({3} Nm), {4}× stronger. Rescale Game FFB Strength in all profiles to match?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>New wheelbase detected: {0} ({1} Nm) → {2} ({3} Nm), {4}× weaker. Rescale Game FFB Strength in all profiles to match?</value></data>
-  <data name="Section_AiApps" xml:space="preserve"><value>Local AI tool support</value></data>
-  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>AI chats on websites, such as claude.ai or chatgpt.com, are not supported yet.</value></data>
-  <data name="SliderLabel_McpServer" xml:space="preserve"><value>MCP server</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>AI tool support</value></data>
   <data name="Button_McpCopy" xml:space="preserve"><value>Copy</value></data>
   <data name="Label_McpOtherApps" xml:space="preserve"><value>Other local coding apps</value></data>
   <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Save extension</value></data>
@@ -1267,4 +1265,15 @@ The first wheel keeps the model's current device and settings. Each other wheel 
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Running on {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop extension (*.mcpb)|*.mcpb</value></data>
   <data name="Check_StretchToFill" xml:space="preserve"><value>Stretch to fill</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>Local apps</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>Web apps</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>Run your app's command in a terminal, or save the extension and open it with Claude Desktop. Then ask the app about AZOM and enter the code it shows you below.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: under Connectors, add a custom connector with this address and choose No sign-in.
+chatgpt.com: add a custom MCP server with this address and No authentication.
+Then ask about AZOM in a new chat and enter the code it shows you below. Requests go through AZOM's relay server.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>Another PC took over this address. Turn this off and on again to use it here.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Update AZOM to use web apps.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Too many web addresses were made from this network today. Try again tomorrow.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOM's relay server blocked this address.</value></data>
 </root>

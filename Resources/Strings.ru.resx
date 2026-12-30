@@ -1245,9 +1245,7 @@ Id: {2}</value></data>
   <data name="Button_Rescale" xml:space="preserve"><value>ПЕРЕСЧИТАТЬ</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× мощнее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× слабее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
-  <data name="Section_AiApps" xml:space="preserve"><value>Поддержка локальных ИИ-инструментов</value></data>
-  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>ИИ-чаты на сайтах, таких как claude.ai или chatgpt.com, пока не поддерживаются.</value></data>
-  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Сервер MCP</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Поддержка ИИ-инструментов</value></data>
   <data name="Button_McpCopy" xml:space="preserve"><value>Копировать</value></data>
   <data name="Label_McpOtherApps" xml:space="preserve"><value>Другие локальные приложения для программирования</value></data>
   <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Сохранить расширение</value></data>
@@ -1260,4 +1258,15 @@ Id: {2}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Работает на {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Расширение Claude Desktop (*.mcpb)|*.mcpb</value></data>
   <data name="Check_StretchToFill" xml:space="preserve"><value>Растянуть на весь экран</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>Локальные приложения</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>Веб-приложения</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>Адрес</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>Выполните команду для своего приложения в терминале или сохраните расширение и откройте его в Claude Desktop. Затем спросите приложение об AZOM и введите ниже код, который оно покажет.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: в разделе Connectors добавьте свой коннектор с этим адресом и выберите No sign-in (без входа).
+chatgpt.com: добавьте свой MCP-сервер с этим адресом и вариантом No authentication (без аутентификации).
+Затем спросите об AZOM в новом чате и введите ниже код, который он покажет. Запросы проходят через сервер-ретранслятор AZOM.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>Этот адрес занял другой компьютер. Выключите и снова включите, чтобы использовать его здесь.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Обновите AZOM, чтобы использовать веб-приложения.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Сегодня из этой сети создано слишком много веб-адресов. Повторите попытку завтра.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Сервер-ретранслятор AZOM заблокировал этот адрес.</value></data>
 </root>

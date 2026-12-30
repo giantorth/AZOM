@@ -1244,9 +1244,7 @@ Id: {2}</value></data>
   <data name="Button_Rescale" xml:space="preserve"><value>ΑΝΑΠΡΟΣΑΡΜΟΓΗ</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Εντοπίστηκε νέα βάση: {0} ({1} Nm) → {2} ({3} Nm), {4}× ισχυρότερη. Αντίστοιχη αναπροσαρμογή της Ισχύος FFB Παιχνιδιού σε όλα τα προφίλ;</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Εντοπίστηκε νέα βάση: {0} ({1} Nm) → {2} ({3} Nm), {4}× ασθενέστερη. Αντίστοιχη αναπροσαρμογή της Ισχύος FFB Παιχνιδιού σε όλα τα προφίλ;</value></data>
-  <data name="Section_AiApps" xml:space="preserve"><value>Υποστήριξη τοπικών εργαλείων ΤΝ</value></data>
-  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>Οι συνομιλίες ΤΝ σε ιστότοπους, όπως claude.ai ή chatgpt.com, δεν υποστηρίζονται ακόμη.</value></data>
-  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Διακομιστής MCP</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Υποστήριξη εργαλείων ΤΝ</value></data>
   <data name="Button_McpCopy" xml:space="preserve"><value>Αντιγραφή</value></data>
   <data name="Label_McpOtherApps" xml:space="preserve"><value>Άλλες τοπικές εφαρμογές προγραμματισμού</value></data>
   <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Αποθήκευση επέκτασης</value></data>
@@ -1259,4 +1257,15 @@ Id: {2}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Εκτελείται στο {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Επέκταση Claude Desktop (*.mcpb)|*.mcpb</value></data>
   <data name="Check_StretchToFill" xml:space="preserve"><value>Τέντωμα σε όλη την οθόνη</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>Τοπικές εφαρμογές</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>Εφαρμογές ιστού</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>Διεύθυνση</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>Εκτελέστε την εντολή της εφαρμογής σας σε ένα τερματικό ή αποθηκεύστε την επέκταση και ανοίξτε την με το Claude Desktop. Έπειτα ρωτήστε την εφαρμογή για το AZOM και εισαγάγετε παρακάτω τον κωδικό που θα σας δείξει.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: στην ενότητα Connectors προσθέστε έναν προσαρμοσμένο σύνδεσμο με αυτή τη διεύθυνση και επιλέξτε No sign-in (χωρίς σύνδεση).
+chatgpt.com: προσθέστε έναν προσαρμοσμένο διακομιστή MCP με αυτή τη διεύθυνση και No authentication (χωρίς έλεγχο ταυτότητας).
+Έπειτα ρωτήστε για το AZOM σε νέα συνομιλία και εισαγάγετε παρακάτω τον κωδικό που θα σας δείξει. Τα αιτήματα περνούν από τον διακομιστή αναμετάδοσης του AZOM.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>Ένας άλλος υπολογιστής ανέλαβε αυτή τη διεύθυνση. Απενεργοποιήστε και ενεργοποιήστε ξανά για να τη χρησιμοποιήσετε εδώ.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Ενημερώστε το AZOM για να χρησιμοποιήσετε εφαρμογές ιστού.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Δημιουργήθηκαν πάρα πολλές διευθύνσεις ιστού από αυτό το δίκτυο σήμερα. Δοκιμάστε ξανά αύριο.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Ο διακομιστής αναμετάδοσης του AZOM απέκλεισε αυτή τη διεύθυνση.</value></data>
 </root>

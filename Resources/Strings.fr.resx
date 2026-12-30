@@ -1245,9 +1245,7 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Button_Rescale" xml:space="preserve"><value>AJUSTER</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Nouvelle base détectée : {0} ({1} Nm) → {2} ({3} Nm), {4}× plus puissante. Ajuster l'intensité du FFB de tous les profils en conséquence ?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Nouvelle base détectée : {0} ({1} Nm) → {2} ({3} Nm), {4}× moins puissante. Ajuster l'intensité du FFB de tous les profils en conséquence ?</value></data>
-  <data name="Section_AiApps" xml:space="preserve"><value>Prise en charge des outils d'IA locaux</value></data>
-  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>Les chats d'IA sur des sites web, comme claude.ai ou chatgpt.com, ne sont pas encore pris en charge.</value></data>
-  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Serveur MCP</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Prise en charge des outils d'IA</value></data>
   <data name="Button_McpCopy" xml:space="preserve"><value>Copier</value></data>
   <data name="Label_McpOtherApps" xml:space="preserve"><value>Autres applications locales de codage</value></data>
   <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Enregistrer l'extension</value></data>
@@ -1260,4 +1258,15 @@ Le premier volant conserve le périphérique et les réglages actuels du modèle
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>En cours sur {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Extension Claude Desktop (*.mcpb)|*.mcpb</value></data>
   <data name="Check_StretchToFill" xml:space="preserve"><value>Étirer pour remplir l’écran</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>Applications locales</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>Applications web</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>Exécutez la commande de votre application dans un terminal, ou enregistrez l'extension et ouvrez-la avec Claude Desktop. Posez ensuite une question sur AZOM à l'application et saisissez ci-dessous le code qu'elle affiche.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai : dans Connectors, ajoutez un connecteur personnalisé avec cette adresse et choisissez No sign-in (sans connexion).
+chatgpt.com : ajoutez un serveur MCP personnalisé avec cette adresse et No authentication (sans authentification).
+Posez ensuite une question sur AZOM dans un nouveau chat et saisissez ci-dessous le code affiché. Les requêtes passent par le serveur relais d'AZOM.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>Un autre PC a repris cette adresse. Désactivez puis réactivez cette option pour l'utiliser ici.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Mettez AZOM à jour pour utiliser les applications web.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Trop d'adresses web ont été créées depuis ce réseau aujourd'hui. Réessayez demain.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Le serveur relais d'AZOM a bloqué cette adresse.</value></data>
 </root>

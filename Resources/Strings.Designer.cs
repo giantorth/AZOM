@@ -305,8 +305,6 @@ namespace Azom.Resources
         public static string Section_Games => Get("Section_Games");
         public static string Section_Haptics => Get("Section_Haptics");
         public static string Section_AiApps => Get("Section_AiApps");
-        public static string Mcp_WebsitesNote => Get("Mcp_WebsitesNote");
-        public static string SliderLabel_McpServer => Get("SliderLabel_McpServer");
         public static string Button_McpCopy => Get("Button_McpCopy");
         public static string Label_McpOtherApps => Get("Label_McpOtherApps");
         public static string Button_SaveMcpExtension => Get("Button_SaveMcpExtension");
@@ -1316,5 +1314,14 @@ namespace Azom.Resources
         public static string Banner_NewBaseStrongerFmt => Get("Banner_NewBaseStrongerFmt");
         public static string Banner_NewBaseWeakerFmt => Get("Banner_NewBaseWeakerFmt");
         public static string Check_StretchToFill => Get("Check_StretchToFill");
+        public static string SliderLabel_McpLocal => Get("SliderLabel_McpLocal");
+        public static string SliderLabel_McpWeb => Get("SliderLabel_McpWeb");
+        public static string Label_McpAddress => Get("Label_McpAddress");
+        public static string Mcp_LocalSteps => Get("Mcp_LocalSteps");
+        public static string Mcp_WebSteps => Get("Mcp_WebSteps");
+        public static string Mcp_WebReplaced => Get("Mcp_WebReplaced");
+        public static string Mcp_WebRefusedUpdate => Get("Mcp_WebRefusedUpdate");
+        public static string Mcp_WebRefusedAddresses => Get("Mcp_WebRefusedAddresses");
+        public static string Mcp_WebRefusedBlocked => Get("Mcp_WebRefusedBlocked");
     }
 }

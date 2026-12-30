@@ -47,22 +47,36 @@ namespace Azom.Mcp
 
         /// <summary>The key apps are set up with, until the next disconnect.</summary>
         internal string SetupKey { get { lock (_gate) return _access.Key; } }
+        /// <summary>For web access: the secret for the relay and the key that follows from it.</summary>
+        internal (string Secret, string Key) WebKeys { get { lock (_gate) return (_access.Secret ?? "", _access.Key); } }
         /// <summary>The Claude Desktop extension's key, until the next disconnect.</summary>
         internal string DesktopKey { get { lock (_gate) return _access.DesktopKey; } }
 
         /// <summary>Make the keys that are missing and drop an app whose key is gone. True when
         /// something changed.</summary>
-        internal static bool Prepare(McpAccess access)
+        internal static bool Prepare(McpAccess access, bool web = false)
         {
             bool changed = false;
-            if (!IsKey(access.Key)) { access.Key = NewKey(); changed = true; }
-            if (!IsKey(access.DesktopKey)) { access.DesktopKey = NewKey(); changed = true; }
+            if (web && (access.Secret == null || !IsKey(access.Secret) || access.Key != McpAccess.WebKeyOf(access.Secret)))
+            {
+                access.Secret = "";
+                access.Key = "";
+            }
+            if (!IsKey(access.Key)) { RenewKey(access); changed = true; }
+            if (!web && !IsKey(access.DesktopKey)) { access.DesktopKey = NewKey(); changed = true; }
             if (access.App != null && access.App.KeyHash != Hash(access.Key) && access.App.KeyHash != Hash(access.DesktopKey))
             {
                 access.App = null;
                 changed = true;
             }
             return changed;
+        }
+
+        private static void RenewKey(McpAccess access)
+        {
+            if (access.Secret == null) { access.Key = NewKey(); return; }
+            access.Secret = Base64Url(RandomBytes(32));
+            access.Key = McpAccess.WebKeyOf(access.Secret);
         }
 
         internal static string NewKey() => Base64Url(RandomBytes(16));
@@ -144,7 +158,7 @@ namespace Azom.Mcp
                 if (_access.App.KeyHash == Hash(_access.DesktopKey)) _access.DesktopKey = NewKey();
                 else
                 {
-                    _access.Key = NewKey();
+                    RenewKey(_access);
                     _name = "";
                 }
                 _access.App = null;
@@ -177,7 +191,7 @@ namespace Azom.Mcp
             return bytes;
         }
 
-        private static string Base64Url(byte[] bytes) =>
+        internal static string Base64Url(byte[] bytes) =>
             Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
 
@@ -185,22 +199,26 @@ namespace Azom.Mcp
     internal sealed class McpSignInTexts
     {
         /// <summary>Where the code goes and what to click, in AZOM's language.</summary>
-        public string Card = "Help › Local AI tool support", Field = "Code", Button = "Connect", Disconnect = "Disconnect";
+        public string Card = "Help › AI tool support › Local apps", Field = "Code", Button = "Connect", Disconnect = "Disconnect";
+
+        /// <summary>SimHub also has a page per device, and none of this is there.</summary>
+        internal const string OpenAzom = "open SimHub and click AZOM in its left menu (the main AZOM tab, not the page of a device)";
 
         internal string EnterCode(string code, int minutes) =>
-            $"This app isn't connected to AZOM yet, so the call was not carried out. Tell the user to open the AZOM plugin inside SimHub, "
-            + $"enter the code {code} under {Card} › {Field}, and click {Button}. The code works for {minutes} more minutes. "
+            $"This app isn't connected to AZOM yet, so the call was not carried out. Tell the user to {OpenAzom}, then go to {Card}, "
+            + $"enter the code {code} in the {Field} box and click {Button}. The code works for {minutes} more minutes. "
             + "When the user says it's done, make this call again. This is needed only once.";
 
         internal string Taken(string app) =>
             $"Another app, {app}, is connected to AZOM, and only one can be at a time, so the call was not carried out. "
-            + $"If the user wants to use this app instead, tell them to open the AZOM plugin inside SimHub and click {Disconnect} under {Card}. "
+            + $"If the user wants to use this app instead, tell them to {OpenAzom}, then click {Disconnect} under {Card}. "
             + "Then make this call again: it answers with a code for them to enter.";
 
         // Never names the right address: its key may be one that was let in.
         internal string DeadAddress() =>
             "The address this app uses for AZOM isn't valid, so the call was not carried out. AZOM makes a new one whenever an app is disconnected. "
-            + $"Tell the user to remove the AZOM server from this app and add it again with the command or address shown in the AZOM plugin inside SimHub, under {Card}, and then to restart this app. "
+            + $"Tell the user to remove the AZOM server from this app and add it again with the command or address AZOM shows now, and then to restart this app or start a new chat. "
+            + $"To find it they {OpenAzom}, then go to {Card}. "
             + $"While an app is connected it isn't shown there until they click {Disconnect}.";
     }
 }

@@ -40,7 +40,7 @@ namespace UnitTests
 
             var (text, failed) = Call(http, path);
             string code = Regex.Match(text, @"\d{3} \d{3}").Value;
-            Assert.True(failed && code.Length == 7 && text.Contains("Help › Local AI tool support › Code") && text.Contains("click Connect"), text);
+            Assert.True(failed && code.Length == 7 && text.Contains("click AZOM in its left menu") && text.Contains("Help › AI tool support › Local apps") && text.Contains("in the Code box and click Connect"), text);
             Assert.Equal(code, Regex.Match(Call(http, path).Text, @"\d{3} \d{3}").Value, "same code while waiting");
             Assert.Equal("myapp", signIn.Approve(code), "approved under its own name");
             Assert.Equal(("{\"got\":\"a\"}", false), Call(http, path), "call after the code");

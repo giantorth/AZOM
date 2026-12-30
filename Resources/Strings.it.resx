@@ -1248,9 +1248,7 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="Button_Rescale" xml:space="preserve"><value>RISCALA</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Nuova base rilevata: {0} ({1} Nm) → {2} ({3} Nm), {4}× più potente. Riscalare di conseguenza l'Intensità FFB di Gioco in tutti i profili?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Nuova base rilevata: {0} ({1} Nm) → {2} ({3} Nm), {4}× meno potente. Riscalare di conseguenza l'Intensità FFB di Gioco in tutti i profili?</value></data>
-  <data name="Section_AiApps" xml:space="preserve"><value>Supporto per strumenti di IA locali</value></data>
-  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>Le chat di IA sui siti web, come claude.ai o chatgpt.com, non sono ancora supportate.</value></data>
-  <data name="SliderLabel_McpServer" xml:space="preserve"><value>Server MCP</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Supporto per strumenti di IA</value></data>
   <data name="Button_McpCopy" xml:space="preserve"><value>Copia</value></data>
   <data name="Label_McpOtherApps" xml:space="preserve"><value>Altre app locali di programmazione</value></data>
   <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Salva estensione</value></data>
@@ -1263,4 +1261,15 @@ Il primo volante mantiene il dispositivo e le impostazioni attuali del modello. 
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>In esecuzione su {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Estensione Claude Desktop (*.mcpb)|*.mcpb</value></data>
   <data name="Check_StretchToFill" xml:space="preserve"><value>Allunga a schermo intero</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>App locali</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>App web</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>Indirizzo</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>Esegui il comando della tua app in un terminale, oppure salva l'estensione e aprila con Claude Desktop. Poi chiedi all'app qualcosa su AZOM e inserisci qui sotto il codice che ti mostra.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: in Connectors aggiungi un connettore personalizzato con questo indirizzo e scegli No sign-in (nessun accesso).
+chatgpt.com: aggiungi un server MCP personalizzato con questo indirizzo e No authentication (nessuna autenticazione).
+Poi chiedi qualcosa su AZOM in una nuova chat e inserisci qui sotto il codice che ti mostra. Le richieste passano dal server di inoltro di AZOM.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>Un altro PC ha preso il controllo di questo indirizzo. Disattiva e riattiva questa opzione per usarlo qui.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Aggiorna AZOM per usare le app web.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Oggi sono stati creati troppi indirizzi web da questa rete. Riprova domani.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Il server di inoltro di AZOM ha bloccato questo indirizzo.</value></data>
 </root>

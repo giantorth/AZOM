@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using Newtonsoft.Json;
 
 namespace Azom.Mcp
@@ -26,9 +28,20 @@ namespace Azom.Mcp
         [JsonProperty("key")] public string Key { get; set; } = "";
         /// <summary>The same for the Claude Desktop extension. Its script reads this name.</summary>
         [JsonProperty("desktopKey")] public string DesktopKey { get; set; } = "";
+        /// <summary>Web access has a file of its own, with this in it: it proves to the relay
+        /// that this is the PC the address belongs to. Null for the local server.</summary>
+        [JsonProperty("secret", NullValueHandling = NullValueHandling.Ignore)] public string? Secret { get; set; }
         [JsonProperty("app")] public McpApp? App { get; set; }
 
         [JsonIgnore] public bool IsValid => Port > 0 && Port <= 65535;
+
+        /// <summary>The key in a web address. It follows from the secret, so the relay stores
+        /// nothing, and who has the address still can't pose as the PC.</summary>
+        internal static string WebKeyOf(string secret)
+        {
+            using var sha = SHA256.Create();
+            return McpSignIn.Base64Url(sha.ComputeHash(Encoding.UTF8.GetBytes(secret)));
+        }
 
         /// <summary>The saved access, or null when there is none that can be used. Throws
         /// when the file can't be read: replacing it would cut off the connected app.</summary>
@@ -46,7 +59,7 @@ namespace Azom.Mcp
                 }
             }
             catch (JsonException) { }
-            MozaLog.Warn("[AZOM/Mcp] mcp.json is not usable — creating a new one");
+            MozaLog.Warn($"[AZOM/Mcp] {Path.GetFileName(path)} is not usable — creating a new one");
             return null;
         }
 

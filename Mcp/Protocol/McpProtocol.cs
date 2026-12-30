@@ -49,6 +49,8 @@ namespace Azom.Mcp
 
         internal McpProtocol(IMcpContent content) { _content = content; }
 
+        internal string ServerVersion => _content.ServerVersion;
+
         private sealed class RpcException : Exception
         {
             public readonly int Code;

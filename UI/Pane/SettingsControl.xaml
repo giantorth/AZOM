@@ -2437,19 +2437,17 @@
                                     </StackPanel>
                                 </ctrl:SectionCard>
 
-                                <!-- The local MCP server (Mcp/, docs/mcp.md). -->
+                                <!-- The MCP server, for local apps and for AI chats on websites (Mcp/, docs/mcp.md). -->
                                 <ctrl:SectionCard Grid.Row="1"
                                                   Title="{x:Static res:Strings.Section_AiApps}" Icon="{StaticResource IconBolt}">
                                     <StackPanel Grid.IsSharedSizeScope="True">
-                                        <TextBlock Text="{x:Static res:Strings.Mcp_WebsitesNote}" Style="{StaticResource MutedHintText}"
-                                                   TextWrapping="Wrap"/>
                                         <Grid Margin="0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_McpServer}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_McpLocal}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
                                             <ctrl:OffOnToggle Grid.Column="1" x:Name="McpServerCheck" VerticalAlignment="Center"
                                                       Checked="McpServerCheck_Changed" Unchecked="McpServerCheck_Changed"/>
                                             <TextBlock Grid.Column="2" x:Name="McpStatusText" Style="{StaticResource MutedHintText}"
@@ -2457,6 +2455,8 @@
                                         </Grid>
                                         <!-- How to set an app up; hidden while one is connected. -->
                                         <StackPanel x:Name="McpSetupRows" Visibility="Collapsed">
+                                            <TextBlock Text="{x:Static res:Strings.Mcp_LocalSteps}" Style="{StaticResource MutedHintText}"
+                                                       Margin="0,0,0,4" TextWrapping="Wrap"/>
                                             <Grid Margin="0,4">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
@@ -2506,7 +2506,7 @@
                                             <TextBlock Grid.Column="2" x:Name="McpActionStatusText" Style="{StaticResource MutedHintText}"
                                                        VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
                                         </Grid>
-                                        <Grid x:Name="McpCodeRow" Margin="0,16,0,0" Visibility="Collapsed">
+                                        <Grid x:Name="McpCodeRow" Margin="0,8,0,0" Visibility="Collapsed">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
                                                 <ColumnDefinition Width="Auto"/>
@@ -2520,6 +2520,50 @@
                                             <Button Grid.Column="2" x:Name="McpConnectButton" Content="{x:Static res:Strings.Button_McpConnect}"
                                                     Click="McpConnectButton_Click" MinWidth="90" Margin="8,0,0,0"/>
                                             <TextBlock Grid.Column="3" x:Name="McpCodeStatusText" Style="{StaticResource MutedHintText}"
+                                                       VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <Grid Margin="0,24,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{x:Static res:Strings.SliderLabel_McpWeb}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                            <ctrl:OffOnToggle Grid.Column="1" x:Name="McpWebCheck" VerticalAlignment="Center"
+                                                      Checked="McpWebCheck_Changed" Unchecked="McpWebCheck_Changed"/>
+                                            <TextBlock Grid.Column="2" x:Name="McpWebStatusText" Style="{StaticResource MutedHintText}"
+                                                       VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <StackPanel x:Name="McpWebSetupRows" Visibility="Collapsed">
+                                            <TextBlock Text="{x:Static res:Strings.Mcp_WebSteps}" Style="{StaticResource MutedHintText}"
+                                                       Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="McpCopyW"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Static res:Strings.Label_McpAddress}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                                <TextBox Grid.Column="1" x:Name="McpWebAddressBox" Style="{StaticResource LfeNameBox}"
+                                                         FontFamily="{StaticResource FontMono}" IsReadOnly="True"/>
+                                                <Button Grid.Column="2" Content="{x:Static res:Strings.Button_McpCopy}" Margin="8,0,0,0"
+                                                        Click="McpCopyButton_Click" Tag="{Binding ElementName=McpWebAddressBox}"/>
+                                            </Grid>
+                                        </StackPanel>
+                                        <Grid x:Name="McpWebCodeRow" Margin="0,8,0,0" Visibility="Collapsed">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="McpLabelW"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="McpWebCodeLabel" Text="{x:Static res:Strings.SliderLabel_McpCode}" Style="{StaticResource SliderLabel}" MinWidth="0"/>
+                                            <TextBox Grid.Column="1" x:Name="McpWebCodeBox" Style="{StaticResource LfeNameBox}"
+                                                     FontFamily="{StaticResource FontMono}" Width="110" MaxLength="12"
+                                                     KeyDown="McpCodeBox_KeyDown"/>
+                                            <Button Grid.Column="2" x:Name="McpWebConnectButton" Content="{x:Static res:Strings.Button_McpConnect}"
+                                                    Click="McpConnectButton_Click" MinWidth="90" Margin="8,0,0,0"/>
+                                            <TextBlock Grid.Column="3" x:Name="McpWebCodeStatusText" Style="{StaticResource MutedHintText}"
                                                        VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap"/>
                                         </Grid>
                                     </StackPanel>

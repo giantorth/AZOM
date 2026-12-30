@@ -981,7 +981,7 @@ namespace Azom
                 _sdk.SetUdpControlEnabled(_settings.UdpControlEnabled);
 
                 _mcp = new Mcp.McpLifecycleCoordinator(this);
-                _mcp.SetEnabled(_settings.McpServerEnabled);
+                _mcp.SetEnabled(_settings.McpServerEnabled, _settings.McpWebEnabled);
 
                 StartDeviceIoWatch();
             }

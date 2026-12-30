@@ -1,17 +1,35 @@
 # MCP server
 
-AZOM can run a small [MCP](https://modelcontextprotocol.io) server on the PC, so an AI app can explain the current settings, compare and edit profiles, undo what it changed, and make dashboards and upload them. It is off by default: Help › Local AI tool support › MCP server.
+AZOM can run a small [MCP](https://modelcontextprotocol.io) server on the PC, so an AI app can explain the current settings, compare and edit profiles, undo what it changed, and make dashboards and upload them. It has two switches, both off by default: **Local apps**, for apps on the same PC, and **Web apps**, for AI chats on websites. One app of each kind can be connected at a time.
 
-## Connecting an app
+Both are in SimHub under AZOM in the left menu (the main AZOM tab, not the page of a device) › Help › AI tool support.
 
-- **Claude Code** and **Codex:** run the command shown for it under the switch.
-- **Claude Desktop:** click *Save extension*, then open the saved `azom.mcpb` with Claude Desktop. Claude's custom connectors don't work for this: they connect from Anthropic's servers, which can't reach `localhost`.
-- **Other local coding apps:** use the address shown under the switch. The app must support Streamable HTTP.
-- **AI chats on websites** (claude.ai, chatgpt.com) aren't supported yet.
+## Connecting a local app
 
-Then ask the app something about AZOM. AZOM answers the first call with a six-digit code and what to do with it, and the app passes that on: enter the code under Help › Local AI tool support › Code and click *Connect*. The app is remembered until you click *Disconnect* there. Only one app can be connected at a time, and everything for setting one up is hidden meanwhile. A code is good for 10 minutes and works once.
+1. In SimHub, click **AZOM** in the left menu, then go to Help › AI tool support and turn on **Local apps**.
+2. Set the app up:
+   - **Claude Code** and **Codex:** run the command shown for it in a terminal.
+   - **Claude Desktop:** click *Save extension*, then open the saved `azom.mcpb` with Claude Desktop.
+   - **Other local coding apps:** use the address shown there. The app must support Streamable HTTP.
+3. Ask the app something about AZOM. It answers with a six-digit code.
+4. Back in Help › AI tool support, enter the code under Local apps and click *Connect*.
 
-No certificate is involved: the server speaks plain HTTP and is only reachable from the same PC.
+No certificate is involved: this server speaks plain HTTP and is only reachable from the same PC.
+
+## Connecting a web app
+
+1. In SimHub, click **AZOM** in the left menu, then go to Help › AI tool support and turn on **Web apps**. Copy the address that appears.
+2. Add it on the website:
+   - **claude.ai:** under Connectors, add a custom connector, paste the address and choose *No sign-in*. Free accounts can have one custom connector.
+   - **chatgpt.com:** add a custom MCP server with the address and *No authentication*. Not every plan offers this, and it works on the website only, not in the mobile app.
+3. In a new chat, ask something about AZOM. It answers with a six-digit code.
+4. Back in Help › AI tool support, enter the code under Web apps and click *Connect*.
+
+SimHub has to be running on the PC whenever the chat uses AZOM.
+
+## Codes
+
+AZOM answers the first call of an app with the code and what to do with it, and the app passes that on. A code is good for 10 minutes and works once. The app is remembered until you click *Disconnect*, and what is needed for setting one up is hidden meanwhile.
 
 ## What it offers
 
@@ -38,27 +56,35 @@ Not available over MCP: deleting dashboards on the PC or the device, firmware up
 
 ## Security
 
-- The listener is bound to loopback. Requests with a foreign `Host` or `Origin` are refused, so web pages can't use it.
+- The local listener is bound to loopback. Requests with a foreign `Host` or `Origin` are refused, so web pages can't use it.
 - The address ends in a random key, and only the current one is accepted. An app that wasn't let in can list the tools and read the guides, but every tool call is answered with a code only the user can enter.
 - After that the address is what identifies the connection: every app set up with it shares it, and it shouldn't be shown to others.
+- Web access opens no port. The plugin connects out to AZOM's relay, a Cloudflare Worker at `mcp.azom.app`, over TLS, and the relay passes requests to it. The relay stores and logs no requests, but it does see them unencrypted, as does Cloudflare. For its limits it keeps, for about two days, how many requests an address made and which addresses (the first 8 characters) connected from a network (a hash of its IP).
+- The plugin makes the web address itself: it ends in the SHA-256 of a random 256-bit secret. The plugin shows the relay the secret, so the relay knows whose address it is without anyone registering, and someone who has the address can't pose as the PC.
+- Everyone who has the web address of a connected app can use the tools, so it is to be treated like a password.
+- To be of no use to other software, the relay passes on only AZOM's tools, 1000 requests a day per address, and 20 addresses a day per network. It can also refuse a plugin (too old, or blocked); the plugin shows why.
 - *Disconnect* makes a new key, so the old address is dead for good and the app has to be set up again with the new one. An app that still uses an old address is told so.
 - The Claude Desktop extension has a key of its own and reads it from AZOM's file, so after a disconnect it only needs a new code.
-- Port, keys and connected app are in `%LOCALAPPDATA%\MozaSimHubPlugin\mcp.json`, not in the plugin settings, so they aren't in settings backups or bug-report bundles. The port is chosen once (40290, or the next free one) and kept.
+- Port, keys and connected app are in `%LOCALAPPDATA%\MozaSimHubPlugin\mcp.json`, not in the plugin settings, so they aren't in settings backups or bug-report bundles; those of web access are in `mcp-web.json` beside it. The port is chosen once (40290, or the next free one) and kept.
 
 ## Code
 
 | Path | Contents |
 |---|---|
-| `Mcp/McpLifecycleCoordinator.cs` | Start, stop, port choice, retry |
+| `Mcp/McpLifecycleCoordinator.cs` | Start, stop, port choice, retry, for local and web access |
 | `Mcp/McpContent.cs` | The tools, prompts and resources |
 | `Mcp/McpDashboards.cs` | The dashboard tools |
 | `Mcp/Dashboards/` | Reading, editing and checking an mzdash, and the channel list. Host-free |
-| `Mcp/Protocol/` | HTTP server, sign-in by code (`McpSignIn`) and JSON-RPC, for protocol 2026-07-28 and the older versions with a handshake. Host-free |
+| `Mcp/Protocol/` | HTTP server, the connection to the relay (`McpWebLink`, `RelaySocket`), sign-in by code (`McpSignIn`) and JSON-RPC, for protocol 2026-07-28 and the older versions with a handshake. Host-free |
 | `Mcp/Settings/` | `McpSetting` (one setting: meaning, range, read, write), `McpChanger` (validate, apply, undo), `McpChangeLog`. Host-free |
 | `Mcp/Catalog/` | Every setting that can be read or changed, by area |
 | `Mcp/Guides/`, `Resources/McpGuides/` | The guide texts and the list of online guides |
 | `Mcp/Extension/`, `Resources/McpExtension/` | The `.mcpb` for Claude Desktop, zipped when it is saved, and its Node script, which passes stdin messages on to the server |
 
+**A new tool** also has to be added to `src/tools.js` of the relay, and be live there before the plugin version that brings it: the relay refuses tools it doesn't know. `node worker/relay/tools/check-tools.mjs` compares the two.
+
 A new plugin setting needs an entry in the matching `Mcp/Catalog` file to show up here. Setting meanings and guides are English only. A new online guide goes in both the README table and `McpGuides.Online`; a unit test compares the two.
 
-The protocol, the sign-in, the change logic and the extension script are covered by `tests/unit` (`-- Mcp`); the script test needs Node.
+`RelaySocket` is a WebSocket client of our own because Wine doesn't implement what `ClientWebSocket` needs (checked with 11.18). It keeps the connection up with protocol pings, which Cloudflare doesn't bill. The relay's side is described at the top of its `src/index.js`, in the azom-workers repo.
+
+The protocol, the sign-in, the web connection, the change logic and the extension script are covered by `tests/unit` (`-- Mcp`); the script test needs Node.

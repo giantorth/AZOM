@@ -9,7 +9,7 @@ const readline = require("readline");
 
 const OFFLINE = JSON.parse(fs.readFileSync(path.join(__dirname, "offline.json"), "utf8"));
 const META = "io.modelcontextprotocol/protocolVersion";
-const NOT_RUNNING = "AZOM can't be reached. SimHub has to be running, and the MCP server has to be on in AZOM under Help > Local AI tool support.";
+const NOT_RUNNING = "AZOM can't be reached. Tell the user to open SimHub, click AZOM in its left menu (the main AZOM tab, not the page of a device), go to Help > AI tool support and turn on Local apps.";
 
 const say = (message) => process.stdout.write(JSON.stringify(message) + "\n");
 

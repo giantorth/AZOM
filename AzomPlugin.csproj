@@ -33,7 +33,7 @@
          tools/ and tests/ are excluded for the same reason — standalone dev
          tools (simhub-compat) and test harnesses (simhub-interface) that are
          built on their own, never as part of the plugin. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);CoapStub\**;tools\**;tests\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);CoapStub\**;tools\**;tests\**;worker\**</DefaultItemExcludes>
     <!-- Force Platform=x86 so csproj-only builds match the path the
          sln-driven Release|x86 build uses (bin\x86\Release\). -->
     <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x86</Platform>

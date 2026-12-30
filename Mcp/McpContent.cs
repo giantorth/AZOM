@@ -46,6 +46,9 @@ namespace Azom.Mcp
         public IReadOnlyList<McpPrompt> Prompts { get; }
         public IReadOnlyList<McpResource> Resources { get; }
 
+        private const string Finding = "When you tell the user where something is in AZOM, always begin with the first step: " + McpSignInTexts.OpenAzom
+            + ". Only then name the tab and what is on it. Labels are in the language AZOM is set to; use them as they are.";
+
         public string Instructions =>
             "AZOM is a SimHub plugin that sets up MOZA sim racing hardware: wheelbase, steering wheel, pedals, dashboards. "
             + "Here you read and change its profiles and options for the user.\n\n"
@@ -54,7 +57,7 @@ namespace Azom.Mcp
             + "describe_settings gives a setting's meaning, range and current value: look there instead of guessing. "
             + "change_settings takes effect on the hardware at once, also while driving, and every change can be undone with undo_change. "
             + "To make or change a dashboard for a screen, read get_guide('dashboard-design') first. "
-            + "Labels are in the language AZOM is set to; use them when telling the user where to find a setting.\n\n"
+            + Finding + "\n\n"
             + "For things only the user can do (installing, calibrating, importing presets) or when they want to read more, "
             + $"link the matching online guide from {McpGuides.OnlineIndex}:\n" + McpGuides.Links();
 
@@ -281,6 +284,7 @@ namespace Azom.Mcp
                 ["azom_version"] = ServerVersion,
                 ["game"] = _plugin.CurrentGameName ?? "",
                 ["game_running"] = _plugin.IsGameRunning,
+                ["finding_things"] = Finding,
             };
             if (_plugin.Settings?.ConnectionEnabled == false)
                 result["connection"] = "turned off in AZOM's Options: no device is used until the user turns it on";

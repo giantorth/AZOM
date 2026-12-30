@@ -1244,9 +1244,7 @@ Id: {2}</value></data>
   <data name="Button_Rescale" xml:space="preserve"><value>ปรับสเกล</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>ตรวจพบฐานพวงมาลัยใหม่: {0} ({1} Nm) → {2} ({3} Nm) แรงกว่า {4}× ปรับสเกลความแรง FFB ของเกมในทุกโปรไฟล์ให้สอดคล้องกันหรือไม่</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>ตรวจพบฐานพวงมาลัยใหม่: {0} ({1} Nm) → {2} ({3} Nm) เบากว่า {4}× ปรับสเกลความแรง FFB ของเกมในทุกโปรไฟล์ให้สอดคล้องกันหรือไม่</value></data>
-  <data name="Section_AiApps" xml:space="preserve"><value>การรองรับเครื่องมือ AI ในเครื่อง</value></data>
-  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>ยังไม่รองรับแชต AI บนเว็บไซต์ เช่น claude.ai หรือ chatgpt.com</value></data>
-  <data name="SliderLabel_McpServer" xml:space="preserve"><value>เซิร์ฟเวอร์ MCP</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>การรองรับเครื่องมือ AI</value></data>
   <data name="Button_McpCopy" xml:space="preserve"><value>คัดลอก</value></data>
   <data name="Label_McpOtherApps" xml:space="preserve"><value>แอปเขียนโค้ดอื่นในเครื่อง</value></data>
   <data name="Button_SaveMcpExtension" xml:space="preserve"><value>บันทึกส่วนขยาย</value></data>
@@ -1259,4 +1257,15 @@ Id: {2}</value></data>
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>กำลังทำงานที่ {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>ส่วนขยาย Claude Desktop (*.mcpb)|*.mcpb</value></data>
   <data name="Check_StretchToFill" xml:space="preserve"><value>ยืดให้เต็มหน้าจอ</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>แอปในเครื่อง</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>เว็บแอป</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>ที่อยู่</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>รันคำสั่งของแอปที่ใช้ในเทอร์มินัล หรือบันทึกส่วนขยายแล้วเปิดด้วย Claude Desktop จากนั้นถามแอปเกี่ยวกับ AZOM แล้วป้อนรหัสที่แอปแสดงไว้ด้านล่าง</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: ในหน้า Connectors ให้เพิ่มตัวเชื่อมต่อแบบกำหนดเองด้วยที่อยู่นี้ แล้วเลือก No sign-in (ไม่ต้องลงชื่อเข้าใช้)
+chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบกำหนดเองด้วยที่อยู่นี้ และเลือก No authentication (ไม่มีการยืนยันตัวตน)
+จากนั้นถามเกี่ยวกับ AZOM ในแชทใหม่ แล้วป้อนรหัสที่แสดงไว้ด้านล่าง คำขอจะผ่านเซิร์ฟเวอร์รีเลย์ของ AZOM</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>พีซีเครื่องอื่นใช้ที่อยู่นี้แทนแล้ว ปิดแล้วเปิดใหม่เพื่อใช้ที่เครื่องนี้</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>อัปเดต AZOM เพื่อใช้เว็บแอป</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>วันนี้มีการสร้างที่อยู่เว็บจากเครือข่ายนี้มากเกินไป ลองใหม่พรุ่งนี้</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>เซิร์ฟเวอร์รีเลย์ของ AZOM บล็อกที่อยู่นี้</value></data>
 </root>

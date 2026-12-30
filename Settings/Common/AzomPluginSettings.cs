@@ -696,6 +696,8 @@ namespace Azom.Settings
         // The local MCP server for AI apps. Its port and connected app live in mcp.json, not
         // here: these settings go into bug reports.
         public bool McpServerEnabled { get; set; } = false;
+        // The same for AI chats on websites, through AZOM's relay; its file is mcp-web.json.
+        public bool McpWebEnabled { get; set; } = false;
 
         // Custom path for the PitHouse Presets folder used by the
         // "Import Profile" feature. Empty = auto-discover from

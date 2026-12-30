@@ -1250,9 +1250,7 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Button_Rescale" xml:space="preserve"><value>SKALER</value></data>
   <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Ny wheelbase oppdaget: {0} ({1} Nm) → {2} ({3} Nm), {4}× sterkere. Skalere FFB-styrke (spill) i alle profiler tilsvarende?</value></data>
   <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Ny wheelbase oppdaget: {0} ({1} Nm) → {2} ({3} Nm), {4}× svakere. Skalere FFB-styrke (spill) i alle profiler tilsvarende?</value></data>
-  <data name="Section_AiApps" xml:space="preserve"><value>Støtte for lokale KI-verktøy</value></data>
-  <data name="Mcp_WebsitesNote" xml:space="preserve"><value>KI-chatter på nettsteder, som claude.ai eller chatgpt.com, støttes ikke ennå.</value></data>
-  <data name="SliderLabel_McpServer" xml:space="preserve"><value>MCP-server</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Støtte for KI-verktøy</value></data>
   <data name="Button_McpCopy" xml:space="preserve"><value>Kopier</value></data>
   <data name="Label_McpOtherApps" xml:space="preserve"><value>Andre lokale kodeapper</value></data>
   <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Lagre utvidelse</value></data>
@@ -1265,4 +1263,15 @@ Det første rattet beholder modellens nåværende enhet og innstillinger. Hvert 
   <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Kjører på {0}</value></data>
   <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop-utvidelse (*.mcpb)|*.mcpb</value></data>
   <data name="Check_StretchToFill" xml:space="preserve"><value>Strekk til hele skjermen</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>Lokale apper</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>Nettapper</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>Kjør kommandoen for appen din i en terminal, eller lagre utvidelsen og åpne den med Claude Desktop. Spør deretter appen om AZOM og skriv inn koden den viser, nedenfor.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: Legg til en egendefinert kobling med denne adressen under Connectors, og velg No sign-in (ingen pålogging).
+chatgpt.com: Legg til en egendefinert MCP-server med denne adressen og No authentication (ingen autentisering).
+Spør deretter om AZOM i en ny chat og skriv inn koden du får, nedenfor. Forespørslene går via AZOMs reléserver.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>En annen PC har overtatt denne adressen. Slå av og på igjen for å bruke den her.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Oppdater AZOM for å bruke nettapper.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Det er laget for mange nettadresser fra dette nettverket i dag. Prøv igjen i morgen.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOMs reléserver har blokkert denne adressen.</value></data>
 </root>
