@@ -142,6 +142,7 @@
       <ManifestResourceName>Azom.Resources.Strings.qps-ploc</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="Data\Telemetry.json" LogicalName="Azom.Data.Telemetry.json" />
+    <EmbeddedResource Include="Data\MzdashElements.json" LogicalName="Azom.Data.MzdashElements.json" />
     <EmbeddedResource Include="CHANGELOG.md" LogicalName="Azom.CHANGELOG.md" />
     <!-- Wheel track-map outline names + bounds + iRacing lines (tools/gen_track_outlines.py).
          Single extension only: as "TrackOutlinePoints.bin.gz" the Windows CI DLL lacked it

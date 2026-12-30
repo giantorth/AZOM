@@ -1,0 +1,90 @@
+# Making a dashboard
+
+A dashboard is a picture of a fixed size with elements on it. Each element has a place, a look, and can be driven by channels: values AZOM sends to the screen.
+
+## The way to work
+
+1. `list_dashboards`: which screen is connected, its size and outline, what is on it and in the library.
+2. Know what the user wants: what they drive, which values matter, the style. Ask if they haven't said. "Like X, but ..." is a copy of X; anything else starts empty.
+3. `create_dashboard`. Dashboards from Dashboard Studio, Pit House or the catalog are never changed: `copy_of` makes a copy to edit.
+4. `find_channels` for every value you plan to show. Don't guess channel names.
+5. `edit_dashboard`, block by block: background and boxes, then values, then bars and warnings. Read `dashboard-elements` first for the properties.
+6. Read the warnings in the answer, and look at `preview_dashboard`. Fix what is cut off, crowded or misaligned, and look again.
+7. Tell the user what is on it. When they agree, `upload_dashboard`: it sends it and shows it.
+
+To change an existing one, read it first (`read_dashboard`, then again with ids for the elements in question) and change only what was asked. After an edit the screen still shows the old version until the next upload. `restore_dashboard` goes back a version.
+
+If something goes wrong on the screen, `wheel_screen.dashboard` or `dash.dashboard` picks another dashboard. Showing one is in `list_changes` and can be undone.
+
+## Screens
+
+Font sizes are pixels. The sizes are the usual ones (smallest to largest) in MOZA's own and community dashboards.
+
+| Screen | Size | Gear | Speed | Lap times, delta | Small values | Labels |
+|---|---|---|---|---|---|---|
+| CS Pro, KS Pro, Mustang GTD | 780x248 | 120 (50-204) | 55 | 36-45 | 35 | 25 |
+| FSR V2, ESSENZA SCV12 | 847x480 | 160 (50-200) | 55 | 45 | 45-50 | 20 |
+| CM2 | 1280x720 | 250 (73-450) | 50-250 | 50 | 50 | 20 |
+| VGS | 480x480, round | 50-200 | 100 | 36-52 | 36 | 16 |
+| Porsche Mission R | 1417x700 | 250 | 70 | 60 | 60 | 35 |
+| W22 | 340x340 | no examples: scale from the VGS | | | | |
+
+- A round screen shows only the circle: at height y there is room for 2 * sqrt(240^2 - (y - 240)^2) pixels. The ESSENZA's corners are cut off too.
+- The screen is small and an arm's length away. Nothing a driver needs should be under 20 pixels.
+
+## Layout
+
+- One thing dominates: usually the gear in the middle, with speed near it. Then what is watched every lap: delta, lap times. Settings (TC, ABS, brake bias, map) and tyres are small and at the sides.
+- On 780x248 three columns work well: left lap times or tyres, middle gear, right delta, fuel and settings. Put the RPM bar across the whole top, 15 to 30 high.
+- Use a grid: the same gaps (4 to 10) and box sizes, edges in line. Work out the numbers before adding.
+- 40 to 120 elements are normal, on one or two pages. A typical second page has tyres, fuel or lap details.
+- The limit is 817 elements. More is refused: it can lock a wheel up.
+- Each value gets a short label (GEAR, LAST, TC) in a smaller, dimmer font than the value.
+
+## Style
+
+- Black background, white values, grey labels (#828282 to #C3C3C3), and one or two accent colours. Strong colours are for things that happen.
+- Meanings drivers know: green faster or good, red slower or danger, yellow caution, purple best of all, blue pit limiter or blue flag.
+- One or two fonts. Lato, Roboto and Alibaba PuHuiTi read well in small sizes; Furore, Big John and Genuine look like racing and suit large numbers. League Gothic is narrow, for tight boxes.
+- Boxes: Rectangle with border 1 to 2 and radius 5 to 10, or a dark fill (#1A1A1A to #333333) with neither.
+
+## Text has to fit
+
+An element is cut off at its box. The preview shows the text you give, not live data, so write the widest value: "00:00.000" for a lap time, "888" for a speed, "18888" for RPM, "-00.000" for a delta. The tool warns when that doesn't fit. The same goes for gauges and colours: give a value like 70 so the bar can be seen. To look at a hidden warning, set its visible to true, preview, and set it back. Centre or right-align numbers so they don't jump.
+
+## Usual parts
+
+**RPM bar:** LinearGauge with max 100 on v1/gameData/CarSettings_CurrentDisplayedRPMPercent, which already accounts for the car's rev range. Colour bound to the same channel:
+
+```
+Telemetry.get("v1/gameData/CarSettings_CurrentDisplayedRPMPercent").value > 96 ? '#FF0000' : '#FFFFFF'
+```
+
+**Shift warning:** a Rectangle behind the gear (or its background), red above 97 percent.
+
+**Delta:** v1/gameData/GAP with format +0.000, colour `Telemetry.get("v1/gameData/GAP").value > 0 ? '#E7000B' : '#00A63E'`.
+
+**Pit limiter:** a full-width Rectangle and the text PIT LIMITER as the last things on the page, each with visible false and visible bound to v1/gameData/PitLimiter.
+
+**Flag:** a coloured strip or frame, its background bound to a chain over the flag channels that ends in '#00000000', which is transparent:
+
+```
+Telemetry.get("v1/gameData/RedFlag").value == 1 ? '#FF0000' : Telemetry.get("v1/gameData/YellowFlag").value == 1 ? '#FDFF00' : Telemetry.get("v1/gameData/BlueFlag").value == 1 ? '#0000FF' : '#00000000'
+```
+
+**Tyres:** four boxes placed like on the car, with temperature and pressure; the background by temperature.
+
+**Setting just changed:** elements that show for two seconds after a value changes: visible false, bound to this. `_data` keeps values between runs:
+
+```
+(() => { var v = Telemetry.get("v1/gameData/TCLevel").value, t = Telemetry.get("v1/preset/TimeStamp").value;
+  if (_data.v === undefined) { _data.v = v; _data.t = -9999; }
+  if (_data.v != v) { _data.v = v; _data.t = t; }
+  return t - _data.t < 2000; })()
+```
+
+## Values without a channel
+
+A channel whose source is "nothing" stays empty until it is mapped. The same way a dashboard can show any SimHub property: use a channel of type float that the dashboard doesn't need otherwise, such as one of the "&unit=F" ones, upload and show the dashboard, and then give that field the property with `change_settings`, as channels.wheel.<channel> or channels.dash.<channel> (see the guide `dashboards`). The mapping belongs to that dashboard only. Text can't be sent this way.
+
+Units: v1/gameData/SpeedKmh or v1/gameData/SpeedMph. Many "&unit=F", "&kpa" and "&B" channels have no source; convert the plain one in an expression instead.

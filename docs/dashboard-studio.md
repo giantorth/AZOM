@@ -156,6 +156,13 @@ Observed behaviour, captured at PitHouse startup:
 - For an mzdash outside PitHouse's trees (the plugin's preview copies), Studio looks for
   images only in `<dir>\Resource\MD5\`, not in `imageRoot`.
 - The process exits on its own when the render completes.
+- Bindings aren't evaluated: an element is drawn with its fixed text, value, colour and visibility.
+- A dashboard whose `window.idealDeviceInfos` is missing or matches no display (an empty `hardwareVersion`
+  is enough) is drawn with a round outline, which is an ellipse on a wide canvas.
+- `borderStyle` radii only round the border here; a fill keeps square corners. Studio's QML does mask the
+  fill, so a wheel may round it (not checked).
+- The children of a `Layer` with `general.visible: false` are still drawn. All 84 Layers in the dashboards
+  at hand are visible, unbound and opaque, so whether a wheel hides them is untested.
 
 On the PitHouse side this is driven from `Sync_DashboardManager::startProcess` (for the
 per-wheel synced tree) and `Local_DashboardFileManager::startProcess` (for the local

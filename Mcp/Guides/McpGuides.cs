@@ -22,6 +22,8 @@ namespace Azom.Mcp
             ("equalizer-and-curve", "Equalizer and output curve", "What each band and curve point does, with example curves", new[] { "configure-the-wheelbase" }),
             ("pedals", "Pedals", "Ranges, curves, load cell, mBooster feel, vibration", new[] { "pedals-and-handbrake", "mbooster", "pedal-haptics" }),
             ("dashboards", "Dashboards and channels", "Picking a dashboard, feeding its fields, formulas", new[] { "dashboard-and-channels", "wheel-files" }),
+            ("dashboard-design", "Making a dashboard", "How to go about making or changing a dashboard, layout and sizes per screen. Read this before create_dashboard.", new[] { "wheel-files" }),
+            ("dashboard-elements", "Dashboard elements", "Reference for edit_dashboard: every element, property, binding and format", new[] { "wheel-files" }),
             ("troubleshooting", "Troubleshooting", "Missing devices, settings without effect, fading force", new[] { "add-your-device", "diagnostics-and-bug-reports" }),
         };
 

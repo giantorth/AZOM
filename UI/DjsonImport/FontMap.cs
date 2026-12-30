@@ -102,6 +102,21 @@ namespace Azom.UI.DjsonImport
             return Math.Min(1, Math.Min(s[i] / t[i], s[i + 1] / t[i + 1]));
         }
 
+        /// <summary>The families a wheel has.</summary>
+        internal IReadOnlyCollection<string> Available => _available;
+
+        /// <summary>Roughly how wide <paramref name="text"/> is drawn, or null for an unmeasured
+        /// family. Only digits and capitals are measured; the rest is judged from those.</summary>
+        internal double? TextWidth(string family, int weight, double size, string text)
+        {
+            if (!_widths.TryGetValue((family ?? "").Trim(), out var w)) return null;
+            int i = weight >= 600 ? 2 : 0;
+            double em = 0;
+            foreach (char c in text)
+                em += char.IsUpper(c) ? w[i + 1] : char.IsLetterOrDigit(c) || c == '-' || c == '+' ? w[i] : c > 127 ? 1000 : w[i] * 0.5;
+            return em * size / 1000;
+        }
+
         private static JObject? LoadEmbedded(string logicalName)
         {
             try

@@ -110,6 +110,9 @@ namespace Azom.UI.DjsonImport
 
         // ── Nodes ─────────────────────────────────────────────────────────────
 
+        /// <summary>One node with the factory envelope, outside a document.</summary>
+        internal static JObject NewNode(IrNode node) => new MzdashWriter().Node(node);
+
         private JObject Node(IrNode node)
         {
             var o = new JObject
@@ -372,7 +375,7 @@ namespace Azom.UI.DjsonImport
 
         /// <summary>Factory gradients all carry this same handle triple — it is the
         /// editor's default and the renderer expects three entries.</summary>
-        private static JArray DefaultGradientHandles() => new JArray
+        internal static JArray DefaultGradientHandles() => new JArray
         {
             new JObject { ["x"] = 0, ["y"] = 0 },
             new JObject { ["x"] = 1, ["y"] = 0 },

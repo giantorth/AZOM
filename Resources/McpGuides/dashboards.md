@@ -2,7 +2,7 @@
 
 ## Which dashboard is on
 
-`wheel_screen.dashboard` and `dash.dashboard` show and change it for the profile in use. Only dashboards that are on the device can be picked. Adding one is done by the user in AZOM's dashboard tabs.
+`wheel_screen.dashboard` and `dash.dashboard` show and change it for the profile in use. Only dashboards that are on the device can be picked. `list_dashboards` also shows the ones in the PC's library, and `upload_dashboard` puts one of those on the device. For a new or changed dashboard see the guide `dashboard-design`.
 
 `*.idle_dashboard` is shown while no game runs.
 

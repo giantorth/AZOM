@@ -1,6 +1,6 @@
 # MCP server
 
-AZOM can run a small [MCP](https://modelcontextprotocol.io) server on the PC, so an AI app can explain the current settings, compare and edit profiles, and undo what it changed. It is off by default: Help › Local AI tool support › MCP server.
+AZOM can run a small [MCP](https://modelcontextprotocol.io) server on the PC, so an AI app can explain the current settings, compare and edit profiles, undo what it changed, and make dashboards and upload them. It is off by default: Help › Local AI tool support › MCP server.
 
 ## Connecting an app
 
@@ -17,14 +17,23 @@ No certificate is involved: the server speaks plain HTTP and is only reachable f
 
 | Kind | Names |
 |---|---|
-| Read | `get_status`, `get_guide`, `describe_settings`, `find_properties`, `list_profiles`, `get_profile`, `compare_profiles`, `list_changes` |
-| Change | `create_profile`, `rename_profile`, `switch_profile`, `change_settings`, `undo_change` |
-| Prompts | `tune_ffb`, `game_profile`, `explain_settings` |
+| Read | `get_status`, `get_guide`, `describe_settings`, `find_properties`, `list_profiles`, `get_profile`, `compare_profiles`, `list_changes`, `list_dashboards`, `read_dashboard`, `find_channels`, `preview_dashboard` |
+| Change | `create_profile`, `rename_profile`, `switch_profile`, `change_settings`, `undo_change`, `create_dashboard`, `edit_dashboard`, `restore_dashboard`, `upload_dashboard` |
+| Prompts | `tune_ffb`, `game_profile`, `make_dashboard`, `explain_settings` |
 | Resources | `azom://guide/<topic>`, `azom://online-guides` |
 
 `describe_settings` gives each setting's meaning, range, unit, current value and, if it can't be changed now, the reason. Changes are allowed while a game is running. Changes to the active profile go to the device at once; changes to another profile are only stored.
 
-Not available over MCP: firmware updates, calibration, raw serial commands, file paths, bug reports, deleting profiles, saving or deleting LFE presets, picking the controller axis for the clutch source, switching the haptics source, and the plugin options for language, default tab, connection, updates, several wheels of one model, and the SDK, UDP and MCP servers.
+### Dashboards
+
+- `create_dashboard` makes an empty dashboard for a screen or copies one from the library into `%LOCALAPPDATA%\MozaSimHubPlugin\SharedDashboards\<name>`, with a marker file (`azom-mcp.json`). Only dashboards with the marker can be edited; all others are read and copied.
+- `edit_dashboard` takes a list of changes (add, set, remove, move, copy) by element id. A call is all or nothing. It returns warnings, for example for text that doesn't fit its box, and channels that nothing feeds.
+- The last 30 versions are in `%LOCALAPPDATA%\MozaSimHubPlugin\DashboardVersions\<name>`, for `restore_dashboard`.
+- `preview_dashboard` returns the pages as PNG, rendered by Dashboard Studio ([dashboard-studio.md](dashboard-studio.md)); it needs Pit House.
+- `upload_dashboard` refuses a dashboard for another size or outline and more than 817 elements. It waits up to 38 s, then answers with the progress; the next call follows the same upload. It shows the dashboard through the setting `wheel_screen.dashboard` or `dash.dashboard`, so that can be undone. If that dashboard is already showing, the switch is sent again, and the wheel draws the new version (checked on a CS Pro, 2026-12-29).
+- What the AI knows about design and format is in `Resources/McpGuides/dashboard-design.md` and `dashboard-elements.md`. The sizes, fonts and idioms in them come from `tools/mzdash-survey.py` over Pit House's dashboards and the community ones.
+
+Not available over MCP: deleting dashboards on the PC or the device, adding image files, firmware updates, calibration, raw serial commands, file paths, bug reports, deleting profiles, saving or deleting LFE presets, picking the controller axis for the clutch source, switching the haptics source, and the plugin options for language, default tab, connection, updates, several wheels of one model, and the SDK, UDP and MCP servers.
 
 ## Security
 
@@ -41,6 +50,8 @@ Not available over MCP: firmware updates, calibration, raw serial commands, file
 |---|---|
 | `Mcp/McpLifecycleCoordinator.cs` | Start, stop, port choice, retry |
 | `Mcp/McpContent.cs` | The tools, prompts and resources |
+| `Mcp/McpDashboards.cs` | The dashboard tools |
+| `Mcp/Dashboards/` | Reading, editing and checking an mzdash, and the channel list. Host-free |
 | `Mcp/Protocol/` | HTTP server, sign-in by code (`McpSignIn`) and JSON-RPC, for protocol 2026-07-28 and the older versions with a handshake. Host-free |
 | `Mcp/Settings/` | `McpSetting` (one setting: meaning, range, read, write), `McpChanger` (validate, apply, undo), `McpChangeLog`. Host-free |
 | `Mcp/Catalog/` | Every setting that can be read or changed, by area |

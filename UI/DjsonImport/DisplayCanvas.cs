@@ -20,13 +20,16 @@ namespace Azom.UI.DjsonImport
         /// the same size can still differ here — FSR V2 and ESSENZA SCV12 are both
         /// 847x480.</summary>
         public string Shape { get; }
+        /// <summary>The <c>hardwareVersion</c> Studio declares in a dashboard for this display.</summary>
+        public string Hardware { get; }
 
-        public DisplayCanvas(int width, int height, string note, string shape = "")
+        public DisplayCanvas(int width, int height, string note, string shape = "", string hardware = "")
         {
             Width = width;
             Height = height;
             Note = note ?? "";
             Shape = shape ?? "";
+            Hardware = hardware ?? "";
         }
     }
 
@@ -105,7 +108,8 @@ namespace Azom.UI.DjsonImport
                         continue;
                     }
                     s_displays[prop.Name] = new DisplayCanvas(
-                        w, h, (string?)entry["note"] ?? "", (string?)entry["shape"] ?? "");
+                        w, h, (string?)entry["note"] ?? "", (string?)entry["shape"] ?? "",
+                        (string?)entry["hardware"] ?? "");
                 }
             }
         }

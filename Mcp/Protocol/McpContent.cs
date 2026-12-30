@@ -13,6 +13,8 @@ namespace Azom.Mcp
         public JObject InputSchema = new JObject { ["type"] = "object", ["additionalProperties"] = false };
         public bool ReadOnly = true;
         public bool Idempotent = true;
+        /// <summary>Run returns a list of content blocks, for pictures.</summary>
+        public bool Blocks;
         /// <summary>Returns text as is, anything else as JSON. Throws
         /// <see cref="McpToolException"/> for a failure the model can correct.</summary>
         public Func<JObject, JToken> Run = _ => JValue.CreateNull();

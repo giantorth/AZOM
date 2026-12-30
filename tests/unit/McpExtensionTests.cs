@@ -25,7 +25,7 @@ namespace UnitTests
             var manifest = JObject.Parse(Entry(mcpb, "manifest.json"));
             Assert.Equal("0.0.0", (string?)manifest["version"], "version of a development build");
             Assert.True(Entry(mcpb, (string)manifest["server"]!["entry_point"]!).Contains("mcp.json"), "script");
-            Assert.Equal(3, JObject.Parse(Entry(mcpb, "server/offline.json"))["results"]!["tools/list"]!["tools"]!.Count(), "tools kept");
+            Assert.Equal(4, JObject.Parse(Entry(mcpb, "server/offline.json"))["results"]!["tools/list"]!["tools"]!.Count(), "tools kept");
             Assert.Equal("2.0.1-pr12.abc", McpExtension.SemVer("2.0.1-pr12.abc"), "prerelease");
             Assert.Equal("2.0.0", McpExtension.SemVer("2.0.0.0"), "four parts");
         }
@@ -47,7 +47,7 @@ namespace UnitTests
                     Save();
                     var before = Talk(dir);
                     if (before == null) { Console.WriteLine("     (no node: script not tested)"); return; }
-                    Assert.Equal(3, Answer(before, 6)["result"]!["tools"]!.Count(), "not connected: tools");
+                    Assert.Equal(4, Answer(before, 6)["result"]!["tools"]!.Count(), "not connected: tools");
                     string code = CodeIn(Text(before, 2));
                     Assert.True(code.Length == 7 && code == CodeIn(Text(before, 3)), "calls made together show one code");
                     Assert.Equal("Claude Desktop", signIn.Approve(code), "approved");
@@ -69,7 +69,7 @@ namespace UnitTests
                 Assert.Equal(6, off.Length, "offline: one answer per request");
                 Assert.Equal("2025-06-18", (string?)Answer(off, 1)["result"]!["protocolVersion"], "offline initialize");
                 Assert.True(Text(off, 2).Contains("SimHub has to be running"), "offline call");
-                Assert.Equal(3, Answer(off, 6)["result"]!["tools"]!.Count(), "offline tools");
+                Assert.Equal(4, Answer(off, 6)["result"]!["tools"]!.Count(), "offline tools");
             }
             finally { Directory.Delete(dir, true); }
         }

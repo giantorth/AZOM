@@ -294,14 +294,16 @@ namespace Azom.Mcp
                 throw new RpcException(InvalidParams, "arguments must be an object");
             var given = args["arguments"] as JObject ?? new JObject();
 
-            string text;
+            string text = "";
+            JArray? blocks = null;
             bool failed = false;
             try
             {
                 if (caller.Refusal() is string refusal) throw new McpToolException(refusal);
                 CheckArguments(tool, given);
                 var result = tool.Run(given);
-                text = result is JValue { Type: JTokenType.String } s ? (string)s! : result.ToString(Formatting.None);
+                if (tool.Blocks) blocks = (JArray)result;
+                else text = result is JValue { Type: JTokenType.String } s ? (string)s! : result.ToString(Formatting.None);
             }
             catch (McpToolException ex)
             {
@@ -316,7 +318,7 @@ namespace Azom.Mcp
             }
             return new JObject
             {
-                ["content"] = new JArray(new JObject { ["type"] = "text", ["text"] = text }),
+                ["content"] = blocks ?? new JArray(new JObject { ["type"] = "text", ["text"] = text }),
                 ["isError"] = failed,
             };
         }

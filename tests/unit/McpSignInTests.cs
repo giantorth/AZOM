@@ -36,7 +36,7 @@ namespace UnitTests
 
             var hello = Post(http, path, "initialize", new JObject { ["protocolVersion"] = "2025-06-18", ["clientInfo"] = new JObject { ["name"] = "my\napp" } });
             Assert.Equal("how to", (string?)hello["instructions"], "connects without a code");
-            Assert.Equal(3, Post(http, path, "tools/list", new JObject())["tools"]!.Count(), "lists tools without a code");
+            Assert.Equal(4, Post(http, path, "tools/list", new JObject())["tools"]!.Count(), "lists tools without a code");
 
             var (text, failed) = Call(http, path);
             string code = Regex.Match(text, @"\d{3} \d{3}").Value;

@@ -14,7 +14,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Browse and publish shared dashboards;** a reviewed community catalog, filtered to the attached display.
 - **mBooster load cell calibration;** matches Max Threshold to the brake's measured force, per pedal and across profiles, and Pedal Feel shows Pressure, Travel and Output separately.
 - **mBooster clutch effects on Pedal Feel segments;** click a segment of the graph to set how it feels on Press and on Release, so the engine is felt grabbing at the bite point.
-- **AI apps can help with settings;** Claude and other AI apps can explain, compare and change profiles and settings, with undo (Help › Local AI tool support, off by default).
+- **AI apps can help with settings and dashboards;** Claude and other AI apps can explain and change profiles and settings, with undo, and design dashboards and upload them (Help › Local AI tool support, off by default).
 
 ## Upgrading from 1.x
 

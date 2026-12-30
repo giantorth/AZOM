@@ -24,6 +24,7 @@ namespace UnitTests
                 Run = a => new JObject { ["got"] = a["x"] },
             },
             new McpTool { Name = "refuse", Run = _ => throw new McpToolException("not today") },
+            new McpTool { Name = "draw", Blocks = true, Run = _ => new JArray(new JObject { ["type"] = "image", ["data"] = "AA==", ["mimeType"] = "image/png" }) },
             new McpTool { Name = "crash", Run = _ => throw new InvalidOperationException("boom") },
         };
         public IReadOnlyList<McpPrompt> Prompts { get; } = new[]
@@ -95,6 +96,12 @@ namespace UnitTests
             Assert.True(((string)unknownArg.Json!["result"]!["content"]![0]!["text"]!).Contains("no argument 'y'"), "unknown argument");
         }
 
+        public static void TestPicturesAreBlocks()
+        {
+            var block = Modern("tools/call", new JObject { ["name"] = "draw" }, "draw").Json!["result"]!["content"]![0]!;
+            Assert.Equal(("image", "image/png"), ((string)block["type"]!, (string)block["mimeType"]!), "block");
+        }
+
         public static void TestModernErrors()
         {
             var r = Modern("tools/list", version: "1900-01-01");
@@ -133,7 +140,7 @@ namespace UnitTests
             r = Send("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}", ("MCP-Protocol-Version", "2025-06-18"));
             Assert.Equal((202, null), (r.Status, r.Json), "notification");
             r = Send("{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"progressToken\":1}}}", ("MCP-Protocol-Version", "2025-06-18"));
-            Assert.Equal(3, r.Json!["result"]!["tools"]!.Count(), "tools");
+            Assert.Equal(4, r.Json!["result"]!["tools"]!.Count(), "tools");
             r = Send("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"nope\"}");
             Assert.Equal((200, -32601), (r.Status, Code(r.Json)), "unknown method");
             r = Send("[{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"},{\"jsonrpc\":\"2.0\",\"method\":\"notifications/x\"}]");

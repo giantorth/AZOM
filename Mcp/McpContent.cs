@@ -26,7 +26,7 @@ namespace Azom.Mcp
         {
             _plugin = plugin;
             _log = log;
-            Tools = BuildTools();
+            Tools = BuildTools().Concat(new McpDashboards(plugin, this).Tools()).ToArray();
             Prompts = BuildPrompts();
             Resources = McpGuides.Topics.Select(t => new McpResource
             {
@@ -53,13 +53,14 @@ namespace Azom.Mcp
             + "Start with get_status. Before the first change read get_guide('making-changes'); for \"the wheel feels ...\" questions get_guide('ffb-tuning'). "
             + "describe_settings gives a setting's meaning, range and current value: look there instead of guessing. "
             + "change_settings takes effect on the hardware at once, also while driving, and every change can be undone with undo_change. "
+            + "To make or change a dashboard for a screen, read get_guide('dashboard-design') first. "
             + "Labels are in the language AZOM is set to; use them when telling the user where to find a setting.\n\n"
-            + "For things only the user can do (installing, calibrating, importing presets, uploading dashboards) or when they want to read more, "
+            + "For things only the user can do (installing, calibrating, importing presets) or when they want to read more, "
             + $"link the matching online guide from {McpGuides.OnlineIndex}:\n" + McpGuides.Links();
 
         // ===== UI thread =====
 
-        private T OnUi<T>(Func<T> work)
+        internal T OnUi<T>(Func<T> work)
         {
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher == null || AzomPlugin.IsShuttingDown) throw Closing();
@@ -86,9 +87,19 @@ namespace Azom.Mcp
         private McpCatalog Catalog(bool channels = false) => new McpCatalog(_plugin, channels);
         private McpChanger Changer(McpCatalog catalog) => new McpChanger(catalog.Settings, _log, _plugin.SaveSettings);
 
+        /// <summary>Change settings of the profiles in use. UI thread.</summary>
+        internal JObject Change(JObject changes) => Changer(Catalog()).Change(null, changes, false);
+
+        /// <summary>Send a setting's value to the device although it is the one it has. UI thread.</summary>
+        internal void Reapply(string id, JToken value)
+        {
+            var setting = Catalog().Settings.First(s => s.Id == id);
+            setting.Set(McpChanger.FindProfile(setting.List, null).Target, setting.Value.Read(value), true);
+        }
+
         // ===== Arguments =====
 
-        private static string? Text(JObject a, string name)
+        internal static string? Text(JObject a, string name)
         {
             var t = a[name];
             if (t == null || t.Type == JTokenType.Null) return null;
@@ -97,16 +108,16 @@ namespace Azom.Mcp
             return s.Length == 0 ? null : s;
         }
 
-        private static string Needed(JObject a, string name) => Text(a, name) ?? throw new McpToolException($"{name} is empty.");
+        internal static string Needed(JObject a, string name) => Text(a, name) ?? throw new McpToolException($"{name} is empty.");
 
-        private static bool Yes(JObject a, string name)
+        internal static bool Yes(JObject a, string name)
         {
             var t = a[name];
             if (t == null || t.Type == JTokenType.Null) return false;
             return t.Type == JTokenType.Boolean ? (bool)t : throw new McpToolException($"{name} needs true or false.");
         }
 
-        private static JObject Schema(params (string Name, string Type, string Description, bool Required)[] args)
+        internal static JObject Schema(params (string Name, string Type, string Description, bool Required)[] args)
         {
             var schema = new JObject
             {
@@ -119,7 +130,7 @@ namespace Azom.Mcp
             return schema;
         }
 
-        private static JObject WithEnum(JObject schema, string property, IEnumerable<string> values)
+        internal static JObject WithEnum(JObject schema, string property, IEnumerable<string> values)
         {
             schema["properties"]![property]!["enum"] = new JArray(values);
             return schema;
@@ -547,6 +558,15 @@ namespace Azom.Mcp
                         + "Call get_status and list_profiles and read the guide profiles. If a profile for this game exists, tell me and ask whether to use it. "
                         + "Otherwise propose which profile to copy and a name, create it for the current game, switch to it, "
                         + "and propose the settings that should differ (rotation first) before you change them.",
+                },
+                new McpPrompt
+                {
+                    Name = "make_dashboard", Title = "Make a dashboard",
+                    Description = "Design a dashboard for the wheel's or dash's screen, or change one, and upload it",
+                    Arguments = new[] { new McpPromptArgument { Name = "wish", Description = "What it should show and look like, or which dashboard to change" } },
+                    Text = a => "Make a dashboard for my MOZA screen. " + Or(a, "wish", "This is what I want: {0}\n\n", "\n\n")
+                        + "Call list_dashboards and read the guides dashboard-design and dashboard-elements. If you don't know what I drive, what I want to see or the style, ask me. "
+                        + "Then create it, look at it with preview_dashboard and fix what is wrong. Describe it to me, and upload it when I agree.",
                 },
                 new McpPrompt
                 {

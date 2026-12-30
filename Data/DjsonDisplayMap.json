@@ -13,6 +13,7 @@
     "",
     "Matching is on the wheel's reported window.idealDeviceInfos[].productType, which the",
     "plugin already parses into WheelDashboardDeviceInfo.",
+    "'hardware' is the hardwareVersion Studio writes into a new dashboard for the display.",
     "",
     "Worth knowing: CM2 (S09) is 1280x720 — the same 16:9 a typical SimHub dashboard is",
     "authored at, so a conversion targeting CM2 needs no meaningful rescale at all, where",
@@ -22,14 +23,14 @@
   "default": { "width": 780, "height": 248 },
 
   "displays": {
-    "Display":     { "width": 480,  "height": 480,  "shape": "Round",             "note": "VGS" },
-    "W06 Display": { "width": 847,  "height": 480,  "shape": "CircularTrapezoid", "note": "ESSENZA SCV12" },
-    "W13 Display": { "width": 847,  "height": 480,  "shape": "Rectangle",         "note": "FSR V2" },
-    "W05 Display": { "width": 1417, "height": 700,  "shape": "Rectangle",         "note": "Porsche Mission R" },
-    "W17 Display": { "width": 780,  "height": 248,  "shape": "Rectangle",         "note": "CS Pro" },
-    "W18 Display": { "width": 780,  "height": 248,  "shape": "Rectangle",         "note": "KS Pro" },
-    "W20 Display": { "width": 780,  "height": 248,  "shape": "Rectangle",         "note": "Mustang GTD" },
-    "W22 Display": { "width": 340,  "height": 340,  "shape": "Rectangle",         "note": "W22" },
-    "S09 Display": { "width": 1280, "height": 720,  "shape": "Rectangle",         "note": "CM2" }
+    "Display":     { "width": 480,  "height": 480,  "shape": "Round",             "note": "VGS", "hardware": "RS21-W08-HW SM-DU-V14" },
+    "W06 Display": { "width": 847,  "height": 480,  "shape": "CircularTrapezoid", "note": "ESSENZA SCV12", "hardware": "RS21-W08-HW SM-DU-V14" },
+    "W13 Display": { "width": 847,  "height": 480,  "shape": "Rectangle",         "note": "FSR V2", "hardware": "RS21-W08-HW SM-DU-V14" },
+    "W05 Display": { "width": 1417, "height": 700,  "shape": "Rectangle",         "note": "Porsche Mission R", "hardware": "RS21-W08-HW SM-DU-V14" },
+    "W17 Display": { "width": 780,  "height": 248,  "shape": "Rectangle",         "note": "CS Pro", "hardware": "RS21-W17-HW RGB-DU-V11" },
+    "W18 Display": { "width": 780,  "height": 248,  "shape": "Rectangle",         "note": "KS Pro", "hardware": "RS21-W18-HW RGB-DU-V11" },
+    "W20 Display": { "width": 780,  "height": 248,  "shape": "Rectangle",         "note": "Mustang GTD", "hardware": "RS21-W20-HW RGB-DU-V11" },
+    "W22 Display": { "width": 340,  "height": 340,  "shape": "Rectangle",         "note": "W22", "hardware": "RS21-W22-HW RGB-DU-V11" },
+    "S09 Display": { "width": 1280, "height": 720,  "shape": "Rectangle",         "note": "CM2", "hardware": "RS21-W08-HW SM-DU-V14" }
   }
 }
