@@ -119,7 +119,7 @@ dashboard.
 - **One helper**, `ChannelMappingCoordinator.ImportDashboardMappings`: every profile of the
   page's store, COW per profile, then one `ReResolveAll` + save. The djson converter's
   `PublishChannelOverrides` uses it too.
-- **Page**: the wheel page hosting the Files tab (its own store, even with that wheel unplugged),
+- **Page**: the wheel page hosting the Dashboard files card (its own store, even with that wheel unplugged),
   the attached wheel on the generic pages, `Cm2PageGuid` on the CM2 page.
 - **Replace/update** of an earlier import: 3-way merge against the mappings recorded in the
   sidecar at import. Channels the user edited since then keep the user's value.
@@ -296,10 +296,11 @@ workflow with the same requests and `catalog.py` commands as `share.yml`).
 
 ## Plugin
 
-Files tab and Dashboard tab (under Sync Status LED; hidden for the built-in FSR1/CM1 pages), on
-both the wheel and CM2 pages (`IsCm2Target` picks the mapping target page). Both call
-`ShareActions`; the Dashboard tab exports the dashboard selected in its list (library copy, else
-the wheel-download copy). The dialogs paint SimHub's own page colour (`HostBackdrop`), not a fixed
+The Dashboard files card on the Dashboard tab (hidden for the built-in FSR1/CM1 pages), on both
+the wheel and CM2 pages (`IsCm2Target` picks the mapping target page). It calls `ShareActions` and
+exports the selected row (library copy, else the wheel-download copy). Its one Import picker takes
+every dashboard format and routes by extension: `.azomdash` here, `.djson`/`.simhubdash` to the
+converter, `.mzdash` listed as a local file. The dialogs paint SimHub's own page colour (`HostBackdrop`), not a fixed
 hex:
 
 - **Export dashboard…**: current pick (library entry or local file; not embedded builtins) →
@@ -316,7 +317,7 @@ hex:
   (3-way merge); another library dashboard or one on the device needs **Replace it**; a
   custom-folder dashboard (which outranks imports) needs another name. **Upload to the device**
   (on when connected) selects it in the library and uploads.
-- **Browse shared…**: window over `index.json` (ETag-cached in
+- **Get new dashboards** (Dashboard card, bottom right): window over `index.json` (ETag-cached in
   `%LOCALAPPDATA%\MozaSimHubPlugin\ShareCatalog`; the last copy is shown when the fetch fails)
   with first-preview thumbnails (disk-cached), a "Fits <display>" filter (exact or compatible,
   on when a display is attached) and text search over name, author, description and tags.

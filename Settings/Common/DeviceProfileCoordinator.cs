@@ -339,6 +339,58 @@ namespace Azom.Settings
             }
         }
 
+        /// <summary>
+        /// The page's settings with its screen brightness and standby filled in, global to
+        /// every profile. The first call takes them over from the page's current profile.
+        /// Null while the page's store is still being created (its creation re-applies the
+        /// device).
+        /// </summary>
+        internal DevicePageSettings? ScreenSettings(Guid? page)
+        {
+            var settings = _plugin.Settings;
+            if (settings == null || !page.HasValue) return null;
+            var g = page.Value;
+            var held = settings.Page(g);
+            if (held?.ScreenBrightness != null && held.ScreenStandbyMin != null) return held;
+            int brightness, standby;
+            string? from;
+            if (g == AzomPlugin.Cm2PageGuid || g == AzomPlugin.Cm1PageGuid)
+            {
+                var p = DashStore(g, seed: true)?.CurrentProfile;
+                if (p == null) return null;
+                (brightness, standby, from) = (p.DashDisplayBrightness, p.DashDisplayStandbyMin, p.Name);
+            }
+            else
+            {
+                var p = WheelStore(g, seed: true)?.CurrentProfile;
+                if (p == null) return null;
+                (brightness, standby, from) = (p.DashDisplayBrightness, p.DashDisplayStandbyMin, p.Name);
+            }
+            if (standby < 0) standby = settings.DashDisplayStandbyMin;
+            held = settings.EditPage(g, p =>
+            {
+                p.ScreenBrightness ??= brightness;
+                p.ScreenStandbyMin ??= standby;
+                return p;
+            });
+            MozaLog.Info($"[AZOM] Screen brightness and standby ({g:N}) now global, from profile '{from}'");
+            _plugin.PersistSettings();
+            return held;
+        }
+
+        /// <summary>Store a page's screen brightness. The caller sends it and saves.</summary>
+        internal void SetScreenBrightness(Guid? page, int percent)
+        {
+            if (page.HasValue) _plugin.Settings?.EditPage(page.Value, p => p.ScreenBrightness = percent);
+            if (_plugin.Data != null) _plugin.Data.DashDisplayBrightness = percent;
+        }
+
+        /// <summary>Store a page's screen standby time. The caller sends it and saves.</summary>
+        internal void SetScreenStandby(Guid? page, int minutes)
+        {
+            if (page.HasValue) _plugin.Settings?.EditPage(page.Value, p => p.ScreenStandbyMin = minutes);
+        }
+
         internal MozaDashProfile? ActiveDashProfile
         {
             get

@@ -7,6 +7,8 @@
 14c84064-a968-43b9-ab92-a02f512632ce MultiDial = {"Enabled": -1, "Knob": -1, "Labels": null, "Left": -1, "LeftWheel": -1, "Right": -1, "RightWheel": 1}
 14c84064-a968-43b9-ab92-a02f512632ce MzdashFolder = "C:\\Users\\user\\Documents\\Dashes"
 14c84064-a968-43b9-ab92-a02f512632ce NaturalInertia = 2250
+14c84064-a968-43b9-ab92-a02f512632ce ScreenBrightness = 60
+14c84064-a968-43b9-ab92-a02f512632ce ScreenStandbyMin = 15
 14c84064-a968-43b9-ab92-a02f512632ce Sleep = {"Color": [255], "Mode": 1, "SpeedMs": 5000, "TimeoutMin": 60}
 14c84064-a968-43b9-ab92-a02f512632ce TelemetryEnabled = true
 19b5014a-cc25-510c-bd82-8605bc4e4047 Fsr1ActiveDashboard = 5

@@ -165,15 +165,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>PID {2}에 대해 {1}개 중 {0}개의 정의를 기록했습니다. 적용하려면 SimHub를 다시 시작하세요.</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>모든 설정 및 프로필 지우기</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>모든 플러그인 설정과 프로필이 기본값으로 초기화됩니다.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>대시보드 업로드</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>로컬 .mzdash 파일</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>대시보드 라이브러리</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>.MZDASH 선택…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(선택된 파일 없음)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>대시보드:</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>지금 업로드</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>대기</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>휠 파일</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>상태</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>제목</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>마지막 수정</value></data>
@@ -310,7 +303,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>버튼</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>노브</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>파일</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>절전</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>휠 검색 중...</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>실시간 패들</value></data>
@@ -476,8 +468,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>보정 전송됨</value></data>
   <data name="Status_Done" xml:space="preserve"><value>완료</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>텔레메트리 송신기를 사용할 수 없음 (플러그인이 초기화되지 않음).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>먼저 .mzdash 파일이나 라이브러리 항목을 선택하세요.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(아직 configJson 상태를 받지 못함)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>"{0}"의 원시 바이트를 확인할 수 없습니다 — 대신 로컬 파일을 선택하세요.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>업로드 대기 중 — "{0}"을(를) 휠로 전송하는 중…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>업로드를 시작하지 못함 — 휠이 연결되지 않았거나 관리 세션이 아직 없습니다.</value></data>
@@ -486,8 +476,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>업로드 취소 중…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>{0}%에서 업로드 취소됨</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>"{0}"은(는) 이미 변경 없이 휠에 있습니다 — 업로드하지 않음</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>업로드할 .mzdash 파일을 선택하세요</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Moza 대시보드 (*.mzdash)|*.mzdash|모든 파일 (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>.mzdash 대시보드 파일이 있는 폴더를 선택하세요</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>모든 플러그인 설정과 프로필이 영구적으로 삭제됩니다.
 
@@ -747,11 +735,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>레이아웃 되읽기</value></data>
   <data name="Label_State" xml:space="preserve"><value>상태</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>상태 오류</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>상태:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>업로드 중 - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>완료 - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>중지됨 - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>업로드 소스</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>휠베이스 LFE 햅틱이 MOZA 휠베이스 장치로 통합되었습니다 — 해당 장치를 추가하면 효과가 그대로 이전됩니다.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>행정 캘리브레이션</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>모터 캘리브레이션</value></data>
@@ -762,8 +746,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>감쇠 (밟을 때)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>감쇠 (놓을 때)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>SimHub 대시보드 가져오기</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>SIMHUB 대시 가져오기…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>SimHub .djson 대시보드를 MOZA .mzdash로 변환합니다</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>파일 선택…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>변환</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>SimHub 대시보드 (*.djson;*.simhubdash)|*.djson;*.simhubdash|모든 파일 (*.*)|*.*</value></data>
@@ -1036,7 +1018,7 @@ Id: {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>대시보드 내보내기…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>선택한 대시보드와 이미지, 채널 매핑을 하나의 .azomdash 파일로 저장합니다</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>대시보드 가져오기…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>.azomdash 대시보드와 채널 매핑을 설치합니다</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>.azomdash 또는 .mzdash 대시보드를 가져오거나 SimHub .djson을 변환합니다</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>가져오기</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>저장…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>덮어쓰기</value></data>
@@ -1095,7 +1077,7 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>대시보드 가져오기</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>전환되지 않음: 이전 대시보드 전환이 아직 끝나지 않았습니다.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>내보낼 "{0}"의 사본이 이 PC에 없습니다.</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>공유 대시보드…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>새 대시보드 받기</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>다른 드라이버가 공유한 대시보드를 찾아 설치합니다</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>공유 대시보드</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>검색</value></data>
@@ -1284,4 +1266,14 @@ chatgpt.com: 이 주소로 사용자 지정 MCP 서버를 추가하고 No authen
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>아직 제출한 항목이 없습니다</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>더 보기</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>간단히 보기</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>대시보드 파일</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>라이브러리 폴더</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>기기에 있음</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>활성화 중…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>라이브러리</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>로컬 파일</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>기기에 {0}개</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>대시보드 (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|모든 파일 (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>활성화</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>대시보드 옵션</value></data>
 </root>

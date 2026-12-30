@@ -57,6 +57,8 @@ namespace Azom.Settings
 
         // Wheel screen (-1 reads as full)
         private int _dashDisplayBrightness = BrightnessMax.Percent;
+        // Brightness and standby: only the starting value of the device's own
+        // (DeviceProfileCoordinator.ScreenSettings).
         public int DashDisplayBrightness { get => _dashDisplayBrightness; set => _dashDisplayBrightness = BrightnessMax.Fill(value, BrightnessMax.Percent); }
         public int DashDisplayStandbyMin { get; set; } = -1;
         // VGS display rotation (0=off, 1=smooth, 2=immediate).

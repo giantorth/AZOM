@@ -25,6 +25,8 @@ namespace Azom.Settings
         private int _dashDisplayBrightness = BrightnessMax.Percent;
         public int DashRpmBrightness { get => _dashRpmBrightness; set => _dashRpmBrightness = BrightnessMax.Fill(value, BrightnessMax.Percent); }
         public int DashFlagsBrightness { get => _dashFlagsBrightness; set => _dashFlagsBrightness = BrightnessMax.Fill(value, BrightnessMax.Percent); }
+        // Brightness and standby: only the starting value of the device's own
+        // (DeviceProfileCoordinator.ScreenSettings).
         public int DashDisplayBrightness { get => _dashDisplayBrightness; set => _dashDisplayBrightness = BrightnessMax.Fill(value, BrightnessMax.Percent); }
         public int DashDisplayStandbyMin { get; set; } = -1;
         public int DashRpmIndicatorMode { get; set; } = -1;

@@ -7,7 +7,7 @@ For every <name>.saved.json in OUT:
     builds) — each must equal expected/<name>.pages.txt;
   - <name>.resaved.json (the saved file loaded and saved again) must equal it.
 
-  check.py OUT [--update]   --update rewrites expected/ from the legacy dicts
+  check.py OUT [--update]   --update rewrites expected/ from the saved page settings
 """
 import json, os, sys
 
@@ -27,6 +27,9 @@ LEGACY = {
     "IdleDashboardWhenNotDrivingByPageGuid": "IdleDashboardWhenNotDriving",
 }
 
+# DevicePageSettings members that never had a legacy dict.
+PAGE_ONLY = ["ScreenBrightness", "ScreenStandbyMin"]
+
 def line(page, member, value):
     return f"{page.lower()} {member} = {json.dumps(value, sort_keys=True)}"
 
@@ -35,7 +38,7 @@ def from_legacy(d):
 
 def from_pages(d):
     return sorted(line(p, m, s[m]) for p, s in d["DevicePages"].items()
-                  for m in LEGACY.values() if s.get(m) is not None)
+                  for m in [*LEGACY.values(), *PAGE_ONLY] if s.get(m) is not None)
 
 def main():
     out, update = sys.argv[1], "--update" in sys.argv
@@ -52,11 +55,12 @@ def main():
         legacy = from_legacy(saved)
         if update:
             os.makedirs(os.path.dirname(expected_path), exist_ok=True)
-            open(expected_path, "w", encoding="utf-8").write("\n".join(legacy) + "\n")
+            open(expected_path, "w", encoding="utf-8").write("\n".join(from_pages(saved) if "DevicePages" in saved else legacy) + "\n")
         expected = open(expected_path, encoding="utf-8").read().splitlines()
         problems = []
-        if legacy != expected:
-            problems.append(diff("legacy per-page dicts", expected, legacy))
+        expected_legacy = [x for x in expected if x.split(" ", 2)[1] not in PAGE_ONLY]
+        if legacy != expected_legacy:
+            problems.append(diff("legacy per-page dicts", expected_legacy, legacy))
         if "DevicePages" in saved and from_pages(saved) != expected:
             problems.append(diff("DevicePages", expected, from_pages(saved)))
         if saved_text != resaved_text:

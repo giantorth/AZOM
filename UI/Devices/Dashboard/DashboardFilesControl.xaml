@@ -18,13 +18,8 @@
                  it this control falls through to SimHub's app styles — bold
                  DataGrid text and system-white headers. -->
             <Style TargetType="Button" BasedOn="{StaticResource MozaButton}"/>
-            <Style TargetType="ComboBox" BasedOn="{StaticResource MozaCombo}"/>
             <Style TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            </Style>
-            <Style TargetType="Separator">
-                <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
-                <Setter Property="Height" Value="1"/>
             </Style>
             <Style TargetType="DataGrid">
                 <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
@@ -69,239 +64,118 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ToggleOnBrush}"/>
+                        <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <!-- Cell text follows the cell's colour, so a selected row reads as one. -->
+            <Style x:Key="FilesCellText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <StackPanel>
-
-        <!-- Upload workflow (left) + its source settings (right), side by side
-             in a two-column grid — the paired-card pattern the Dashboard tab
-             uses. What you DO lives left; what you CONFIGURE lives right. -->
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-        <ctrl:SectionCard Grid.Column="0"
-                          Title="{x:Static res:Strings.Section_DashboardUpload}"
-                          Icon="{StaticResource IconDiag}" Margin="0,0,7,14">
-            <StackPanel>
-                <Grid x:Name="UploadFilePanel" Margin="0,0,0,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="{x:Static res:Strings.Button_PickMzdash}" Margin="0,0,8,0" Click="UploadPickFile_Click"/>
-                    <TextBlock Grid.Column="1" x:Name="UploadPickedFileText" VerticalAlignment="Center"
-                               Style="{StaticResource MutedHintText}"
-                               Text="{x:Static res:Strings.Status_NoFileSelected}" TextTrimming="CharacterEllipsis"/>
-                </Grid>
-                <Grid x:Name="UploadLibraryPanel" Margin="0,0,0,8" Visibility="Collapsed">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Label_Dashboard}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox Grid.Column="1" x:Name="UploadLibraryCombo" Margin="0,0,8,0"
-                              SelectionChanged="UploadLibraryCombo_SelectionChanged"/>
-                    <Button Grid.Column="2" Content="{x:Static res:Strings.Button_Refresh}" Click="UploadLibraryRefresh_Click"/>
-                </Grid>
-                <!-- MOZA Dashboard Studio. Edit passes the selected dashboard's
-                     absolute .mzdash path as a bare positional argument (forward
-                     slashes) — the exact form PitHouse uses, and it accepts any
-                     path, not just Studio's own project root. New seeds the canvas
-                     from the connected display's idealDeviceInfos. Deliberately a
-                     sibling AFTER UploadLibraryPanel, not inside it: editing is
-                     useful in local-file mode too, and that panel is collapsed
-                     there. -->
-                <!-- Grid, not a horizontal StackPanel: the status column takes
-                     the pane's remaining width instead of a fixed MaxWidth, so
-                     messages only ellipsise when genuinely out of room. -->
-                <Grid x:Name="StudioPanel" Margin="0,0,0,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" x:Name="StudioEditButton" Content="{x:Static res:Strings.Button_EditInStudio}"
-                            ToolTip="{x:Static res:Strings.Tooltip_EditInStudio}"
-                            Margin="0,0,8,0" Click="StudioEdit_Click"/>
-                    <Button Grid.Column="1" x:Name="StudioCreateButton" Content="{x:Static res:Strings.Button_NewDashboard}"
+    <ctrl:SectionCard x:Name="FilesCard"
+                      Title="{x:Static res:Strings.Section_DashboardFiles}"
+                      Icon="{StaticResource IconImport}" Margin="0,0,0,14"
+                      IsCollapsible="True" IsExpanded="False"
+                      ExpandedChanged="FilesCard_ExpandedChanged">
+        <StackPanel>
+            <!-- Adds dashboards to the table (left); where the table reads from (right). -->
+            <DockPanel Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Content="{x:Static res:Strings.Button_LibraryFolders}"
+                            Style="{StaticResource MozaButtonGhost}" Margin="0,0,8,0"
+                            Click="LibraryFolders_Click"/>
+                    <Button Content="{StaticResource IconRefresh}" Style="{StaticResource MozaIconButton}"
+                            ToolTip="{x:Static res:Strings.Button_Refresh}" Click="Refresh_Click"/>
+                </StackPanel>
+                <WrapPanel>
+                    <Button x:Name="StudioCreateButton" Content="{x:Static res:Strings.Button_NewDashboard}"
                             ToolTip="{x:Static res:Strings.Tooltip_NewDashboard}"
-                            Margin="0,0,8,0" Click="StudioCreate_Click"/>
-                    <!-- SimHub .djson import. Needs no Studio install (it only writes a
-                         file), so unlike the two Studio buttons it is never disabled. -->
-                    <Button Grid.Column="2" x:Name="ImportDjsonButton" Content="{x:Static res:Strings.Button_ImportSimHubDash}"
-                            ToolTip="{x:Static res:Strings.Tooltip_ImportSimHubDash}"
-                            Margin="0,0,8,0" Click="ImportDjson_Click"/>
-                    <TextBlock Grid.Column="3" x:Name="StudioStatusText" VerticalAlignment="Center"
-                               Style="{StaticResource MutedHintText}"
-                               TextTrimming="CharacterEllipsis"/>
-                </Grid>
-                <!-- .azomdash sharing: the current pick (file or library) out, a bundle in.
-                     Neither needs Studio or a connected device. -->
-                <Grid x:Name="SharePanel" Margin="0,0,0,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="{x:Static res:Strings.Button_ExportDashboard}"
-                            ToolTip="{x:Static res:Strings.Tooltip_ExportDashboard}"
-                            Margin="0,0,8,0" Click="ExportDashboard_Click"/>
-                    <Button Grid.Column="1" Content="{x:Static res:Strings.Button_ImportDashboard}"
+                            Margin="0,0,8,4" Click="StudioCreate_Click"/>
+                    <Button Content="{x:Static res:Strings.Button_ImportDashboard}"
                             ToolTip="{x:Static res:Strings.Tooltip_ImportDashboard}"
-                            Margin="0,0,8,0" Click="ImportDashboard_Click"/>
-                    <Button Grid.Column="2" Content="{x:Static res:Strings.Button_BrowseDashboards}"
-                            ToolTip="{x:Static res:Strings.Tooltip_BrowseDashboards}"
-                            Margin="0,0,8,0" Click="BrowseDashboards_Click"/>
-                    <TextBlock Grid.Column="3" x:Name="ShareStatusText" VerticalAlignment="Center"
-                               Style="{StaticResource MutedHintText}"
-                               TextTrimming="CharacterEllipsis"/>
-                </Grid>
-                <Separator Margin="0,8,0,12"/>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                    <Button x:Name="UploadNowButton" Content="{x:Static res:Strings.Button_UploadNow}" MinWidth="120"
-                            Style="{StaticResource MozaButtonPrimary}"
-                            Click="UploadNow_Click"/>
-                    <!-- Shown only while an upload attempt is running. -->
-                    <Button x:Name="UploadCancelButton" Content="{x:Static res:Strings.Button_Cancel}" MinWidth="100"
-                            Margin="8,0,0,0" Visibility="Collapsed"
-                            Click="UploadCancel_Click"/>
-                    <!-- Blank at rest — the Status line below already says idle.
-                         This slot only carries the transient upload hints
-                         (queued / not started / complete / stopped / errors). -->
-                    <TextBlock x:Name="UploadStatusText" VerticalAlignment="Center"
-                               Style="{StaticResource MutedHintText}" Margin="14,0,0,0"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                    <TextBlock Text="{x:Static res:Strings.Label_UploadStatus}" Style="{StaticResource KvKeyText}"/>
-                    <TextBlock x:Name="UploadInfoProgressText" Style="{StaticResource KvValueText}"
-                               Text="{x:Static res:Strings.Status_Idle}"/>
-                </StackPanel>
-            </StackPanel>
-        </ctrl:SectionCard>
+                            Margin="0,0,8,4" Click="Import_Click"/>
+                </WrapPanel>
+            </DockPanel>
 
-            <ctrl:SectionCard Grid.Column="1"
-                              Title="{x:Static res:Strings.Section_UploadSource}"
-                              Icon="{StaticResource IconOptions}" Margin="7,0,0,14">
-                <StackPanel>
-                    <!-- No "Source" label: the card title already says it. -->
-                    <ctrl:SegmentedControl x:Name="UploadSourceSelector" SelectedIndex="0"
-                                           Margin="0,0,0,10"
-                                           SelectionChanged="UploadSourceSelector_SelectionChanged">
-                        <ListBoxItem Content="{x:Static res:Strings.Option_LocalMzdashFile}"/>
-                        <ListBoxItem Content="{x:Static res:Strings.Option_DashboardLibrary}"/>
-                    </ctrl:SegmentedControl>
-                    <!-- Folder pickers only mean anything in library mode; shown
-                         and hidden with the combo row in the card to the left. -->
-                    <!-- PitHouse, Studio and Imported rows are scanned automatically; Custom is optional. -->
-                    <Grid x:Name="UploadFolderPanel" Visibility="Collapsed">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <!-- Rows in scan order (DashboardLibraryFolders); later wins on a duplicate name. -->
-                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
-                                   VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderPitHouse}"/>
-                        <TextBlock x:Name="UploadFolderPitHouseText" Grid.Row="0" Grid.Column="1" Style="{StaticResource KvValueText}"
-                                   Margin="0,0,0,4" TextWrapping="Wrap"/>
-                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
-                                   VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderStudio}"/>
-                        <TextBlock x:Name="UploadFolderStudioText" Grid.Row="1" Grid.Column="1" Style="{StaticResource KvValueText}"
-                                   Margin="0,0,0,4" TextWrapping="Wrap"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
-                                   VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderShared}"/>
-                        <TextBlock x:Name="UploadFolderSharedText" Grid.Row="2" Grid.Column="1" Style="{StaticResource KvValueText}"
-                                   Margin="0,0,0,4" TextWrapping="Wrap"/>
-                        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
-                                   VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderCustom}"/>
-                        <TextBlock x:Name="UploadFolderCustomText" Grid.Row="3" Grid.Column="1" Style="{StaticResource KvValueText}"
-                                   Margin="0,0,0,4" TextWrapping="Wrap"/>
-                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,0">
-                            <Button Content="{x:Static res:Strings.Button_SetFolder}" Click="UploadSetFolder_Click" Margin="0,0,4,0"
-                                    ToolTip="{x:Static res:Strings.Tooltip_SetFolder}"/>
-                            <Button x:Name="UploadClearFolderButton" Content="{x:Static res:Strings.Button_ClearFolder}"
-                                    Click="UploadClearFolder_Click" Visibility="Collapsed"/>
-                        </StackPanel>
-                    </Grid>
+            <!-- PitHouse, Studio and Imported are scanned automatically; Custom is optional. -->
+            <Grid x:Name="FoldersPanel" Visibility="Collapsed" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <!-- Rows in scan order (DashboardLibraryFolders); later wins on a duplicate name. -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
+                           VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderPitHouse}"/>
+                <TextBlock x:Name="FolderPitHouseText" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
+                           Style="{StaticResource KvValueText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
+                           VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderStudio}"/>
+                <TextBlock x:Name="FolderStudioText" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                           Style="{StaticResource KvValueText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
+                           VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderShared}"/>
+                <TextBlock x:Name="FolderSharedText" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                           Style="{StaticResource KvValueText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,0"
+                           VerticalAlignment="Center" Text="{x:Static res:Strings.Label_DashFolderCustom}"/>
+                <TextBlock x:Name="FolderCustomText" Grid.Row="3" Grid.Column="1"
+                           Style="{StaticResource KvValueText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <StackPanel Grid.Row="3" Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                    <Button Content="{x:Static res:Strings.Button_SetFolder}" Click="SetFolder_Click"
+                            ToolTip="{x:Static res:Strings.Tooltip_SetFolder}"/>
+                    <Button x:Name="ClearFolderButton" Content="{x:Static res:Strings.Button_ClearFolder}"
+                            Margin="4,0,0,0" Click="ClearFolder_Click" Visibility="Collapsed"/>
                 </StackPanel>
-            </ctrl:SectionCard>
-        </Grid>
+            </Grid>
 
-        <ctrl:SectionCard Title="{x:Static res:Strings.Section_WheelFiles}"
-                          Icon="{StaticResource IconDiag}">
-            <StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                    <Button x:Name="WheelFilesRefreshButton" Content="{x:Static res:Strings.Button_Refresh}"
-                            Click="WheelFilesRefresh_Click" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <TextBlock x:Name="WheelFilesStatusBox" VerticalAlignment="Center"
-                               Style="{StaticResource MutedHintText}" Text="—"/>
-                </StackPanel>
-                <DataGrid x:Name="WheelFilesGrid" AutoGenerateColumns="False" IsReadOnly="True"
-                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
-                          SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                          BorderThickness="1" RowHeight="28"
-                          PreviewMouseWheel="WheelFilesGrid_PreviewMouseWheel">
-                    <DataGrid.CellStyle>
-                        <!-- Non-focusable cells: without this the DataGrid eats
-                             the first click to move cell focus and the row's
-                             Enable/Delete buttons need 2-3 clicks to fire. -->
-                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
-                            <Setter Property="Focusable" Value="False"/>
-                        </Style>
-                    </DataGrid.CellStyle>
-                    <DataGrid.Columns>
-                        <!-- Star-sized Title so the grid tracks the pane width
-                             instead of overflowing on a narrow window. DirName
-                             and Hash are deliberately not shown: DirName mostly
-                             repeats Title (and is in the delete dialog), and
-                             the hash isn't actionable from here. -->
-                        <DataGridTextColumn Header="{x:Static res:Strings.DataGridHeader_State}" Binding="{Binding State}" Width="Auto" MinWidth="70"/>
-                        <DataGridTextColumn Header="{x:Static res:Strings.DataGridHeader_Title}" Binding="{Binding Title}" Width="*"/>
-                        <DataGridTextColumn Header="{x:Static res:Strings.DataGridHeader_LastModified}" Binding="{Binding LastModified}" Width="150"/>
-                        <DataGridTemplateColumn Header="" Width="130">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="{x:Static res:Strings.Label_Enable}" Padding="8,2"
-                                                Margin="0,0,6,0"
-                                                Click="WheelFilesEnable_Click"
-                                                Tag="{Binding}">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding State}" Value="disabled">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-                                        <Button Content="{x:Static res:Strings.Button_Delete}" Padding="8,2"
-                                                Click="WheelFilesDelete_Click"
-                                                Tag="{Binding}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </StackPanel>
-        </ctrl:SectionCard>
+            <!-- Device files and the PC library in one list; the buttons below act on the
+                 selected row. -->
+            <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                      SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      BorderThickness="1" RowHeight="28" MinHeight="120" MaxHeight="320"
+                      SelectionChanged="FilesGrid_SelectionChanged"
+                      PreviewMouseWheel="FilesGrid_PreviewMouseWheel">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{x:Static res:Strings.DataGridHeader_Title}" Binding="{Binding Title, Mode=OneTime}"
+                                        Width="*" ElementStyle="{StaticResource FilesCellText}"/>
+                    <DataGridTextColumn Header="{x:Static res:Strings.DataGridHeader_State}" Binding="{Binding StateText, Mode=OneTime}"
+                                        Width="150" ElementStyle="{StaticResource FilesCellText}"/>
+                    <DataGridTextColumn Header="{x:Static res:Strings.DataGridHeader_LastModified}" Binding="{Binding LastModified, Mode=OneTime}"
+                                        Width="150" ElementStyle="{StaticResource FilesCellText}"/>
+                </DataGrid.Columns>
+            </DataGrid>
 
-    </StackPanel>
+            <WrapPanel Margin="0,10,0,0">
+                <Button x:Name="UploadButton" Content="{x:Static res:Strings.Button_UploadNow}" MinWidth="120"
+                        Style="{StaticResource MozaButtonPrimary}" Margin="0,0,8,4" Click="Upload_Click"/>
+                <!-- Shown only while an upload attempt is running. -->
+                <Button x:Name="UploadCancelButton" Content="{x:Static res:Strings.Button_Cancel}"
+                        Margin="0,0,8,4" Visibility="Collapsed" Click="UploadCancel_Click"/>
+                <Button x:Name="StudioEditButton" Content="{x:Static res:Strings.Button_EditInStudio}"
+                        ToolTip="{x:Static res:Strings.Tooltip_EditInStudio}"
+                        Margin="0,0,8,4" Click="StudioEdit_Click"/>
+                <Button x:Name="ExportButton" Content="{x:Static res:Strings.Button_ExportDashboard}"
+                        ToolTip="{x:Static res:Strings.Tooltip_ExportDashboard}"
+                        Margin="0,0,8,4" Click="ExportDashboard_Click"/>
+                <Button x:Name="DeleteButton" Content="{x:Static res:Strings.Button_Delete}"
+                        Style="{StaticResource MozaButtonDanger}" Margin="0,0,8,4" Click="Delete_Click"/>
+            </WrapPanel>
+            <TextBlock x:Name="StatusText" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+    </ctrl:SectionCard>
 </UserControl>

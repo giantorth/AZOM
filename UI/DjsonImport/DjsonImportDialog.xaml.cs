@@ -19,7 +19,7 @@ namespace Azom.UI.DjsonImport
     ///
     /// <para>Output lands in Dashboard Studio's project root, so the converted dashboard
     /// is picked up by the existing library scan (<c>ReloadDashboardLibrary</c> →
-    /// <c>DashboardCache.LoadFromFolders</c>) and appears in the Files tab's upload list
+    /// <c>DashboardCache.LoadFromFolders</c>) and appears in the Dashboard files table
     /// with no extra plumbing.</para>
     ///
     /// <para>The report is shown before anything is uploaded: conversion is lossy for some
@@ -62,8 +62,10 @@ namespace Azom.UI.DjsonImport
         /// only says what a stored dashboard was authored for.</param>
         /// <param name="settings">Plugin settings, for the persisted node ceiling. The
         /// caller saves after the dialog closes.</param>
+        /// <param name="sourcePath">File to start with, or null to let the user pick here.</param>
         public DjsonImportDialog(DashboardProfileStore store, JArray? idealDeviceInfos,
-                                 string? connectedProductType, string? libraryFolder, AzomPluginSettings? settings)
+                                 string? connectedProductType, string? libraryFolder, AzomPluginSettings? settings,
+                                 string? sourcePath = null)
         {
             _store = store;
             _idealDeviceInfos = idealDeviceInfos;
@@ -77,6 +79,7 @@ namespace Azom.UI.DjsonImport
                 : DjsonConverter.DefaultMaxNodes;
             NodeLimitBox.Text = limit.ToString();
             StretchCheck.IsChecked = settings?.DjsonImportStretchToFill == true;
+            if (!string.IsNullOrEmpty(sourcePath)) SetSource(sourcePath!);
         }
 
         private readonly AzomPluginSettings? _settings;
@@ -106,7 +109,12 @@ namespace Azom.UI.DjsonImport
 
             if (dialog.ShowDialog(this) != true) return;
 
-            _sourcePath = dialog.FileName;
+            SetSource(dialog.FileName);
+        }
+
+        private void SetSource(string path)
+        {
+            _sourcePath = path;
             _convertedPath = null;
             SourceText.Text = _sourcePath;
             ConvertButton.IsEnabled = true;
@@ -292,7 +300,7 @@ namespace Azom.UI.DjsonImport
         /// <summary>SimHub's stock template folder, so the picker opens somewhere useful.
         /// Null when SimHub isn't installed where we expect — the picker just opens at its
         /// own default then.</summary>
-        private static string? FindSimHubTemplates()
+        internal static string? FindSimHubTemplates()
         {
             string? simhub = FindSimHubRoot();
             if (simhub == null) return null;

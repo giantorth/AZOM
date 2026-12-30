@@ -47,6 +47,8 @@ All notable changes to the AZOM plugin are documented here.
 
 ### Plugin
 
+- **The Files tab is now a Dashboard files card on the Dashboard tab;** the device's dashboards and the PC library are one list, and one Import button takes `.azomdash`, `.mzdash` and SimHub dashboards.
+- **Channel mappings, Dashboard files and Dashboard options are collapsible cards;** each remembers whether it was open.
 - **The Hub tab and device warnings moved to the Status tab;** devices are a tree under what they connect through, with hub ports and link loss, and a line above the tabs counts those needing attention.
 - **Updates have their own tab;** with an icon on it while an update is available.
 - **Options are grouped by purpose;** rarely used switches, redeploy and reset are in a collapsed Advanced card.
@@ -57,6 +59,7 @@ All notable changes to the AZOM plugin are documented here.
 ### Wheelbase and mBooster
 
 - **Settings move to the device page when Wheelbase LFE or the mBooster source is set to Device;** each profile's settings move into that page's profiles, and back when switched back.
+- **Screen brightness and Standby Time are kept per device;** they start from the current profile's values.
 - **Wheelbase LEDs are global and follow SimHub's brightness slider;** they start from the current profile, and the separate brightness slider is gone.
 
 ### Clutch effects
@@ -74,6 +77,8 @@ All notable changes to the AZOM plugin are documented here.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is detected at startup.
 - **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone.
 - **Channel mappings are saved to the dashboard the wheel shows;** a pick made during a switch could leave edits on a different one.
+- **Dashboards on the PC are found again after a game change;** the library was only loaded when the wheel connected.
+- **The screen's Standby Time no longer shows blank after a restart;** the wheel and CM2 pages show the saved value.
 - **Dashboard lists, switches, uploads and deletes are more reliable;** lost, late or repeated chunks no longer reset the list, force a resend or make the wheel reconnect, and a cancelled upload closes on the first try.
 - **Large dashboard uploads recover from lost data;** one loss could slow the rest of the upload to a crawl.
 - **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.

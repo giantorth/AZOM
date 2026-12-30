@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -68,13 +69,16 @@ namespace MozaControls
 
         public static readonly DependencyProperty IsExpandedProperty =
             DependencyProperty.Register(nameof(IsExpanded), typeof(bool), typeof(SectionCard),
-                new PropertyMetadata(true));
+                new PropertyMetadata(true, (d, _) =>
+                    ((SectionCard)d).ExpandedChanged?.Invoke(d, EventArgs.Empty)));
 
         public bool IsExpanded
         {
             get => (bool)GetValue(IsExpandedProperty);
             set => SetValue(IsExpandedProperty, value);
         }
+
+        public event EventHandler? ExpandedChanged;
 
         private Border? _headerBorder;
 

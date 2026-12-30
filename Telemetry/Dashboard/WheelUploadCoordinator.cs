@@ -933,7 +933,7 @@ namespace Azom.Telemetry.Dashboard
         public void RunBackgroundUpload()
         {
             // One attempt at a time. Nothing serialised these before: both
-            // TriggerManualUpload (a second click on the Files tab) and
+            // TriggerManualUpload (a second click on Upload) and
             // QueueBackgroundUploadIfReady (a reconnect landing mid-transfer)
             // queue this straight onto the thread pool, and every per-attempt
             // field on this coordinator is single-instance — so overlapping

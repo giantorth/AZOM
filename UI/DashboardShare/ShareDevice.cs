@@ -16,7 +16,7 @@ namespace Azom.UI.DashboardShare
         private static readonly Regex s_bracketed = new Regex(@"\[([^\]]+)\]", RegexOptions.CultureInvariant);
 
         /// <summary>
-        /// The <c>productType</c> of the display this Files tab drives, or null when none is
+        /// The <c>productType</c> of the display this page drives, or null when none is
         /// connected or it can't be named. The wheel reports its display's model name
         /// ("W17 Display"); some wheels leave it empty but still report the hardware
         /// string. The CM2 is always the S09 display.

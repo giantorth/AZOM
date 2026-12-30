@@ -241,15 +241,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Howl Wan Barff Woof Bark {0} Howl Grr Snarf Barff Yip {1} Arf Barff Bork Grrowl Yowff {2} Boof Yap Howl Barff Bork!</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Boof Wuff Wroof Rrrf!</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>YAP!!</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>Grrowl!</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>Ruff!</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>BARK…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>Bork!</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>Bark!</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>WOOF!!</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>Yowff!</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>BARK!!</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>Snarf!</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Wuff!</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Yowff!</value></data>
@@ -386,7 +379,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>Wroof!</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>Yip!</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>Barff!</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>Yip!</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>Arf…</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>YOWL!!</value></data>
@@ -552,8 +544,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Grrowl!</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Wan!</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Grr Woof!</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Wroof Ruff Grrowl!</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>Yowff Awoo!</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Wroof Woof Howl Barff {0} Barff Grrowl Ruff Howl!</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Boof Yap {0} Yap Arf…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Yowl Howl Bark Snarf!</value></data>
@@ -562,8 +552,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>Grr Boof Wroof…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Yowl Boof Arf {0}%</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>Woof {0} Bark Yip — Arf Boof</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>Grrowl Wroof!</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Boof Barff!</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>Yip Ruff!</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>Ruff Grrowl Ruff Woof?</value></data>
   <data name="Dialog_ClearAllSettings_Caption" xml:space="preserve"><value>Barff!</value></data>
@@ -745,11 +733,7 @@
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>Yap!</value></data>
   <data name="Label_State" xml:space="preserve"><value>Arf!</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>Grrr!</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>Yowl:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>Bork Yip - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>Awoo Wroof - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>Yowl Boof - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>BORK YIP SNARF</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>Wroof Yowl Grr Barff Yip Howl Arf!</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>BORK!!</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>YOWFF!!</value></data>
@@ -760,8 +744,6 @@
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>Woof (Yap)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>Woof (Grr)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>Fetch SimHub Woof-board</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>FETCH SIMHUB DASH…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>Turn a SimHub .djson woof-board into a MOZA .mzdash</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>SNIFF OUT A FILE…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>FETCH IT</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>SimHub woof-boards (*.djson;*.simhubdash)|*.djson;*.simhubdash|Every last file (*.*)|*.*</value></data>
@@ -1034,7 +1016,7 @@
   <data name="Button_ExportDashboard" xml:space="preserve"><value>FLING WOOF-BOARD…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Bury the woof-board, its bones and its sniffs in one .azomdash file</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>FETCH WOOF-BOARD…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Dig up a .azomdash woof-board and its sniffs</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Fetch a .azomdash or .mzdash woof-board, or chew up a SimHub .djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>FETCH!</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>BURY…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Chew it up</value></data>
@@ -1093,7 +1075,7 @@
   <data name="Title_ShareImport" xml:space="preserve"><value>Fetch Woof-board</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Wait! The last zoomie isn't done.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No "{0}" bone buried on this PC.</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>SNIFF THE PARK…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>FETCH NEW BONES</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Sniff out bones other pups have shared</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>The Dog Park</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>Sniff</value></data>
@@ -1282,4 +1264,14 @@ Arf woof AZOM grr bark awoo ruff yap bork. Yip AZOM woof barff.</value></data>
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>No bones yet</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>More bark</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Less bark</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>BONE PILE!!</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>DIG SPOTS</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>In the bowl</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>Boofing…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>Buried</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>Found stick</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} in the bowl</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Woof-boards (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Every last file (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>BOOF ON</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>WOOF-BOARD TRICKS</value></data>
 </root>

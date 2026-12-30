@@ -37,7 +37,11 @@ namespace Azom.Settings
                 if (holder != null && _plugin.IdleDashboards?.WheelEngaged != true)
                 {
                     var cands = _plugin.ChannelMapping.GetActiveDashboardKeyCandidates();
-                    if (cands.Count > 0) holder.TelemetryDashboardKey = cands[0];
+                    // The catalog synth's name stands in when nothing is picked; never a pick.
+                    if (cands.Count > 0 && !string.Equals(cands[0],
+                            Telemetry.Dashboard.DashboardKey.Builtin(Telemetry.TelemetrySender.CatalogProfileName),
+                            StringComparison.OrdinalIgnoreCase))
+                        holder.TelemetryDashboardKey = cands[0];
                 }
             }
             catch { /* candidate resolver is conservative; ignore early-init errors */ }

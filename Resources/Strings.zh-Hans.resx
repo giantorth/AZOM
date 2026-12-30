@@ -165,15 +165,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>已为 PID {2} 写入 {1} 个定义中的 {0} 个。请重启 SimHub 以生效。</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>清除所有设置与配置文件</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>此操作会将所有插件设置和配置文件恢复为默认值。</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>仪表盘上传</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>本地 .mzdash 文件</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>仪表盘库</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>选择 .MZDASH…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(未选择文件)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>仪表盘:</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>立即上传</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>空闲</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>方向盘文件</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>状态</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>标题</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>最后修改</value></data>
@@ -310,7 +303,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>按键</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>旋钮</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>文件</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>休眠</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>正在搜索方向盘…</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>实时拨片</value></data>
@@ -477,8 +469,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>已发送校准</value></data>
   <data name="Status_Done" xml:space="preserve"><value>完成</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>遥测发送器不可用（插件未初始化）。</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>请先选择一个 .mzdash 文件或库条目。</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>（尚未收到 configJson 状态）</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>无法解析 “{0}” 的原始字节——请改为选择本地文件。</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>上传已排队——正在将 “{0}” 推送到方向盘…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>未开始上传——方向盘未连接或尚无管理会话。</value></data>
@@ -487,8 +477,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>正在取消上传…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>上传已在 {0}% 取消</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>“{0}” 已在方向盘上且未更改——未上传任何内容</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>选择要上传的 .mzdash 文件</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Moza 仪表盘 (*.mzdash)|*.mzdash|所有文件 (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>选择包含 .mzdash 仪表盘文件的文件夹</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>这将永久删除所有插件设置和配置文件。
 
@@ -748,11 +736,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>布局回读</value></data>
   <data name="Label_State" xml:space="preserve"><value>状态</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>状态错误</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>状态：</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>上传中 - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>已完成 - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>已停止 - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>上传来源</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>底座 LFE 触感已并入 MOZA 底座设备 — 添加该设备即可迁移你的效果。</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>行程校准</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>电机校准</value></data>
@@ -763,8 +747,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>阻尼（踩下）</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>阻尼（松开）</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>导入 SimHub 仪表板</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>导入 SIMHUB 仪表板…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>将 SimHub .djson 仪表板转换为 MOZA .mzdash</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>选择文件…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>转换</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>SimHub 仪表板 (*.djson;*.simhubdash)|*.djson;*.simhubdash|所有文件 (*.*)|*.*</value></data>
@@ -1037,7 +1019,7 @@ Id: {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>导出仪表板…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>将所选仪表板及其图片和通道映射保存为一个 .azomdash 文件</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>导入仪表板…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>安装 .azomdash 仪表板及其通道映射</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>导入 .azomdash 或 .mzdash 仪表板，或转换 SimHub .djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>导入</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>保存…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>替换</value></data>
@@ -1096,7 +1078,7 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>导入仪表板</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>未切换：上一次仪表板切换尚未完成。</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>此电脑上没有“{0}”的副本可导出。</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>浏览共享…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>获取新仪表板</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>查找并安装其他车手分享的仪表板</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>共享仪表板</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>搜索</value></data>
@@ -1285,4 +1267,14 @@ chatgpt.com：用此地址添加自定义 MCP 服务器，并选择 No authentic
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>尚未提交任何内容</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>展开</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>收起</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>仪表板文件</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>库文件夹</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>在设备上</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>正在启用…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>库</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>本地文件</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>设备上 {0} 个</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>仪表板 (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|所有文件 (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>启用</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>仪表板选项</value></data>
 </root>

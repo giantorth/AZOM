@@ -79,7 +79,7 @@
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="1">
                 <DataGrid.CellStyle>
                     <!-- Non-focusable cells, or the first click on a checkbox only moves
-                         cell focus (same as the Files tab's wheel inventory). -->
+                         cell focus. -->
                     <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                         <Setter Property="Focusable" Value="False"/>
                     </Style>

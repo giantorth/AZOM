@@ -929,8 +929,7 @@ namespace Azom
                     LocalDataFolder, "DashboardCache");
                 DashCache = new DashboardCache(cacheDir, DashProfileStore);
                 DashCache.LoadFromDisk();
-                // Per-wheel folder is loaded on wheel-model-name detection via
-                // ActiveTelemetryMzdashFolder. Init only loads the disk cache.
+                // The folders are loaded on wheel detection, or below after a reload.
                 if (_telemetrySender != null)
                 {
                     _telemetrySender.DashCache = DashCache;
@@ -955,6 +954,11 @@ namespace Azom
                 // Publish Instance only after all resources are wired so a partial-init
                 // throw can't leave a half-built plugin reachable from background callbacks.
                 Instance = this;
+
+                // A reload that kept the wire never re-detects the wheel, which is what
+                // loads the library otherwise (DeviceProber).
+                if (DetectionState.NewWheelDetected || DetectionState.OldWheelDetected || DetectionState.DashDetected)
+                    LoadDashboardLibraryInBackground();
 
                 // Standalone dashboard reuse path: if the persistent
                 // serial connection is still alive and the open port is

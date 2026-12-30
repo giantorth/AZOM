@@ -56,7 +56,7 @@ namespace Azom.Devices.Extensions
             var plugin = AzomPlugin.Instance;
             if (plugin != null)
                 _settings.CaptureFromCurrent(plugin.Settings, plugin.Data,
-                    plugin.DeviceProfiles?.DashProfileFor(PageGuid, seed: false));
+                    plugin.DeviceProfiles?.DashProfileFor(PageGuid, seed: false), plugin.Settings?.Page(PageGuid));
         }
 
         public override JToken GetSettings()
@@ -64,7 +64,7 @@ namespace Azom.Devices.Extensions
             var plugin = AzomPlugin.Instance;
             if (plugin != null)
                 _settings.CaptureFromCurrent(plugin.Settings, plugin.Data,
-                    plugin.DeviceProfiles?.DashProfileFor(PageGuid, seed: false));
+                    plugin.DeviceProfiles?.DashProfileFor(PageGuid, seed: false), plugin.Settings?.Page(PageGuid));
 
             return JToken.FromObject(_settings);
         }

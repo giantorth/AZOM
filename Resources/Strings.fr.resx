@@ -165,15 +165,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>{0} définitions sur {1} écrites pour le PID {2}. Redémarrez SimHub pour les prendre en compte.</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>EFFACER TOUS LES RÉGLAGES ET PROFILS</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Cela réinitialisera tous les réglages et profils du plugin à leurs valeurs par défaut.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>TÉLÉVERSEMENT DU TABLEAU DE BORD</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>Fichier .mzdash local</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>Bibliothèque de tableaux de bord</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>CHOISIR .MZDASH…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(aucun fichier sélectionné)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>Tableau de bord :</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>TÉLÉVERSER MAINTENANT</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>inactif</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>FICHIERS DU VOLANT</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>État</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Titre</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Dernière modification</value></data>
@@ -310,7 +303,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>Boutons</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>Encodeurs</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>Fichiers</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>Veille</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>Recherche du volant…</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>PALETTES EN DIRECT</value></data>
@@ -477,8 +469,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Calibrage envoyé</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Terminé</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Émetteur de télémétrie indisponible (plugin non initialisé).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Sélectionnez d'abord un fichier .mzdash ou une entrée de bibliothèque.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(aucun état configJson reçu pour l'instant)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Impossible de résoudre les octets bruts pour « {0} » — choisissez plutôt un fichier local.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Téléversement en file d'attente — envoi de « {0} » vers le volant…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Téléversement non démarré — volant non connecté ou aucune session de gestion pour l'instant.</value></data>
@@ -487,8 +477,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>Annulation du téléversement…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Téléversement annulé à {0} %</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>« {0} » est déjà sur le volant, inchangé — rien n'a été téléversé</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>Sélectionnez un fichier .mzdash à téléverser</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Tableau de bord Moza (*.mzdash)|*.mzdash|Tous les fichiers (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>Sélectionnez le dossier contenant les fichiers de tableau de bord .mzdash</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>Cela supprimera définitivement tous les paramètres et profils du plugin.
 
@@ -748,11 +736,7 @@ Id : {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>Relecture de disposition</value></data>
   <data name="Label_State" xml:space="preserve"><value>État</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>Erreur d'état</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>Statut :</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>Téléversement - {0} %</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>Terminé - 100 %</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>Arrêté - {0} %</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>SOURCE DU TÉLÉVERSEMENT</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>Le retour haptique LFE de la base est désormais intégré au périphérique de base MOZA — ajoutez-le pour conserver vos effets.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>CAL. COURSE</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>CAL. MOTEUR</value></data>
@@ -763,8 +747,6 @@ Id : {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>Amortissement (appui)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>Amortissement (relâchement)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>Importer un tableau de bord SimHub</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>IMPORTER UN DASH SIMHUB…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>Convertir un tableau de bord SimHub .djson en .mzdash MOZA</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>CHOISIR UN FICHIER…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>CONVERTIR</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>Tableaux de bord SimHub (*.djson;*.simhubdash)|*.djson;*.simhubdash|Tous les fichiers (*.*)|*.*</value></data>
@@ -1037,7 +1019,7 @@ Id : {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORTER LE TABLEAU DE BORD…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Enregistrer le tableau de bord sélectionné, ses images et ses affectations de canaux dans un seul fichier .azomdash</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTER UN TABLEAU DE BORD…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Installer un tableau de bord .azomdash et ses affectations de canaux</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importer un tableau de bord .azomdash ou .mzdash, ou convertir un .djson SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>ENREGISTRER…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Le remplacer</value></data>
@@ -1096,7 +1078,7 @@ Id : {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importer un tableau de bord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Pas de changement : le changement de tableau de bord précédent n'est pas terminé.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Aucune copie de « {0} » sur ce PC à exporter.</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>TABLEAUX PARTAGÉS…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>OBTENIR DE NOUVEAUX TABLEAUX</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Trouver et installer des tableaux de bord partagés par d'autres pilotes</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>Tableaux de bord partagés</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>Rechercher</value></data>
@@ -1285,4 +1267,14 @@ Posez ensuite une question sur AZOM dans un nouveau chat et saisissez ci-dessous
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Rien n’a encore été soumis</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Afficher plus</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Afficher moins</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>FICHIERS DE TABLEAUX DE BORD</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>DOSSIERS DE LA BIBLIOTHÈQUE</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>Sur l'appareil</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>Activation…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>Bibliothèque</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>Fichier local</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} sur l'appareil</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Tableaux de bord (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tous les fichiers (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>ACTIVER</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>OPTIONS DU TABLEAU DE BORD</value></data>
 </root>

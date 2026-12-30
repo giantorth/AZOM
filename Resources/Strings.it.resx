@@ -168,15 +168,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Scritte {0} di {1} definizioni per il PID {2}. Riavvia SimHub per applicarle.</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>CANCELLA TUTTE LE IMPOSTAZIONI &amp; I PROFILI</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Questa operazione ripristinerà tutte le impostazioni e i profili del plugin ai valori predefiniti.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>CARICAMENTO DASHBOARD</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>File .mzdash locale</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>Libreria dashboard</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>SCEGLI .MZDASH…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(nessun file selezionato)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>Dashboard:</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>CARICA ORA</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>inattivo</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>FILE VOLANTE</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>Stato</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Titolo</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Ultima modifica</value></data>
@@ -313,7 +306,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>Pulsanti</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>Manopole</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>File</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>Sospensione</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>Ricerca volante in corso...</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>PADDLE IN TEMPO REALE</value></data>
@@ -480,8 +472,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Calibrazione inviata</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Fatto</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Trasmettitore telemetria non disponibile (plugin non inizializzato).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Seleziona prima un file .mzdash o una voce della libreria.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(nessuno stato configJson ancora ricevuto)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Impossibile risolvere i byte grezzi per «{0}» — scegli invece un file locale.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Caricamento in coda — invio di «{0}» al volante…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Caricamento non avviato — volante non connesso o nessuna sessione di gestione.</value></data>
@@ -490,8 +480,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>Annullamento del caricamento…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Caricamento annullato al {0}%</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>«{0}» è già sul volante, invariato — nessun caricamento eseguito</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>Seleziona un file .mzdash da caricare</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Cruscotto Moza (*.mzdash)|*.mzdash|Tutti i file (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>Seleziona la cartella con i file dashboard .mzdash</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>Questa operazione eliminerà definitivamente tutte le impostazioni e i profili del plugin.
 
@@ -751,11 +739,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>Rilettura layout</value></data>
   <data name="Label_State" xml:space="preserve"><value>Stato</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>Errore di stato</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>Stato:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>Caricamento - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>Completato - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>Interrotto - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>ORIGINE CARICAMENTO</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>Il feedback aptico LFE della base fa ora parte del dispositivo base MOZA: aggiungi quel dispositivo per trasferire i tuoi effetti.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>CAL. CORSA</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>CAL. MOTORE</value></data>
@@ -766,8 +750,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>Smorzamento (pressione)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>Smorzamento (rilascio)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>Importa cruscotto SimHub</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>IMPORTA DASH SIMHUB…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>Converti un cruscotto SimHub .djson in .mzdash MOZA</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>SELEZIONA FILE…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>CONVERTI</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>Cruscotti SimHub (*.djson;*.simhubdash)|*.djson;*.simhubdash|Tutti i file (*.*)|*.*</value></data>
@@ -1040,7 +1022,7 @@ Id: {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>ESPORTA CRUSCOTTO…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Salva il cruscotto selezionato, le sue immagini e le mappature canali in un unico file .azomdash</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTA CRUSCOTTO…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Installa un cruscotto .azomdash con le sue mappature canali</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importa un cruscotto .azomdash o .mzdash, oppure converti un .djson di SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTA</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SALVA…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Sostituiscilo</value></data>
@@ -1099,7 +1081,7 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importa cruscotto</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nessun cambio: il cambio di cruscotto precedente è ancora in corso.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Nessuna copia di «{0}» su questo PC da esportare.</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>CRUSCOTTI CONDIVISI…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>OTTIENI NUOVI CRUSCOTTI</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Trova e installa cruscotti condivisi da altri piloti</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>Cruscotti condivisi</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>Cerca</value></data>
@@ -1288,4 +1270,14 @@ Poi chiedi qualcosa su AZOM in una nuova chat e inserisci qui sotto il codice ch
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Nessun invio finora</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Mostra altro</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Mostra meno</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>FILE CRUSCOTTI</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>CARTELLE LIBRERIA</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>Sul dispositivo</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>Attivazione…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>Libreria</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>File locale</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} sul dispositivo</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Cruscotti (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tutti i file (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>ATTIVA</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>OPZIONI CRUSCOTTO</value></data>
 </root>

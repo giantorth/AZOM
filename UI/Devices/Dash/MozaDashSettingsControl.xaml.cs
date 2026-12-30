@@ -35,7 +35,6 @@ namespace Azom.Devices.Ui
                 // This control configures the CM2 dash pipeline (its own sender +
                 // CM2-keyed mappings), independent of the wheel page.
                 DashMgmtHostCm2.Content = new Ui.DashboardManagementControl { IsCm2Target = true };
-                DashFilesHostCm2.Content = new Ui.DashboardFilesControl { IsCm2Target = true };
 
                 // Swatches are built on the first refresh, once DashPageGuid is set.
                 ResolvePlugin();
@@ -251,7 +250,6 @@ namespace Azom.Devices.Ui
             // exactly that presence (bus OR USB), independent of the wheel.
             DashMgmtTab.Visibility =
                 _plugin.IsCm2Present ? Visibility.Visible : Visibility.Collapsed;
-            DashFilesTab.Visibility = DashMgmtTab.Visibility;
 
             using (_suppressor.Begin())
             {

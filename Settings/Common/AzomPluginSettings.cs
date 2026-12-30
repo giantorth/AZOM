@@ -45,15 +45,6 @@ namespace Azom.Settings
         Torque = 1,
     }
 
-    /// <summary>Which source the Files tab's dashboard-upload picker reads from.</summary>
-    public enum DashboardUploadSource
-    {
-        /// <summary>Browse for a .mzdash on disk.</summary>
-        LocalFile = 0,
-        /// <summary>Pick from the cached / folder dashboard library.</summary>
-        Library = 1,
-    }
-
     /// <summary>
     /// Persisted plugin settings. Saved/loaded via SimHub's ReadCommonSettings/SaveCommonSettings.
     /// Stores values that the wheel doesn't retain between sessions.
@@ -801,24 +792,17 @@ namespace Azom.Settings
         // User-loaded .mzdash file path (empty = use builtin profile)
         public string TelemetryMzdashPath { get; set; } = "";
 
-        // Files tab -> DASHBOARD UPLOAD -> Source radio. Plugin-global on
-        // purpose: it is a preference about how the user likes to PICK a
-        // dashboard, not a property of a wheel — so the wheel page and the CM2
-        // dash page (which share one DashboardFilesControl instance type) share
-        // it. LocalFile preserves the previously hardcoded XAML IsChecked.
-        // Serializes as an int — there is no StringEnumConverter anywhere in
-        // this project — so LocalFile must stay pinned at 0.
-        public DashboardUploadSource DashboardUploadSourceMode { get; set; }
-            = DashboardUploadSource.LocalFile;
+        // Dashboard tab: whether its collapsible cards are open. Shared by the
+        // wheel and dash pages.
+        public bool DashboardOptionsExpanded { get; set; } = false;
+        public bool DashboardFilesExpanded { get; set; } = false;
+        public bool ChannelMappingsExpanded { get; set; } = false;
 
-        // Last dashboard name picked in the Files-tab library combo. A stale
-        // name simply misses the combo's Items.Contains test and falls through
-        // to index 0 — no failure mode.
+        // Last dashboard selected in the Dashboard files table. A stale name
+        // just selects nothing.
         public string LastUploadLibraryName { get; set; } = "";
 
-        // Directory the .mzdash OpenFileDialog opens in. Convenience only; the
-        // file itself is deliberately NOT restored, so the Upload button stays
-        // correctly disabled until the user actually picks one.
+        // Directory the dashboard import picker opens in.
         public string LastUploadFileDirectory { get; set; } = "";
 
         // Upload the .mzdash dashboard to the wheel on every telemetry start.
@@ -837,7 +821,7 @@ namespace Azom.Settings
         /// source's aspect ratio.</summary>
         public bool DjsonImportStretchToFill { get; set; } = false;
 
-        // Dashboard sharing (Files tab Export…): the author name the export dialog
+        // Dashboard sharing (Dashboard files Export…): the author name the export dialog
         // pre-fills, and where its Save dialog opens. Convenience only.
         public string ShareAuthorName { get; set; } = "";
         public string LastShareDirectory { get; set; } = "";

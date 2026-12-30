@@ -128,7 +128,9 @@ namespace Azom.Telemetry
             // session init; only reassemble for that on wheels with the dial.
             bool wantDial = MultiDialLabelsReceived != null
                             && WheelModelInfoProvider?.Invoke()?.MultiDialKnobOrder != null;
-            if (!wantLog && !wantDial) return;
+            // Likewise its stored standby time (kind=10) and brightness (kind=1).
+            bool wantScreen = _displayStandby.HasWanted || _displayBrightness.HasWanted;
+            if (!wantLog && !wantDial && !wantScreen) return;
             _ffScratch.Clear();
             _ffStream.Append(session, seq, chunkPayload, crcValid, _ffScratch);
             for (int i = 0; i < _ffScratch.Count; i++)
@@ -142,6 +144,12 @@ namespace Azom.Telemetry
                 else if (wantDial && rec.Kind == SessionPropertyPushBuilder.MultiDialLabelsKind
                     && SessionPropertyPushBuilder.TryParseMultiDialLabels(rec.Value, out var labels))
                     MultiDialLabelsReceived?.Invoke(labels);
+                else if (wantScreen && rec.Kind == SessionPropertyPushBuilder.KindDashStandbyMs
+                    && rec.Value.Length == 8)
+                    _displayStandby.OnReported((int)Math.Min(BitConverter.ToUInt64(rec.Value, 0) / 60_000UL, int.MaxValue));
+                else if (wantScreen && rec.Kind == SessionPropertyPushBuilder.KindDashBrightness
+                    && rec.Value.Length == 4)
+                    _displayBrightness.OnReported((int)Math.Min(BitConverter.ToUInt32(rec.Value, 0), 100u));
             }
         }
 
@@ -206,6 +214,8 @@ namespace Azom.Telemetry
         internal void ResetDeviceLogPull()
         {
             _ffStream.Clear();
+            _displayStandby.SessionReset();
+            _displayBrightness.SessionReset();
             _deviceLogDecodeFailLogged = false;
             _deviceLogFirstPullLogged = false;
             System.Threading.Interlocked.Exchange(ref _deviceLogRequestsSent, 0);

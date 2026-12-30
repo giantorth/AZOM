@@ -13,7 +13,6 @@ using Azom.Resources;
 using Azom.Telemetry;
 using Azom.Telemetry.Dashboard;
 using Azom.UI;
-using Azom.UI.DashboardShare;
 using SimHub.Plugins.OutputPlugins.Dash.GLCDTemplating;
 using SimHub.Plugins.OutputPlugins.EditorControls;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.Models;
@@ -24,8 +23,8 @@ using Azom.Settings;
 namespace Azom.Devices.Ui
 {
     /// <summary>
-    /// Shared dashboard-management surface (dash selection + channel mapping +
-    /// file inventory/upload), hosted by the wheel device page and the CM2
+    /// Shared Dashboard tab (dash selection, options, the dashboard
+    /// files card, channel mapping), hosted by the wheel device page and the CM2
     /// device page. Self-contained: resolves the plugin and self-refreshes.
     /// </summary>
     public partial class DashboardManagementControl : UserControl
@@ -81,6 +80,7 @@ namespace Azom.Devices.Ui
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             ResolvePlugin();
+            UpdateSurfaceVisibility();
             if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
         }
 
@@ -201,7 +201,12 @@ namespace Azom.Devices.Ui
         /// <summary>When true this control configures the CM2 dash pipeline
         /// (<see cref="AzomPlugin.Cm2Sender"/>, keyed under the CM2 device GUID),
         /// not the wheel. Set by the CM2 device page. Default false = wheel.</summary>
-        internal bool IsCm2Target { get; set; }
+        internal bool IsCm2Target
+        {
+            get => _isCm2Target;
+            set { _isCm2Target = value; FilesPanel.IsCm2Target = value; }
+        }
+        private bool _isCm2Target;
 
         /// <summary>The telemetry sender this control configures (wheel or CM2).</summary>
         private global::Azom.Telemetry.TelemetrySender? ActiveSender =>
@@ -213,88 +218,22 @@ namespace Azom.Devices.Ui
 
         /// <summary>The hosting wheel page's own store, set by that page; null on the
         /// generic pages, which follow the attached wheel.</summary>
-        internal Func<Guid?>? WheelPageGuid { get; set; }
-
-        // ── Dashboard sharing (.azomdash) ───────────────────────────────
-
-        private void ExportDashboard_Click(object sender, RoutedEventArgs e)
+        internal Func<Guid?>? WheelPageGuid
         {
-            if (_plugin == null) return;
-            string? name = TelemetryProfileList.SelectedItem?.ToString();
-            if (string.IsNullOrEmpty(name) || name == "(none)")
-            {
-                ShareStatusText.Text = Strings.Status_PickMzdashFirst;
-                return;
-            }
-            ShareExportSource? source;
-            try
-            {
-                // The wheel-less fallback list names a loaded custom file this way.
-                string path = _plugin.ActiveTelemetryMzdashPath;
-                source = name!.StartsWith("[Custom:", StringComparison.Ordinal)
-                    ? (System.IO.File.Exists(path) ? ShareExporter.FromFile(path) : null)
-                    : ShareActions.SourceForDeviceDashboard(_plugin, ActiveSender?.WheelState, name);
-            }
-            catch (Exception ex)
-            {
-                ShareStatusText.Text = string.Format(Strings.Dialog_ReadMzdashFailed, ex.Message);
-                return;
-            }
-            if (source == null)
-            {
-                ShareStatusText.Text = string.Format(Strings.Status_ShareNoLocalCopy, name);
-                return;
-            }
-            ShareStatusText.Text = "";
-            ShareActions.Export(this, _plugin, source,
-                ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target);
-        }
-
-        private void ImportDashboard_Click(object sender, RoutedEventArgs e)
-        {
-            if (_plugin == null) return;
-            var ts = ActiveSender;
-            var outcome = ShareActions.Import(this, _plugin,
-                ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target, ts);
-            if (outcome == null) return;
-            if (outcome.InstalledName == null)
-            {
-                ShareStatusText.Text = outcome.Error ?? "";
-                return;
-            }
-            ShowShareInstalled(ts, outcome.InstalledName, outcome.UploadRequested);
-        }
-
-        private void BrowseDashboards_Click(object sender, RoutedEventArgs e)
-        {
-            if (_plugin == null) return;
-            var ts = ActiveSender;
-            ShareActions.Browse(this, _plugin, ShareActions.MappingPage(_plugin, IsCm2Target, WheelPageGuid), IsCm2Target, ts,
-                (name, upload) => ShowShareInstalled(ts, name, upload));
-        }
-
-        private void ShowShareInstalled(TelemetrySender? ts, string name, bool uploadRequested)
-        {
-            string text = string.Format(Strings.Status_ShareImported, name);
-            if (uploadRequested && ts != null && _plugin != null)
-            {
-                bool? queued = ShareActions.Upload(_plugin, ts, name);
-                if (queued == true) text = string.Format(Strings.Upload_Queued, name);
-                else if (queued == false) text = Strings.Upload_NotStarted;
-            }
-            ShareStatusText.Text = text;
+            get => FilesPanel.WheelPageGuid;
+            set => FilesPanel.WheelPageGuid = value;
         }
 
         private void RefreshDashboardManagement()
         {
             if (!ResolvePlugin()) return;
-            UpdateMasterMapperVisibility();
+            UpdateSurfaceVisibility();
             // CM2 page: refresh its dashboard dropdown (from the CM2 sender's reported
-            // list) + channel-mapping list. Skip the wheel-only status / display /
-            // files sections.
+            // list), screen settings + channel-mapping list. Skip the wheel-only sections.
             if (IsCm2Target)
             {
                 InitTelemetryUI();
+                RefreshScreenSettings();
                 // CM1: static page list (group-0x35) + flat field rows — no tier-def
                 // slot / ConfigJsonList to track.
                 if (IsCm1)
@@ -340,28 +279,27 @@ namespace Azom.Devices.Ui
 
         private string _lastDashComboListSignature = "\0";
 
-        // Seed the Display brightness slider + standby combo from device state.
+        // Brightness + standby as saved for this page's screen.
+        private void RefreshScreenSettings()
+        {
+            if (_plugin == null) return;
+            using (_suppressor.Begin())
+            {
+                var screen = _plugin.DeviceProfiles?.ScreenSettings(ScreenPage);
+                int b = Math.Max(0, Math.Min(100, screen?.ScreenBrightness ?? 100));
+                WheelDisplayBrightnessSlider.Value = b;
+                WheelDisplayBrightnessValue.Text = $"{b}";
+
+                SelectWheelDisplayStandbyByMinutes(screen?.ScreenStandbyMin ?? -1);
+            }
+        }
+
         private void RefreshDisplaySection()
         {
             if (_plugin == null || _data == null) return;
+            RefreshScreenSettings();
             using (_suppressor.Begin())
             {
-                // Fallback chain when _data hasn't been populated yet
-                // (window between connect and first ApplyDashToHardware):
-                // active profile → settings default (100). Avoids showing 0
-                // on the slider — which would lie about the wheel's real
-                // brightness and let a track-click commit 0 to the wire.
-                int b = _data.DashDisplayBrightness;
-                if (b < 0)
-                {
-                    b = SavedDisplayBrightness();
-                    if (b < 0) b = _plugin.Settings?.DashDisplayBrightness ?? 100;
-                }
-                if (b < 0) b = 0; else if (b > 100) b = 100;
-                WheelDisplayBrightnessSlider.Value = b;
-                WheelDisplayBrightnessValue.Text = $"{b}";
-                SelectWheelDisplayStandbyByMinutes(_data.DashDisplayStandbyMin);
-
                 // VGS-only: the display-rotation row is shown only for wheels whose
                 // model carries the rotation IMU. Non-VGS display wheels never see it.
                 bool supportsRotation = _plugin.WheelModelInfo?.SupportsDisplayRotation == true;
@@ -439,16 +377,51 @@ namespace Azom.Devices.Ui
                     : _plugin.ActiveTelemetryEnabled;
 
                 PopulateDashboardCombo();
-                // CHANNEL MAPPINGS is always-on (no expander gate). Bind the
-                // ItemsControl to its ObservableCollection once, then seed the
-                // list + start the 2 Hz value poller.
+                // Bind the ItemsControl to its ObservableCollection once, then seed
+                // the list; the 2 Hz value poller runs only while the card is open.
                 TelemetryChannelList.ItemsSource = _channelRows;
                 Fsr1VizList.ItemsSource = _fsr1VizRows;
                 PopulateChannelMappingList();
+                DashboardOptionsCard.IsExpanded = s?.DashboardOptionsExpanded ?? false;
+                ChannelMappingsCard.IsExpanded = s?.ChannelMappingsExpanded ?? false;
+                ApplyMappingsExpanded();
+            }
+        }
+
+        private void DashboardOptionsCard_ExpandedChanged(object? sender, EventArgs e)
+        {
+            if (_suppressEvents || _plugin?.Settings == null) return;
+            _plugin.Settings.DashboardOptionsExpanded = DashboardOptionsCard.IsExpanded;
+            _plugin.SaveSettings();
+        }
+
+        private void ChannelMappingsCard_ExpandedChanged(object? sender, EventArgs e)
+        {
+            if (_suppressEvents || _plugin?.Settings == null) return;
+            _plugin.Settings.ChannelMappingsExpanded = ChannelMappingsCard.IsExpanded;
+            _plugin.SaveSettings();
+            ApplyMappingsExpanded();
+        }
+
+        /// <summary>Live values, the FSR1 byte strip and the FSR1 probes run only while
+        /// the card showing them is open.</summary>
+        private void ApplyMappingsExpanded()
+        {
+            if (_plugin == null) return;
+            bool open = ChannelMappingsCard.IsExpanded;
+            _plugin.Fsr1Probe.SetVizActive(open);
+            if (open)
+            {
                 StartMappingValueTimer();
-                // Ask the FSR1 driver to publish live numeric snapshots; the 2 Hz value
-                // timer reads them into the byte strip. No-op for non-FSR1 wheels.
-                _plugin.Fsr1Probe.SetVizActive(true);
+                return;
+            }
+            StopMappingValueTimer();
+            foreach (var row in _channelRows)
+                if (row.IsEditing) row.CancelEdit();
+            if (!IsCm2Target && _plugin.IsFsr1DisplayWheel)
+            {
+                _plugin.Fsr1Probe.SetProbe(false);
+                _plugin.Fsr1Probe.ClearFieldProbe();
             }
         }
 
@@ -828,9 +801,6 @@ namespace Azom.Devices.Ui
             }
             TelemetryProfileList.IsEnabled = selectorReady;
 
-            // FSR1 and CM1 pages are built in: nothing to export, nothing an import could upload.
-            SharePanel.Visibility = (fsr1 || IsCm1) ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
-
             // Single-byte probe diagnostic: FSR1-only, live whenever its driver runs.
             bool probeOn = _plugin?.Fsr1Probe.Active ?? false;
             var probeVis = fsr1 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
@@ -858,21 +828,15 @@ namespace Azom.Devices.Ui
             else _plugin.SetTelemetryEnabled(on);
         }
 
-        // Saved brightness of the screen this control drives: the CM2 on the dash
-        // page, else the attached wheel. -1 = none saved.
-        private int SavedDisplayBrightness() =>
-            IsCm2Target
-                ? _plugin?.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm2PageGuid)?.DashDisplayBrightness ?? -1
-                : _plugin?.ActiveWheelProfile?.DashDisplayBrightness ?? -1;
+        // Device page holding this screen's brightness and standby.
+        private Guid? ScreenPage => IdleTarget().Page;
 
         private void WheelDisplayBrightnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_suppressEvents || _plugin == null) return;
             int val = (int)Math.Round(e.NewValue);
             WheelDisplayBrightnessValue.Text = $"{val}";
-            _data!.DashDisplayBrightness = val;
-            if (IsCm2Target) _plugin.UpdateDashProfile(AzomPlugin.Cm2PageGuid, p => p.DashDisplayBrightness = val);
-            else _plugin.UpdateActiveWheelProfile(p => p.DashDisplayBrightness = val);
+            _plugin.DeviceProfiles?.SetScreenBrightness(ScreenPage, val);
             // Defer wire write + persist until slider settles — avoids flooding
             // the sess=0x02 retransmit queue with intermediate values.
             _displayBrightnessDebounce.Schedule();
@@ -880,19 +844,8 @@ namespace Azom.Devices.Ui
 
         private void PushDisplayBrightness()
         {
-            if (_plugin == null || _data == null) return;
-            int val = _data.DashDisplayBrightness;
-            // Sentinel guard: a real slider drag writes _data in ValueChanged
-            // before arming this timer, so val<0 here means the timer fired
-            // without any user input behind it (stale arm). Refuse the push
-            // so we don't clobber the wheel's existing brightness with 0.
-            if (val < 0)
-            {
-                global::Azom.MozaLog.Debug(
-                    "[AZOM] PushDisplayBrightness: skipping wire push — _data is sentinel");
-                return;
-            }
-            if (val > 100) val = 100;
+            if (_plugin == null) return;
+            if (_plugin.DeviceProfiles?.ScreenSettings(ScreenPage)?.ScreenBrightness is not int val) return;
             // FSR1 wheel display: brightness is a group-0x32 EEPROM param write, not
             // a session property — route to the dedicated pair (debounced = committed).
             if (!IsCm2Target && _plugin.IsFsr1DisplayWheel)
@@ -911,9 +864,7 @@ namespace Azom.Devices.Ui
             var item = WheelDisplayStandbyCombo.SelectedItem as ComboBoxItem;
             if (item?.Tag is not string tagStr) return;
             if (!int.TryParse(tagStr, out int minutes)) return;
-            _data!.DashDisplayStandbyMin = minutes;
-            if (IsCm2Target) _plugin.UpdateDashProfile(AzomPlugin.Cm2PageGuid, p => p.DashDisplayStandbyMin = minutes);
-            else _plugin.UpdateActiveWheelProfile(p => p.DashDisplayStandbyMin = minutes);
+            _plugin.DeviceProfiles?.SetScreenStandby(ScreenPage, minutes);
             // ActiveSender: on the CM2 device page this targets the _cm2Sender (decoupled).
             ActiveSender?.SendDashDisplayStandbyMinutes(minutes);
             _plugin.SaveSettings();
@@ -1103,6 +1054,7 @@ namespace Azom.Devices.Ui
             if (_plugin == null) return;
             var selected = TelemetryProfileList.SelectedItem?.ToString();
             if (selected == null) return;
+            DashboardSwitchStatus.Text = "";
 
             int idx = TelemetryProfileList.SelectedIndex;
 
@@ -1117,7 +1069,7 @@ namespace Azom.Devices.Ui
                 {
                     _plugin.SetActiveCm1Index(page, sendToWheel: true);
                     PopulateChannelMappingList();
-                    TelemetryMappingStatus.Text = $"CM1 → Dashboard {page}";
+                    DashboardSwitchStatus.Text = $"CM1 → Dashboard {page}";
                 }
                 return;
             }
@@ -1129,7 +1081,7 @@ namespace Azom.Devices.Ui
                 if (idx >= 0 && idx <= global::Azom.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex)
                 {
                     _plugin.SetActiveFsr1Index(idx, sendToWheel: true);
-                    TelemetryMappingStatus.Text = $"Switched to Dashboard {idx + 1}";
+                    DashboardSwitchStatus.Text = $"Switched to Dashboard {idx + 1}";
                 }
                 return;
             }
@@ -1146,7 +1098,7 @@ namespace Azom.Devices.Ui
                     // Previously fell through silently: nothing persisted, nothing
                     // sent, no status — while the combo showed the new name. Say what
                     // the lane's state actually is instead.
-                    TelemetryMappingStatus.Text = cm2Sender == null
+                    DashboardSwitchStatus.Text = cm2Sender == null
                         ? "CM2 pipeline not started"
                         : $"CM2 dashboard list not available ({cm2Sender.Phase}, {cm2Count} listed)";
                     return;
@@ -1155,7 +1107,7 @@ namespace Azom.Devices.Ui
                 _plugin.SaveSettings();
                 bool cm2Switched = _plugin.OnCm2DashboardSwitched((uint)idx);
                 PopulateChannelMappingList();
-                TelemetryMappingStatus.Text = cm2Switched
+                DashboardSwitchStatus.Text = cm2Switched
                     ? $"CM2 → {selected}"
                     : $"CM2 → {selected} (deferred: {cm2Sender.Phase}" +
                       (cm2Sender.IsInSilenceCooldown ? ", cooldown)" : ")");
@@ -1177,7 +1129,7 @@ namespace Azom.Devices.Ui
                 if (!_plugin.SwitchWheelDashboardTo((uint)idx, selected))
                 {
                     PopulateDashboardCombo();
-                    TelemetryMappingStatus.Text = global::Azom.Resources.Strings.Status_DashboardSwitchNotSent;
+                    DashboardSwitchStatus.Text = global::Azom.Resources.Strings.Status_DashboardSwitchNotSent;
                     return;
                 }
                 // The status tick re-enables the list once the switch settles; until
@@ -1266,8 +1218,7 @@ namespace Azom.Devices.Ui
         {
             if (_plugin == null || DashboardPreviewPanel == null) return;
             // FSR1/CM1 show built-in pages with no mzdash behind them.
-            bool mzdashSurface = !IsCm1 && !(!IsCm2Target && _plugin.IsFsr1DisplayWheel);
-            if (!mzdashSurface)
+            if (!IsMzdashSurface)
             {
                 if (_previewKeyValid)
                 {
@@ -1432,8 +1383,7 @@ namespace Azom.Devices.Ui
 
         // ===== Channel mappings =====
 
-        // 2 Hz refresh of the "Current value" column. Started from InitTelemetryUI
-        // (CHANNEL MAPPINGS card is always visible — no expander gate).
+        // 2 Hz refresh of the "Current value" column, while the card is open.
         private DispatcherTimer? _mappingValueTimer;
         private static readonly TimeSpan MappingValueInterval = TimeSpan.FromMilliseconds(500);
 
@@ -1565,18 +1515,23 @@ namespace Azom.Devices.Ui
         // writes, so a channel customised here keeps its per-dashboard value;
         // everything else follows the new default.
 
-        /// <summary>Hide the master-mapper button on the FSR1 and CM1 surfaces — their
-        /// field defaults come from Fsr1DashboardCatalog / Cm1DashboardCatalog, not
-        /// Telemetry.json, so the dialog would have no effect there. Re-evaluated every
-        /// refresh tick: the CM1 discriminator and the wheel model both resolve after
-        /// the one-shot InitTelemetryUI has run.</summary>
-        private void UpdateMasterMapperVisibility()
+        /// <summary>True when this screen shows mzdash dashboards; FSR1 and CM1 have only
+        /// built-in pages, with field defaults from their own catalogs.</summary>
+        private bool IsMzdashSurface =>
+            _plugin != null && !IsCm1 && !(!IsCm2Target && _plugin.IsFsr1DisplayWheel);
+
+        /// <summary>Hide the dashboard files card and the master-mapper button (it edits the
+        /// Telemetry.json defaults) on FSR1 and CM1. Re-evaluated every refresh tick: the CM1
+        /// discriminator and the wheel model both resolve after the page has loaded.</summary>
+        private void UpdateSurfaceVisibility()
         {
-            if (MasterMapperButton == null || _plugin == null) return;
-            bool telemetryJsonSurface = !IsCm1 && !(!IsCm2Target && _plugin.IsFsr1DisplayWheel);
-            var want = telemetryJsonSurface ? Visibility.Visible : Visibility.Collapsed;
+            var want = IsMzdashSurface ? Visibility.Visible : Visibility.Collapsed;
             if (MasterMapperButton.Visibility != want) MasterMapperButton.Visibility = want;
+            if (FilesPanel.Visibility != want) FilesPanel.Visibility = want;
+            if (BrowseDashboardsButton.Visibility != want) BrowseDashboardsButton.Visibility = want;
         }
+
+        private void BrowseDashboards_Click(object sender, RoutedEventArgs e) => FilesPanel.BrowseShared();
 
         private void MasterChannelMapper_Click(object sender, RoutedEventArgs e)
         {
@@ -1592,7 +1547,7 @@ namespace Azom.Devices.Ui
             catch (Exception ex)
             {
                 MozaLog.Warn("[AZOM] master channel mapper failed to open: " + ex.Message);
-                TelemetryMappingStatus.Text = Strings.Status_MasterMapperUnavailable;
+                DashboardSwitchStatus.Text = Strings.Status_MasterMapperUnavailable;
                 return;
             }
             // Repaint against the new effective defaults (a channel with no per-dashboard

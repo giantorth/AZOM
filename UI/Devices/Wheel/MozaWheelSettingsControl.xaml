@@ -164,12 +164,6 @@
                 <ContentControl x:Name="DashMgmtHost" HorizontalContentAlignment="Stretch"/>
             </TabItem>
 
-            <!-- ==================== FILES TAB ==================== -->
-            <!-- Hosts the shared DashboardFilesControl (set in code-behind). -->
-            <TabItem x:Name="FilesTab" Header="{x:Static res:Strings.TabHeader_Files}" Visibility="Collapsed">
-                <ContentControl x:Name="DashFilesHost" HorizontalContentAlignment="Stretch"/>
-            </TabItem>
-
             <!-- ==================== INPUTS TAB ==================== -->
             <!-- Migrated from plugin-pane WheelTab in Phase 6. Handlers forward to
                  SettingsControl.Instance.{matching control} so the plugin pane's

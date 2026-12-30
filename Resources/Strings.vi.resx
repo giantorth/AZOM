@@ -165,15 +165,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Đã ghi {0}/{1} định nghĩa cho PID {2}. Khởi động lại SimHub để áp dụng.</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>XÓA TẤT CẢ CÀI ĐẶT &amp; HỒ SƠ</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Thao tác này sẽ đặt lại toàn bộ cài đặt và hồ sơ của plugin về mặc định.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>TẢI LÊN BẢNG ĐIỀU KHIỂN</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>Tệp .mzdash cục bộ</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>Thư viện bảng điều khiển</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>CHỌN .MZDASH…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(chưa chọn tệp)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>Bảng điều khiển:</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>TẢI LÊN NGAY</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>nhàn rỗi</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>TỆP TRÊN VÔ LĂNG</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>Trạng thái</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Tiêu đề</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Sửa đổi lần cuối</value></data>
@@ -310,7 +303,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>Nút bấm</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>Núm xoay</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>Tệp</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>Ngủ</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>Đang tìm vô lăng...</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>LẪY TRỰC TIẾP</value></data>
@@ -477,8 +469,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Đã gửi hiệu chuẩn</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Xong</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Bộ gửi telemetry không khả dụng (plugin chưa khởi tạo).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Trước tiên hãy chọn một tệp .mzdash hoặc một mục thư viện.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(chưa nhận được trạng thái configJson)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Không thể lấy dữ liệu byte cho "{0}" — hãy chọn một tệp cục bộ.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Đã đưa tải lên vào hàng đợi — đang gửi "{0}" đến vô-lăng…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Chưa bắt đầu tải lên — vô-lăng chưa kết nối hoặc chưa có phiên quản lý.</value></data>
@@ -487,8 +477,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>Đang hủy tải lên…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Đã hủy tải lên ở {0}%</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>"{0}" đã có trên vô-lăng, không thay đổi — không tải lên gì</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>Chọn tệp .mzdash để tải lên</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Bảng đồng hồ Moza (*.mzdash)|*.mzdash|Tất cả tệp (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>Chọn thư mục chứa các tệp bảng đồng hồ .mzdash</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>Thao tác này sẽ xóa vĩnh viễn toàn bộ thiết lập và hồ sơ của plugin.
 
@@ -748,11 +736,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>Đọc lại bố cục</value></data>
   <data name="Label_State" xml:space="preserve"><value>Trạng thái</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>Lỗi trạng thái</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>Trạng thái:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>Đang tải lên - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>Hoàn tất - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>Đã dừng - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>NGUỒN TẢI LÊN</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>Phản hồi rung LFE của đế đã chuyển vào thiết bị đế MOZA — hãy thêm thiết bị đó để chuyển các hiệu ứng của bạn.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>HIỆU CHUẨN HÀNH TRÌNH</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>HIỆU CHUẨN MÔ-TƠ</value></data>
@@ -763,8 +747,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>Giảm chấn (khi đạp)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>Giảm chấn (khi nhả)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>Nhập bảng điều khiển SimHub</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>NHẬP BẢNG SIMHUB…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>Chuyển đổi bảng điều khiển SimHub .djson sang MOZA .mzdash</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>CHỌN TỆP…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>CHUYỂN ĐỔI</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>Bảng điều khiển SimHub (*.djson;*.simhubdash)|*.djson;*.simhubdash|Tất cả tệp (*.*)|*.*</value></data>
@@ -1037,7 +1019,7 @@ Id: {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>XUẤT BẢNG ĐIỀU KHIỂN…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lưu bảng điều khiển đã chọn, hình ảnh và ánh xạ kênh của nó thành một tệp .azomdash</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>NHẬP BẢNG ĐIỀU KHIỂN…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Cài đặt bảng điều khiển .azomdash cùng ánh xạ kênh của nó</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Nhập bảng điều khiển .azomdash hoặc .mzdash, hoặc chuyển đổi .djson của SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>NHẬP</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LƯU…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Thay thế</value></data>
@@ -1096,7 +1078,7 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Nhập bảng điều khiển</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Chưa chuyển: lần chuyển bảng điều khiển trước vẫn chưa xong.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Không có bản sao của "{0}" trên máy này để xuất.</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>BẢNG ĐIỀU KHIỂN CHIA SẺ…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>TẢI BẢNG ĐIỀU KHIỂN MỚI</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Tìm và cài đặt bảng điều khiển do các tay đua khác chia sẻ</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>Bảng điều khiển chia sẻ</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>Tìm kiếm</value></data>
@@ -1285,4 +1267,14 @@ Sau đó hỏi về AZOM trong một cuộc trò chuyện mới và nhập mã �
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Chưa gửi gì</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Xem thêm</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Thu gọn</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>TỆP BẢNG ĐIỀU KHIỂN</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>THƯ MỤC THƯ VIỆN</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>Trên thiết bị</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>Đang bật…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>Tệp cục bộ</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} trên thiết bị</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Bảng điều khiển (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tất cả tệp (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>BẬT</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>TÙY CHỌN BẢNG ĐIỀU KHIỂN</value></data>
 </root>

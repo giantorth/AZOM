@@ -170,15 +170,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Skrev {0} av {1} definisjoner for PID {2}. Start SimHub på nytt for å ta dem i bruk.</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>TØM ALLE INNSTILLINGER OG PROFILER</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Dette tilbakestiller alle plugin-innstillinger og profiler til standardverdiene.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>DASHBOARD-OPPLASTING</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>Lokal .mzdash-fil</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>Dashboard-bibliotek</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>VELG .MZDASH…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(ingen fil valgt)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>Dashboard:</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>LAST OPP NÅ</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>på tomgang</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>RATTFILER</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>Status</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Tittel</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Sist endret</value></data>
@@ -315,7 +308,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>Knapper</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>Brytere</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>Filer</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>Hvile</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>Søker etter ratt...</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>PADLER · LIVE</value></data>
@@ -482,8 +474,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Kalibrering sendt</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Ferdig</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Telemetrisender utilgjengelig (plugin ikke initialisert).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Velg en .mzdash-fil eller et biblioteksoppføring først.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(ingen configJson-tilstand mottatt ennå)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Kan ikke hente rådata for «{0}» – velg en lokal fil i stedet.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Opplasting i kø – sender «{0}» til rattet…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Opplasting ikke startet – rattet er ikke tilkoblet eller ingen administrasjonsøkt ennå.</value></data>
@@ -492,8 +482,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>Avbryter opplasting…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Opplasting avbrutt ved {0} %</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>«{0}» ligger allerede uendret på rattet – ingenting lastet opp</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>Velg en .mzdash-fil å laste opp</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Moza-dashbord (*.mzdash)|*.mzdash|Alle filer (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>Velg mappe som inneholder .mzdash-dashbordfiler</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>Dette sletter alle plugin-innstillinger og profiler permanent.
 
@@ -753,11 +741,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>Tilbakelesing av oppsett</value></data>
   <data name="Label_State" xml:space="preserve"><value>Status</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>Statusfeil</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>Status:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>Laster opp - {0} %</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>Fullført - 100 %</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>Stoppet - {0} %</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>OPPLASTINGSKILDE</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>LFE-haptikken for wheelbasen er nå en del av MOZA-wheelbase-enheten – legg til den enheten for å overføre effektene dine.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>KALIBRER VANDRING</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>KALIBRER MOTOR</value></data>
@@ -768,8 +752,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>Demping (trykk)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>Demping (slipp)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>Importer SimHub-dashbord</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>IMPORTER SIMHUB-DASH…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>Konverter et SimHub-.djson-dashbord til MOZA-.mzdash</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>VELG FIL…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>KONVERTER</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>SimHub-dashbord (*.djson;*.simhubdash)|*.djson;*.simhubdash|Alle filer (*.*)|*.*</value></data>
@@ -1042,7 +1024,7 @@ Id: {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>EKSPORTER DASHBORD…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lagre valgt dashbord med bilder og kanaltilpasninger som én .azomdash-fil</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTER DASHBORD…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Installer et .azomdash-dashbord med kanaltilpasningene</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importer et .azomdash- eller .mzdash-dashbord, eller konverter en SimHub-.djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LAGRE…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Erstatt det</value></data>
@@ -1101,7 +1083,7 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importer dashbord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Ikke byttet: forrige dashbordbytte pågår fortsatt.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Ingen kopi av «{0}» på denne PC-en å eksportere.</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>DELTE DASHBORD…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>HENT NYE DASHBORD</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Finn og installer dashbord andre førere har delt</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>Delte dashbord</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>Søk</value></data>
@@ -1290,4 +1272,14 @@ Spør deretter om AZOM i en ny chat og skriv inn koden du får, nedenfor. Foresp
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Ingenting er sendt inn ennå</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Vis mer</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Vis mindre</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>DASHBORDFILER</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>BIBLIOTEKMAPPER</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>På enheten</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>Aktiveres…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>Bibliotek</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>Lokal fil</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} på enheten</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Dashbord (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Alle filer (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>AKTIVER</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>DASHBORDALTERNATIVER</value></data>
 </root>

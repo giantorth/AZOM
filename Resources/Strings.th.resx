@@ -236,15 +236,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>เขียนนิยามแล้ว {0} จาก {1} รายการสำหรับ PID {2} รีสตาร์ท SimHub เพื่อให้มีผล</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ล้างการตั้งค่าและโปรไฟล์ทั้งหมด</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>การดำเนินการนี้จะรีเซ็ตการตั้งค่าปลั๊กอินและโปรไฟล์ทั้งหมดเป็นค่าเริ่มต้น</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>อัปโหลดแดชบอร์ด</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>ไฟล์ .mzdash ในเครื่อง</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>คลังแดชบอร์ด</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>เลือก .mzdash…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(ยังไม่ได้เลือกไฟล์)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>แดชบอร์ด:</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>อัปโหลดทันที</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>ว่าง</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>ไฟล์ในพวงมาลัย</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>สถานะ</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>ชื่อเรื่อง</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>แก้ไขล่าสุด</value></data>
@@ -381,7 +374,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>ปุ่ม</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>ปุ่มหมุน</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>ไฟล์</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>โหมดพัก</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>กำลังค้นหาพวงมาลัย...</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>แพดเดิลแบบเรียลไทม์</value></data>
@@ -547,8 +539,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>ส่งการปรับเทียบแล้ว</value></data>
   <data name="Status_Done" xml:space="preserve"><value>เสร็จสิ้น</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>ตัวส่งเทเลเมทรีไม่พร้อมใช้งาน (ปลั๊กอินยังไม่ได้เริ่มต้น)</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>โปรดเลือกไฟล์ .mzdash หรือรายการในคลังก่อน</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(ยังไม่ได้รับสถานะ configJson)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>ไม่สามารถระบุข้อมูลไบต์ดิบของ "{0}" ได้ — โปรดเลือกไฟล์ในเครื่องแทน</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>อยู่ในคิวอัปโหลด — กำลังส่ง "{0}" ไปยังพวงมาลัย…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>ยังไม่เริ่มอัปโหลด — พวงมาลัยไม่ได้เชื่อมต่อหรือยังไม่มีเซสชันการจัดการ</value></data>
@@ -557,8 +547,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>กำลังยกเลิกการอัปโหลด…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>ยกเลิกการอัปโหลดที่ {0}%</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>"{0}" อยู่บนพวงมาลัยแล้วและไม่มีการเปลี่ยนแปลง — ไม่ได้อัปโหลดสิ่งใด</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>เลือกไฟล์ .mzdash ที่จะอัปโหลด</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>แดชบอร์ด Moza (*.mzdash)|*.mzdash|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>เลือกโฟลเดอร์ที่มีไฟล์แดชบอร์ด .mzdash</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>การดำเนินการนี้จะลบการตั้งค่าและโปรไฟล์ทั้งหมดของปลั๊กอินอย่างถาวร
 
@@ -747,11 +735,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>ค่าเลย์เอาต์ที่อ่านกลับ</value></data>
   <data name="Label_State" xml:space="preserve"><value>สถานะ</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>ข้อผิดพลาดของสถานะ</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>สถานะ:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>กำลังอัปโหลด - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>เสร็จสมบูรณ์ - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>หยุดแล้ว - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>แหล่งที่มาของการอัปโหลด</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>แฮปติก LFE ของฐานพวงมาลัยถูกย้ายไปอยู่ในอุปกรณ์ฐานพวงมาลัย MOZA แล้ว — เพิ่มอุปกรณ์นั้นเพื่อย้ายเอฟเฟกต์ของคุณไปด้วย</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>ปรับเทียบระยะเหยียบ</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>ปรับเทียบมอเตอร์</value></data>
@@ -762,8 +746,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>การหน่วง (ขณะเหยียบ)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>การหน่วง (ขณะปล่อย)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>นำเข้าแดชบอร์ด SimHub</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>นำเข้าแดชบอร์ด SimHub…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>แปลงแดชบอร์ด .djson ของ SimHub เป็น .mzdash ของ MOZA</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>เลือกไฟล์…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>แปลง</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>แดชบอร์ด SimHub (*.djson;*.simhubdash)|*.djson;*.simhubdash|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
@@ -1036,7 +1018,7 @@ Id: {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>ส่งออกแดชบอร์ด…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>บันทึกแดชบอร์ดที่เลือก พร้อมรูปภาพและการแมปช่องข้อมูล เป็นไฟล์ .azomdash ไฟล์เดียว</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>นำเข้าแดชบอร์ด…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>ติดตั้งแดชบอร์ด .azomdash พร้อมการแมปช่องข้อมูล</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>นำเข้าแดชบอร์ด .azomdash หรือ .mzdash หรือแปลง .djson ของ SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>นำเข้า</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>บันทึก…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>แทนที่</value></data>
@@ -1095,7 +1077,7 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>นำเข้าแดชบอร์ด</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>ไม่ได้สลับ: การสลับแดชบอร์ดครั้งก่อนยังไม่เสร็จ</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>ไม่มีสำเนาของ "{0}" ในพีซีเครื่องนี้ให้ส่งออก</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>เรียกดูที่แชร์…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>รับแดชบอร์ดใหม่</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>ค้นหาและติดตั้งแดชบอร์ดที่นักแข่งคนอื่นแชร์ไว้</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>แดชบอร์ดที่แชร์</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>ค้นหา</value></data>
@@ -1284,4 +1266,14 @@ chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบก�
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>ยังไม่มีการส่ง</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>แสดงเพิ่มเติม</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>แสดงน้อยลง</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>ไฟล์แดชบอร์ด</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>โฟลเดอร์คลัง</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>อยู่ในอุปกรณ์</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>กำลังเปิดใช้งาน…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>คลัง</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>ไฟล์ในเครื่อง</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} รายการในอุปกรณ์</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>แดชบอร์ด (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>เปิดใช้งาน</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>ตัวเลือกแดชบอร์ด</value></data>
 </root>

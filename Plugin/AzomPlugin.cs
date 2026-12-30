@@ -465,7 +465,7 @@ namespace Azom
 
         /// <summary>
         /// Reload the folder half of the dashboard library. Single entry point so
-        /// the Files tab, the Refresh button and post-detection load all see the
+        /// the Dashboard files card, its Refresh button and post-detection load all see the
         /// same set (<see cref="DashboardLibraryFolders"/>).
         /// </summary>
         /// <param name="configuredFolder">Overrides <see cref="ActiveTelemetryMzdashFolder"/>.</param>
@@ -474,6 +474,21 @@ namespace Azom
             var folders = DashboardLibraryFolders(configuredFolder);
             _loadedLibraryFolders = string.Join("|", folders);
             DashCache?.LoadFromFolders(folders.ToArray());
+        }
+
+        /// <summary>The first load of this plugin instance, off the calling thread (it
+        /// parses every file), then re-stages the sender with what it found.</summary>
+        internal void LoadDashboardLibraryInBackground()
+        {
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    ReloadDashboardLibrary();
+                    if (ReferenceEquals(Instance, this)) ApplyTelemetrySettings();
+                }
+                catch (Exception ex) { MozaLog.Warn($"[AZOM] Dashboard library load failed: {ex.Message}"); }
+            });
         }
 
         /// <summary>

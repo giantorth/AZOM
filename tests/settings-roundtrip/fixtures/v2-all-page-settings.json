@@ -352,6 +352,12 @@
       ]
     }
   },
+  "DevicePages": {
+    "14c84064-a968-43b9-ab92-a02f512632ce": {
+      "ScreenBrightness": 60,
+      "ScreenStandbyMin": 15
+    }
+  },
   "WheelNaturalInertiaByPageGuid": {
     "14c84064-a968-43b9-ab92-a02f512632ce": 2250,
     "19b5014a-cc25-510c-bd82-8605bc4e4047": 100

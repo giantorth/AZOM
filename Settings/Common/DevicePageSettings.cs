@@ -63,6 +63,13 @@ namespace Azom.Settings
         /// replay, spectating). Absent: only while no game runs.</summary>
         public bool? IdleDashboardWhenNotDriving { get; set; }
 
+        /// <summary>Wheel, CM2, CM1: screen brightness (0..100) and standby time in minutes.
+        /// Absent: not taken over from the device's profile yet
+        /// (<c>DeviceProfileCoordinator.ScreenSettings</c>).</summary>
+        public int? ScreenBrightness { get; set; }
+        /// <inheritdoc cref="ScreenBrightness"/>
+        public int? ScreenStandbyMin { get; set; }
+
         /// <summary>Dash, base and FCS pages: SimHub's device JSON has been drained into the
         /// profiles (<c>HardwareApplier.DrainExtensionOnce</c>), the per-page form of
         /// <see cref="AzomPluginSettings.WheelExtensionDrained"/>.</summary>
@@ -74,6 +81,7 @@ namespace Azom.Settings
             MzdashFolder == null && TelemetryEnabled == null && Sleep == null && Idle == null
             && MultiDial == null && NaturalInertia == null && GlobalLed == null && BaseAmbient == null
             && Fsr1ActiveDashboard == null && Cm1ActiveDashboard == null && IdleDashboard == null
-            && IdleDashboardIndex == null && IdleDashboardWhenNotDriving == null && ExtensionDrained == null;
+            && IdleDashboardIndex == null && IdleDashboardWhenNotDriving == null
+            && ScreenBrightness == null && ScreenStandbyMin == null && ExtensionDrained == null;
     }
 }

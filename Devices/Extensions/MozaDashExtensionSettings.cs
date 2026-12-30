@@ -33,7 +33,7 @@ namespace Azom.Devices.Extensions
         /// rather than the flat-field path.
         /// </summary>
         public void CaptureFromCurrent(AzomPluginSettings settings, MozaData data,
-            MozaDashProfile? profile = null)
+            MozaDashProfile? profile = null, DevicePageSettings? page = null)
         {
             if (!data.BaseSettingsRead) return;
 
@@ -41,9 +41,9 @@ namespace Azom.Devices.Extensions
             {
                 DashRpmBrightness     = profile.DashRpmBrightness;
                 DashFlagsBrightness   = profile.DashFlagsBrightness;
-                DashDisplayBrightness = profile.DashDisplayBrightness;
-                if (profile.DashDisplayStandbyMin >= 0) DashDisplayStandbyMin = profile.DashDisplayStandbyMin;
-                else                                    DashDisplayStandbyMin = settings.DashDisplayStandbyMin;
+                DashDisplayBrightness = page?.ScreenBrightness ?? profile.DashDisplayBrightness;
+                DashDisplayStandbyMin = page?.ScreenStandbyMin
+                    ?? (profile.DashDisplayStandbyMin >= 0 ? profile.DashDisplayStandbyMin : settings.DashDisplayStandbyMin);
                 DashRpmColors      = profile.DashRpmColors      ?? MozaProfile.PackColors(data.DashRpmColors);
                 DashFlagColors     = profile.DashFlagColors     ?? MozaProfile.PackColors(data.DashFlagColors);
                 DashRpmBlinkColors = profile.DashRpmBlinkColors ?? settings.DashRpmBlinkColors;

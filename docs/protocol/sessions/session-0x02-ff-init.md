@@ -120,6 +120,12 @@ Each rides the same envelope above and its own chunk CRC. The inner CRC is
 | 5  | display rotation    | **u8** (0/1/2)| `size=5`  | `BuildU8Body`  |
 | 18 | multi-mode dial position labels | label table | variable | `BuildMultiDialLabelsBody` |
 
+The screen **stores the standby time and reports it at session init** (b2h kind=10,
+same encoding) and echoes every write (bug report KHY8T3G1, W17). The plugin compares
+that report with the device's saved value and writes only a difference
+(`DisplaySettingSync`). Brightness (kind=1) goes through the same check, but the W17
+in that report does not report it at init, so it is written once per connection.
+
 ### kind=18 — multi-mode dial position labels
 
 The text labels for the positions of the multi-mode thumb dial (wheel cmd `28`,

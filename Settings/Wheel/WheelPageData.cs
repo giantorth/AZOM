@@ -28,6 +28,8 @@ namespace Azom.Settings
             (nameof(DevicePageSettings.IdleDashboardIndex), (f, t) => t.IdleDashboardIndex ??= f.IdleDashboardIndex),
             (nameof(DevicePageSettings.IdleDashboardWhenNotDriving),
                 (f, t) => t.IdleDashboardWhenNotDriving ??= f.IdleDashboardWhenNotDriving),
+            (nameof(DevicePageSettings.ScreenBrightness), (f, t) => t.ScreenBrightness ??= f.ScreenBrightness),
+            (nameof(DevicePageSettings.ScreenStandbyMin), (f, t) => t.ScreenStandbyMin ??= f.ScreenStandbyMin),
         };
 
         /// <summary>Members that aren't wheel settings, or belong to the device instance.</summary>

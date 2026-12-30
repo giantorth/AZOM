@@ -281,6 +281,26 @@ namespace Azom.Mcp
         private static readonly McpChoice s_screenStandby = new McpChoice(
             new[] { 1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 35, 40, 45, 60, 120 }.Select(m => (m + " min", m)).ToArray());
 
+        /// <summary>A screen's brightness and standby, kept per device.</summary>
+        private void AddScreenSettings(string area, Func<McpProfileList> list, Guid? page, string screen, Action<int> sendBrightness, Action<int> sendStandby)
+        {
+            var dp = _plugin.DeviceProfiles;
+            Add(new McpSetting
+            {
+                Id = area + ".brightness", HeldBy = list, Label = () => Strings.SliderLabel_Brightness,
+                Meaning = $"Brightness of {screen}. Kept per device, not per profile.", Value = new McpNumber(0, 100, "%"),
+                Get = _ => Raw(dp?.ScreenSettings(page)?.ScreenBrightness ?? -1),
+                Set = (_, raw, __) => { dp?.SetScreenBrightness(page, (int)raw); sendBrightness((int)raw); },
+            });
+            Add(new McpSetting
+            {
+                Id = area + ".standby", HeldBy = list, Label = () => Strings.SliderLabel_StandbyTime,
+                Meaning = "Time without use before the screen turns off. Kept per device, not per profile.", Value = s_screenStandby,
+                Get = _ => Raw(dp?.ScreenSettings(page)?.ScreenStandbyMin ?? -1),
+                Set = (_, raw, __) => { dp?.SetScreenStandby(page, (int)raw); sendStandby((int)raw); },
+            });
+        }
+
         private void AddWheelScreen()
         {
             int from = _all.Count;
@@ -298,19 +318,11 @@ namespace Azom.Mcp
                         throw new InvalidOperationException("the wheel can't switch right now; try again in a few seconds");
                 },
                 () => _plugin.ActiveTelemetryEnabled, _plugin.SetTelemetryEnabled);
-            Int<MozaWheelProfile>("wheel_screen.brightness", () => WheelList, () => Strings.SliderLabel_Brightness, "Brightness of the wheel's screen.",
-                new McpNumber(0, 100, "%"), p => p.DashDisplayBrightness, (p, v) => p.DashDisplayBrightness = v, v =>
-                {
-                    _data.DashDisplayBrightness = v;
-                    if (fsr1) _plugin.SendFsr1DisplayBrightness(v);
-                    else _plugin.TelemetrySender?.SendDashDisplayBrightness(v, allowZero: true);
-                }).Clear = null;
-            Int<MozaWheelProfile>("wheel_screen.standby", () => WheelList, () => Strings.SliderLabel_StandbyTime, "Time without use before the screen turns off.",
-                s_screenStandby, p => p.DashDisplayStandbyMin, (p, v) => p.DashDisplayStandbyMin = v, v =>
-                {
-                    _data.DashDisplayStandbyMin = v;
-                    _plugin.TelemetrySender?.SendDashDisplayStandbyMinutes(v);
-                });
+            AddScreenSettings("wheel_screen", () => ThisWheel, page, "the wheel's screen", v =>
+            {
+                if (fsr1) _plugin.SendFsr1DisplayBrightness(v);
+                else _plugin.TelemetrySender?.SendDashDisplayBrightness(v, allowZero: true);
+            }, v => _plugin.TelemetrySender?.SendDashDisplayStandbyMinutes(v));
             Int<MozaWheelProfile>("wheel_screen.rotation", () => WheelList, () => Strings.SliderLabel_DisplayRotation,
                 "Whether the picture stays upright while the wheel turns: off, smooth, or immediate.", new McpChoice(("off", 0), ("smooth", 1), ("immediate", 2)),
                 p => p.DashDisplayRotation, (p, v) => p.DashDisplayRotation = v, v =>
@@ -362,18 +374,10 @@ namespace Azom.Mcp
                 p => p.DashRpmBrightness, (p, v) => p.DashRpmBrightness = v, v => _data.DashRpmBrightness = v, "dash-rpm-brightness").Clear = null;
             D("flag_brightness", () => Strings.SliderLabel_FlagsBrightness, "Brightness of the flag lights.", new McpNumber(0, 100, "%"),
                 p => p.DashFlagsBrightness, (p, v) => p.DashFlagsBrightness = v, v => _data.DashFlagsBrightness = v, "dash-flags-brightness").Clear = null;
-            Int<MozaDashProfile>("dash.brightness", () => DashList, () => Strings.SliderLabel_Brightness, "Brightness of the dash's screen.",
-                new McpNumber(0, 100, "%"), p => p.DashDisplayBrightness, (p, v) => p.DashDisplayBrightness = v, v =>
-                {
-                    _data.DashDisplayBrightness = v;
-                    _plugin.ActiveCm2Sender?.SendDashDisplayBrightness(v, allowZero: true);
-                }).Clear = null;
-            Int<MozaDashProfile>("dash.standby", () => DashList, () => Strings.SliderLabel_StandbyTime, "Time without use before the screen turns off.",
-                s_screenStandby, p => p.DashDisplayStandbyMin, (p, v) => p.DashDisplayStandbyMin = v, v =>
-                {
-                    _data.DashDisplayStandbyMin = v;
-                    _plugin.ActiveCm2Sender?.SendDashDisplayStandbyMinutes(v);
-                });
+            var thisDash = OneFor("this_dash", "every profile of this dash", () => _plugin.IsDashDetected ? _plugin.Settings : null, page);
+            AddScreenSettings("dash", () => thisDash, page, "the dash's screen",
+                v => _plugin.ActiveCm2Sender?.SendDashDisplayBrightness(v, allowZero: true),
+                v => _plugin.ActiveCm2Sender?.SendDashDisplayStandbyMinutes(v));
             Each(from, s => s.Unavailable = Needs(_plugin.IsDashDetected, "a CM1 or CM2 dash"));
         }
     }

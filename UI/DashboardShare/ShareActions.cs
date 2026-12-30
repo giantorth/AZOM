@@ -16,7 +16,7 @@ namespace Azom.UI.DashboardShare
         public string? Error { get; set; }
     }
 
-    /// <summary>The share flows the Files tab and the Dashboard tab both offer.</summary>
+    /// <summary>The share flows of the Dashboard files card.</summary>
     internal static class ShareActions
     {
         /// <summary>The page store channel mappings are imported into and exported from:
@@ -54,39 +54,23 @@ namespace Azom.UI.DashboardShare
         }
 
         /// <summary>
-        /// Pick a <c>.azomdash</c>, check it, and run the import dialog. Null when the user
-        /// cancelled either step.
+        /// Check the <c>.azomdash</c> at <paramref name="path"/> and run the import dialog.
+        /// Null when the user cancelled.
         /// </summary>
-        internal static ShareImportOutcome? Import(FrameworkElement opener, AzomPlugin plugin, Guid? pageGuid, bool cm2,
+        internal static ShareImportOutcome? Import(FrameworkElement opener, AzomPlugin plugin, string path, Guid? pageGuid, bool cm2,
             TelemetrySender? sender)
         {
-            var owner = Window.GetWindow(opener);
-            var settings = plugin.Settings;
-            var pick = new Microsoft.Win32.OpenFileDialog
-            {
-                Filter = Strings.FileFilter_ShareBundle,
-                CheckFileExists = true,
-            };
-            string lastDir = settings?.LastShareDirectory ?? "";
-            if (lastDir.Length > 0 && Directory.Exists(lastDir)) pick.InitialDirectory = lastDir;
-            if ((owner != null ? pick.ShowDialog(owner) : pick.ShowDialog()) != true) return null;
-            if (settings != null)
-            {
-                settings.LastShareDirectory = Path.GetDirectoryName(pick.FileName) ?? "";
-                plugin.SaveSettings();
-            }
-
             ShareReadResult read;
             try
             {
-                if (new FileInfo(pick.FileName).Length > ShareBundleFormat.MaxBundleBytes)
+                if (new FileInfo(path).Length > ShareBundleFormat.MaxBundleBytes)
                 {
                     read = new ShareReadResult();
                     read.Problems.Add(new ShareProblem(ShareProblemCode.TooLarge));
                 }
                 else
                 {
-                    read = ShareBundleFormat.Read(File.ReadAllBytes(pick.FileName),
+                    read = ShareBundleFormat.Read(File.ReadAllBytes(path),
                         new PluginShareCatalog(plugin.DashProfileStore));
                 }
             }
@@ -95,7 +79,7 @@ namespace Azom.UI.DashboardShare
                 return new ShareImportOutcome { Error = string.Format(Strings.Status_ShareImportFailed, ex.Message) };
             }
 
-            var dialog = new ShareImportDialog(plugin, read, pageGuid, cm2, sender) { Owner = owner };
+            var dialog = new ShareImportDialog(plugin, read, pageGuid, cm2, sender) { Owner = Window.GetWindow(opener) };
             HostBackdrop.Attach(dialog, opener, "share import");
             if (dialog.ShowDialog() != true || dialog.InstalledName == null) return null;
             return new ShareImportOutcome { InstalledName = dialog.InstalledName, UploadRequested = dialog.UploadRequested };
@@ -109,16 +93,6 @@ namespace Azom.UI.DashboardShare
             var dialog = new ShareBrowseDialog(plugin, pageGuid, cm2, sender, onInstalled) { Owner = Window.GetWindow(opener) };
             HostBackdrop.Attach(dialog, opener, "share browse");
             dialog.ShowDialog();
-        }
-
-        /// <summary>Upload a library dashboard to <paramref name="sender"/>'s device. Null
-        /// when the library has no bytes for it; otherwise whether the upload was queued.</summary>
-        internal static bool? Upload(AzomPlugin plugin, TelemetrySender sender, string name)
-        {
-            byte[]? bytes = DashboardLibraryResolver.ResolveBytes(plugin.DashCache, plugin.DashProfileStore, name);
-            if (bytes == null) return null;
-            string dir = DashboardLibraryResolver.ResolveDirectory(plugin.DashCache, name);
-            return sender.TriggerManualUpload(bytes, name, string.IsNullOrEmpty(dir) ? null : dir);
         }
     }
 }

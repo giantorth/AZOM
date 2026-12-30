@@ -414,37 +414,26 @@ namespace Azom.Integration
 
         // ===== Display brightness step/set helpers =====
 
-        // Current wheel display brightness using the same fallback chain as the
-        // UI slider (DashboardManagementControl.RefreshDisplaySection): live
-        // _data → active profile → settings default (100). Never returns the
-        // -1 sentinel, so a nudge always moves from the wheel's real value.
-        private int CurrentDisplayBrightness()
-        {
-            int b = _plugin.Data?.DashDisplayBrightness ?? -1;
-            if (b < 0)
-            {
-                b = TargetsCm2Screen
-                    ? _plugin.DeviceProfiles?.DashProfileFor(AzomPlugin.Cm2PageGuid)?.DashDisplayBrightness ?? -1
-                    : _plugin.ActiveWheelProfile?.DashDisplayBrightness ?? -1;
-                if (b < 0) b = _plugin.Settings?.DashDisplayBrightness ?? 100;
-            }
-            return b < 0 ? 0 : (b > 100 ? 100 : b);
-        }
+        // Saved brightness of the targeted screen, as the UI slider shows it.
+        private int CurrentDisplayBrightness() =>
+            Math.Max(0, Math.Min(100, _plugin.DeviceProfiles?.ScreenSettings(ScreenPage)?.ScreenBrightness ?? 100));
+
+        private Guid? ScreenPage => TargetsCm2Screen
+            ? _plugin.DeviceProfiles?.CurrentDashPageGuid ?? AzomPlugin.Cm2PageGuid
+            : _plugin.GetCurrentWheelPageGuid();
 
         // Same screen choice as the push below: the CM2 when it has its own sender,
         // else the wheel's screen.
         private bool TargetsCm2Screen => _plugin.ActiveCm2Sender != null;
 
         // Apply an absolute display brightness, mirroring the slider's commit
-        // path: update _data + active profile, push on session 0x02, persist.
+        // path: store it for the screen, push on session 0x02, persist.
         // allowZero: a button bound to a specific value is deliberate intent,
         // same as a slider committed at 0.
         private void SetDisplayBrightness(int val)
         {
             val = val < 0 ? 0 : (val > 100 ? 100 : val);
-            if (_plugin.Data != null) _plugin.Data.DashDisplayBrightness = val;
-            if (TargetsCm2Screen) _plugin.UpdateDashProfile(AzomPlugin.Cm2PageGuid, p => p.DashDisplayBrightness = val);
-            else _plugin.UpdateActiveWheelProfile(p => p.DashDisplayBrightness = val);
+            _plugin.DeviceProfiles?.SetScreenBrightness(ScreenPage, val);
             // FSR1 wheel display: brightness is a group-0x32 EEPROM param write.
             if (_plugin.IsFsr1DisplayWheel && _plugin.ActiveCm2Sender == null)
                 _plugin.SendFsr1DisplayBrightness(val);

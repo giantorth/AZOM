@@ -73,6 +73,7 @@ namespace Azom.Telemetry
                 // run whenever the session layer is up — during preamble, and
                 // on a wheel that has no bound dashboard (no tiers) at all.
                 TickEmitDeviceLogPoll();
+                TickSyncDisplaySettings();
 
                 // Dashboard-upload progress on the wheel's RPM bar. Sits with
                 // the device-log pull ABOVE the Preamble branch and the

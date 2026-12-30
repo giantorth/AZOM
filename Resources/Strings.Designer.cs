@@ -330,15 +330,8 @@ namespace Azom.Resources
         public static string Hint_ClearAllSettingsWarning => Get("Hint_ClearAllSettingsWarning");
         public static string SliderLabel_Language => Get("SliderLabel_Language");
         public static string Hint_LanguageChangeRestart => Get("Hint_LanguageChangeRestart");
-        public static string Section_DashboardUpload => Get("Section_DashboardUpload");
-        public static string Option_LocalMzdashFile => Get("Option_LocalMzdashFile");
-        public static string Option_DashboardLibrary => Get("Option_DashboardLibrary");
-        public static string Button_PickMzdash => Get("Button_PickMzdash");
         public static string Status_NoFileSelected => Get("Status_NoFileSelected");
-        public static string Label_Dashboard => Get("Label_Dashboard");
         public static string Button_UploadNow => Get("Button_UploadNow");
-        public static string Status_Idle => Get("Status_Idle");
-        public static string Section_WheelFiles => Get("Section_WheelFiles");
         public static string DataGridHeader_State => Get("DataGridHeader_State");
         public static string DataGridHeader_Title => Get("DataGridHeader_Title");
         public static string DataGridHeader_LastModified => Get("DataGridHeader_LastModified");
@@ -487,7 +480,6 @@ namespace Azom.Resources
         public static string TabHeader_Rpm => Get("TabHeader_Rpm");
         public static string TabHeader_Buttons => Get("TabHeader_Buttons");
         public static string TabHeader_Knobs => Get("TabHeader_Knobs");
-        public static string TabHeader_Files => Get("TabHeader_Files");
         public static string TabHeader_Sleep => Get("TabHeader_Sleep");
         public static string Status_SearchingForWheel => Get("Status_SearchingForWheel");
         public static string Section_LivePaddles => Get("Section_LivePaddles");
@@ -650,8 +642,6 @@ namespace Azom.Resources
         public static string Status_CalibrationSent => Get("Status_CalibrationSent");
         public static string Status_Done => Get("Status_Done");
         public static string Status_TelemetrySenderUnavailableInit => Get("Status_TelemetrySenderUnavailableInit");
-        public static string Status_PickMzdashFirst => Get("Status_PickMzdashFirst");
-        public static string Status_NoConfigJsonState => Get("Status_NoConfigJsonState");
         public static string Upload_CannotResolveBytes => Get("Upload_CannotResolveBytes");
         public static string Upload_Queued => Get("Upload_Queued");
         public static string Upload_NotStarted => Get("Upload_NotStarted");
@@ -660,8 +650,6 @@ namespace Azom.Resources
         public static string Upload_Cancelling => Get("Upload_Cancelling");
         public static string Upload_Cancelled => Get("Upload_Cancelled");
         public static string Upload_AlreadyOnWheel => Get("Upload_AlreadyOnWheel");
-        public static string Upload_FileDialog_Title => Get("Upload_FileDialog_Title");
-        public static string Upload_FileDialog_Filter => Get("Upload_FileDialog_Filter");
         public static string Upload_FolderDialog_Description => Get("Upload_FolderDialog_Description");
         public static string Dialog_ClearAllSettings_Body => Get("Dialog_ClearAllSettings_Body");
         public static string Dialog_ClearAllSettings_Caption => Get("Dialog_ClearAllSettings_Caption");
@@ -829,11 +817,7 @@ namespace Azom.Resources
         public static string Studio_NoDeviceInfo => Get("Studio_NoDeviceInfo");
         public static string Studio_NewDashboardSavesTo => Get("Studio_NewDashboardSavesTo");
         public static string Studio_LibraryReloaded => Get("Studio_LibraryReloaded");
-        public static string Label_UploadStatus => Get("Label_UploadStatus");
         public static string Upload_StatusUploading => Get("Upload_StatusUploading");
-        public static string Upload_StatusComplete => Get("Upload_StatusComplete");
-        public static string Upload_StatusStopped => Get("Upload_StatusStopped");
-        public static string Section_UploadSource => Get("Section_UploadSource");
         public static string Banner_LegacyLfeMigrated_Body => Get("Banner_LegacyLfeMigrated_Body");
         public static string Button_TravelCalibration => Get("Button_TravelCalibration");
         public static string Button_MotorCalibration => Get("Button_MotorCalibration");
@@ -844,8 +828,6 @@ namespace Azom.Resources
         public static string SliderLabel_DampingPress => Get("SliderLabel_DampingPress");
         public static string SliderLabel_DampingRelease => Get("SliderLabel_DampingRelease");
         public static string Title_DjsonImport => Get("Title_DjsonImport");
-        public static string Button_ImportSimHubDash => Get("Button_ImportSimHubDash");
-        public static string Tooltip_ImportSimHubDash => Get("Tooltip_ImportSimHubDash");
         public static string Button_PickDjson => Get("Button_PickDjson");
         public static string Button_Convert => Get("Button_Convert");
         public static string FileFilter_Djson => Get("FileFilter_Djson");
@@ -1339,5 +1321,15 @@ namespace Azom.Resources
         public static string Status_ShareNoSubmissions => Get("Status_ShareNoSubmissions");
         public static string Button_ShareMore => Get("Button_ShareMore");
         public static string Button_ShareLess => Get("Button_ShareLess");
+        public static string Section_DashboardFiles => Get("Section_DashboardFiles");
+        public static string Button_LibraryFolders => Get("Button_LibraryFolders");
+        public static string DashState_OnDevice => Get("DashState_OnDevice");
+        public static string DashState_Enabling => Get("DashState_Enabling");
+        public static string DashState_Library => Get("DashState_Library");
+        public static string DashState_LocalFile => Get("DashState_LocalFile");
+        public static string Status_DashesOnDeviceFmt => Get("Status_DashesOnDeviceFmt");
+        public static string FileFilter_AnyDashboard => Get("FileFilter_AnyDashboard");
+        public static string Button_Enable => Get("Button_Enable");
+        public static string Section_DashboardOptions => Get("Section_DashboardOptions");
     }
 }

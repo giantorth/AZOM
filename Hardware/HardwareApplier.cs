@@ -1279,6 +1279,17 @@ namespace Azom.Hardware
             _plugin.RearmWheelLedBrightness();
 
             ApplyDisplayRotation(profile, fromProfile: true);
+            if (_plugin.WheelModelInfo?.HasDisplay != false)
+                ApplyScreenSettings(_plugin.GetCurrentWheelPageGuid(), _plugin.TelemetrySender);
+        }
+
+        // A screen's brightness and standby are per device, not on the profile.
+        private void ApplyScreenSettings(Guid? page, Telemetry.TelemetrySender? sender)
+        {
+            var screen = _plugin.DeviceProfiles?.ScreenSettings(page);
+            if (screen == null) return;
+            _data.DashDisplayBrightness = screen.ScreenBrightness ?? -1;
+            sender?.SyncDisplaySettings(screen.ScreenBrightness ?? -1, screen.ScreenStandbyMin ?? -1);
         }
 
         // Display-rotation mode (0=off, 1=smooth, 2=immediate). Session-0x02
@@ -1333,8 +1344,6 @@ namespace Azom.Hardware
 
             _data.DashRpmBrightness     = profile.DashRpmBrightness;
             _data.DashFlagsBrightness   = profile.DashFlagsBrightness;
-            _data.DashDisplayBrightness = profile.DashDisplayBrightness;
-            if (profile.DashDisplayStandbyMin >= 0) _data.DashDisplayStandbyMin = profile.DashDisplayStandbyMin;
             if (profile.DashRpmIndicatorMode   >= 0) _data.DashRpmIndicatorMode   = profile.DashRpmIndicatorMode;
             if (profile.DashRpmDisplayMode     >= 0) _data.DashRpmDisplayMode     = profile.DashRpmDisplayMode;
             if (profile.DashFlagsIndicatorMode >= 0) _data.DashFlagsIndicatorMode = profile.DashFlagsIndicatorMode;
@@ -1371,15 +1380,8 @@ namespace Azom.Hardware
             SyncWheelCfgCache();
             if (WheelCfgChanged("dash-flags-brightness", profile.DashFlagsBrightness))
                 _deviceManager.WriteSetting("dash-flags-brightness", profile.DashFlagsBrightness);
-            // DECOUPLED: dash screen brightness + standby target the CM2's OWN sender
-            // (the _cm2Sender drives the CM2 screen now — the main sender is wheel-only,
-            // and idle entirely for a screenless/no-wheel rig, so routing these via the
-            // main sender silently no-op'd the CM2 screen). ApplyDashToHardware only
-            // runs once a dash is detected, so ActiveCm2Sender is the right target;
-            // fall back to the main sender only if no dedicated CM2 sender exists.
-            var sender = _plugin.ActiveCm2Sender ?? _plugin.TelemetrySender;
-            sender?.SendDashDisplayBrightness(profile.DashDisplayBrightness);
-            if (profile.DashDisplayStandbyMin >= 0) sender?.SendDashDisplayStandbyMinutes(profile.DashDisplayStandbyMin);
+            // Only ever the CM2's own sender: the main one drives the wheel's screen.
+            ApplyScreenSettings(_plugin.DeviceProfiles?.CurrentDashPageGuid, _plugin.ActiveCm2Sender);
 
             if (isCm2)
                 ApplyCm2DashboardConfig(profile);

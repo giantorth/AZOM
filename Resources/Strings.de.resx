@@ -165,15 +165,8 @@
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>{0} von {1} Definitionen für PID {2} geschrieben. SimHub neu starten, um sie zu übernehmen.</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ALLE EINSTELLUNGEN &amp; PROFILE LÖSCHEN</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Damit werden alle Plugin-Einstellungen und Profile auf ihre Standardwerte zurückgesetzt.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>DASHBOARD-UPLOAD</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>Lokale .mzdash-Datei</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>Dashboard-Bibliothek</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>.MZDASH WÄHLEN…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(keine Datei ausgewählt)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>Dashboard:</value></data>
   <data name="Button_UploadNow" xml:space="preserve"><value>JETZT HOCHLADEN</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>im Leerlauf</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>LENKRAD-DATEIEN</value></data>
   <data name="DataGridHeader_State" xml:space="preserve"><value>Status</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Titel</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Zuletzt geändert</value></data>
@@ -310,7 +303,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>Tasten</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>Drehregler</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>Dateien</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>Ruhezustand</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>Suche nach Lenkrad…</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>LIVE-PADDLES</value></data>
@@ -477,8 +469,6 @@
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Kalibrierung gesendet</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Fertig</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Telemetrie-Sender nicht verfügbar (Plugin nicht initialisiert).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Wählen Sie zuerst eine .mzdash-Datei oder einen Bibliothekseintrag.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(noch kein configJson-Status empfangen)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Rohdaten für „{0}“ können nicht aufgelöst werden – wählen Sie stattdessen eine lokale Datei.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Upload in Warteschlange – „{0}“ wird an das Lenkrad gesendet…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Upload nicht gestartet – Lenkrad nicht verbunden oder noch keine Verwaltungssitzung.</value></data>
@@ -487,8 +477,6 @@
   <data name="Upload_Cancelling" xml:space="preserve"><value>Upload wird abgebrochen…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Upload bei {0} % abgebrochen</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>„{0}“ ist bereits unverändert auf dem Lenkrad – nichts hochgeladen</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>Wählen Sie eine .mzdash-Datei zum Hochladen</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Moza-Dashboard (*.mzdash)|*.mzdash|Alle Dateien (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>Ordner mit .mzdash-Dashboard-Dateien auswählen</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>Dadurch werden alle Plugin-Einstellungen und Profile dauerhaft gelöscht.
 
@@ -748,11 +736,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>Layout-Rücklesung</value></data>
   <data name="Label_State" xml:space="preserve"><value>Status</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>Statusfehler</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>Status:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>Wird hochgeladen - {0} %</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>Abgeschlossen - 100 %</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>Gestoppt - {0} %</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>UPLOAD-QUELLE</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>Die Wheelbase-LFE-Haptik ist jetzt Teil des MOZA-Wheelbase-Geräts — fügen Sie dieses Gerät hinzu, um Ihre Effekte zu übernehmen.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>WEG KALIBR.</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>MOTOR KALIBR.</value></data>
@@ -763,8 +747,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>Dämpfung (Treten)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>Dämpfung (Lösen)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>SimHub-Dashboard importieren</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>SIMHUB-DASH IMPORTIEREN…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>Ein SimHub-.djson-Dashboard in ein MOZA-.mzdash umwandeln</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>DATEI WÄHLEN…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>UMWANDELN</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>SimHub-Dashboards (*.djson;*.simhubdash)|*.djson;*.simhubdash|Alle Dateien (*.*)|*.*</value></data>
@@ -1037,7 +1019,7 @@ Id: {2}</value></data>
   <data name="Button_ExportDashboard" xml:space="preserve"><value>DASHBOARD EXPORTIEREN…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Das gewählte Dashboard samt Bildern und Kanal-Zuordnungen als eine .azomdash-Datei speichern</value></data>
   <data name="Button_ImportDashboard" xml:space="preserve"><value>DASHBOARD IMPORTIEREN…</value></data>
-  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Ein .azomdash-Dashboard samt Kanal-Zuordnungen installieren</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Ein .azomdash- oder .mzdash-Dashboard importieren oder ein SimHub-.djson umwandeln</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTIEREN</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SPEICHERN…</value></data>
   <data name="Check_ShareReplace" xml:space="preserve"><value>Ersetzen</value></data>
@@ -1096,7 +1078,7 @@ Id: {2}</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Dashboard importieren</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nicht gewechselt: Der letzte Dashboard-Wechsel läuft noch.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Keine Kopie von „{0}“ auf diesem PC zum Exportieren.</value></data>
-  <data name="Button_BrowseDashboards" xml:space="preserve"><value>GETEILTE DASHBOARDS…</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>NEUE DASHBOARDS HOLEN</value></data>
   <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Von anderen Fahrern geteilte Dashboards finden und installieren</value></data>
   <data name="Title_ShareBrowse" xml:space="preserve"><value>Geteilte Dashboards</value></data>
   <data name="Label_ShareSearch" xml:space="preserve"><value>Suche</value></data>
@@ -1285,4 +1267,14 @@ Frag dann in einem neuen Chat etwas zu AZOM und gib den angezeigten Code unten e
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Noch nichts eingereicht</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Mehr anzeigen</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Weniger anzeigen</value></data>
+  <data name="Section_DashboardFiles" xml:space="preserve"><value>DASHBOARD-DATEIEN</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>BIBLIOTHEKSORDNER</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>Auf dem Gerät</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>Wird aktiviert…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>Bibliothek</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>Lokale Datei</value></data>
+  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} auf dem Gerät</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Dashboard-Dateien (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Alle Dateien (*.*)|*.*</value></data>
+  <data name="Button_Enable" xml:space="preserve"><value>AKTIVIEREN</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>DASHBOARD-OPTIONEN</value></data>
 </root>

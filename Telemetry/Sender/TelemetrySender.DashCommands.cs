@@ -136,6 +136,7 @@ namespace Azom.Telemetry
                     "(use allowZero=true for deliberate display-off)");
                 return;
             }
+            _displayBrightness.NoteSent(percent, CanSendDisplaySettings);
             SendSessionPropertyU32(
                 global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashBrightness,
                 (uint)percent);

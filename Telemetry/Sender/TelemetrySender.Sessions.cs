@@ -447,10 +447,34 @@ namespace Azom.Telemetry
             });
         }
 
+        private readonly global::Azom.Telemetry.Sessions.DisplaySettingSync _displayStandby =
+            new global::Azom.Telemetry.Sessions.DisplaySettingSync();
+        private readonly global::Azom.Telemetry.Sessions.DisplaySettingSync _displayBrightness =
+            new global::Azom.Telemetry.Sessions.DisplaySettingSync();
+
+        /// <summary>Set the brightness and standby time the screen should have. Sent from
+        /// the tick once the session is Active, unless the screen already holds them.
+        /// Brightness 0 is not sent (see <see cref="SendDashDisplayBrightness"/>).</summary>
+        internal void SyncDisplaySettings(int brightness, int standbyMinutes)
+        {
+            _displayBrightness.Want(brightness);
+            _displayStandby.Want(standbyMinutes);
+        }
+
+        private bool CanSendDisplaySettings => _state == TelemetryState.Active && _connection.IsConnected;
+
+        private void TickSyncDisplaySettings()
+        {
+            if (!CanSendDisplaySettings) return;
+            if (_displayBrightness.TryTake(out int percent)) SendDashDisplayBrightness(percent);
+            if (_displayStandby.TryTake(out int minutes)) SendDashDisplayStandbyMinutes(minutes);
+        }
+
         /// <summary>Convenience: push display standby timeout in minutes (converts to ms).</summary>
         public void SendDashDisplayStandbyMinutes(int minutes)
         {
             if (minutes < 1) minutes = 1;
+            _displayStandby.NoteSent(minutes, CanSendDisplaySettings);
             ulong ms = (ulong)minutes * 60_000UL;
             SendSessionPropertyU64(
                 global::Azom.Telemetry.Sessions.SessionPropertyPushBuilder.KindDashStandbyMs,

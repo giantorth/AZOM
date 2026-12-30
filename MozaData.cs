@@ -585,8 +585,8 @@ namespace Azom
         public volatile int DashRpmDisplayMode;
         public volatile int DashRpmBrightness;
         public volatile int DashFlagsBrightness;
+        // Last applied or picked, for the SDK; each screen's own is DevicePageSettings.ScreenBrightness.
         public volatile int DashDisplayBrightness = -1;
-        public volatile int DashDisplayStandbyMin;
         // VGS display-rotation mode (0=off, 1=smooth, 2=immediate). Sentinel -1 =
         // not yet populated; UI mirror only (push-only setting, wheel never reports it).
         public volatile int DashDisplayRotation = -1;
