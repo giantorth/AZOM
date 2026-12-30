@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -24,8 +25,10 @@ namespace Azom.UI.UpdateCheck
         Network,           // download HTTP/socket/timeout/TLS
         Http,              // non-2xx download
         Cancelled,
+        Incomplete,        // fewer bytes than Content-Length
         ZipMalformed,      // ZipArchive failed to open or no plugin DLL entry
-        Validation,        // DLL too small / missing MZ magic
+        Validation,        // SHA-256 mismatch / DLL too small / missing MZ magic
+        FileBlocked,       // staged file locked, denied or removed (typically antivirus)
         OldPending,        // AzomPlugin.dll.old exists — caller must restart first
         WriteFailed,       // rename or move failed (perms / locked / etc.)
         Unknown,
@@ -181,10 +184,12 @@ namespace Azom.UI.UpdateCheck
         /// → Done). The currently running DLL is renamed to
         /// <c>AzomPlugin.dll.old</c>; the user must restart SimHub for the new
         /// DLL to load. On failure, any in-place rename is rolled back so the
-        /// running plugin remains intact.
+        /// running plugin remains intact. <paramref name="assetSha256"/> is the
+        /// ZIP's published hash; empty skips that check.
         /// </summary>
         public static async Task<InstallResult> DownloadAndInstallAsync(
             string assetUrl,
+            string? assetSha256,
             HttpClient http,
             IProgress<InstallProgress>? progress,
             CancellationToken ct)
@@ -225,6 +230,7 @@ namespace Azom.UI.UpdateCheck
             // -------- Download phase --------
             progress?.Report(new InstallProgress(InstallPhase.Downloading, 0, -1));
             var dlResult = await DownloadAsync(assetUrl, http, zipPath, progress, ct).ConfigureAwait(false);
+            if (dlResult.Success) dlResult = VerifySha256(zipPath, assetSha256);
             if (!dlResult.Success)
             {
                 try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch { }
@@ -253,7 +259,8 @@ namespace Azom.UI.UpdateCheck
             }
             catch (Exception ex)
             {
-                return InstallResult.Fail(InstallErrorKind.ZipMalformed, ex.Message);
+                try { if (File.Exists(newPath)) File.Delete(newPath); } catch { }
+                return FailStagedFile(ex);
             }
             finally
             {
@@ -264,12 +271,14 @@ namespace Azom.UI.UpdateCheck
             try
             {
                 var info = new FileInfo(newPath);
-                if (!info.Exists || info.Length < MinimumValidDllBytes)
+                if (!info.Exists)
+                    return InstallResult.Fail(InstallErrorKind.FileBlocked, "extracted DLL disappeared");
+                if (info.Length < MinimumValidDllBytes)
                 {
                     try { File.Delete(newPath); } catch { }
                     return InstallResult.Fail(
                         InstallErrorKind.Validation,
-                        $"extracted DLL too small ({(info.Exists ? info.Length : 0)} bytes)");
+                        $"extracted DLL too small ({info.Length} bytes)");
                 }
                 if (!HasPeMagic(newPath))
                 {
@@ -282,7 +291,7 @@ namespace Azom.UI.UpdateCheck
             catch (Exception ex)
             {
                 try { if (File.Exists(newPath)) File.Delete(newPath); } catch { }
-                return InstallResult.Fail(InstallErrorKind.Validation, ex.Message);
+                return FailStagedFile(ex);
             }
 
             // -------- Install phase --------
@@ -324,10 +333,61 @@ namespace Azom.UI.UpdateCheck
                     catch { /* rollback best-effort */ }
                 }
                 try { if (File.Exists(newPath)) File.Delete(newPath); } catch { }
-                return InstallResult.Fail(InstallErrorKind.WriteFailed, ex.Message);
+                return FailFile(ex);
             }
             return InstallResult.Ok();
         }
+
+        private static InstallResult VerifySha256(string path, string? expected)
+        {
+            if (string.IsNullOrEmpty(expected)) return InstallResult.Ok();
+            try
+            {
+                string actual;
+                long length;
+                using (var sha = SHA256.Create())
+                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    length = fs.Length;
+                    actual = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "");
+                }
+                return string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase)
+                    ? InstallResult.Ok()
+                    : InstallResult.Fail(
+                        InstallErrorKind.Validation,
+                        $"SHA-256 mismatch on {length} bytes: expected {expected}, got {actual.ToLowerInvariant()}");
+            }
+            catch (Exception ex)
+            {
+                return FailStagedFile(ex);
+            }
+        }
+
+        private const int HResultSharingViolation = unchecked((int)0x80070020);
+        private const int HResultLockViolation = unchecked((int)0x80070021);
+        private const int HResultVirusInfected = unchecked((int)0x800700E1);
+        private const int HResultVirusDeleted = unchecked((int)0x800700E2);
+
+        private static InstallResult FailFile(Exception ex)
+        {
+            bool blocked = ex is FileNotFoundException
+                || ex.HResult == HResultSharingViolation
+                || ex.HResult == HResultLockViolation
+                || ex.HResult == HResultVirusInfected
+                || ex.HResult == HResultVirusDeleted;
+            return InstallResult.Fail(
+                blocked ? InstallErrorKind.FileBlocked : InstallErrorKind.WriteFailed, DescribeException(ex));
+        }
+
+        // Once the ZIP is written the folder is known to be writable, so a denied
+        // access to a staged file is something blocking that file.
+        private static InstallResult FailStagedFile(Exception ex)
+            => ex is UnauthorizedAccessException
+                ? InstallResult.Fail(InstallErrorKind.FileBlocked, DescribeException(ex))
+                : FailFile(ex);
+
+        private static string DescribeException(Exception ex)
+            => $"{ex.GetType().Name} 0x{ex.HResult:X8}: {ex.Message}";
 
         // Streams the asset to disk with progress callbacks. Uses ResponseHeadersRead
         // so we can start emitting progress before the body arrives in full.
@@ -355,9 +415,16 @@ namespace Azom.UI.UpdateCheck
                         var buf = new byte[ReadBufferBytes];
                         long copied = 0;
                         long lastReported = -1;
-                        int n;
-                        while ((n = await src.ReadAsync(buf, 0, buf.Length, ct).ConfigureAwait(false)) > 0)
+                        while (true)
                         {
+                            int n;
+                            try { n = await src.ReadAsync(buf, 0, buf.Length, ct).ConfigureAwait(false); }
+                            catch (IOException ex)
+                            {
+                                // Keep a dropped connection apart from a file write error.
+                                throw new HttpRequestException($"connection lost after {copied} of {total} bytes: {ex.Message}", ex);
+                            }
+                            if (n <= 0) break;
                             await dst.WriteAsync(buf, 0, n, ct).ConfigureAwait(false);
                             copied += n;
                             // Report progress at most ~once per 256 KB downloaded
@@ -370,6 +437,11 @@ namespace Azom.UI.UpdateCheck
                             }
                         }
                         await dst.FlushAsync(ct).ConfigureAwait(false);
+                        MozaLog.Debug($"[UpdateInstall] downloaded {copied} of {total} bytes, type={resp.Content.Headers.ContentType}");
+                        // .NET Framework ends the stream quietly when the server closes early.
+                        if (total > 0 && copied != total)
+                            return InstallResult.Fail(
+                                InstallErrorKind.Incomplete, $"received {copied} of {total} bytes");
                     }
                 }
                 return InstallResult.Ok();
@@ -382,17 +454,15 @@ namespace Azom.UI.UpdateCheck
             {
                 return InstallResult.Fail(InstallErrorKind.Network, "timeout");
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                return InstallResult.Fail(InstallErrorKind.Network, ex.Message);
-            }
-            catch (IOException ex)
-            {
-                return InstallResult.Fail(InstallErrorKind.WriteFailed, ex.Message);
+                return FailFile(ex);
             }
             catch (Exception ex)
             {
-                return InstallResult.Fail(InstallErrorKind.Network, ex.Message);
+                // HttpRequestException wraps the socket/TLS reason.
+                string inner = ex.InnerException != null ? $" ({ex.GetBaseException().Message})" : "";
+                return InstallResult.Fail(InstallErrorKind.Network, ex.Message + inner);
             }
         }
 
@@ -413,16 +483,12 @@ namespace Azom.UI.UpdateCheck
         // sanity gate against grabbing the wrong asset or a truncated file.
         private static bool HasPeMagic(string path)
         {
-            try
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    int b1 = fs.ReadByte();
-                    int b2 = fs.ReadByte();
-                    return b1 == 0x4D && b2 == 0x5A;
-                }
+                int b1 = fs.ReadByte();
+                int b2 = fs.ReadByte();
+                return b1 == 0x4D && b2 == 0x5A;
             }
-            catch { return false; }
         }
     }
 }

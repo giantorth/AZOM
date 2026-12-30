@@ -249,6 +249,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>gói phát hành không hợp lệ</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>cài đặt trước đó đang chờ — khởi động lại SimHub trước</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>không thể ghi vào thư mục plugin</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>tải xuống chưa hoàn tất</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>tệp bị chặn, có thể do phần mềm diệt virus</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>CẬP NHẬT</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ĐẾN</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ĐI</value></data>

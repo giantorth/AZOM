@@ -267,6 +267,13 @@ namespace Azom.UI
                 }
                 if (HeaderUpdateRestartButton != null)
                     HeaderUpdateRestartButton.Visibility = Visibility.Collapsed;
+
+                string failure = UpdateInstallCoordinator.Instance.FailureTextFor(latest);
+                if (HeaderUpdateBannerProgressText != null && failure.Length > 0)
+                {
+                    HeaderUpdateBannerProgressText.Text = failure;
+                    HeaderUpdateBannerProgressText.Visibility = Visibility.Visible;
+                }
             }
         }
 
@@ -335,9 +342,8 @@ namespace Azom.UI
             HeaderUpdateBannerProgressText.Text = text;
         }
 
-        // The header never surfaces install errors: on success it flips to the
-        // pending-restart state (the .old probe now returns true), on cancel /
-        // failure it falls back to the available state. A plain repaint does both.
+        // On success the repaint flips to the pending-restart state (the .old probe
+        // now returns true); on failure it shows the available state plus the error.
         private void OnInstallCompleted(InstallResult r) => RefreshUpdateBanner();
 
         // ===== 3. SDK nudge =====

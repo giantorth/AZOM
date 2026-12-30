@@ -166,6 +166,7 @@ namespace Azom
                         _settings.LastSeenLatestVersion = "";
                         _settings.LastSeenReleaseUrl = "";
                         _settings.LastSeenAssetUrl = "";
+                        _settings.LastSeenAssetSha256 = "";
                         _settings.LastSkippedVersion = "";
                     }
                 }

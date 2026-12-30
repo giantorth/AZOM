@@ -249,6 +249,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>Release-Paket ist ungültig</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>vorherige Installation steht aus — SimHub zuerst neu starten</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>kein Schreibzugriff auf den Plugin-Ordner</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>Download war unvollständig</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>Datei blockiert, möglicherweise durch ein Antivirenprogramm</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>AKTUALISIERUNGEN</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>EINGEHEND</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>AUSGEHEND</value></data>

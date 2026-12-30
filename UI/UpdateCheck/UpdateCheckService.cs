@@ -26,10 +26,12 @@ namespace Azom.UI.UpdateCheck
         public bool Success { get; }
         public string LatestVersion { get; }
         public string ReleaseUrl { get; }
-        // browser_download_url of the release's plugin ZIP (see ExtractAssetUrl;
+        // browser_download_url of the release's plugin ZIP (see ExtractAsset;
         // empty if the release has no matching asset — happens for hand-cut
         // tags). Used by the in-app installer to fetch the new DLL.
         public string AssetUrl { get; }
+        // SHA-256 GitHub publishes for that ZIP; empty when it reports none.
+        public string AssetSha256 { get; }
         public UpdateCheckErrorKind ErrorKind { get; }
         public string ErrorMessage { get; }
 
@@ -38,6 +40,7 @@ namespace Azom.UI.UpdateCheck
             string latestVersion,
             string releaseUrl,
             string assetUrl,
+            string assetSha256,
             UpdateCheckErrorKind errorKind,
             string errorMessage)
         {
@@ -45,18 +48,19 @@ namespace Azom.UI.UpdateCheck
             LatestVersion = latestVersion ?? "";
             ReleaseUrl = releaseUrl ?? "";
             AssetUrl = assetUrl ?? "";
+            AssetSha256 = assetSha256 ?? "";
             ErrorKind = errorKind;
             ErrorMessage = errorMessage ?? "";
         }
 
-        public static UpdateCheckResult Ok(string version, string url, string assetUrl)
-            => new UpdateCheckResult(true, version, url, assetUrl, UpdateCheckErrorKind.None, "");
+        public static UpdateCheckResult Ok(ReleaseEntry e)
+            => new UpdateCheckResult(true, e.Version, e.HtmlUrl, e.AssetUrl, e.AssetSha256, UpdateCheckErrorKind.None, "");
 
         public static UpdateCheckResult NoReleaseAvailable()
-            => new UpdateCheckResult(true, "", "", "", UpdateCheckErrorKind.None, "");
+            => new UpdateCheckResult(true, "", "", "", "", UpdateCheckErrorKind.None, "");
 
         public static UpdateCheckResult Fail(UpdateCheckErrorKind kind, string message)
-            => new UpdateCheckResult(false, "", "", "", kind, message);
+            => new UpdateCheckResult(false, "", "", "", "", kind, message);
     }
 
     /// <summary>
@@ -259,10 +263,12 @@ namespace Azom.UI.UpdateCheck
         {
             DateTime published =
                 ((DateTime?)rel["published_at"])?.ToUniversalTime() ?? DateTime.MinValue;
+            var asset = ExtractAsset(rel);
             return new ReleaseEntry(
                 version,
                 (string?)rel["html_url"] ?? "",
-                ExtractAssetUrl(rel),
+                asset.url,
+                asset.sha256,
                 published);
         }
 
@@ -327,8 +333,7 @@ namespace Azom.UI.UpdateCheck
                 foreach (var ch in snapshot.PrChannels)
                 {
                     if (ch.Number != prNumber) continue;
-                    var e = ch.Newest;
-                    return UpdateCheckResult.Ok(e.Version, e.HtmlUrl, e.AssetUrl);
+                    return UpdateCheckResult.Ok(ch.Newest);
                 }
                 channelFound = false;
                 return UpdateCheckResult.NoReleaseAvailable();
@@ -337,7 +342,7 @@ namespace Azom.UI.UpdateCheck
             var st = snapshot.Stable;
             return st == null
                 ? UpdateCheckResult.NoReleaseAvailable()
-                : UpdateCheckResult.Ok(st.Version, st.HtmlUrl, st.AssetUrl);
+                : UpdateCheckResult.Ok(st);
         }
 
         /// <summary>
@@ -387,6 +392,7 @@ namespace Azom.UI.UpdateCheck
             s.LastSeenLatestVersion = "";
             s.LastSeenReleaseUrl = "";
             s.LastSeenAssetUrl = "";
+            s.LastSeenAssetSha256 = "";
             s.LastSkippedVersion = "";
             s.StableDowngradeFromVersion = "";
             return true;
@@ -457,28 +463,33 @@ namespace Azom.UI.UpdateCheck
         // downgrade to 1.x.
         private const string AssetPrefix = "AzomPlugin";
 
-        // Pull the browser_download_url for the first ZIP asset that looks
-        // like our plugin bundle. Returns "" if no matching asset is found —
+        private static readonly Regex s_assetDigestRx =
+            new Regex(@"^sha256:([0-9a-f]{64})$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        // Pull the browser_download_url and SHA-256 for the first ZIP asset that
+        // looks like our plugin bundle. Returns an empty URL if no matching asset is found —
         // the caller treats absent asset URL as "in-app install unavailable,
         // fall back to release-notes link".
-        internal static string ExtractAssetUrl(JObject json)
+        internal static (string url, string sha256) ExtractAsset(JObject json)
         {
             try
             {
                 var assets = json["assets"] as JArray;
-                if (assets == null) return "";
+                if (assets == null) return ("", "");
                 foreach (var asset in assets)
                 {
                     string assetName = (string?)asset["name"] ?? "";
                     if (assetName.StartsWith(AssetPrefix, StringComparison.OrdinalIgnoreCase)
                         && assetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                     {
-                        return (string?)asset["browser_download_url"] ?? "";
+                        var digest = s_assetDigestRx.Match((string?)asset["digest"] ?? "");
+                        return ((string?)asset["browser_download_url"] ?? "",
+                            digest.Success ? digest.Groups[1].Value.ToLowerInvariant() : "");
                     }
                 }
             }
             catch { /* malformed assets array — fall through to empty */ }
-            return "";
+            return ("", "");
         }
 
         // Pulls "1.5.3-pr.42.a1b2c3d" out of a release named

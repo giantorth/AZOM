@@ -120,6 +120,10 @@ All notable changes to the AZOM plugin are documented here.
 - **mBooster pedals and CRP2 and SRP2 brakes show live load-cell kg;** as Pit House does; CRP2 and SRP2 need pedal firmware 1.2.5.0 or later.
 - **mBooster effects stop while the game is paused, in a menu or stops sending data;** and Gear Shift no longer fires as a new session starts.
 
+### Plugin
+
+- **Failed in-app updates show the actual reason,** on every page's update banner and in the log; antivirus blocks and cut-off downloads no longer read "release package is invalid".
+
 ## [1.7.9]
 
 ## Fixed

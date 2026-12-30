@@ -108,6 +108,7 @@ namespace Azom.Settings
             s.LastSeenLatestVersion = "";
             s.LastSeenReleaseUrl = "";
             s.LastSeenAssetUrl = "";
+            s.LastSeenAssetSha256 = "";
             s.LastSkippedVersion = "";
             s.StableDowngradeFromVersion = "";
             s.LastUpdateCheckUtc = DateTime.MinValue;

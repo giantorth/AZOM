@@ -254,6 +254,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>utgivelsespakken er ugyldig</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>forrige installasjon venter — start SimHub på nytt først</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>kan ikke skrive til plugin-mappen</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>nedlastingen var ufullstendig</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>filen er blokkert, muligens av antivirusprogrammet</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>OPPDATERINGER</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>INNKOMMENDE</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>UTGÅENDE</value></data>

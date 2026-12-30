@@ -464,35 +464,9 @@ namespace Azom.UI
             if (UpdateBannerDismissButton != null) UpdateBannerDismissButton.IsEnabled = true;
             if (UpdateBannerProgressText == null) return;
 
-            if (kind == InstallErrorKind.Cancelled)
-            {
-                UpdateBannerProgressText.Visibility = Visibility.Collapsed;
-                return;
-            }
-
-            string desc;
-            switch (kind)
-            {
-                case InstallErrorKind.Network:
-                case InstallErrorKind.Http:
-                    desc = Strings.Status_UpdateFailedNetwork;
-                    break;
-                case InstallErrorKind.ZipMalformed:
-                case InstallErrorKind.Validation:
-                    desc = Strings.Status_InstallFailedBadPackage;
-                    break;
-                case InstallErrorKind.OldPending:
-                    desc = Strings.Status_InstallFailedPendingRestart;
-                    break;
-                case InstallErrorKind.WriteFailed:
-                    desc = Strings.Status_InstallFailedWriteDenied;
-                    break;
-                default:
-                    desc = string.IsNullOrEmpty(detail) ? "unknown" : detail;
-                    break;
-            }
-            UpdateBannerProgressText.Visibility = Visibility.Visible;
-            UpdateBannerProgressText.Text = string.Format(Strings.Status_InstallFailed, desc);
+            string text = UpdateInstallCoordinator.DescribeFailure(kind, detail);
+            UpdateBannerProgressText.Text = text;
+            UpdateBannerProgressText.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // Updates the "last checked" status line. Uses the same persisted
@@ -691,6 +665,7 @@ namespace Azom.UI
             s.LastSeenLatestVersion = "";
             s.LastSeenReleaseUrl = "";
             s.LastSeenAssetUrl = "";
+            s.LastSeenAssetSha256 = "";
             s.LastSkippedVersion = "";
             // Picking Stable while on a beta/PR build is a request to go back.
             string current = DiagnosticsTextBuilder.GetPluginVersion();
@@ -799,6 +774,7 @@ namespace Azom.UI
                     s.LastSeenLatestVersion = result.LatestVersion;
                     s.LastSeenReleaseUrl = result.ReleaseUrl;
                     s.LastSeenAssetUrl = result.AssetUrl;
+                    s.LastSeenAssetSha256 = result.AssetSha256;
                 }
                 // Empty LatestVersion = the channel resolves to nothing right
                 // now (repo without a stable release). Leave cached values

@@ -249,6 +249,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>发布包无效</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>上次安装尚未完成 — 请先重启 SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>无法写入插件文件夹</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>下载不完整</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>文件被阻止,可能是杀毒软件所致</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>更新</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>入站</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>出站</value></data>

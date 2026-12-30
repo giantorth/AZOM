@@ -325,6 +325,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>Ruff!</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>Yip Wuff!</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>Woof Grr!</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>Arf Yip!</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>Grr Bark!</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>WROOF!!</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>BARK!!</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>AWOO!!</value></data>

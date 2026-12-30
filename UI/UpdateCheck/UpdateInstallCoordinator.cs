@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Azom.Resources;
 using Azom.Settings;
 
 namespace Azom.UI.UpdateCheck
@@ -28,6 +29,54 @@ namespace Azom.UI.UpdateCheck
         /// paths on this so a 500 ms refresh tick doesn't clobber live progress.
         /// </summary>
         public bool InstallInProgress { get; private set; }
+
+        // Outcome of the last failed install and the version it was for; cleared
+        // when the next one starts.
+        private InstallResult? _lastFailure;
+        private string _lastFailureVersion = "";
+
+        /// <summary>The last install's error text when it was for <paramref name="version"/>,
+        /// else empty. Persistent so a banner's refresh tick can repaint it.</summary>
+        public string FailureTextFor(string version)
+            => _lastFailure is InstallResult r
+                && string.Equals(_lastFailureVersion, version, StringComparison.Ordinal)
+                ? DescribeFailure(r.ErrorKind, r.ErrorMessage)
+                : "";
+
+        /// <summary>User-facing text for a failed install; empty for a cancellation.</summary>
+        public static string DescribeFailure(InstallErrorKind kind, string detail)
+        {
+            string desc;
+            switch (kind)
+            {
+                case InstallErrorKind.Cancelled:
+                    return "";
+                case InstallErrorKind.Network:
+                case InstallErrorKind.Http:
+                    desc = Strings.Status_UpdateFailedNetwork;
+                    break;
+                case InstallErrorKind.Incomplete:
+                    desc = Strings.Status_InstallFailedIncomplete;
+                    break;
+                case InstallErrorKind.ZipMalformed:
+                case InstallErrorKind.Validation:
+                    desc = Strings.Status_InstallFailedBadPackage;
+                    break;
+                case InstallErrorKind.FileBlocked:
+                    desc = Strings.Status_InstallFailedBlocked;
+                    break;
+                case InstallErrorKind.OldPending:
+                    desc = Strings.Status_InstallFailedPendingRestart;
+                    break;
+                case InstallErrorKind.WriteFailed:
+                    desc = Strings.Status_InstallFailedWriteDenied;
+                    break;
+                default:
+                    desc = string.IsNullOrEmpty(detail) ? "unknown" : detail;
+                    break;
+            }
+            return string.Format(Strings.Status_InstallFailed, desc);
+        }
 
         /// <summary>
         /// Hides the banner for the currently offered version on every surface,
@@ -134,11 +183,15 @@ namespace Azom.UI.UpdateCheck
             // Surface the restart-required state instead of hitting the network.
             if (IsInstallPending())
             {
+                MozaLog.Warn("[UpdateInstall] not started: a previous install awaits a SimHub restart");
                 Completed?.Invoke(InstallResult.Fail(InstallErrorKind.OldPending, ""));
                 return;
             }
 
             InstallInProgress = true;
+            _lastFailure = null;
+            _lastFailureVersion = s.LastSeenLatestVersion ?? "";
+            MozaLog.Info($"[UpdateInstall] installing {_lastFailureVersion} from {s.LastSeenAssetUrl}");
 
             // Progress<T> captures the originating (UI) SynchronizationContext so
             // the callback marshals back to the UI thread automatically.
@@ -150,25 +203,26 @@ namespace Azom.UI.UpdateCheck
                 result = await Task.Run(
                     () => UpdateInstallService.DownloadAndInstallAsync(
                         s.LastSeenAssetUrl,
+                        s.LastSeenAssetSha256,
                         UpdateCheckService.Http,
                         progress,
                         CancellationToken.None)).ConfigureAwait(true);
             }
             catch (OperationCanceledException)
             {
-                InstallInProgress = false;
-                Completed?.Invoke(InstallResult.Fail(InstallErrorKind.Cancelled, ""));
-                return;
+                result = InstallResult.Fail(InstallErrorKind.Cancelled, "");
             }
             catch (Exception ex)
             {
-                InstallInProgress = false;
-                MozaLog.Warn($"[UpdateInstall] threw: {ex.GetType().Name}: {ex.Message}");
-                Completed?.Invoke(InstallResult.Fail(InstallErrorKind.Unknown, ex.Message));
-                return;
+                result = InstallResult.Fail(InstallErrorKind.Unknown, $"{ex.GetType().Name}: {ex.Message}");
             }
 
             InstallInProgress = false;
+            if (!result.Success)
+            {
+                _lastFailure = result;
+                MozaLog.Warn($"[UpdateInstall] failed: {result.ErrorKind}: {result.ErrorMessage}");
+            }
             Completed?.Invoke(result);
 
             // Restart straight away to load the new DLL. If the exit request

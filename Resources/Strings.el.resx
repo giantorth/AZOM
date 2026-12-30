@@ -249,6 +249,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>Το πακέτο ενημέρωσης δεν είναι έγκυρο</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>Εκκρεμεί προηγούμενη εγκατάσταση — επανεκκινήστε πρώτα το SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο του προσθέτου</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>Η λήψη δεν ολοκληρώθηκε</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>Το αρχείο αποκλείστηκε, πιθανώς από πρόγραμμα προστασίας από ιούς</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ΕΝΗΜΕΡΩΣΕΙΣ</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ΕΙΣΕΡΧΟΜΕΝΑ</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ΕΞΕΡΧΟΜΕΝΑ</value></data>

@@ -644,6 +644,10 @@ namespace Azom.Settings
         // in which case the banner falls back to the release-notes link only.
         public string LastSeenAssetUrl { get; set; } = "";
 
+        // SHA-256 GitHub publishes for that asset; the installer checks the
+        // download against it. Empty skips the check.
+        public string LastSeenAssetSha256 { get; set; } = "";
+
         // AZOM 1.x version these settings were imported from on the first 2.0
         // start (Settings/Common/LegacySettingsMigration.cs); "unknown" when the 1.x
         // DLL was already gone. Empty when 2.0 started without 1.x settings.

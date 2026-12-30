@@ -414,6 +414,8 @@ namespace Azom.Resources
         public static string Status_InstallFailedBadPackage => Get("Status_InstallFailedBadPackage");
         public static string Status_InstallFailedPendingRestart => Get("Status_InstallFailedPendingRestart");
         public static string Status_InstallFailedWriteDenied => Get("Status_InstallFailedWriteDenied");
+        public static string Status_InstallFailedIncomplete => Get("Status_InstallFailedIncomplete");
+        public static string Status_InstallFailedBlocked => Get("Status_InstallFailedBlocked");
         public static string Section_Updates => Get("Section_Updates");
         public static string Label_Inbound => Get("Label_Inbound");
         public static string Label_Outbound => Get("Label_Outbound");

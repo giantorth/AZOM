@@ -249,6 +249,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>пакет обновления повреждён</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>предыдущая установка ожидает — сначала перезапустите SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>нет доступа на запись в папку плагина</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>загрузка не завершена</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>файл заблокирован, возможно, антивирусом</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ОБНОВЛЕНИЯ</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ВХОДЯЩИЙ</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ИСХОДЯЩИЙ</value></data>

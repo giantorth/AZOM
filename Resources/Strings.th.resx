@@ -320,6 +320,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>แพ็กเกจรุ่นไม่ถูกต้อง</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>การติดตั้งครั้งก่อนยังค้างอยู่ — รีสตาร์ท SimHub ก่อน</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>ไม่สามารถเขียนลงโฟลเดอร์ปลั๊กอิน</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>ดาวน์โหลดไม่ครบถ้วน</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>ไฟล์ถูกบล็อก อาจเป็นเพราะโปรแกรมป้องกันไวรัส</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>อัปเดต</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ขาเข้า</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ขาออก</value></data>

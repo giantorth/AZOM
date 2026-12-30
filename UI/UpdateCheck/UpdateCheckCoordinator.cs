@@ -101,6 +101,7 @@ namespace Azom.UI.UpdateCheck
                                 settings.LastSeenLatestVersion = result.LatestVersion;
                                 settings.LastSeenReleaseUrl = result.ReleaseUrl;
                                 settings.LastSeenAssetUrl = result.AssetUrl;
+                                settings.LastSeenAssetSha256 = result.AssetSha256;
                                 MozaLog.Debug(
                                     $"[UpdateCheck] {channelId}: latest={result.LatestVersion} asset={(string.IsNullOrEmpty(result.AssetUrl) ? "(none)" : "ok")}");
                             }

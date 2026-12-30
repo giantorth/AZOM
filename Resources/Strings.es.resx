@@ -254,6 +254,8 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>el paquete de versión no es válido</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>instalación previa pendiente — reinicia SimHub primero</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>no se puede escribir en la carpeta del plugin</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>la descarga quedó incompleta</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>archivo bloqueado, posiblemente por el antivirus</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ACTUALIZACIONES</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ENTRADA</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>SALIDA</value></data>
