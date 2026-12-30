@@ -225,6 +225,7 @@ namespace Azom.Hardware
             new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal)
             {
                 "wheel-paddles-mode", "wheel-clutch-point",
+                "wheel-stick-mode", "wheel-stick-mode-new",
             };
 
         /// <summary>Flash-backed per the set above, plus the per-knob signal modes
@@ -1170,6 +1171,7 @@ namespace Azom.Hardware
                     _deviceManager.WriteSetting("wheel-paddles-mode", paddles + 1);
                 if (clutchPoint >= 0 && WheelCfgChangedForApply("wheel-clutch-point", clutchPoint))
                     _deviceManager.WriteSetting("wheel-clutch-point", clutchPoint);
+                ApplyWheelStickMode(stickMode);
                 if (idleEffect >= 0 && idleSpeed >= 0 && hasRpm && hasIdleLed)
                 {
                     var p = BuildIdleIntervalPayload(idleEffect, idleSpeed);
@@ -1267,6 +1269,7 @@ namespace Azom.Hardware
                 // cache identically or each would see the other's write as a change.
                 if (rpmInd   >= 0 && WheelCfgChangedForApply("wheel-rpm-indicator-mode", rpmInd + 1)) _deviceManager.WriteSetting("wheel-rpm-indicator-mode", rpmInd + 1);
                 if (rpmDisp  >= 0 && WheelCfgChangedForApply("wheel-set-rpm-display-mode", rpmDisp))   _deviceManager.WriteSetting("wheel-set-rpm-display-mode", rpmDisp);
+                ApplyWheelStickMode(stickMode);
                 if (WheelCfgChangedArr("wheel-old-rpm-color", esRpmColors))
                 {
                     WriteColorArray(esRpmColors, "wheel-old-rpm-color", 10);
@@ -1281,6 +1284,35 @@ namespace Azom.Hardware
             ApplyDisplayRotation(profile, fromProfile: true);
             if (_plugin.WheelModelInfo?.HasDisplay != false)
                 ApplyScreenSettings(_plugin.GetCurrentWheelPageGuid(), _plugin.TelemetrySender);
+        }
+
+        // Newer firmware takes a 1-byte assignment, older a 2-byte D-Pad flag. Until the
+        // wheel's readback says which, nothing is written: OnWheelStickModeReadback
+        // applies it then.
+        private void ApplyWheelStickMode(int stickMode)
+        {
+            if (stickMode < 0 || !_data.WheelStickModeKnown) return;
+            bool dual = _data.WheelDualStickSupported;
+            string command = dual ? "wheel-stick-mode-new" : "wheel-stick-mode";
+            int wire = dual ? stickMode : (stickMode != 0 ? 256 : 0);
+            if (WheelCfgChangedForApply(command, wire))
+                _deviceManager.WriteSetting(command, wire);
+        }
+
+        /// <summary>The wheel reported its stick mode (<paramref name="wireValue"/> in the
+        /// form it uses). Primes the write cache; the first report since detection also
+        /// applies the profile's value, which an earlier apply had to skip.</summary>
+        internal void OnWheelStickModeReadback(int wireValue, bool firstReport)
+        {
+            PrimeWheelCfgFromDevice(
+                _data.WheelDualStickSupported ? "wheel-stick-mode-new" : "wheel-stick-mode",
+                wireValue, "wheel-stick-mode");
+
+            // Page not applied yet: its own apply follows and writes this.
+            if (!firstReport || !ProfileWritesAllowed || !_detectionState.WheelPageApplied) return;
+            if (_plugin.FirmwareDebugLogForDiagnostics.WheelParamStoreFaulted) return;
+            SyncWheelCfgCache();
+            ApplyWheelStickMode(_plugin.ActiveWheelProfile?.WheelStickMode ?? -1);
         }
 
         // A screen's brightness and standby are per device, not on the profile.

@@ -104,6 +104,7 @@ All notable changes to the AZOM plugin are documented here.
 - **FSR V1 knobs each get their own Button/Knob selector;** its single All Rotaries switch never changed them.
 - **Knob Button/Knob selectors show the mode each knob is really in;** the value read back could be wrong.
 - **A new profile's multi-mode dial starts from the wheel's own setting again;** since 1.7.8 it started unset.
+- **Joystick assignment follows the profile;** a profile switch only changed the setting on screen, not on the wheel.
 
 ### Wheelbase and accessories
 

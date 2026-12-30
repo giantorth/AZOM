@@ -481,6 +481,8 @@ namespace Azom
         // True when firmware uses the new 1-byte stick mode (0=none,1=left,2=right,3=both).
         // False when firmware uses old 2-byte format (left stick toggle only).
         public volatile bool WheelDualStickSupported;
+        // The wheel has answered a stick-mode read, so WheelDualStickSupported is its own.
+        public volatile bool WheelStickModeKnown;
         public volatile int WheelRpmDisplayMode;
 
         // Single lock guarding all wheel/dash LED colour byte[][] arrays for
@@ -1704,6 +1706,9 @@ namespace Azom
                 WheelKnobSignalModes[i] = -1;
             WheelKnobSignalModeSupported = false;
             WheelKnobModeSupported = false;
+            // The stick-mode wire form is per-rim too; the next detection re-reads it.
+            WheelStickModeKnown = false;
+            WheelDualStickSupported = false;
             WheelMcuUid = System.Array.Empty<byte>();
             WheelDeviceType = System.Array.Empty<byte>();
             WheelFwVersionProbeRetries = 0;

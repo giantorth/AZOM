@@ -286,16 +286,20 @@ namespace Azom
 
             // Normalize stick-mode: old firmware sends 2-byte value (0 or 256),
             // new firmware sends 1-byte enum (0=none, 1=left, 2=right, 3=both).
+            int stickWire = -1;
+            bool stickFirstReport = false;
             if (r.Name == "wheel-stick-mode")
             {
-                if (r.PayloadLength <= 1)
+                bool dual = r.PayloadLength <= 1;
+                // Old 2-byte format: 0x0100 (256) = left D-pad on
+                if (!dual) r.IntValue = r.IntValue >= 256 ? 1 : 0;
+                // An echo repeats the form we sent, so only a read says which one the wheel uses.
+                if (!r.IsWriteEcho && r.PayloadLength > 0)
                 {
-                    _data.WheelDualStickSupported = true;
-                }
-                else
-                {
-                    // Old 2-byte format: 0x0100 (256) = left D-pad on
-                    r.IntValue = r.IntValue >= 256 ? 1 : 0;
+                    stickWire = dual ? r.IntValue : r.IntValue * 256;
+                    stickFirstReport = !_data.WheelStickModeKnown;
+                    _data.WheelDualStickSupported = dual;
+                    _data.WheelStickModeKnown = true;
                 }
             }
 
@@ -383,6 +387,8 @@ namespace Azom
             if (r.Name != null && r.IntValue >= 0 && !r.IsWriteEcho
                 && TryPrimableWheelCfgKey(r.Name, out var primeKey))
                 _hardwareApplier.PrimeWheelCfgFromDevice(primeKey, r.IntValue, r.Name);
+            if (stickWire >= 0)
+                _hardwareApplier.OnWheelStickModeReadback(stickWire, stickFirstReport);
             // Same for the base's settings — see HardwareApplier.PrimeBaseCfgFromDevice.
             if (r.Name != null && !r.IsWriteEcho)
                 _hardwareApplier.PrimeBaseCfgFromDevice(r.Name, r.IntValue);
