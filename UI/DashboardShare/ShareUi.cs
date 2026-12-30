@@ -130,6 +130,8 @@ namespace Azom.UI.DashboardShare
                 case "review": return Strings.Share_State_Review;
                 case "publishing": return Strings.Share_State_Publishing;
                 case "published": return Strings.Share_State_Published;
+                case "withdrawing": return Strings.Share_State_Withdrawing;
+                case "withdrawn": return Strings.Share_State_Withdrawn;
                 case "rejected": return Strings.Share_State_Rejected;
                 case "failed": return Strings.Share_State_Failed;
                 default: return state;

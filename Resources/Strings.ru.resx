@@ -1108,7 +1108,7 @@ Id: {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Убрать «{0}» из общего каталога? Уже установленные копии останутся.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} отозвано; исчезнет из каталога в течение нескольких минут.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Не удалось отозвать: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>МОИ ЗАЯВКИ</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>Мои заявки</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Загрузка каталога…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Не удалось загрузить каталог: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Не удалось обновить — показан последний загруженный каталог.</value></data>
@@ -1269,4 +1269,18 @@ chatgpt.com: добавьте свой MCP-сервер с этим адресо
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Обновите AZOM, чтобы использовать веб-приложения.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Сегодня из этой сети создано слишком много веб-адресов. Повторите попытку завтра.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Сервер-ретранслятор AZOM заблокировал этот адрес.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Сортировка</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Сначала новые</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Название</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Загрузки</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Отметки «Нравится»</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Нравится</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Убрать отметку «Нравится»</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Не удалось сохранить отметку «Нравится»: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Обзор</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Отзывается</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Отозвано</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Пока ничего не отправлено</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Показать больше</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Показать меньше</value></data>
 </root>

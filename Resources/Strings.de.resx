@@ -1108,7 +1108,7 @@ Id: {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>„{0}“ aus dem Katalog geteilter Dashboards entfernen? Bereits installierte Kopien bleiben erhalten.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} zurückgezogen; es verschwindet in wenigen Minuten aus dem Katalog.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Zurückziehen fehlgeschlagen: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MEINE EINREICHUNGEN</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>Meine Einreichungen</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Katalog wird geladen…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Katalog konnte nicht geladen werden: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Aktualisierung fehlgeschlagen – der zuletzt geladene Katalog wird angezeigt.</value></data>
@@ -1269,4 +1269,18 @@ Frag dann in einem neuen Chat etwas zu AZOM und gib den angezeigten Code unten e
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Aktualisiere AZOM, um Web-Apps zu nutzen.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Von diesem Netzwerk wurden heute zu viele Web-Adressen erstellt. Versuche es morgen erneut.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Der Relay-Server von AZOM hat diese Adresse gesperrt.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Sortierung</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Neueste</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Gefällt mir</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Gefällt mir</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Gefällt mir nicht mehr</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>„Gefällt mir“ konnte nicht gespeichert werden: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Durchsuchen</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Wird zurückgezogen</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Zurückgezogen</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Noch nichts eingereicht</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Mehr anzeigen</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Weniger anzeigen</value></data>
 </root>

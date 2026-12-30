@@ -216,7 +216,7 @@ namespace Azom.UI.DashboardShare
             if (receipt.OwnerToken != null) ShareAccount.Remember(receipt.Id, receipt.OwnerToken);
             ShareAccount.AddSubmission(new ShareSubmission
             {
-                Sid = receipt.Sid, Id = receipt.Id, Name = manifest.Name,
+                Sid = receipt.Sid, Id = receipt.Id, Name = manifest.Name, LocalName = _draft.Source.Name,
                 Submitted = DateTime.UtcNow, State = receipt.State,
             });
             MozaLog.Info($"[AZOM] Share: submitted '{manifest.Name}' as {receipt.Sid} " +

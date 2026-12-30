@@ -1269,4 +1269,18 @@ chatgpt.com：用此地址添加自定义 MCP 服务器，并选择 No authentic
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>请更新 AZOM 以使用网页应用。</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>今天从此网络创建的网页地址过多。请明天再试。</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOM 的中继服务器已屏蔽此地址。</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>排序</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>最新</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>名称</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>下载量</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>点赞数</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>点赞</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>取消点赞</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>无法保存点赞：{0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>浏览</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>正在撤回</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>已撤回</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>尚未提交任何内容</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>展开</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>收起</value></data>
 </root>

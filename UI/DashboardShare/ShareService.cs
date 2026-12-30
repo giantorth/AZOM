@@ -92,6 +92,8 @@ namespace Azom.UI.DashboardShare
         public List<string> Requires { get; set; } = new List<string>();
         public long Size { get; set; }
         public string Sha256 { get; set; } = "";
+        /// <summary><see cref="ShareFingerprint"/> of this version's content.</summary>
+        public string Fingerprint { get; set; } = "";
         public string Bundle { get; set; } = "";
         public List<string> Previews { get; set; } = new List<string>();
 
@@ -105,6 +107,19 @@ namespace Azom.UI.DashboardShare
         }
     }
 
+    /// <summary>What the share Worker counts for one dashboard.</summary>
+    internal readonly struct ShareStats
+    {
+        public ShareStats(int likes, int downloads)
+        {
+            Likes = likes;
+            Downloads = downloads;
+        }
+
+        public int Likes { get; }
+        public int Downloads { get; }
+    }
+
     internal sealed class ShareCatalog
     {
         public List<ShareCatalogEntry> Entries { get; } = new List<ShareCatalogEntry>();
@@ -114,7 +129,7 @@ namespace Azom.UI.DashboardShare
 
     /// <summary>
     /// The plugin's side of dashboard sharing: the share Worker (submit, status,
-    /// withdraw) and the catalog repo (index, release assets). See
+    /// withdraw, likes and counts) and the catalog repo (index, release assets). See
     /// docs/dashboard-sharing.md.
     /// </summary>
     internal static class ShareService
@@ -236,6 +251,46 @@ namespace Azom.UI.DashboardShare
             }, ct).ConfigureAwait(false);
             return r.Ok ? new ShareCallResult<bool> { Value = true, Status = r.Status }
                         : ShareCallResult<bool>.Fail(r.Error, r.Status, r.Detail);
+        }
+
+        /// <summary>Likes and downloads by dashboard id; one that has neither isn't listed.</summary>
+        internal static async Task<ShareCallResult<Dictionary<string, ShareStats>>> StatsAsync(CancellationToken ct)
+        {
+            var r = await SendAsync(e => new HttpRequestMessage(HttpMethod.Get, e + "/stats"), ct).ConfigureAwait(false);
+            if (!r.Ok) return ShareCallResult<Dictionary<string, ShareStats>>.Fail(r.Error, r.Status, r.Detail);
+            try
+            {
+                var map = new Dictionary<string, ShareStats>(StringComparer.Ordinal);
+                if (JObject.Parse(r.Value!)["dashboards"] is JObject list)
+                    foreach (var p in list.Properties())
+                        map[p.Name] = new ShareStats((int?)p.Value["likes"] ?? 0, (int?)p.Value["downloads"] ?? 0);
+                return new ShareCallResult<Dictionary<string, ShareStats>> { Value = map, Status = r.Status };
+            }
+            catch (Exception ex)
+            {
+                return ShareCallResult<Dictionary<string, ShareStats>>.Fail(ShareCallError.Server, r.Status, ex.Message);
+            }
+        }
+
+        /// <summary>Like a dashboard or take the like back; the result is its new like count.</summary>
+        internal static async Task<ShareCallResult<int>> LikeAsync(string id, bool like, string voterToken, CancellationToken ct)
+        {
+            if (!s_id.IsMatch(id ?? "")) return ShareCallResult<int>.Fail(ShareCallError.NotFound);
+            var r = await SendAsync(e =>
+            {
+                var req = new HttpRequestMessage(like ? HttpMethod.Post : HttpMethod.Delete, $"{e}/like/{id}");
+                req.Headers.Add("X-Voter-Token", voterToken);
+                return req;
+            }, ct).ConfigureAwait(false);
+            if (!r.Ok) return ShareCallResult<int>.Fail(r.Error, r.Status, r.Detail);
+            try
+            {
+                return new ShareCallResult<int> { Value = (int?)JObject.Parse(r.Value!)["likes"] ?? 0, Status = r.Status };
+            }
+            catch (Exception ex)
+            {
+                return ShareCallResult<int>.Fail(ShareCallError.Server, r.Status, ex.Message);
+            }
         }
 
         // Each attempt builds a fresh request: an HttpRequestMessage is single-use.
@@ -372,6 +427,7 @@ namespace Azom.UI.DashboardShare
                     Requires = Strings(e["requires"], 20, 64),
                     Size = e["size"]?.Type == JTokenType.Integer ? (long)e["size"]! : 0,
                     Sha256 = Clip((string?)e["sha256"], 64).ToLowerInvariant(),
+                    Fingerprint = Clip((string?)e["fingerprint"], 64),
                     Bundle = bundle,
                 };
                 if (!s_hex64.IsMatch(entry.Sha256) || entry.Name.Length == 0 || entry.Version < 1) continue;

@@ -1115,7 +1115,7 @@ Id: {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Remove "{0}" from the shared catalog? Copies already installed stay where they are.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} withdrawn; it leaves the catalog within a few minutes.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Couldn't withdraw: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MY SUBMISSIONS</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>My submissions</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Loading the catalog…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Couldn't load the catalog: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Couldn't update — showing the last catalog downloaded.</value></data>
@@ -1276,4 +1276,18 @@ Then ask about AZOM in a new chat and enter the code it shows you below. Request
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Update AZOM to use web apps.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Too many web addresses were made from this network today. Try again tomorrow.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOM's relay server blocked this address.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Sort</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Newest</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Likes</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Like</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Remove like</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Couldn't save the like: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Browse</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Withdrawing</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Nothing submitted yet</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Show less</value></data>
 </root>

@@ -1113,7 +1113,7 @@ Id: {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Fjerne «{0}» fra den delte katalogen? Kopier som allerede er installert, blir værende.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} trukket tilbake; den forsvinner fra katalogen i løpet av noen minutter.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Kunne ikke trekke tilbake: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MINE INNSENDINGER</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>Mine innsendinger</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Laster katalogen…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Kunne ikke laste katalogen: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Kunne ikke oppdatere – viser sist nedlastede katalog.</value></data>
@@ -1274,4 +1274,18 @@ Spør deretter om AZOM i en ny chat og skriv inn koden du får, nedenfor. Foresp
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Oppdater AZOM for å bruke nettapper.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Det er laget for mange nettadresser fra dette nettverket i dag. Prøv igjen i morgen.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOMs reléserver har blokkert denne adressen.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Sorter</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Nyeste</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Navn</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Nedlastinger</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Likerklikk</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Liker</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Fjern likerklikk</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Kunne ikke lagre likerklikket: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Bla gjennom</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Trekkes tilbake</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Trukket tilbake</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Ingenting er sendt inn ennå</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Vis mer</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Vis mindre</value></data>
 </root>

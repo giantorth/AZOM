@@ -265,11 +265,14 @@ a transport failure. The multipart builder and edge-block check are shared (`UI/
 | `POST /submit` | public; an update adds form `id` + `X-Owner-Token` | multipart `bundle`, `plugin` → 202 `{sid, id, state, ownerToken?}`; 3/hour, 10/day per IP |
 | `GET /status/<sid>` | public | `{state, id, version?, reason?, problems?, duplicate?}`; `problems` are `{code, args}` in the plugin's `ShareProblemCode` names, for localized text |
 | `POST /withdraw/<id>` | `X-Owner-Token` | queue a takedown |
+| `GET /stats` | public | `{dashboards: {<id>: {likes, downloads}}}` |
+| `POST /like/<id>` `DELETE /like/<id>` | `X-Voter-Token` | like a published dashboard / take it back → `{id, liked, likes}` |
 
 States: `validating` → `review` (or `rejected` by the workflow) → `publishing` → `published`;
-`failed` when a workflow run fails. The workflow, not the plugin, supplies the review images
+`failed` when a workflow run fails; `withdrawing` → `withdrawn` for every published version once
+the dashboard is taken down. The workflow, not the plugin, supplies the review images
 (`POST /actions/image/<sid>/<name>`, raw body, before the verdict). Admin and workflow routes
-are token-gated and documented with the Worker (`worker/share/README.md`, outside git), as is its self-test (109 checks, playing the
+are token-gated and documented with the Worker (`worker/share/README.md`, outside git), as is its self-test (139 checks, playing the
 workflow with the same requests and `catalog.py` commands as `share.yml`).
 
 - **GitHub credential**: a GitHub App installed only on the catalog repo with Contents read &
@@ -279,9 +282,16 @@ workflow with the same requests and `catalog.py` commands as `share.yml`).
   stored: in R2 (`owners/<id>`) at submit, and in `dashboards/<id>.json` once published, which the
   Worker falls back to. The repo is the whole catalog; R2 holds the queue, submission records and
   owner hashes (strongly consistent, unlike KV, which keeps only rate limits and the GitHub token).
+- **Likes** are one per voter token and dashboard: 256-bit random, made by the plugin on the
+  first like. The Worker keeps `SHA-256(id:token)` and a keyed hash of the network (IPv4 address
+  or IPv6 /64), both scoped to the dashboard, in D1. One network can give a dashboard 10 likes.
+- **Downloads** are GitHub's own count for the release's `.azomdash` assets, every version
+  summed, copied into D1 by an hourly cron. Previews don't count: browsing fetches them.
+- Likes and downloads stay out of `index.json`, so a like doesn't make a commit.
 - The plugin keeps owner tokens in `%LOCALAPPDATA%\MozaSimHubPlugin\share-account.json` (DPAPI,
   CurrentUser, `ShareAccount`), not in the settings file: `DiagnosticsBundleWriter` ships
-  `SettingsJson` in bug reports. The same file keeps the last 50 submissions. An unreadable file
+  `SettingsJson` in bug reports. The same file keeps the last 50 submissions, the voter
+  token and which dashboards this PC likes. An unreadable file
   is moved aside, never overwritten: a lost token can't be re-issued.
 
 ## Plugin
@@ -310,11 +320,17 @@ hex:
   `%LOCALAPPDATA%\MozaSimHubPlugin\ShareCatalog`; the last copy is shown when the fetch fails)
   with first-preview thumbnails (disk-cached), a "Fits <display>" filter (exact or compatible,
   on when a display is attached) and text search over name, author, description and tags.
+  Sorted by newest version, name, downloads or likes; each entry has a like button and its
+  download count, and a description over two lines expands. The list doesn't wait for `/stats`, and works without it.
   Install → download (SHA-256 checked against the index) → the same Import dialog, then the
   opening tab selects it / uploads as for a file import. The action reads Install, Update or
-  Reinstall from the installed sidecars' id + version. Dashboards this PC owns get **Withdraw**.
-  **My submissions** lists this PC's submissions; ones not yet final (a validator refusal isn't:
-  the maintainer can revalidate it) are refreshed from `/status`, with problems and duplicate
+  Reinstall from the installed sidecars' id + version. A library dashboard without a sidecar
+  counts as installed when its content fingerprint is the catalog's (`ShareFingerprint`, the C#
+  side of the validator's `exact_fingerprint`; change both together), or when this PC published it.
+  The **My submissions** tab lists this PC's submissions, per dashboard the latest and the
+  version still published, with **Withdraw**; withdrawn ones sit in their own list below. Ones not yet final (published isn't: it can be
+  withdrawn; nor is a validator refusal: the maintainer can revalidate it) are refreshed from `/status`
+  (once its record has expired, a published one missing from the catalog is withdrawn), with problems and duplicate
   verdicts shown as localized text.
 - Imports land in a plugin-owned library folder,
   `%LOCALAPPDATA%\MozaSimHubPlugin\SharedDashboards\<Name>\`: `<Name>.mzdash`, `Resource/MD5/`,

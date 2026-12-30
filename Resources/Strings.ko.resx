@@ -1268,4 +1268,18 @@ chatgpt.com: 이 주소로 사용자 지정 MCP 서버를 추가하고 No authen
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>웹 앱을 사용하려면 AZOM을 업데이트하세요.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>오늘 이 네트워크에서 웹 주소가 너무 많이 만들어졌습니다. 내일 다시 시도하세요.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOM의 중계 서버가 이 주소를 차단했습니다.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>정렬</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>최신순</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>이름</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>다운로드</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>좋아요</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>좋아요</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>좋아요 취소</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>좋아요를 저장하지 못했습니다: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>둘러보기</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>철회 중</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>철회됨</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>아직 제출한 항목이 없습니다</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>더 보기</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>간단히 보기</value></data>
 </root>

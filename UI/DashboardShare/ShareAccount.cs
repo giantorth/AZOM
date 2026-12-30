@@ -14,6 +14,8 @@ namespace Azom.UI.DashboardShare
         public string Sid { get; set; } = "";
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
+        /// <summary>What the library calls it here, when it was published under another name.</summary>
+        public string? LocalName { get; set; }
         public DateTime Submitted { get; set; }
         public string State { get; set; } = "";
         public int? Version { get; set; }
@@ -22,10 +24,10 @@ namespace Azom.UI.DashboardShare
         /// <summary>The validator's findings, as code + args (localized when shown).</summary>
         public List<ShareProblemRecord> Problems { get; set; } = new List<ShareProblemRecord>();
 
-        /// <summary>Nothing more will happen to it on the service's side. A validator refusal
-        /// (no reason) isn't: the maintainer can revalidate it.</summary>
+        /// <summary>Nothing more will happen to it on the service's side. Published isn't: it can
+        /// be withdrawn. A validator refusal (no reason) isn't: the maintainer can revalidate it.</summary>
         [JsonIgnore]
-        public bool Final => State == "published" || (State == "rejected" && !string.IsNullOrEmpty(Reason));
+        public bool Final => State == "withdrawn" || (State == "rejected" && !string.IsNullOrEmpty(Reason));
     }
 
     internal sealed class ShareProblemRecord
@@ -35,7 +37,8 @@ namespace Azom.UI.DashboardShare
     }
 
     /// <summary>
-    /// The owner tokens for dashboards published from this PC, and its submission history.
+    /// The owner tokens for dashboards published from this PC, its submission history, and
+    /// the dashboards it likes.
     ///
     /// <para>Kept in its own file, not the settings: the settings ride along in every bug
     /// report, and an owner token is the only proof of ownership the catalog accepts.
@@ -52,6 +55,9 @@ namespace Azom.UI.DashboardShare
             /// <summary>Dashboard id → DPAPI-protected token, base64.</summary>
             public Dictionary<string, string> Owned { get; set; } = new Dictionary<string, string>();
             public List<ShareSubmission> Submissions { get; set; } = new List<ShareSubmission>();
+            /// <summary>DPAPI-protected random token the likes are counted under, base64.</summary>
+            public string? Voter { get; set; }
+            public List<string> Liked { get; set; } = new List<string>();
         }
 
         private static string FilePath => Path.Combine(
@@ -65,8 +71,7 @@ namespace Azom.UI.DashboardShare
                 if (!Load().Owned.TryGetValue(id, out var sealedToken)) return null;
                 try
                 {
-                    var plain = ProtectedData.Unprotect(Convert.FromBase64String(sealedToken), s_entropy, DataProtectionScope.CurrentUser);
-                    return Encoding.UTF8.GetString(plain);
+                    return Unseal(sealedToken);
                 }
                 catch (Exception ex)
                 {
@@ -77,6 +82,12 @@ namespace Azom.UI.DashboardShare
             }
         }
 
+        private static string Seal(string token) => Convert.ToBase64String(
+            ProtectedData.Protect(Encoding.UTF8.GetBytes(token), s_entropy, DataProtectionScope.CurrentUser));
+
+        private static string Unseal(string sealedToken) => Encoding.UTF8.GetString(
+            ProtectedData.Unprotect(Convert.FromBase64String(sealedToken), s_entropy, DataProtectionScope.CurrentUser));
+
         internal static bool Owns(string id) => TokenFor(id) != null;
 
         internal static void Remember(string id, string token)
@@ -84,8 +95,45 @@ namespace Azom.UI.DashboardShare
             lock (s_gate)
             {
                 var doc = Load();
-                var sealedToken = ProtectedData.Protect(Encoding.UTF8.GetBytes(token), s_entropy, DataProtectionScope.CurrentUser);
-                doc.Owned[id] = Convert.ToBase64String(sealedToken);
+                doc.Owned[id] = Seal(token);
+                Save(doc);
+            }
+        }
+
+        /// <summary>The token this PC likes with, created on first use.</summary>
+        internal static string VoterToken()
+        {
+            lock (s_gate)
+            {
+                var doc = Load();
+                if (!string.IsNullOrEmpty(doc.Voter))
+                {
+                    try { return Unseal(doc.Voter!); }
+                    catch (Exception ex) { MozaLog.Warn($"[AZOM] Share: voter token cannot be read, starting a new one: {ex.Message}"); }
+                }
+                var bytes = new byte[32];
+                using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+                string token = ShareBundleFormat.Hex(bytes);
+                doc.Voter = Seal(token);
+                // Likes given under a lost token can't be taken back from here.
+                doc.Liked.Clear();
+                Save(doc);
+                return token;
+            }
+        }
+
+        internal static HashSet<string> Liked()
+        {
+            lock (s_gate) return new HashSet<string>(Load().Liked, StringComparer.Ordinal);
+        }
+
+        internal static void SetLiked(string id, bool liked)
+        {
+            lock (s_gate)
+            {
+                var doc = Load();
+                doc.Liked.RemoveAll(x => x == id);
+                if (liked) doc.Liked.Add(id);
                 Save(doc);
             }
         }
@@ -93,6 +141,29 @@ namespace Azom.UI.DashboardShare
         internal static IReadOnlyList<ShareSubmission> Submissions()
         {
             lock (s_gate) return Load().Submissions.OrderByDescending(s => s.Submitted).ToList();
+        }
+
+        /// <summary>What the list shows: per dashboard the latest submission, and the version
+        /// still published when that's an earlier one.</summary>
+        internal static IReadOnlyList<ShareSubmission> CurrentSubmissions()
+            => Submissions().GroupBy(s => s.Id).SelectMany(g =>
+            {
+                var latest = g.First();
+                var live = g.FirstOrDefault(s => s.State == "published" || s.State == "withdrawing");
+                return live == null || live == latest ? new[] { latest } : new[] { latest, live };
+            }).ToList();
+
+        /// <summary>Move every published version to <paramref name="state"/>: withdrawing once a
+        /// withdrawal is accepted, withdrawn once the dashboard is gone.</summary>
+        internal static void MarkWithdrawn(string id, string state)
+        {
+            lock (s_gate)
+            {
+                var doc = Load();
+                foreach (var s in doc.Submissions.Where(s => s.Id == id && (s.State == "published" || s.State == "withdrawing")))
+                    s.State = state;
+                Save(doc);
+            }
         }
 
         internal static void AddSubmission(ShareSubmission submission)

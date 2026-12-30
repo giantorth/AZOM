@@ -1108,7 +1108,7 @@ Id : {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Retirer « {0} » du catalogue partagé ? Les copies déjà installées restent en place.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} retiré ; il disparaît du catalogue d'ici quelques minutes.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Retrait impossible : {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MES SOUMISSIONS</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>Mes soumissions</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Chargement du catalogue…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Impossible de charger le catalogue : {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Mise à jour impossible — affichage du dernier catalogue téléchargé.</value></data>
@@ -1269,4 +1269,18 @@ Posez ensuite une question sur AZOM dans un nouveau chat et saisissez ci-dessous
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Mettez AZOM à jour pour utiliser les applications web.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Trop d'adresses web ont été créées depuis ce réseau aujourd'hui. Réessayez demain.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Le serveur relais d'AZOM a bloqué cette adresse.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Trier</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Plus récents</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Nom</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Téléchargements</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>J’aime</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>J’aime</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Je n’aime plus</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Impossible d’enregistrer le « J’aime » : {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Parcourir</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Retrait en cours</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Retiré</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Rien n’a encore été soumis</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Afficher plus</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Afficher moins</value></data>
 </root>

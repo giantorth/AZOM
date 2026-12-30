@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -31,9 +32,11 @@ namespace Azom.UI.DashboardShare
         private readonly Action<string, bool>? _onInstalled;
         private readonly string? _connected;
         private readonly ObservableCollection<EntryView> _items = new ObservableCollection<EntryView>();
-        private readonly ICollectionView _view;
+        private readonly ListCollectionView _view;
         private readonly CancellationTokenSource _cts = new CancellationTokenSource();
         private CancellationTokenSource? _thumbs;
+        private Dictionary<string, ShareStats>? _stats;
+        private HashSet<string>? _published;
         private int _total;
 
         /// <param name="onInstalled">Called with the installed name and whether the user
@@ -57,8 +60,9 @@ namespace Azom.UI.DashboardShare
             }
 
             EntryList.ItemsSource = _items;
-            _view = CollectionViewSource.GetDefaultView(_items);
+            _view = (ListCollectionView)CollectionViewSource.GetDefaultView(_items);
             _view.Filter = Matches;
+            _view.CustomSort = new EntryOrder((ShareSort)SortCombo.SelectedIndex);
 
             Loaded += async (_, _) =>
             {
@@ -74,6 +78,7 @@ namespace Azom.UI.DashboardShare
         {
             RefreshButton.IsEnabled = false;
             StatusText.Text = Strings.Status_ShareCatalogLoading;
+            var stats = ShareService.StatsAsync(_cts.Token);
             ShareCallResult<ShareCatalog> r;
             try { r = await ShareService.CatalogAsync(_cts.Token); }
             catch (OperationCanceledException) { return; }
@@ -87,16 +92,40 @@ namespace Azom.UI.DashboardShare
             }
 
             var installed = InstalledVersions();
+            var liked = ShareAccount.Liked();
             var brushes = (Fit: Brush("GreenBrush"), Bad: Brush("AmberBrush"), Plain: Brush("TextBrush"));
             _items.Clear();
             foreach (var e in r.Value!.Entries)
-                _items.Add(new EntryView(e, _connected, installed, ShareAccount.Owns(e.Id), brushes));
+            {
+                var v = new EntryView(e, _connected, installed, brushes) { Liked = liked.Contains(e.Id) };
+                v.SetStats(_stats);
+                _items.Add(v);
+            }
             _total = _items.Count;
+            _published = r.Value.Stale ? null : new HashSet<string>(r.Value.Entries.Select(e => e.Id), StringComparer.Ordinal);
             UpdateCount();
             StatusText.Text = r.Value.Stale ? Strings.Status_ShareCatalogStale : "";
             _thumbs?.Cancel();
             _thumbs = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
             _ = LoadThumbnailsAsync(_items.ToList(), _thumbs.Token);
+            await RefreshInstalledAsync();
+            await ShowStatsAsync(stats);
+        }
+
+        // The list doesn't wait for the counts, and works without them.
+        private async Task ShowStatsAsync(Task<ShareCallResult<Dictionary<string, ShareStats>>> pending)
+        {
+            ShareCallResult<Dictionary<string, ShareStats>> r;
+            try { r = await pending; }
+            catch (OperationCanceledException) { return; }
+            if (!r.Ok)
+            {
+                MozaLog.Warn($"[AZOM] Share: counts not loaded: {r.Error} {r.Status} {r.Detail}");
+                return;
+            }
+            _stats = r.Value;
+            foreach (var v in _items) v.SetStats(_stats);
+            _view.Refresh();
         }
 
         // One at a time: a catalog's worth of parallel downloads would only compete.
@@ -135,6 +164,51 @@ namespace Azom.UI.DashboardShare
             return map;
         }
 
+        /// <summary>Installs from the catalog, plus library dashboards that are a published one:
+        /// same content, or submitted from this PC (and maybe edited since).</summary>
+        private async Task RefreshInstalledAsync()
+        {
+            var items = _items.ToList();
+            var map = await Task.Run(() =>
+            {
+                var installed = InstalledVersions();
+                void Have(string id, int version)
+                {
+                    if (!installed.TryGetValue(id, out var v) || version > v) installed[id] = version;
+                }
+                var local = LibraryFingerprints();
+                var prints = new HashSet<string>(local.Values, StringComparer.Ordinal);
+                foreach (var v in items)
+                    if (prints.Contains(v.Entry.Fingerprint)) Have(v.Entry.Id, v.Entry.Version);
+                foreach (var s in ShareAccount.Submissions())
+                    if (s.State == "published" && s.Version.HasValue && local.ContainsKey(s.LocalName ?? s.Name))
+                        Have(s.Id, s.Version.Value);
+                return installed;
+            });
+            foreach (var v in items) v.SetInstalled(map);
+        }
+
+        /// <summary>Library name → content fingerprint. Embedded builtins are left out.</summary>
+        private Dictionary<string, string> LibraryFingerprints()
+        {
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var cache = _plugin.DashCache;
+            if (cache == null) return map;
+            var catalog = new PluginShareCatalog(_plugin.DashProfileStore);
+            foreach (var name in cache.CachedNames)
+            {
+                try
+                {
+                    var source = ShareExporter.FromLibrary(cache, name);
+                    if (source == null) continue;
+                    string text = ShareBundleFormat.DecodeText(source.Mzdash);
+                    map[name] = ShareFingerprint.Compute(text, catalog.ReferencedImages(text).Select(i => i.Hex)) ?? "";
+                }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM] Share: '{name}' not compared with the catalog: {ex.Message}"); }
+            }
+            return map;
+        }
+
         private bool Matches(object o)
         {
             if (!(o is EntryView v)) return false;
@@ -153,6 +227,33 @@ namespace Azom.UI.DashboardShare
             if (_view == null) return;
             _view.Refresh();
             UpdateCount();
+        }
+
+        private void Expand_Click(object sender, RoutedEventArgs e)
+        {
+            if (((Button)sender).Tag is EntryView v) v.Expanded = !v.Expanded;
+        }
+
+        /// <summary>Offer to expand only a description that doesn't fit at this width.</summary>
+        private void Description_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            var shown = (TextBlock)sender;
+            if (!(shown.DataContext is EntryView v) || !e.WidthChanged) return;
+            var full = new TextBlock
+            {
+                Text = shown.Text, TextWrapping = shown.TextWrapping, FontFamily = shown.FontFamily, FontSize = shown.FontSize,
+                FontWeight = shown.FontWeight, FontStyle = shown.FontStyle, FontStretch = shown.FontStretch,
+                LineHeight = shown.LineHeight,
+            };
+            TextOptions.SetTextFormattingMode(full, TextOptions.GetTextFormattingMode(shown));
+            full.Measure(new Size(shown.ActualWidth, double.PositiveInfinity));
+            v.CanExpand = full.DesiredSize.Height > EntryView.CollapsedDescriptionHeight + 1;
+        }
+
+        private void Sort_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_view == null) return;
+            _view.CustomSort = new EntryOrder((ShareSort)SortCombo.SelectedIndex);
         }
 
         private void UpdateCount()
@@ -198,8 +299,7 @@ namespace Azom.UI.DashboardShare
                 if (dialog.ShowDialog() != true || dialog.InstalledName == null) return;
 
                 StatusText.Text = string.Format(Strings.Status_ShareImported, dialog.InstalledName);
-                var installed = InstalledVersions();
-                foreach (var item in _items) item.SetInstalled(installed);
+                await RefreshInstalledAsync();
                 _onInstalled?.Invoke(dialog.InstalledName, dialog.UploadRequested);
             }
             finally
@@ -208,27 +308,64 @@ namespace Azom.UI.DashboardShare
             }
         }
 
-        private async void Withdraw_Click(object sender, RoutedEventArgs e)
+        private async void Like_Click(object sender, RoutedEventArgs e)
         {
             if (!(((Button)sender).Tag is EntryView v)) return;
-            string? token = ShareAccount.TokenFor(v.Entry.Id);
-            if (token == null) return;
-            if (MessageBox.Show(this, string.Format(Strings.Dialog_ShareWithdraw, v.Entry.Name), Strings.Title_ShareBrowse,
-                    MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
-            v.Busy = true;
+            bool like = !v.Liked;
+            v.LikeBusy = true;
             try
             {
-                ShareCallResult<bool> r;
-                try { r = await ShareService.WithdrawAsync(v.Entry.Id, token, _cts.Token); }
-                catch (OperationCanceledException) { return; }
-                StatusText.Text = r.Ok
-                    ? string.Format(Strings.Status_ShareWithdrawn, v.Entry.Name)
-                    : string.Format(Strings.Status_ShareWithdrawFailed, ShareUi.CallError(r));
-                if (r.Ok) MozaLog.Info($"[AZOM] Share: withdrawal of {v.Entry.Id} requested");
+                var r = await ShareService.LikeAsync(v.Entry.Id, like, ShareAccount.VoterToken(), _cts.Token);
+                if (!r.Ok)
+                {
+                    MozaLog.Warn($"[AZOM] Share: like of {v.Entry.Id} failed: {r.Error} {r.Status} {r.Detail}");
+                    StatusText.Text = string.Format(Strings.Status_ShareLikeFailed, ShareUi.CallError(r));
+                    return;
+                }
+                ShareAccount.SetLiked(v.Entry.Id, like);
+                v.Liked = like;
+                v.Likes = r.Value;
+                StatusText.Text = "";
+            }
+            catch (OperationCanceledException) { /* window closed */ }
+            catch (Exception ex)
+            {
+                // share-account.json not writable, or DPAPI unavailable.
+                MozaLog.Warn($"[AZOM] Share: like of {v.Entry.Id} not saved: {ex.Message}");
+                StatusText.Text = string.Format(Strings.Status_ShareLikeFailed, ex.Message);
             }
             finally
             {
-                v.Busy = false;
+                v.LikeBusy = false;
+            }
+        }
+
+        private async void Withdraw_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            if (!(button.Tag is SubmissionView v)) return;
+            string id = v.Id, name = v.Name;
+            string? token = ShareAccount.TokenFor(id);
+            if (token == null) return;
+            if (MessageBox.Show(this, string.Format(Strings.Dialog_ShareWithdraw, name), Strings.Title_ShareBrowse,
+                    MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+            button.IsEnabled = false;
+            try
+            {
+                ShareCallResult<bool> r;
+                try { r = await ShareService.WithdrawAsync(id, token, _cts.Token); }
+                catch (OperationCanceledException) { return; }
+                StatusText.Text = r.Ok
+                    ? string.Format(Strings.Status_ShareWithdrawn, name)
+                    : string.Format(Strings.Status_ShareWithdrawFailed, ShareUi.CallError(r));
+                if (!r.Ok) return;
+                MozaLog.Info($"[AZOM] Share: withdrawal of {id} requested");
+                ShareAccount.MarkWithdrawn(id, "withdrawing");
+                ShowSubmissions();
+            }
+            finally
+            {
+                button.IsEnabled = true;
             }
         }
 
@@ -238,23 +375,45 @@ namespace Azom.UI.DashboardShare
         private async Task RefreshSubmissionsAsync()
         {
             ShowSubmissions();
-            foreach (var s in ShareAccount.Submissions().Where(x => !x.Final))
+            RefreshSubmissionsButton.IsEnabled = false;
+            try
             {
-                try
+                var open = ShareAccount.CurrentSubmissions().Where(s => !s.Final).ToList();
+                var answers = await Task.WhenAll(open.Select(s => ShareService.StatusAsync(s.Sid, _cts.Token)));
+                for (int i = 0; i < open.Count; i++)
                 {
-                    var r = await ShareService.StatusAsync(s.Sid, _cts.Token);
-                    if (r.Ok) ShareAccount.Update(r.Value!);
+                    if (answers[i].Ok) ShareAccount.Update(answers[i].Value!);
+                    // The service forgets a submission after 180 days; then the catalog tells.
+                    else if (answers[i].Error == ShareCallError.NotFound && _published?.Contains(open[i].Id) == false)
+                        ShareAccount.MarkWithdrawn(open[i].Id, "withdrawn");
                 }
-                catch (OperationCanceledException) { return; }
             }
+            catch (OperationCanceledException) { return; }
+            finally { RefreshSubmissionsButton.IsEnabled = true; }
             ShowSubmissions();
         }
 
         private void ShowSubmissions()
         {
-            var rows = ShareAccount.Submissions().Select(s => new SubmissionView(s)).ToList();
-            SubmissionList.ItemsSource = rows;
-            SubmissionsPanel.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            var rows = ShareAccount.CurrentSubmissions()
+                .Select(s => new SubmissionView(s, ShareAccount.Owns(s.Id), Brush(StateBrushKey(s.State)))).ToList();
+            var withdrawn = rows.Where(r => r.Withdrawn).ToList();
+            SubmissionList.ItemsSource = rows.Where(r => !r.Withdrawn).ToList();
+            WithdrawnList.ItemsSource = withdrawn;
+            WithdrawnPanel.Visibility = withdrawn.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoSubmissionsText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private static string StateBrushKey(string state)
+        {
+            switch (state)
+            {
+                case "published": return "GreenBrush";
+                case "rejected":
+                case "failed": return "RedBrush";
+                case "withdrawn": return "TextFaintBrush";
+                default: return "AmberBrush";
+            }
         }
 
         private async void RefreshSubmissions_Click(object sender, RoutedEventArgs e) => await RefreshSubmissionsAsync();
@@ -265,28 +424,64 @@ namespace Azom.UI.DashboardShare
 
         // ── views ────────────────────────────────────────────────────────
 
+        /// <summary>In the order of the sort box's items.</summary>
+        private enum ShareSort { Newest, Name, Downloads, Likes }
+
+        /// <summary>Ties, and counts that didn't load, fall back to newest first.</summary>
+        private sealed class EntryOrder : IComparer
+        {
+            private readonly ShareSort _by;
+            public EntryOrder(ShareSort by) => _by = by;
+
+            public int Compare(object? x, object? y)
+            {
+                var a = (EntryView)x!;
+                var b = (EntryView)y!;
+                int c = _by switch
+                {
+                    ShareSort.Name => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase),
+                    ShareSort.Downloads => Nullable.Compare(b.Downloads, a.Downloads),
+                    ShareSort.Likes => Nullable.Compare(b.Likes, a.Likes),
+                    _ => 0,
+                };
+                if (c == 0) c = Nullable.Compare(b.Updated, a.Updated);
+                return c != 0 ? c : string.CompareOrdinal(a.Entry.Id, b.Entry.Id);
+            }
+        }
+
         public sealed class EntryView : INotifyPropertyChanged
         {
             private readonly (Brush Fit, Brush Bad, Brush Plain) _brushes;
             private BitmapSource? _thumbnail;
             private bool _busy;
+            private bool _liked;
+            private bool _likeBusy;
+            private int? _likes;
             private int? _installed;
 
             internal EntryView(ShareCatalogEntry entry, string? connected, IReadOnlyDictionary<string, int> installed,
-                bool owned, (Brush Fit, Brush Bad, Brush Plain) brushes)
+                (Brush Fit, Brush Bad, Brush Plain) brushes)
             {
                 Entry = entry;
                 _brushes = brushes;
                 Fit = entry.FitFor(connected);
+                // The display's own shape, so the preview fills its frame.
+                double w = entry.Width > 0 ? entry.Width : ThumbMaxWidth, h = entry.Height > 0 ? entry.Height : ThumbMaxHeight;
+                double scale = Math.Min(ThumbMaxWidth / w, ThumbMaxHeight / h);
+                ThumbWidth = Math.Round(w * scale);
+                ThumbHeight = Math.Round(h * scale);
                 DisplayText = Fit == DisplayFit.Exact || Fit == DisplayFit.Compatible ? ShareUi.Fit(connected, Fit)
                     : Fit == DisplayFit.Incompatible ? ShareUi.Display(entry) + " \u00B7 " + Strings.Share_FitIncompatible
                     : ShareUi.Display(entry);
-                IsOwned = owned;
+                if (DateTime.TryParse(entry.Updated, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var when))
+                    Updated = when;
                 SetInstalled(installed);
             }
 
             internal ShareCatalogEntry Entry { get; }
             internal DisplayFit Fit { get; }
+
+            internal DateTime? Updated { get; }
 
             public string Name => Entry.Name;
             public string Meta
@@ -296,8 +491,7 @@ namespace Azom.UI.DashboardShare
                     var parts = new List<string>();
                     if (Entry.Author.Length > 0) parts.Add(Entry.Author);
                     parts.Add("v" + Entry.Version);
-                    if (DateTime.TryParse(Entry.Updated, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var when))
-                        parts.Add(when.ToLocalTime().ToString("d"));
+                    if (Updated.HasValue) parts.Add(Updated.Value.ToLocalTime().ToString("d"));
                     if (Entry.Tags.Count > 0) parts.Add(string.Join(", ", Entry.Tags));
                     return string.Join(" · ", parts);
                 }
@@ -308,12 +502,70 @@ namespace Azom.UI.DashboardShare
             public Brush DisplayBrush => Fit == DisplayFit.Exact || Fit == DisplayFit.Compatible ? _brushes.Fit
                 : Fit == DisplayFit.Incompatible ? _brushes.Bad : _brushes.Plain;
             public string Description => Entry.Description;
-            public bool IsOwned { get; }
+
+            internal const double CollapsedDescriptionHeight = 36;
+            private bool _expanded;
+            private bool _canExpand;
+
+            public bool Expanded
+            {
+                get => _expanded;
+                set { _expanded = value; Changed(nameof(DescriptionMaxHeight)); Changed(nameof(ExpandText)); }
+            }
+
+            public bool CanExpand
+            {
+                get => _canExpand;
+                set { _canExpand = value; Changed(nameof(CanExpand)); }
+            }
+
+            public double DescriptionMaxHeight => _expanded ? double.PositiveInfinity : CollapsedDescriptionHeight;
+            public string ExpandText => _expanded ? Strings.Button_ShareLess : Strings.Button_ShareMore;
+
+            private const double ThumbMaxWidth = 240, ThumbMaxHeight = 136;
+            public double ThumbWidth { get; }
+            public double ThumbHeight { get; }
 
             public BitmapSource? Thumbnail
             {
                 get => _thumbnail;
                 set { _thumbnail = value; Changed(nameof(Thumbnail)); }
+            }
+
+            public bool Liked
+            {
+                get => _liked;
+                set { _liked = value; Changed(nameof(Liked)); Changed(nameof(LikeAction)); }
+            }
+
+            public string LikeAction => _liked ? Strings.Button_ShareUnlike : Strings.Button_ShareLike;
+
+            /// <summary>Null until the counts have loaded.</summary>
+            public int? Likes
+            {
+                get => _likes;
+                set { _likes = value; Changed(nameof(Likes)); }
+            }
+
+            public int? Downloads { get; private set; }
+            public bool HasDownloads => Downloads.HasValue;
+
+            public bool LikeBusy
+            {
+                get => _likeBusy;
+                set { _likeBusy = value; Changed(nameof(CanLike)); }
+            }
+
+            public bool CanLike => !_likeBusy;
+
+            internal void SetStats(IReadOnlyDictionary<string, ShareStats>? stats)
+            {
+                if (stats == null) return;
+                stats.TryGetValue(Entry.Id, out var s);
+                Likes = s.Likes;
+                Downloads = s.Downloads;
+                Changed(nameof(Downloads));
+                Changed(nameof(HasDownloads));
             }
 
             public bool Busy
@@ -345,14 +597,23 @@ namespace Azom.UI.DashboardShare
 
         public sealed class SubmissionView
         {
-            internal SubmissionView(ShareSubmission s)
+            internal SubmissionView(ShareSubmission s, bool owned, Brush stateBrush)
             {
+                Id = s.Id;
+                Withdrawn = s.State == "withdrawn";
+                CanWithdraw = owned && s.State == "published";
+                StateBrush = stateBrush;
                 Name = s.Name;
                 When = s.Submitted.ToLocalTime().ToString("g");
                 StateText = ShareUi.State(s.State);
                 Detail = ShareUi.SubmissionDetail(s);
             }
 
+            internal string Id { get; }
+            internal bool Withdrawn { get; }
+            public bool CanWithdraw { get; }
+            public Brush StateBrush { get; }
+            public bool HasDetail => Detail.Length > 0;
             public string Name { get; }
             public string When { get; }
             public string StateText { get; }

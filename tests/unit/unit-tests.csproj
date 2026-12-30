@@ -55,6 +55,7 @@
     <Compile Include="../../Settings/Common/SettingsCopy.cs" Link="Linked/SettingsCopy.cs" />
     <Compile Include="../../Devices/StalksTruckSim/StalkAction.cs" Link="Linked/StalkAction.cs" />
     <Compile Include="../../Devices/StalksTruckSim/KeyCodes.cs" Link="Linked/KeyCodes.cs" />
+    <Compile Include="../../UI/DashboardShare/ShareFingerprint.cs" Link="Linked/ShareFingerprint.cs" />
     <Compile Include="../../Mcp/Protocol/*.cs" LinkBase="Linked/Mcp" />
     <Compile Include="../../Mcp/Settings/*.cs" LinkBase="Linked/Mcp" />
     <Compile Include="../../Mcp/Guides/*.cs" LinkBase="Linked/Mcp" />

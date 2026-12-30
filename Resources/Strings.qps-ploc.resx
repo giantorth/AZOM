@@ -1105,7 +1105,7 @@
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Dig "{0}" up from the park? Bones already fetched stay fetched.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} dug up; gone from the park in a few minutes.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Couldn't dig it up: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>MY BURIED BONES</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>My buried bones</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Sniffing the park…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Park is closed: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>No fresh sniffs — showing yesterday's park.</value></data>
@@ -1266,4 +1266,18 @@ Arf woof AZOM grr bark awoo ruff yap bork. Yip AZOM woof barff.</value></data>
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Woof AZOM bork arf yap.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Grr ruff bork yap woof arf. Yip bark awoo.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOM grr bork woof ruff.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Pack order</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Fresh bark</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Collar tag</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Fetches</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Tail wags</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Wag</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Stop wag</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Tail stuck: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Sniff around</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Digging up</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Buried</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>No bones yet</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>More bark</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Less bark</value></data>
 </root>

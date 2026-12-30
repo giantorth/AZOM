@@ -1107,7 +1107,7 @@ Id: {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Αφαίρεση του «{0}» από τον κατάλογο κοινόχρηστων ταμπλό; Τα αντίγραφα που έχουν ήδη εγκατασταθεί παραμένουν.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>Το {0} αποσύρθηκε· θα αφαιρεθεί από τον κατάλογο σε λίγα λεπτά.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Η απόσυρση απέτυχε: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>ΟΙ ΥΠΟΒΟΛΕΣ ΜΟΥ</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>Οι υποβολές μου</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Φόρτωση καταλόγου…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του καταλόγου: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Η ενημέρωση απέτυχε — εμφανίζεται ο τελευταίος κατάλογος που λήφθηκε.</value></data>
@@ -1268,4 +1268,18 @@ chatgpt.com: προσθέστε έναν προσαρμοσμένο διακομ
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Ενημερώστε το AZOM για να χρησιμοποιήσετε εφαρμογές ιστού.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Δημιουργήθηκαν πάρα πολλές διευθύνσεις ιστού από αυτό το δίκτυο σήμερα. Δοκιμάστε ξανά αύριο.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Ο διακομιστής αναμετάδοσης του AZOM απέκλεισε αυτή τη διεύθυνση.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Ταξινόμηση</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Νεότερα</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Λήψεις</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Μου αρέσει</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Μου αρέσει</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Αναίρεση «Μου αρέσει»</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση του «Μου αρέσει»: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Περιήγηση</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Αποσύρεται</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Αποσύρθηκε</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Δεν έχει υποβληθεί τίποτα ακόμη</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Εμφάνιση περισσότερων</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Εμφάνιση λιγότερων</value></data>
 </root>

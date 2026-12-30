@@ -1108,7 +1108,7 @@ Id: {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Gỡ "{0}" khỏi danh mục chia sẻ? Các bản đã cài vẫn được giữ nguyên.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>Đã rút {0}; nó sẽ rời danh mục trong vài phút.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Không thể rút lại: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>BÀI ĐÃ GỬI CỦA TÔI</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>Bài đã gửi của tôi</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Đang tải danh mục…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Không thể tải danh mục: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Không thể cập nhật — đang hiển thị danh mục tải về gần nhất.</value></data>
@@ -1269,4 +1269,18 @@ Sau đó hỏi về AZOM trong một cuộc trò chuyện mới và nhập mã �
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Cập nhật AZOM để dùng ứng dụng web.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Hôm nay có quá nhiều địa chỉ web được tạo từ mạng này. Hãy thử lại vào ngày mai.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Máy chủ chuyển tiếp của AZOM đã chặn địa chỉ này.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Sắp xếp</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Mới nhất</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Tên</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Lượt tải</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Lượt thích</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Thích</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Bỏ thích</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Không thể lưu lượt thích: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Duyệt</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Đang rút lại</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Đã rút lại</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Chưa gửi gì</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Xem thêm</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Thu gọn</value></data>
 </root>

@@ -1268,4 +1268,18 @@ chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบก�
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>อัปเดต AZOM เพื่อใช้เว็บแอป</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>วันนี้มีการสร้างที่อยู่เว็บจากเครือข่ายนี้มากเกินไป ลองใหม่พรุ่งนี้</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>เซิร์ฟเวอร์รีเลย์ของ AZOM บล็อกที่อยู่นี้</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>เรียง</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>ใหม่ล่าสุด</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>ชื่อ</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>ดาวน์โหลด</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>ถูกใจ</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>ถูกใจ</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>เลิกถูกใจ</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>บันทึกการถูกใจไม่ได้: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>เรียกดู</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>กำลังถอนออก</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>ถอนออกแล้ว</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>ยังไม่มีการส่ง</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>แสดงเพิ่มเติม</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>แสดงน้อยลง</value></data>
 </root>

@@ -1323,5 +1323,19 @@ namespace Azom.Resources
         public static string Mcp_WebRefusedUpdate => Get("Mcp_WebRefusedUpdate");
         public static string Mcp_WebRefusedAddresses => Get("Mcp_WebRefusedAddresses");
         public static string Mcp_WebRefusedBlocked => Get("Mcp_WebRefusedBlocked");
+        public static string Label_ShareSort => Get("Label_ShareSort");
+        public static string Share_SortNewest => Get("Share_SortNewest");
+        public static string Share_SortName => Get("Share_SortName");
+        public static string Share_SortDownloads => Get("Share_SortDownloads");
+        public static string Share_SortLikes => Get("Share_SortLikes");
+        public static string Button_ShareLike => Get("Button_ShareLike");
+        public static string Button_ShareUnlike => Get("Button_ShareUnlike");
+        public static string Status_ShareLikeFailed => Get("Status_ShareLikeFailed");
+        public static string Tab_ShareBrowse => Get("Tab_ShareBrowse");
+        public static string Share_State_Withdrawing => Get("Share_State_Withdrawing");
+        public static string Share_State_Withdrawn => Get("Share_State_Withdrawn");
+        public static string Status_ShareNoSubmissions => Get("Status_ShareNoSubmissions");
+        public static string Button_ShareMore => Get("Button_ShareMore");
+        public static string Button_ShareLess => Get("Button_ShareLess");
     }
 }

@@ -1111,7 +1111,7 @@ Id: {2}</value></data>
   <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Rimuovere «{0}» dal catalogo condiviso? Le copie già installate restano dove sono.</value></data>
   <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} ritirato; uscirà dal catalogo entro pochi minuti.</value></data>
   <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Ritiro non riuscito: {0}</value></data>
-  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>I MIEI INVII</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>I miei invii</value></data>
   <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Caricamento del catalogo…</value></data>
   <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Impossibile caricare il catalogo: {0}</value></data>
   <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Aggiornamento non riuscito: viene mostrato l'ultimo catalogo scaricato.</value></data>
@@ -1272,4 +1272,18 @@ Poi chiedi qualcosa su AZOM in una nuova chat e inserisci qui sotto il codice ch
   <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Aggiorna AZOM per usare le app web.</value></data>
   <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Oggi sono stati creati troppi indirizzi web da questa rete. Riprova domani.</value></data>
   <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Il server di inoltro di AZOM ha bloccato questo indirizzo.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Ordina</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Più recenti</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Nome</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Download</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Mi piace</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Mi piace</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Non mi piace più</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Impossibile salvare il “Mi piace”: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Sfoglia</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Ritiro in corso</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Ritirato</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Nessun invio finora</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Mostra altro</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Mostra meno</value></data>
 </root>
