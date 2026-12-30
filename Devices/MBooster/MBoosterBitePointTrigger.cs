@@ -46,7 +46,7 @@ namespace Azom.Devices.MBooster
             double pct = !double.IsNaN(manualPct) ? manualPct
                 : useCalibrated && calibratedPct >= 0 ? calibratedPct
                 : levelPct;
-            return pct <= 0 ? 0 : pct >= 100 ? 1 : pct / 100.0;
+            return MBoosterUiConstants.ClampBitePointPct(pct) / 100.0;
         }
 
         // The clutch rests within this much of either end; leaving it is a touch.

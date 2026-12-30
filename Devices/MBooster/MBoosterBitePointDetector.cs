@@ -172,7 +172,7 @@ namespace Azom.Devices.MBooster
                     {
                         double bite = PedalWhenItBit();
                         sample = new BitePointSample(
-                            (int)Math.Round(Math.Max(0, Math.Min(1, bite)) * 100.0), _onsetRate);
+                            (int)Math.Round(MBoosterUiConstants.ClampBitePointPct(bite * 100.0)), _onsetRate);
                         Reset();
                         return true;
                     }

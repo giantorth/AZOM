@@ -122,11 +122,14 @@ namespace Azom.Devices.MBooster
         public const float BitePointFreqMinHz = 2f;
         public const float BitePointFreqMaxHz = 100f;
 
-        // Bite Point's Trigger Input Level slider bounds — full 0-100%
-        // range, unlike Threshold's 50-100%: a clutch's bite point can sit
-        // anywhere across the pedal's travel depending on the car.
-        public const float BitePointTriggerMinPct = 0f;
-        public const float BitePointTriggerMaxPct = 100f;
+        // Where a bite point can be, % of clutch travel: measured, Manual
+        // or a set trigger level.
+        public const int BitePointMinPct = 5;
+        public const int BitePointMaxPct = 95;
+
+        /// <summary><paramref name="pct"/> held to where a bite point can be.</summary>
+        public static double ClampBitePointPct(double pct) =>
+            Math.Max(BitePointMinPct, Math.Min(BitePointMaxPct, pct));
 
         // Bite Point's Width slider bounds: clutch travel (%) either side of
         // the bite point that triggers the pulse (MBoosterBitePointTrigger).

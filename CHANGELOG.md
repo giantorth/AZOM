@@ -67,6 +67,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Clutch Engine Vibration plays at engine RPM and only in gear;** or in the Min/Max Range, and Min pedal travel keeps it still with no foot on the pedal.
 - **Clutch Bite Point can follow engine RPM;** Frequency in the ShakeIt effect picks Fixed or Engine RPM.
 - **The mBooster Clutch Bite Point card is replaced by the Pedal Feel segment effects;** calibration status and reset move under Automatic bite point, and the pulse's settings aren't carried over.
+- **Clutch bite points stay within 5-95 %;** measured, Manual and set trigger levels.
 - **mBooster Automatic bite point's End of travel defaults to 100 %;** the pedal returns faster.
 
 ## Fixed

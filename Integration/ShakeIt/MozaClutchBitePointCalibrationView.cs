@@ -122,8 +122,8 @@ namespace Azom.Integration
             _trigger = new TitledSlider
             {
                 Title = Strings.SliderLabel_TriggerLevel,
-                Minimum = MBoosterUiConstants.BitePointTriggerMinPct,
-                Maximum = MBoosterUiConstants.BitePointTriggerMaxPct,
+                Minimum = MBoosterUiConstants.BitePointMinPct,
+                Maximum = MBoosterUiConstants.BitePointMaxPct,
                 TickFrequency = 1,
                 IsSnapToTickEnabled = true,
                 DataContext = _model,

@@ -64,7 +64,7 @@ namespace Azom.Mcp
                 if (!canClear) s.Clear = null;
             }
             Part("auto_bite_point", () => Strings.Section_BitePoint, "Where the peak is with auto_bite on manual, in pedal travel. The clutch effects trigger there too.",
-                new McpNumber(2, 98, "%"), a => a.ManualBitePct, (a, v) => a.ManualBitePct = v, canClear: true);
+                new McpNumber(MBoosterUiConstants.BitePointMinPct, MBoosterUiConstants.BitePointMaxPct, "%"), a => a.ManualBitePct, (a, v) => a.ManualBitePct = v, canClear: true);
             Part("auto_bite_width", () => Strings.Section_PedalFeel, "How far the peak reaches to each side, in pedal travel.",
                 new McpNumber(MBoosterUiConstants.AutoBiteWidthMinPct, MBoosterUiConstants.AutoBiteWidthMaxPct, "%"), a => a.WidthPct, (a, v) => a.WidthPct = v);
             Part("auto_bite_before", () => Strings.Section_PedalFeel, "The force just before the peak, between deadzone and max_force. The peak itself is max_force.",

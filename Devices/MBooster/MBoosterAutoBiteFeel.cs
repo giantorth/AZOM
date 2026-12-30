@@ -67,9 +67,9 @@ namespace Azom.Devices.MBooster
         private const int MinX = 1;
         private const int MaxX = 99;
 
-        /// <summary>Where the peak goes for a bite point in travel: whole, 2..98.</summary>
+        /// <summary>Where the peak goes for a bite point in travel: whole, 5..95.</summary>
         public static int PeakX(double bitePct) =>
-            Clamp((int)Math.Round(bitePct, MidpointRounding.AwayFromZero), MinX + 1, MaxX - 1);
+            (int)Math.Round(MBoosterUiConstants.ClampBitePointPct(bitePct), MidpointRounding.AwayFromZero);
 
         /// <summary>The peak's node index. Before is the node below it, After the one above.</summary>
         public static int PeakNode(double bitePct, int widthPct)

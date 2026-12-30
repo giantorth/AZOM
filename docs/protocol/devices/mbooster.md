@@ -2523,7 +2523,8 @@ travel). Defaults: Width ±8 % of travel, Before 50 %, After 40 %, End
 100 % (the force at the floor sets how fast the pedal returns; user,
 2026-12-23). Three nodes take `bite − Width`,
 `bite`, `bite + Width` (clamped to 1..99 so the editor's 1-unit gaps to
-the end points hold; the bite point is held to 2..98). The other three
+the end points hold; the bite point is held to 5..95, as is every
+measured, Manual or set one). The other three
 split between the two sides in proportion to each side's length, evenly
 spaced, X whole. Bite 35 → X `14 27 35 43 62 81`, Y `25.93 50 100 40 60 80`,
 last point 100. The peak is a node, so it lands at the bite point whether the
@@ -2584,8 +2585,9 @@ goes through it: the UI's coalesced push, the Travel push, the connect and
 profile apply, and the data thread. The data thread checks every 250 ms and
 pushes when the resolved curve differs from the last one sent to that unit
 (`IsFeelCurvePushed`) — game, vehicle, calibration, source or mapping
-changes — only while the clutch's HID reading is under 5 %, re-checked when
-the coalesced write runs; at most once per 2 s. A Sim Input Mapping edit in
+changes — only while the clutch's HID reading is under 5 %, from the first such
+tick, and not while a UI push is still coalescing (that one resolves the same
+curve). A Sim Input Mapping edit in
 the UI (drag, preset, Automatic deadzone) redraws and pushes it at once. With
 no bite point it puts the stored curve back,
 and writes defaults only over a curve already sent this connection, never
@@ -2598,7 +2600,7 @@ switched on (`AzomPlugin.ClutchCalibrationOn`: the Calibrate button or the
 measures the peak. While it is on, `ResolveMBoosterFeelCurve` gives the Linear
 curve over the stored Deadzone and Max Force, whatever the profile holds, and
 segment effects are silent. The data thread sends it, and the pedal's own curve
-once calibration ends, under the same released-clutch rule; launches count only
+once calibration ends, at once wherever the clutch is; launches count only
 once it has been sent. Other clutches calibrate all the time.
 
 **Sensor Output Ratio** is held at angle only (0) while it applies
