@@ -328,7 +328,8 @@ namespace Azom.Telemetry.Sessions
         /// <paramref name="maxRetries"/> sends are dropped (assume permanent
         /// loss). Each successful retransmit doubles the chunk's next delay
         /// (capped at <see cref="MaxBackoffMs"/>) so a stuck chunk doesn't
-        /// keep flooding the link.
+        /// keep flooding the link. Each session's frames come in rising seq
+        /// order: the peer discards whatever arrives past a gap.
         /// </summary>
         public List<byte[]> DueRetransmits(int maxRetries)
         {
@@ -337,24 +338,24 @@ namespace Azom.Telemetry.Sessions
             List<byte[]>? output = null;
             lock (_lock)
             {
-                // Held session: anchor its retransmit window on the lowest
-                // unacked seq — the chunk the peer is actually waiting for.
                 byte held = _heldSession;
-                int heldFloor = int.MaxValue;
-                if (held != 0 && _seqsBySession.TryGetValue(held, out var heldSeqs) && heldSeqs.Count > 0)
-                    heldFloor = heldSeqs[0];
-
                 List<(byte, int)>? doomed = null;
-                foreach (var kv in _queue)
+                // Walk the sorted index, not _queue: a Dictionary that reuses
+                // freed slots enumerates close to backwards.
+                foreach (var kv in _seqsBySession)
                 {
-                    bool isHeld = held != 0 && kv.Key.session == held;
-                    // Past the frontier window on a held session — the peer will
-                    // discard it until the gap below is filled, so spending wire
-                    // on it only delays the fill.
-                    if (isHeld && kv.Key.seq >= heldFloor + HeldRetransmitWindow) continue;
-                    if (now - kv.Value.LastSentTicks < kv.Value.NextDelayMs) continue;
-                    if (kv.Value.SendCount >= maxRetries)
+                    byte session = kv.Key;
+                    var seqs = kv.Value;
+                    bool isHeld = held != 0 && session == held;
+                    foreach (int seq in seqs)
                     {
+                        // Held session: the window is anchored on the lowest
+                        // unacked seq, the chunk the peer is waiting for. It
+                        // discards anything past the gap, so spending wire on
+                        // that only delays the fill.
+                        if (isHeld && seq >= seqs[0] + HeldRetransmitWindow) break;
+                        var chunk = _queue[(session, seq)];
+                        if (now - chunk.LastSentTicks < chunk.NextDelayMs) continue;
                         // A held session's chunks are never dropped: on a
                         // reliable stream an evicted chunk is not recovery, it
                         // is a guaranteed deadlock — the peer's cumulative ack
@@ -362,18 +363,18 @@ namespace Azom.Telemetry.Sessions
                         // the capped backoff and let the transfer's own stall
                         // timeout (which watches AckedChunkCount) decide to give
                         // up and report a failure.
-                        if (!isHeld)
+                        if (chunk.SendCount >= maxRetries && !isHeld)
                         {
-                            (doomed ??= new List<(byte, int)>()).Add(kv.Key);
+                            (doomed ??= new List<(byte, int)>()).Add((session, seq));
                             continue;
                         }
+                        (output ??= new List<byte[]>()).Add(chunk.Frame);
+                        if (isHeld) _heldRetransmits++;
+                        chunk.LastSentTicks = now;
+                        chunk.SendCount++;
+                        int next = chunk.NextDelayMs * 2;
+                        chunk.NextDelayMs = next > MaxBackoffMs ? MaxBackoffMs : next;
                     }
-                    (output ??= new List<byte[]>()).Add(kv.Value.Frame);
-                    if (isHeld) _heldRetransmits++;
-                    kv.Value.LastSentTicks = now;
-                    kv.Value.SendCount++;
-                    int next = kv.Value.NextDelayMs * 2;
-                    kv.Value.NextDelayMs = next > MaxBackoffMs ? MaxBackoffMs : next;
                 }
                 if (doomed != null)
                 {

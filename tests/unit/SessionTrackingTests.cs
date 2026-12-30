@@ -35,6 +35,27 @@ namespace UnitTests
             Assert.Equal(0, r.QueueSize, "queue");
         }
 
+        // The peer discards whatever arrives past a gap. After acks have freed slots
+        // the queue's own order is close to backwards.
+        public static void TestRetransmitsInSequenceOrder()
+        {
+            foreach (bool held in new[] { true, false })
+            {
+                var r = new SessionRetransmitter();
+                if (held) r.HoldSession(0x04);
+                for (int seq = 1; seq <= 100; seq++) r.Track(DataFrame(0x17, 0x04, seq));
+                r.Ack(0x04, 50);
+                for (int seq = 101; seq <= 150; seq++) r.Track(DataFrame(0x17, 0x04, seq));
+                r.Ack(0x04, 100);
+                System.Threading.Thread.Sleep(150);
+
+                var due = r.DueRetransmits(30);
+                Assert.Equal(held ? 8 : 50, due.Count, $"held={held} due");
+                for (int i = 0; i < due.Count; i++)
+                    Assert.Equal(101 + i, due[i][8] | (due[i][9] << 8), $"held={held} seq at {i}");
+            }
+        }
+
         // Chunk payloads as the dispatcher hands them over: slice + 4-byte CRC trailer.
         private static List<byte[]> Chunks(byte[] msg, int size)
         {
