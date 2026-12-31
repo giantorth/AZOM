@@ -17,6 +17,7 @@
        shipped code. Only host-free logic (no SimHub, WPF or serial port) is linked;
        Stubs.cs stands in for the plugin logger. Run: dotnet run -c Release -->
   <ItemGroup>
+    <Compile Include="../../Telemetry/Frames/ChangedFrameSender.cs" Link="Linked/ChangedFrameSender.cs" />
     <Compile Include="../../Telemetry/Sessions/SessionDataReassembler.cs" Link="Linked/SessionDataReassembler.cs" />
     <Compile Include="../../Protocol/Common/MozaProtocol.cs" Link="Linked/MozaProtocol.cs" />
     <Compile Include="../../Protocol/Common/MozaFrame.cs" Link="Linked/MozaFrame.cs" />
@@ -77,6 +78,7 @@
     <EmbeddedResource Include="../../Data/Telemetry.json" LogicalName="Azom.Data.Telemetry.json" />
     <EmbeddedResource Include="../../Data/MzdashElements.json" LogicalName="Azom.Data.MzdashElements.json" />
     <EmbeddedResource Include="../../Data/DjsonPropertyMap.json" LogicalName="Azom.Data.DjsonPropertyMap.json" />
+    <EmbeddedResource Include="../../Data/DjsonCarry.js" LogicalName="Azom.Data.DjsonCarry.js" />
     <EmbeddedResource Include="../../Data/DjsonFontMap.json" LogicalName="Azom.Data.DjsonFontMap.json" />
     <EmbeddedResource Include="../../Data/DjsonDisplayMap.json" LogicalName="Azom.Data.DjsonDisplayMap.json" />
   </ItemGroup>
@@ -84,6 +86,8 @@
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Jint" Version="4.2.2" />
+    <PackageReference Include="Svg.Skia" Version="5.1.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
   </ItemGroup>
 
 </Project>

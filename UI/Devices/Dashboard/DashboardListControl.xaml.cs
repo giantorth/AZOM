@@ -691,7 +691,7 @@ namespace Azom.Devices.Ui
             }
 
             var dialog = new DjsonImportDialog(
-                _plugin.DashProfileStore, ideal, ShareDevice.ConnectedProductType(_plugin, IsCm2Target),
+                _plugin, ideal, ShareDevice.ConnectedProductType(_plugin, IsCm2Target),
                 _plugin.ActiveTelemetryMzdashFolder, _plugin.Settings, path)
             {
                 Owner = Window.GetWindow(this),

@@ -102,6 +102,7 @@ namespace Azom.Telemetry
         /// <summary>Evaluate a formula to a double; returns 0 on any failure.</summary>
         public double EvalDouble(string expression)
         {
+            if (DashboardScriptHost.Handles(expression)) return DashboardScriptHost.ReadDouble(expression);
             var ev = Compile(expression);
             var engine = Engine;
             if (ev == null || engine == null) return 0.0;
@@ -115,6 +116,7 @@ namespace Azom.Telemetry
         /// <summary>Evaluate a formula to a string; returns null on any failure.</summary>
         public string? EvalString(string expression)
         {
+            if (DashboardScriptHost.Handles(expression)) return DashboardScriptHost.ReadString(expression);
             var ev = Compile(expression);
             var engine = Engine;
             if (ev == null || engine == null) return null;

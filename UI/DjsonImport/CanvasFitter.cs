@@ -34,6 +34,30 @@ namespace Azom.UI.DjsonImport
         public const int WheelWidth = 780;
         public const int WheelHeight = 248;
 
+        /// <summary>The part of its square the wheel's map fills with the track.</summary>
+        private const double MapFill = 0.75;
+
+        /// <summary>The wheel draws its map in the largest square in the middle of the box and
+        /// keeps a margin. The box grows by that margin, so that the track fills the source's.</summary>
+        internal static void FillWithMaps(IrDashboard dashboard)
+        {
+            foreach (var screen in dashboard.Screens)
+                foreach (var node in screen.Children) Fill(node);
+
+            static void Fill(IrNode node)
+            {
+                foreach (var child in node.Children) Fill(child);
+                // A box that shows or moves stays as it is.
+                if (node.Kind != IrKind.Map || IrFlattener.IsVisible(node.Background) || IrFlattener.HasBorder(node)
+                    || node.Bindings.Exists(b => b.Target.StartsWith("general.", StringComparison.Ordinal) && b.Target != "general.visible")) return;
+                double grow = Math.Min(node.Width, node.Height) * (1 / MapFill - 1);
+                node.X -= grow / 2;
+                node.Y -= grow / 2;
+                node.Width += grow;
+                node.Height += grow;
+            }
+        }
+
         /// <summary>
         /// Fit the dashboard onto <paramref name="canvasWidth"/> x
         /// <paramref name="canvasHeight"/>.
@@ -146,6 +170,13 @@ namespace Azom.UI.DjsonImport
                 // Gauge min/max/value are data, not geometry — only the stroke scales.
                 if (node.Gauge != null)
                     node.Gauge.StrokeThickness *= scale;
+
+                if (node.Map != null)
+                {
+                    node.Map.TrackWidth *= scale;
+                    node.Map.BorderWidth *= scale;
+                    foreach (var dots in new[] { node.Map.Player, node.Map.Opponents }) { dots.Radius *= scale; dots.FontSize *= scale; }
+                }
 
                 foreach (var b in node.Bindings)
                 {

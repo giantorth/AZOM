@@ -1177,6 +1177,10 @@ namespace Azom.Telemetry
         {
             public TelemetryFrameBuilder Builder = null!;
             public int TickInterval;
+            public readonly FrameLane Lane = new FrameLane();
+            // For ChangedFrameSender: carries fast script channels; only a map's or radar's.
+            public bool HasFastScript;
+            public bool OnlyCarPositions;
             // Pristine copy of the tier's channels as set up by the Profile
             // setter, BEFORE SortTierChannelsByCatalogIdx mutated them.
             // ApplySubscription resets tier.Channels from this on each call

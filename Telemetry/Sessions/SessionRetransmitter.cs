@@ -323,6 +323,13 @@ namespace Azom.Telemetry.Sessions
             lock (_lock) return _queue.ContainsKey((session, seq));
         }
 
+        /// <summary>Whether the peer still has to ack chunks of <paramref name="session"/>.</summary>
+        public bool HasPending(byte session)
+        {
+            if (_count == 0) return false;
+            lock (_lock) return _seqsBySession.TryGetValue(session, out var seqs) && seqs.Count > 0;
+        }
+
         /// <summary>
         /// Return frames whose per-chunk backoff has elapsed. Chunks past
         /// <paramref name="maxRetries"/> sends are dropped (assume permanent

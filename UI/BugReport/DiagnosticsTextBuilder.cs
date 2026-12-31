@@ -1186,6 +1186,8 @@ namespace Azom.UI
             var sb = new StringBuilder();
             sb.AppendLine($"Enabled:            {plugin.TelemetryEnabledForDiagnostics}");
             sb.AppendLine($"FramesSent:         {plugin.FramesSentForDiagnostics}");
+            if (ts?.ScriptFrameBytesPerSecond is int frameBudget)
+                sb.AppendLine($"ScriptFrameBudget:  {frameBudget} B/s");
             sb.AppendLine($"Phase:              {(ts?.Phase ?? global::Azom.Telemetry.PipelinePhase.Idle)}");
             var rec = ts?.Recovery;
             if (rec != null)

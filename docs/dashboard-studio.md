@@ -161,6 +161,8 @@ Observed behaviour, captured at PitHouse startup:
   is enough) is drawn with a round outline, which is an ellipse on a wide canvas.
 - `borderStyle` radii only round the border here; a fill keeps square corners. Studio's QML does mask the
   fill, so a wheel may round it (not checked).
+- Text that starts at a fraction of a pixel is blurred, and right-aligned text loses its last column of pixels
+  without `paddingRight`. The converter puts texts on whole pixels and pads them by 1.
 - The children of a `Layer` with `general.visible: false` are still drawn. All 84 Layers in the dashboards
   at hand are visible, unbound and opaque, so whether a wheel hides them is untested.
 
@@ -312,7 +314,8 @@ not verified):
   box is cut off. The `.djson` importer shrinks text whose wheel font is wider than the source
   font, from the `widths` table in [`Data/DjsonFontMap.json`](../Data/DjsonFontMap.json).
 - **Borders are drawn from `borderStyle.borders*`** as an antialiased canvas fill; a width below
-  1 px comes out faint. `general.borderWidth` isn't drawn.
+  1 px comes out faint. `general.borderWidth` isn't drawn. With rounded corners a fraction in the
+  width or the radius draws the inner edge askew, so use whole numbers for both.
 - A vertical `linearGauge` grows from the bottom with `AlignLeft`, from the top with `AlignRight`.
 - A bound `general.{x,y,width,height}` or `text.fontSize` replaces the static value outright, in
   canvas pixels.

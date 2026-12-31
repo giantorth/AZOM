@@ -50,6 +50,7 @@ namespace Azom.UI.DjsonImport
 
         private (string? path, string? lookupError) Find(string fileName)
         {
+            if (!ImageSet.CanBeFile(fileName)) return (null, null);
             string direct = Path.Combine(_sourceDir, fileName);
             if (File.Exists(direct)) return (direct, null);
 

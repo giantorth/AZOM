@@ -143,6 +143,7 @@
       <ManifestResourceName>Azom.Resources.Strings.qps-ploc</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="Data\Telemetry.json" LogicalName="Azom.Data.Telemetry.json" />
+    <EmbeddedResource Include="Data\DjsonCarry.js" LogicalName="Azom.Data.DjsonCarry.js" />
     <EmbeddedResource Include="Data\MzdashElements.json" LogicalName="Azom.Data.MzdashElements.json" />
     <EmbeddedResource Include="CHANGELOG.md" LogicalName="Azom.CHANGELOG.md" />
     <!-- Wheel track-map outline names + bounds + iRacing lines (tools/gen_track_outlines.py).
@@ -236,15 +237,19 @@
       <Private>false</Private>
     </PackageReference>
     <!-- Compile against it only: SimHub has it. Another version there is matched by
-         McpDashboards.SimHubsEngine. -->
+         SimHubLibraries. -->
     <PackageReference Include="Jint" Version="4.2.2" ExcludeAssets="all" GeneratePathProperty="true" />
     <PackageReference Include="Acornima" Version="1.1.1" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Svg.Skia" Version="5.1.1" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" ExcludeAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
 
   <!-- By path, without the System.* packages they would bring. -->
   <ItemGroup>
     <Reference Include="Jint" HintPath="$(PkgJint)\lib\net462\Jint.dll" Private="false" />
     <Reference Include="Acornima" HintPath="$(PkgAcornima)\lib\net462\Acornima.dll" Private="false" />
+    <Reference Include="Svg.Skia" HintPath="$(PkgSvg_Skia)\lib\net461\Svg.Skia.dll" Private="false" />
+    <Reference Include="SkiaSharp" HintPath="$(PkgSkiaSharp)\lib\net462\SkiaSharp.dll" Private="false" />
   </ItemGroup>
 
   <!-- Copy output DLL to SimHub folder on build. All localized resources are

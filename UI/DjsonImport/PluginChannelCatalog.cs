@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using Azom.Telemetry;
 using Azom.Telemetry.Dashboard;
 
 namespace Azom.UI.DjsonImport
@@ -22,8 +24,31 @@ namespace Azom.UI.DjsonImport
                                             entry.Compression, entry.PackageLevel);
         }
 
-        /// <summary>A converter wired to the plugin's catalog.</summary>
-        public static DjsonConverter CreateConverter(DashboardProfileStore? store = null)
-            => new DjsonConverter(new ChannelResolver(Rows(store ?? new DashboardProfileStore())));
+        /// <summary>A converter wired to the plugin's catalog and SimHub's properties.</summary>
+        internal static DjsonConverter CreateConverter(AzomPlugin plugin)
+            => new DjsonConverter(new ChannelResolver(Rows(plugin.DashProfileStore)))
+            {
+                Properties = new SimHubProperties(plugin),
+                ScriptRoot = DashboardScriptHost.Root,
+            };
+
+        /// <summary>SimHub's properties as they are now.</summary>
+        private sealed class SimHubProperties : IPropertySource
+        {
+            private readonly AzomPlugin _plugin;
+            private readonly HashSet<string> _prefixes;
+
+            public SimHubProperties(AzomPlugin plugin)
+            {
+                _plugin = plugin;
+                _prefixes = new HashSet<string>(plugin.GetAllSimHubPropertyNames().Select(n => n.Split('.')[0]), System.StringComparer.OrdinalIgnoreCase);
+            }
+
+            // A plain property only: "@internal/" and formulas are the mapper's own.
+            public object? Get(string name)
+                => name.StartsWith("@", System.StringComparison.Ordinal) || NCalcExpressionEvaluator.LooksLikeExpression(name) ? null : _plugin.GetPropertyValueForDisplay(name);
+
+            public bool HasPrefix(string prefix) => _prefixes.Contains(prefix);
+        }
     }
 }

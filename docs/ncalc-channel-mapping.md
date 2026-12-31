@@ -77,6 +77,11 @@ return their default `0`/`null`) instead of breaking the resolver.
   consumer's timing state independent.
 - Exposes the `NCalcEngineBase Engine` for the UI's advanced formula dialog.
 
+### `Telemetry/Properties/DashboardScriptHost.cs`
+
+Mappings of [converted dashboards](dashboard-conversion.md) (`js:/*azom:<hash>*/…`) run on an engine
+of their own per dashboard, with its script folder, and in the background.
+
 ### `SimHubPropertyResolver`
 
 `ResolveAsDouble`, `ResolveAsString`, and `GetValueForDisplay` branch to the

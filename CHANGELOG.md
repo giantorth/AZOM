@@ -40,6 +40,7 @@ All notable changes to the AZOM plugin are documented here.
 
 ### Plugin
 
+- **Complex SimHub dashboards convert properly;** JavaScript formulas, paged widgets, overlays, SVG images, maps and data from other plugins now reach the wheel.
 - **Stretch to fill for converted SimHub dashboards;** fills the wheel's screen instead of keeping the dashboard's shape.
 - **Next/previous dashboard page actions;** `DashboardPageNext` and `DashboardPagePrev` change the page of the dashboard on the wheel's or CM2's screen.
 - **The dashboard preview's page arrows also change the page on the screen;** and the preview follows a page change made on the wheel.

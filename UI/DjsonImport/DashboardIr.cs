@@ -14,6 +14,10 @@ namespace Azom.UI.DjsonImport
         Image,
         LinearGauge,
         CircularGauge,
+        /// <summary>The wheel's own track map, drawn from the plugin's track data.</summary>
+        Map,
+        /// <summary>The wheel's own radar.</summary>
+        Radar,
     }
 
     /// <summary>A fill: solid <c>#AARRGGBB</c>, or a linear gradient.
@@ -120,6 +124,29 @@ namespace Azom.UI.DjsonImport
         public double StrokeThickness { get; set; } = 4.5;
     }
 
+    /// <summary>What the wheel's track map takes over from the source's.</summary>
+    public sealed class IrMap
+    {
+        public IrColor TrackColor { get; set; } = IrColor.Solid("#FFFFFFFF");
+        public IrColor AlternateColor { get; set; } = IrColor.Solid("#FFFFFFFF");
+        public IrColor BorderColor { get; set; } = IrColor.Transparent();
+        public double TrackWidth { get; set; } = 5;
+        public double BorderWidth { get; set; }
+        public bool StartLine { get; set; } = true;
+        public IrColor StartLineColor { get; set; } = IrColor.Solid("#FFFFFFFF");
+        public IrMapDots Player { get; set; } = new IrMapDots();
+        public IrMapDots Opponents { get; set; } = new IrMapDots();
+    }
+
+    public sealed class IrMapDots
+    {
+        public IrColor Color { get; set; } = IrColor.Solid("#FFFFFFFF");
+        public IrColor BorderColor { get; set; } = IrColor.Solid("#FF000000");
+        public IrColor LabelColor { get; set; } = IrColor.Solid("#FF000000");
+        public double Radius { get; set; } = 10;
+        public double FontSize { get; set; } = 14;
+    }
+
     /// <summary>One entry in an mzdash node's <c>binding</c> map.
     /// <see cref="Target"/> is the dotted path into the node's own property blocks
     /// (<c>text.text</c>, <c>general.visible</c>, <c>linearGauge.value</c>, …).
@@ -138,6 +165,23 @@ namespace Azom.UI.DjsonImport
         /// position or size: the emitted value is <c>Expression * Scale + Offset</c>.</summary>
         public double Scale { get; set; } = 1;
         public double Offset { get; set; }
+
+        /// <summary>Puts the value as it is now into the element, for a binding that can't be
+        /// carried to the screen.</summary>
+        public System.Action<IrNode, IrBinding>? Settle { get; set; }
+    }
+
+    /// <summary>A condition for showing something: JavaScript the wheel evaluates, or a
+    /// formula SimHub does.</summary>
+    public sealed class IrCondition
+    {
+        public string Js { get; set; } = "";
+        public PlacedFormula? Formula { get; set; }
+        /// <summary>False when it isn't met now and belongs to one of several things at the same
+        /// place, so the design-time look leaves this one out.</summary>
+        public bool ShownAtRest { get; set; } = true;
+        /// <summary>The live properties the formula read.</summary>
+        public IReadOnlyCollection<string> Reads { get; set; } = System.Array.Empty<string>();
     }
 
     /// <summary>Format-neutral element tree. The djson reader fills it, the canvas
@@ -164,6 +208,8 @@ namespace Azom.UI.DjsonImport
 
         /// <summary>Set when <see cref="Kind"/> is <see cref="IrKind.Text"/>.</summary>
         public IrText? Text { get; set; }
+        /// <summary>Set when <see cref="Kind"/> is <see cref="IrKind.Map"/>.</summary>
+        public IrMap? Map { get; set; }
         /// <summary>Set for Linear/Circular gauge kinds.</summary>
         public IrGauge? Gauge { get; set; }
         /// <summary>Set when <see cref="Kind"/> is <see cref="IrKind.Image"/>:
@@ -171,6 +217,11 @@ namespace Azom.UI.DjsonImport
         public string? ImageSrc { get; set; }
 
         public List<IrBinding> Bindings { get; } = new List<IrBinding>();
+        /// <summary>What has to be true for this and everything in it to show, on top of
+        /// <see cref="Visible"/>. <see cref="IrFlattener"/> turns them into bindings.</summary>
+        public List<IrCondition> Conditions { get; } = new List<IrCondition>();
+        /// <summary>For a screen: shown while driving.</summary>
+        public bool InGame { get; set; }
         public List<IrNode> Children { get; } = new List<IrNode>();
     }
 

@@ -32,7 +32,7 @@ namespace Azom.UI.DjsonImport
         /// than useful, and the summary says so.</summary>
         private const double HeavyLossRatio = 0.25;
 
-        private readonly DashboardProfileStore _store;
+        private readonly AzomPlugin _plugin;
         private readonly JArray? _idealDeviceInfos;
         private readonly string? _connectedProductType;
         private readonly string? _libraryFolder;
@@ -63,11 +63,11 @@ namespace Azom.UI.DjsonImport
         /// <param name="settings">Plugin settings, for the persisted node ceiling. The
         /// caller saves after the dialog closes.</param>
         /// <param name="sourcePath">File to start with, or null to let the user pick here.</param>
-        public DjsonImportDialog(DashboardProfileStore store, JArray? idealDeviceInfos,
+        public DjsonImportDialog(AzomPlugin plugin, JArray? idealDeviceInfos,
                                  string? connectedProductType, string? libraryFolder, AzomPluginSettings? settings,
                                  string? sourcePath = null)
         {
-            _store = store;
+            _plugin = plugin;
             _idealDeviceInfos = idealDeviceInfos;
             _connectedProductType = connectedProductType;
             _libraryFolder = libraryFolder;
@@ -149,7 +149,7 @@ namespace Azom.UI.DjsonImport
                     string? outputRoot = ResolveOutputRoot(libraryFolder, sourcePath);
                     if (string.IsNullOrEmpty(outputRoot)) return null;
 
-                    var converter = PluginChannelCatalog.CreateConverter(_store);
+                    var converter = PluginChannelCatalog.CreateConverter(_plugin);
                     converter.StudioImageRoot = DashboardStudioLauncher.ResolveImageRoot();
                     converter.IdealDeviceInfos = idealDeviceInfos;
                     converter.SimHubRoot = FindSimHubRoot();
@@ -159,7 +159,7 @@ namespace Azom.UI.DjsonImport
                     converter.TargetDisplay(productType);
                     converter.MaxNodes = maxNodes;
                     converter.StretchToFill = stretch;
-                    return converter.Convert(sourcePath, outputRoot!);
+                    using (new SimHubLibraries()) return converter.Convert(sourcePath, outputRoot!);
                 });
             }
             catch (Exception ex)

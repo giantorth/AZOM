@@ -66,6 +66,13 @@ namespace Azom.UI.DjsonImport
         /// bound to them read nothing.</summary>
         public List<ChannelAllocation> ChannelOverrides { get; } = new List<ChannelAllocation>();
 
+        /// <summary>SimHub plugin and dashboard options the conversion was made for. After a
+        /// change to one the dashboard has to be converted again.</summary>
+        public SortedSet<string> Settings { get; } = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The folder with the formulas the borrowed channels run, or empty.</summary>
+        public string ScriptFolder { get; set; } = "";
+
         public int ConvertedCount => Items.Count(i => i.Outcome == ItemOutcome.Converted);
         public int SubstitutedCount => Items.Count(i => i.Outcome == ItemOutcome.Substituted);
         public int DroppedCount => Items.Count(i => i.Outcome == ItemOutcome.Dropped);
@@ -142,7 +149,15 @@ namespace Azom.UI.DjsonImport
                 sb.AppendLine("  These properties have no MOZA channel, so a spare channel is");
                 sb.AppendLine("  borrowed and the plugin publishes SimHub's value on it.");
                 foreach (var o in ChannelOverrides)
-                    sb.AppendLine($"  {o.Url}  @{o.PackageLevel}ms  <-  {Truncate(o.Source)}");
+                    sb.AppendLine($"  {o.Url}  @{o.PackageLevel}ms  <-  {Truncate(o.Label.Length > 0 ? o.Label : o.Source)}");
+                sb.AppendLine();
+            }
+
+            if (Settings.Count > 0)
+            {
+                sb.AppendLine("Converted for the current value of these settings");
+                sb.AppendLine(new string('-', 60));
+                foreach (var s in Settings) sb.AppendLine($"  {s}");
                 sb.AppendLine();
             }
 

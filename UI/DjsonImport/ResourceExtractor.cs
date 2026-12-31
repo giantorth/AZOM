@@ -1,6 +1,8 @@
 using System;
+using Azom.Diagnostics;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -73,6 +75,93 @@ namespace Azom.UI.DjsonImport
             _referenced.Clear();
         }
 
+        /// <summary>Drop from <see cref="Resources"/>, and from the disk, what the finished
+        /// dashboard doesn't show.</summary>
+        internal void KeepReferenced(IrDashboard dashboard)
+        {
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            void Walk(IrNode n)
+            {
+                foreach (var s in new[] { n.ImageSrc, n.Gauge?.GaugeImage, n.Gauge?.BackgroundImage })
+                    if (!string.IsNullOrEmpty(s)) used.Add(s!);
+                foreach (var b in n.Bindings)
+                    foreach (var r in ByName.Values)
+                        if (b.Target == "image.src" && (b.Format.Contains(r) || b.Expression.Contains(r))) used.Add(r);
+                foreach (var c in n.Children) Walk(c);
+            }
+            foreach (var s in dashboard.Screens) Walk(s);
+            Resources.RemoveAll(r => !used.Contains(r));
+            foreach (var r in ByName.Values.Distinct())
+            {
+                if (used.Contains(r)) continue;
+                try { File.Delete(Path.Combine(OutputDir, "Resource", r)); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+            }
+        }
+
+        /// <summary>The dashboard's folder; its SVG files are in <c>svg</c> there.</summary>
+        internal string SourceDir { get; set; } = "";
+        /// <summary>Canvas pixels per unit of the source, to draw SVG files large enough.</summary>
+        internal double PixelScale { get; set; } = 1;
+        private bool _noSvg;
+
+        /// <summary>The SVG files whose names start like this, for a formula that puts a name together.</summary>
+        internal IEnumerable<string> SvgNames(string prefix)
+        {
+            string folder = Path.Combine(SourceDir, "svg");
+            if (prefix.Length < 4 || !Directory.Exists(folder)) return Array.Empty<string>();
+            return Directory.GetFiles(folder, "*.svg").Select(f => Path.GetFileName(f)!).Where(f => f.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Whether a name from a dashboard can be one of a file: a formula gives any text,
+        /// and .NET Framework's Path throws at what Windows doesn't allow.</summary>
+        internal static bool CanBeFile(string name) => !name.Any(c => c < ' ' || "\"<>|:*?".IndexOf(c) >= 0);
+
+        /// <summary>An SVG file of the dashboard as a picture, in a size and color. Drawn once for
+        /// each.</summary>
+        /// <param name="guess">The name may be no file at all: say nothing then.</param>
+        public bool TryResolveSvg(string? file, double width, double height, string? tint, out string src, bool guess = false)
+        {
+            src = "";
+            string name = (file ?? "").Trim();
+            if (name.Length == 0 || width <= 0 || height <= 0 || !CanBeFile(name) || name.IndexOfAny(new[] { '/', '\\' }) >= 0) return false;
+            double w = width * PixelScale, h = height * PixelScale;
+            string key = FormattableString.Invariant($"svg:{name}|{w:0}x{h:0}|{tint}");
+            if (ByName.ContainsKey(key)) return TryResolve(key, out src);
+            if (_noSvg || _unresolvable.Contains(key)) return false;
+
+            string path = Path.Combine(SourceDir, "svg", name);
+            byte[]? png = null;
+            try
+            {
+                if (File.Exists(path)) png = DrawSvg(File.ReadAllText(path), w, h, tint);
+                else if (!guess) Report?.Notes.Add($"'{name}' isn't among the dashboard's SVG files");
+            }
+            catch (Exception ex) when (ex is TypeLoadException || ex is MissingMemberException || ex is BadImageFormatException || ex is DllNotFoundException
+                                       || ex is FileNotFoundException || ex is TypeInitializationException)
+            {
+                _noSvg = true;
+                Report?.Notes.Add($"SVG files left out: this SimHub can't draw them ({ex.GetType().Name})");
+                MozaLog.Warn($"[AZOM] DjsonImport: SVG drawing isn't available: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Report?.Notes.Add($"'{name}' can't be drawn: {ex.Message}");
+            }
+            if (png == null || !ResourceExtractor.Register(this, key, ".png", png))
+            {
+                _unresolvable.Add(key);
+                return false;
+            }
+            src = ByName[key];
+            return true;
+        }
+
+        // On its own, so the drawing library is only looked for in here.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static byte[]? DrawSvg(string svg, double width, double height, string? tint) => SvgPicture.Draw(svg, width, height, tint);
+
         internal void NoteReferenced(string relative)
         {
             if (_referenced.Add(relative)) Resources.Add(relative);
@@ -119,7 +208,7 @@ namespace Azom.UI.DjsonImport
 
             const string prefix = "library:";
             if (!n.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
-            if (string.IsNullOrEmpty(SimHubRoot)) return false;
+            if (string.IsNullOrEmpty(SimHubRoot) || !CanBeFile(n.Substring(prefix.Length))) return false;
 
             string relative = n.Substring(prefix.Length).Replace('\\', Path.DirectorySeparatorChar)
                                                         .Replace('/', Path.DirectorySeparatorChar)
@@ -261,6 +350,7 @@ namespace Azom.UI.DjsonImport
             var set = new ImageSet
             {
                 OutputDir = outputDir,
+                SourceDir = Path.GetDirectoryName(djsonPath) ?? "",
                 StudioImageRoot = studioImageRoot,
                 SimHubRoot = simHubRoot,
                 Report = report,

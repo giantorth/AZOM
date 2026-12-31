@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
@@ -613,26 +612,18 @@ namespace Azom.Mcp
 
         private static DashboardRun.Result RunFormulas(DashboardDocument doc, JObject values)
         {
-            AppDomain.CurrentDomain.AssemblyResolve += SimHubsEngine;
+            using var libraries = new SimHubLibraries();
             try { return Run(doc, values); }
             catch (Exception ex) when (ex is IOException || ex is BadImageFormatException || ex is TypeLoadException || ex is MissingMemberException)
             {
                 MozaLog.Warn($"[AZOM/Mcp] SimHub's JavaScript engine can't be used: {ex.GetType().Name}: {ex.Message}");
                 throw new McpToolException("This version of SimHub has no JavaScript engine AZOM can use, so values can't be tried. preview_dashboard works.");
             }
-            finally { AppDomain.CurrentDomain.AssemblyResolve -= SimHubsEngine; }
         }
 
-        // On its own, so the engine is only looked for once SimHubsEngine is in place.
+        // On its own, so the engine is only looked for once SimHubLibraries is in place.
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static DashboardRun.Result Run(DashboardDocument doc, JObject values) => DashboardRun.Run(doc, values);
-
-        /// <summary>Asked for when SimHub ships another version of the engine than AZOM was built with.</summary>
-        private static Assembly? SimHubsEngine(object sender, ResolveEventArgs e)
-        {
-            var wanted = new AssemblyName(e.Name);
-            return wanted.Name == "Jint" && wanted.Version != null ? Assembly.Load("Jint") : null;
-        }
 
         // ===== Upload =====
 

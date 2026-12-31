@@ -533,6 +533,7 @@ namespace Azom.Telemetry
             // game's car count (e.g. open-world traffic). Cheap to recompute: a
             // few bool reads over the 1-4 tiers.
             bool needCarPositions = false;
+            bool scriptChannels = HasScriptChannels(tiers, Environment.TickCount);
             for (int t = 0; t < tiers.Length; t++)
             {
                 if (tiers[t].Builder?.NeedsCarPositions == true) { needCarPositions = true; break; }
@@ -603,6 +604,12 @@ namespace Azom.Telemetry
             // is above this carry only absent cars and are skipped below.
             int radarActiveSlot = ComputeRadarActiveSlotHighWater(in snapshot, vfNowMs);
 
+            if (scriptChannels || _framesOverLink)
+            {
+                SendChangedFrames(tiers, snapshot, subFlagBase, radarActiveSlot, vfNowMs);
+                return;
+            }
+
             for (int i = 0; i < tiers.Length; i++)
             {
                 var tier = tiers[i];
@@ -660,15 +667,7 @@ namespace Azom.Telemetry
                         $"frameLen={frame.Length}");
                 }
 
-                // Latest-wins per tier: if the last frame for this tier is still
-                // queued (e.g. write thread stalled under Wine syscall overhead),
-                // overwrite it so the wheel gets the freshest snapshot instead
-                // of a growing backlog. Tiers past the 8 fixed slots ride the
-                // connection's per-lane overflow slots.
-                if (i < 8)
-                    SendStreamSlot((int)StreamKind.TierDash0 + i, frame);
-                else
-                    _connection.SendTierOverflow(StreamSlotBase, i - 8, frame);
+                SendTierFrame(i, frame);
 
                 // Count toward the per-second governor budget (essential tiers count
                 // too, so they reserve their share and the sheddable tiers shed once
@@ -680,6 +679,85 @@ namespace Azom.Telemetry
                     _framesSent++;
                 }
             }
+        }
+
+        // Latest-wins per tier: if the last frame for this tier is still
+        // queued (e.g. write thread stalled under Wine syscall overhead),
+        // overwrite it so the wheel gets the freshest snapshot instead
+        // of a growing backlog. Tiers past the 8 fixed slots ride the
+        // connection's per-lane overflow slots.
+        private void SendTierFrame(int tier, byte[] frame)
+        {
+            if (tier < 8)
+                SendStreamSlot((int)StreamKind.TierDash0 + tier, frame);
+            else
+                _connection.SendTierOverflow(StreamSlotBase, tier - 8, frame);
+        }
+
+        private readonly ChangedFrameSender _changedFrames = new ChangedFrameSender();
+        private readonly System.Collections.Generic.List<ChangedFrameSender.Offer> _frameOffers
+            = new System.Collections.Generic.List<ChangedFrameSender.Offer>();
+        private bool _hasScriptChannels;
+
+        /// <summary>The budget of a converted dashboard's value frames; null for others.</summary>
+        internal int? ScriptFrameBytesPerSecond => _hasScriptChannels ? _changedFrames.BytesPerSecond : (int?)null;
+        private bool _framesOverLink;
+        private int _scriptChannelsCheckedMs;
+        private TierState[]? _scriptChannelsTiers;
+        private const int SlowFrameEveryTicks = 4;
+
+        /// <summary>Whether the dashboard is a converted one that runs scripts
+        /// (<see cref="DashboardScriptHost"/>). Mappings change in place, so this asks again
+        /// every second.</summary>
+        private bool HasScriptChannels(TierState[] tiers, int nowMs)
+        {
+            if (ReferenceEquals(tiers, _scriptChannelsTiers) && unchecked((uint)(nowMs - _scriptChannelsCheckedMs)) < 1000) return _hasScriptChannels;
+            _scriptChannelsTiers = tiers;
+            _scriptChannelsCheckedMs = nowMs;
+            bool any = _profile?.StringChannels.Any(IsScript) == true;
+            long unshedBytesPerSec = 0;
+            foreach (var tier in tiers)
+            {
+                var channels = tier.Builder.Profile?.Channels;
+                if (channels == null) continue;
+                any |= channels.Any(IsScript);
+                var p = tier.Builder.Profile!;
+                if (p.PackageLevel < SheddableTierMinPackageLevel && tier.MinRadarSlot == 0)
+                    unshedBytesPerSec += (p.TotalBytes + 15) * 1000L / Math.Max(1, p.PackageLevel);
+                tier.HasFastScript = channels.Any(c => IsScript(c) && DashboardScriptHost.IsFast(c.SimHubProperty!));
+                tier.OnlyCarPositions = channels.Count > 0 && channels.All(c => c.Url.IndexOf("/patch/", StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+            // The governor sheds only slow tiers. After a converted dashboard the wheel's catalog
+            // can hold so many fast channels that those alone are too much.
+            _framesOverLink = unshedBytesPerSec > ValueFrameBudgetBytesPerSec;
+            if (any || _framesOverLink)
+                _changedFrames.Adapt(any && _stringsUnackedSinceMs is int since && unchecked(nowMs - since) > StringAckSlowMs,
+                    _connection.CurrentBudget.BytesLastSec, nowMs);
+            return _hasScriptChannels = any;
+        }
+
+        private static bool IsScript(ChannelDefinition c) => c.SimHubProperty != null && DashboardScriptHost.Handles(c.SimHubProperty);
+
+        private void SendChangedFrames(TierState[] tiers, GameDataSnapshot snapshot, byte flagBase, int radarActiveSlot, int nowMs)
+        {
+            _frameOffers.Clear();
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                var tier = tiers[i];
+                if (tier.MinRadarSlot > 0 && tier.MinRadarSlot > radarActiveSlot) continue;
+                // Positions change all the time: no more often than the map asks for.
+                if (tier.OnlyCarPositions && tier.Lane.Sent != null && unchecked(nowMs - tier.Lane.SentMs) < tier.Builder.Profile!.PackageLevel) continue;
+                bool fast = _hasScriptChannels ? tier.HasFastScript : tier.TickInterval < SlowFrameEveryTicks;
+                if (!fast && (_tickCounter + i) % SlowFrameEveryTicks != 0) continue;
+                byte flag = (byte)(flagBase + i);
+                _frameOffers.Add(new ChangedFrameSender.Offer(tier.Lane,
+                    TestMode ? tier.Builder.BuildTestFrame(flag) : tier.Builder.BuildFrameFromSnapshot(snapshot, flag), fast, i));
+            }
+            _changedFrames.Send(_frameOffers, nowMs, o =>
+            {
+                SendTierFrame(o.Index, o.Frame);
+                _framesSent++;
+            });
         }
 
         /// <summary>Out-of-band string-channel value push, type=0x05. Strings
@@ -710,6 +788,11 @@ namespace Azom.Telemetry
         }
 
         private const int StringPollIntervalMs = 250;
+        private const int ScriptStringBytesPerPoll = 500;
+        private const int StringAckSlowMs = 700;
+        private const int StringAckPatienceMs = 3000;
+        private int? _stringsUnackedSinceMs;
+        private const int StringOverheadBytes = 40; // message header and chunk framing
         private const int StringKeepaliveFloorMs = 15000; // PitHouse mean cadence
 
         /// <summary>Iterate the active profile's string channels and emit each
@@ -726,8 +809,28 @@ namespace Azom.Telemetry
             long signalNowMs = System.Diagnostics.Stopwatch.GetTimestamp() * 1000L /
                                System.Diagnostics.Stopwatch.Frequency;
 
-            foreach (var ch in profile.StringChannels)
+            // A converted dashboard has long strings that change all the time: those
+            // that waited longest go first, a few at a time, after the wheel's own, such as
+            // the map's track, which rarely change. The next ones wait for the
+            // wheel's ack: one that is behind would otherwise get each several times.
+            int room = int.MaxValue;
+            System.Collections.Generic.IEnumerable<ChannelDefinition> channels = profile.StringChannels;
+            if (_hasScriptChannels)
             {
+                if (!_retransmitter.HasPending(ResolveTierDefSession())) _stringsUnackedSinceMs = null;
+                else
+                {
+                    _stringsUnackedSinceMs ??= nowMs;
+                    if (unchecked(nowMs - _stringsUnackedSinceMs.Value) < StringAckPatienceMs) return;
+                    _stringsUnackedSinceMs = nowMs;
+                }
+                room = ScriptStringBytesPerPoll;
+                channels = channels.OrderBy(IsScript).ThenByDescending(c => _stringChannelState.TryGetValue(c.Url, out var s) ? unchecked(nowMs - s.lastTickMs) : int.MaxValue).ToList();
+            }
+
+            foreach (var ch in channels)
+            {
+                if (room <= 0) break;
                 int idx = ResolveStringChannelIdx(ch.Url);
                 if (idx < 1 || idx > 255) continue;
 
@@ -748,6 +851,7 @@ namespace Azom.Telemetry
                 if (!send) continue;
 
                 EmitOneStringValue((byte)idx, value);
+                room -= value.Length + StringOverheadBytes;
                 _stringChannelState[ch.Url] = (value, nowMs);
             }
         }

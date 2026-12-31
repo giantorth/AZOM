@@ -12,7 +12,12 @@ using Newtonsoft.Json.Linq;
 // the plugin reads it through DashboardProfileStore, and this tool reads the same
 // Data/Telemetry.json directly.
 //
-//   usage: djson-convert <input> <output-dir> [--telemetry <T.json>] [--display <t>] [--stretch] [--quiet]
+//   usage: djson-convert <input> <output-dir> [--telemetry <T.json>] [--display <t>] [--simhub <dir>]
+//          [--properties <P.json>] [--max-nodes <n>] [--stretch] [--quiet]
+//
+// --properties takes SimHub's current property values, as tools/simhub-properties.py saves
+// them from a running SimHub. The plugin asks SimHub itself. Without them a formula that reads
+// a plugin's settings is converted as if they were empty.
 //
 // --display sizes the canvas for a specific MOZA screen by its reported productType
 // ("W17 Display", "S09 Display", ...). Worth using: a CM2 is 1280x720, the same 16:9 most
@@ -33,7 +38,8 @@ internal static class Program
         {
             Console.Error.WriteLine(
                 "usage: djson-convert <input.djson|.simhubdash|dir> <output-dir> "
-                + "[--telemetry <Telemetry.json>] [--display <productType>] [--stretch] [--quiet]");
+                + "[--telemetry <Telemetry.json>] [--display <productType>] [--simhub <dir>] "
+                + "[--properties <values.json>] [--max-nodes <n>] [--stretch] [--quiet]");
             return 2;
         }
 
@@ -45,6 +51,7 @@ internal static class Program
         string? display = null;
         int? maxNodes = null;
         string? simhub = null;
+        string? properties = null;
 
         for (int i = 2; i < args.Length; i++)
         {
@@ -55,6 +62,7 @@ internal static class Program
                 case "--max-nodes" when i + 1 < args.Length && int.TryParse(args[i + 1], out int mn):
                     maxNodes = mn; i++; break;
                 case "--simhub" when i + 1 < args.Length: simhub = args[++i]; break;
+                case "--properties" when i + 1 < args.Length: properties = args[++i]; break;
                 case "--stretch": stretch = true; break;
                 case "--quiet": quiet = true; break;
                 default:
@@ -89,6 +97,9 @@ internal static class Program
         // template sits inside the install, so walk up from the input to find it.
         converter.SimHubRoot = simhub ?? FindSimHubRoot(input);
         Console.WriteLine($"simhub : {converter.SimHubRoot ?? "(not found — library: images will be missing)"}");
+
+        converter.Properties = new PropertyFile(properties);
+        converter.ScriptRoot = Path.Combine(outputRoot, "_scripts");
 
         var inputs = new List<string>();
         if (Directory.Exists(input))
@@ -128,6 +139,10 @@ internal static class Program
 
             ok++;
             var r = result.Report;
+            // The plugin keeps these with its settings.
+            if (r.ChannelOverrides.Count > 0)
+                File.WriteAllText(Path.ChangeExtension(result.MzdashPath, ".channels.json"),
+                    new JObject(r.ChannelOverrides.Select(c => new JProperty(c.Url, c.Source))).ToString());
             converted += r.ConvertedCount;
             substituted += r.SubstitutedCount;
             dropped += r.DroppedCount;
