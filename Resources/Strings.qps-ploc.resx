@@ -233,7 +233,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Grr Yip!</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Awoo!</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Yowl Bork!</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Yowl!</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Wuff!</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Snarf!</value></data>

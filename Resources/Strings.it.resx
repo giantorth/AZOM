@@ -160,7 +160,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Aptica</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Avanzate</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Applica impostazioni profilo all'avvio</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRIA DASHBOARD</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Carica dashboard alla connessione</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Scarica dashboard dal volante</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostra tutte le schede</value></data>

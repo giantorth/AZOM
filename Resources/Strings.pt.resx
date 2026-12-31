@@ -227,7 +227,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Háptica</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Avançado</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Aplicar configurações do perfil ao iniciar</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRIA DO PAINEL</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Enviar painel ao conectar</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Baixar painéis do volante</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostrar todas as abas</value></data>

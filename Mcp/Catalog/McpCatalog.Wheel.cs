@@ -234,7 +234,7 @@ namespace Azom.Mcp
             var shared = OneFor(area + "_shared", "every profile", () => page.HasValue ? _plugin.Settings : null, page ?? Guid.Empty);
             Add(new McpSetting
             {
-                Id = area + ".dashboard", HeldBy = () => inUse, Label = () => Strings.Section_DashboardTelemetry, Scope = scope,
+                Id = area + ".dashboard", HeldBy = () => inUse, Label = () => Strings.TabHeader_Dashboard, Scope = scope,
                 Meaning = "Which dashboard the screen shows, for the profile in use. Changing it takes a few seconds; while one change is under way another is refused.",
                 Value = DashboardChoice(names),
                 Get = _ => current() is string s && s.Length > 0 ? new JValue(s) : null,

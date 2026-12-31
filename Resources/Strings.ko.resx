@@ -157,7 +157,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>햅틱</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>고급</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>시작 시 프로필 설정 적용</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>대시보드 텔레메트리</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>연결 시 대시보드 업로드</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>휠에서 대시보드 다운로드</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>모든 탭 표시</value></data>

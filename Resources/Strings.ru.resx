@@ -157,7 +157,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Тактильная отдача</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Дополнительно</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Применять настройки профиля при запуске</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>ТЕЛЕМЕТРИЯ ПАНЕЛИ</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Загружать панель при подключении</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Скачивать панели с руля</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Показывать все вкладки</value></data>

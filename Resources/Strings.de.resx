@@ -157,7 +157,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Haptik</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Profil-Einstellungen beim Start anwenden</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD-TELEMETRIE</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Dashboard beim Verbinden hochladen</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Dashboards vom Lenkrad herunterladen</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Alle Registerkarten anzeigen</value></data>

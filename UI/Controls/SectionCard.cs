@@ -34,6 +34,17 @@ namespace MozaControls
             set => SetValue(TitleProperty, value);
         }
 
+        /// <summary>A control in the title's place, before the subtitle.</summary>
+        public static readonly DependencyProperty TitleContentProperty =
+            DependencyProperty.Register(nameof(TitleContent), typeof(object), typeof(SectionCard),
+                new PropertyMetadata(null));
+
+        public object? TitleContent
+        {
+            get => GetValue(TitleContentProperty);
+            set => SetValue(TitleContentProperty, value);
+        }
+
         public static readonly DependencyProperty SubtitleProperty =
             DependencyProperty.Register(nameof(Subtitle), typeof(string), typeof(SectionCard),
                 new PropertyMetadata(string.Empty));

@@ -157,7 +157,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Απτική ανάδραση</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Για προχωρημένους</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Εφαρμογή ρυθμίσεων προφίλ κατά την εκκίνηση</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>ΤΗΛΕΜΕΤΡΙΑ ΟΘΟΝΗΣ ΟΡΓΑΝΩΝ</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Μεταφόρτωση οθόνης κατά τη σύνδεση</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Λήψη οθόνης από το τιμόνι</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Εμφάνιση όλων των καρτελών</value></data>

@@ -228,7 +228,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>แฮปติก</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>ขั้นสูง</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>ใช้การตั้งค่าโปรไฟล์เมื่อเริ่มโปรแกรม</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>เทเลเมทรีแดชบอร์ด</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>อัปโหลดแดชบอร์ดเมื่อเชื่อมต่อ</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>ดาวน์โหลดแดชบอร์ดจากพวงมาลัย</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>แสดงแท็บทั้งหมด</value></data>

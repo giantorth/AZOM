@@ -157,7 +157,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Rung</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Nâng cao</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Áp dụng cài đặt hồ sơ khi khởi chạy</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRY BẢNG ĐIỀU KHIỂN</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Tải lên bảng điều khiển khi kết nối</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Tải bảng điều khiển từ vô lăng</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Hiện tất cả các tab</value></data>

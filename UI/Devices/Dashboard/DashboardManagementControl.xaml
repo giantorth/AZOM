@@ -97,11 +97,17 @@
     <StackPanel>
 
         <!-- ==================== DASHBOARD ==================== -->
-        <!-- One card: preview and dashboard list, then the telemetry switch. Test pattern
-             sits in the header. -->
+        <!-- Preview and dashboard list; the header holds the telemetry switch, its status
+             and the test pattern. -->
         <ctrl:SectionCard x:Name="DashboardTelemetryCard"
-                          Title="{x:Static res:Strings.Section_DashboardTelemetry}"
                           Icon="{StaticResource IconBolt}" Margin="0,0,0,14">
+            <ctrl:SectionCard.TitleContent>
+                <!-- Negative margin: the header stays as tall as the other cards'. -->
+                <ctrl:OffOnToggle x:Name="TelemetryEnabledCheck" VerticalAlignment="Center" Margin="0,-2,4,-2"
+                                  ToolTip="{x:Static res:Strings.Label_EnableDashboardTelemetry}"
+                                  AutomationProperties.Name="{x:Static res:Strings.Label_EnableDashboardTelemetry}"
+                                  Click="TelemetryEnabledCheck_Click"/>
+            </ctrl:SectionCard.TitleContent>
             <ctrl:SectionCard.Header>
                 <Button x:Name="TelemetryTestBtn" Padding="10,2" Click="TelemetryTestToggle_Click">
                     <StackPanel Orientation="Horizontal">
@@ -113,17 +119,7 @@
                     </StackPanel>
                 </Button>
             </ctrl:SectionCard.Header>
-            <StackPanel>
-                <dev:DashboardListControl x:Name="DashList" Margin="0,0,0,12"/>
-
-                <Separator Margin="0,0,0,10"/>
-
-                <StackPanel Orientation="Horizontal" Margin="0,4">
-                    <TextBlock Text="{x:Static res:Strings.Label_EnableDashboardTelemetry}" Style="{StaticResource SliderLabel}"/>
-                    <ctrl:OffOnToggle x:Name="TelemetryEnabledCheck" VerticalAlignment="Center"
-                                      Click="TelemetryEnabledCheck_Click"/>
-                </StackPanel>
-            </StackPanel>
+            <dev:DashboardListControl x:Name="DashList"/>
         </ctrl:SectionCard>
 
         <ctrl:SectionCard x:Name="ChannelMappingsCard"

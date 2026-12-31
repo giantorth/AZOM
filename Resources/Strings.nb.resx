@@ -162,7 +162,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Haptikk</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Avansert</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Bruk profilinnstillinger ved start</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD-TELEMETRI</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Last opp dashboard ved tilkobling</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Last ned dashboard fra rattet</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Vis alle faner</value></data>

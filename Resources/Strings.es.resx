@@ -162,7 +162,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Háptica</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Avanzado</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Aplicar ajustes del perfil al iniciar</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>TELEMETRÍA DEL TABLERO</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Subir tablero al conectar</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Descargar tableros desde el volante</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Mostrar todas las pestañas</value></data>

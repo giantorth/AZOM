@@ -54,6 +54,7 @@ All notable changes to the AZOM plugin are documented here.
 - **One dashboard list on the Dashboard tab replaces the dropdown and the Files tab;** icons show which is active, on the device and in the PC library, and one Import button takes `.azomdash`, `.mzdash` and SimHub dashboards.
 - **Any dashboard in the PC library can be previewed;** selecting one no longer switches the screen: click its dot, double-click it or use Show on screen.
 - **Upload from the dashboard list;** a green wheel with an arrow uploads a dashboard, an amber arrow marks one on the device that differs from the PC copy.
+- **The dashboard telemetry switch is in the card's header;** next to its status.
 - **Channel mappings names the dashboard it edits;** the one on the screen.
 - **Dashboards can be deleted from the PC library too;** Delete asks for the device, the library or both, and library files go to the recycle bin.
 - **Channel mappings and Dashboard options are collapsible cards;** each remembers whether it was open.

@@ -670,6 +670,8 @@
                                     <!-- Title + subtitle, then the rule in what is left. A long
                                          subtitle is cut off rather than pushing out the header content. -->
                                     <DockPanel Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center">
+                                        <ContentPresenter Content="{TemplateBinding TitleContent}"
+                                                          VerticalAlignment="Center"/>
                                         <TextBlock Text="{TemplateBinding Title}"
                                                    Style="{StaticResource SectionTitleText}"/>
                                         <TextBlock Text="{TemplateBinding Subtitle}"

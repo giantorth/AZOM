@@ -235,7 +235,6 @@
   <data name="Section_Haptics" xml:space="preserve"><value>Haptics</value></data>
   <data name="Section_Advanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Apply profile settings on launch</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>DASHBOARD TELEMETRY</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Upload dashboard on connect</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Download dashboards from wheel</value></data>
   <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Show all tabs</value></data>

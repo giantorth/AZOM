@@ -320,7 +320,6 @@ namespace Azom.Resources
         public static string SliderLabel_ApplyProfileOnLaunch => Get("SliderLabel_ApplyProfileOnLaunch");
         public static string SliderLabel_KeepaliveTimeout => Get("SliderLabel_KeepaliveTimeout");
         public static string Hint_KeepaliveTimeout => Get("Hint_KeepaliveTimeout");
-        public static string Section_DashboardTelemetry => Get("Section_DashboardTelemetry");
         public static string Label_UploadDashboardOnConnect => Get("Label_UploadDashboardOnConnect");
         public static string Label_DownloadDashboardsFromWheel => Get("Label_DownloadDashboardsFromWheel");
         public static string SliderLabel_ShowAllTabs => Get("SliderLabel_ShowAllTabs");
