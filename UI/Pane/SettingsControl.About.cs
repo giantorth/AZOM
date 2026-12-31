@@ -305,8 +305,11 @@ namespace Azom.UI
             sb.AppendLine("=== Pedals identity ===");
             sb.AppendLine(DiagnosticsTextBuilder.BuildPedalsIdentity(_plugin, _data));
             sb.AppendLine();
-            sb.AppendLine("=== Display sub-device identity ===");
-            sb.AppendLine(DiagnosticsTextBuilder.BuildDisplayIdentity(_data, maskIds));
+            sb.AppendLine("=== Wheel display identity ===");
+            sb.AppendLine(DiagnosticsTextBuilder.BuildDisplayIdentity(_data.WheelDisplay, maskIds));
+            sb.AppendLine();
+            sb.AppendLine("=== Dash display identity ===");
+            sb.AppendLine(DiagnosticsTextBuilder.BuildDisplayIdentity(_data.DashDisplay, maskIds));
             sb.AppendLine();
             sb.AppendLine("=== Standalone dashboard ===");
             sb.AppendLine(DiagnosticsTextBuilder.BuildStandaloneDashboardState(_plugin));

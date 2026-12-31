@@ -1073,6 +1073,9 @@ namespace Azom.Devices
         /// </summary>
         public void DetectDevices(string commandName, int value, byte deviceId)
         {
+            bool fromDash = DisplayIdentity.IsDash(deviceId);
+            var display = fromDash ? _data.DashDisplay : _data.WheelDisplay;
+            string screen = fromDash ? "Dash" : "Wheel";
             // wheel-mcu-uid / display-mcu-uid responses parse to negative int32
             // (BE-encoded 0xBE prefix), but UpdateFromArray has already stored
             // the raw 12 bytes — log before the `value < 0` guard.
@@ -1102,11 +1105,11 @@ namespace Azom.Devices
             if ((commandName == "wheel-serial-a" || commandName == "wheel-serial-b")
                 && _drivesTelemetry && deviceId == _deviceManager.WheelDeviceId)
                 _plugin.WheelIdentityResolver?.OnSerialReply();
-            if (commandName == "display-mcu-uid" && _data.DisplayMcuUid.Length > 0)
+            if (commandName == "display-mcu-uid" && display.McuUid.Length > 0)
             {
                 MozaLog.Debug(
-                    $"[AZOM] Display MCU UID ({_data.DisplayMcuUid.Length}B): " +
-                    MozaLog.RedactBytesHex(_data.DisplayMcuUid));
+                    $"[AZOM] {screen} display MCU UID ({display.McuUid.Length}B): " +
+                    MozaLog.RedactBytesHex(display.McuUid));
                 // MCU UID alone satisfies IsDisplayDetected — re-trigger the
                 // deferred telemetry start (empty-model-name wheels rely on it).
                 NoteDisplayIdentityReady();
@@ -1518,20 +1521,17 @@ namespace Azom.Devices
                     break;
 
                 case "display-model-name":
-                    if (!string.IsNullOrEmpty(_data.DisplayModelName))
+                    if (!string.IsNullOrEmpty(display.ModelName))
                     {
-                        DebugIdentity("display-model", $"[AZOM] Display model: {_data.DisplayModelName}");
+                        DebugIdentity((fromDash ? "dash-" : "") + "display-model", $"[AZOM] {screen} display model: {display.ModelName}");
                         // A known CM2 display identity answered at 0x14 is positive CM2
                         // evidence for the CM1 discriminator (and what un-latches a
-                        // mis-latched CM1). A display WHEEL answers this probe too, hence
-                        // the device-id check; display replies carry the raw (swapped) id.
-                        bool fromBridgedDash =
-                            (deviceId == MozaProtocol.DeviceDash || deviceId == MozaProtocol.DashDeviceIdSwapped)
-                            && _plugin.IsCm2BehindBaseCandidate;
+                        // mis-latched CM1). A display WHEEL answers this probe too.
+                        bool fromBridgedDash = fromDash && _plugin.IsCm2BehindBaseCandidate;
                         if (fromBridgedDash)
                         {
                             _plugin.DualDisplay?.NoteCm2Evidence(
-                                MozaDeviceConstants.IsCm2DisplayModel(_data.DisplayModelName)
+                                MozaDeviceConstants.IsCm2DisplayModel(display.ModelName)
                                     ? global::Azom.Telemetry.Cm2Evidence.DisplayModel
                                     : global::Azom.Telemetry.Cm2Evidence.DisplayReply);
                             // Ends the pre-session classification hold: start the CM2 lane now.
@@ -1549,9 +1549,9 @@ namespace Azom.Devices
                         // LatchDashAsCm1 deleted (any later display re-probe resurrects
                         // the wrong device entry), and the cm2-* meter registers the
                         // re-assert pushes don't exist on a CM1.
-                        if (_plugin.IsCm2BehindBaseCandidate && !_plugin.DashIsCm1)
+                        if (fromBridgedDash && !_plugin.DashIsCm1)
                         {
-                            MozaLog.Info($"[AZOM] Bridged CM2 display confirmed: {_data.DisplayModelName} — re-asserting CM2 meter config");
+                            MozaLog.Info($"[AZOM] Bridged CM2 display confirmed: {display.ModelName} — re-asserting CM2 meter config");
                             if (DeviceDefinitionDeployer.DeployDashboard(_connection.DiscoveredPid))
                                 _plugin.DeviceDefinitionDeployed = true;
                             // Push the CM2 meter LED config (modes/thresholds/colors,
@@ -1565,6 +1565,8 @@ namespace Azom.Devices
                             try { _plugin.HardwareApplier.ApplyDashToHardware(); }
                             catch (Exception ex) { MozaLog.Debug($"[AZOM] CM2-on-base ApplyDashToHardware skipped: {ex.Message}"); }
                         }
+                        // The rest is about the wheel's own screen.
+                        if (fromDash) break;
                         // Re-arm the wedge-recovery one-shot now that we know
                         // a display is responsive — a future wheel hot-swap
                         // that wedges should get its own recovery attempt.
@@ -1577,50 +1579,50 @@ namespace Azom.Devices
                     }
                     break;
                 case "display-hw-version":
-                    if (!string.IsNullOrEmpty(_data.DisplayHwVersion))
+                    if (!string.IsNullOrEmpty(display.HwVersion))
                     {
-                        DebugIdentity("display-hw", $"[AZOM] Display HW: {_data.DisplayHwVersion}");
+                        DebugIdentity((fromDash ? "dash-" : "") + "display-hw", $"[AZOM] {screen} display HW: {display.HwVersion}");
                         // HW version alone satisfies IsDisplayDetected — re-trigger
                         // the deferred start for empty-model-name wheels (W17).
                         NoteDisplayIdentityReady();
                     }
                     break;
                 case "display-sw-version":
-                    if (!string.IsNullOrEmpty(_data.DisplaySwVersion))
+                    if (!string.IsNullOrEmpty(display.SwVersion))
                     {
-                        DebugIdentity("display-fw", $"[AZOM] Display FW: {_data.DisplaySwVersion}");
+                        DebugIdentity((fromDash ? "dash-" : "") + "display-fw", $"[AZOM] {screen} display FW: {display.SwVersion}");
                         // SW version alone satisfies IsDisplayDetected — re-trigger
                         // the deferred start for empty-model-name wheels (W17).
                         NoteDisplayIdentityReady();
                     }
                     break;
                 case "display-serial":
-                    if (!string.IsNullOrEmpty(_data.DisplaySerialNumber))
-                        DebugIdentity("display-serial",
-                            $"[AZOM] Display serial: {MozaLog.RedactId(_data.DisplaySerialNumber)}");
+                    if (!string.IsNullOrEmpty(display.SerialNumber))
+                        DebugIdentity((fromDash ? "dash-" : "") + "display-serial",
+                            $"[AZOM] {screen} display serial: {MozaLog.RedactId(display.SerialNumber)}");
                     break;
                 case "display-presence":
-                    DebugIdentity("display-presence",
-                        $"[AZOM] Display presence/ready: sub_device_count={_data.DisplaySubDeviceCount}");
+                    DebugIdentity((fromDash ? "dash-" : "") + "display-presence",
+                        $"[AZOM] {screen} display presence/ready: sub_device_count={display.SubDeviceCount}");
                     break;
                 case "display-device-presence":
-                    DebugIdentity("display-device-presence",
-                        $"[AZOM] Display device presence byte: 0x{_data.DisplayDevicePresence:X2}");
+                    DebugIdentity((fromDash ? "dash-" : "") + "display-device-presence",
+                        $"[AZOM] {screen} display device presence byte: 0x{display.DevicePresence:X2}");
                     break;
                 case "display-device-type":
-                    if (_data.DisplayDeviceType.Length > 0)
-                        DebugIdentity("display-device-type",
-                            $"[AZOM] Display device type: {BitConverter.ToString(_data.DisplayDeviceType)}");
+                    if (display.DeviceType.Length > 0)
+                        DebugIdentity((fromDash ? "dash-" : "") + "display-device-type",
+                            $"[AZOM] {screen} display device type: {BitConverter.ToString(display.DeviceType)}");
                     break;
                 case "display-capabilities":
-                    if (_data.DisplayCapabilities.Length > 0)
-                        DebugIdentity("display-capabilities",
-                            $"[AZOM] Display capabilities: {BitConverter.ToString(_data.DisplayCapabilities)}");
+                    if (display.Capabilities.Length > 0)
+                        DebugIdentity((fromDash ? "dash-" : "") + "display-capabilities",
+                            $"[AZOM] {screen} display capabilities: {BitConverter.ToString(display.Capabilities)}");
                     break;
                 case "display-identity-11":
-                    if (_data.DisplayIdentity11.Length > 0)
-                        DebugIdentity("display-identity-11",
-                            $"[AZOM] Display identity-11: {BitConverter.ToString(_data.DisplayIdentity11)}");
+                    if (display.Identity11.Length > 0)
+                        DebugIdentity((fromDash ? "dash-" : "") + "display-identity-11",
+                            $"[AZOM] {screen} display identity-11: {BitConverter.ToString(display.Identity11)}");
                     break;
                 case "display-mcu-uid":
                     // Already logged before the value<0 guard at the top.

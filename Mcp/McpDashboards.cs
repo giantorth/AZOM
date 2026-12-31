@@ -553,7 +553,11 @@ namespace Azom.Mcp
             var (bytes, folder) = Bytes(name);
             var doc = DashboardDocument.Parse(ShareBundleFormat.DecodeText(bytes));
             var display = DashboardDisplayInfo.FromMzdash(doc.Root);
-            if (display.FitFor(screen.Product) == DisplayFit.Incompatible)
+            var fit = display.FitFor(screen.Product);
+            DisplayCanvasMap.Resolve(screen.Product, out bool known);
+            if (fit == DisplayFit.Unknown && !known)
+                throw new McpToolException("AZOM can't tell which screen this is, so it can't check that the dashboard fits. Nothing was sent. Try again in a few seconds; the user can also upload it on the Dashboard tab.");
+            if (fit == DisplayFit.Incompatible)
                 throw new McpToolException($"'{name}' is {display.Width}x{display.Height}{(display.Shape.Length > 0 ? " " + display.Shape : "")} and doesn't fit the {screen.Name}. Nothing was sent.");
             if (doc.Count > DashboardDocument.MaxElements)
                 throw new McpToolException($"'{name}' has {doc.Count} elements. The most a wheel is known to run is {DashboardDocument.MaxElements}: more can lock it up. Nothing was sent.");

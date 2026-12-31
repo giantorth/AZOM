@@ -137,7 +137,9 @@ namespace Azom.Sdk
 
             byte[] baseUid = _data.BaseMcuUid ?? Array.Empty<byte>();
             byte[] wheelUid = _data.WheelMcuUid ?? Array.Empty<byte>();
-            byte[] displayUid = _data.DisplayMcuUid ?? Array.Empty<byte>();
+            // The wheel's screen; a dash stands in when the wheel has none.
+            var display = _data.WheelDisplay.McuUid.Length > 0 ? _data.WheelDisplay : _data.DashDisplay;
+            byte[] displayUid = display.McuUid;
 
             bool haveBase = baseUid.Length > 0;
             bool haveWheel = wheelUid.Length > 0;
@@ -227,11 +229,9 @@ namespace Azom.Sdk
             if (haveDisplay)
             {
                 string displayId = DeriveDeviceId(displayUid);
-                string displayHw = _data.DisplayHwVersion ?? string.Empty;
-                string displayApp = _data.DisplaySwVersion ?? string.Empty;
-                string displayName = string.IsNullOrEmpty(_data.DisplayModelName)
-                    ? string.Empty
-                    : _data.DisplayModelName;
+                string displayHw = display.HwVersion;
+                string displayApp = display.SwVersion;
+                string displayName = display.ModelName;
 
                 list.Add(new DeviceManifest(
                     appVersion:      displayApp,

@@ -715,7 +715,9 @@ namespace Azom.Telemetry.Lifecycle
             // "DisplayDetected: sender=False probe=True" while the identity
             // block plainly showed "W17 Display" — and this parked a wheel that
             // has a screen, blaming a hardware trait rather than the race.
-            if (AzomPlugin.Instance?.IsDisplayDetected == true) return;
+            // A CM2's sender has the dash's identity as its corroborating source.
+            var plugin = AzomPlugin.Instance;
+            if (plugin?.IsDisplayDetected == true || plugin?.Data?.DashDisplay.Answered == true) return;
             _s09ScreenlessParked = true;
             _sender.Recovery.Park(
                 $"Screenless wheel — no display sub-device after {S09RetryMaxRounds} sess=0x09 rounds; " +

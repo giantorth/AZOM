@@ -386,13 +386,15 @@ namespace Azom
         /// <summary>Where the dashboard library comes from.</summary>
         internal readonly struct DashboardLibrarySources
         {
-            public DashboardLibrarySources(string? studio, string? pitHouseWheel,
-                bool wheelConnected, bool displayKnown, string? shared, string custom)
+            public DashboardLibrarySources(string? studio, string? pitHouseWheel, string? pitHouseDash,
+                bool wheelConnected, bool displayKnown, bool dashKnown, string? shared, string custom)
             {
                 Studio = studio;
                 PitHouseWheel = pitHouseWheel;
+                PitHouseDash = pitHouseDash;
                 WheelConnected = wheelConnected;
                 DisplayKnown = displayKnown;
+                DashKnown = dashKnown;
                 Shared = shared;
                 Custom = custom;
             }
@@ -402,8 +404,11 @@ namespace Azom
             /// <summary>PitHouse's synced copy for the connected wheel's display; null
             /// when the display UID is unknown or PitHouse never synced it.</summary>
             public string? PitHouseWheel { get; }
+            /// <summary>The same for a connected CM2.</summary>
+            public string? PitHouseDash { get; }
             public bool WheelConnected { get; }
             public bool DisplayKnown { get; }
+            public bool DashKnown { get; }
             /// <summary><see cref="SharedDashboardsFolder"/>; null until the first import creates it.</summary>
             public string? Shared { get; }
             /// <summary>The user's folder; "" when unset or the same as an automatic source.</summary>
@@ -417,7 +422,7 @@ namespace Azom
             LocalDataFolder, "SharedDashboards");
 
         /// <summary>
-        /// Studio's projectRoot, PitHouse's copy for the connected wheel and the
+        /// Studio's projectRoot, PitHouse's copies for the connected screens and the
         /// imported shared dashboards are automatic — neither of the first two is a
         /// superset of the other. The custom folder is an optional extra.
         /// </summary>
@@ -427,17 +432,17 @@ namespace Azom
             string? studio = UI.DashboardStudioLauncher.ResolveProjectRoot();
             // PitHouse names the folder after the display sub-device's MCU UID
             // (wrapped 0xC3/0x71 0x86 reply), not the wheel's own.
-            byte[] uid = Data?.DisplayMcuUid ?? Array.Empty<byte>();
-            bool displayKnown = uid.Length == 12;
-            string? wheel = displayKnown
+            static string? SyncFolder(byte[]? uid) => uid?.Length == 12
                 ? UI.DashboardStudioLauncher.ResolveWheelSyncFolder(Devices.Ui.WheelUiHelpers.UidToHex(uid))
                 : null;
+            byte[]? wheelUid = Data?.WheelDisplay.McuUid, dashUid = Data?.DashDisplay.McuUid;
+            string? wheel = SyncFolder(wheelUid), dash = SyncFolder(dashUid);
             bool wheelConnected = DetectionState.NewWheelDetected || DetectionState.OldWheelDetected;
             string sharedPath = SharedDashboardsFolder;
             string? shared = System.IO.Directory.Exists(sharedPath) ? sharedPath : null;
             string custom = configuredFolder ?? ActiveTelemetryMzdashFolder ?? "";
-            if (SameFolder(custom, studio) || SameFolder(custom, wheel) || SameFolder(custom, sharedPath)) custom = "";
-            return new DashboardLibrarySources(studio, wheel, wheelConnected, displayKnown, shared, custom);
+            if (SameFolder(custom, studio) || SameFolder(custom, wheel) || SameFolder(custom, dash) || SameFolder(custom, sharedPath)) custom = "";
+            return new DashboardLibrarySources(studio, wheel, dash, wheelConnected, wheelUid?.Length == 12, dashUid?.Length == 12, shared, custom);
         }
 
         /// <summary>True when <paramref name="path"/> is already scanned automatically.</summary>
@@ -445,6 +450,7 @@ namespace Azom
         {
             var s = GetDashboardLibrarySources("");
             return SameFolder(path, s.Studio) || SameFolder(path, s.PitHouseWheel)
+                || SameFolder(path, s.PitHouseDash)
                 || SameFolder(path, SharedDashboardsFolder);
         }
 
@@ -507,14 +513,14 @@ namespace Azom
         }
 
         /// <summary>Every folder <see cref="ReloadDashboardLibrary"/> scans, in scan
-        /// order: later folders win on a duplicate name, so PitHouse's synced copy
-        /// yields to Studio's editable one, an imported shared dashboard wins over
+        /// order: later folders win on a duplicate name, so PitHouse's synced copies
+        /// (the wheel's, then the CM2's) yield to Studio's editable one, an imported shared dashboard wins over
         /// both, and the custom folder wins over everything.</summary>
         internal IReadOnlyList<string> DashboardLibraryFolders(string? configuredFolder = null)
         {
             var s = GetDashboardLibrarySources(configuredFolder);
-            var result = new List<string>(4);
-            foreach (var f in new[] { s.PitHouseWheel, s.Studio, s.Shared, s.Custom })
+            var result = new List<string>(5);
+            foreach (var f in new[] { s.PitHouseWheel, s.PitHouseDash, s.Studio, s.Shared, s.Custom })
                 if (!string.IsNullOrEmpty(f) && !result.Any(p => SameFolder(p, f)))
                     result.Add(f!);
             return result;
@@ -915,10 +921,7 @@ namespace Azom
         /// Accepts any populated identity field — some wheels (e.g. W17) return an
         /// empty model-name string but populate HW/SW/MCU UID.</summary>
         internal bool IsDisplayDetected =>
-            !string.IsNullOrEmpty(_data?.DisplayModelName)
-            || !string.IsNullOrEmpty(_data?.DisplayHwVersion)
-            || !string.IsNullOrEmpty(_data?.DisplaySwVersion)
-            || (_data?.DisplayMcuUid?.Length ?? 0) > 0
+            (_data?.WheelDisplay.Answered ?? false)
             || (_telemetrySender?.DisplayDetected ?? false);
 
         // UtcTicks at which the wheel was first detected (wheel-telemetry-mode or
@@ -978,23 +981,13 @@ namespace Azom
             bool? hasDisplay = WheelModelInfo?.HasDisplay;
             if (hasDisplay == false) return false;   // known no-display: never
             if (hasDisplay == true)  return true;    // known display: don't wait for probe
-            // Unknown model: trust the display probe — EXCEPT when a bus CM2 is present.
-            // That CM2's own display-identity probe (sent to 0x14) populates the SAME
-            // _data.Display* fields IsDisplayDetected reads, falsely implying the WHEEL
-            // has a screen. Treat an unknown wheel + bus CM2 as screenless: the CM2 is
-            // the display (driven by _cm2Sender at 0x14), and the main sender stays idle
-            // rather than co-reside on 0x17 with SharesConnection=false (whose Stop()
-            // would FlushPendingWrites and blank the CM2). A real display wheel resolves
-            // HasDisplay==true above. (A USB CM2 is on its own pipe and doesn't
-            // contaminate _data.Display*, so it's excluded here.)
-            if (IsCm2Present && !DashboardUsbConnected) return false;
-            return IsDisplayDetected;                // unknown model, no bus CM2: trust the probe
+            return IsDisplayDetected;                // unknown model: trust the wheel's own probe reply
         }
 
-        /// <summary>Display sub-device model name (e.g. "W18 Display"), or empty.</summary>
+        /// <summary>The wheel screen's model name (e.g. "W18 Display"), or empty.</summary>
         internal string DisplayModelName =>
-            !string.IsNullOrEmpty(_data?.DisplayModelName)
-                ? _data!.DisplayModelName
+            !string.IsNullOrEmpty(_data?.WheelDisplay.ModelName)
+                ? _data!.WheelDisplay.ModelName
                 : (_telemetrySender?.DisplayModelName ?? "");
         internal MozaProfileStore ProfileStore => _settings?.ProfileStore!;
 

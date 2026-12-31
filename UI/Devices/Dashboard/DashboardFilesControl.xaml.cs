@@ -415,7 +415,7 @@ namespace Azom.Devices.Ui
             var det = _plugin.DetectionState;
             string folders = (_plugin.LoadedLibraryFolders ?? "") + "|"
                 + (det.NewWheelDetected || det.OldWheelDetected) + "|"
-                + WheelUiHelpers.UidToHex(_plugin.Data?.DisplayMcuUid ?? Array.Empty<byte>()) + "|"
+                + WheelUiHelpers.UidToHex((IsCm2Target ? _plugin.Data?.DashDisplay : _plugin.Data?.WheelDisplay)?.McuUid ?? Array.Empty<byte>()) + "|"
                 + AzomPlugin.IsStreamerMode;
             if (folders == _shownLibraryFolders) return;
             _shownLibraryFolders = folders;
@@ -478,9 +478,10 @@ namespace Azom.Devices.Ui
             if (_plugin == null) return;
             var s = _plugin.GetDashboardLibrarySources();
             FolderStudioText.Text = s.Studio ?? Strings.Status_DashFolderNotFound;
-            FolderPitHouseText.Text = s.PitHouseWheel != null ? ScreenPath(s.PitHouseWheel)
-                : s.DisplayKnown ? Strings.Status_DashFolderNoWheelCopy
-                : s.WheelConnected ? Strings.Status_DashFolderNoDisplay
+            string? synced = IsCm2Target ? s.PitHouseDash : s.PitHouseWheel;
+            FolderPitHouseText.Text = synced != null ? ScreenPath(synced)
+                : (IsCm2Target ? s.DashKnown : s.DisplayKnown) ? Strings.Status_DashFolderNoWheelCopy
+                : (IsCm2Target ? _plugin.IsDashDetected : s.WheelConnected) ? Strings.Status_DashFolderNoDisplay
                 : Strings.Status_DashFolderWheelNotConnected;
             FolderSharedText.Text = s.Shared ?? Strings.Status_DashFolderNone;
             bool hasCustom = s.Custom.Length > 0;

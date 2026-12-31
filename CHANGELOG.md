@@ -79,6 +79,8 @@ All notable changes to the AZOM plugin are documented here.
 
 - **Converted SimHub dashboards look right on the wheel;** they fill the ESSENZA SCV12 screen, formula-driven positions and sizes are scaled, embedded images, groups and on/off images are kept, and text and thin borders stay readable.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is detected at startup.
+- **A wheel screen is no longer mistaken for a CM2 connected with it;** its size, PitHouse dashboards and the AI upload check are its own.
+- **Bug reports hide the serial numbers of both screens;** with a CM2 connected, the wheel screen's could stay readable in the capture.
 - **Changing page right after a dashboard switch sticks;** the wheel was sent back to page 1 for a few seconds.
 - **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone.
 - **Truck dashboards with the rest stop timer send its value in a format the wheel accepts;** the old one could freeze speed, RPM and lamps.

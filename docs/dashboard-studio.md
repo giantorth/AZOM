@@ -75,13 +75,13 @@ only there; PitHouse's per-wheel tree holds whatever was synced to that specific
 including dashboards that were never in the local project set. The per-wheel folder is named
 after the wheel's **display sub-device** MCU UID, not the wheel's own: the folder
 `8ae5d086b2fcad7486dbe208` matches the wrapped reply `c3 71 86 8a e5 d0 86 b2 fc ad 74 86 db e2
-08` (`display-mcu-uid`, `MozaData.DisplayMcuUid`), while the same wheel's direct `0x86` reply
+08` (`display-mcu-uid`, `MozaData.WheelDisplay.McuUid`), while the same wheel's direct `0x86` reply
 is a different UID. The library reloads when the display UID arrives after the post-detection
 load. The display re-probe stops at the first identity field, so a lost UID reply is re-asked
 alone (`SendDisplayUidProbe`) every poll tick, up to 12 times per wheel session. One optional **custom folder** per wheel page is scanned
 on top. `AzomPlugin.DashboardLibraryFolders()` composes the list and
 `DashboardCache.LoadFromFolders(...)` scans it with **later folders winning** on a duplicate
-profile name: PitHouse's synced copy, then Studio's editable one, then the custom folder. The
+profile name: PitHouse's synced copy for the wheel, then the one for a connected CM2, then Studio's editable one, then the custom folder. The
 Dashboard files card's Library folders panel shows each source on its own row, in that scan order; the custom row has Set folder
 and Clear, and a custom pick equal to an automatic folder is not stored.
 

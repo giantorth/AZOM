@@ -13,13 +13,14 @@ namespace Azom.UI.DashboardShare
     {
         // The display's own hardware string names its family: "RS21-W17-HW RGB-DU-V11".
         private static readonly Regex s_hwFamily = new Regex(@"\bRS21-(W\d{2})-", RegexOptions.CultureInvariant);
+        private static readonly Regex s_wheelFamily = new Regex(@"^W\d{2}", RegexOptions.CultureInvariant);
         private static readonly Regex s_bracketed = new Regex(@"\[([^\]]+)\]", RegexOptions.CultureInvariant);
 
         /// <summary>
         /// The <c>productType</c> of the display this page drives, or null when none is
         /// connected or it can't be named. The wheel reports its display's model name
-        /// ("W17 Display"); some wheels leave it empty but still report the hardware
-        /// string. The CM2 is always the S09 display.
+        /// ("W17 Display"); some wheels leave it empty, so the wheel's own model and then the
+        /// display's hardware string stand in. The CM2 is always the S09 display.
         /// </summary>
         internal static string? ConnectedProductType(AzomPlugin plugin, bool cm2)
         {
@@ -34,7 +35,10 @@ namespace Azom.UI.DashboardShare
             if (plugin.TelemetrySender == null || !plugin.IsDisplayDetected) return null;
             string model = plugin.DisplayModelName?.Trim() ?? "";
             if (IsKnown(model)) return model;
-            var hw = s_hwFamily.Match(plugin.Data?.DisplayHwVersion ?? "");
+            // Before the hardware string: a KS Pro's (W18) display says "RS21-W17-HW".
+            var wheel = s_wheelFamily.Match(plugin.Data?.WheelModelName ?? "");
+            if (wheel.Success && IsKnown(wheel.Value + " Display")) return wheel.Value + " Display";
+            var hw = s_hwFamily.Match(plugin.Data?.WheelDisplay.HwVersion ?? "");
             if (hw.Success)
             {
                 string fromHw = hw.Groups[1].Value + " Display";

@@ -419,11 +419,9 @@ namespace Azom.Devices.Led
             var d = p?.Data;
             if (p == null || d == null) return "";
             var wheel = d.WheelFwVersionText;
-            // Display* fields are shared with a CM2 probe, so only claim them for a
-            // wheel that can have a screen.
-            if (p.WheelModelInfo?.HasDisplay == false || d.DisplayDeviceType.Length < 4)
+            if (p.WheelModelInfo?.HasDisplay == false || d.WheelDisplay.DeviceType.Length < 4)
                 return wheel;
-            return $"{wheel} (display {d.DisplayFwVersionText})";
+            return $"{wheel} (display {MozaData.FormatFwVersion(d.WheelDisplay.DeviceType)})";
         }
 
 

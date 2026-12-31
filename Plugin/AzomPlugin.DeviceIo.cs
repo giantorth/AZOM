@@ -174,6 +174,7 @@ namespace Azom
                 DetectionState.ClearPeripheralsOwnedBy(null);
                 // A rim reset keeps a standalone-USB dash; a release drops it too.
                 DetectionState.DashDetected = false;
+                _data.DashDisplay.Clear();
                 DetectionState.Ab9Detected = false;
             });
             MozaLog.Info("[AZOM] Devices released");

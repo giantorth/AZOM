@@ -713,6 +713,7 @@ namespace Azom
                     {
                         MozaLog.Debug($"[AZOM] Bridged dash at 0x14 not responding ({misses} misses) — clearing dash detection");
                         DetectionState.DashDetected = false;
+                        _data.DashDisplay.Clear();
                         DetectionState.ResetDashPollMisses();
                     }
                 }
@@ -764,7 +765,7 @@ namespace Azom
             // dashboard folder: re-ask it alone, capped like a tracked read.
             else if (DetectionState.NewWheelDetected
                 && IsDisplayDetected
-                && _data.DisplayMcuUid.Length == 0
+                && _data.WheelDisplay.McuUid.Length == 0
                 && WheelModelInfo != null
                 && WheelModelInfo.HasDisplay != false
                 && _displayUidProbeTries < DisplayUidProbeMaxTries)

@@ -243,11 +243,13 @@ namespace Azom
             DetectionState.ResetWheel();
             if (preserveDash)
                 DetectionState.DashDetected = true;
+            else
+                _data.DashDisplay.Clear();
             WheelModelInfo = null;
             _data.ClearWheelIdentity();
             _wheelIdentityResolver?.Reset();
             ResetWheelLedBrightness();
-            // ClearWheelIdentity above blanks _data.Display* fields, but
+            // ClearWheelIdentity above blanks _data.WheelDisplay, but
             // TelemetrySender keeps its own _displayDetected / _displayModelName
             // latch (see SetDisplayDetected) — clear that too so the next
             // wheel's StartTelemetryIfReady display gate doesn't read stale

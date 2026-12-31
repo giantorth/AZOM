@@ -1,4 +1,5 @@
 using System;
+using Azom.Devices;
 using Azom.Devices.Led;
 
 namespace Azom
@@ -107,18 +108,10 @@ namespace Azom
         public byte[] WheelIdentity11 = System.Array.Empty<byte>();    // from 0x11 cmd=04 reply
         public volatile int WheelDevicePresence;                       // from 0x02 reply first byte (protocol ver?)
 
-        // Display sub-device identity (populated by Plugin.SendDisplayProbe responses).
-        // Display hangs off group 0x43 wrapper and has its own identity separate from wheel.
-        public volatile string DisplayModelName = "";
-        public volatile string DisplayHwVersion = "";
-        public volatile string DisplaySwVersion = "";
-        public volatile string DisplaySerialNumber = "";
-        public volatile int DisplaySubDeviceCount;
-        public volatile int DisplayDevicePresence;
-        public byte[] DisplayMcuUid = System.Array.Empty<byte>();
-        public byte[] DisplayDeviceType = System.Array.Empty<byte>();
-        public byte[] DisplayCapabilities = System.Array.Empty<byte>();
-        public byte[] DisplayIdentity11 = System.Array.Empty<byte>();
+        /// <summary>The wheel's own screen.</summary>
+        public readonly DisplayIdentity WheelDisplay = new DisplayIdentity();
+        /// <summary>A CM2 dash, bridged or on its own USB. Outlives a rim swap.</summary>
+        public readonly DisplayIdentity DashDisplay = new DisplayIdentity();
         private volatile string _serialPartA = "";
         private volatile string _serialPartB = "";
         private volatile bool _serialPartAReceived;
@@ -147,11 +140,13 @@ namespace Azom
                     list.Add(System.Text.Encoding.ASCII.GetBytes(s));
             }
             AddBytes(WheelMcuUid);
-            AddBytes(DisplayMcuUid);
+            AddBytes(WheelDisplay.McuUid);
+            AddBytes(DashDisplay.McuUid);
             AddBytes(BaseMcuUid);
             AddAscii(_serialPartA);
             AddAscii(_serialPartB);
-            AddAscii(DisplaySerialNumber);
+            AddAscii(WheelDisplay.SerialNumber);
+            AddAscii(DashDisplay.SerialNumber);
             return list;
         }
 
@@ -763,12 +758,9 @@ namespace Azom
         /// <summary>Wheel firmware from its group-0x04 reply (<see cref="WheelDeviceType"/>).</summary>
         public string WheelFwVersionText => FormatFwVersion(WheelDeviceType);
 
-        /// <summary>Display sub-device firmware from its 0x43-wrapped group-0x04 reply.</summary>
-        public string DisplayFwVersionText => FormatFwVersion(DisplayDeviceType);
-
         // Group-0x04 replies share the base's wire order [major, minor, build, patch];
         // MOZA shows major.minor.patch.build.
-        private static string FormatFwVersion(byte[]? b) =>
+        internal static string FormatFwVersion(byte[]? b) =>
             b == null || b.Length < 4 ? "unknown" : $"{b[0]}.{b[1]}.{b[3]}.{b[2]}";
 
         /// <summary>Group-0x04 reply <paramref name="v"/> is at least a.b.c.d in
@@ -1155,6 +1147,9 @@ namespace Azom
         /// reply and the full value of a float one.</summary>
         public void UpdateFromResponse(in Azom.Protocol.ParsedResponse r)
         {
+            if (r.ArrayValue != null
+                && (DisplayIdentity.IsDash(r.DeviceId) ? DashDisplay : WheelDisplay).TryUpdate(r.Name, r.ArrayValue))
+                return;
             UpdateFromCommand(r.Name, r.IntValue);
             if (r.ArrayValue != null) UpdateFromArray(r.Name, r.ArrayValue);
             if (r.FloatValue is float f) UpdateFromFloat(r.Name, f);
@@ -1641,47 +1636,6 @@ namespace Azom
             {
                 WheelIdentity11 = (byte[])data.Clone();
             }
-            // Display sub-device responses
-            else if (commandName == "display-model-name")
-            {
-                DisplayModelName = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-hw-version")
-            {
-                DisplayHwVersion = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-sw-version")
-            {
-                DisplaySwVersion = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-serial")
-            {
-                DisplaySerialNumber = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-presence")
-            {
-                if (data.Length >= 1) DisplaySubDeviceCount = data[0];
-            }
-            else if (commandName == "display-device-presence")
-            {
-                if (data.Length >= 1) DisplayDevicePresence = data[0];
-            }
-            else if (commandName == "display-mcu-uid")
-            {
-                DisplayMcuUid = (byte[])data.Clone();
-            }
-            else if (commandName == "display-device-type")
-            {
-                DisplayDeviceType = (byte[])data.Clone();
-            }
-            else if (commandName == "display-capabilities")
-            {
-                DisplayCapabilities = (byte[])data.Clone();
-            }
-            else if (commandName == "display-identity-11")
-            {
-                DisplayIdentity11 = (byte[])data.Clone();
-            }
         }
 
         public void ClearWheelIdentity()
@@ -1714,16 +1668,7 @@ namespace Azom
             WheelFwVersionProbeRetries = 0;
             WheelCapabilities = System.Array.Empty<byte>();
             WheelIdentity11 = System.Array.Empty<byte>();
-            DisplayModelName = "";
-            DisplayHwVersion = "";
-            DisplaySwVersion = "";
-            DisplaySerialNumber = "";
-            DisplaySubDeviceCount = 0;
-            DisplayDevicePresence = 0;
-            DisplayMcuUid = System.Array.Empty<byte>();
-            DisplayDeviceType = System.Array.Empty<byte>();
-            DisplayCapabilities = System.Array.Empty<byte>();
-            DisplayIdentity11 = System.Array.Empty<byte>();
+            WheelDisplay.Clear();
             // Base identity is NOT cleared here — see ClearBaseIdentity. This reset
             // fires on rim hot-swaps and presence misses, where the base is still
             // attached; blanking base identity there empties the SDK DeviceCatalog

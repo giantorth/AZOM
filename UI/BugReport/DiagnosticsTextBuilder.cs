@@ -1081,22 +1081,22 @@ namespace Azom.UI
             return sb.ToString();
         }
 
-        public static string BuildDisplayIdentity(MozaData d, bool maskIds = false)
+        public static string BuildDisplayIdentity(DisplayIdentity d, bool maskIds = false)
         {
-            if (string.IsNullOrEmpty(d.DisplayModelName) && d.DisplayMcuUid.Length == 0)
+            if (!d.Answered)
                 return "(display sub-device not probed or not present)";
             var sb = new StringBuilder();
-            sb.AppendLine($"Model:          {Blank(d.DisplayModelName)}");
-            sb.AppendLine($"FW (sw):        {Blank(d.DisplaySwVersion)}");
-            sb.AppendLine($"FW (numeric):   {d.DisplayFwVersionText}");
-            sb.AppendLine($"HW version:     {Blank(d.DisplayHwVersion)}");
-            sb.AppendLine($"Serial:         {Redact(d.DisplaySerialNumber, maskIds)}");
-            sb.AppendLine($"Sub-devices:    {d.DisplaySubDeviceCount}");
-            sb.AppendLine($"Device presence:0x{d.DisplayDevicePresence:X2}");
-            sb.AppendLine($"Device type:    {Hex(d.DisplayDeviceType)}");
-            sb.AppendLine($"Capabilities:   {Hex(d.DisplayCapabilities)}");
-            sb.AppendLine($"MCU UID:        {RedactBytes(d.DisplayMcuUid, maskIds)}");
-            sb.Append    ($"Identity-11:    {Hex(d.DisplayIdentity11)}");
+            sb.AppendLine($"Model:          {Blank(d.ModelName)}");
+            sb.AppendLine($"FW (sw):        {Blank(d.SwVersion)}");
+            sb.AppendLine($"FW (numeric):   {MozaData.FormatFwVersion(d.DeviceType)}");
+            sb.AppendLine($"HW version:     {Blank(d.HwVersion)}");
+            sb.AppendLine($"Serial:         {Redact(d.SerialNumber, maskIds)}");
+            sb.AppendLine($"Sub-devices:    {d.SubDeviceCount}");
+            sb.AppendLine($"Device presence:0x{d.DevicePresence:X2}");
+            sb.AppendLine($"Device type:    {Hex(d.DeviceType)}");
+            sb.AppendLine($"Capabilities:   {Hex(d.Capabilities)}");
+            sb.AppendLine($"MCU UID:        {RedactBytes(d.McuUid, maskIds)}");
+            sb.Append    ($"Identity-11:    {Hex(d.Identity11)}");
             return sb.ToString();
         }
 

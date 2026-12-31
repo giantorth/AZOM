@@ -101,6 +101,7 @@ namespace Azom
             if (IsShuttingDown) return;
             _dualDisplay?.OnConnectionLost(_dashboardManager?.Connection);
             DetectionState.DashDetected = false;
+            _data.DashDisplay.Clear();
             _data.IsDashboardConnected = false;
             // Same reasoning as OnSerialDisconnected: pending reads for a port
             // that's gone will never be answered, and their sunsets must not
