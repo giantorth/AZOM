@@ -122,7 +122,7 @@ namespace Azom.Mcp
             => t is JValue v && (v.Type == JTokenType.Float || v.Type == JTokenType.Integer)
                 ? Math.Round((double)v, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "?";
 
-        private static string NameOf(string type, string path) => DashboardElements.Properties(type).FirstOrDefault(p => p.Bound == path)?.Name ?? path;
+        internal static string NameOf(string type, string path) => DashboardElements.Properties(type).FirstOrDefault(p => p.Bound == path)?.Name ?? path;
 
         /// <summary>An element in the form edit_dashboard takes: only what differs from a new one.</summary>
         internal static JObject Read(JObject node, bool children)
@@ -380,7 +380,7 @@ namespace Azom.Mcp
         }
 
         /// <summary>What is at a path that may be set, in the element or in a new one of its type.</summary>
-        private static JToken? Leaf(JObject node, JObject? like, string path)
+        internal static JToken? Leaf(JObject node, JObject? like, string path)
         {
             if (path.IndexOf('.') < 0 || s_skipped.Contains(path.Split('.')[0]) || path.Any(ch => !char.IsLetterOrDigit(ch) && ch != '.' && ch != '_')) return null;
             var now = At(like, path) ?? At(node, path);
@@ -394,7 +394,7 @@ namespace Azom.Mcp
             return t;
         }
 
-        private static void Put(JObject node, JObject? like, string path, JToken value)
+        internal static void Put(JObject node, JObject? like, string path, JToken value)
         {
             var parts = path.Split('.');
             var at = node;

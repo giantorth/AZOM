@@ -27,7 +27,7 @@ Colours are "#RRGGBB" or "#AARRGGBB" (transparency first), or "transparent". A b
 
 ## Types
 
-**Text**: text, font, size, weight (100 to 900), color, align (left, center, right), valign (top, middle, bottom), wrap. Fonts: Lato, Roboto, Montserrat, Aileron, League Gothic, Furore, Big John, FRIZON, Genuine, 0Arame, Manrope3, Alibaba PuHuiTi, Source Han Sans CN, Alimama ShuHeiTi, DOUYU Font, Fontquan-XinYilogoTi. There are no others.
+**Text**: text, font, size, weight (100 to 900), color, align (left, center, right), valign (top, middle, bottom), wrap. Fonts: Lato, Roboto, Montserrat, Aileron, League Gothic, Furore, Big John, FRIZON, Genuine, 0Arame, Manrope3, Alibaba PuHuiTi, Source Han Sans CN, Alimama ShuHeiTi, DOUYU Font, Fontquan-XinYilogoTi. There are no others. `list_fonts` has their files.
 
 **Rectangle**: only the common properties. A line is a thin one.
 
@@ -81,7 +81,7 @@ A channel of type float needs one: raw shows all its decimals. Anything else goe
 
 - It is one expression. For more, use a function that runs at once: (() => { var a = ...; return a; })()
 - Arrow functions, template strings and Math work. ?. and ?? don't.
-- A mistake isn't reported anywhere: the element just doesn't change. So keep it simple, and check the names with `find_channels`.
+- The screen doesn't report a mistake: the element just doesn't change. `test_dashboard` does: it runs every binding twice and lists those that fail or give the wrong kind of value. It runs them in SimHub's JavaScript engine, not the screen's own.
 - _data is an object that keeps its values between runs, for each binding.
 - v1/preset/TimeStamp is the screen's own clock in milliseconds, for "this long after that".
 - A game that doesn't give a value usually leaves 0. Think about what the element shows then.

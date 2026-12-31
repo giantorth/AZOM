@@ -16,4 +16,6 @@ Start with `get_status`.
 
 **A dashboard shows no values.** See the `dashboards` guide.
 
+**A dashboard lags, freezes or stays blank.** `read_screen_log` has the errors from the screen's own log and what they mean. `test_dashboard` finds bindings that fail.
+
 **Everything else.** The user can send a report from AZOM's Help tab; the online guide "Diagnostics & Bug Reports" shows how. Never ask for the report's content or for serial numbers.

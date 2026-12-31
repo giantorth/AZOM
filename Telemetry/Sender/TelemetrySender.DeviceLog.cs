@@ -109,11 +109,16 @@ namespace Azom.Telemetry
             }
         }
 
+        /// <summary>Make the next pull due now. It goes out with the next tick.</summary>
+        internal void PullDeviceLogNow() => System.Threading.Interlocked.Exchange(ref _deviceLogNextPullUtcTicks, 0);
+
+        internal int DeviceLogPayloads => System.Threading.Interlocked.CompareExchange(ref _deviceLogPayloadsReceived, 0, 0);
+
         /// <summary>Whether the device-log pull is on. Gates BOTH directions —
         /// with it off the inbound reassembler must not run either, or the
         /// plugin still buffers + scans every catalog-session chunk and still
         /// files device log text into bug-report bundles.</summary>
-        private static bool DeviceLogPullEnabled
+        internal static bool DeviceLogPullEnabled
             => AzomPlugin.Instance?.Settings?.EnableDeviceLogPull == true;
 
         /// <summary>Feed one inbound session-data chunk to the FF-record
@@ -203,7 +208,7 @@ namespace Azom.Telemetry
         /// <summary>Label recorded against this sender's log lines. A rig can
         /// run a wheel screen and a CM2 dash concurrently, each with its own
         /// logger feeding the shared store.</summary>
-        private string DeviceLogSourceName
+        internal string DeviceLogSourceName
             => IsStandaloneDashboardTarget || TargetDeviceId == MozaProtocol.DeviceDash
                 ? "dash"
                 : "wheel";

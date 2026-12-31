@@ -35,7 +35,7 @@ AZOM answers the first call of an app with the code and what to do with it, and 
 
 | Kind | Names |
 |---|---|
-| Read | `get_status`, `get_guide`, `describe_settings`, `find_properties`, `list_profiles`, `get_profile`, `compare_profiles`, `list_changes`, `list_dashboards`, `read_dashboard`, `find_channels`, `preview_dashboard` |
+| Read | `get_status`, `get_guide`, `describe_settings`, `find_properties`, `list_profiles`, `get_profile`, `compare_profiles`, `list_changes`, `list_dashboards`, `read_dashboard`, `find_channels`, `preview_dashboard`, `test_dashboard`, `list_fonts`, `read_screen_log` |
 | Change | `create_profile`, `rename_profile`, `switch_profile`, `change_settings`, `undo_change`, `create_dashboard`, `edit_dashboard`, `add_dashboard_image`, `restore_dashboard`, `upload_dashboard` |
 | Prompts | `tune_ffb`, `game_profile`, `make_dashboard`, `explain_settings` |
 | Resources | `azom://guide/<topic>`, `azom://online-guides` |
@@ -49,6 +49,10 @@ AZOM answers the first call of an app with the code and what to do with it, and 
 - `add_dashboard_image` takes a PNG or JPEG as a path on the PC or as base64 and stores it in the dashboard's `Resource/MD5`, named by its hash. A path has to be in one of the dashboard library's folders (`DashboardLibraryFolders`: Pit House's copy for the wheel, Studio's projects, the shared dashboards, the custom folder) or below; `list_dashboards` gives them as `image_folders`, under Wine as unix paths. Anything else is refused without looking whether it exists, and network paths always, since opening one sends the Windows sign-in to that server. It refuses incomplete files, more than 4 MB, and more than three times the dashboard's width or height (the largest image seen on a wheel is 2340x744 on 780x248). As base64 the 2 MB limit on a request comes first.
 - The last 30 versions are in `%LOCALAPPDATA%\MozaSimHubPlugin\DashboardVersions\<name>`, for `restore_dashboard`.
 - `preview_dashboard` returns the pages as PNG, rendered by Dashboard Studio ([dashboard-studio.md](dashboard-studio.md)); it needs Pit House.
+- `test_dashboard` takes `values` (channel to value). Studio doesn't run bindings, so `DashboardRun` runs them first, puts the results in a copy and has that drawn. It lists bindings that fail, give nothing or give the wrong type, and works without Pit House, then without pictures. It uses SimHub's Jint with limits of its own (250 ms per binding, 5 s in all, recursion, array size): SimHub's `JsEngine` has none, and an endless recursion would end SimHub. The package is only compiled against; `SimHubsEngine` accepts another version of it in SimHub.
+- `find_channels` and `find_properties` give a unit where it is certain (`PropertyUnits`): from SimHub's own unit properties, the property's name, or the truck games' SDK header. The unit belongs to the property that feeds a channel, not to the channel, since that can be mapped to something else.
+- `list_fonts` matches the families a screen has with the files in Pit House's `DashboardFonts` folder, by the names in the files (`FontNames`): the file names differ. For labels drawn into an image.
+- `read_screen_log` pulls the screen's log ([session 0x02](protocol/sessions/session-0x02-ff-init.md)) and gives the errors in it (`DashboardScreenLog`) from the last 15 minutes, or since the last upload if that is shorter ago. It follows the `EnableDeviceLogPull` setting. Serial numbers are masked.
 - `upload_dashboard` refuses a dashboard for another size or outline and more than 817 elements. It waits up to 38 s, then answers with the progress; the next call follows the same upload. It shows the dashboard through the setting `wheel_screen.dashboard` or `dash.dashboard`, so that can be undone. If that dashboard is already showing, the switch is sent again, and the wheel draws the new version (checked on a CS Pro, 2026-12-29).
 - What the AI knows about design and format is in `Resources/McpGuides/dashboard-design.md` and `dashboard-elements.md`. The sizes, fonts and idioms in them come from `tools/mzdash-survey.py` over Pit House's dashboards and the community ones.
 
@@ -74,7 +78,7 @@ Not available over MCP: deleting dashboards on the PC or the device, firmware up
 | `Mcp/McpLifecycleCoordinator.cs` | Start, stop, port choice, retry, for local and web access |
 | `Mcp/McpContent.cs` | The tools, prompts and resources |
 | `Mcp/McpDashboards.cs` | The dashboard tools |
-| `Mcp/Dashboards/` | Reading, editing and checking an mzdash, and the channel list. Host-free |
+| `Mcp/Dashboards/` | Reading, editing, checking and trying out an mzdash, the channel list, units, and the screen's log. Host-free |
 | `Mcp/Protocol/` | HTTP server, the connection to the relay (`McpWebLink`, `RelaySocket`), sign-in by code (`McpSignIn`) and JSON-RPC, for protocol 2026-07-28 and the older versions with a handshake. Host-free |
 | `Mcp/Settings/` | `McpSetting` (one setting: meaning, range, read, write), `McpChanger` (validate, apply, undo), `McpChangeLog`. Host-free |
 | `Mcp/Catalog/` | Every setting that can be read or changed, by area |

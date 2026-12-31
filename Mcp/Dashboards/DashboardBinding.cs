@@ -100,6 +100,14 @@ namespace Azom.Mcp
             return new JObject { ["methods"] = new JArray(value, second), ["type"] = "METHOD_CHAINING" };
         }
 
+        /// <summary>Why a step can't work on the screen, or null.</summary>
+        internal static string? Problem(string js)
+        {
+            try { Check(js.Trim()); }
+            catch (McpToolException ex) { return ex.Message; }
+            return null;
+        }
+
         private static void Check(string js)
         {
             if (s_statement.IsMatch(js)) throw new McpToolException("needs an expression: wrap statements as (() => { … return x; })()");

@@ -234,6 +234,16 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3">
       <Private>false</Private>
     </PackageReference>
+    <!-- Compile against it only: SimHub has it. Another version there is matched by
+         McpDashboards.SimHubsEngine. -->
+    <PackageReference Include="Jint" Version="4.2.2" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Acornima" Version="1.1.1" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!-- By path, without the System.* packages they would bring. -->
+  <ItemGroup>
+    <Reference Include="Jint" HintPath="$(PkgJint)\lib\net462\Jint.dll" Private="false" />
+    <Reference Include="Acornima" HintPath="$(PkgAcornima)\lib\net462\Acornima.dll" Private="false" />
   </ItemGroup>
 
   <!-- Copy output DLL to SimHub folder on build. All localized resources are

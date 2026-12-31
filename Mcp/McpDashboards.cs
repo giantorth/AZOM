@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using Azom.Protocol;
@@ -27,6 +29,7 @@ namespace Azom.Mcp
         private const int MaxVersions = 30, MaxFound = 40, MaxFull = 60;
         // Below the 60 s after which the Claude Desktop extension gives up on an answer.
         private static readonly TimeSpan s_uploadPatience = TimeSpan.FromSeconds(38), s_showPatience = TimeSpan.FromSeconds(12), s_renderPatience = TimeSpan.FromSeconds(50);
+        private static readonly TimeSpan s_logPatience = TimeSpan.FromSeconds(1.2), s_logRecent = TimeSpan.FromMinutes(15);
         // How long a finished upload nobody asked about again counts as the answer.
         private static readonly TimeSpan s_followed = TimeSpan.FromMinutes(10);
 
@@ -34,6 +37,8 @@ namespace Azom.Mcp
         private static readonly Dictionary<string, (DateTime Time, long Length, Summary Is)> s_seen = new Dictionary<string, (DateTime, long, Summary)>(StringComparer.OrdinalIgnoreCase);
         // SimHub rebuilds the plugin on a game switch, so the last upload per screen is kept here.
         private static readonly Dictionary<string, (TelemetrySender Sender, string Name, string Hash, DateTime Started)> s_uploads = new Dictionary<string, (TelemetrySender, string, string, DateTime)>();
+        // When an upload to a screen last began: what it logged before is about another dashboard.
+        private static readonly Dictionary<string, DateTime> s_renewed = new Dictionary<string, DateTime>();
 
         private readonly AzomPlugin _plugin;
         private readonly McpContent _content;
@@ -85,7 +90,7 @@ namespace Azom.Mcp
             new McpTool
             {
                 Name = "find_channels", Title = "Find dashboard channels",
-                Description = "The values a dashboard can show, by words in the name or meaning, like \"tyre pressure\": range, how often each is sent, where it comes from and its value now.",
+                Description = "The values a dashboard can show, by words in the name or meaning, like \"tyre pressure\": range, how often each is sent, where it comes from, its value now and the unit where it is known.",
                 InputSchema = McpContent.Schema(("search", "string", "Words that all have to match.", true)),
                 Run = a => _content.OnUi(() => FindChannels(McpContent.Needed(a, "search"))),
             },
@@ -133,19 +138,44 @@ namespace Azom.Mcp
             new McpTool
             {
                 Name = "preview_dashboard", Title = "Preview a dashboard", Blocks = true,
-                Description = "A picture of each page, drawn by MOZA's Dashboard Studio. It shows the fixed text, values, colours and visibility of each element, not what drives them. Look at it after every larger edit and before uploading.",
+                Description = "A picture of each page, drawn by MOZA's Dashboard Studio. It shows the fixed text, values, colours and visibility of each element, not what drives them: test_dashboard does that. Look at it after every larger edit.",
                 InputSchema = McpContent.Schema(("name", "string", NameArg, true), ("page", "integer", "Only this page, counted from 1.", false)),
                 Run = a => Preview(McpContent.Needed(a, "name"), Number(a, "page")),
             },
             new McpTool
             {
+                Name = "test_dashboard", Title = "Test a dashboard with values", Blocks = true,
+                Description = "Run what drives the elements on values you give: lists the bindings that fail or give the wrong kind of value, what the others give, and a picture of each page with the outcome. "
+                    + "Do it before uploading, with ordinary values, the widest ones, and each warning on. Nothing is changed or sent.",
+                InputSchema = McpContent.Schema(("name", "string", NameArg, true),
+                    ("values", "object", "Channel to test value, like {\"v1/gameData/SpeedKmh\": 88, \"Gear\": 4}. Channels left out are 0 or empty.", true),
+                    ("page", "integer", "Only a picture of this page, counted from 1.", false)),
+                Run = a => Test(McpContent.Needed(a, "name"), a["values"] as JObject ?? throw new McpToolException("values needs an object of channels and their values."), Number(a, "page")),
+            },
+            new McpTool
+            {
+                Name = "list_fonts", Title = "List the screens' fonts",
+                Description = "The fonts a screen has, each with its files on the PC and their weights, to draw labels into an image that match the live text.",
+                Run = _ => Fonts(),
+            },
+            new McpTool
+            {
                 Name = "upload_dashboard", Title = "Upload a dashboard", ReadOnly = false,
-                Description = "Send a dashboard from the library to a connected screen, where it replaces one of the same name, and show it. Ask the user first. "
+                Description = "Send a dashboard from the library to a connected screen, where it replaces one of the same name, and show it. Ask the user first. Call read_screen_log a few seconds later. "
                     + "It can take minutes: if the answer says it is still running, call it again the same way to follow it.",
                 InputSchema = McpContent.WithEnum(McpContent.Schema(("name", "string", NameArg, true),
                     ("screen", "string", "Which screen; not needed when there is only one.", false),
                     ("show", "boolean", "Show it when it is there, for the profile in use. True when left out.", false)), "screen", s_screens),
                 Run = a => Upload(McpContent.Needed(a, "name"), McpContent.Text(a, "screen"), a["show"] == null || a["show"]!.Type == JTokenType.Null || McpContent.Yes(a, "show")),
+            },
+            new McpTool
+            {
+                Name = "read_screen_log", Title = "Read a screen's log",
+                Description = "The errors in the log of the screen's own program, with what they mean where that is known: values it refuses, too little memory, a crash. From the last 15 minutes, or since the last upload if that is shorter ago. "
+                    + "For a dashboard that lags, freezes or stays blank, and after every upload.",
+                InputSchema = McpContent.WithEnum(McpContent.Schema(("screen", "string", "Which screen; not needed when there is only one.", false),
+                    ("lines", "integer", "Also give this many of the newest lines as they are, at most 100.", false)), "screen", s_screens),
+                Run = a => ScreenLog(McpContent.Text(a, "screen"), Number(a, "lines")),
             },
         };
 
@@ -307,7 +337,13 @@ namespace Azom.Mcp
                     if (c.Range.Length > 0) o["range"] = c.Range;
                     if (c.EveryMs > 0) o["sent_every_ms"] = c.EveryMs;
                     o["source"] = source.Length > 0 ? source : "nothing: shows no value until the user or you map it";
-                    if (source.IndexOf('.') > 0) o["source_now"] = _plugin.PropertyResolver.ResolveAsString(source);
+                    if (source.IndexOf('.') > 0)
+                    {
+                        o["source_now"] = _plugin.PropertyResolver.ResolveAsString(source);
+                        // With a factor the channel has another unit than its source.
+                        if ((!_plugin.DashProfileStore.TryResolveDefaultBinding(c.Url, out _, out double scale) || scale == 1)
+                            && PropertyUnits.Of(source, _plugin.PropertyResolver.GetValueForDisplay) is string unit) o["unit"] = unit;
+                    }
                     return o;
                 })),
             };
@@ -418,7 +454,10 @@ namespace Azom.Mcp
         }
 
         /// <summary>As the app writes files: under Wine it runs outside, so it needs the unix path.</summary>
-        private string[] ImageFolders() => _plugin.DashboardLibraryFolders().Select(f => WineHost.IsWine ? WineHost.ToUnixPath(f) ?? f : f).ToArray();
+        private string[] ImageFolders() => _plugin.DashboardLibraryFolders().Select(AppPath).ToArray();
+
+        private static string AppPath(string path) => WineHost.IsWine ? WineHost.ToUnixPath(path) ?? path : path;
+
 
         /// <summary>Only from the dashboard library's folders. Everything else is refused before
         /// the disk is asked, so the answer doesn't tell whether a file exists. A network path
@@ -530,6 +569,31 @@ namespace Azom.Mcp
         {
             if (!DashboardPreviewRenderer.IsAvailable) throw new McpToolException("The preview is drawn by MOZA's Dashboard Studio, which comes with Pit House. It isn't installed.");
             var (bytes, folder) = Bytes(name);
+            return Pictures(name, bytes, folder, page);
+        }
+
+        private JToken Test(string name, JObject values, int? page)
+        {
+            var (bytes, folder) = Bytes(name);
+            var doc = DashboardDocument.Parse(ShareBundleFormat.DecodeText(bytes));
+            if (page > doc.Pages.Count()) throw new McpToolException($"It has {doc.Pages.Count()} page(s).");
+            var run = RunFormulas(doc, values);
+            var outcome = new JObject { ["failing"] = new JArray(run.Failing), ["gives"] = new JArray(run.Shows) };
+            if (run.Empty.Count > 0) outcome["taken_as_empty"] = new JArray(run.Empty);
+            JArray pictures;
+            // The outcome counts without them too.
+            try { pictures = DashboardPreviewRenderer.IsAvailable ? Pictures(name, Encoding.UTF8.GetBytes(doc.Text()), folder, page) : throw new McpToolException("They need MOZA Pit House, which isn't installed."); }
+            catch (McpToolException ex)
+            {
+                outcome["no_pictures"] = ex.Message;
+                pictures = new JArray();
+            }
+            pictures.AddFirst(Said(outcome.ToString()));
+            return pictures;
+        }
+
+        private static JArray Pictures(string name, byte[] bytes, string folder, int? page)
+        {
             var render = DashboardPreviewRenderer.GetOrRenderAsync(name, bytes, folder);
             if (!render.Wait(s_renderPatience)) throw new McpToolException("The preview is still being drawn. Call it again in a moment.");
             var files = render.Result;
@@ -539,10 +603,35 @@ namespace Azom.Mcp
             for (int i = 0; i < files.Count; i++)
             {
                 if (page != null && page != i + 1) continue;
-                blocks.Add(new JObject { ["type"] = "text", ["text"] = $"Page {i + 1} of {files.Count}" });
+                blocks.Add(Said($"Page {i + 1} of {files.Count}"));
                 blocks.Add(new JObject { ["type"] = "image", ["data"] = Convert.ToBase64String(File.ReadAllBytes(files[i])), ["mimeType"] = "image/png" });
             }
             return blocks;
+        }
+
+        private static JObject Said(string text) => new JObject { ["type"] = "text", ["text"] = text };
+
+        private static DashboardRun.Result RunFormulas(DashboardDocument doc, JObject values)
+        {
+            AppDomain.CurrentDomain.AssemblyResolve += SimHubsEngine;
+            try { return Run(doc, values); }
+            catch (Exception ex) when (ex is IOException || ex is BadImageFormatException || ex is TypeLoadException || ex is MissingMemberException)
+            {
+                MozaLog.Warn($"[AZOM/Mcp] SimHub's JavaScript engine can't be used: {ex.GetType().Name}: {ex.Message}");
+                throw new McpToolException("This version of SimHub has no JavaScript engine AZOM can use, so values can't be tried. preview_dashboard works.");
+            }
+            finally { AppDomain.CurrentDomain.AssemblyResolve -= SimHubsEngine; }
+        }
+
+        // On its own, so the engine is only looked for once SimHubsEngine is in place.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static DashboardRun.Result Run(DashboardDocument doc, JObject values) => DashboardRun.Run(doc, values);
+
+        /// <summary>Asked for when SimHub ships another version of the engine than AZOM was built with.</summary>
+        private static Assembly? SimHubsEngine(object sender, ResolveEventArgs e)
+        {
+            var wanted = new AssemblyName(e.Name);
+            return wanted.Name == "Jint" && wanted.Version != null ? Assembly.Load("Jint") : null;
         }
 
         // ===== Upload =====
@@ -573,9 +662,12 @@ namespace Azom.Mcp
                 if (!following)
                 {
                     if (sender.IsUploadAttemptActive) throw new McpToolException($"'{sender.MzdashName}' is being uploaded to this screen ({Percent(sender)}). Wait for it.");
+                    // So that what it logged before isn't taken for this dashboard's.
+                    PullLog(sender, 2);
                     bool queued = _content.OnUi(() => sender.TriggerManualUpload(bytes, name, folder.Length > 0 ? folder : null));
                     if (!queued) throw new McpToolException("The screen isn't ready for an upload. Try again in a few seconds.");
                     s_uploads[screen.Id] = (sender, name, hash, DateTime.UtcNow);
+                    lock (s_renewed) s_renewed[screen.Id] = DateTime.UtcNow;
                     MozaLog.Info($"[AZOM/Mcp] Upload of '{name}' started");
                 }
             }
@@ -615,6 +707,66 @@ namespace Azom.Mcp
                 });
             }
             catch (Exception ex) when (ex is McpToolException || ex is InvalidOperationException) { return $"No: {ex.Message}"; }
+        }
+
+        // ===== The screen's log =====
+
+        private JToken ScreenLog(string? screenId, int? lines)
+        {
+            var screen = TheScreen(screenId);
+            if (!TelemetrySender.DeviceLogPullEnabled) throw new McpToolException("Reading the screen's log is turned off in AZOM's settings.");
+            PullLog(screen.Sender, 5);
+            var since = DateTime.UtcNow - s_logRecent;
+            lock (s_renewed) if (s_renewed.TryGetValue(screen.Id, out var upload) && upload > since) since = upload;
+            var log = _plugin.DeviceLogForDiagnostics.Snapshot().Where(e => e.Source == screen.Sender.DeviceLogSourceName)
+                .Select(e => (e.ReceivedUtc, Text: Azom.Diagnostics.CaptureRedactor.RedactText(e.Text, _plugin.Data, full: true))).ToList();
+            var errors = DashboardScreenLog.Problems(log, since);
+            var result = new JObject { ["screen"] = screen.Id, ["showing"] = screen.Showing, ["last_minutes"] = Math.Round((DateTime.UtcNow - since).TotalMinutes, 1), ["errors"] = errors };
+            if (errors.Count == 0) result["note"] = "No errors. The screen can only complain about values while it gets some: with a game running, or in AZOM's test mode.";
+            if (lines is int n) result["newest_lines"] = new JArray(log.Skip(Math.Max(0, log.Count - Math.Min(n, 100))).Select(l => l.Text));
+            return result;
+        }
+
+        /// <summary>Fetch what the screen has logged. It answers only when there is something new, 100 lines at a time.</summary>
+        private static void PullLog(TelemetrySender sender, int times)
+        {
+            if (!TelemetrySender.DeviceLogPullEnabled) return;
+            for (int i = 0; i < times; i++)
+            {
+                int had = sender.DeviceLogPayloads;
+                sender.PullDeviceLogNow();
+                if (!Until(s_logPatience, () => sender.DeviceLogPayloads != had)) return;
+                Thread.Sleep(100);   // counted before it is stored
+            }
+        }
+
+        // ===== Fonts =====
+
+        /// <summary>From Pit House's copies of the screens' fonts.</summary>
+        private static JToken Fonts()
+        {
+            string? studio = DashboardStudioLauncher.FindStudioExe();
+            string folder = studio == null ? "" : Path.Combine(Path.GetDirectoryName(studio) ?? "", "DashboardFonts");
+            var files = new List<(string[] Families, string Style, string File)>();
+            if (folder.Length > 0 && Directory.Exists(folder))
+                foreach (var file in Directory.GetFiles(folder).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+                {
+                    var (families, style) = FontNames.Read(File.ReadAllBytes(file));
+                    files.Add((families, style, Path.GetFileName(file)));
+                }
+            var result = new JObject
+            {
+                ["fonts"] = new JArray(DashboardElements.Fonts.Available.Select(font =>
+                {
+                    var o = new JObject { ["font"] = font };
+                    var own = files.Where(f => f.Families.Contains(font, StringComparer.OrdinalIgnoreCase)).ToList();
+                    if (own.Count > 0) o["files"] = new JObject(own.Select(f => new JProperty(f.File, f.Style)));
+                    return o;
+                })),
+            };
+            if (files.Count > 0) result["folder"] = AppPath(folder);
+            else result["no_files"] = "The files come with MOZA Pit House, which isn't installed.";
+            return result;
         }
 
         private static bool Until(TimeSpan patience, Func<bool> done)

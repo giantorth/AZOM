@@ -173,7 +173,7 @@ namespace Azom.Mcp
             new McpTool
             {
                 Name = "find_properties", Title = "Find SimHub properties",
-                Description = "Search the names of SimHub's properties, for dashboard channels and formulas. Gives each one's value now; many are empty while no game runs.",
+                Description = "Search the names of SimHub's properties, for dashboard channels and formulas. Gives each one's value now, and its unit where it is known; many are empty while no game runs.",
                 InputSchema = Schema(("search", "string", "Words the name has to contain, like \"fuel remaining\".", true)),
                 Run = a => OnUi(() => FindProperties(Needed(a, "search"))),
             },
@@ -410,7 +410,13 @@ namespace Azom.Mcp
             var found = resolver.GetAllSimHubPropertyNames().Where(n => words.All(w => n.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
             var result = new JObject
             {
-                ["properties"] = new JArray(found.OrderBy(n => n.Length).Take(MaxFound).Select(n => new JObject { ["name"] = n, ["value"] = resolver.ResolveAsString(n) })),
+                ["properties"] = new JArray(found.OrderBy(n => n.Length).Take(MaxFound).Select(n =>
+                {
+                    var o = new JObject { ["name"] = n, ["value"] = resolver.ResolveAsString(n) };
+                    if (PropertyUnits.Of(n, resolver.GetValueForDisplay) is string unit)
+                        o["unit"] = unit == "s" && resolver.GetValueForDisplay(n) is TimeSpan ? "a time; a channel sends it in seconds" : unit;
+                    return o;
+                })),
             };
             if (found.Count > MaxFound) result["more"] = $"{found.Count - MaxFound} more; add a word.";
             return result;
@@ -570,7 +576,7 @@ namespace Azom.Mcp
                     Arguments = new[] { new McpPromptArgument { Name = "wish", Description = "What it should show and look like, or which dashboard to change" } },
                     Text = a => "Make a dashboard for my MOZA screen. " + Or(a, "wish", "This is what I want: {0}\n\n", "\n\n")
                         + "Call list_dashboards and read the guides dashboard-design and dashboard-elements. If you don't know what I drive, what I want to see or the style, ask me. "
-                        + "Then create it, look at it with preview_dashboard and fix what is wrong. Describe it to me, and upload it when I agree.",
+                        + "Then create it, look at it with preview_dashboard, try it with test_dashboard, and fix what is wrong. Describe it to me, and upload it when I agree.",
                 },
                 new McpPrompt
                 {

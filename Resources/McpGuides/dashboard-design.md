@@ -9,8 +9,8 @@ A dashboard is a picture of a fixed size with elements on it. Each element has a
 3. `create_dashboard`. Dashboards from Dashboard Studio, Pit House or the catalog are never changed: `copy_of` makes a copy to edit.
 4. `find_channels` for every value you plan to show. Don't guess channel names.
 5. `edit_dashboard`, block by block: background and boxes, then values, then bars and warnings. Artwork is one Image, not many shapes (see Images, not piles of shapes). Read `dashboard-elements` first for the properties.
-6. Read the warnings in the answer, and look at `preview_dashboard`. Fix what is cut off, crowded or misaligned, and look again.
-7. Tell the user what is on it. When they agree, `upload_dashboard`: it sends it and shows it.
+6. Read the warnings in the answer, and look at `preview_dashboard`. Fix what is cut off, crowded or misaligned, and look again. Then `test_dashboard` with values: ordinary ones, the widest ones, and each warning on. `failing` in its answer has to be empty.
+7. Tell the user what is on it. When they agree, `upload_dashboard`: it sends it and shows it. A few seconds later call `read_screen_log`: it has what the screen itself complains about. If there is something, say so and fix it.
 
 To change an existing one, read it first (`read_dashboard`, then again with ids for the elements in question) and change only what was asked. After an edit the screen still shows the old version until the next upload. `restore_dashboard` goes back a version.
 
@@ -51,7 +51,7 @@ Never build a picture out of many elements: that is how a dashboard gets over th
 - About to add more than three or four shapes for one object? Stop and use an Image.
 - `add_dashboard_image` stores a PNG or JPEG with the dashboard and gives the src for the Image element. If you can run code, draw the picture with it, save it in one of the image_folders from `list_dashboards` (best in this dashboard's own folder, with a name like background.png) and give its path. Files anywhere else are refused. Images of dashboards in the library can be used too.
 - Make an image exactly as large as its element: a larger one only takes memory. PNG when something has to show through, JPEG for a full background.
-- Leave the places of the live values calm and dark in the picture, and keep text out of it, except for labels that never change.
+- Leave the places of the live values calm and dark in the picture, and keep text out of it, except for labels that never change. For those, `list_fonts` has the screens' fonts as files, so they match the live text.
 - If you can't make an image, leave the decoration out or keep it to a few plain shapes, and ask the user to put a picture in one of the image_folders. Don't imitate it with shapes.
 
 ## Style
@@ -63,7 +63,7 @@ Never build a picture out of many elements: that is how a dashboard gets over th
 
 ## Text has to fit
 
-An element is cut off at its box. The preview shows the text you give, not live data, so write the widest value: "00:00.000" for a lap time, "888" for a speed, "18888" for RPM, "-00.000" for a delta. The tool warns when that doesn't fit. The same goes for gauges and colours: give a value like 70 so the bar can be seen. To look at a hidden warning, set its visible to true, preview, and set it back. Centre or right-align numbers so they don't jump.
+An element is cut off at its box. The warnings go by the text you give, so write the widest value: "00:00.000" for a lap time, "888" for a speed, "18888" for RPM, "-00.000" for a delta. The tool warns when that doesn't fit. The same goes for gauges and colours: give a value like 70 so the bar can be seen. To look at a hidden warning, use `test_dashboard` with the values that show it. Centre or right-align numbers so they don't jump.
 
 ## Usual parts
 
@@ -100,4 +100,4 @@ Telemetry.get("v1/gameData/RedFlag").value == 1 ? '#FF0000' : Telemetry.get("v1/
 
 A channel whose source is "nothing" stays empty until it is mapped. The same way a dashboard can show any SimHub property: use a channel of type float that the dashboard doesn't need otherwise, such as one of the "&unit=F" ones, upload and show the dashboard, and then give that field the property with `change_settings`, as channels.wheel.<channel> or channels.dash.<channel> (see the guide `dashboards`). The mapping belongs to that dashboard only. Text can't be sent this way.
 
-Units: v1/gameData/SpeedKmh or v1/gameData/SpeedMph. Many "&unit=F", "&kpa" and "&B" channels have no source; convert the plain one in an expression instead.
+Units: `find_channels` and `find_properties` give the unit where it is known. Temperatures, pressures and fuel come in the unit the user chose in SimHub, so read it there instead of assuming one; where none is given, compare the value now with the game or ask. For speed there is v1/gameData/SpeedKmh or v1/gameData/SpeedMph. Many "&unit=F", "&kpa" and "&B" channels have no source; convert the plain one in an expression instead.

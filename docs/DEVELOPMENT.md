@@ -621,7 +621,7 @@ The canonical wire reference is [`docs/protocol/`](protocol/). Load-bearing fact
 
 ## Dependencies
 
-- **NuGet:** `Microsoft.NETFramework.ReferenceAssemblies.net48`, `Newtonsoft.Json`. No `log4net`: see *Running on older SimHub builds* below.
+- **NuGet:** `Microsoft.NETFramework.ReferenceAssemblies.net48`, `Newtonsoft.Json`, and `Jint` with `Acornima` (compile only; SimHub ships them, keep the versions those of the SimHub in `libs/SimHub`). No `log4net`: see *Running on older SimHub builds* below.
 - **Runtime (Windows only):** `Microsoft.Win32.Registry` (in `mscorlib`) — the `MozaPortDiscovery` registry source. Under Wine/Proton that source is empty and `LinuxUsbEnumerator` reads `/sys` through Wine's unix drive instead; neither needs a package reference. The serial-probe fallback is skipped entirely when the sysfs source is live, and per-lane hard-disabled by the enumeration-only managers.
 - **SimHub DLLs** (`libs/SimHub/`, reference-only, not packaged): `SimHub.Plugins.dll`, `GameReaderCommon.dll`, `SimHub.Logging.dll`, `SerialDash.dll`, `BA63Driver.dll`, `SimHub.Plugins.Motion.dll`, `HidSharp.dll`. The daily `simhub-update.yml` workflow installs each new SimHub release, runs the [SimHub interface tests](#simhub-interface-tests) and opens a `chore/simhub/v<ver>` PR into `dev` — a draft carrying the failure report when a test fails. Build's `pull_request` filters skip `libs/SimHub/**`, so neither that PR nor merging it publishes or announces a PR pre-release (dispatch Build with the PR number if you want one).
 

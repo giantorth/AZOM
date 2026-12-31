@@ -5096,8 +5096,8 @@
       },
       "url": "v1/gameData/CruiseControlMph",
       "descs": {
-        "zh_CN": "为巡航控制选择的速度(m/s) 如果禁用巡航控制，则为零",
-        "en_US": "Speed Selected For The Cruise Control In m/s Is Zero If Cruise Control Is Disabled."
+        "zh_CN": "为巡航控制选择的速度(mph) 如果禁用巡航控制，则为零",
+        "en_US": "Speed Selected For The Cruise Control In mph Is Zero If Cruise Control Is Disabled."
       },
       "data_type": "float",
       "range": {
@@ -5162,8 +5162,8 @@
       },
       "url": "v1/gameData/NavigationSpeedLimit",
       "descs": {
-        "zh_CN": "卡车的导航速度限制值(单位:m/s)",
-        "en_US": "The Value Of Truck's Navigation Speed Limit (In m/s)."
+        "zh_CN": "卡车的导航速度限制值",
+        "en_US": "The Value Of Truck's Navigation Speed Limit."
       },
       "data_type": "float",
       "range": {

@@ -180,6 +180,119 @@ namespace UnitTests
             Assert.True(!DashboardPicture.IsIn(Path.Combine(root, "a.png"), new string[0]), "no folders");
         }
 
+        public static void TestRunsOnValues()
+        {
+            var d = New();
+            JObject T(string name, string property, string js) => new JObject
+            {
+                ["type"] = "Text", ["name"] = name, ["x"] = 0, ["y"] = 0, ["w"] = 90, ["h"] = 40, ["text"] = "fixed", ["bind"] = new JObject { [property] = js },
+            };
+            const string speed = "Telemetry.get('v1/gameData/SpeedKmh').value";
+            var specs = new JArray(
+                T("ok", "text", speed), T("formula", "text", "(() => { var s = " + speed + "; return `${Math.round(s)} km/h`; })()"),
+                T("color", "color", speed + " > 80 ? '#FF0000' : '#FFFFFF'"), T("hidden", "visible", speed + " < 10"), T("turned", "rotation", speed + " * 2"),
+                T("second", "text", "(() => { if (_data.n === undefined) { _data.n = 1; return 'first'; } return 'later'; })()"),
+                T("missing", "text", "speed + 1"), T("nothing", "text", "[1][5]"), T("nan", "rotation", "Number('x')"), T("no color", "color", speed),
+                T("endless", "text", "(() => { while (true) {} })()"), T("deep", "text", "(function f() { return f(); })()"),
+                T("huge", "text", "new Array(4e9 - 1).fill(1).length"), T("name", "text", "Telemetry.get('v1/gameData/CarModel').value + '!'"),
+                T("made up", "text", "Telemetry.get((() => 'v1/gameData/' + 'Rpm')()).value"));
+            var ids = d.Edit(new JArray(new JObject { ["do"] = "add", ["in"] = 1, ["elements"] = specs }), None).Added;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var r = DashboardRun.Run(d, JObject.Parse("{\"SpeedKmh\": 88.4}"));
+            Assert.True(clock.Elapsed.TotalSeconds < 5, "time limit: " + clock.Elapsed);
+            JToken At(int i, string path) => d.Find(ids[i]).SelectToken(path)!;
+            Assert.Equal("88.4", (string?)At(0, "text.text"), "number as text");
+            Assert.Equal("88 km/h", (string?)At(1, "text.text"), "arrow function and template");
+            Assert.Equal("#FF0000", (string?)At(2, "text.fontColor.color"), "colour");
+            Assert.Equal(false, (bool)At(3, "general.visible"), "visible");
+            Assert.True(Math.Abs((double)At(4, "effect.rotation") - 176.8) < 1e-6, "rotation");
+            Assert.Equal("later", (string?)At(5, "text.text"), "_data is kept");
+            Assert.Equal("fixed", (string?)At(6, "text.text"), "a failing one keeps its fixed value");
+            Assert.Equal("!", (string?)At(13, "text.text"), "a text channel is empty, not 0");
+            string all = string.Join("\n", r.Failing);
+            Assert.Equal(7, r.Failing.Count, all);
+            foreach (var says in new[] { "\"missing\" text fails: speed is not defined", "\"nothing\" text gives nothing", "\"nan\" rotation gives NaN", "\"no color\" color gives 88.4, but needs a colour",
+                "\"endless\" text fails", "\"deep\" text fails", "\"huge\" text fails" })
+                Assert.True(all.Contains(says), says + " in\n" + all);
+            Assert.Equal("v1/gameData/CarModel,v1/gameData/Rpm", string.Join(",", r.Empty), "without a value");
+            try { DashboardRun.Run(d, JObject.Parse("{\"Nope\": 1}")); }
+            catch (McpToolException ex)
+            {
+                Assert.True(ex.Message.Contains("doesn't read 'Nope'"), ex.Message);
+                return;
+            }
+            throw new Exception("unknown channel accepted");
+        }
+
+        public static void TestUnits()
+        {
+            var values = new Dictionary<string, object>
+            {
+                ["DataCorePlugin.GameData.TemperatureUnit"] = "Celcius", ["DataCorePlugin.GameData.TyrePressureUnit"] = "Psi", ["DataCorePlugin.GameData.FuelUnit"] = "Gallons",
+                ["DataCorePlugin.GameData.SpeedLocalUnit"] = "Mph", ["DataCorePlugin.GameData.BestLapTime"] = TimeSpan.FromSeconds(80), ["DataCorePlugin.GameRawData.NavigationValues.SpeedLimit.Kph"] = 90.0,
+            };
+            foreach (var (name, unit) in new (string, string?)[]
+            {
+                ("DataCorePlugin.GameData.WaterTemperature", "°C"), ("DataCorePlugin.GameData.TyreTemperatureFrontLeftInner", "°C"), ("DataCorePlugin.GameData.TemperatureUnit", null),
+                ("DataCorePlugin.GameData.TyrePressureFrontLeft", "psi"), ("DataCorePlugin.GameData.OilPressure", null), ("DataCorePlugin.GameData.Fuel", "US gallons"),
+                ("DataCorePlugin.GameData.SpeedKmh", "km/h"), ("DataCorePlugin.GameData.SpeedLocal", "mph"), ("DataCorePlugin.GameData.BestLapTime", "s"), ("DataCorePlugin.GameData.Gear", null),
+                ("DataCorePlugin.GameRawData.NavigationValues.SpeedLimit.Kph", "km/h"), ("DataCorePlugin.GameRawData.NavigationValues.SpeedLimit.Value", "m/s"),
+                ("DataCorePlugin.GameRawData.TruckValues.CurrentValues.DashboardValues.OilPressure", "psi"),
+                ("DataCorePlugin.GameRawData.TruckValues.CurrentValues.DashboardValues.WarningValues.OilPressure", null), ("[DataCorePlugin.GameData.SpeedKmh] * 2 + SpeedKmh", null),
+            })
+                Assert.Equal(unit, PropertyUnits.Of(name, n => values.TryGetValue(n, out var v) ? v : null), name);
+        }
+
+        public static void TestFontNames()
+        {
+            static byte[] U16(int v) => new[] { (byte)(v >> 8), (byte)v };
+            // Family 1, style 2 and 17, typographic family 16; a Chinese family that mustn't win.
+            var names = new[] { (1, 0x409, "Lato Black"), (1, 0x804, "\u62C9"), (2, 0x409, "Regular"), (16, 0x409, "Lato"), (17, 0x409, "Black") };
+            var records = new List<byte>();
+            var texts = new List<byte>();
+            foreach (var (id, language, text) in names)
+            {
+                var t = System.Text.Encoding.BigEndianUnicode.GetBytes(text);
+                foreach (var v in new[] { 3, 1, language, id, t.Length, texts.Count }) records.AddRange(U16(v));
+                texts.AddRange(t);
+            }
+            var table = U16(0).Concat(U16(names.Length)).Concat(U16(6 + records.Count)).Concat(records).Concat(texts);
+            var file = new byte[] { 0, 1, 0, 0 }.Concat(U16(1)).Concat(new byte[6]).Concat(System.Text.Encoding.ASCII.GetBytes("name")).Concat(new byte[4])
+                .Concat(new byte[] { 0, 0, 0, 28 }).Concat(new byte[4]).Concat(table).ToArray();
+            var (families, style) = FontNames.Read(file);
+            Assert.Equal("Lato,Lato Black", string.Join(",", families), "families");
+            Assert.Equal("Black", style, "style");
+            Assert.Equal(0, FontNames.Read(file.Take(60).ToArray()).Families.Length, "cut off");
+            Assert.Equal(0, FontNames.Read(new byte[0]).Families.Length, "empty");
+
+            // FONT_DIR=Pit House's DashboardFonts: every font a screen has is found in it.
+            if (!(Environment.GetEnvironmentVariable("FONT_DIR") is string dir)) return;
+            var found = new HashSet<string>(Directory.GetFiles(dir).SelectMany(f => FontNames.Read(File.ReadAllBytes(f)).Families), StringComparer.OrdinalIgnoreCase);
+            Assert.Equal("", string.Join(", ", DashboardElements.Fonts.Available.Where(f => !found.Contains(f))), "without a file");
+        }
+
+        public static void TestScreenLog()
+        {
+            const string head = "[ld-linux-aarch64.so.1]", mismatch = head + "TelemetryClient::onSenderReceive::TelemetryBitPackageError:type size not match";
+            var now = new DateTime(2026, 12, 30, 12, 0, 0, DateTimeKind.Utc);
+            var lines = new List<(DateTime, string)>
+            {
+                (now, "[Thu Dec 10 03:00:00 2026]" + head + "old error"),
+                (now.AddMinutes(-20), "[Thu Dec 31 03:20:00 2026]" + mismatch),
+                (now, "[Thu Jan  1 00:00:05 1970]" + head + "Crash handler initialized. Log path: /tmp/crash.log"),
+                (now, "[Thu Jan  1 00:00:06 1970]" + head + "[1970-01-01 00:00:06.123] [error] [TouchDiag] no usable touch device found"),
+                (now, "[Thu Dec 31 03:21:37 2026]" + mismatch), (now, "[Thu Dec 31 03:21:38 2026]" + mismatch),
+                (now, "[Thu Dec 31 03:21:39 2026]" + head + "[2026-12-31 03:21:39.001] [warning] MEMORY_MEDIUM: System memory usage 71.5%, Process RSS 210MB"),
+                (now, "[Thu Dec 31 03:21:40 2026]" + head + "[2026-12-31 03:21:40.001] [info] Renderer: PowerVR"),
+            };
+            var found = DashboardScreenLog.Problems(lines, now.AddMinutes(-1));
+            Assert.Equal(3, found.Count, found.ToString());
+            Assert.True(((string)found[0]["means"]!).Contains("program started"), "restart");
+            Assert.Equal((2, "TelemetryClient::onSenderReceive::TelemetryBitPackageError:type size not match"), ((int)found[1]["times"]!, (string)found[1]["line"]!), "grouped, without the head");
+            Assert.True(((string)found[2]["means"]!).Contains("memory"), "memory");
+            Assert.Equal(0, DashboardScreenLog.Problems(lines, now.AddMinutes(1)).Count, "nothing since");
+        }
+
         /// <summary>MZDASH_DIR=folder: every real dashboard reads, and what is read can be added again.</summary>
         public static void TestRealDashboards()
         {
@@ -192,6 +305,8 @@ namespace UnitTests
                 files++;
                 elements += d.Count;
                 d.Overview();
+                foreach (var x in DashboardRun.Run(DashboardDocument.Parse(d.Text()), new JObject()).Failing)
+                    if (Environment.GetEnvironmentVariable("MZDASH_WARN") != null) Console.WriteLine($"  {Path.GetFileName(file)} {x}");
                 var warnings = DashboardCheck.Run(d, null, d.Width == 480);
                 warned += warnings.Count;
                 if (Environment.GetEnvironmentVariable("MZDASH_WARN") != null) foreach (var x in warnings) Console.WriteLine($"  {Path.GetFileName(file)} {x}");
