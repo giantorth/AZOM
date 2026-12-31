@@ -40,7 +40,7 @@
         <Setter Property="Margin" Value="0,0,0,6"/>
     </Style>
 
-    <!-- Same grid chrome as the Dashboard files table. -->
+    <!-- Same grid chrome as the dashboard list. -->
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>

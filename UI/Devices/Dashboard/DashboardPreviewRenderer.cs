@@ -33,13 +33,31 @@ namespace Azom.UI
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             AzomPlugin.LocalDataFolder, "DashboardPreviews");
 
-        // One Studio at a time: rapid dropdown changes queue rather than fan out.
+        // One Studio at a time: callers queue rather than fan out.
         private static readonly SemaphoreSlim s_renderGate = new SemaphoreSlim(1, 1);
         private static readonly Dictionary<string, Task<IReadOnlyList<string>>> s_inFlight =
             new Dictionary<string, Task<IReadOnlyList<string>>>(StringComparer.OrdinalIgnoreCase);
         private static readonly object s_lock = new object();
 
         public static bool IsAvailable => DashboardStudioLauncher.FindStudioExe() != null;
+
+        /// <summary>The cached render of <paramref name="mzdash"/>; null when there is none.</summary>
+        public static IReadOnlyList<string>? TryGetRendered(byte[] mzdash) =>
+            ReadRendered(Path.Combine(CacheRoot, HashHex(mzdash)));
+
+        /// <summary>The <c>1.png…</c> PitHouse, Studio and a shared-dashboard import keep
+        /// beside the mzdash in <paramref name="sourceDir"/>, page order; may be older than it.</summary>
+        public static IReadOnlyList<string> StoredPages(string? sourceDir)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(sourceDir) || !Directory.Exists(sourceDir)) return Array.Empty<string>();
+                return PagePngs(sourceDir!)
+                    .TakeWhile((f, i) => Path.GetFileNameWithoutExtension(f) == (i + 1).ToString())
+                    .ToList();
+            }
+            catch { return Array.Empty<string>(); }
+        }
 
         /// <summary>
         /// Preview PNG paths for <paramref name="mzdash"/>, page order. Empty when

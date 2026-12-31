@@ -24,7 +24,7 @@ namespace Azom.Devices.Led
     /// 16-3-3 = 10, KS Pro 18-3-3 = 12, ESSENZA SCV12 10-1-1 = 8).
     ///
     /// Progress is the host emit fraction (content sub-msgs on the wire / total
-    /// chunks), the same fraction the Dashboard files card reports — so the bar and the UI
+    /// chunks), the same fraction the dashboard list reports — so the bar and the UI
     /// can't disagree. Explicitly not the wheel's <c>bytes_written</c>; see
     /// <see cref="Telemetry.Dashboard.WheelUploadCoordinator.UploadProgress"/>
     /// for why that is not a progress counter. It reads 0 through the metadata
@@ -34,7 +34,7 @@ namespace Azom.Devices.Led
     /// <see cref="StallReleaseSeconds"/>.
     ///
     /// Deliberately NOT tied to SimHub's <c>Display()</c> callback: an upload
-    /// runs at connect time and from the Dashboard files card with no game loaded, when
+    /// runs at connect time and from the dashboard list with no game loaded, when
     /// SimHub feeds no LED frames at all. Driven from the telemetry tick.
     /// </summary>
     internal static class UploadProgressLedBar
@@ -44,7 +44,7 @@ namespace Azom.Devices.Led
 
         /// <summary>
         /// Frontier colour — the segment currently filling. Amber, matching the
-        /// Dashboard files card's in-flight status text, so it reads as "working" against
+        /// dashboard list's in-flight status text, so it reads as "working" against
         /// the green of the segments already done.
         /// </summary>
         private static readonly Color FrontierColor = Color.FromArgb(255, 140, 0);

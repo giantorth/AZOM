@@ -171,8 +171,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>BORRAR TODOS LOS AJUSTES Y PERFILES</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Esto restablecerá todos los ajustes y perfiles del plugin a sus valores por defecto.</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(ningún archivo seleccionado)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>SUBIR AHORA</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>Estado</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Título</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Última modificación</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>ELIMINAR</value></data>
@@ -495,10 +493,6 @@ Se perderán los cambios manuales en esos archivos. ¿Continuar?</value></data>
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>No se pudo leer el archivo .mzdash:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>No se puede eliminar «{0}»: el volante no asignó un id.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>¿Eliminar «{0}» del volante?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — confirmar eliminación</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Emisor de telemetría no disponible.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>CARPETA</value></data>
@@ -722,7 +716,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>Par</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Escala</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>EDITAR EN STUDIO</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>NUEVO TABLERO…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Abrir el tablero seleccionado en MOZA Dashboard Studio</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Crear un tablero nuevo en MOZA Dashboard Studio, con el tamaño de la pantalla conectada</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Abierto en Studio: pulsa Actualizar al terminar.</value></data>
@@ -1021,9 +1014,7 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efectos</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Reinicia SimHub para terminar el cambio de versión de AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x está en ejecución</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORTAR PANEL…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Guardar el panel seleccionado, sus imágenes y sus asignaciones de canales en un único archivo .azomdash</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTAR PANEL…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importar un panel .azomdash o .mzdash, o convertir un .djson de SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTAR</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>GUARDAR…</value></data>
@@ -1272,15 +1263,22 @@ Después pregunta por AZOM en un chat nuevo e introduce abajo el código que te 
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Aún no has enviado nada</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Mostrar más</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Mostrar menos</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>ARCHIVOS DE PANELES</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>CARPETAS DE LA BIBLIOTECA</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>En el dispositivo</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>Activando…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>Biblioteca</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>Archivo local</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} en el dispositivo</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Paneles (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Todos los archivos (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>ACTIVAR</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>OPCIONES DEL PANEL</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Guardar cambios del dispositivo</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>MOSTRAR EN PANTALLA</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>¿Eliminar «{0}»?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>DEL DISPOSITIVO</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>DE LA BIBLIOTECA</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>AMBOS</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>No se pudo eliminar «{0}»: {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Subir al dispositivo</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>La copia del PC es distinta de la del dispositivo: haz clic para subirla</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Desactivado: haz clic para activarlo</value></data>
 </root>

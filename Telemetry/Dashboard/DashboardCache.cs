@@ -263,6 +263,26 @@ namespace Azom.Telemetry.Dashboard
             return null;
         }
 
+        /// <summary>The cache file of a dashboard downloaded from the wheel; null when there is none.</summary>
+        public string? TryGetDownloadPath(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            lock (_lock)
+                return _nameToHash.TryGetValue(name, out var hash) && _rawContent.ContainsKey(hash)
+                    ? Path.Combine(_cacheDir, $"{hash}.mzdash") : null;
+        }
+
+        /// <summary>Drop a download whose cache file was deleted.</summary>
+        public void ForgetDownload(string name)
+        {
+            lock (_lock)
+            {
+                if (!_nameToHash.TryGetValue(name, out var hash)) return;
+                _rawContent.Remove(hash);
+                _byHash.Remove(hash);
+            }
+        }
+
         /// <summary>
         /// Check if a hash is cached.
         /// </summary>

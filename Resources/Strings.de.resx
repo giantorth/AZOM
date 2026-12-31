@@ -166,8 +166,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ALLE EINSTELLUNGEN &amp; PROFILE LÖSCHEN</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Damit werden alle Plugin-Einstellungen und Profile auf ihre Standardwerte zurückgesetzt.</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(keine Datei ausgewählt)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>JETZT HOCHLADEN</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>Status</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Titel</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Zuletzt geändert</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>LÖSCHEN</value></data>
@@ -490,10 +488,6 @@ Manuelle Änderungen an diesen Dateien gehen verloren. Fortfahren?</value></data
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>Fehler beim Lesen der .mzdash-Datei:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>„{0}“ kann nicht gelöscht werden: Das Lenkrad hat keine ID zugewiesen.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>„{0}“ vom Lenkrad löschen?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza – Löschen bestätigen</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Telemetrie-Sender nicht verfügbar.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ORDNER</value></data>
@@ -717,7 +711,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>Drehmoment</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Skala</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>IN STUDIO BEARBEITEN</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>NEUES DASHBOARD…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Das ausgewählte Dashboard in MOZA Dashboard Studio öffnen</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Ein neues Dashboard in MOZA Dashboard Studio erstellen, passend zum verbundenen Display</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>In Studio geöffnet — danach Aktualisieren drücken.</value></data>
@@ -1016,9 +1009,7 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Effekte neu skalieren</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Starten Sie SimHub neu, um den Wechsel der AZOM-Version abzuschließen.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x läuft</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>DASHBOARD EXPORTIEREN…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Das gewählte Dashboard samt Bildern und Kanal-Zuordnungen als eine .azomdash-Datei speichern</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>DASHBOARD IMPORTIEREN…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Ein .azomdash- oder .mzdash-Dashboard importieren oder ein SimHub-.djson umwandeln</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTIEREN</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SPEICHERN…</value></data>
@@ -1267,15 +1258,22 @@ Frag dann in einem neuen Chat etwas zu AZOM und gib den angezeigten Code unten e
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Noch nichts eingereicht</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Mehr anzeigen</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Weniger anzeigen</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>DASHBOARD-DATEIEN</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>BIBLIOTHEKSORDNER</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>Auf dem Gerät</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>Wird aktiviert…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>Bibliothek</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>Lokale Datei</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} auf dem Gerät</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Dashboard-Dateien (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Alle Dateien (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>AKTIVIEREN</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>DASHBOARD-OPTIONEN</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Änderungen am Gerät speichern</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>AUF DEM DISPLAY ANZEIGEN</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>„{0}“ löschen?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>VOM GERÄT</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>AUS DER BIBLIOTHEK</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>BEIDES</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>„{0}“ konnte nicht gelöscht werden: {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Auf das Gerät hochladen</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>Die PC-Kopie weicht von der auf dem Gerät ab: zum Hochladen klicken</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Deaktiviert: zum Aktivieren klicken</value></data>
 </root>

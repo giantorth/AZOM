@@ -1661,9 +1661,7 @@ namespace Azom.Telemetry.Dashboard
             var state = _getConfigJsonState();
             if (state == null || state.EnabledDashboards.Count == 0) return false;
             string dirName = !string.IsNullOrEmpty(MzdashName) ? MzdashName : "dashboard";
-            byte[] md5 = FileTransferBuilder.ComputeMd5(content);
-            string md5Hex = FileTransferBuilder.Md5Hex(md5);
-            string wireHash = AsciiHexOfAsciiHex(md5Hex);
+            string wireHash = WireHash(content);
             foreach (var entry in state.EnabledDashboards)
             {
                 if (string.Equals(entry.DirName, dirName, StringComparison.Ordinal)
@@ -1672,6 +1670,10 @@ namespace Azom.Telemetry.Dashboard
             }
             return false;
         }
+
+        /// <summary>The hash the wheel reports for a dashboard with this content.</summary>
+        internal static string WireHash(byte[] content) =>
+            AsciiHexOfAsciiHex(FileTransferBuilder.Md5Hex(FileTransferBuilder.ComputeMd5(content)));
 
         private static string AsciiHexOfAsciiHex(string ascii)
         {

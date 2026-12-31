@@ -237,8 +237,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ล้างการตั้งค่าและโปรไฟล์ทั้งหมด</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>การดำเนินการนี้จะรีเซ็ตการตั้งค่าปลั๊กอินและโปรไฟล์ทั้งหมดเป็นค่าเริ่มต้น</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(ยังไม่ได้เลือกไฟล์)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>อัปโหลดทันที</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>สถานะ</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>ชื่อเรื่อง</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>แก้ไขล่าสุด</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>ลบ</value></data>
@@ -560,10 +558,6 @@
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>อ่านไฟล์ .mzdash ไม่สำเร็จ:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>ลบ "{0}" ไม่ได้: พวงมาลัยไม่ได้กำหนด ID ให้</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>ลบ "{0}" ออกจากพวงมาลัยหรือไม่?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — ยืนยันการลบ</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>ตัวส่งเทเลเมทรีไม่พร้อมใช้งาน</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>โฟลเดอร์</value></data>
@@ -716,7 +710,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>แรงบิด</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>มาตราส่วน</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>แก้ไขใน Studio</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>แดชบอร์ดใหม่…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>เปิดแดชบอร์ดที่เลือกใน MOZA Dashboard Studio</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>สร้างแดชบอร์ดใหม่ใน MOZA Dashboard Studio โดยกำหนดขนาดตามหน้าจอที่เชื่อมต่ออยู่</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>เปิดใน Studio แล้ว — กดรีเฟรชเมื่อเสร็จ</value></data>
@@ -1015,9 +1008,7 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>ปรับสเกลเอฟเฟกต์ใหม่</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>รีสตาร์ท SimHub เพื่อสลับเวอร์ชัน AZOM ให้เสร็จสมบูรณ์</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x กำลังทำงานอยู่</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>ส่งออกแดชบอร์ด…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>บันทึกแดชบอร์ดที่เลือก พร้อมรูปภาพและการแมปช่องข้อมูล เป็นไฟล์ .azomdash ไฟล์เดียว</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>นำเข้าแดชบอร์ด…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>นำเข้าแดชบอร์ด .azomdash หรือ .mzdash หรือแปลง .djson ของ SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>นำเข้า</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>บันทึก…</value></data>
@@ -1266,15 +1257,22 @@ chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบก�
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>ยังไม่มีการส่ง</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>แสดงเพิ่มเติม</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>แสดงน้อยลง</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>ไฟล์แดชบอร์ด</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>โฟลเดอร์คลัง</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>อยู่ในอุปกรณ์</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>กำลังเปิดใช้งาน…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>คลัง</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>ไฟล์ในเครื่อง</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} รายการในอุปกรณ์</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>แดชบอร์ด (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>เปิดใช้งาน</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>ตัวเลือกแดชบอร์ด</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>บันทึกการเปลี่ยนจากอุปกรณ์</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>ใช้งานอยู่</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>แสดงบนหน้าจอ</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>ลบ "{0}" หรือไม่</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>จากอุปกรณ์</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>จากคลัง</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>ทั้งสองที่</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>ลบ "{0}" ไม่ได้: {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>อัปโหลดไปยังอุปกรณ์</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>สำเนาบนพีซีต่างจากบนอุปกรณ์: คลิกเพื่ออัปโหลด</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>ปิดใช้งานอยู่: คลิกเพื่อเปิดใช้งาน</value></data>
 </root>

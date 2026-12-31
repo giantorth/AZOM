@@ -215,15 +215,7 @@ namespace Azom.UI.DashboardShare
                     MozaLog.Warn($"[AZOM] Share: preview render failed for '{source.Name}': {ex.Message}");
                 }
             }
-            if (paths.Count == 0 && !string.IsNullOrEmpty(source.SourceDir))
-            {
-                for (int i = 1; i <= ShareBundleFormat.MaxPreviews; i++)
-                {
-                    string p = Path.Combine(source.SourceDir!, i + ".png");
-                    if (!File.Exists(p)) break;
-                    paths.Add(p);
-                }
-            }
+            if (paths.Count == 0) paths.AddRange(DashboardPreviewRenderer.StoredPages(source.SourceDir));
 
             var result = new List<byte[]>();
             foreach (var p in paths.Take(ShareBundleFormat.MaxPreviews))

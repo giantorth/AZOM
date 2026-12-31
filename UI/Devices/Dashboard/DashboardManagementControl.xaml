@@ -25,46 +25,6 @@
                 <Setter Property="Margin" Value="0,0,8,0"/>
                 <Setter Property="TextWrapping" Value="Wrap"/>
             </Style>
-            <Style x:Key="DashListItem" TargetType="ListBoxItem">
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-                <Setter Property="Padding" Value="10,5"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="ListBoxItem">
-                            <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}"
-                                    CornerRadius="3" SnapsToDevicePixels="True">
-                                <ContentPresenter/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgCardHoverBrush}"/>
-                                </Trigger>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource ToggleOnBrush}"/>
-                                    <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
-                                </Trigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-            <Style x:Key="PagerButton" TargetType="Button" BasedOn="{StaticResource MozaButtonGhost}">
-                <Setter Property="Padding" Value="6,10"/>
-                <Setter Property="VerticalAlignment" Value="Center"/>
-            </Style>
-            <Style x:Key="PagerChevron" TargetType="Path">
-                <Setter Property="Width" Value="10"/>
-                <Setter Property="Height" Value="16"/>
-                <Setter Property="Stretch" Value="Uniform"/>
-                <Setter Property="StrokeThickness" Value="2"/>
-                <Setter Property="StrokeLineJoin" Value="Round"/>
-                <Setter Property="StrokeStartLineCap" Value="Round"/>
-                <Setter Property="StrokeEndLineCap" Value="Round"/>
-                <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-            </Style>
             <Style x:Key="SliderValue" TargetType="TextBlock">
                 <Setter Property="VerticalAlignment" Value="Center"/>
                 <Setter Property="Width" Value="60"/>
@@ -137,8 +97,8 @@
     <StackPanel>
 
         <!-- ==================== DASHBOARD ==================== -->
-        <!-- One card: preview (left) + dashboard list (right), then telemetry (left)
-             and display (right) settings. Test pattern sits in the header. -->
+        <!-- One card: preview and dashboard list, then the telemetry switch. Test pattern
+             sits in the header. -->
         <ctrl:SectionCard x:Name="DashboardTelemetryCard"
                           Title="{x:Static res:Strings.Section_DashboardTelemetry}"
                           Icon="{StaticResource IconBolt}" Margin="0,0,0,14">
@@ -154,82 +114,15 @@
                 </Button>
             </ctrl:SectionCard.Header>
             <StackPanel>
-                <Grid Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Studio-rendered preview of the selected dashboard. Hidden when Studio
-                         isn't installed or the surface has no mzdash (FSR1/CM1). -->
-                    <Grid x:Name="DashboardPreviewPanel" Grid.Column="0" Margin="0,0,14,0"
-                          VerticalAlignment="Center" Visibility="Collapsed">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Button x:Name="DashboardPreviewPrevBtn" Grid.Column="0" Style="{StaticResource PagerButton}"
-                                Margin="0,0,6,0" Click="DashboardPreviewPrev_Click">
-                            <Path Data="{StaticResource IconChevronLeft}" Style="{StaticResource PagerChevron}"/>
-                        </Button>
-                        <StackPanel Grid.Column="1">
-                            <!-- Double-click re-renders. Transparent so the placeholder's
-                                 empty interior takes the click too. -->
-                            <Grid Background="Transparent" MouseLeftButtonDown="DashboardPreview_MouseLeftButtonDown">
-                                <Image x:Name="DashboardPreviewImage" Stretch="Uniform" StretchDirection="DownOnly"
-                                       MaxHeight="130" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                <!-- Stand-in sized like a typical render (975×310 at 130 high)
-                                     while rendering or when no preview can be made. -->
-                                <Grid x:Name="DashboardPreviewPlaceholder" Width="410" Height="130" Visibility="Collapsed">
-                                    <Rectangle Stroke="{DynamicResource BorderBrightBrush}" StrokeThickness="1"
-                                               StrokeDashArray="4 3" RadiusX="4" RadiusY="4"/>
-                                    <TextBlock x:Name="DashboardPreviewStatus" Style="{StaticResource MutedHintText}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" TextAlignment="Center" Margin="10,0"/>
-                                </Grid>
-                            </Grid>
-                            <TextBlock x:Name="DashboardPreviewPageLabel" HorizontalAlignment="Center" Margin="0,4,0,0"
-                                       FontFamily="{DynamicResource FontMono}" Foreground="{DynamicResource TextDimBrush}"/>
-                        </StackPanel>
-                        <Button x:Name="DashboardPreviewNextBtn" Grid.Column="2" Style="{StaticResource PagerButton}"
-                                Margin="6,0,0,0" Click="DashboardPreviewNext_Click">
-                            <Path Data="{StaticResource IconChevronRight}" Style="{StaticResource PagerChevron}"/>
-                        </Button>
-                    </Grid>
-
-                    <ListBox x:Name="TelemetryProfileList" Grid.Column="1" Height="160"
-                             ItemContainerStyle="{StaticResource DashListItem}"
-                             Background="{DynamicResource BgDeepBrush}"
-                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             SelectionMode="Single"
-                             SelectionChanged="TelemetryProfileList_SelectionChanged"
-                             PreviewMouseLeftButtonUp="TelemetryProfileList_PreviewMouseLeftButtonUp"/>
-                </Grid>
+                <dev:DashboardListControl x:Name="DashList" Margin="0,0,0,12"/>
 
                 <Separator Margin="0,0,0,10"/>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" Margin="0,4">
-                        <TextBlock Text="{x:Static res:Strings.Label_EnableDashboardTelemetry}" Style="{StaticResource SliderLabel}"/>
-                        <ctrl:OffOnToggle x:Name="TelemetryEnabledCheck" VerticalAlignment="Center"
-                                          Click="TelemetryEnabledCheck_Click"/>
-                    </StackPanel>
-                    <!-- Result of the last pick in the list; empty when it just worked. -->
-                    <TextBlock Grid.Column="1" x:Name="DashboardSwitchStatus" Style="{StaticResource MutedHintText}"
-                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="14,4,0,4"/>
-                    <!-- Hidden on FSR1/CM1, which take no dashboard files. -->
-                    <Button x:Name="BrowseDashboardsButton" Grid.Column="2" Visibility="Collapsed"
-                            Content="{x:Static res:Strings.Button_BrowseDashboards}"
-                            ToolTip="{x:Static res:Strings.Tooltip_BrowseDashboards}"
-                            VerticalAlignment="Center" Margin="14,0,0,0" Click="BrowseDashboards_Click"/>
-                </Grid>
+                <StackPanel Orientation="Horizontal" Margin="0,4">
+                    <TextBlock Text="{x:Static res:Strings.Label_EnableDashboardTelemetry}" Style="{StaticResource SliderLabel}"/>
+                    <ctrl:OffOnToggle x:Name="TelemetryEnabledCheck" VerticalAlignment="Center"
+                                      Click="TelemetryEnabledCheck_Click"/>
+                </StackPanel>
             </StackPanel>
         </ctrl:SectionCard>
 
@@ -601,10 +494,6 @@
                 </StackPanel>
             </StackPanel>
         </ctrl:SectionCard>
-
-        <!-- Dashboard library + files on the device. Shown by UpdateSurfaceVisibility:
-             FSR1/CM1 pages are built in, with no files to manage. -->
-        <dev:DashboardFilesControl x:Name="FilesPanel" Visibility="Collapsed"/>
 
         <ctrl:SectionCard x:Name="DashboardOptionsCard"
                           Title="{x:Static res:Strings.Section_DashboardOptions}"

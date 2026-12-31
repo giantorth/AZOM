@@ -795,12 +795,7 @@ namespace Azom.Settings
         // Dashboard tab: whether its collapsible cards are open. Shared by the
         // wheel and dash pages.
         public bool DashboardOptionsExpanded { get; set; } = false;
-        public bool DashboardFilesExpanded { get; set; } = false;
         public bool ChannelMappingsExpanded { get; set; } = false;
-
-        // Last dashboard selected in the Dashboard files table. A stale name
-        // just selects nothing.
-        public string LastUploadLibraryName { get; set; } = "";
 
         // Directory the dashboard import picker opens in.
         public string LastUploadFileDirectory { get; set; } = "";
@@ -821,7 +816,7 @@ namespace Azom.Settings
         /// source's aspect ratio.</summary>
         public bool DjsonImportStretchToFill { get; set; } = false;
 
-        // Dashboard sharing (Dashboard files Export…): the author name the export dialog
+        // Dashboard sharing (dashboard list Export…): the author name the export dialog
         // pre-fills, and where its Save dialog opens. Convenience only.
         public string ShareAuthorName { get; set; } = "";
         public string LastShareDirectory { get; set; } = "";

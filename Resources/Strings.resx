@@ -244,8 +244,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>CLEAR ALL SETTINGS &amp; PROFILES</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>This will reset all plugin settings and profiles to their defaults.</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(no file selected)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>UPLOAD NOW</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>State</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Title</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Last modified</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>DELETE</value></data>
@@ -568,10 +566,6 @@ Any manual edits to those files will be lost. Continue?</value></data>
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>Failed to read .mzdash file:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>Cannot delete "{0}": wheel did not assign an id.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>Delete "{0}" from the wheel?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — confirm delete</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Telemetry sender unavailable.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>FOLDER</value></data>
@@ -724,7 +718,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>Torque</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Scale</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>EDIT IN STUDIO</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>NEW DASHBOARD…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Open the selected dashboard in MOZA Dashboard Studio</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Create a new dashboard in MOZA Dashboard Studio, sized for the connected display</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Opened in Studio — press Refresh when done.</value></data>
@@ -1023,9 +1016,7 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Rescale Effects</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Restart SimHub to finish switching AZOM versions.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x is running</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORT DASHBOARD…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Save the selected dashboard, its images and its channel mappings as one .azomdash file</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORT DASHBOARD…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Import a .azomdash or .mzdash dashboard, or convert a SimHub .djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORT</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SAVE…</value></data>
@@ -1274,15 +1265,22 @@ Then ask about AZOM in a new chat and enter the code it shows you below. Request
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Nothing submitted yet</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Show more</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Show less</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>DASHBOARD FILES</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>LIBRARY FOLDERS</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>On device</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>Enabling…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>Library</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>Local file</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} on device</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Dashboards (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|All files (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>ENABLE</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>DASHBOARD OPTIONS</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Save On-Device Changes</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>SHOW ON SCREEN</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>FROM DEVICE</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>FROM LIBRARY</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>BOTH</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Could not delete "{0}": {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Upload to the device</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>The PC copy differs from the one on the device: click to upload it</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Disabled: click to enable</value></data>
 </root>

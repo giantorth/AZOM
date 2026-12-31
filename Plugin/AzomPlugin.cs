@@ -471,7 +471,7 @@ namespace Azom
 
         /// <summary>
         /// Reload the folder half of the dashboard library. Single entry point so
-        /// the Dashboard files card, its Refresh button and post-detection load all see the
+        /// the dashboard list, its Refresh button and post-detection load all see the
         /// same set (<see cref="DashboardLibraryFolders"/>).
         /// </summary>
         /// <param name="configuredFolder">Overrides <see cref="ActiveTelemetryMzdashFolder"/>.</param>

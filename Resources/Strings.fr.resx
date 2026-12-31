@@ -166,8 +166,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>EFFACER TOUS LES RÉGLAGES ET PROFILS</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Cela réinitialisera tous les réglages et profils du plugin à leurs valeurs par défaut.</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(aucun fichier sélectionné)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>TÉLÉVERSER MAINTENANT</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>État</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Titre</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Dernière modification</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>SUPPRIMER</value></data>
@@ -490,10 +488,6 @@ Toute modification manuelle de ces fichiers sera perdue. Continuer ?</value></da
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>Échec de la lecture du fichier .mzdash :
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>Impossible de supprimer « {0} » : le volant n'a pas attribué d'identifiant.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>Supprimer « {0} » du volant ?
-
-DirName : {1}
-Id : {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — confirmer la suppression</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Émetteur de télémétrie indisponible.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>DOSSIER</value></data>
@@ -717,7 +711,6 @@ Id : {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>Couple</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Échelle</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>ÉDITER DANS STUDIO</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>NOUVEAU TABLEAU…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Ouvrir le tableau de bord sélectionné dans MOZA Dashboard Studio</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Créer un tableau de bord dans MOZA Dashboard Studio, aux dimensions de l'écran connecté</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Ouvert dans Studio — appuyez sur Actualiser une fois terminé.</value></data>
@@ -1016,9 +1009,7 @@ Id : {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Remise à l'échelle des effets</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Redémarrez SimHub pour terminer le changement de version d'AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x est en cours d'exécution</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>EXPORTER LE TABLEAU DE BORD…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Enregistrer le tableau de bord sélectionné, ses images et ses affectations de canaux dans un seul fichier .azomdash</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTER UN TABLEAU DE BORD…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importer un tableau de bord .azomdash ou .mzdash, ou convertir un .djson SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>ENREGISTRER…</value></data>
@@ -1267,15 +1258,22 @@ Posez ensuite une question sur AZOM dans un nouveau chat et saisissez ci-dessous
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Rien n’a encore été soumis</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Afficher plus</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Afficher moins</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>FICHIERS DE TABLEAUX DE BORD</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>DOSSIERS DE LA BIBLIOTHÈQUE</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>Sur l'appareil</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>Activation…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>Bibliothèque</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>Fichier local</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} sur l'appareil</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Tableaux de bord (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tous les fichiers (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>ACTIVER</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>OPTIONS DU TABLEAU DE BORD</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Enregistrer les changements de l'appareil</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Actif</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>AFFICHER À L'ÉCRAN</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>DE L'APPAREIL</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>DE LA BIBLIOTHÈQUE</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>LES DEUX</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Impossible de supprimer « {0} » : {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Envoyer vers l'appareil</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>La copie du PC diffère de celle de l'appareil : cliquez pour l'envoyer</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Désactivé : cliquez pour l'activer</value></data>
 </root>

@@ -16,7 +16,7 @@ namespace Azom.UI.DashboardShare
         public string? Error { get; set; }
     }
 
-    /// <summary>The share flows of the Dashboard files card.</summary>
+    /// <summary>The share flows of the dashboard list.</summary>
     internal static class ShareActions
     {
         /// <summary>The page store channel mappings are imported into and exported from:

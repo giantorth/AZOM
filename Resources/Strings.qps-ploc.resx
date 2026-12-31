@@ -242,8 +242,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>WOOF!!</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Boof Wuff Wroof Rrrf!</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>Bork!</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>WOOF!!</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>Snarf!</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Wuff!</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Yowff!</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>WOOF!!</value></data>
@@ -560,7 +558,6 @@
   <data name="Dialog_ExportFailed" xml:space="preserve"><value>Arf {0}!</value></data>
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>Bork Wroof {0}!</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>Yowff Boof Rrrf {0} Wan Wan Bark!</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>Grr Bork Wuff {0} Grrowl Grrowl Howl {1} Boof Grrowl Yowl {2}!</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Wroof!</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Yowff!</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ARF!!</value></data>
@@ -714,7 +711,6 @@
   <data name="Label_Torque" xml:space="preserve"><value>Yap!</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Ruff!</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>SNIFF!</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>WOOF…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Awoo Bork Yip Wuff MOZA Dashboard Studio!</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Yowl Wan Snarf Grrowl MOZA Dashboard Studio Arf Howl!</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Wuff Studio Yip — Bork Awoo Snarf!</value></data>
@@ -1013,9 +1009,7 @@
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Re-woof!</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Arf arf arf!</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Woof woof!</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>FLING WOOF-BOARD…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Bury the woof-board, its bones and its sniffs in one .azomdash file</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>FETCH WOOF-BOARD…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Fetch a .azomdash or .mzdash woof-board, or chew up a SimHub .djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>FETCH!</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>BURY…</value></data>
@@ -1264,15 +1258,22 @@ Arf woof AZOM grr bark awoo ruff yap bork. Yip AZOM woof barff.</value></data>
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>No bones yet</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>More bark</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Less bark</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>BONE PILE!!</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>DIG SPOTS</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>In the bowl</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>Boofing…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>Buried</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>Found stick</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} in the bowl</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Woof-boards (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Every last file (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>BOOF ON</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>WOOF-BOARD TRICKS</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Bury bone, woof!</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Wagging</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>FETCH TO BOWL</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>Bury "{0}"?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>FROM BOWL</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>FROM YARD</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>WOOF WOOF</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Could not bury "{0}": {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Fetch to the bowl</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>The PC bone differs from the one in the bowl: boop to fetch it</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Napping: boop to wake</value></data>
 </root>

@@ -166,8 +166,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>XÓA TẤT CẢ CÀI ĐẶT &amp; HỒ SƠ</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Thao tác này sẽ đặt lại toàn bộ cài đặt và hồ sơ của plugin về mặc định.</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(chưa chọn tệp)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>TẢI LÊN NGAY</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>Trạng thái</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Tiêu đề</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Sửa đổi lần cuối</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>XÓA</value></data>
@@ -490,10 +488,6 @@ Mọi chỉnh sửa thủ công trong các tệp đó sẽ bị mất. Tiếp t�
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>Không đọc được tệp .mzdash:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>Không thể xóa "{0}": vô-lăng chưa gán id.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>Xóa "{0}" khỏi vô-lăng?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — xác nhận xóa</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Bộ gửi telemetry không khả dụng.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>THƯ MỤC</value></data>
@@ -717,7 +711,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>Mô-men xoắn</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Tỷ lệ</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>SỬA TRONG STUDIO</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>BẢNG ĐIỀU KHIỂN MỚI…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Mở bảng điều khiển đã chọn trong MOZA Dashboard Studio</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Tạo bảng điều khiển mới trong MOZA Dashboard Studio, đúng kích thước màn hình đang kết nối</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Đã mở trong Studio — xong thì bấm Làm mới.</value></data>
@@ -1016,9 +1009,7 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Điều chỉnh tỷ lệ hiệu ứng</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Khởi động lại SimHub để hoàn tất việc chuyển phiên bản AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x đang chạy</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>XUẤT BẢNG ĐIỀU KHIỂN…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lưu bảng điều khiển đã chọn, hình ảnh và ánh xạ kênh của nó thành một tệp .azomdash</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>NHẬP BẢNG ĐIỀU KHIỂN…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Nhập bảng điều khiển .azomdash hoặc .mzdash, hoặc chuyển đổi .djson của SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>NHẬP</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LƯU…</value></data>
@@ -1267,15 +1258,22 @@ Sau đó hỏi về AZOM trong một cuộc trò chuyện mới và nhập mã �
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Chưa gửi gì</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Xem thêm</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Thu gọn</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>TỆP BẢNG ĐIỀU KHIỂN</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>THƯ MỤC THƯ VIỆN</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>Trên thiết bị</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>Đang bật…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>Thư viện</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>Tệp cục bộ</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} trên thiết bị</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Bảng điều khiển (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tất cả tệp (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>BẬT</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>TÙY CHỌN BẢNG ĐIỀU KHIỂN</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Lưu thay đổi trên thiết bị</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Đang dùng</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>HIỂN THỊ TRÊN MÀN HÌNH</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>Xóa "{0}"?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>KHỎI THIẾT BỊ</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>KHỎI THƯ VIỆN</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>CẢ HAI</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Không thể xóa "{0}": {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Tải lên thiết bị</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>Bản trên PC khác với bản trên thiết bị: nhấp để tải lên</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Đã tắt: nhấp để bật</value></data>
 </root>

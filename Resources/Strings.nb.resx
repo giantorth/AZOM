@@ -171,8 +171,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>TØM ALLE INNSTILLINGER OG PROFILER</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Dette tilbakestiller alle plugin-innstillinger og profiler til standardverdiene.</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(ingen fil valgt)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>LAST OPP NÅ</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>Status</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Tittel</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Sist endret</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>SLETT</value></data>
@@ -495,10 +493,6 @@ Manuelle endringer i disse filene går tapt. Fortsette?</value></data>
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>Kunne ikke lese .mzdash-filen:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>Kan ikke slette «{0}»: rattet tildelte ingen id.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>Slette «{0}» fra rattet?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza – bekreft sletting</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Telemetrisender utilgjengelig.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>MAPPE</value></data>
@@ -722,7 +716,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>Dreiemoment</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Skala</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>REDIGER I STUDIO</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>NYTT DASHBORD…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Åpne det valgte dashbordet i MOZA Dashboard Studio</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Lag et nytt dashbord i MOZA Dashboard Studio, tilpasset den tilkoblede skjermen</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Åpnet i Studio — trykk Oppdater når du er ferdig.</value></data>
@@ -1021,9 +1014,7 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Skaler effekter</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Start SimHub på nytt for å fullføre byttet av AZOM-versjon.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x kjører</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>EKSPORTER DASHBORD…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lagre valgt dashbord med bilder og kanaltilpasninger som én .azomdash-fil</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>IMPORTER DASHBORD…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importer et .azomdash- eller .mzdash-dashbord, eller konverter en SimHub-.djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LAGRE…</value></data>
@@ -1272,15 +1263,22 @@ Spør deretter om AZOM i en ny chat og skriv inn koden du får, nedenfor. Foresp
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Ingenting er sendt inn ennå</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>Vis mer</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>Vis mindre</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>DASHBORDFILER</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>BIBLIOTEKMAPPER</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>På enheten</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>Aktiveres…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>Bibliotek</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>Lokal fil</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>{0} på enheten</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Dashbord (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Alle filer (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>AKTIVER</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>DASHBORDALTERNATIVER</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Lagre endringer gjort på enheten</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Aktivt</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>VIS PÅ SKJERMEN</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>Slette «{0}»?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>FRA ENHETEN</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>FRA BIBLIOTEKET</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>BEGGE</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Kunne ikke slette «{0}»: {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Last opp til enheten</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>PC-kopien er ulik den på enheten: klikk for å laste den opp</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Deaktivert: klikk for å aktivere</value></data>
 </root>

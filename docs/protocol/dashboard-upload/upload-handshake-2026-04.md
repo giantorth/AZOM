@@ -299,7 +299,7 @@ Every per-attempt field on `WheelUploadCoordinator` is single-instance:
 `_acquireTarget`, `_acquireOpenSeq`, `_outboundSeq`, the four wait events, and
 `_isUploadInFlight`. Nothing serialised `RunBackgroundUpload`, and two callers
 queue it straight onto the thread pool — `TriggerManualUpload` (a second click
-on the Dashboard files card) and `QueueBackgroundUploadIfReady` (a reconnect landing
+on the dashboard list) and `QueueBackgroundUploadIfReady` (a reconnect landing
 mid-transfer). Overlapping runs therefore clobber each other's session
 acquisition, share one outbound seq counter, and each one's `finally` clears
 `_isUploadInFlight` out from under the other.
@@ -381,11 +381,11 @@ Consequence: anything that shows transfer progress must use the **host emit
 fraction** — type=0x03 content sub-msgs handed to the wire out of the total the
 payload was chunked into (`WheelUploadCoordinator.UploadProgress`). That is
 always monotone from 0, always meaningful, and stalls exactly when the emit loop
-stalls in its backlog drain. Both the Dashboard files percentage and the RPM-bar
+stalls in its backlog drain. Both the dashboard list's percentage and the RPM-bar
 progress meter read it.
 
 `bw`/`total` remains the right answer to a different question — "does the wheel
-have all the bytes" — which is how the Dashboard files card still decides
+have all the bytes" — which is how the dashboard list still decides
 complete-vs-stopped, and how the coordinator recognises the
 complete-via-progress firmware variant.
 

@@ -667,26 +667,24 @@
                                               VerticalAlignment="Center"
                                               HorizontalAlignment="Center"/>
                                     </Border>
-                                    <!-- Title + subtitle -->
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal"
-                                                VerticalAlignment="Center">
+                                    <!-- Title + subtitle, then the rule in what is left. A long
+                                         subtitle is cut off rather than pushing out the header content. -->
+                                    <DockPanel Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center">
                                         <TextBlock Text="{TemplateBinding Title}"
                                                    Style="{StaticResource SectionTitleText}"/>
                                         <TextBlock Text="{TemplateBinding Subtitle}"
                                                    Style="{StaticResource SectionSubText}"
+                                                   TextTrimming="CharacterEllipsis"
                                                    Visibility="{Binding Subtitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyStringToVisibility}}"/>
-                                    </StackPanel>
-                                    <!-- Right-hand rule gradient -->
-                                    <Rectangle Grid.Column="3" Height="1"
-                                               VerticalAlignment="Center"
-                                               Margin="14,0,0,0">
-                                        <Rectangle.Fill>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="{StaticResource BorderBrightColor}" Offset="0"/>
-                                                <GradientStop Color="#00000000" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Rectangle.Fill>
-                                    </Rectangle>
+                                        <Rectangle Height="1" VerticalAlignment="Center" Margin="14,0,0,0">
+                                            <Rectangle.Fill>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="{StaticResource BorderBrightColor}" Offset="0"/>
+                                                    <GradientStop Color="#00000000" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Rectangle.Fill>
+                                        </Rectangle>
+                                    </DockPanel>
                                     <!-- Optional header-right content (HeaderedContentControl.Header;
                                          null on most cards → renders nothing) plus the collapse/
                                          expand chevron — hidden unless IsCollapsible is set; clicking

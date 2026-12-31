@@ -19,7 +19,7 @@ namespace Azom.UI.DjsonImport
     ///
     /// <para>Output lands in Dashboard Studio's project root, so the converted dashboard
     /// is picked up by the existing library scan (<c>ReloadDashboardLibrary</c> →
-    /// <c>DashboardCache.LoadFromFolders</c>) and appears in the Dashboard files table
+    /// <c>DashboardCache.LoadFromFolders</c>) and appears in the dashboard list
     /// with no extra plumbing.</para>
     ///
     /// <para>The report is shown before anything is uploaded: conversion is lossy for some

@@ -166,8 +166,6 @@
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>清除所有设置与配置文件</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>此操作会将所有插件设置和配置文件恢复为默认值。</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(未选择文件)</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>立即上传</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>状态</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>标题</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>最后修改</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>删除</value></data>
@@ -490,10 +488,6 @@
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>无法读取 .mzdash 文件：
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>无法删除 “{0}”：方向盘未分配 id。</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>从方向盘删除 “{0}”？
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — 确认删除</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>遥测发送器不可用。</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>文件夹</value></data>
@@ -717,7 +711,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>扭矩</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>刻度</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>在 STUDIO 中编辑</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>新建仪表盘…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>在 MOZA Dashboard Studio 中打开所选仪表盘</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>在 MOZA Dashboard Studio 中新建仪表盘，尺寸匹配已连接的显示屏</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>已在 Studio 中打开 — 完成后点击「刷新」。</value></data>
@@ -1016,9 +1009,7 @@ Id: {2}</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>重新缩放效果</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>请重启 SimHub 以完成 AZOM 版本切换。</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x 正在运行</value></data>
-  <data name="Button_ExportDashboard" xml:space="preserve"><value>导出仪表板…</value></data>
   <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>将所选仪表板及其图片和通道映射保存为一个 .azomdash 文件</value></data>
-  <data name="Button_ImportDashboard" xml:space="preserve"><value>导入仪表板…</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>导入 .azomdash 或 .mzdash 仪表板，或转换 SimHub .djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>导入</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>保存…</value></data>
@@ -1267,15 +1258,22 @@ chatgpt.com：用此地址添加自定义 MCP 服务器，并选择 No authentic
   <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>尚未提交任何内容</value></data>
   <data name="Button_ShareMore" xml:space="preserve"><value>展开</value></data>
   <data name="Button_ShareLess" xml:space="preserve"><value>收起</value></data>
-  <data name="Section_DashboardFiles" xml:space="preserve"><value>仪表板文件</value></data>
   <data name="Button_LibraryFolders" xml:space="preserve"><value>库文件夹</value></data>
   <data name="DashState_OnDevice" xml:space="preserve"><value>在设备上</value></data>
   <data name="DashState_Enabling" xml:space="preserve"><value>正在启用…</value></data>
   <data name="DashState_Library" xml:space="preserve"><value>库</value></data>
   <data name="DashState_LocalFile" xml:space="preserve"><value>本地文件</value></data>
-  <data name="Status_DashesOnDeviceFmt" xml:space="preserve"><value>设备上 {0} 个</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>仪表板 (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|所有文件 (*.*)|*.*</value></data>
-  <data name="Button_Enable" xml:space="preserve"><value>启用</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>仪表板选项</value></data>
   <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>保存设备端更改</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>当前</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>在屏幕上显示</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>删除“{0}”?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>从设备</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>从库</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>两者</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>无法删除“{0}”：{1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>上传到设备</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>电脑上的副本与设备上的不同：点击上传</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>已禁用：点击启用</value></data>
 </root>

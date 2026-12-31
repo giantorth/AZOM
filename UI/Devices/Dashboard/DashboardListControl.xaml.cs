@@ -20,14 +20,18 @@ using Newtonsoft.Json.Linq;
 namespace Azom.Devices.Ui
 {
     /// <summary>
-    /// Dashboard files card of the Dashboard tab: the device's dashboards and the PC
-    /// library in one table, with upload / edit / export / delete for the selected row.
-    /// Hosted by <see cref="DashboardManagementControl"/> on the wheel and CM2 pages,
-    /// which hides it for the built-in FSR1/CM1 pages. Self-contained: own 500 ms
-    /// refresh timer gated on Loaded/Unloaded, plugin resolved per tick so plugin
-    /// reloads self-heal.
+    /// Dashboard list of the Dashboard tab: the device's dashboards and the PC library in
+    /// one table marking the active one, a preview of the selected row, and show / upload /
+    /// edit / export / delete for it. Selecting a row only previews it. Hosted by
+    /// <see cref="DashboardManagementControl"/> on the wheel and CM2 pages; FSR1 and CM1
+    /// list their built-in pages, without the preview and the file actions.
+    /// Self-contained: own 500 ms refresh timer gated on Loaded/Unloaded, plugin resolved
+    /// per tick so plugin reloads self-heal.
+    ///
+    /// <para><c>.Switch.cs</c>: the active dashboard and switching to another.
+    /// <c>.Preview.cs</c>: the preview. <c>.Delete.cs</c>: deleting.</para>
     /// </summary>
-    public partial class DashboardFilesControl : UserControl
+    public partial class DashboardListControl : UserControl
     {
         private AzomPlugin? _plugin;
         private readonly EventSuppressor _suppressor = new EventSuppressor();
@@ -48,7 +52,7 @@ namespace Azom.Devices.Ui
         private TelemetrySender? ActiveSender =>
             _plugin == null ? null : (IsCm2Target ? _plugin.ActiveCm2Sender : _plugin.TelemetrySender);
 
-        public DashboardFilesControl()
+        public DashboardListControl()
         {
             using (_suppressor.Begin())
                 InitializeComponent();
@@ -56,13 +60,10 @@ namespace Azom.Devices.Ui
             _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             _refreshTimer.Tick += (_, _) => RefreshNow();
 
-            // Settings restore runs here, not in the ctor: AzomPlugin.Instance can
+            // The first refresh runs here, not in the ctor: AzomPlugin.Instance can
             // still be null at construction, and the host sets IsCm2Target after it.
             Loaded += (_, _) =>
             {
-                if (ResolvePlugin() && _plugin!.Settings != null)
-                    using (_suppressor.Begin())
-                        FilesCard.IsExpanded = _plugin.Settings.DashboardFilesExpanded;
                 RefreshNow();
                 if (!_refreshTimer.IsEnabled) _refreshTimer.Start();
             };
@@ -75,36 +76,53 @@ namespace Azom.Devices.Ui
             return _plugin != null;
         }
 
-        private void FilesCard_ExpandedChanged(object? sender, EventArgs e)
-        {
-            if (_suppressEvents) return;
-            if (_plugin?.Settings != null)
-            {
-                _plugin.Settings.DashboardFilesExpanded = FilesCard.IsExpanded;
-                _plugin.SaveSettings();
-            }
-            RefreshNow();
-        }
+        /// <summary>True when this (CM2) page's dash is a confirmed CM1 (group-0x35) —
+        /// it's driven by the Cm1DisplayDriver with a flat field set, not tier-def.</summary>
+        internal bool IsCm1 => IsCm2Target && (AzomPlugin.Instance?.DashIsCm1 ?? false);
 
-        private void RefreshNow()
+        /// <summary>True when this screen shows mzdash dashboards; FSR1 and CM1 have only
+        /// built-in pages, with field defaults from their own catalogs.</summary>
+        internal bool IsMzdashSurface =>
+            AzomPlugin.Instance is AzomPlugin p && !IsCm1 && !(!IsCm2Target && p.IsFsr1DisplayWheel);
+
+        internal void RefreshNow()
         {
             try { Refresh(); }
-            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-files", $"[AZOM] Dashboard files tick failed: {ex}"); }
+            catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-dashlist", $"[AZOM] Dashboard list tick failed: {ex}"); }
         }
 
         private void Refresh()
         {
-            if (Visibility != Visibility.Visible || !ResolvePlugin()) return;
+            if (!ResolvePlugin()) return;
             var ts = ActiveSender;
-            var device = DeviceRows(ts);
-            RefreshUploadStatus(ts, device);
-            // The library scan, Studio probe and table only matter while the card is open.
-            if (!FilesCard.IsExpanded) return;
-            ProbeStudio(force: false);
-            EnsureLibraryLoaded();
-            MaybeRescanLibraryAfterStudio();
-            ShowRows(BuildRows(device));
+            bool mzdash = IsMzdashSurface;
+            UpdateSurface(mzdash);
+            if (mzdash)
+            {
+                RefreshUploadStatus(ts);
+                ProbeStudio(force: false);
+                EnsureLibraryLoaded();
+                MaybeRescanLibraryAfterStudio();
+                ShowRows(BuildRows(ts));
+            }
+            else ShowRows(BuiltInPageRows());
             UpdateActions(ts);
+            UpdateDashboardPreview();
+            SyncPreviewPage();
+        }
+
+        /// <summary>FSR1 and CM1 take no dashboard files. Re-evaluated every tick: the CM1
+        /// discriminator and the wheel model both resolve after the page has loaded.</summary>
+        private void UpdateSurface(bool mzdash)
+        {
+            var want = mzdash ? Visibility.Visible : Visibility.Collapsed;
+            if (LibraryBar.Visibility == want && FileActions.Visibility == want) return;
+            LibraryBar.Visibility = want;
+            FileActions.Visibility = want;
+            DeviceColumn.Visibility = want;
+            LibraryColumn.Visibility = want;
+            ModifiedColumn.Visibility = want;
+            if (!mzdash) FoldersPanel.Visibility = Visibility.Collapsed;
         }
 
         private void SetStatus(string text, bool busy = false)
@@ -119,30 +137,63 @@ namespace Azom.Devices.Ui
         public sealed class DashboardFileRow
         {
             public string Title { get; set; } = "";
-            public string StateText { get; set; } = "";
             public string LastModified { get; set; } = "";
+            /// <summary>The dashboard this page's screen is set to.</summary>
+            public bool IsActive { get; set; }
+            /// <summary>The screen can switch to it.</summary>
+            public bool CanShow { get; set; }
+            public bool HasDot => IsActive || CanShow;
+            public string? ActiveTip => IsActive ? Strings.DashState_Active : Strings.Button_ShowDashboard;
+            public bool OnDevice { get; set; }
+            /// <summary>On the device but not installed; uploading it again enables it.</summary>
+            public bool Disabled { get; set; }
+            public bool Enabling { get; set; }
+            /// <summary>Uploading it would change the device: not on it, disabled or <see cref="Outdated"/>.</summary>
+            public bool CanUpload { get; set; }
+            /// <summary>The device's copy differs from the library file.</summary>
+            public bool Outdated { get; set; }
+            /// <summary>Another upload is running.</summary>
+            public bool UploadBusy { get; set; }
+            public bool HasDeviceCell => OnDevice || CanUpload;
+            public string DeviceTip => Disabled ? (CanUpload ? Strings.Tooltip_EnableDashboard : Strings.Option_Disabled)
+                : Enabling ? Strings.DashState_Enabling
+                : Outdated ? Strings.Tooltip_UpdateDashboard
+                : CanUpload ? Strings.Tooltip_UploadDashboard : Strings.DashState_OnDevice;
+            public Geometry? DeviceIcon { get; set; }
+            /// <summary>A file picked from outside the library.</summary>
+            public bool IsLocalFile { get; set; }
+            /// <summary>This PC holds a copy: a library file, a download from the wheel or a builtin.</summary>
+            public bool OnPc => IsLocalFile || CopyName != null;
+            /// <summary>Where the copy is; what it is when it has no file of its own.</summary>
+            public string LibraryTip => FilePath.Length > 0 ? ScreenPath(FilePath)
+                : IsLocalFile ? Strings.DashState_LocalFile : Strings.DashState_Library;
 
             /// <summary>Name it uploads under: the device's dirName, else the library or file name.</summary>
             internal string Name = "";
             /// <summary>Library entry holding this dashboard's bytes; null when the PC has no copy.</summary>
             internal string? CopyName;
-            internal bool OnDevice;
-            /// <summary>On the device but not installed; uploading it again enables it.</summary>
-            internal bool Disabled;
-            internal bool IsLocalFile;
+            /// <summary>The copy's file on disk; empty when there is none.</summary>
+            internal string FilePath = "";
+            /// <summary>Built-in page of an FSR1 or CM1; -1 = an mzdash dashboard.</summary>
+            internal int PageIndex = -1;
+            /// <summary>"None", offered while the wheel hasn't listed its dashboards.</summary>
+            internal bool IsNone;
             // Hash and Id aren't shown; they are part of the rebind signature.
             internal string Hash = "";
             internal string Id = "";
 
-            internal string Key => (IsLocalFile ? "file:" : OnDevice ? "device:" : "library:") + Name;
+            internal string Key => (PageIndex >= 0 ? "page:" : IsNone ? "none:" : IsLocalFile ? "file:"
+                : OnDevice ? "device:" : "library:") + Name;
         }
 
-        private DashboardFileRow? Selected => FilesGrid.SelectedItem as DashboardFileRow;
+        private DashboardFileRow? Selected => DashGrid.SelectedItem as DashboardFileRow;
 
         // Selection carried across rebinds: the exact row, else any row of that name
         // (a library row becomes a device row once uploaded).
         private string _selectedKey = "";
         private string? _selectedName;
+        // The selection moves along with the active dashboard until another row is picked.
+        private bool _followActive = true;
 
         // Signature of the bound rows. Rebinding on every tick would recreate the rows
         // under the pointer.
@@ -157,7 +208,7 @@ namespace Azom.Devices.Ui
         private readonly Dictionary<string, string> _fileDates =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        private static List<DashboardFileRow> DeviceRows(TelemetrySender? ts)
+        private List<DashboardFileRow> DeviceRows(TelemetrySender? ts)
         {
             var rows = new List<DashboardFileRow>();
             var state = ts?.WheelState;
@@ -173,11 +224,7 @@ namespace Azom.Devices.Ui
                 LastModified = DeviceDate(d.LastModified),
             };
             foreach (var d in state.EnabledDashboards)
-            {
-                var row = Row(d);
-                row.StateText = Strings.DashState_OnDevice;
-                rows.Add(row);
-            }
+                rows.Add(Row(d));
             foreach (var d in state.DisabledDashboards)
             {
                 var row = Row(d);
@@ -185,7 +232,7 @@ namespace Azom.Devices.Ui
                 // our enable declaration, and that confirming delta often never arrives
                 // mid-session — show the declaration rather than a stale "disabled".
                 row.Disabled = !ts!.IsEnableDeclared(d.DirName);
-                row.StateText = row.Disabled ? Strings.Option_Disabled : Strings.DashState_Enabling;
+                row.Enabling = !row.Disabled;
                 rows.Add(row);
             }
             // A freshly-uploaded dash can sit in the wheel's slot table with NO manager
@@ -200,7 +247,7 @@ namespace Azom.Devices.Ui
                     Title = name,
                     Name = name,
                     OnDevice = true,
-                    StateText = ts!.IsEnableDeclared(name) ? Strings.DashState_Enabling : Strings.DashState_OnDevice,
+                    Enabling = ts!.IsEnableDeclared(name),
                 });
             }
             // Ordinal by dirName — the order the wheel keeps its own table in.
@@ -209,8 +256,8 @@ namespace Azom.Devices.Ui
         }
 
         /// <summary>The imported file, then the device's dashboards, then the library
-        /// entries that aren't on the device.</summary>
-        private List<DashboardFileRow> BuildRows(List<DashboardFileRow> device)
+        /// entries that aren't on the device. A name is listed once, with all the places it is in.</summary>
+        private List<DashboardFileRow> BuildRows(TelemetrySender? ts)
         {
             var rows = new List<DashboardFileRow>();
             if (_localFilePath.Length > 0)
@@ -219,15 +266,16 @@ namespace Azom.Devices.Ui
                     Title = Path.GetFileNameWithoutExtension(_localFilePath),
                     Name = Path.GetFileNameWithoutExtension(_localFilePath),
                     IsLocalFile = true,
-                    StateText = Strings.DashState_LocalFile,
+                    FilePath = _localFilePath,
                     LastModified = FileDate(_localFilePath),
                 });
 
             var onDevice = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var row in device)
+            foreach (var row in DeviceRows(ts))
             {
                 onDevice.Add(row.Name);
                 row.CopyName = DeviceCopyName(row);
+                row.FilePath = LibraryPath(row.CopyName);
                 // The wheel-download copy is cached under the title, not the dirName.
                 if (row.CopyName != null) onDevice.Add(row.CopyName);
                 rows.Add(row);
@@ -247,11 +295,16 @@ namespace Azom.Devices.Ui
                     Title = name,
                     Name = name,
                     CopyName = name,
-                    StateText = Strings.DashState_Library,
-                    LastModified = FileDate(_plugin.DashCache?.TryGetFolderFilePath(name)),
+                    FilePath = LibraryPath(name),
+                    LastModified = FileDate(LibraryPath(name)),
                 });
+            MarkActive(rows, ts);
+            MarkUploads(rows, ts);
             return rows;
         }
+
+        private string LibraryPath(string? name) =>
+            name == null ? "" : _plugin!.DashCache?.TryGetFolderFilePath(name) ?? "";
 
         private bool HasCopy(string name) =>
             _plugin!.DashCache?.TryGetFolderFilePath(name) != null
@@ -301,67 +354,81 @@ namespace Azom.Devices.Ui
         private void ShowRows(List<DashboardFileRow> rows)
         {
             var sb = new System.Text.StringBuilder(rows.Count * 64);
+            // Masks the paths in the tooltips.
+            sb.Append(AzomPlugin.IsStreamerMode).Append('\n');
             foreach (var r in rows)
-                sb.Append(r.Key).Append('|').Append(r.Title).Append('|').Append(r.StateText).Append('|')
-                  .Append(r.CopyName).Append('|').Append(r.Hash).Append('|').Append(r.Id).Append('|')
+                sb.Append(r.Key).Append('|').Append(r.Title).Append('|')
+                  .Append(r.IsActive).Append(r.CanShow).Append(r.OnDevice).Append(r.Disabled).Append(r.Enabling)
+                  .Append(r.CanUpload).Append(r.Outdated).Append(r.UploadBusy).Append('|')
+                  .Append(r.FilePath).Append('|').Append(r.CopyName).Append('|').Append(r.Hash).Append('|').Append(r.Id).Append('|')
                   .Append(r.LastModified).Append('\n');
             string sig = sb.ToString();
             if (sig == _rowsSignature) return;
             _rowsSignature = sig;
 
-            _selectedName ??= _plugin?.Settings?.LastUploadLibraryName;
+            var active = rows.FirstOrDefault(r => r.IsActive);
             using (_suppressor.Begin())
             {
-                FilesGrid.ItemsSource = rows;
-                SelectRow(rows.FirstOrDefault(r => r.Key == _selectedKey)
+                // Replacing the source drops the column sort.
+                var sort = DashGrid.Items.SortDescriptions.ToList();
+                var arrows = DashGrid.Columns.Select(c => c.SortDirection).ToList();
+                var scroller = UiHelpers.FindDescendant<ScrollViewer>(DashGrid);
+                double offset = scroller?.VerticalOffset ?? 0;
+                string before = _selectedKey;
+                DashGrid.ItemsSource = rows;
+                foreach (var d in sort) DashGrid.Items.SortDescriptions.Add(d);
+                for (int i = 0; i < arrows.Count; i++) DashGrid.Columns[i].SortDirection = arrows[i];
+                SelectRow((_followActive ? active : null)
+                    ?? rows.FirstOrDefault(r => r.Key == _selectedKey)
                     ?? rows.FirstOrDefault(r => string.Equals(r.Name, _selectedName, StringComparison.OrdinalIgnoreCase)));
+                // A rebind mustn't move the table away from where the user scrolled it.
+                if (_selectedKey == before) scroller?.ScrollToVerticalOffset(offset);
+                else if (Selected != null) DashGrid.ScrollIntoView(Selected);
             }
         }
 
         private void SelectRow(DashboardFileRow? row)
         {
-            FilesGrid.SelectedItem = row;
+            DashGrid.SelectedItem = row;
             if (row == null) return;
             _selectedKey = row.Key;
             _selectedName = row.Name;
-            FilesGrid.ScrollIntoView(row);
         }
 
         /// <summary>Rebuild the table and select <paramref name="name"/> — the dashboard an
         /// import just added. False when it isn't listed.</summary>
         private bool ShowAndSelect(string name, bool localFile = false)
         {
+            _followActive = false;
             _selectedKey = localFile ? "file:" + name : "";
             _selectedName = name;
             _rowsSignature = "\0";
             RefreshNow();
+            if (Selected != null) DashGrid.ScrollIntoView(Selected);
             return Selected != null;
         }
 
-        private void FilesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void DashGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_suppressEvents || Selected is not DashboardFileRow row) return;
             _selectedKey = row.Key;
             _selectedName = row.Name;
-            if (_plugin?.Settings != null && !row.IsLocalFile)
-            {
-                _plugin.Settings.LastUploadLibraryName = row.Name;
-                _plugin.SaveSettings();
-            }
+            _followActive = row.IsActive;
             UpdateActions(ActiveSender);
+            UpdateDashboardPreview();
         }
 
         // The table scrolls itself; at either end the wheel moves on to SimHub's page
         // scroller, which never sees the event otherwise.
-        private void FilesGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        private void DashGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
             if (e.Handled) return;
-            var scroller = UiHelpers.FindDescendant<ScrollViewer>(FilesGrid);
+            var scroller = UiHelpers.FindDescendant<ScrollViewer>(DashGrid);
             if (scroller != null && (e.Delta > 0
                     ? scroller.VerticalOffset > 0
                     : scroller.VerticalOffset < scroller.ScrollableHeight)) return;
             e.Handled = true;
-            if (FilesGrid.Parent is not UIElement parent) return;
+            if (DashGrid.Parent is not UIElement parent) return;
             parent.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
             {
                 RoutedEvent = MouseWheelEvent,
@@ -372,16 +439,16 @@ namespace Azom.Devices.Ui
         private void UpdateActions(TelemetrySender? ts)
         {
             var row = Selected;
+            ShowButton.IsEnabled = row != null && row.CanShow && SwitchReady(ts)
+                && (!row.IsActive || IdleShowingOnTarget());
             bool uploading = ts?.IsUploadAttemptActive ?? false;
-            UploadButton.Content = row?.Disabled == true ? Strings.Button_Enable : Strings.Button_UploadNow;
-            // The coordinator drops a second attempt while one runs.
-            UploadButton.IsEnabled = row != null && ts != null && !uploading && _plugin?.Data?.IsConnected == true;
+            bool hasFile = row != null && !row.IsNone;
             UploadCancelButton.Visibility = uploading ? Visibility.Visible : Visibility.Collapsed;
             UploadCancelButton.IsEnabled = uploading && !(ts?.IsUploadCancelRequested ?? false);
-            StudioEditButton.IsEnabled = row != null && _studioExePath != null;
+            StudioEditButton.IsEnabled = hasFile && _studioExePath != null;
             StudioCreateButton.IsEnabled = _studioExePath != null;
-            ExportButton.IsEnabled = row != null;
-            DeleteButton.IsEnabled = row?.OnDevice == true;
+            ExportButton.IsEnabled = hasFile;
+            DeleteButton.IsEnabled = row != null && (row.OnDevice || InDeletableLibrary(row));
         }
 
         // ── Library ─────────────────────────────────────────────────────
@@ -560,8 +627,8 @@ namespace Azom.Devices.Ui
             ShowShareInstalled(outcome.InstalledName, outcome.UploadRequested);
         }
 
-        /// <summary>Open the shared-dashboard catalog; an install shows up in this card.</summary>
-        internal void BrowseShared()
+        /// <summary>Open the shared-dashboard catalog; an install shows up in the table.</summary>
+        private void BrowseDashboards_Click(object sender, RoutedEventArgs e)
         {
             if (!ResolvePlugin() || _plugin == null) return;
             ShareActions.Browse(this, _plugin, MappingPageGuid(), IsCm2Target, ActiveSender, ShowShareInstalled);
@@ -570,8 +637,6 @@ namespace Azom.Devices.Ui
         private void ShowShareInstalled(string name, bool uploadRequested)
         {
             _fileDates.Clear();
-            // The rows, and so the upload, need the card open.
-            FilesCard.IsExpanded = true;
             SetStatus(string.Format(Strings.Status_ShareImported, name));
             if (ShowAndSelect(name) && uploadRequested) StartUpload();
         }
@@ -582,7 +647,7 @@ namespace Azom.Devices.Ui
             ShareExportSource? source;
             try
             {
-                source = row.IsLocalFile ? ShareExporter.FromFile(_localFilePath)
+                source = row.IsLocalFile ? ShareExporter.FromFile(row.FilePath)
                     : row.OnDevice ? ShareActions.SourceForDeviceDashboard(_plugin, ActiveSender?.WheelState, row.Name)
                     : ShareExporter.FromLibrary(_plugin.DashCache, row.Name);
             }
@@ -704,16 +769,15 @@ namespace Azom.Devices.Ui
             _studioProbed = true;
             _studioExePath = DashboardStudioLauncher.FindStudioExe(force);
             // A disabled button with no explanation is the worse failure.
-            if (_studioExePath == null) SetStatus(Strings.Studio_NotInstalled);
+            StudioCreateButton.ToolTip = _studioExePath == null ? Strings.Studio_NotInstalled : Strings.Tooltip_NewDashboard;
+            StudioEditButton.ToolTip = _studioExePath == null ? Strings.Studio_NotInstalled : Strings.Tooltip_EditInStudio;
         }
 
         private void StudioEdit_Click(object sender, RoutedEventArgs e)
         {
             if (Selected is not DashboardFileRow row) return;
             // Device-only, wheel-download and builtin dashboards have no file on disk.
-            string? path = row.IsLocalFile ? _localFilePath
-                : row.CopyName == null ? null
-                : _plugin?.DashCache?.TryGetFolderFilePath(row.CopyName);
+            string path = row.FilePath;
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
             {
                 // Opening Studio bare here would silently discard what the user
@@ -721,7 +785,7 @@ namespace Azom.Devices.Ui
                 SetStatus(Strings.Studio_NoEditablePath);
                 return;
             }
-            ApplyLaunchResult(DashboardStudioLauncher.LaunchEdit(path!));
+            ApplyLaunchResult(DashboardStudioLauncher.LaunchEdit(path));
         }
 
         private void StudioCreate_Click(object sender, RoutedEventArgs e)
@@ -839,7 +903,55 @@ namespace Azom.Devices.Ui
 
         // ── Upload ──────────────────────────────────────────────────────
 
-        private void Upload_Click(object sender, RoutedEventArgs e) => StartUpload();
+        private void RowUpload_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is not DashboardFileRow row) return;
+            DashGrid.SelectedItem = row;
+            // The coordinator drops a second attempt while one runs.
+            if (row.CanUpload && ActiveSender?.IsUploadAttemptActive != true) StartUpload();
+        }
+
+        /// <summary>Mark the rows an upload would change something for: a copy the device
+        /// already has is skipped by the upload itself.</summary>
+        private void MarkUploads(List<DashboardFileRow> rows, TelemetrySender? ts)
+        {
+            var icon = (Geometry)FindResource(IsCm2Target ? "IconScreen" : "IconSteeringWheel");
+            bool ready = ts != null && _plugin?.Data?.IsConnected == true;
+            bool busy = ts?.IsUploadAttemptActive ?? false;
+            foreach (var row in rows)
+            {
+                row.DeviceIcon = icon;
+                if (!ready || row.IsNone || !row.OnPc || row.Enabling) continue;
+                row.Outdated = row.OnDevice && !row.Disabled && DiffersFromDevice(row);
+                row.CanUpload = !row.OnDevice || row.Disabled || row.Outdated;
+                row.UploadBusy = busy;
+            }
+        }
+
+        // Library content → its hashes, as the device would report it.
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], string[]> s_deviceHashes =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<byte[], string[]>();
+
+        /// <summary>Only for library files: a builtin is an older copy of a factory dashboard.
+        /// Line endings don't count, copies of one dashboard are found with either.</summary>
+        private bool DiffersFromDevice(DashboardFileRow row)
+        {
+            if (row.Hash.Length == 0 || row.FilePath.Length == 0) return false;
+            var bytes = _plugin!.DashCache?.TryGetRawContent(row.CopyName!);
+            if (bytes == null) return false;
+            var hashes = s_deviceHashes.GetValue(bytes, b =>
+            {
+                var lf = b.Where(c => c != (byte)'\r').ToArray();
+                var crlf = new List<byte>(b.Length);
+                foreach (byte c in lf)
+                {
+                    if (c == (byte)'\n') crlf.Add((byte)'\r');
+                    crlf.Add(c);
+                }
+                return new[] { b, lf, crlf.ToArray() }.Select(WheelUploadCoordinator.WireHash).ToArray();
+            });
+            return !hashes.Contains(row.Hash, StringComparer.OrdinalIgnoreCase);
+        }
 
         /// <summary>
         /// Upload the selected row. The bytes are read now, not when the row was picked:
@@ -864,14 +976,13 @@ namespace Azom.Devices.Ui
             string? dir;
             if (row.IsLocalFile)
             {
-                // A file deleted since the pick still uploads what was picked.
-                try { bytes = File.Exists(_localFilePath) ? File.ReadAllBytes(_localFilePath) : _localFileBytes; }
+                try { bytes = ReadLocalFile(row); }
                 catch (Exception ex)
                 {
                     SetStatus(string.Format(Strings.Dialog_ReadMzdashFailed, ex.Message));
                     return;
                 }
-                dir = Path.GetDirectoryName(_localFilePath);
+                dir = Path.GetDirectoryName(row.FilePath);
             }
             else
             {
@@ -897,21 +1008,25 @@ namespace Azom.Devices.Ui
             SetStatus(string.Format(Strings.Upload_Queued, row.Name), busy: true);
         }
 
+        /// <summary>A file deleted since it was imported still yields what was picked.</summary>
+        private byte[]? ReadLocalFile(DashboardFileRow row) =>
+            File.Exists(row.FilePath) ? File.ReadAllBytes(row.FilePath)
+            : row.FilePath == _localFilePath ? _localFileBytes : null;
+
         private void UploadCancel_Click(object sender, RoutedEventArgs e)
         {
             if (ActiveSender?.CancelUpload() == true) RefreshNow();
         }
 
-        // An attempt started from this card, until its outcome is shown.
+        // An attempt started from this list, until its outcome is shown.
         private bool _uploadQueuedHere;
-        // An attempt (this card's, the MCP server's or a connect-time one) seen running.
+        // An attempt (this list's, the MCP server's or a connect-time one) seen running.
         private bool _uploadSeenActive;
         // Last in-flight percentage: UploadProgress reads 0 once the transfer ends.
         private int _lastUploadPct;
 
-        private void RefreshUploadStatus(TelemetrySender? ts, List<DashboardFileRow> device)
+        private void RefreshUploadStatus(TelemetrySender? ts)
         {
-            string? progress = null;
             if (ts?.IsUploadAttemptActive == true)
             {
                 if (!_uploadSeenActive) _lastUploadPct = 0;
@@ -920,7 +1035,7 @@ namespace Azom.Devices.Ui
                 // ready-ack can report the full size before any content went out
                 // (bundle NS9G817J).
                 if (ts.IsUploadInFlight) _lastUploadPct = (int)Math.Round(ts.UploadProgress * 100.0);
-                progress = ts.IsUploadCancelRequested ? Strings.Upload_Cancelling
+                string? progress = ts.IsUploadCancelRequested ? Strings.Upload_Cancelling
                     : ts.IsUploadInFlight ? string.Format(Strings.Upload_StatusUploading, _lastUploadPct)
                     : null;
                 if (progress != null) SetStatus(progress, busy: true);
@@ -931,9 +1046,6 @@ namespace Azom.Devices.Ui
                 _uploadSeenActive = false;
                 _uploadQueuedHere = false;
             }
-
-            FilesCard.Subtitle = progress
-                ?? (ts?.WheelState != null ? string.Format(Strings.Status_DashesOnDeviceFmt, device.Count) : "");
         }
 
         private void ShowUploadOutcome(TelemetrySender? ts)
@@ -953,127 +1065,6 @@ namespace Azom.Devices.Ui
                 SetStatus(string.Format(Strings.Upload_Complete, statusByte));
             else if (_uploadQueuedHere || _lastUploadPct > 0)
                 SetStatus(string.Format(Strings.Upload_Stopped, _lastUploadPct, statusByte));
-        }
-
-        // ── Delete from the device ──────────────────────────────────────
-
-        private void Delete_Click(object sender, RoutedEventArgs e)
-        {
-            // Delete = completelyRemove(id) RPC + library-list re-send without
-            // the name — the PitHouse exchange captured 2026-08-16. See
-            // docs/protocol/dashboard-upload/config-rpc-session-09.md.
-            if (Selected is not DashboardFileRow row || !row.OnDevice) return;
-            if (string.IsNullOrEmpty(row.Id))
-            {
-                MessageBox.Show(string.Format(Strings.Dialog_CannotDeleteNoId, row.Title),
-                    "Moza", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            var confirm = MessageBox.Show(
-                string.Format(Strings.Dialog_ConfirmDelete_Body, row.Title, row.Name, row.Id),
-                Strings.Dialog_ConfirmDelete_Caption,
-                MessageBoxButton.OKCancel,
-                MessageBoxImage.Question);
-            if (confirm != MessageBoxResult.OK) return;
-            var ts = ActiveSender;
-            if (ts == null)
-            {
-                MessageBox.Show(Strings.Dialog_TelemetrySenderUnavailable,
-                    "Moza", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-            // The RPC blocks on a reply the wheel answers only with a state
-            // push — run off the UI thread; the follow-up state push refreshes
-            // the grid via the normal tick.
-            string dirName = row.Name;
-            string id = row.Id;
-            var plugin = _plugin;
-            // Target is fixed at click time: slot lookup, switch-away and the
-            // RPC must all hit the same device.
-            bool cm2 = IsCm2Target;
-            string lane = cm2 ? "cm2" : "wheel";
-            MozaLog.Info($"[AZOM] Delete requested ({lane}): \"{dirName}\" id={id}");
-            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
-            {
-                try
-                {
-                    if (plugin == null) return;
-                    // The lane switch helpers resolve the sender live; a sender
-                    // replaced since the click would split the delete across devices.
-                    var laneSender = cm2 ? plugin.ActiveCm2Sender : plugin.TelemetrySender;
-                    if (!ReferenceEquals(laneSender, ts))
-                    {
-                        MozaLog.Warn(
-                            $"[AZOM] completelyRemove(\"{dirName}\") aborted: {lane} sender " +
-                            "was replaced before the delete ran");
-                        return;
-                    }
-
-                    // Don't delete the CURRENTLY-RENDERED dash out from under
-                    // the device — switch away first. WheelReportedSlot is -1
-                    // until the device reports a switch this session (cold
-                    // start / post-reconnect), so an UNKNOWN rendered slot is
-                    // treated as possibly-active and switched away too.
-                    var state = ts.WheelState;
-                    var list = state?.ConfigJsonList;
-                    int targetSlot = -1, fallbackSlot = -1;
-                    if (list != null)
-                    {
-                        for (int i = 0; i < list.Count; i++)
-                        {
-                            if (string.Equals(list[i], dirName, StringComparison.Ordinal))
-                                targetSlot = i;
-                            else if (fallbackSlot < 0)
-                                fallbackSlot = i;
-                        }
-                    }
-                    string savedName = cm2 ? plugin.ActiveCm2DashboardName : plugin.ActiveTelemetryProfileName;
-                    bool deletingActive = targetSlot >= 0
-                        && (ts.WheelReportedSlot == targetSlot
-                            || ts.WheelReportedSlot < 0
-                            || string.Equals(savedName, dirName, StringComparison.OrdinalIgnoreCase));
-                    if (deletingActive && fallbackSlot >= 0)
-                    {
-                        string fallbackName = list![fallbackSlot];
-                        MozaLog.Info(
-                            $"[AZOM] Deleting the active/possibly-active {lane} dashboard — switching to " +
-                            $"slot {fallbackSlot} (\"{fallbackName}\") first");
-                        if (cm2)
-                        {
-                            // The CM2's saved name is what its pipeline-start
-                            // re-assert targets; move it off the deleted dash.
-                            string pick = plugin.SavedCm2DashboardName;
-                            if (pick.Length == 0 || string.Equals(pick, dirName, StringComparison.OrdinalIgnoreCase))
-                                plugin.ActiveCm2DashboardName = fallbackName;
-                            else
-                                plugin.NoteCm2Browsed(fallbackName);
-                            plugin.PersistSettings();
-                            plugin.OnCm2DashboardSwitched((uint)fallbackSlot);
-                            plugin.RaiseDashboardSelectionChangedInternal();
-                        }
-                        else
-                        {
-                            plugin.OnDashboardSwitched((uint)fallbackSlot);
-                        }
-                        System.Threading.Thread.Sleep(1500);
-                    }
-
-                    // Arm BEFORE the verb: SendRpcCall can block its full 2 s
-                    // timeout (the wheel answers with a state push, not a
-                    // reply) while the wheel's confirm delta lands ~0.6 s in,
-                    // so arming afterwards makes the confirm hook miss the
-                    // very delta it waits for.
-                    ts.RemoveDashboardFromLibrary(dirName, id);
-                    byte[]? reply = ts.SendRpcCall("completelyRemove", id);
-                    MozaLog.Info(
-                        $"[AZOM] completelyRemove(\"{dirName}\") sent; " +
-                        $"reply={(reply == null ? "none (state-push expected)" : reply.Length + "B")}");
-                }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[AZOM] completelyRemove(\"{dirName}\") failed: {ex.Message}");
-                }
-            });
         }
     }
 }

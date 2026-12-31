@@ -23,9 +23,8 @@ using Azom.Settings;
 namespace Azom.Devices.Ui
 {
     /// <summary>
-    /// Shared Dashboard tab (dash selection, options, the dashboard
-    /// files card, channel mapping), hosted by the wheel device page and the CM2
-    /// device page. Self-contained: resolves the plugin and self-refreshes.
+    /// Shared Dashboard tab (the dashboard list, options, channel mapping), hosted by the
+    /// wheel device page and the CM2 device page. Self-contained: resolves the plugin and self-refreshes.
     /// </summary>
     public partial class DashboardManagementControl : UserControl
     {
@@ -53,6 +52,7 @@ namespace Azom.Devices.Ui
             using (_suppressor.Begin())
             {
                 InitializeComponent();
+                DashList.DashboardSwitched += (_, _) => PopulateChannelMappingList();
                 // Resolve only — the plugin-event subscriptions belong to Loaded/
                 // Unloaded, or a page SimHub constructs but never shows stays rooted
                 // by the plugin's event lists for the plugin's lifetime.
@@ -72,8 +72,6 @@ namespace Azom.Devices.Ui
             {
                 RefreshDashboardManagement();
                 PopulateIdleDashboardCombo();
-                UpdateDashboardPreview();
-                SyncPreviewPage();
             }
             catch (Exception ex) { MozaLog.DebugIfChanged("ui-tick-dashmgmt", $"[AZOM] Dashboard tab tick failed: {ex}"); }
         }
@@ -95,7 +93,6 @@ namespace Azom.Devices.Ui
             // unload. Clear the guard so the next load re-runs InitTelemetryUI and re-arms
             // them — otherwise after one tab-switch the byte preview + value column stay dead.
             _telemetryUIInitialized = false;
-            _lastPopulatedCm1Index = int.MinValue;
 
             if (_dashEventSubscribedPlugin != null)
             {
@@ -137,12 +134,13 @@ namespace Azom.Devices.Ui
             // wheel-initiated switches.
             MozaLog.Debug(
                 $"[AZOM] UI: DashboardSelectionChanged handler — selected='{_plugin.ActiveTelemetryProfileName}'");
-            PopulateDashboardCombo();
+            DashList.RefreshNow();
+            PopulateIdleDashboardCombo();
             PopulateChannelMappingList();
         }
 
         // FSR V1: the wheel reported a dashboard switch (parsed from its Param-6 log,
-        // or our own select was applied) — re-select the dropdown to match.
+        // or our own select was applied) — move the active mark to match.
         private void OnFsr1ActiveIndexChanged(object? sender, EventArgs e)
         {
             if (!Dispatcher.CheckAccess())
@@ -151,14 +149,14 @@ namespace Azom.Devices.Ui
                 return;
             }
             if (_plugin == null || !_plugin.IsFsr1DisplayWheel) return;
-            PopulateDashboardCombo();
+            DashList.RefreshNow();
             // The channel-mapping list follows the active dashboard (CM2-like) — the
             // active page's record type(s) determine which fields are shown.
             PopulateChannelMappingList();
         }
 
         // CM1 base-bridged dash reported a page switch (Param-6 log) or our select was
-        // applied — re-select the dropdown on the CM2/CM1 page to match.
+        // applied — move the active mark on the CM2/CM1 page to match.
         private void OnCm1ActiveIndexChanged(object? sender, EventArgs e)
         {
             if (!Dispatcher.CheckAccess())
@@ -167,7 +165,7 @@ namespace Azom.Devices.Ui
                 return;
             }
             if (!IsCm1) return;
-            PopulateDashboardCombo();
+            DashList.RefreshNow();
         }
 
         private bool ResolvePlugin(bool subscribe = true)
@@ -205,7 +203,7 @@ namespace Azom.Devices.Ui
         internal bool IsCm2Target
         {
             get => _isCm2Target;
-            set { _isCm2Target = value; FilesPanel.IsCm2Target = value; }
+            set { _isCm2Target = value; DashList.IsCm2Target = value; }
         }
         private bool _isCm2Target;
 
@@ -213,72 +211,32 @@ namespace Azom.Devices.Ui
         private global::Azom.Telemetry.TelemetrySender? ActiveSender =>
             _plugin == null ? null : (IsCm2Target ? _plugin.ActiveCm2Sender : _plugin.TelemetrySender);
 
-        /// <summary>True when this (CM2) page's dash is a confirmed CM1 (group-0x35) —
-        /// it's driven by the Cm1DisplayDriver with a flat field set, not tier-def.</summary>
-        private bool IsCm1 => IsCm2Target && (_plugin?.DashIsCm1 ?? false);
+        /// <inheritdoc cref="DashboardListControl.IsCm1"/>
+        private bool IsCm1 => DashList.IsCm1;
 
         /// <summary>The hosting wheel page's own store, set by that page; null on the
         /// generic pages, which follow the attached wheel.</summary>
         internal Func<Guid?>? WheelPageGuid
         {
-            get => FilesPanel.WheelPageGuid;
-            set => FilesPanel.WheelPageGuid = value;
+            get => DashList.WheelPageGuid;
+            set => DashList.WheelPageGuid = value;
         }
 
         private void RefreshDashboardManagement()
         {
             if (!ResolvePlugin()) return;
             UpdateSurfaceVisibility();
-            // CM2 page: refresh its dashboard dropdown (from the CM2 sender's reported
-            // list), screen settings + channel-mapping list. Skip the wheel-only sections.
+            InitTelemetryUI();
+            // CM2 page: skip the wheel-only sections.
             if (IsCm2Target)
             {
-                InitTelemetryUI();
                 RefreshScreenSettings();
-                // CM1: static page list (group-0x35) + flat field rows — no tier-def
-                // slot / ConfigJsonList to track.
-                if (IsCm1)
-                {
-                    // Repopulate only on a page change: every rebuild re-selects, and
-                    // the selection handler's ScrollIntoView snaps the list back.
-                    if ((_plugin?.GetStoredCm1Index() ?? int.MinValue) != _lastPopulatedCm1Index
-                        || TelemetryProfileList.Items.Count == 0)
-                        PopulateDashboardCombo();
-                    long sigc = ComputeMappingDataSignature();
-                    if (sigc != _lastMappingDataSignature) PopulateChannelMappingList();
-                    return;
-                }
-                int cm2Slot = ActiveSender?.WheelReportedSlot ?? -1;
-                bool cm2StateReady = (ActiveSender?.WheelState?.ConfigJsonList?.Count ?? 0) > 0;
-                if (cm2Slot != _lastPopulatedWheelSlot || (cm2StateReady && !_dashComboFromWheelState))
-                {
-                    if (cm2StateReady) _dashComboFromWheelState = true;
-                    PopulateDashboardCombo();
-                }
-                long sig = ComputeMappingDataSignature();
-                if (sig != _lastMappingDataSignature) PopulateChannelMappingList();
+                if (ComputeMappingDataSignature() != _lastMappingDataSignature) PopulateChannelMappingList();
                 return;
-            }
-            InitTelemetryUI();
-            // Re-populate the dashboard dropdown when the wheel's slot-ordered
-            // ConfigJsonList changes content — an upload/enable/delete changes
-            // the list (and its slot order), and without this the combo keeps
-            // offering the stale pre-upload list until a selection event
-            // happens to fire.
-            var wheelState = _plugin?.WheelStateForDiagnostics;
-            string listSig = wheelState == null
-                ? ""
-                : string.Join("\n", wheelState.ConfigJsonList);
-            if (listSig != _lastDashComboListSignature)
-            {
-                _lastDashComboListSignature = listSig;
-                PopulateDashboardCombo();
             }
             RefreshTelemetryStatus();
             RefreshDisplaySection();
         }
-
-        private string _lastDashComboListSignature = "\0";
 
         // Brightness + standby as saved for this page's screen.
         private void RefreshScreenSettings()
@@ -377,7 +335,7 @@ namespace Azom.Devices.Ui
                     ? _plugin.ActiveDashTelemetryEnabled
                     : _plugin.ActiveTelemetryEnabled;
 
-                PopulateDashboardCombo();
+                PopulateIdleDashboardCombo();
                 // Bind the ItemsControl to its ObservableCollection once, then seed
                 // the list; the 2 Hz value poller runs only while the card is open.
                 TelemetryChannelList.ItemsSource = _channelRows;
@@ -424,231 +382,6 @@ namespace Azom.Devices.Ui
                 _plugin.Fsr1Probe.SetProbe(false);
                 _plugin.Fsr1Probe.ClearFieldProbe();
             }
-        }
-
-        private void PopulateDashboardCombo()
-        {
-            PopulateDashboardComboCore();
-            PopulateIdleDashboardCombo();
-        }
-
-        /// <summary>
-        /// Populate the dashboard dropdown from the wheel's reported dashboard
-        /// list (session 0x09 configJson state push). Falls back to builtin
-        /// profile names if the wheel hasn't pushed state yet.
-        /// </summary>
-        private void PopulateDashboardComboCore()
-        {
-            if (_plugin == null) return;
-            // Any non-CM1 list invalidates the CM1 page snapshot.
-            _lastPopulatedCm1Index = int.MinValue;
-
-            // CM1 base-bridged dash: built-in pages selected via the 0x32/0x81 switch
-            // (1-based 1..N); no tier-def ConfigJsonList. Mirrors the FSR1 branch.
-            if (IsCm1)
-            {
-                using (_suppressor.Begin())
-                {
-                    int min = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex;
-                    int max = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex;
-                    var pages = new List<string>();
-                    for (int i = min; i <= max; i++)
-                        pages.Add($"Dashboard {i}");
-                    SetListItems(pages);
-                    // The stored pick, not an idle page showing.
-                    int active = _plugin.GetStoredCm1Index();
-                    int idx = active - min;
-                    SetListSelection((idx >= 0 && idx < TelemetryProfileList.Items.Count) ? idx : 0);
-                    _lastPopulatedWheelSlot = -1;
-                    _lastPopulatedCm1Index = active;
-                }
-                return;
-            }
-
-            // FSR V1: the dropdown selects which built-in dashboard (group-0x42
-            // record type) the plugin streams — there is no wheel-reported
-            // configJsonList. List the catalog's live dashboards. (Wheel target only;
-            // a CM2 is always tier-def.)
-            if (!IsCm2Target && _plugin.IsFsr1DisplayWheel)
-            {
-                // 19 built-in dashboard positions (index 0..18). Selecting one sends
-                // the group-0x32/0x81 select command; the wheel can also switch itself
-                // (auto-followed via OnFsr1ActiveIndexChanged).
-                using (_suppressor.Begin())
-                {
-                    int max = global::Azom.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex;
-                    var pages = new List<string>();
-                    for (int i = 0; i <= max; i++)
-                        pages.Add($"Dashboard {i + 1}");
-                    SetListItems(pages);
-                    // The stored pick, not an idle page showing.
-                    int active = (_plugin.IdleDashboards?.Fsr1OverrideIndex ?? -1) >= 0
-                        ? _plugin.GetStoredFsr1Index()
-                        : _plugin.GetActiveFsr1Index();
-                    SetListSelection((active >= 0 && active <= max) ? active : 0);
-                    _lastPopulatedWheelSlot = -1;
-                }
-                return;
-            }
-
-            using (_suppressor.Begin())
-            {
-                // Source dashboards from the target's OWN sender state (wheel sender
-                // for the wheel page, CM2 sender for the CM2 page).
-                var sender = ActiveSender;
-                var state = sender?.WheelState;
-                var names = new List<string>();
-                if (state != null && state.ConfigJsonList.Count > 0)
-                {
-                    // Device-reported dashboards in configJsonList order.
-                    // Dropdown index = configJsonList slot used by the switch command.
-                    foreach (var name in state.ConfigJsonList)
-                        names.Add(name);
-                }
-                else if (!IsCm2Target)
-                {
-                    // Wheel-only fallback: cached dashboard names (state not up yet).
-                    names.Add("(none)");
-                    if (_plugin.DashCache != null)
-                    {
-                        foreach (var name in _plugin.DashCache.CachedNames)
-                            names.Add(name);
-                    }
-                    if (!string.IsNullOrEmpty(_plugin.ActiveTelemetryMzdashPath))
-                        names.Add(
-                            "[Custom: " + System.IO.Path.GetFileName(
-                                _plugin.ActiveTelemetryMzdashPath) + "]");
-                }
-                SetListItems(names);
-
-                // Selection preference: the device-reported slot once it matches the
-                // latest switch (ours echoed, or the device's own, which is saved only
-                // with SaveOnDeviceChanges); otherwise the saved
-                // name, so a fresh pick doesn't snap back to the pre-switch dash
-                // before the echo lands; the stale reported slot as last resort.
-                // The profile's own pick: while an idle dashboard shows, the
-                // list keeps the profile's selection rather than the screen's.
-                string? savedName = IsCm2Target ? _plugin.SavedCm2DashboardName : _plugin.SavedTelemetryProfileName;
-                bool idleShowing = IsCm2Target
-                    ? _plugin.IdleDashboards?.Cm2OverrideName != null
-                    : _plugin.IdleDashboards?.WheelEngaged == true;
-                bool savedInList = false;
-                if (!string.IsNullOrEmpty(savedName))
-                {
-                    foreach (var item in TelemetryProfileList.Items)
-                    {
-                        if (string.Equals(item?.ToString(), savedName, StringComparison.OrdinalIgnoreCase))
-                        {
-                            savedInList = true;
-                            break;
-                        }
-                    }
-                }
-                string? reportedName = null;
-                if (sender != null && state != null && state.ConfigJsonList != null
-                    && sender.WheelReportedSlot >= 0
-                    && sender.WheelReportedSlot < state.ConfigJsonList.Count)
-                    reportedName = state.ConfigJsonList[sender.WheelReportedSlot];
-                bool reportedCurrent = !string.IsNullOrEmpty(reportedName)
-                    && sender!.WheelReportedSlot == sender.LastEmittedKind4Slot;
-                string? selectedName = idleShowing ? (savedInList ? savedName : null)
-                    : reportedCurrent ? reportedName
-                    : savedInList ? savedName
-                    : reportedName;
-                if (string.IsNullOrEmpty(selectedName) && !idleShowing)
-                    selectedName = savedName;
-                int target = -1;
-                if (!string.IsNullOrEmpty(selectedName))
-                {
-                    for (int i = 0; i < TelemetryProfileList.Items.Count; i++)
-                    {
-                        // OrdinalIgnoreCase to match the rest of the dashboard
-                        // binding chain (DashboardBindingCoordinator key/name
-                        // lookups); a case mismatch between the saved profile
-                        // name and the wheel's ConfigJsonList entry used to
-                        // leave the combo stuck on the prior selection.
-                        if (string.Equals(TelemetryProfileList.Items[i]?.ToString(), selectedName, StringComparison.OrdinalIgnoreCase))
-                        {
-                            target = i;
-                            break;
-                        }
-                    }
-                }
-                if (target < 0 && TelemetryProfileList.Items.Count > 0 && !idleShowing)
-                    target = 0;
-                SetListSelection(target);
-
-                // Snapshot the wheel-reported slot we just populated against,
-                // so RefreshTelemetryStatus only triggers a repopulate when
-                // the wheel reports a new slot rather than on every tick.
-                _lastPopulatedWheelSlot = sender?.WheelReportedSlot ?? -1;
-            }
-        }
-
-        /// <summary>
-        /// Replace the list's rows only when the names differ. A rebuild regenerates
-        /// every row under the pointer, and this runs synchronously inside a click's
-        /// own switch (the switch raises DashboardSelectionChanged) — with the button
-        /// still held, a different row landing under the pointer can be drag-selected,
-        /// a second switch the user never made.
-        /// </summary>
-        private void SetListItems(IReadOnlyList<string> names)
-        {
-            var items = TelemetryProfileList.Items;
-            bool same = items.Count == names.Count;
-            for (int i = 0; same && i < names.Count; i++)
-                same = string.Equals(items[i]?.ToString(), names[i], StringComparison.Ordinal);
-            if (same) return;
-            items.Clear();
-            foreach (var n in names) items.Add(n);
-        }
-
-        /// <summary>Select <paramref name="index"/> (-1 = none) without touching an
-        /// unchanged selection.</summary>
-        private void SetListSelection(int index)
-        {
-            if (TelemetryProfileList.SelectedIndex != index)
-                TelemetryProfileList.SelectedIndex = index;
-        }
-
-        /// <summary>
-        /// Track whether the dropdown was last populated from wheel-reported
-        /// dashboards vs fallback builtins, so we can re-populate when wheel
-        /// state first arrives mid-session.
-        /// </summary>
-        private bool _dashComboFromWheelState;
-
-        /// <summary>
-        /// Slot value the dropdown was last populated against
-        /// (<see cref="TelemetrySender.WheelReportedSlot"/>). Repopulate when
-        /// this changes — handles host-initiated startup switches (kind=4
-        /// emitted before wheel state finished arriving) where the wheel's
-        /// echo arrives a beat after the one-shot wheel-state population,
-        /// and the dropdown would otherwise stay on the pre-switch slot
-        /// forever. Initialised to int.MinValue so the first observation
-        /// of any slot (including -1) is treated as a change.
-        /// </summary>
-        private int _lastPopulatedWheelSlot = int.MinValue;
-
-        /// <summary>CM1 page the dropdown was last populated against; int.MinValue when
-        /// the list doesn't hold the CM1 pages.</summary>
-        private int _lastPopulatedCm1Index = int.MinValue;
-
-        /// <summary>Content signature of the ConfigJsonList the dropdown was
-        /// last populated from. The list changes mid-session on upload/delete
-        /// (host-predicted ordinal insert / confirmed-delete compaction) with
-        /// no slot change, so without this the new dash never appears until a
-        /// reconnect. 0 = never populated.</summary>
-        private int _lastPopulatedListSignature;
-
-        private static int ConfigJsonListSignature(WheelDashboardState? state)
-        {
-            var list = state?.ConfigJsonList;
-            if (list == null || list.Count == 0) return 0;
-            int h = 17 + list.Count * 31;
-            foreach (var n in list)
-                h = unchecked(h * 31 + StringComparer.Ordinal.GetHashCode(n ?? ""));
-            return h;
         }
 
         // Signature of the data feeding the channel-mapping list. Composed from
@@ -701,28 +434,6 @@ namespace Azom.Devices.Ui
         {
             if (_plugin == null) return;
 
-            // Re-populate dropdown when wheel state first becomes available
-            // OR when the wheel-reported slot changes. The slot check catches
-            // the startup case where the plugin emits kind=4 to apply the
-            // saved profile's dashboard before the wheel's b2h type-04 echo
-            // lands — without it the dropdown shows the wheel's pre-switch
-            // dash forever even though the wheel switched correctly.
-            var state = _plugin.WheelStateForDiagnostics;
-            var senderForCombo = _plugin.TelemetrySender;
-            int curWheelSlot = senderForCombo?.WheelReportedSlot ?? -1;
-            int listSig = ConfigJsonListSignature(state);
-            bool needPopulate =
-                (!_dashComboFromWheelState && state != null && state.ConfigJsonList.Count > 0)
-                || (curWheelSlot != _lastPopulatedWheelSlot)
-                || (listSig != 0 && listSig != _lastPopulatedListSignature);
-            if (needPopulate)
-            {
-                if (state != null && state.ConfigJsonList.Count > 0)
-                    _dashComboFromWheelState = true;
-                _lastPopulatedListSignature = listSig;
-                PopulateDashboardCombo();
-            }
-
             // Re-seed CHANNEL MAPPINGS when the data source first appears AND
             // whenever it grows. The wheel streams the catalog/tier list in
             // chunks: a one-shot populate on first byte misses the rest. Re-poll
@@ -732,6 +443,7 @@ namespace Azom.Devices.Ui
             // signature itself so other call sites also keep this in sync.
             long sig = ComputeMappingDataSignature();
             if (sig != _lastMappingDataSignature) PopulateChannelMappingList();
+            ChannelMappingsCard.Subtitle = MappedDashboardTitle();
 
             // Dash page owns its own enable flag and its own sender: a dash-only
             // rig resolves no wheel page GUID, so ActiveTelemetryEnabled is pinned
@@ -747,17 +459,14 @@ namespace Azom.Devices.Ui
                     TelemetryEnabledCheck.IsChecked = enabled;
             }
 
-            // Sender ready for user switching: Active + not in cooldown + no pending apply.
-            // IsPendingDashboardApply stays true across the full switch transient so the
-            // combo doesn't flicker.
             bool inCooldown = active?.IsInSilenceCooldown ?? false;
             bool pendingApply = _plugin?.IsPendingDashboardApply(IsCm2Target) ?? false;
+            // Pending stays true across the full switch transient.
             bool senderReady = active != null && active.IsActive && !inCooldown && !pendingApply;
             // FSR V1 renders via its standalone 0x42 driver, not the tier-def sender — that
-            // sender never goes Active, so gate the selector + status on the driver instead.
+            // sender never goes Active, so take the status from the driver instead.
             bool fsr1 = !IsCm2Target && (_plugin?.IsFsr1DisplayWheel ?? false);
             bool fsr1Running = fsr1 && (_plugin?.IsFsr1DriverRunning ?? false);
-            bool selectorReady = senderReady || fsr1Running;
             // Surface the pipeline health model first so recovery/park states are
             // truthful instead of mislabeling a parked pipeline as "Connecting…" forever.
             var phase = active?.Phase ?? PipelinePhase.Idle;
@@ -800,7 +509,6 @@ namespace Azom.Devices.Ui
                     ? global::Azom.Resources.Strings.Button_StopTest
                     : global::Azom.Resources.Strings.Button_SendTestPattern;
             }
-            TelemetryProfileList.IsEnabled = selectorReady;
 
             // Single-byte probe diagnostic: FSR1-only, live whenever its driver runs.
             bool probeOn = _plugin?.Fsr1Probe.Active ?? false;
@@ -901,7 +609,7 @@ namespace Azom.Devices.Ui
             return (_plugin.GetCurrentWheelPageGuid(), _plugin.IsFsr1DisplayWheel);
         }
 
-        // Same list as the dashboard list above, plus Off; a saved name the device
+        // The device's dashboards, plus Off; a saved name the device
         // doesn't list (yet) stays shown.
         private void PopulateIdleDashboardCombo()
         {
@@ -1031,146 +739,6 @@ namespace Azom.Devices.Ui
 
         private bool _testIconShowsStop;
 
-        private void TelemetryProfileList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (TelemetryProfileList.SelectedItem != null)
-                TelemetryProfileList.ScrollIntoView(TelemetryProfileList.SelectedItem);
-            if (_suppressEvents || _plugin == null) return;
-            UpdateDashboardPreview();
-            ApplyListSelection();
-        }
-
-        // While an idle dashboard shows, the list keeps the profile's pick selected, so
-        // clicking that item raises no SelectionChanged: take the click as the pick.
-        // MouseUp runs after a click on another item has already switched (and ended idle).
-        private void TelemetryProfileList_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (_suppressEvents || _plugin == null || !IdleShowingOnTarget()) return;
-            if (ItemsControl.ContainerFromElement(TelemetryProfileList, e.OriginalSource as DependencyObject)
-                    is not ListBoxItem item || !item.IsSelected) return;
-            ApplyListSelection();
-        }
-
-        private bool IdleShowingOnTarget()
-        {
-            var idle = _plugin?.IdleDashboards;
-            if (idle == null) return false;
-            if (IsCm1) return idle.Cm1OverrideIndex >= 0;
-            if (IsCm2Target) return idle.Cm2OverrideName != null;
-            if (_plugin!.IsFsr1DisplayWheel) return idle.Fsr1OverrideIndex >= 0;
-            return idle.WheelEngaged;
-        }
-
-        private void ApplyListSelection()
-        {
-            if (_plugin == null) return;
-            var selected = TelemetryProfileList.SelectedItem?.ToString();
-            if (selected == null) return;
-            DashboardSwitchStatus.Text = "";
-
-            int idx = TelemetryProfileList.SelectedIndex;
-
-            // CM1 base-bridged dash: selecting a page sends the group-0x32/0x81 select to
-            // dev 0x14 (1-based page = combo index + min). Checked before the FSR1 branch
-            // because the wheel may itself be an FSR1 (this is the dash page).
-            if (IsCm1)
-            {
-                int min = global::Azom.Telemetry.Display.Cm1DisplayEmitter.MinDashboardIndex;
-                int page = idx + min;
-                if (idx >= 0 && page <= global::Azom.Telemetry.Display.Cm1DisplayEmitter.MaxDashboardIndex)
-                {
-                    _plugin.SetActiveCm1Index(page, sendToWheel: true);
-                    PopulateChannelMappingList();
-                    DashboardSwitchStatus.Text = $"CM1 → Dashboard {page}";
-                }
-                return;
-            }
-
-            // FSR V1: selecting a dashboard sends the group-0x32/0x81 select command
-            // (index = combo position). The wheel switches its displayed page.
-            if (!IsCm2Target && _plugin.IsFsr1DisplayWheel)
-            {
-                if (idx >= 0 && idx <= global::Azom.Telemetry.Display.Fsr1DisplayEmitter.MaxDashboardIndex)
-                {
-                    _plugin.SetActiveFsr1Index(idx, sendToWheel: true);
-                    DashboardSwitchStatus.Text = $"Switched to Dashboard {idx + 1}";
-                }
-                return;
-            }
-
-            // CM2 page: switch the CM2's OWN dashboard (its sender's reported list),
-            // persist the CM2's selection, and emit FF kind=4 on the CM2 sender.
-            if (IsCm2Target)
-            {
-                var cm2Sender = _plugin.ActiveCm2Sender;
-                var cm2State = cm2Sender?.WheelState;
-                int cm2Count = cm2State?.ConfigJsonList?.Count ?? 0;
-                if (cm2Sender == null || cm2State == null || idx < 0 || idx >= cm2Count)
-                {
-                    // Previously fell through silently: nothing persisted, nothing
-                    // sent, no status — while the combo showed the new name. Say what
-                    // the lane's state actually is instead.
-                    DashboardSwitchStatus.Text = cm2Sender == null
-                        ? "CM2 pipeline not started"
-                        : $"CM2 dashboard list not available ({cm2Sender.Phase}, {cm2Count} listed)";
-                    return;
-                }
-                _plugin.ActiveCm2DashboardName = selected;
-                _plugin.SaveSettings();
-                bool cm2Switched = _plugin.OnCm2DashboardSwitched((uint)idx);
-                PopulateChannelMappingList();
-                DashboardSwitchStatus.Text = cm2Switched
-                    ? $"CM2 → {selected}"
-                    : $"CM2 → {selected} (deferred: {cm2Sender.Phase}" +
-                      (cm2Sender.IsInSilenceCooldown ? ", cooldown)" : ")");
-                return;
-            }
-
-            var active = _plugin.TelemetrySender;
-            var state = _plugin.WheelStateForDiagnostics;
-
-            // Wheel-reported mode: dropdown is configJsonList-ordered.
-            // Index IS the slot directly.
-            if (active != null && state != null && state.ConfigJsonList.Count > 0
-                && idx >= 0 && idx < state.ConfigJsonList.Count)
-            {
-                // Routes through SwitchToProfile so the EnableHotRenegotiation flag is
-                // honoured and FF kind=4 is emitted from a single place. The pick is
-                // only kept if the switch goes out; otherwise the list goes back to
-                // what the wheel shows.
-                if (!_plugin.SwitchWheelDashboardTo((uint)idx, selected))
-                {
-                    PopulateDashboardCombo();
-                    DashboardSwitchStatus.Text = global::Azom.Resources.Strings.Status_DashboardSwitchNotSent;
-                    return;
-                }
-                // The status tick re-enables the list once the switch settles; until
-                // then a second pick could only be suppressed.
-                TelemetryProfileList.IsEnabled = false;
-                PopulateChannelMappingList();
-                return;
-            }
-
-            // Fallback: builtin-profile mode (no wheel state).
-            if (selected == "(none)")
-            {
-                _plugin.ActiveTelemetryProfileName = "";
-                _plugin.ActiveTelemetryMzdashPath = "";
-                _plugin.SaveSettings();
-                _plugin.OnDashboardSwitched();
-                    PopulateChannelMappingList();
-                return;
-            }
-            if (!selected.StartsWith("[Custom:"))
-            {
-                _plugin.ActiveTelemetryProfileName = selected;
-                _plugin.ActiveTelemetryMzdashPath = "";
-                _plugin.SaveSettings();
-                _plugin.OnDashboardSwitched();
-                    PopulateChannelMappingList();
-            }
-        }
-
         // Single toggle: Send Test Pattern ⇄ Stop Test. Button content + enabled
         // state are kept in sync each tick by RefreshTelemetryStatus.
         private void TelemetryTestToggle_Click(object sender, RoutedEventArgs e)
@@ -1202,242 +770,6 @@ namespace Azom.Devices.Ui
             if (_plugin == null) return;
             _plugin.Fsr1Probe.Step(+1);
             RefreshTelemetryStatus();
-        }
-
-        // ===== Preview =====
-
-        private string? _previewName;
-        // DashCache hands back the same array until the dashboard changes, so a
-        // reference compare spots a re-download/re-scan without re-hashing.
-        private byte[]? _previewCacheRef;
-        // Source file write stamp: an edit saved to disk (Studio, PitHouse)
-        // leaves the library snapshot unchanged until a rescan.
-        private string _previewStamp = "";
-        private int _previewRequest;
-        private bool _previewKeyValid;
-        // Folders searched for the selected dashboard when it has no file on disk;
-        // null when the file exists (or nothing is selected).
-        private string? _previewMissingFrom;
-
-        private void DashboardPreview_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ClickCount != 2) return;
-            e.Handled = true;
-            UpdateDashboardPreview(force: true);
-        }
-
-        private void UpdateDashboardPreview(bool force = false)
-        {
-            if (_plugin == null || DashboardPreviewPanel == null) return;
-            // FSR1/CM1 show built-in pages with no mzdash behind them.
-            if (!IsMzdashSurface)
-            {
-                if (_previewKeyValid)
-                {
-                    _previewKeyValid = false;
-                    _previewRequest++;
-                    DashboardPreviewPanel.Visibility = Visibility.Collapsed;
-                }
-                return;
-            }
-
-            string? name = TelemetryProfileList.SelectedItem?.ToString();
-            if (name == "(none)") name = null;
-
-            bool custom = name != null && name.StartsWith("[Custom:");
-            string? path = name == null ? null
-                : custom ? _plugin.ActiveTelemetryMzdashPath
-                : _plugin.DashCache?.TryGetFolderFilePath(name);
-            string stamp = FileStamp(path);
-            byte[]? cached = name != null && !custom ? _plugin.DashCache?.TryGetRawContent(name) : null;
-            if (!force && _previewKeyValid && name == _previewName && ReferenceEquals(cached, _previewCacheRef)
-                && stamp == _previewStamp) return;
-            if (name != _previewName)
-            {
-                _previewPage = 0;
-                _previewPagePending = false;
-                _previewPageFollowed = -1;
-            }
-            _previewKeyValid = true;
-            _previewName = name;
-            _previewCacheRef = cached;
-            _previewStamp = stamp;
-            _previewMissingFrom = name == null || stamp.Length > 0 ? null
-                : custom ? (string.IsNullOrEmpty(path) ? null : System.IO.Path.GetDirectoryName(path))
-                : string.Join("; ", _plugin.DashboardLibraryFolders());
-            if (string.IsNullOrEmpty(_previewMissingFrom)) _previewMissingFrom = null;
-            int request = ++_previewRequest;
-
-            byte[]? bytes = null;
-            string sourceDir = "";
-            try
-            {
-                if (stamp.Length > 0)
-                {
-                    bytes = System.IO.File.ReadAllBytes(path!);
-                    sourceDir = System.IO.Path.GetDirectoryName(path) ?? "";
-                }
-                else if (name != null && !custom)
-                {
-                    bytes = cached ?? DashboardLibraryResolver.ResolveBytes(_plugin.DashCache, _plugin.DashProfileStore, name);
-                    sourceDir = DashboardLibraryResolver.ResolveDirectory(_plugin.DashCache, name);
-                }
-            }
-            catch (System.IO.IOException ex)
-            {
-                // Likely mid-save: retry next tick.
-                MozaLog.DebugIfChanged("dash-preview-read", $"[AZOM] Dashboard preview: cannot read '{name}': {ex.Message}");
-                _previewKeyValid = false;
-                return;
-            }
-            catch (Exception ex)
-            {
-                MozaLog.Warn($"[AZOM] Dashboard preview: cannot read '{name}': {ex.Message}");
-                bytes = null;
-            }
-
-            if (name == null || bytes == null || !DashboardPreviewRenderer.IsAvailable)
-            {
-                ShowPreview(null);
-                return;
-            }
-
-            var render = DashboardPreviewRenderer.GetOrRenderAsync(name, bytes, sourceDir, force);
-            if (!render.IsCompleted)
-            {
-                _previewPages = Array.Empty<ImageSource>();
-                ShowPreviewPage();
-                SetPreviewPlaceholder(Strings.Status_RenderingPreview);
-                DashboardPreviewPanel.Visibility = Visibility.Visible;
-            }
-            render.ContinueWith(t => LoadPreviewImages(t.Result), TaskScheduler.Default).ContinueWith(t =>
-            {
-                if (request != _previewRequest) return;
-                ShowPreview(t.IsFaulted ? null : t.Result);
-            }, TaskScheduler.FromCurrentSynchronizationContext());
-        }
-
-        private IReadOnlyList<ImageSource> _previewPages = Array.Empty<ImageSource>();
-        private int _previewPage;
-
-        private void ShowPreview(IReadOnlyList<ImageSource>? images)
-        {
-            _previewPages = images ?? Array.Empty<ImageSource>();
-            // Stay on the same page across a re-render of the same dashboard.
-            if (_previewPage >= _previewPages.Count) _previewPage = 0;
-            SetPreviewPlaceholder(_previewPages.Count > 0 ? null
-                : _previewMissingFrom != null ? string.Format(Strings.Status_PreviewDashboardNotFoundFmt, _previewMissingFrom)
-                : Strings.Status_PreviewUnavailable);
-            DashboardPreviewPanel.Visibility = Visibility.Visible;
-            ShowPreviewPage();
-        }
-
-        private void SetPreviewPlaceholder(string? text)
-        {
-            DashboardPreviewStatus.Text = text ?? "";
-            DashboardPreviewPlaceholder.Visibility = text == null ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void ShowPreviewPage()
-        {
-            int count = _previewPages.Count;
-            DashboardPreviewImage.Source = count > 0 ? _previewPages[_previewPage] : null;
-            DashboardPreviewPageLabel.Text = count > 0 ? $"{_previewPage + 1} / {count}" : "";
-            DashboardPreviewPrevBtn.IsEnabled = count > 1;
-            DashboardPreviewNextBtn.IsEnabled = count > 1;
-        }
-
-        private void DashboardPreviewPrev_Click(object sender, RoutedEventArgs e) => StepPreviewPage(-1);
-
-        private void DashboardPreviewNext_Click(object sender, RoutedEventArgs e) => StepPreviewPage(+1);
-
-        private void StepPreviewPage(int delta)
-        {
-            int count = _previewPages.Count;
-            if (count < 2) return;
-            _previewPage = ((_previewPage + delta) % count + count) % count;
-            ShowPreviewPage();
-            _previewPagePending = true;
-            SyncPreviewPage();
-        }
-
-        // A page picked here that the screen doesn't show yet: a click inside the
-        // post-switch cooldown goes out on a later tick.
-        private bool _previewPagePending;
-        // Last page followed from the screen; -1 = the selected dashboard isn't on it.
-        private int _previewPageFollowed = -1;
-
-        /// <summary>Keep the preview and the screen on the same page while the screen
-        /// shows the selected dashboard.</summary>
-        private void SyncPreviewPage()
-        {
-            var sender = ActiveSender;
-            var list = sender?.WheelState?.ConfigJsonList;
-            int slot = sender?.ShowingSlot ?? -1;
-            if (!IsMzdashSurface || sender == null || !sender.IsActive
-                || list == null || slot < 0 || slot >= list.Count
-                || !string.Equals(list[slot], _previewName, StringComparison.OrdinalIgnoreCase))
-            {
-                _previewPagePending = false;
-                _previewPageFollowed = -1;
-                return;
-            }
-            if (_previewPages.Count == 0) return;
-
-            if (_previewPagePending)
-            {
-                if (_previewPage != sender.ShowingPage
-                    && !_plugin!.DashboardBindingCoordinator.SwitchDashboardPage(sender, _previewPage))
-                    return;
-                _previewPagePending = false;
-                _previewPageFollowed = _previewPage;
-                return;
-            }
-
-            int showing = sender.ShowingPage;
-            if (showing == _previewPageFollowed || showing >= _previewPages.Count) return;
-            _previewPageFollowed = showing;
-            _previewPage = showing;
-            ShowPreviewPage();
-        }
-
-        /// <summary>Path + write time + size, or "" when there is no readable file.</summary>
-        private static string FileStamp(string? path)
-        {
-            if (string.IsNullOrEmpty(path)) return "";
-            try
-            {
-                var fi = new System.IO.FileInfo(path);
-                return fi.Exists ? $"{fi.FullName}|{fi.LastWriteTimeUtc.Ticks}|{fi.Length}" : "";
-            }
-            catch { return ""; }
-        }
-
-        // Decoded from memory and frozen so the PNGs stay unlocked for re-render/prune.
-        private static IReadOnlyList<ImageSource> LoadPreviewImages(IReadOnlyList<string> paths)
-        {
-            var list = new List<ImageSource>(paths.Count);
-            foreach (var p in paths)
-            {
-                try
-                {
-                    var bmp = new System.Windows.Media.Imaging.BitmapImage();
-                    using (var ms = new System.IO.MemoryStream(System.IO.File.ReadAllBytes(p)))
-                    {
-                        bmp.BeginInit();
-                        bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-                        bmp.StreamSource = ms;
-                        bmp.EndInit();
-                    }
-                    bmp.Freeze();
-                    list.Add(bmp);
-                }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[AZOM] Dashboard preview: cannot load {p}: {ex.Message}");
-                }
-            }
-            return list;
         }
 
         // ===== Channel mappings =====
@@ -1574,23 +906,14 @@ namespace Azom.Devices.Ui
         // writes, so a channel customised here keeps its per-dashboard value;
         // everything else follows the new default.
 
-        /// <summary>True when this screen shows mzdash dashboards; FSR1 and CM1 have only
-        /// built-in pages, with field defaults from their own catalogs.</summary>
-        private bool IsMzdashSurface =>
-            _plugin != null && !IsCm1 && !(!IsCm2Target && _plugin.IsFsr1DisplayWheel);
-
-        /// <summary>Hide the dashboard files card and the master-mapper button (it edits the
-        /// Telemetry.json defaults) on FSR1 and CM1. Re-evaluated every refresh tick: the CM1
-        /// discriminator and the wheel model both resolve after the page has loaded.</summary>
+        /// <summary>Hide the master-mapper button (it edits the Telemetry.json defaults) on
+        /// FSR1 and CM1. Re-evaluated every refresh tick: the CM1 discriminator and the wheel
+        /// model both resolve after the page has loaded.</summary>
         private void UpdateSurfaceVisibility()
         {
-            var want = IsMzdashSurface ? Visibility.Visible : Visibility.Collapsed;
+            var want = DashList.IsMzdashSurface ? Visibility.Visible : Visibility.Collapsed;
             if (MasterMapperButton.Visibility != want) MasterMapperButton.Visibility = want;
-            if (FilesPanel.Visibility != want) FilesPanel.Visibility = want;
-            if (BrowseDashboardsButton.Visibility != want) BrowseDashboardsButton.Visibility = want;
         }
-
-        private void BrowseDashboards_Click(object sender, RoutedEventArgs e) => FilesPanel.BrowseShared();
 
         private void MasterChannelMapper_Click(object sender, RoutedEventArgs e)
         {
@@ -1606,7 +929,7 @@ namespace Azom.Devices.Ui
             catch (Exception ex)
             {
                 MozaLog.Warn("[AZOM] master channel mapper failed to open: " + ex.Message);
-                DashboardSwitchStatus.Text = Strings.Status_MasterMapperUnavailable;
+                TelemetryMappingStatus.Text = Strings.Status_MasterMapperUnavailable;
                 return;
             }
             // Repaint against the new effective defaults (a channel with no per-dashboard
@@ -1781,6 +1104,19 @@ namespace Azom.Devices.Ui
             var f = Telemetry.Display.Cm1DashboardCatalog.ByFieldId(row.FieldId);
             double defScale = f?.Scale ?? 1.0;
             return row.Scale != defScale ? row.Scale : (double?)null;
+        }
+
+        /// <summary>The dashboard the mappings are stored for: the one on the screen, not the
+        /// one selected in the list. Empty for the CM1, whose mappings cover all its pages.</summary>
+        private string MappedDashboardTitle()
+        {
+            if (_plugin == null || IsCm1) return "";
+            if (!IsCm2Target && _plugin.IsFsr1DisplayWheel) return $"Dashboard {_plugin.GetActiveFsr1Index() + 1}";
+            string name = IsCm2Target ? _plugin.ActiveCm2DashboardName : _plugin.ActiveTelemetryProfileName;
+            var entry = ActiveSender?.WheelState?.EnabledDashboards.FirstOrDefault(d => d.MatchesName(name));
+            if (entry != null) return entry.Title.Length > 0 ? entry.Title : entry.SlotName;
+            string path = IsCm2Target ? "" : _plugin.ActiveTelemetryMzdashPath;
+            return string.IsNullOrEmpty(path) ? name : System.IO.Path.GetFileNameWithoutExtension(path);
         }
 
         private void PopulateChannelMappingList()

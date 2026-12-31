@@ -331,8 +331,6 @@ namespace Azom.Resources
         public static string SliderLabel_Language => Get("SliderLabel_Language");
         public static string Hint_LanguageChangeRestart => Get("Hint_LanguageChangeRestart");
         public static string Status_NoFileSelected => Get("Status_NoFileSelected");
-        public static string Button_UploadNow => Get("Button_UploadNow");
-        public static string DataGridHeader_State => Get("DataGridHeader_State");
         public static string DataGridHeader_Title => Get("DataGridHeader_Title");
         public static string DataGridHeader_LastModified => Get("DataGridHeader_LastModified");
         public static string Button_Delete => Get("Button_Delete");
@@ -658,7 +656,6 @@ namespace Azom.Resources
         public static string Dialog_ExportFailed => Get("Dialog_ExportFailed");
         public static string Dialog_ReadMzdashFailed => Get("Dialog_ReadMzdashFailed");
         public static string Dialog_CannotDeleteNoId => Get("Dialog_CannotDeleteNoId");
-        public static string Dialog_ConfirmDelete_Body => Get("Dialog_ConfirmDelete_Body");
         public static string Dialog_ConfirmDelete_Caption => Get("Dialog_ConfirmDelete_Caption");
         public static string Dialog_TelemetrySenderUnavailable => Get("Dialog_TelemetrySenderUnavailable");
         public static string Import_Label_Folder => Get("Import_Label_Folder");
@@ -807,7 +804,6 @@ namespace Azom.Resources
         public static string Label_Torque => Get("Label_Torque");
         public static string Label_GraphScale => Get("Label_GraphScale");
         public static string Button_EditInStudio => Get("Button_EditInStudio");
-        public static string Button_NewDashboard => Get("Button_NewDashboard");
         public static string Tooltip_EditInStudio => Get("Tooltip_EditInStudio");
         public static string Tooltip_NewDashboard => Get("Tooltip_NewDashboard");
         public static string Studio_Launched => Get("Studio_Launched");
@@ -1094,9 +1090,7 @@ namespace Azom.Resources
         public static string Label_RescaleEffects => Get("Label_RescaleEffects");
         public static string Banner_AzomSwitchRestart => Get("Banner_AzomSwitchRestart");
         public static string Banner_AzomLegacyRunning_Title => Get("Banner_AzomLegacyRunning_Title");
-        public static string Button_ExportDashboard => Get("Button_ExportDashboard");
         public static string Tooltip_ExportDashboard => Get("Tooltip_ExportDashboard");
-        public static string Button_ImportDashboard => Get("Button_ImportDashboard");
         public static string Tooltip_ImportDashboard => Get("Tooltip_ImportDashboard");
         public static string Button_ShareImport => Get("Button_ShareImport");
         public static string Button_ShareSave => Get("Button_ShareSave");
@@ -1321,16 +1315,23 @@ namespace Azom.Resources
         public static string Status_ShareNoSubmissions => Get("Status_ShareNoSubmissions");
         public static string Button_ShareMore => Get("Button_ShareMore");
         public static string Button_ShareLess => Get("Button_ShareLess");
-        public static string Section_DashboardFiles => Get("Section_DashboardFiles");
         public static string Button_LibraryFolders => Get("Button_LibraryFolders");
         public static string DashState_OnDevice => Get("DashState_OnDevice");
         public static string DashState_Enabling => Get("DashState_Enabling");
         public static string DashState_Library => Get("DashState_Library");
         public static string DashState_LocalFile => Get("DashState_LocalFile");
-        public static string Status_DashesOnDeviceFmt => Get("Status_DashesOnDeviceFmt");
         public static string FileFilter_AnyDashboard => Get("FileFilter_AnyDashboard");
-        public static string Button_Enable => Get("Button_Enable");
         public static string Section_DashboardOptions => Get("Section_DashboardOptions");
         public static string SliderLabel_SaveOnDeviceChanges => Get("SliderLabel_SaveOnDeviceChanges");
+        public static string DashState_Active => Get("DashState_Active");
+        public static string Button_ShowDashboard => Get("Button_ShowDashboard");
+        public static string Dialog_DeleteDashboard => Get("Dialog_DeleteDashboard");
+        public static string Button_DeleteFromDevice => Get("Button_DeleteFromDevice");
+        public static string Button_DeleteFromLibrary => Get("Button_DeleteFromLibrary");
+        public static string Button_DeleteBoth => Get("Button_DeleteBoth");
+        public static string Status_DeleteFailed => Get("Status_DeleteFailed");
+        public static string Tooltip_UploadDashboard => Get("Tooltip_UploadDashboard");
+        public static string Tooltip_UpdateDashboard => Get("Tooltip_UpdateDashboard");
+        public static string Tooltip_EnableDashboard => Get("Tooltip_EnableDashboard");
     }
 }

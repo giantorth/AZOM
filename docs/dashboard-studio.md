@@ -7,8 +7,8 @@ Observed against: MOZA Pit House install at `C:\Program Files (x86)\MOZA Pit Hou
 MOZA's dashboard editor ships as a **standalone Qt/QML executable inside the PitHouse
 install**, not as a view inside PitHouse itself. PitHouse drives it entirely over the
 command line, which is what lets this plugin drive it too — see
-[`UI/Devices/Dashboard/DashboardStudioLauncher.cs`](../UI/Devices/Dashboard/DashboardStudioLauncher.cs) and the Dashboard files card in
-[`UI/Devices/Dashboard/DashboardFilesControl.xaml.cs`](../UI/Devices/Dashboard/DashboardFilesControl.xaml.cs).
+[`UI/Devices/Dashboard/DashboardStudioLauncher.cs`](../UI/Devices/Dashboard/DashboardStudioLauncher.cs) and the dashboard list in
+[`UI/Devices/Dashboard/DashboardListControl.xaml.cs`](../UI/Devices/Dashboard/DashboardListControl.xaml.cs).
 
 Everything below was captured live by polling `Win32_Process.CommandLine` while driving
 PitHouse's own UI, and cross-checked against string tables in the two executables.
@@ -82,7 +82,7 @@ alone (`SendDisplayUidProbe`) every poll tick, up to 12 times per wheel session.
 on top. `AzomPlugin.DashboardLibraryFolders()` composes the list and
 `DashboardCache.LoadFromFolders(...)` scans it with **later folders winning** on a duplicate
 profile name: PitHouse's synced copy for the wheel, then the one for a connected CM2, then Studio's editable one, then the custom folder. The
-Dashboard files card's Library folders panel shows each source on its own row, in that scan order; the custom row has Set folder
+dashboard list's Library folders panel shows each source on its own row, in that scan order; the custom row has Set folder
 and Clear, and a custom pick equal to an automatic folder is not stored.
 
 ## Command line
