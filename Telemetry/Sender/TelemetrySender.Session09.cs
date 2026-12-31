@@ -253,10 +253,8 @@ namespace Azom.Telemetry
             lock (_session09Seq.Lock)
             {
                 int seq = _session09Seq.Next;
-                var frame = _sessionLife.SendSessionPrime(0x09, (ushort)seq);
+                _sessionLife.SendSessionPrime(0x09, (ushort)seq, tracked: _session09SeqSeeded);
                 _session09Seq.Next = seq + 1;
-                if (_session09SeqSeeded)
-                    _retransmitter.Track(frame);
             }
         }
     }

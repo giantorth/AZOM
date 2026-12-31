@@ -425,6 +425,7 @@ namespace Azom.Telemetry
         private readonly object _pendingDeleteLock = new object();
         private const int DeleteConfirmTimeoutMs = 5_000;
         private const int DeleteFallbackTimeoutMs = 15_000;
+        private const int DeleteQueuedMaxMs = 30_000;
 
         /// <summary>
         /// Post-delete library sync: register the remove intent and arm the
@@ -454,9 +455,17 @@ namespace Azom.Telemetry
         {
             try
             {
+                int queuedMs = 0;
                 for (int waited = 0; waited < DeleteFallbackTimeoutMs; waited += 250)
                 {
                     Thread.Sleep(250);
+                    // The wheel can't confirm what is still in the write queue.
+                    if (queuedMs < DeleteQueuedMaxMs && _retransmitter.HasWaiting(_lastConfigJsonReplySession))
+                    {
+                        queuedMs += 250;
+                        waited -= 250;
+                        continue;
+                    }
                     lock (_pendingDeleteLock)
                         if (!ReferenceEquals(_pendingDelete, pending))
                             return;   // confirmed (hook cleared it) or superseded by a newer delete

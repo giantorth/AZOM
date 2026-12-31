@@ -605,6 +605,17 @@ namespace Azom.Telemetry.Frames
                 + System.Diagnostics.Stopwatch.Frequency * 5);
         }
 
+        /// <summary>Whether the wheel still has to ack the last tier-def. A next one before that
+        /// only adds to what it has to get through; <paramref name="patienceMs"/> covers a wheel
+        /// that never acks.</summary>
+        public bool AwaitingAck(int patienceMs)
+        {
+            var frames = _tierDefBlindFrames;
+            return frames != null && !AllBlindChunksAcked(frames)
+                && (_sender.Retransmitter.HasWaiting(frames[0][6])
+                    || unchecked(Environment.TickCount - _tierDefBlindLastTickCount) < patienceMs);
+        }
+
         /// <summary>Re-emit blind tier-def chunks (Era2024 doesn't ack sess=0x01).</summary>
         public void TickEmitTierDefBlindRetransmits()
         {
@@ -620,12 +631,18 @@ namespace Azom.Telemetry.Frames
             }
             // Early-exit: every tier-def chunk was tracked via SendAndTrackChunk,
             // so SessionRetransmitter.Contains tells us per-chunk ack state.
-            if (_tierDefBlindSentRounds > 0 && AllBlindChunksAcked(frames))
+            if (AllBlindChunksAcked(frames))
             {
                 MozaLog.Debug(
                     $"[AZOM] Blind retransmit early-exit after round {_tierDefBlindSentRounds}/{TierDefBlindMaxRounds} " +
                     "(all blind chunks acked by wheel)");
                 Interlocked.CompareExchange(ref _tierDefBlindFrames, null, frames);
+                return;
+            }
+            // The gate runs from when the chunks went out, not from when they were queued.
+            if (_sender.Retransmitter.HasWaiting(frames[0][6]))
+            {
+                _tierDefBlindLastTickCount = Environment.TickCount;
                 return;
             }
             var schedule = global::Azom.Telemetry.RetryBackoff.TierDefBlindMs;
@@ -634,10 +651,8 @@ namespace Azom.Telemetry.Frames
 
             _tierDefBlindSentRounds++;
             _tierDefBlindLastTickCount = Environment.TickCount;
-            // Selective retransmit on rounds > 1: skip frames whose seqs are
-            // no longer in SessionRetransmitter (i.e., the wheel has already
-            // acked them). Round 1 always sends every frame because the seq
-            // tracker is freshly populated and acks haven't arrived yet.
+            // Selective retransmit: skip frames whose seqs are no longer in
+            // SessionRetransmitter (i.e., the wheel has already acked them).
             // Reduces queue pressure proportional to ack rate — PH bridge
             // captures show wheels acking 15-90% of sess=0x01 chunks, so
             // dropping acked re-sends is a multiplicative bandwidth saving
@@ -649,7 +664,7 @@ namespace Azom.Telemetry.Frames
                 if (_sender.StateIsIdle || !_sender.ConnectionIsConnected) break;
                 var frame = frames[i];
                 if (frame == null) continue;
-                if (_tierDefBlindSentRounds > 1 && frame.Length >= 10)
+                if (frame.Length >= 10)
                 {
                     byte sess = frame[6];
                     int seq = frame[8] | (frame[9] << 8);
@@ -661,7 +676,7 @@ namespace Azom.Telemetry.Frames
                         continue;
                     }
                 }
-                _sender.SendRawFrame(frame);
+                _sender.ResendChunk(frame);
                 sent++;
             }
             MozaLog.Debug(

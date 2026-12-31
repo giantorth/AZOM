@@ -76,8 +76,14 @@ namespace Azom.Telemetry
         private void SendAndTrackChunk(byte[] frame)
         {
             NoteOutboundChunk(frame);
-            _connection.Send(frame);
-            _retransmitter.Track(frame);
+            _retransmitter.Send(frame, _connection.SendTracked);
+        }
+
+        /// <summary>Send a chunk again that <see cref="SendAndTrackChunk"/> sent before.</summary>
+        internal void ResendChunk(byte[] frame)
+        {
+            NoteOutboundChunk(frame);
+            _retransmitter.Resend(frame, _connection.SendTracked);
         }
 
         /// <summary>Count a host-sent <c>7c:00 type=01</c> session data chunk

@@ -1069,7 +1069,7 @@ namespace Azom.Telemetry
             foreach (var chunk in _retransmitter.DueRetransmits(maxRetries: 30))
             {
                 if (_state == TelemetryState.Idle || !_connection.IsConnected) break;
-                _connection.Send(chunk);
+                ResendChunk(chunk);
             }
         }
 

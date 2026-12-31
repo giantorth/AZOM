@@ -844,15 +844,14 @@ namespace Azom.Telemetry.Sessions
         /// in the burst, leaving configJson handshake stuck and dashboard
         /// rendering blocked.
         /// </summary>
-        /// <returns>The frame that was sent, so callers on a seeded counter
-        /// can register it with the retransmitter (a lost keepalive leaves a
-        /// seq hole that pins the wheel's cumulative ack forever).</returns>
-        internal byte[] SendSessionPrime(byte session, ushort seq)
+        /// <param name="tracked">For callers on a seeded counter: resend it until acked (a lost
+        /// keepalive leaves a seq hole that pins the wheel's cumulative ack forever).</param>
+        internal void SendSessionPrime(byte session, ushort seq, bool tracked = false)
         {
             // Data chunk with ack_seq 0 + 2 empty data bytes (matches Pithouse).
             var frame = SessionFrames.Data(_sender.TargetDeviceId, session, seq, new byte[4]);
-            _sender.ConnectionRef.Send(frame);
-            return frame;
+            if (tracked) _sender.Retransmitter.Send(frame, _sender.ConnectionRef.SendTracked);
+            else _sender.ConnectionRef.Send(frame);
         }
 
         internal void SendSessionEnd(byte session, ushort seq)

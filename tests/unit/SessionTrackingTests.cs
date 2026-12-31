@@ -56,6 +56,31 @@ namespace UnitTests
             }
         }
 
+        // A chunk still in the write queue must not be queued again.
+        public static void TestBackoffStartsWhenWritten()
+        {
+            var r = new SessionRetransmitter();
+            var written = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            r.Send(DataFrame(0x17, 0x01, 5), _ => written.Task);
+            System.Threading.Thread.Sleep(150);
+            Assert.Equal(0, r.DueRetransmits(30).Count, "still queued");
+            Assert.True(r.HasWaiting(0x01), "waiting");
+
+            written.SetResult(true);
+            Assert.Equal(0, r.DueRetransmits(30).Count, "just written");
+            Assert.True(!r.HasWaiting(0x01), "no longer waiting");
+            System.Threading.Thread.Sleep(150);
+            var due = r.DueRetransmits(30);
+            Assert.Equal(1, due.Count, "unacked after the backoff");
+
+            var again = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            r.Resend(due[0], _ => again.Task);
+            System.Threading.Thread.Sleep(250);
+            Assert.Equal(0, r.DueRetransmits(30).Count, "the resend is queued");
+            r.Ack(0x01, 5);
+            Assert.True(!r.HasPending(0x01), "acked");
+        }
+
         // Chunk payloads as the dispatcher hands them over: slice + 4-byte CRC trailer.
         private static List<byte[]> Chunks(byte[] msg, int size)
         {

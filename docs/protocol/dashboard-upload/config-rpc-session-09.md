@@ -166,6 +166,15 @@ looking well-formed.
   the old "never acks → fire-once" doctrine (and the ×30-duplicate
   pathology that motivated it) was tracked chunks pinned behind the
   outbound seq hole, not acking being absent.
+- **The resend timer must run from the write, not from queueing.** The wheel
+  acks about 10 ms after a chunk is on the wire, also under load. Timed from
+  queueing, chunks still waiting are queued again, the queue grows by itself
+  and everything behind it is late: with a 19-tier tier-def (55 chunks) sent
+  6 times, 385 chunks took 2287 frames and a `completelyRemove` waited 18.6 s,
+  past the 15 s confirm limit, which reconnected the port. So a chunk that is
+  still queued isn't sent again (`SessionRetransmitter.Send`), the next
+  tier-def of a burst waits for the last one's ack, and the confirm limit
+  doesn't count time in the queue.
 
 ### TitleId semantics — full vs delta state pushes
 

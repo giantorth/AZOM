@@ -97,6 +97,8 @@ All notable changes to the AZOM plugin are documented here.
 - **Dashboards on the PC are found again after a game change;** the library was only loaded when the wheel connected.
 - **The screen's Standby Time no longer shows blank after a restart;** the wheel and CM2 pages show the saved value.
 - **Dashboard lists, switches, uploads and deletes are more reliable;** lost, late or repeated chunks no longer reset the list, force a resend or make the wheel reconnect, and a cancelled upload closes on the first try.
+- **Deleting or switching away from a large dashboard no longer drops the wheel's connection;** data still waiting to be sent was queued again and again.
+- **All values come back after a dashboard switch;** some tyre channels, and channels sent along with a map's cars, stayed at 0 until the wheel reconnected.
 - **Large dashboard uploads recover from lost data;** one loss could slow the rest of the upload to a crawl.
 - **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.
 - **The CM2 dashboard page shows its own pending switch;** a waiting wheel switch no longer locks its selector.

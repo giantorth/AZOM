@@ -61,10 +61,15 @@ load-bearing for the whole catalog, not just the dropped records.
 |---|---|---|---|
 | `76 31 2F …` (`v1/…`) | literal | URL as-is, but the embedded code `\s` (`5C 73`) → `preset/` is expanded (see `\s` note below) | `sFull` |
 | `01 …` | `0x01` prefix | `"v1/gameData/" + rest` | `sPrefix` |
-| `5C 31 …` (`\1…`) | `\1` abbreviation | `"v1/gameData/" + rest`, with `\t` → `TyreTemp`, `\P` → `TyrePressure`, `\b` → `BrakeTemp` (inferred, see below), `{FL}`/`{FR}`/`{RL}`/`{RR}` → `FrontLeft`/`FrontRight`/`RearLeft`/`RearRight` placeholder expansion | `sAbbr` |
+| `5C 31 …` (`\1…`) | `\1` abbreviation | `"v1/gameData/" + rest`, with `\t` → `TyreTemp`, `\P` → `TyrePressure`, `\b` → `BrakeTemp` (inferred, see below), `{TT}` → `TyresTemperature`, `{FL}`/`{FR}`/`{RL}`/`{RR}` → `FrontLeft`/`FrontRight`/`RearLeft`/`RearRight`, and with a third letter `{RLI}`/`{RLM}`/`{RLO}` → `RearLeftInner`/`Middle`/`Outer` | `sAbbr` |
 | `5C 70 …` (`\p…`) | `\p` abbreviation | `"v1/gameData/patch/" + rest` — used for the `patch/*` channels documented in [`../telemetry/channels.md`](../telemetry/channels.md) (`patch/TrackPositionPercent`, `patch/TrackName`, `patch/DisplayTrackName`, `patch/GameName`, etc.) | `sAbbr` |
 | `5C 6C …` (`\l…`) | `\l` abbreviation | `"v1/gameData/patch/Location_" + rest` — the track-map node ring; `rest` is the ASCII decimal index, so `\l0`…`\l62` → `patch/Location_0`…`patch/Location_62`. Filtered out of the subscription by `IsRadarTrackMapChannel` unless radar/track-map channels are enabled. | `sAbbr` |
 | `5C 4C` (`\L`) | `\L` abbreviation | `"v1/gameData/patch/Location"` — the track-map base channel; 2-byte body, no `rest` suffix. | `sAbbr` |
+
+The wheel sends the short forms after a dashboard switch and full names after a reconnect. A
+CS Pro announced one dashboard's 208 channels both ways, which gives `{TT}` and the three-letter
+corners. A name that isn't expanded matches neither `Telemetry.json` nor the dashboard's mappings:
+the channel is then sent as 0 in a guessed format until the next reconnect.
 
 Discovery of `\l`/`\L` (2026-06-07, wire-verified): a CS-Pro track-map dash
 advertises its node ring as `\l0`…`\l62` (`5C 6C` + ASCII decimal) plus a

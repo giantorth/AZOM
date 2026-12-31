@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Azom.Telemetry.Sessions
 {
@@ -12,8 +13,10 @@ namespace Azom.Telemetry.Sessions
     /// PitHouse on the wire (2026-04-29 nebula diff).
     ///
     /// Usage:
-    ///   1. After <c>_connection.Send(frame)</c> for a session-data chunk, call
-    ///      <see cref="Track"/> to enqueue it.
+    ///   1. Send a session-data chunk with <see cref="Send"/>, and a due one again
+    ///      with <see cref="Resend"/>. The backoff runs from the moment the chunk is
+    ///      written, not queued: resends of chunks still waiting would only make the
+    ///      write queue longer, and everything in it later.
     ///   2. In the fc:00 ack handler, call <see cref="Ack"/> with the parsed
     ///      session and ack_seq. All chunks with seq &lt;= ack_seq drop from the
     ///      session's queue.
@@ -45,6 +48,17 @@ namespace Azom.Telemetry.Sessions
             public int LastSentTicks;
             public int SendCount;
             public int NextDelayMs;
+            // The copy in the write queue; null once it was written or discarded.
+            public Task<bool>? Waiting;
+
+            public bool IsWaiting(int now)
+            {
+                if (Waiting == null) return false;
+                if (!Waiting.IsCompleted) return true;
+                Waiting = null;
+                LastSentTicks = now;
+                return false;
+            }
         }
 
         private readonly Dictionary<(byte session, int seq), Pending> _queue
@@ -145,6 +159,37 @@ namespace Azom.Telemetry.Sessions
         /// transfer. Small window, so the missing chunk gets the bandwidth.
         /// </summary>
         private const int HeldRetransmitWindow = 8;
+
+        /// <summary><see cref="Track"/> a chunk and send it. <paramref name="send"/> queues it
+        /// and returns a task that completes when it was written or discarded.</summary>
+        public void Send(byte[] frame, Func<byte[], Task<bool>> send)
+        {
+            Track(frame);
+            Resend(frame, send);
+        }
+
+        /// <summary>Send a tracked chunk again.</summary>
+        public void Resend(byte[] frame, Func<byte[], Task<bool>> send)
+        {
+            var written = send(frame);
+            if (frame == null || frame.Length < 12) return;
+            lock (_lock)
+                if (_queue.TryGetValue((frame[6], frame[8] | (frame[9] << 8)), out var chunk)) chunk.Waiting = written;
+        }
+
+        /// <summary>Whether chunks of <paramref name="session"/> are still in the write queue.</summary>
+        public bool HasWaiting(byte session)
+        {
+            if (_count == 0) return false;
+            lock (_lock)
+            {
+                if (!_seqsBySession.TryGetValue(session, out var seqs)) return false;
+                int now = Environment.TickCount;
+                foreach (int seq in seqs)
+                    if (_queue[(session, seq)].IsWaiting(now)) return true;
+                return false;
+            }
+        }
 
         /// <summary>
         /// Inspect <paramref name="frame"/>; if it's a group-0x43 session-data
@@ -362,6 +407,7 @@ namespace Azom.Telemetry.Sessions
                         // that only delays the fill.
                         if (isHeld && seq >= seqs[0] + HeldRetransmitWindow) break;
                         var chunk = _queue[(session, seq)];
+                        if (chunk.IsWaiting(now)) continue;
                         if (now - chunk.LastSentTicks < chunk.NextDelayMs) continue;
                         // A held session's chunks are never dropped: on a
                         // reliable stream an evicted chunk is not recovery, it

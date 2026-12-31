@@ -289,8 +289,7 @@ namespace Azom.Telemetry.Dashboard
                     int windowLimit = Math.Min(frames.Count, ackedUpTo + WindowSize);
                     while (sent < windowLimit)
                     {
-                        _getConnection().Send(frames[sent]);
-                        _retransmitter.Track(frames[sent]);
+                        _retransmitter.Send(frames[sent], _getConnection().SendTracked);
                         sent++;
                     }
 

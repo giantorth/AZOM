@@ -1196,8 +1196,8 @@ namespace Azom.Telemetry
             public int OriginalTotalBits;
             public int OriginalTotalBytes;
             // Lowest radar/track-map per-car slot index this tier carries (ri{N} /
-            // Location_{N}), or 0 if the tier has none (normal channels / the radar
-            // fast tier's slot-0 set). Used to skip emitting overflow / high
+            // Location_{N}), or 0 if it carries anything else too (normal channels / the
+            // radar fast tier's slot-0 set). Used to skip emitting overflow / high
             // track-map sub-tiers per-tick when no live car reaches their slot range
             // (dynamic, grid-sized emission). 0 => always emitted.
             public int MinRadarSlot;

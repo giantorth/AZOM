@@ -18,6 +18,7 @@
        Stubs.cs stands in for the plugin logger. Run: dotnet run -c Release -->
   <ItemGroup>
     <Compile Include="../../Telemetry/Frames/ChangedFrameSender.cs" Link="Linked/ChangedFrameSender.cs" />
+    <Compile Include="../../Telemetry/Frames/ChannelCatalogParser.cs" Link="Linked/ChannelCatalogParser.cs" />
     <Compile Include="../../Telemetry/Sessions/SessionDataReassembler.cs" Link="Linked/SessionDataReassembler.cs" />
     <Compile Include="../../Protocol/Common/MozaProtocol.cs" Link="Linked/MozaProtocol.cs" />
     <Compile Include="../../Protocol/Common/MozaFrame.cs" Link="Linked/MozaFrame.cs" />

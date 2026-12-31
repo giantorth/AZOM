@@ -172,21 +172,22 @@ namespace Azom.Telemetry
             {
                 var tier = value.Tiers[i];
                 int tickInterval = Math.Max(1, tier.PackageLevel / baseTickMs);
-                // Lowest per-car radar/track-map slot in this tier (0 if none) —
+                // Lowest per-car radar/track-map slot in this tier —
                 // gates dynamic per-grid emission below. A tier whose lowest slot
                 // is above the live car count carries only absent cars this frame.
-                int minRadarSlot = 0;
-                bool tierHasSlots = false;
+                // 0 (always sent) if it has none, or any other channel beside them.
+                int minRadarSlot = int.MaxValue;
+                bool onlySlots = tier.Channels.Count > 0;
                 foreach (var ch in tier.Channels)
                 {
                     int s = Dashboard.DashboardProfileStore.RadarTrackMapSlotIndex(ch.Url);
-                    if (s < 0) continue;
-                    if (!tierHasSlots || s < minRadarSlot) { minRadarSlot = s; tierHasSlots = true; }
+                    if (s < 0) { onlySlots = false; break; }
+                    minRadarSlot = Math.Min(minRadarSlot, s);
                 }
                 tierDiag.Append($" | t[{i}]={tier.Name} {tier.Channels.Count}ch pkg={tier.PackageLevel} bits={tier.TotalBits} bytes={tier.TotalBytes}");
                 tiers[i] = new TierState
                 {
-                    MinRadarSlot = tierHasSlots ? minRadarSlot : 0,
+                    MinRadarSlot = onlySlots ? minRadarSlot : 0,
                     // PitHouse capture 2026-04-29 in-game shows N=14 (legacy
                     // convention 8+data) on this firmware, NOT Type02 N=16.
                     // Hardcoding type02NConvention=false until per-firmware

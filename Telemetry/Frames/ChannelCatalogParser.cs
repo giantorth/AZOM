@@ -909,6 +909,38 @@ namespace Azom.Telemetry.Frames
         /// without locking.</summary>
         public int LastParsedBufferLen => _lastParseLen;
 
+        /// <summary>A name after "\1" as the wheel shortens it in announcements after a dashboard
+        /// switch; after a reconnect it sends them in full.</summary>
+        internal static string ExpandShorthand(string suffix)
+        {
+            suffix = suffix
+                .Replace("\\t", "TyreTemp")
+                .Replace("\\P", "TyrePressure")
+                // \b → "BrakeTemp": fourth member of the tire-corner
+                // instrumentation family (alongside TyreTemp via \t
+                // and TyrePressure via \P). Inferred — not directly
+                // observed in any PH bridge capture (none of those
+                // wheels emit BrakeTemp channels), but the issue
+                // #43 user's broken catalog showed 4 corrupted
+                // entries at \bRearRight / \bFrontRight / \bRearLeft
+                // / \bFrontLeft positioned alongside the parallel
+                // TyreTemp/TyrePressure rows for the same corners,
+                // which is the only sensible expansion. Their
+                // working capture had the same channels as full
+                // "BrakeTempXxx" names, confirming the channel
+                // family exists on the wheel side. If a future
+                // PH capture shows \b expanding to something else,
+                // revisit.
+                .Replace("\\b", "BrakeTemp")
+                .Replace("{TT}", "TyresTemperature");
+            return s_corner.Replace(suffix, m =>
+                (m.Groups[1].Value == "F" ? "Front" : "Rear") + (m.Groups[2].Value == "L" ? "Left" : "Right")
+                + (m.Groups[3].Value switch { "I" => "Inner", "M" => "Middle", "O" => "Outer", _ => "" }));
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex s_corner
+            = new System.Text.RegularExpressions.Regex(@"\{([FR])([LR])([IMO]?)\}");
+
         /// <summary>
         /// Parse the wheel's channel catalog from buffered 7c:00 session data. The
         /// wheel sends tag 0x04 entries with channel URLs during the preamble.
@@ -1388,7 +1420,7 @@ namespace Azom.Telemetry.Frames
                     // an expected character set. URLs are ASCII printable; the
                     // 0x01 prefix and 0x5C/0x31 abbrev markers are special-cased
                     // but the trailing characters of those forms are still
-                    // printable ASCII or the {FL}/{FR}/{RL}/{RR} placeholders.
+                    // printable ASCII or placeholders like {FL} and {RLI}.
                     // Without this, a "false 0x04 tag" inside another record's
                     // data — combined with happen-to-pass plausibility on the
                     // first 3 bytes — leaks a corrupt URL into the catalog
@@ -1429,29 +1461,7 @@ namespace Azom.Telemetry.Frames
                     {
                         string suffix = Encoding.ASCII.GetString(
                             buffer, urlStart + 2, urlLen - 2);
-                        suffix = suffix
-                            .Replace("\\t", "TyreTemp")
-                            .Replace("\\P", "TyrePressure")
-                            // \b → "BrakeTemp": fourth member of the tire-corner
-                            // instrumentation family (alongside TyreTemp via \t
-                            // and TyrePressure via \P). Inferred — not directly
-                            // observed in any PH bridge capture (none of those
-                            // wheels emit BrakeTemp channels), but the issue
-                            // #43 user's broken catalog showed 4 corrupted
-                            // entries at \bRearRight / \bFrontRight / \bRearLeft
-                            // / \bFrontLeft positioned alongside the parallel
-                            // TyreTemp/TyrePressure rows for the same corners,
-                            // which is the only sensible expansion. Their
-                            // working capture had the same channels as full
-                            // "BrakeTempXxx" names, confirming the channel
-                            // family exists on the wheel side. If a future
-                            // PH capture shows \b expanding to something else,
-                            // revisit.
-                            .Replace("\\b", "BrakeTemp")
-                            .Replace("{FL}", "FrontLeft")
-                            .Replace("{FR}", "FrontRight")
-                            .Replace("{RL}", "RearLeft")
-                            .Replace("{RR}", "RearRight");
+                        suffix = ExpandShorthand(suffix);
                         url = "v1/gameData/" + suffix;
                         sAbbr++;
                     }

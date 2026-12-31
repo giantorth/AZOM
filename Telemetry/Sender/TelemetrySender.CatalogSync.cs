@@ -96,6 +96,8 @@ namespace Azom.Telemetry
             });
         }
 
+        private const int TierDefAckPatienceMs = 5000;
+
         /// <summary>
         /// Re-emit tier-def when the wheel's channel catalog has grown since
         /// the last subscription emission. Mirrors PitHouse's growing-
@@ -142,6 +144,7 @@ namespace Azom.Telemetry
                     && _catalogParser.HasUnsettledEndSince(_hotSwitch.ArmTickMs);
                 if (!_hotSwitch.ShouldEmitThisTick(act, _catalogParser.LastWheelEndMarkerTickMs, endUnsettled))
                     return;
+                if (_tierDefEmitter.AwaitingAck(TierDefAckPatienceMs)) return;
 
                 int now = Environment.TickCount;
                 int sinceArm = now - _hotSwitch.ArmTickMs;
