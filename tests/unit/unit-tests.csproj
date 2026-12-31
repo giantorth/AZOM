@@ -45,6 +45,7 @@
     <Compile Include="../../Telemetry/Sessions/SessionRetransmitter.cs" Link="Linked/SessionRetransmitter.cs" />
     <Compile Include="../../Telemetry/Dashboard/ConfigJsonClient.cs" Link="Linked/ConfigJsonClient.cs" />
     <Compile Include="../../Telemetry/Dashboard/DashboardKey.cs" Link="Linked/DashboardKey.cs" />
+    <Compile Include="../../Telemetry/Dashboard/IdleGameState.cs" Link="Linked/IdleGameState.cs" />
     <Compile Include="../../Telemetry/Dashboard/WheelDashboardKey.cs" Link="Linked/WheelDashboardKey.cs" />
     <Compile Include="../../Telemetry/Dashboard/WheelDashboardState.cs" Link="Linked/WheelDashboardState.cs" />
     <Compile Include="../../Devices/MBooster/MBoosterSegmentFeel.cs" Link="Linked/MBoosterSegmentFeel.cs" />

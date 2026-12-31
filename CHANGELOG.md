@@ -83,6 +83,7 @@ All notable changes to the AZOM plugin are documented here.
 - **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is detected at startup.
 - **A wheel screen is no longer mistaken for a CM2 connected with it;** its size, PitHouse dashboards and the AI upload check are its own.
 - **Bug reports hide the serial numbers of both screens;** with a CM2 connected, the wheel screen's could stay readable in the capture.
+- **The idle dashboard no longer flips when a game briefly drops telemetry;** it shows after 30 s without driving and leaves as soon as driving starts.
 - **Changing page right after a dashboard switch sticks;** the wheel was sent back to page 1 for a few seconds.
 - **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone.
 - **Truck dashboards with the rest stop timer send its value in a format the wheel accepts;** the old one could freeze speed, RPM and lamps.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using Azom.Settings;
@@ -77,16 +78,8 @@ namespace Azom.Telemetry
         // Game open = SimHub sees its process or its telemetry (the test SimHub's own
         // "game process detected" dash start mode uses). GameRunning alone is telemetry
         // only: RBR / DiRT drop it in their menus, which are "not driving", not "no game".
-        private volatile bool _gameOpen;
-        private long _lastFeedTicks;
-        private static readonly long FeedStaleTicks = TimeSpan.FromSeconds(3).Ticks;
-        private bool _lastGameOpen; // DataUpdate thread only
-
-        // Not-driving clock from DataUpdate (0 = driving or no game). Settled after
-        // NotDrivingSettleTicks so a brief menu/pause flag doesn't swap dashboards.
-        private long _notDrivingSinceTicks;
-        private int _notDrivingTickSent;
-        private static readonly long NotDrivingSettleTicks = TimeSpan.FromSeconds(3).Ticks;
+        private readonly IdleGameState _game = new IdleGameState();
+        private readonly Stopwatch _clock = Stopwatch.StartNew();
 
         // The game-open flag reads false until the first DataUpdate stamps the feed, so
         // right after Init (a reload mid-game included) "no game" can't be trusted yet.
@@ -296,62 +289,25 @@ namespace Azom.Telemetry
         }
 
         /// <summary>
-        /// DataUpdate: the game open/close edges and the not-driving clock. Driving needs
-        /// live telemetry; an open game without it (menus between stages) is not driving.
-        /// A game that opens in its menus counts as not driving at once, so the idle
-        /// dashboard doesn't drop and come back.
+        /// DataUpdate: the settled game open and driving states. Driving needs live
+        /// telemetry; an open game without it (menus between stages) is not driving.
         /// </summary>
         internal void NoteGameData(bool gameRunning, bool processDetected, bool driving)
         {
-            bool open = gameRunning || processDetected;
-            Interlocked.Exchange(ref _lastFeedTicks, DateTime.UtcNow.Ticks);
-            _gameOpen = open;
-            bool started = open && !_lastGameOpen;
-            bool tick = open != _lastGameOpen;
-            _lastGameOpen = open;
-            driving &= gameRunning;
-            if (!open || driving)
-            {
-                Interlocked.Exchange(ref _notDrivingSinceTicks, 0);
-                // Back to driving after a settled stop: swap now, not on the next poll.
-                if (Interlocked.Exchange(ref _notDrivingTickSent, 0) != 0) tick = true;
-            }
-            else
-            {
-                long now = DateTime.UtcNow.Ticks;
-                long since = Interlocked.Read(ref _notDrivingSinceTicks);
-                if (since == 0)
-                {
-                    since = started ? now - NotDrivingSettleTicks : now;
-                    Interlocked.Exchange(ref _notDrivingSinceTicks, since);
-                }
-                if (now - since >= NotDrivingSettleTicks && Interlocked.Exchange(ref _notDrivingTickSent, 1) == 0)
-                    tick = true;
-            }
-            if (tick) RequestTick();
+            if (_game.Update(gameRunning || processDetected, driving && gameRunning, _clock.ElapsedMilliseconds))
+                RequestTick();
         }
-
-        private bool NotDriving
-        {
-            get
-            {
-                long since = Interlocked.Read(ref _notDrivingSinceTicks);
-                return since != 0 && DateTime.UtcNow.Ticks - since >= NotDrivingSettleTicks;
-            }
-        }
-
-        private bool GameOpen =>
-            _gameOpen && DateTime.UtcNow.Ticks - Interlocked.Read(ref _lastFeedTicks) <= FeedStaleTicks;
 
         /// <summary>The page's idle dashboard applies now: no game open, or (when enabled)
         /// in game but not driving.</summary>
         private bool LaneIdle(Guid page) =>
-            !GameOpen || (NotDriving && WhenNotDriving(page));
+            !_game.GameOpen || (!_game.Driving && WhenNotDriving(page));
 
         /// <summary>PollStatus: engage while idle, disengage and restore otherwise.</summary>
         internal void Tick()
         {
             if (AzomPlugin.IsShuttingDown || !GameStateKnown) return;
+            _game.ExpireQuietFeed(_clock.ElapsedMilliseconds);
             lock (_tickLock)
             {
                 TickWheel();
@@ -710,7 +666,7 @@ namespace Azom.Telemetry
             if (parts.Count == 0 && engaged.Length == 0) return null;
             return $"{(parts.Count == 0 ? "(none set)" : string.Join(" ", parts))} | engaged: {(engaged.Length == 0 ? "none" : engaged)}"
                    + (yielded.Length > 0 ? $" | yielded: {yielded}" : "")
-                   + $" | game={(GameOpen ? (NotDriving ? "not driving" : "driving") : "no")}";
+                   + $" | game={(_game.GameOpen ? (_game.Driving ? "driving" : "not driving") : "no")}";
         }
     }
 }
