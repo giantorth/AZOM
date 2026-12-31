@@ -976,9 +976,25 @@ namespace Azom.Telemetry
             return true;
         }
 
-        public void OnWheelPageChanged() => RecordPage(_plugin.TelemetrySender);
+        /// <summary>Dashboard and page changes made on the device are saved to its profile.</summary>
+        internal bool SavesOnDeviceChanges(Guid? page)
+            => page is Guid g && _plugin.Settings?.Page(g)?.SaveOnDeviceChanges == true;
 
-        public void OnCm2PageChanged() => RecordPage(_plugin.ActiveCm2Sender);
+        internal void SetSaveOnDeviceChanges(Guid page, bool on)
+        {
+            _plugin.Settings?.EditPage(page, p => p.SaveOnDeviceChanges = on ? true : (bool?)null);
+            _plugin.PersistSettings();
+        }
+
+        public void OnWheelPageChanged()
+        {
+            if (SavesOnDeviceChanges(_plugin.GetCurrentWheelPageGuid())) RecordPage(_plugin.TelemetrySender);
+        }
+
+        public void OnCm2PageChanged()
+        {
+            if (SavesOnDeviceChanges(AzomPlugin.Cm2PageGuid)) RecordPage(_plugin.ActiveCm2Sender);
+        }
 
         // Save the page on screen to the lane's profile, while it shows the profile's own
         // dashboard: not an idle one, one browsed to on the wheel, or the previous
@@ -1051,11 +1067,9 @@ namespace Azom.Telemetry
         /// <summary>
         /// Device-initiated dashboard switch on <paramref name="sender"/>'s lane:
         /// clears the staged profile so the catalog-only synth rebuilds for the new
-        /// dash. The wheel lane does NOT persist — wheel-side nav is transient and
-        /// the saved preference is the user's intent. The CM2 lane DOES persist,
-        /// because <c>TickCm2DashboardReassert</c> re-asserts the saved name on the
-        /// next pipeline start and would otherwise drag the dash back off the
-        /// dashboard the user just selected on it.
+        /// dash. Saved to the device's profile only with
+        /// <see cref="DevicePageSettings.SaveOnDeviceChanges"/>; otherwise device-side
+        /// nav is transient and the profile keeps the user's pick.
         /// </summary>
         public void OnWheelInitiatedSwitch(int slot, TelemetrySender? sender)
         {
@@ -1105,25 +1119,16 @@ namespace Azom.Telemetry
                 // Safe because the catalog-only path never leaves a user mzdash
                 // in sender.Profile (ApplyTelemetrySettings forces it null), so
                 // the only non-null value here is the synth or a stale staged
-                // one. NO writes to persisted settings — the saved profile
-                // preference is the user's intent; wheel nav must not clobber it.
+                // one.
                 //
-                // The CM2's saved selection is the one the re-assert reads, so a
-                // dash-side switch has to update it. The wheel's is left alone (see
-                // the method summary). Before the null below: it is also the CM2's
-                // mapping key, which the rebuild reads.
-                if (!isWheel)
-                {
-                    _plugin.ActiveCm2DashboardName = newName;
-                    _plugin.PersistSettings();
-                }
-                else
-                {
-                    // A switch made on the wheel ends the idle dashboard until the next game.
+                // Every branch ends the idle dashboard until the next game. Before the
+                // null below: the name is also the mapping key, which the rebuild reads.
+                if (SavesOnDeviceChanges(isWheel ? _plugin.GetCurrentWheelPageGuid() : AzomPlugin.Cm2PageGuid))
+                    SaveDeviceSwitch(sender, isWheel, newName);
+                else if (isWheel)
                     _plugin.IdleDashboards?.YieldWheel();
-                    // Back on the profile's own dashboard, at whatever page it opened.
-                    RecordPage(sender);
-                }
+                else
+                    _plugin.NoteCm2Browsed(newName);
 
                 if (sender.Profile != null)
                     sender.Profile = null;
@@ -1134,14 +1139,36 @@ namespace Azom.Telemetry
 
                 // UI dropdown reads sender.WheelReportedSlot directly when building
                 // the selection (not ActiveTelemetryProfileName), so the dropdown
-                // reflects the device's actual current dash without touching the
-                // wheel's persisted preference.
+                // reflects the device's actual current dash, saved or not.
                 _plugin.RaiseDashboardSelectionChangedInternal();
             }
             catch (Exception ex)
             {
                 MozaLog.Warn($"[AZOM] OnWheelInitiatedSwitch handler error: {ex.Message}");
             }
+        }
+
+        // Runs on the serial read thread: PersistSettings, not SaveSettings, which would
+        // also capture half-read device state into the profile.
+        private void SaveDeviceSwitch(TelemetrySender sender, bool isWheel, string name)
+        {
+            // Manual action wins: abandon a pending profile-driven switch.
+            if (isWheel)
+            {
+                ClearPendingDashboardKey();
+                _plugin.ActiveTelemetryProfileName = name;
+                _plugin.ActiveTelemetryMzdashPath = "";
+                _plugin.RecordWheelDashboard();
+                SetLastAppliedKey(_plugin.DeviceProfiles?.WheelDashboardKeyProfile?.TelemetryDashboardKey);
+            }
+            else
+            {
+                ClearPendingCm2DashboardKey();
+                _plugin.ActiveCm2DashboardName = name;
+            }
+            // Back on the dashboard already saved: at whatever page it opened.
+            RecordPage(sender);
+            _plugin.PersistSettings();
         }
 
         public void SetTelemetryEnabled(bool enabled)

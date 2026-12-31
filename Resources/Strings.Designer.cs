@@ -1331,5 +1331,6 @@ namespace Azom.Resources
         public static string FileFilter_AnyDashboard => Get("FileFilter_AnyDashboard");
         public static string Button_Enable => Get("Button_Enable");
         public static string Section_DashboardOptions => Get("Section_DashboardOptions");
+        public static string SliderLabel_SaveOnDeviceChanges => Get("SliderLabel_SaveOnDeviceChanges");
     }
 }

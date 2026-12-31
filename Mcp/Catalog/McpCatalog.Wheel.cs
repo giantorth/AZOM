@@ -267,6 +267,15 @@ namespace Azom.Mcp
                 Get = _ => new JValue(page is Guid g && _plugin.IdleDashboards?.WhenNotDriving(g) == true),
                 Set = (_, raw, __) => { if (page is Guid g) _plugin.IdleDashboards?.SetWhenNotDriving(g, (bool)raw); },
             });
+            if (!pages)
+                Add(new McpSetting
+                {
+                    Id = area + ".save_on_device_changes", HeldBy = () => shared, Label = () => Strings.SliderLabel_SaveOnDeviceChanges,
+                    Meaning = "Save a dashboard or page change made with the device's own buttons to the profile in use. Off keeps the profile's dashboard.",
+                    Related = new[] { area + ".dashboard" }, Value = McpToggle.Bool(),
+                    Get = _ => new JValue(_plugin.DashboardBindingCoordinator.SavesOnDeviceChanges(page)),
+                    Set = (_, raw, __) => { if (page is Guid g) _plugin.DashboardBindingCoordinator.SetSaveOnDeviceChanges(g, (bool)raw); },
+                });
             Add(new McpSetting
             {
                 Id = area + ".telemetry", HeldBy = () => shared, Label = () => Strings.Label_EnableDashboardTelemetry,

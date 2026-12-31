@@ -1277,4 +1277,5 @@ Posez ensuite une question sur AZOM dans un nouveau chat et saisissez ci-dessous
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Tableaux de bord (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tous les fichiers (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>ACTIVER</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>OPTIONS DU TABLEAU DE BORD</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Enregistrer les changements de l'appareil</value></data>
 </root>

@@ -522,8 +522,8 @@ namespace Azom.Devices.Ui
                 SetListItems(names);
 
                 // Selection preference: the device-reported slot once it matches the
-                // latest switch (ours echoed, or the device's own — the wheel lane
-                // never writes device switches to the saved name); otherwise the saved
+                // latest switch (ours echoed, or the device's own, which is saved only
+                // with SaveOnDeviceChanges); otherwise the saved
                 // name, so a fresh pick doesn't snap back to the pre-switch dash
                 // before the echo lands; the stale reported slot as last resort.
                 // The profile's own pick: while an idle dashboard shows, the
@@ -945,6 +945,9 @@ namespace Azom.Devices.Ui
             {
                 IdleWhenNotDrivingToggle.IsChecked = page.HasValue && idle.WhenNotDriving(page.Value);
                 IdleWhenNotDrivingToggle.IsEnabled = page.HasValue && selectedTag != null;
+                SaveOnDeviceChangesPanel.Visibility = byIndex ? Visibility.Collapsed : Visibility.Visible;
+                SaveOnDeviceChangesToggle.IsChecked = _plugin.DashboardBindingCoordinator.SavesOnDeviceChanges(page);
+                SaveOnDeviceChangesToggle.IsEnabled = page.HasValue;
             }
 
             string sig = $"{page}|{byIndex}|{selectedTag}|" + string.Join("\n", items.Select(t => t.Tag));
@@ -985,6 +988,14 @@ namespace Azom.Devices.Ui
             var (page, _) = IdleTarget();
             if (!page.HasValue) return;
             idle.SetWhenNotDriving(page.Value, IdleWhenNotDrivingToggle.IsChecked == true);
+        }
+
+        private void SaveOnDeviceChangesToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (_suppressEvents || _plugin == null) return;
+            var (page, byIndex) = IdleTarget();
+            if (!page.HasValue || byIndex) return;
+            _plugin.DashboardBindingCoordinator.SetSaveOnDeviceChanges(page.Value, SaveOnDeviceChangesToggle.IsChecked == true);
         }
 
         // VGS display-rotation mode (0=off, 1=smooth, 2=immediate). Wheel-only

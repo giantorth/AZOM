@@ -66,18 +66,20 @@ namespace Azom
         /// <summary>
         /// The CM2's selected dashboard name (independent of the wheel's), held on the
         /// CM2 page's current profile as a <c>wheel:&lt;name&gt;</c> key so every pick —
-        /// the CM2 page combo, a dash-side switch, an adopted boot slot — is saved to
+        /// the CM2 page combo, a saved dash-side switch, an adopted boot slot — is saved to
         /// the active profile and recalled on any profile switch. The plugin-wide
         /// <c>Cm2SelectedDashboard</c> is kept in step as the fallback for a profile
-        /// that has no pick yet. Reads the idle dashboard while one is showing; a write is
+        /// that has no pick yet. Reads the idle dashboard while one is showing, or the one
+        /// browsed to on the dash (<see cref="NoteCm2Browsed"/>); a write is
         /// an explicit pick and ends it until the next game.
         /// </summary>
         internal string ActiveCm2DashboardName
         {
-            get => _idleDashboards?.Cm2OverrideName ?? SavedCm2DashboardName;
+            get => _idleDashboards?.Cm2OverrideName ?? _cm2BrowsedDashboard ?? SavedCm2DashboardName;
             set
             {
                 _idleDashboards?.YieldCm2();
+                _cm2BrowsedDashboard = null;
                 string name = value ?? "";
                 if (_settings != null) _settings.Cm2SelectedDashboard = name;
                 var profile = _deviceProfiles?.DashProfileFor(Cm2PageGuid);
@@ -89,7 +91,21 @@ namespace Azom
             }
         }
 
-        /// <summary>The CM2 profile's own pick, ignoring a showing idle dashboard.</summary>
+        // On the CM2's screen but not the profile's pick; channel mappings follow it.
+        private volatile string? _cm2BrowsedDashboard;
+
+        /// <summary>The CM2 went to a dashboard that isn't to be saved. Ends the idle
+        /// dashboard until the next game, as a pick does.</summary>
+        internal void NoteCm2Browsed(string name)
+        {
+            _idleDashboards?.YieldCm2();
+            _cm2BrowsedDashboard =
+                string.Equals(name, SavedCm2DashboardName, StringComparison.OrdinalIgnoreCase) ? null : name;
+        }
+
+        internal void ForgetCm2Browsed() => _cm2BrowsedDashboard = null;
+
+        /// <summary>The CM2 profile's own pick, ignoring a showing idle or browsed dashboard.</summary>
         internal string SavedCm2DashboardName
         {
             get

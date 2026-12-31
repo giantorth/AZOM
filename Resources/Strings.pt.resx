@@ -1276,4 +1276,5 @@ Depois pergunte sobre o AZOM em um novo chat e digite abaixo o código que ele m
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Painéis (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Todos os ficheiros (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>ATIVAR</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>OPÇÕES DO PAINEL</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Salvar alterações do dispositivo</value></data>
 </root>

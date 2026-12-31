@@ -1274,4 +1274,5 @@ Arf woof AZOM grr bark awoo ruff yap bork. Yip AZOM woof barff.</value></data>
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Woof-boards (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Every last file (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>BOOF ON</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>WOOF-BOARD TRICKS</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Bury bone, woof!</value></data>
 </root>

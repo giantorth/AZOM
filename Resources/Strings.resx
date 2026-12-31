@@ -1284,4 +1284,5 @@ Then ask about AZOM in a new chat and enter the code it shows you below. Request
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Dashboards (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|All files (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>ENABLE</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>DASHBOARD OPTIONS</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Save On-Device Changes</value></data>
 </root>

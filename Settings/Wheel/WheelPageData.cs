@@ -28,6 +28,7 @@ namespace Azom.Settings
             (nameof(DevicePageSettings.IdleDashboardIndex), (f, t) => t.IdleDashboardIndex ??= f.IdleDashboardIndex),
             (nameof(DevicePageSettings.IdleDashboardWhenNotDriving),
                 (f, t) => t.IdleDashboardWhenNotDriving ??= f.IdleDashboardWhenNotDriving),
+            (nameof(DevicePageSettings.SaveOnDeviceChanges), (f, t) => t.SaveOnDeviceChanges ??= f.SaveOnDeviceChanges),
             (nameof(DevicePageSettings.ScreenBrightness), (f, t) => t.ScreenBrightness ??= f.ScreenBrightness),
             (nameof(DevicePageSettings.ScreenStandbyMin), (f, t) => t.ScreenStandbyMin ??= f.ScreenStandbyMin),
         };

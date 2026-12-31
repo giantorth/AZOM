@@ -63,6 +63,10 @@ namespace Azom.Settings
         /// replay, spectating). Absent: only while no game runs.</summary>
         public bool? IdleDashboardWhenNotDriving { get; set; }
 
+        /// <summary>Tier-def wheel, CM2: a dashboard or page change made on the device is
+        /// saved to its profile. Absent: it lasts until the profile's dashboard is applied.</summary>
+        public bool? SaveOnDeviceChanges { get; set; }
+
         /// <summary>Wheel, CM2, CM1: screen brightness (0..100) and standby time in minutes.
         /// Absent: not taken over from the device's profile yet
         /// (<c>DeviceProfileCoordinator.ScreenSettings</c>).</summary>
@@ -82,6 +86,7 @@ namespace Azom.Settings
             && MultiDial == null && NaturalInertia == null && GlobalLed == null && BaseAmbient == null
             && Fsr1ActiveDashboard == null && Cm1ActiveDashboard == null && IdleDashboard == null
             && IdleDashboardIndex == null && IdleDashboardWhenNotDriving == null
+            && SaveOnDeviceChanges == null
             && ScreenBrightness == null && ScreenStandbyMin == null && ExtensionDrained == null;
     }
 }

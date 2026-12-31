@@ -1277,4 +1277,5 @@ Sau đó hỏi về AZOM trong một cuộc trò chuyện mới và nhập mã �
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Bảng điều khiển (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tất cả tệp (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>BẬT</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>TÙY CHỌN BẢNG ĐIỀU KHIỂN</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Lưu thay đổi trên thiết bị</value></data>
 </root>

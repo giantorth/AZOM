@@ -24,12 +24,14 @@ namespace Azom.Settings
             _plugin = plugin;
         }
 
-        internal void SaveSettings()
+        /// <summary>
+        /// Resolve the wheel screen's current dashboard key (wheel:&lt;name&gt; &gt; file:&lt;...&gt;
+        /// &gt; builtin:&lt;name&gt;) so the wheel profile records the user's pick. Re-applied
+        /// on profile load so each game keeps its own dashboard selection. The CM2's
+        /// pick is recorded as it is made (AzomPlugin.ActiveCm2DashboardName).
+        /// </summary>
+        internal void RecordWheelDashboard()
         {
-            // Resolve the wheel screen's current dashboard key (wheel:<name> > file:<...>
-            // > builtin:<name>) so the wheel profile records the user's pick. Re-applied
-            // on profile load so each game keeps its own dashboard selection. The CM2's
-            // pick is recorded as it is made (AzomPlugin.ActiveCm2DashboardName).
             try
             {
                 var holder = _plugin.DeviceProfiles?.WheelDashboardKeyProfile;
@@ -46,6 +48,11 @@ namespace Azom.Settings
                 }
             }
             catch { /* candidate resolver is conservative; ignore early-init errors */ }
+        }
+
+        internal void SaveSettings()
+        {
+            RecordWheelDashboard();
             _plugin.Settings.ProfileStore?.CurrentProfile?.CaptureFromCurrent(_plugin.Data);
             // The Base tab's settings go wherever they live (main or wheelbase
             // profile); skipped while that's unresolved.
@@ -474,7 +481,7 @@ namespace Azom.Settings
         {
             if (string.IsNullOrEmpty(profile.TelemetryDashboardKey))
             {
-                // A profile with no pick yet takes the dashboard the CM2 is on, so the
+                // A profile with no pick yet takes the CM2's last saved one, so the
                 // active profile always records the selection.
                 var current = _plugin.Settings?.Cm2SelectedDashboard;
                 if (!string.IsNullOrEmpty(current))

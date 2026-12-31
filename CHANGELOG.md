@@ -44,6 +44,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Next/previous dashboard page actions;** `DashboardPageNext` and `DashboardPagePrev` change the page of the dashboard on the wheel's or CM2's screen.
 - **The dashboard preview's page arrows also change the page on the screen;** and the preview follows a page change made on the wheel.
 - **Each profile remembers its dashboard's page;** on the wheel and the CM2.
+- **Save On-Device Changes;** saves dashboard and page changes made on the wheel or CM2 itself to its profile (Dashboard options, off by default).
 - **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
 
 ## Changed
@@ -52,6 +53,7 @@ All notable changes to the AZOM plugin are documented here.
 
 - **The Files tab is now a Dashboard files card on the Dashboard tab;** the device's dashboards and the PC library are one list, and one Import button takes `.azomdash`, `.mzdash` and SimHub dashboards.
 - **Channel mappings, Dashboard files and Dashboard options are collapsible cards;** each remembers whether it was open.
+- **A dashboard picked on the CM2 itself is no longer saved to the profile;** unless Save On-Device Changes is on.
 - **The Hub tab and device warnings moved to the Status tab;** devices are a tree under what they connect through, with hub ports and link loss, and a line above the tabs counts those needing attention.
 - **Updates have their own tab;** with an icon on it while an update is available.
 - **Options are grouped by purpose;** rarely used switches, redeploy and reset are in a collapsed Advanced card.

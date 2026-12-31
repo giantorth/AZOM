@@ -535,7 +535,8 @@ namespace Azom.Telemetry
             bool bound = cm2.LastEmittedKind4Slot >= 0 && cm2.ShowingSlot == slot;
             // Already engaged: pipeline restarts are re-bound by TickCm2DashboardReassert
             // (which reads the idle name through ActiveCm2DashboardName); dash-side
-            // switches stand the lane down through ActiveCm2DashboardName's setter.
+            // switches stand the lane down through ActiveCm2DashboardName's setter or
+            // NoteCm2Browsed.
             if (same && cm2.LastEmittedKind4Slot >= 0) return true;
             if (!bound && (cm2.IsInSilenceCooldown || !cm2.Enabled)) return false;
 

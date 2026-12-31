@@ -1280,4 +1280,5 @@ Poi chiedi qualcosa su AZOM in una nuova chat e inserisci qui sotto il codice ch
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Cruscotti (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Tutti i file (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>ATTIVA</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>OPZIONI CRUSCOTTO</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Salva modifiche dal dispositivo</value></data>
 </root>

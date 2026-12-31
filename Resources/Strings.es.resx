@@ -1282,4 +1282,5 @@ Después pregunta por AZOM en un chat nuevo e introduce abajo el código que te 
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Paneles (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Todos los archivos (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>ACTIVAR</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>OPCIONES DEL PANEL</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Guardar cambios del dispositivo</value></data>
 </root>

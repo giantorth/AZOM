@@ -354,6 +354,7 @@
   },
   "DevicePages": {
     "14c84064-a968-43b9-ab92-a02f512632ce": {
+      "SaveOnDeviceChanges": true,
       "ScreenBrightness": 60,
       "ScreenStandbyMin": 15
     }

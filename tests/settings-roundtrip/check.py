@@ -28,7 +28,7 @@ LEGACY = {
 }
 
 # DevicePageSettings members that never had a legacy dict.
-PAGE_ONLY = ["ScreenBrightness", "ScreenStandbyMin"]
+PAGE_ONLY = ["SaveOnDeviceChanges", "ScreenBrightness", "ScreenStandbyMin"]
 
 def line(page, member, value):
     return f"{page.lower()} {member} = {json.dumps(value, sort_keys=True)}"

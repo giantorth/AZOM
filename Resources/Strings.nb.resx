@@ -1282,4 +1282,5 @@ Spør deretter om AZOM i en ny chat og skriv inn koden du får, nedenfor. Foresp
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Dashbord (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Alle filer (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>AKTIVER</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>DASHBORDALTERNATIVER</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Lagre endringer gjort på enheten</value></data>
 </root>

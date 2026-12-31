@@ -1276,4 +1276,5 @@ chatgpt.com: 이 주소로 사용자 지정 MCP 서버를 추가하고 No authen
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>대시보드 (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|모든 파일 (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>활성화</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>대시보드 옵션</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>기기에서 변경한 내용 저장</value></data>
 </root>

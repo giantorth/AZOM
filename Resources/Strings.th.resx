@@ -1276,4 +1276,5 @@ chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบก�
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>แดชบอร์ด (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>เปิดใช้งาน</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>ตัวเลือกแดชบอร์ด</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>บันทึกการเปลี่ยนจากอุปกรณ์</value></data>
 </root>

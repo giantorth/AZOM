@@ -680,6 +680,12 @@
                         <ctrl:OffOnToggle x:Name="IdleWhenNotDrivingToggle" VerticalAlignment="Center"
                                           Click="IdleWhenNotDrivingToggle_Click"/>
                     </StackPanel>
+                    <!-- Not on FSR V1/CM1: their page is stored per device, not per profile. -->
+                    <StackPanel x:Name="SaveOnDeviceChangesPanel" Orientation="Horizontal" Margin="0,4">
+                        <TextBlock Text="{x:Static res:Strings.SliderLabel_SaveOnDeviceChanges}" Style="{StaticResource SliderLabel}"/>
+                        <ctrl:OffOnToggle x:Name="SaveOnDeviceChangesToggle" VerticalAlignment="Center"
+                                          Click="SaveOnDeviceChangesToggle_Click"/>
+                    </StackPanel>
                     <!-- Wheel page only: RPM LED pulse during catalog negotiation. -->
                     <StackPanel x:Name="SyncStatusLedPanel" Orientation="Horizontal" Margin="0,4" Visibility="Collapsed">
                         <TextBlock Text="{x:Static res:Strings.SliderLabel_SyncStatusLed}" Style="{StaticResource SliderLabel}"/>

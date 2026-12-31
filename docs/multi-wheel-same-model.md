@@ -115,7 +115,7 @@ Copy of device 1 into device n:
 - **Per-page settings** (`DevicePageSettings`, `Settings/Wheel/WheelPageData.cs`): copy only the members device 1 has; absent stays "no opinion", and a member device n already has is kept. One list in one place, with a reflection check (tests/simhub-interface) that every `DevicePageSettings` member is in it or explicitly excluded, and that `DevicePages` is the only `Dictionary<Guid, …>` on `AzomPluginSettings`:
   - `MzdashFolder`, `TelemetryEnabled`
   - `Sleep`, `Idle`, `MultiDial`, `NaturalInertia`, `GlobalLed`
-  - `Fsr1ActiveDashboard`, `IdleDashboard`, `IdleDashboardIndex`, `IdleDashboardWhenNotDriving`, `ScreenBrightness`, `ScreenStandbyMin`
+  - `Fsr1ActiveDashboard`, `IdleDashboard`, `IdleDashboardIndex`, `IdleDashboardWhenNotDriving`, `SaveOnDeviceChanges`, `ScreenBrightness`, `ScreenStandbyMin`
   - Excluded: `Cm1ActiveDashboard` (dash), `ExtensionDrained` (per device instance). The legacy `MozaProfile.*ByPageGuid` fields are pre-split and only read by the split and the knob repair.
 - **SimHub LED effects**: device n's `defaults.json` = device 1's saved `Settings.LEDS` (read via `SimHubDeviceRoster`; handle both saved shapes), else AZOM Default Effects. SimHub applies it when the user adds the device. `EnsureLedDefaults` must not regenerate a cloned file back to the defaults.
 

@@ -1276,4 +1276,5 @@ chatgpt.com: προσθέστε έναν προσαρμοσμένο διακομ
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Ταμπλό (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Όλα τα αρχεία (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>ΕΝΕΡΓΟΠΟΙΗΣΗ</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>ΕΠΙΛΟΓΕΣ ΤΑΜΠΛΟ</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Αποθήκευση αλλαγών από τη συσκευή</value></data>
 </root>

@@ -284,6 +284,7 @@ namespace Azom
             set => _profileCoordinator.ActiveTelemetryProfileName = value;
         }
         internal string SavedTelemetryProfileName => _profileCoordinator.SavedTelemetryProfileName;
+        internal void RecordWheelDashboard() => _profileCoordinator.RecordWheelDashboard();
         internal string ActiveTelemetryMzdashPath
         {
             get => _profileCoordinator.ActiveTelemetryMzdashPath;

@@ -345,6 +345,7 @@ namespace Azom.Telemetry
                 // CM2 advertises its dashboard list (PollStatus → TickCm2DashboardReassert).
                 _cm2ReassertAttempted = false;
                 _cm2ReassertAttempts = 0;
+                _plugin.ForgetCm2Browsed();
                 // Fresh discrimination cycle (re-anchored once this sender reaches
                 // Active); a stale CM1 answer can't fast-latch a newly-attached CM2.
                 ResetDiscriminationCycle();
@@ -451,8 +452,9 @@ namespace Azom.Telemetry
             // claiming up front burned the re-assert for the pipeline's whole lifetime and
             // left the CM2 on whatever dashboard it booted on. On failure we fall through
             // unclaimed and the next PollStatus tick retries.
-            // The page belongs to the profile's pick, not to an idle dashboard.
+            // The page belongs to the profile's pick, not to an idle or browsed dashboard.
             int? page = _plugin.IdleDashboards?.Cm2OverrideName == null
+                    && string.Equals(saved, _plugin.SavedCm2DashboardName, StringComparison.OrdinalIgnoreCase)
                 ? _plugin.DashboardBindingCoordinator.SavedPage(_plugin.DeviceProfiles?.Cm2DashboardProfile, saved)
                 : null;
             if (_plugin.OnCm2DashboardSwitched((uint)slot, page))

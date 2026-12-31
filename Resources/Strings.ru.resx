@@ -1277,4 +1277,5 @@ chatgpt.com: добавьте свой MCP-сервер с этим адресо
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Панели (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Все файлы (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>ВКЛЮЧИТЬ</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>ПАРАМЕТРЫ ПАНЕЛИ</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Сохранять изменения с устройства</value></data>
 </root>

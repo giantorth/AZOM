@@ -1041,8 +1041,12 @@ namespace Azom.Devices.Ui
                         if (cm2)
                         {
                             // The CM2's saved name is what its pipeline-start
-                            // re-assert targets; keep it on the dash we moved to.
-                            plugin.ActiveCm2DashboardName = fallbackName;
+                            // re-assert targets; move it off the deleted dash.
+                            string pick = plugin.SavedCm2DashboardName;
+                            if (pick.Length == 0 || string.Equals(pick, dirName, StringComparison.OrdinalIgnoreCase))
+                                plugin.ActiveCm2DashboardName = fallbackName;
+                            else
+                                plugin.NoteCm2Browsed(fallbackName);
                             plugin.PersistSettings();
                             plugin.OnCm2DashboardSwitched((uint)fallbackSlot);
                             plugin.RaiseDashboardSelectionChangedInternal();

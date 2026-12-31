@@ -1277,4 +1277,5 @@ chatgpt.com：用此地址添加自定义 MCP 服务器，并选择 No authentic
   <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>仪表板 (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|所有文件 (*.*)|*.*</value></data>
   <data name="Button_Enable" xml:space="preserve"><value>启用</value></data>
   <data name="Section_DashboardOptions" xml:space="preserve"><value>仪表板选项</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>保存设备端更改</value></data>
 </root>
