@@ -40,6 +40,7 @@ namespace Azom.Telemetry
             // its identity probe. After this returns, _policy is the final
             // policy used for tier-def emission and value-frame routing.
             ResolveAutoPolicy();
+            if (_catalogParser.HasNoChannels) return;
 
             // New tier-def generation — including every Start's preamble→Active
             // apply: forget what strings were sent so the first poll re-pushes
@@ -259,7 +260,8 @@ namespace Azom.Telemetry
                     _pendingCatalogSinceTicks = nowTicks;
                     return;
                 }
-                if (nowTicks - _pendingCatalogSinceTicks < CatalogDebounceTicks)
+                if (nowTicks - _pendingCatalogSinceTicks < CatalogDebounceTicks
+                    || _catalogParser.HasUnsettledEndSince(unchecked(Environment.TickCount - CatalogUnsettledCapMs)))
                     return;   // still settling — wait for the burst to finish
                 // Quiet long enough: fall through and synthesise this catalog once.
             }
@@ -352,7 +354,7 @@ namespace Azom.Telemetry
             // unconditional re-arm there self-perpetuates the burst forever
             // (flagBase marches without end — observed 2026-06-04).
             if (generationChanged)
-                _hotSwitch.ArmBurst(countsAsSwitch: false);
+                _hotSwitch.ArmBurst();
 
             // Notify the UI that the channel set has changed. The
             // DashboardSelectionChanged event is normally raised at the

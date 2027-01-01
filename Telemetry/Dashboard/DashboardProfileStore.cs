@@ -379,14 +379,7 @@ namespace Azom.Telemetry.Dashboard
             // compression and SimHubField mapping.
             var perTier = new Dictionary<int, List<ChannelDefinition>>();
             var stringChannels = new List<ChannelDefinition>();
-            // Dedup by URL. The wheel re-advertises a dash's channels at fresh
-            // catalog idxs (a 2nd generation within one switch), and
-            // ChannelCatalogParser.CommitLiveSet's same-burst UNION keeps both
-            // idx ranges. Without this guard each duplicate URL becomes a
-            // redundant channel — Marco synthesised 127ch/6t for ~75 real
-            // channels, doubling every value frame and the fast-tier count,
-            // which lags the wheel's per-tick render. Keep the first
-            // occurrence; genuinely-new URLs in later batches still pass.
+            // Dedup by URL: one bound to two idxs would only double the value frames.
             var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // Re-tier the radar preamble (general lap/gear/heading/rpm + player
             // Location) onto the radar fast level ONLY when the catalog actually

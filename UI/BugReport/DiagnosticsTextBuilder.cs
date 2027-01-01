@@ -1293,16 +1293,6 @@ namespace Azom.UI
             sb.AppendLine(
                 $"Parser: buf={pd.BufferBytes}B (last parsed {pd.LastParsedBufferBytes}B) " +
                 $"crcRejects={pd.CrcRejects} lastActivity={activity}");
-            // The list below is the CURRENT generation (LiveCatalog). Name the
-            // union size too, so a shrinking catalog after a dash switch reads
-            // as "new generation is smaller" rather than "we lost channels".
-            if (pd.MergedCatalogCount > 0 && pd.MergedCatalogCount != pd.LiveCatalogCount)
-            {
-                sb.AppendLine(
-                    $"  (showing current generation: {pd.LiveCatalogCount} of "
-                    + $"{pd.MergedCatalogCount} URLs seen across all generations this connection)");
-            }
-
             var catalog = plugin.WheelChannelCatalogForDiagnostics;
             if (catalog != null && catalog.Count > 0)
             {

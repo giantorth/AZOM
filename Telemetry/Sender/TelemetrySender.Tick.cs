@@ -727,8 +727,8 @@ namespace Azom.Telemetry
                 tier.HasFastScript = channels.Any(c => IsScript(c) && DashboardScriptHost.IsFast(c.SimHubProperty!));
                 tier.OnlyCarPositions = channels.Count > 0 && channels.All(c => c.Url.IndexOf("/patch/", StringComparison.OrdinalIgnoreCase) >= 0);
             }
-            // The governor sheds only slow tiers. After a converted dashboard the wheel's catalog
-            // can hold so many fast channels that those alone are too much.
+            // The governor sheds only slow tiers: a dashboard with many fast channels can be
+            // too much with those alone.
             _framesOverLink = unshedBytesPerSec > ValueFrameBudgetBytesPerSec;
             if (any || _framesOverLink)
                 _changedFrames.Adapt(any && _stringsUnackedSinceMs is int since && unchecked(nowMs - since) > StringAckSlowMs,
@@ -831,7 +831,7 @@ namespace Azom.Telemetry
             foreach (var ch in channels)
             {
                 if (room <= 0) break;
-                int idx = ResolveStringChannelIdx(ch.Url);
+                int idx = _catalogParser.FindIdxByUrl(ch.Url);
                 if (idx < 1 || idx > 255) continue;
 
                 string value = ResolveStringChannelValue(ch, signalNowMs);
@@ -854,30 +854,6 @@ namespace Azom.Telemetry
                 room -= value.Length + StringOverheadBytes;
                 _stringChannelState[ch.Url] = (value, nowMs);
             }
-        }
-
-        // URL → idx over the current LiveCatalog generation, rebuilt when the
-        // parser publishes a new list. Tick thread only.
-        private System.Collections.Generic.IReadOnlyList<string>? _stringIdxLiveRef;
-        private System.Collections.Generic.Dictionary<string, int>? _stringIdxLiveMap;
-
-        /// <summary>Wheel idx for a string channel: the live generation first (the
-        /// union catalog keeps a prior dash's URL at stale indices after a switch,
-        /// first-wins), then the union when the live generation lacks the URL.</summary>
-        private int ResolveStringChannelIdx(string url)
-        {
-            if (string.IsNullOrEmpty(url)) return -1;
-            var live = _catalogParser.LiveCatalog;
-            if (live != null)
-            {
-                if (!ReferenceEquals(live, _stringIdxLiveRef))
-                {
-                    _stringIdxLiveMap = ChannelCatalogParser.BuildIdxByUrl(live);
-                    _stringIdxLiveRef = live;
-                }
-                if (_stringIdxLiveMap!.TryGetValue(url, out int liveIdx)) return liveIdx;
-            }
-            return _catalogParser.FindIdxByUrl(url);
         }
 
         /// <summary>Resolve a string channel's current value. Test mode pulls

@@ -99,6 +99,7 @@ All notable changes to the AZOM plugin are documented here.
 - **Dashboard lists, switches, uploads and deletes are more reliable;** lost, late or repeated chunks no longer reset the list, force a resend or make the wheel reconnect, and a cancelled upload closes on the first try.
 - **Deleting or switching away from a large dashboard no longer drops the wheel's connection;** data still waiting to be sent was queued again and again.
 - **All values come back after a dashboard switch;** some tyre channels, and channels sent along with a map's cars, stayed at 0 until the wheel reconnected.
+- **After a dashboard switch only the new dashboard's channels are sent;** those of the previous one still took bandwidth.
 - **Large dashboard uploads recover from lost data;** one loss could slow the rest of the upload to a crawl.
 - **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.
 - **The CM2 dashboard page shows its own pending switch;** a waiting wheel switch no longer locks its selector.

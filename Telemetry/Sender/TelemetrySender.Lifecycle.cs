@@ -203,16 +203,8 @@ namespace Azom.Telemetry
             //
             // On coldReprovoke the wide session close below makes the wheel
             // re-advertise its catalog from a clean slate, so the catalog parser must
-            // reset to match. Without this the fresh advertisement UNIONs onto the
-            // stale catalog — CommitLiveSet treats it as a same-arm-count continuation
-            // batch (a re-provoke is not a dashboard switch, so the arm count doesn't
-            // bump), and _catalog accumulates idxs across re-provoke cycles. The
-            // emitted tier-def then balloons every cycle (END marker 77→154→…→497,
-            // channel idx/compression garbled — observed on R5 when 4314db0's wedge
-            // recovery re-provokes), and the wheel can never bind it → telemetry
-            // "runs" but no channel ever updates. Warm game-switch reloads
-            // (coldReprovoke=false) keep the catalog for the persistent-wire fast
-            // path. (_catalogParser.Reset() was previously dead code.)
+            // reset to match. Warm game-switch reloads (coldReprovoke=false) keep the
+            // catalog for the persistent-wire fast path.
             if (coldReprovoke)
                 _catalogParser.Reset();
 
@@ -459,19 +451,11 @@ namespace Azom.Telemetry
             _frames.ResetSequenceCounter();
             _slowCounter = 0;
             _displayConfigPage = 0;
-            // ClearBuffer keeps the resolved _catalog so cross-switch backrefs
-            // resolve (wheel uses size=1 backref records post-switch). Drops
-            // in-progress reassembly buffer, per-session seq dedup, and which
-            // session carried the catalog/END — the wheel re-picks that per
-            // open, so the pre-init wait below must re-learn it.
+            // ClearBuffer drops the in-progress reassembly buffer, per-session seq
+            // dedup, and which session carried the catalog/END — the wheel re-picks
+            // that per open, so the pre-init wait below must re-learn it. The known
+            // channels stay until the wheel names them again.
             _catalogParser.ClearBuffer();
-            // Same boundary, generation side: the wheel's END counter restarts low
-            // on each session open, so the already-committed marker values from the
-            // previous epoch would make CommitLiveSet mistake the new advertisement
-            // for re-affirmation and drop it — freezing LiveCatalog (and with it the
-            // synthesised profile and the channel-mapping grid) on a stale, possibly
-            // incomplete generation. Cold starts additionally hit Reset() in
-            // StartInner, which is a superset of this.
             _catalogParser.BeginCatalogEpoch();
             ResetDeviceLogPull();
             _nextFlagBase = 0;
@@ -688,16 +672,6 @@ namespace Azom.Telemetry
             _tierDefEmitter.Reset();
             _autoResolutionDone = false;
             _retransmitter.Clear();
-            // Bump the HotSwitchCoordinator arm count so the catalog parser
-            // treats the NEXT post-Start commit as a fresh-session boundary
-            // (REPLACE _liveCatalog) instead of UNIONing the new wheel
-            // session's catalog with the prior session's stale entries.
-            // Critical on disconnect/reconnect: wheel display takes ~20 s
-            // to boot after USB re-attach, so the first catalog batch from
-            // the freshly-booted display lands long after Stop+Start with
-            // no other signal we can use to detect "this is a different
-            // wheel session." The arm-count bump is the explicit boundary.
-            _hotSwitch.NotifySessionBoundary();
             // Take the seq lock so this Clear can't race a mid-flight
             // enumeration of the property-push dict. Pre-fix the unsynchronised
             // narrow window made the race invisible, but the new

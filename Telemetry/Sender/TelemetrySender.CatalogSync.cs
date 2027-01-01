@@ -144,6 +144,14 @@ namespace Azom.Telemetry
                     && _catalogParser.HasUnsettledEndSince(_hotSwitch.ArmTickMs);
                 if (!_hotSwitch.ShouldEmitThisTick(act, _catalogParser.LastWheelEndMarkerTickMs, endUnsettled))
                     return;
+                if (_catalogParser.HasNoChannels)
+                {
+                    if (Environment.TickCount - _hotSwitch.ArmTickMs < Lifecycle.HotSwitchCoordinator.NoChannelsCapMs) return;
+                    MozaLog.Debug("[AZOM] Hot-switch burst ended: the wheel's dashboard has no channels");
+                    _hotSwitch.EndBurst();
+                    _catalogCountAtLastSubscription = 0;
+                    return;
+                }
                 if (_tierDefEmitter.AwaitingAck(TierDefAckPatienceMs)) return;
 
                 int now = Environment.TickCount;
@@ -190,7 +198,7 @@ namespace Azom.Telemetry
             // dashboard. Advancing flagBase would invalidate the wheel's
             // existing channel bindings and silently drop subsequent value
             // frames (dashboard freezes on last good values).
-            if (idle < CatalogGrowthQuietMs) return;
+            if (idle < CatalogGrowthQuietMs || _catalogParser.HasNoChannels) return;
             int p = _catalogCountAtLastSubscription;
             MozaLog.Debug(
                 $"[AZOM] Re-applying tier-def: catalog grew {p}→{cur} " +

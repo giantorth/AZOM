@@ -219,7 +219,7 @@ namespace Azom.Telemetry
             // 37-byte) size — verified 2026-05-15. ApplySubscription
             // will reset + re-filter again later when needed; calls
             // are idempotent.
-            var catalog = _catalogParser.Catalog;
+            var catalog = _catalogParser.LiveCatalog ?? _catalogParser.Catalog;
             if (catalog != null && catalog.Count > 0)
             {
                 _tierDefEmitter.SortTierChannelsByCatalogIdx(value, catalog);
@@ -382,7 +382,6 @@ namespace Azom.Telemetry
         // arriving (BufferLength>0), being rejected (CrcRejects>0), or simply
         // never reaching the catalog session in the first place (LastActivity
         // is "never").
-        internal int CatalogLiveCount => _catalogParser.LiveCount;
         internal int CatalogBufferLength => _catalogParser.BufferLength;
         internal int CatalogLastParsedBufferLen => _catalogParser.LastParsedBufferLen;
         internal int CatalogLastActivityTickMs => _catalogParser.LastActivityMs;

@@ -95,9 +95,8 @@ with script channels the sender ignores those rates:
 - Frames with only map and radar channels (`/patch/`) go out no more often than their rate in
   `Telemetry.json`: positions change on every tick. The wheel asks for them only for a dashboard that
   has a map or radar.
-- After switching away, the catalog can still hold all the borrowed channels. When the frames that
-  the governor never sheds would alone exceed its 9000 B/s, the next dashboard's frames go out the
-  same way, only when changed.
+- When the frames that the governor never sheds would alone exceed its 9000 B/s, any other
+  dashboard's frames go out the same way, only when changed.
 - Scripts: channels marked fast in their mapping (`azom.channel("<url>", true)`) are worked out
   first, the others at most every 150 ms (`DashboardScriptHost`).
 

@@ -347,6 +347,9 @@ namespace Azom.Telemetry
         private long _pendingCatalogSinceTicks;
         private static readonly long CatalogDebounceTicks =
             TimeSpan.FromMilliseconds(750).Ticks;
+        // The wheel swaps dashboards over several END markers ~1 s apart: the catalog
+        // in between is part old, part new. Bounds a firmware that never repeats its END.
+        private const int CatalogUnsettledCapMs = 2500;
 
         // FNV-1a over every catalog URL + a separator — the allocation-free
         // equivalent of comparing string.Join("\n", catalog) values.
@@ -863,16 +866,7 @@ namespace Azom.Telemetry
         // TierDefEncoding.V0Url instead of ProtocolVersion == 0.
 
         /// <summary>Channel URLs for the dashboard the wheel currently has
-        /// loaded. LiveCatalog, not Catalog, for the same reason
-        /// <see cref="Frames.TierDefinitionEmitter"/> uses it: Catalog is the
-        /// never-pruned union of every generation this connection has seen, so
-        /// after a dashboard switch it still carries the previous dash's URLs at
-        /// any index the new generation didn't overwrite. Rendering that union
-        /// made the diagnostics tab and the channel-mapper show one URL at two
-        /// indices — bundles EJ92X08Y / W0V1PF9V (2026-08-23) showed Gear at
-        /// idx 5 and 8 and SpeedKmh at 7 and 9 when the wheel had only
-        /// advertised each once. Falls back to the union before the first
-        /// generation commits. Null until parsed.</summary>
+        /// loaded. Null until parsed.</summary>
         public System.Collections.Generic.IReadOnlyList<string>? WheelChannelCatalog =>
             _catalogParser.LiveCatalog ?? _catalogParser.Catalog;
 
@@ -1001,12 +995,6 @@ namespace Azom.Telemetry
             _recovery = new Lifecycle.RecoveryDispatcher(this);
             _watchdog = new DisplayWatchdog(this);
             _slotTracker = new Display.WheelSlotTracker(this);
-            // Wire the catalog parser to HotSwitchCoordinator's arm count.
-            // This is the switch-boundary signal that gates REPLACE vs UNION
-            // in CommitLiveSet — see ChannelCatalogParser._getArmCount field
-            // docs. Every ArmBurst (host- or wheel-initiated switch) bumps
-            // the count, so even rapid-fire switches get clean boundaries.
-            _catalogParser.SetArmCountProvider(() => _hotSwitch.ArmCount);
             _propertyPushQueue = new PropertyPushQueue(this);
             _tierDefEmitter = new Frames.TierDefinitionEmitter(this);
             _inboundDispatcher = new Lifecycle.TelemetryInboundDispatcher(this);

@@ -464,7 +464,7 @@ namespace Azom.Telemetry.Lifecycle
             if (inGrace) return (false, "");
 
             // Context A — engagement establishment.
-            if (_sender.CatalogCount <= 0)
+            if (!_sender.CatalogAnnounced)
                 return (true, $"no channel catalog past {EngagementGraceMs} ms grace");
 
             // Context C — binding-channel liveness (binding dead under a green
@@ -935,7 +935,7 @@ namespace Azom.Telemetry.Lifecycle
             // Slot state is authoritative / positive-only and no longer gates the
             // engagement verdict (see EvaluateEngagement Context B); engagement is
             // catalog + configJson establishment.
-            bool engaged = catalog > 0 && state;
+            bool engaged = _sender.CatalogAnnounced && state;
             long nowUtc = DateTime.UtcNow.Ticks;
             long s01 = Interlocked.Read(ref _session01LastInboundUtcTicks);
             long s02 = Interlocked.Read(ref _session02LastInboundUtcTicks);

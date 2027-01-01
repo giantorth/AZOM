@@ -652,7 +652,7 @@ namespace Azom.Telemetry
             // resets the catalog; the cycle must restart with it.
             if (_cm2WasActive && !active) ResetDiscriminationCycle();
             _cm2WasActive = active;
-            if (cm2 != null && cm2.CatalogCount > 0) NoteCm2Evidence(Cm2Evidence.CatalogCount);
+            if (cm2 != null && cm2.CatalogAnnounced) NoteCm2Evidence(Cm2Evidence.CatalogCount);
 
             if (_plugin.DashIsCm1)
             {

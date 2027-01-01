@@ -22,6 +22,9 @@ The TLV walk uses size-prefix arithmetic (`i += 5 + param`); duplicated regions 
 
 ## 3. Catalog persists across Stop+Start
 
+> **Superseded:** the size-1 records unbind an idx, see
+> [`../tier-definition/session-02-channel-catalog.md`](../tier-definition/session-02-channel-catalog.md).
+
 `StartInner → InitTickStateAndTransitionToStarting` was calling `_catalogParser.Reset()` which wipes the resolved `_catalog`. Post-switch the wheel uses **back-reference records** (size=1, just the idx byte) to say "URL at idx X is unchanged from before". With `_catalog` wiped, every back-reference resolved to `backRefFail` and the entry stayed empty.
 
 Symptom: cold-start → 20 channels parsed cleanly. Switch to another dashboard and back → only the channels the wheel re-announced as full URLs survived; back-referenced channels were missing from the post-switch catalog. User-visible as "we always seem to get all the channels at first launch but gaps after switching".

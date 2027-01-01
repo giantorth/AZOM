@@ -307,19 +307,9 @@ namespace Azom.Telemetry.Frames
             // channels are sent.
             // NEVER assign Profile property here — its setter re-expands tiers exponentially.
             //
-            // LiveCatalog, not Catalog: Catalog is the never-pruned merge of every
-            // dashboard the wheel has loaded this connection (stale idxs are kept
-            // deliberately so back-ref resolution keeps working). Filtering the
-            // tier-def against it declares channels the CURRENT dashboard has no
-            // slot for — bundle 5XR0GQDB emitted idx 19/20 (TyreWearRearLeft,
-            // TyrePressureRearRight, left over from a prior "Nebula" dash) into the
-            // pkg-2000 tier, and the wheel logged
-            // "TelemetryBitPackageError:type size not match" and never rendered that
-            // tier, killing BestLapTime while the pkg-30 tier kept working.
-            // LiveCatalog is Catalog masked to the current END-marker generation —
-            // same positional idxs, stale slots blanked — so this only ever narrows
-            // what we declare. Falls back to Catalog before the first live commit
-            // (cold start), preserving the old behaviour there.
+            // LiveCatalog: the channels as of the END marker this tier-def echoes.
+            // Declaring one the current dashboard has no slot for makes the wheel drop
+            // the whole tier ("TelemetryBitPackageError:type size not match", 5XR0GQDB).
             var catalog = _sender.CatalogParser.LiveCatalog ?? _sender.CatalogParser.Catalog;
             var policy = _sender.Policy;
             if (catalog != null && catalog.Count > 0)

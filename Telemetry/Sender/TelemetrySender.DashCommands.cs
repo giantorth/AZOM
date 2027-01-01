@@ -311,6 +311,7 @@ namespace Azom.Telemetry
         internal long ConfigJsonLastForwardGapUtcTicks => _configJson.LastForwardGapUtcTicks;
         internal int Session09InboundSeq => _session09InboundSeq;
         internal int CatalogCount => _catalogParser?.Count ?? 0;
+        internal bool CatalogAnnounced => _catalogParser?.HasAnnounced == true;
         internal void SendRawFrame(byte[] frame)
         {
             NoteOutboundChunk(frame);
