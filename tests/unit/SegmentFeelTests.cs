@@ -15,7 +15,7 @@ namespace UnitTests
 
         public static void TestTemplateSegmentsMeetAtThePeak()
         {
-            for (int bite = 2; bite <= 98; bite++)
+            for (int bite = MBoosterUiConstants.BitePointMinPct; bite <= MBoosterUiConstants.BitePointMaxPct; bite++)
                 foreach (int width in new[] { 2, 8, 25 })
                 {
                     MBoosterAutoBiteCurve.Build(bite, width, 50, 40, 40, out _, out var x, out _);
@@ -36,6 +36,12 @@ namespace UnitTests
                     Near(100, end, $"{at}: end");
                     Assert.Equal(-1, MBoosterSegmentFeel.LineOf(MBoosterFeelSegment.Line1, peak), $"{at}: no stored line");
                 }
+        }
+
+        public static void TestPeakStaysWithinBitePointRange()
+        {
+            Assert.Equal(MBoosterUiConstants.BitePointMinPct, MBoosterAutoBiteCurve.PeakX(0), "below");
+            Assert.Equal(MBoosterUiConstants.BitePointMaxPct, MBoosterAutoBiteCurve.PeakX(100), "above");
         }
 
         public static void TestDefaultBiteCurve()

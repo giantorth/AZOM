@@ -33,6 +33,12 @@ namespace SimHubInterfaceTest
             ["_CreateDelegate"] = "XAML compiler's GeneratedInternalTypeHelper, on System.Delegate",
         };
 
+        /// <summary>GUID-keyed dictionaries on AzomPluginSettings not keyed by device page, with the reason.</summary>
+        private static readonly Dictionary<string, string> NotPerPage = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["FfbStrengthBases"] = "keyed by the profile list holding the Base tab's settings, Guid.Empty = the main profiles",
+        };
+
         private readonly Assembly _plugin;
         private readonly Type[] _types;
         private readonly Result _r;
@@ -525,7 +531,7 @@ namespace SimHubInterfaceTest
         // page (docs/multi-wheel-same-model.md), so a per-page setting WheelPageData
         // doesn't list would silently start empty on it. Per-page settings live on
         // DevicePageSettings; a GUID-keyed dictionary anywhere else on the settings
-        // would bypass it.
+        // would bypass it, unless its keys aren't device pages (NotPerPage).
         private void WheelPages()
         {
             const string A = "WheelPages";
@@ -553,9 +559,13 @@ namespace SimHubInterfaceTest
                 if (!t.IsGenericType || t.GetGenericTypeDefinition() != typeof(Dictionary<,>)
                     || t.GetGenericArguments()[0] != typeof(Guid))
                     continue;
+                if (NotPerPage.ContainsKey(p.Name)) continue;
                 Check(A, p.Name == "DevicePages",
                     $"AzomPluginSettings.{p.Name} is DevicePages: per-page settings belong on DevicePageSettings");
             }
+            foreach (var name in NotPerPage.Keys)
+                Check(A, settings.GetProperty(name, PublicInstance) != null,
+                    $"NotPerPage lists AzomPluginSettings.{name}, which exists");
             foreach (var p in page.GetProperties(PublicInstance))
                 Check(A, listed.Contains(p.Name),
                     $"DevicePageSettings.{p.Name} is copied into a new wheel device or excluded (WheelPageData)");

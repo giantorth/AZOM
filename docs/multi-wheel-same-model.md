@@ -112,7 +112,7 @@ Variant = friendly name for device 1, so existing mappings keep working; `"<frie
 Copy of device 1 into device n:
 
 - **Profile store**: cloned with the same ProfileIds and game links, so per-game switching picks the same profile on both (as the split's `NewWithIdentityOf` does).
-- **Per-page settings** (`DevicePageSettings`, `Settings/Wheel/WheelPageData.cs`): copy only the members device 1 has; absent stays "no opinion", and a member device n already has is kept. One list in one place, with a reflection check (tests/simhub-interface) that every `DevicePageSettings` member is in it or explicitly excluded, and that `DevicePages` is the only `Dictionary<Guid, …>` on `AzomPluginSettings`:
+- **Per-page settings** (`DevicePageSettings`, `Settings/Wheel/WheelPageData.cs`): copy only the members device 1 has; absent stays "no opinion", and a member device n already has is kept. One list in one place, with a reflection check (tests/simhub-interface) that every `DevicePageSettings` member is in it or explicitly excluded, and that `DevicePages` is the only `Dictionary<Guid, …>` on `AzomPluginSettings` besides those not keyed by device page (`NotPerPage` in `Contract.cs`):
   - `MzdashFolder`, `TelemetryEnabled`
   - `Sleep`, `Idle`, `MultiDial`, `NaturalInertia`, `GlobalLed`
   - `Fsr1ActiveDashboard`, `IdleDashboard`, `IdleDashboardIndex`, `IdleDashboardWhenNotDriving`, `SaveOnDeviceChanges`, `ScreenBrightness`, `ScreenStandbyMin`
