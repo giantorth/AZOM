@@ -106,9 +106,20 @@ namespace Azom.Devices.Ui
                 ShowRows(BuildRows(ts));
             }
             else ShowRows(BuiltInPageRows());
+            ShowStorage(mzdash ? ts?.DisplayStorage : null);
             UpdateActions(ts);
             UpdateDashboardPreview();
             SyncPreviewPage();
+        }
+
+        private void ShowStorage(Tuple<long, long>? storage)
+        {
+            StoragePanel.Visibility = storage != null ? Visibility.Visible : Visibility.Collapsed;
+            if (storage == null) return;
+            var (free, total) = storage;
+            StorageBar.Maximum = total;
+            StorageBar.Value = total - free;
+            StorageText.Text = string.Format(Strings.Status_DisplayStorage, UiHelpers.FormatBytes(free), UiHelpers.FormatBytes(total));
         }
 
         /// <summary>FSR1 and CM1 take no dashboard files. Re-evaluated every tick: the CM1
@@ -121,7 +132,9 @@ namespace Azom.Devices.Ui
             FileActions.Visibility = want;
             DeviceColumn.Visibility = want;
             LibraryColumn.Visibility = want;
+            SizeColumn.Visibility = want;
             ModifiedColumn.Visibility = want;
+            ShareColumn.Visibility = want;
             if (!mzdash) FoldersPanel.Visibility = Visibility.Collapsed;
         }
 
@@ -138,6 +151,9 @@ namespace Azom.Devices.Ui
         {
             public string Title { get; set; } = "";
             public string LastModified { get; set; } = "";
+            /// <summary>The PC copy with its images, in bytes; -1 when not known.</summary>
+            public long Size { get; set; } = -1;
+            public string SizeText => Size < 0 ? "" : UiHelpers.FormatBytes(Size);
             /// <summary>The dashboard this page's screen is set to.</summary>
             public bool IsActive { get; set; }
             /// <summary>The screen can switch to it.</summary>
@@ -154,6 +170,8 @@ namespace Azom.Devices.Ui
             public bool Outdated { get; set; }
             /// <summary>Another upload is running.</summary>
             public bool UploadBusy { get; set; }
+            /// <summary>This PC holds its bytes; a builtin has none.</summary>
+            public bool CanShare { get; set; }
             public bool HasDeviceCell => OnDevice || CanUpload;
             public string DeviceTip => Disabled ? (CanUpload ? Strings.Tooltip_EnableDashboard : Strings.Option_Disabled)
                 : Enabling ? Strings.DashState_Enabling
@@ -351,6 +369,34 @@ namespace Azom.Devices.Ui
             return shown;
         }
 
+        // Copy → its size. A copy missing from _sizesFresh is measured (again) off the UI
+        // thread, showing the last size meanwhile; cleared with _fileDates.
+        private readonly Dictionary<string, long> _sizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _sizesFresh = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private System.Threading.Tasks.Task _sizeWork = System.Threading.Tasks.Task.CompletedTask;
+
+        private long SizeOf(DashboardFileRow row)
+        {
+            string path = row.FilePath;
+            string key = path.Length > 0 ? path : row.CopyName + "|" + row.Hash;
+            if (_sizesFresh.Add(key))
+            {
+                var bytes = path.Length > 0 ? null : _plugin!.DashCache?.TryGetRawContent(row.CopyName!);
+                _sizeWork = _sizeWork.ContinueWith(_ =>
+                {
+                    long size = -1;
+                    try
+                    {
+                        size = DashboardImageResolver.TotalSize(bytes ?? File.ReadAllBytes(path),
+                            path.Length > 0 ? Path.GetDirectoryName(path) : null) ?? -1;
+                    }
+                    catch (Exception ex) { MozaLog.Debug($"[AZOM] DashboardFiles: size of '{key}' not read: {ex.Message}"); }
+                    Dispatcher.BeginInvoke(new Action(() => _sizes[key] = size));
+                }, System.Threading.Tasks.TaskScheduler.Default);
+            }
+            return _sizes.TryGetValue(key, out long known) ? known : -1;
+        }
+
         private void ShowRows(List<DashboardFileRow> rows)
         {
             var sb = new System.Text.StringBuilder(rows.Count * 64);
@@ -359,9 +405,9 @@ namespace Azom.Devices.Ui
             foreach (var r in rows)
                 sb.Append(r.Key).Append('|').Append(r.Title).Append('|')
                   .Append(r.IsActive).Append(r.CanShow).Append(r.OnDevice).Append(r.Disabled).Append(r.Enabling)
-                  .Append(r.CanUpload).Append(r.Outdated).Append(r.UploadBusy).Append('|')
+                  .Append(r.CanUpload).Append(r.Outdated).Append(r.UploadBusy).Append(r.CanShare).Append('|')
                   .Append(r.FilePath).Append('|').Append(r.CopyName).Append('|').Append(r.Hash).Append('|').Append(r.Id).Append('|')
-                  .Append(r.LastModified).Append('\n');
+                  .Append(r.LastModified).Append('|').Append(r.Size).Append('\n');
             string sig = sb.ToString();
             if (sig == _rowsSignature) return;
             _rowsSignature = sig;
@@ -447,7 +493,6 @@ namespace Azom.Devices.Ui
             UploadCancelButton.IsEnabled = uploading && !(ts?.IsUploadCancelRequested ?? false);
             StudioEditButton.IsEnabled = hasFile && _studioExePath != null;
             StudioCreateButton.IsEnabled = _studioExePath != null;
-            ExportButton.IsEnabled = hasFile;
             DeleteButton.IsEnabled = row != null && (row.OnDevice || InDeletableLibrary(row));
         }
 
@@ -495,6 +540,7 @@ namespace Azom.Devices.Ui
             _plugin.ReloadDashboardLibrary(configuredFolder);
             _libraryFolderStamp = ComputeLibraryStamp(_plugin.DashboardLibraryFolders(configuredFolder));
             _fileDates.Clear();
+            _sizesFresh.Clear();
         }
 
         private void Refresh_Click(object sender, RoutedEventArgs e)
@@ -611,6 +657,7 @@ namespace Azom.Devices.Ui
             _localFilePath = path;
             _localFileBytes = bytes;
             _fileDates.Remove(path);
+            _sizesFresh.Remove(path);
             ShowAndSelect(name, localFile: true);
         }
 
@@ -637,13 +684,15 @@ namespace Azom.Devices.Ui
         private void ShowShareInstalled(string name, bool uploadRequested)
         {
             _fileDates.Clear();
+            _sizesFresh.Clear();
             SetStatus(string.Format(Strings.Status_ShareImported, name));
             if (ShowAndSelect(name) && uploadRequested) StartUpload();
         }
 
-        private void ExportDashboard_Click(object sender, RoutedEventArgs e)
+        private void RowShare_Click(object sender, RoutedEventArgs e)
         {
-            if (_plugin == null || Selected is not DashboardFileRow row) return;
+            if (_plugin == null || (sender as FrameworkElement)?.Tag is not DashboardFileRow row) return;
+            DashGrid.SelectedItem = row;
             ShareExportSource? source;
             try
             {
@@ -662,7 +711,8 @@ namespace Azom.Devices.Ui
                 return;
             }
             SetStatus("");
-            ShareActions.Export(this, _plugin, source, MappingPageGuid(), IsCm2Target);
+            ShareActions.Export(this, _plugin, source, MappingPageGuid(), IsCm2Target,
+                () => SetStatus(Strings.Status_SharePublished));
         }
 
         /// <summary>
@@ -921,6 +971,8 @@ namespace Azom.Devices.Ui
             foreach (var row in rows)
             {
                 row.DeviceIcon = icon;
+                row.CanShare = row.IsLocalFile || (row.CopyName != null && HasCopy(row.CopyName));
+                if (row.CanShare) row.Size = SizeOf(row);
                 if (!ready || row.IsNone || !row.OnPc || row.Enabling) continue;
                 row.Outdated = row.OnDevice && !row.Disabled && DiffersFromDevice(row);
                 row.CanUpload = !row.OnDevice || row.Disabled || row.Outdated;
@@ -1062,7 +1114,7 @@ namespace Azom.Devices.Ui
                 SetStatus(string.Format(Strings.Upload_Cancelled, _lastUploadPct));
             else if (outcome == WheelUploadCoordinator.UploadOutcome.Succeeded
                      || (total != 0 && ts!.UploadLastBytesWritten == total))
-                SetStatus(string.Format(Strings.Upload_Complete, statusByte));
+                SetStatus(Strings.Upload_Complete);
             else if (_uploadQueuedHere || _lastUploadPct > 0)
                 SetStatus(string.Format(Strings.Upload_Stopped, _lastUploadPct, statusByte));
         }

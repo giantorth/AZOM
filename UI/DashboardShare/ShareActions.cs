@@ -30,9 +30,11 @@ namespace Azom.UI.DashboardShare
 
         /// <param name="opener">The control the user clicked: the dialog's owner window and
         /// its background colour come from it (<see cref="HostBackdrop"/>).</param>
-        internal static void Export(FrameworkElement opener, AzomPlugin plugin, ShareExportSource source, Guid? pageGuid, bool cm2)
+        /// <param name="onPublished">Runs once a submission to the catalog is accepted.</param>
+        internal static void Export(FrameworkElement opener, AzomPlugin plugin, ShareExportSource source, Guid? pageGuid, bool cm2,
+            Action onPublished)
         {
-            var dialog = new ShareExportDialog(plugin, source, pageGuid, cm2) { Owner = Window.GetWindow(opener) };
+            var dialog = new ShareExportDialog(plugin, source, pageGuid, cm2, onPublished) { Owner = Window.GetWindow(opener) };
             HostBackdrop.Attach(dialog, opener, "share export");
             dialog.ShowDialog();
         }

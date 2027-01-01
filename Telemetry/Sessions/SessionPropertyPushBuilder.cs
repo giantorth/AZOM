@@ -144,6 +144,18 @@ namespace Azom.Telemetry.Sessions
             return WrapFfRecord(kv);
         }
 
+        /// <summary>The display's storage, sent b2h about every 10 s: free and total bytes, u64 LE each.</summary>
+        public const uint KindStorage = 16;
+
+        public static bool TryParseStorage(byte[] value, out long free, out long total)
+        {
+            free = total = 0;
+            if (value.Length != 16) return false;
+            free = BitConverter.ToInt64(value, 0);
+            total = BitConverter.ToInt64(value, 8);
+            return total > 0 && free >= 0 && free <= total;
+        }
+
         /// <summary>Multi-mode dial label table (wheel stores it; sent b2h at session init).</summary>
         public const uint MultiDialLabelsKind = 18;
 

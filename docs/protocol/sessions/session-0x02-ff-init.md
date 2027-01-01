@@ -165,6 +165,27 @@ saved; a saved table that differs is pushed once the session is Active. Pushes
 are debounced 500 ms after typing and gated on an Active session and a display
 wheel.
 
+### kind=16 — display storage (b2h only)
+
+The display reports its storage right after its `kind=10` init ack and then about
+every 10 s, on whichever session carries the FF records. The host sends nothing for it.
+
+```
+ff 14 00 00 00  <inner_crc32 LE>  10 00 00 00  <free:u64 LE>  <total:u64 LE>      bytes
+```
+
+`total` is 3,103,539,200 (2.89 GiB) in all six bridge logs checked (2026-08 and
+2026-12). `free` moves in 4 KiB steps. It is free, not used, space: in `bridge-enable-toggle-20260816-121444.jsonl` a `completelyRemove()` at 1591.5 s
+raised it by 57,344, and uploading the dashboard again at 1717.4 s lowered it by exactly
+57,344; the uploads in `bridge-upload-groundtruth-20260816-071055.jsonl` (328 s, 1156 s)
+lower it too, each within 5 s.
+
+There is no size per dashboard anywhere in the configJson state or the directory listing.
+
+Plugin: `SessionPropertyPushBuilder.TryParseStorage` → `TelemetrySender.DisplayStorage`,
+shown as a bar under the dashboard list. The list's Size column is the PC copy: the mzdash plus
+its images (`DashboardImageResolver.TotalSize`).
+
 ### kind=5 — VGS display-rotation mode
 
 The **VGS (Vision GS)** wheel has an internal IMU and can counter-rotate its

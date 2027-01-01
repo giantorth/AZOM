@@ -539,7 +539,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>ไม่สามารถระบุข้อมูลไบต์ดิบของ "{0}" ได้ — โปรดเลือกไฟล์ในเครื่องแทน</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>อยู่ในคิวอัปโหลด — กำลังส่ง "{0}" ไปยังพวงมาลัย…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>ยังไม่เริ่มอัปโหลด — พวงมาลัยไม่ได้เชื่อมต่อหรือยังไม่มีเซสชันการจัดการ</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>อัปโหลดเสร็จสิ้น (สถานะ 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>อัปโหลดเสร็จสิ้น</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>การอัปโหลดหยุดที่ {0}% (สถานะ 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>กำลังยกเลิกการอัปโหลด…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>ยกเลิกการอัปโหลดที่ {0}%</value></data>
@@ -1007,7 +1007,6 @@
   <data name="Label_RescaleEffects" xml:space="preserve"><value>ปรับสเกลเอฟเฟกต์ใหม่</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>รีสตาร์ท SimHub เพื่อสลับเวอร์ชัน AZOM ให้เสร็จสมบูรณ์</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x กำลังทำงานอยู่</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>บันทึกแดชบอร์ดที่เลือก พร้อมรูปภาพและการแมปช่องข้อมูล เป็นไฟล์ .azomdash ไฟล์เดียว</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>นำเข้าแดชบอร์ด .azomdash หรือ .mzdash หรือแปลง .djson ของ SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>นำเข้า</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>บันทึก…</value></data>
@@ -1063,7 +1062,7 @@
   <data name="Status_ShareSaved" xml:space="preserve"><value>บันทึก {0} แล้ว</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>บันทึกไม่ได้: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>อัปเดตสำเนาที่นำเข้าเมื่อ {0} โดยยังคงการแมปที่คุณเปลี่ยนไว้</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>ส่งออกแดชบอร์ด</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>แชร์แดชบอร์ด</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>นำเข้าแดชบอร์ด</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>ไม่ได้สลับ: การสลับแดชบอร์ดครั้งก่อนยังไม่เสร็จ</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>ไม่มีสำเนาของ "{0}" ในพีซีเครื่องนี้ให้ส่งออก</value></data>
@@ -1274,4 +1273,8 @@ chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบก�
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>อัปโหลดไปยังอุปกรณ์</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>สำเนาบนพีซีต่างจากบนอุปกรณ์: คลิกเพื่ออัปโหลด</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>ปิดใช้งานอยู่: คลิกเพื่อเปิดใช้งาน</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>แชร์</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>บันทึกเป็นไฟล์ .azomdash หรือเผยแพร่ในแค็ตตาล็อกที่แชร์</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>ขนาด</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>ว่าง {0} จาก {1}</value></data>
 </root>

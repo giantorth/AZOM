@@ -544,7 +544,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Wroof Woof Howl Barff {0} Barff Grrowl Ruff Howl!</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Boof Yap {0} Yap Arf…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Yowl Howl Bark Snarf!</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Bork Yip Wuff (Yowl 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Bork Yip Wuff</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Yowl Boof Wroof {0}% (Grr 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Grr Boof Wroof…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Yowl Boof Arf {0}%</value></data>
@@ -1008,7 +1008,6 @@
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Re-woof!</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Arf arf arf!</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Woof woof!</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Bury the woof-board, its bones and its sniffs in one .azomdash file</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Fetch a .azomdash or .mzdash woof-board, or chew up a SimHub .djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>FETCH!</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>BURY…</value></data>
@@ -1064,7 +1063,7 @@
   <data name="Status_ShareSaved" xml:space="preserve"><value>Buried {0}!</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Couldn't bury: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Fresh bone for the one fetched {0}; your sniffs stay.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Fling Woof-board</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Toss Woof-board</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Fetch Woof-board</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Wait! The last zoomie isn't done.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No "{0}" bone buried on this PC.</value></data>
@@ -1275,4 +1274,8 @@ Arf woof AZOM grr bark awoo ruff yap bork. Yip AZOM woof barff.</value></data>
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Fetch to the bowl</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>The PC bone differs from the one in the bowl: boop to fetch it</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Napping: boop to wake</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Toss</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Bury as a .azomdash file or toss it into the dog park</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Heft</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} of {1} left to dig</value></data>
 </root>

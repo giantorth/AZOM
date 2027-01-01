@@ -44,7 +44,7 @@ Synthesised from four 2026-05-17 bridge captures (13-dashboard wheel, R5 base + 
 - `sim/logs/bridge-20260517-081336.jsonl` — 14 backward wheel switches
 - `sim/logs/bridge-20260517-082046.jsonl` — 10 wheel-side page changes within Grids
 
-Open items still pending more captures: full `28:00` register behaviour, FF-record kind=16/0x10 semantics, `b8 XX 02` byte 2 meaning for dashboard cases. (kind=14/15 resolved 2026-08-07 — the device log pull, see [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md) § Device log pull.)
+Open items still pending more captures: full `28:00` register behaviour, `b8 XX 02` byte 2 meaning for dashboard cases. (kind=16 is the display's storage report; kind=14/15 resolved 2026-08-07 — the device log pull, see [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md) § Device log pull.)
 
 A dashboard or page switch can be initiated by either the host (PitHouse UI) or the wheel hardware (knob/button on the rim). The wire signature differs by initiator; the post-switch re-bind sequence is largely the same when a dashboard changes.
 

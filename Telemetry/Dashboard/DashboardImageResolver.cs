@@ -89,6 +89,19 @@ namespace Azom.Telemetry.Dashboard
             return result;
         }
 
+        /// <summary>Bytes of an mzdash plus its images, which is what an upload puts on the
+        /// device; null when an image isn't on this PC.</summary>
+        public static long? TotalSize(byte[] mzdash, string? sourceDirectory)
+        {
+            long total = mzdash.Length;
+            foreach (var img in Resolve(System.Text.Encoding.UTF8.GetString(mzdash), sourceDirectory))
+            {
+                if (img.Path == null) return null;
+                total += new FileInfo(img.Path).Length;
+            }
+            return total;
+        }
+
         /// <summary>Each distinct image the mzdash text references, resolved or not.</summary>
         public static List<ImageRef> Resolve(string mzdashText, string? sourceDirectory)
         {

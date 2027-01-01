@@ -468,7 +468,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Δεν είναι δυνατή η ανάκτηση των ακατέργαστων δεδομένων για «{0}» — επιλέξτε ένα τοπικό αρχείο.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Η αποστολή σε ουρά — μεταφορά «{0}» στο τιμόνι…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Η αποστολή δεν ξεκίνησε — το τιμόνι δεν είναι συνδεδεμένο ή δεν υπάρχει ακόμη συνεδρία διαχείρισης.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Η αποστολή ολοκληρώθηκε (κατάσταση 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Η αποστολή ολοκληρώθηκε</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Η αποστολή σταμάτησε στο {0}% (κατάσταση 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Ακύρωση αποστολής…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Η αποστολή ακυρώθηκε στο {0}%</value></data>
@@ -1007,7 +1007,6 @@
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Επανακλιμάκωση εφέ</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Επανεκκινήστε το SimHub για να ολοκληρωθεί η αλλαγή έκδοσης του AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>Το AZOM 1.x εκτελείται</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Αποθήκευση του επιλεγμένου ταμπλό, των εικόνων και των αντιστοιχίσεων καναλιών του σε ένα αρχείο .azomdash</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Εισαγωγή ταμπλό .azomdash ή .mzdash, ή μετατροπή .djson του SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>ΕΙΣΑΓΩΓΗ</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>ΑΠΟΘΗΚΕΥΣΗ…</value></data>
@@ -1063,7 +1062,7 @@
   <data name="Status_ShareSaved" xml:space="preserve"><value>Αποθηκεύτηκε: {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Η αποθήκευση απέτυχε: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Ενημερώνει το αντίγραφο που εισήχθη {0}· οι αντιστοιχίσεις που αλλάξατε διατηρούνται.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Εξαγωγή ταμπλό</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Κοινοποίηση ταμπλό</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Εισαγωγή ταμπλό</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Δεν έγινε εναλλαγή: η προηγούμενη εναλλαγή ταμπλό δεν έχει ολοκληρωθεί.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Δεν υπάρχει αντίγραφο του «{0}» σε αυτόν τον υπολογιστή για εξαγωγή.</value></data>
@@ -1274,4 +1273,8 @@ chatgpt.com: προσθέστε έναν προσαρμοσμένο διακομ
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Μεταφόρτωση στη συσκευή</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>Το αντίγραφο του PC διαφέρει από αυτό στη συσκευή: κάντε κλικ για μεταφόρτωση</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Απενεργοποιημένο: κάντε κλικ για ενεργοποίηση</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Κοινοποίηση</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Αποθήκευση ως αρχείο .azomdash ή δημοσίευση στον κοινόχρηστο κατάλογο</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Μέγεθος</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} ελεύθερα από {1}</value></data>
 </root>

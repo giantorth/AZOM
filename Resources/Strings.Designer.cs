@@ -1089,7 +1089,6 @@ namespace Azom.Resources
         public static string Label_RescaleEffects => Get("Label_RescaleEffects");
         public static string Banner_AzomSwitchRestart => Get("Banner_AzomSwitchRestart");
         public static string Banner_AzomLegacyRunning_Title => Get("Banner_AzomLegacyRunning_Title");
-        public static string Tooltip_ExportDashboard => Get("Tooltip_ExportDashboard");
         public static string Tooltip_ImportDashboard => Get("Tooltip_ImportDashboard");
         public static string Button_ShareImport => Get("Button_ShareImport");
         public static string Button_ShareSave => Get("Button_ShareSave");
@@ -1332,5 +1331,9 @@ namespace Azom.Resources
         public static string Tooltip_UploadDashboard => Get("Tooltip_UploadDashboard");
         public static string Tooltip_UpdateDashboard => Get("Tooltip_UpdateDashboard");
         public static string Tooltip_EnableDashboard => Get("Tooltip_EnableDashboard");
+        public static string DataGridHeader_Share => Get("DataGridHeader_Share");
+        public static string Tooltip_ShareDashboard => Get("Tooltip_ShareDashboard");
+        public static string DataGridHeader_Size => Get("DataGridHeader_Size");
+        public static string Status_DisplayStorage => Get("Status_DisplayStorage");
     }
 }

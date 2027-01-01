@@ -61,7 +61,7 @@ its own seq + CRC, the wheel reassembles before parsing the inner FF record.
 |   11 | h2b       | `init_payload_b` (FFB props)     | 2.5 KB            | length-prefixed UTF-16-BE name list, zlib       |
 |   14 | both      | `device_log_request` / `device_log_payload` | 8 B h2b, 2.7–3.2 KB b2h | h2b: `maxLines u32 LE` (=100). b2h: `[4 B reserved][zlib]` |
 |   15 | h2b       | `device_log_receipt`             | 8 B               | `linesRead u32 LE` — device drops that many     |
-|   16 | b2h       | `wheel_state_b`                  | 20 B              | status (sent right after kind=10)               |
+|   16 | b2h       | `display_storage`                | 20 B              | free + total bytes, u64 LE each, every ~10 s    |
 
 ## Init handshake timing (PitHouse first 10 s on sess=0x02)
 
@@ -324,8 +324,9 @@ Brief observations; each warrants its own note when used:
   ("per-event payload channel", "small u32 setting write") are wrong. Canonical
   decode: [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md)
   § Device log pull.
-- **kind=16** — wheel-only, 20 B. Sent immediately after kind=10. Pairs
-  with kind=10 to fully ack init.
+- **kind=16** — wheel-only, 20 B. The display's storage, not an init ack:
+  [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md)
+  § kind=16.
 
 ## Reusable tools
 

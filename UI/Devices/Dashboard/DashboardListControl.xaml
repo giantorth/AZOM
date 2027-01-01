@@ -118,16 +118,22 @@
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
+            <!-- Outlined while it can be clicked (Cursor = Hand); otherwise a plain status icon. -->
             <Style x:Key="CellButton" TargetType="Button">
                 <Setter Property="Focusable" Value="False"/>
                 <Setter Property="HorizontalAlignment" Value="Center"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Back" Background="Transparent" CornerRadius="4" Width="32" Height="24">
+                            <Border x:Name="Back" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                    CornerRadius="4" Width="32" Height="24" SnapsToDevicePixels="True">
                                 <ContentPresenter/>
                             </Border>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="Cursor" Value="Hand">
+                                    <Setter TargetName="Back" Property="Background" Value="{StaticResource BgCard2Brush}"/>
+                                    <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource BorderBrightBrush}"/>
+                                </Trigger>
                                 <MultiTrigger>
                                     <MultiTrigger.Conditions>
                                         <Condition Property="IsMouseOver" Value="True"/>
@@ -136,6 +142,22 @@
                                     <Setter TargetName="Back" Property="Background" Value="{StaticResource BorderBrightBrush}"/>
                                 </MultiTrigger>
                             </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="StorageBarStyle" TargetType="ProgressBar">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Border Background="{StaticResource BgCard2Brush}" BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1,0,1,1" SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Rectangle x:Name="PART_Track"/>
+                                    <Rectangle x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                               Fill="{StaticResource CyanBrush}" Opacity="0.35"/>
+                                </Grid>
+                            </Border>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -220,7 +242,7 @@
                 <Button Content="{StaticResource IconRefresh}" Style="{StaticResource BarIcon}" Margin="0,0,0,4"
                         ToolTip="{x:Static res:Strings.Button_Refresh}" Click="Refresh_Click"/>
             </StackPanel>
-            <WrapPanel>
+            <WrapPanel DockPanel.Dock="Left">
                 <Button x:Name="ShowButton" Content="{x:Static res:Strings.Button_ShowDashboard}"
                         Style="{StaticResource MozaButtonPrimary}" Margin="0,0,6,4" Click="Show_Click"/>
                 <WrapPanel x:Name="FileActions">
@@ -229,12 +251,13 @@
                             Margin="0,0,6,4" Visibility="Collapsed" Click="UploadCancel_Click"/>
                     <Button x:Name="StudioEditButton" Content="{StaticResource IconEdit}" Style="{StaticResource BarIcon}"
                             Click="StudioEdit_Click"/>
-                    <Button x:Name="ExportButton" Content="{StaticResource IconExport}" Style="{StaticResource BarIcon}"
-                            ToolTip="{x:Static res:Strings.Tooltip_ExportDashboard}" Click="ExportDashboard_Click"/>
                     <Button x:Name="DeleteButton" Content="{StaticResource IconTrash}" Style="{StaticResource BarIconDanger}"
                             ToolTip="{x:Static res:Strings.Button_Delete}" Click="Delete_Click"/>
                 </WrapPanel>
             </WrapPanel>
+            <!-- Upload progress and results, between the buttons so the table doesn't move
+                 under the pointer when one appears. -->
+            <TextBlock x:Name="StatusText" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="6,0,12,4"/>
         </DockPanel>
 
         <!-- PitHouse, Studio and Imported are scanned automatically; Custom is optional. -->
@@ -301,45 +324,49 @@
                                         Width="Auto" HeaderStyle="{StaticResource IconColumnHeader}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <!-- The icon says where it is, the arrow what a click uploads: green = not
-                                 installed yet, amber = the PC copy differs. No arrow: nothing to click. -->
+                            <!-- Installed and current: the device, nothing to click. Otherwise what a click
+                                 does: green = upload it, amber = update the device's older copy. -->
                             <Button x:Name="Cell" Style="{StaticResource CellButton}" Tag="{Binding}" Click="RowUpload_Click"
                                     ToolTip="{Binding DeviceTip, Mode=OneTime}">
                                 <Grid>
                                     <Path x:Name="Icon" Data="{Binding DeviceIcon, Mode=OneTime}" Style="{StaticResource IconCell}"/>
                                     <Path x:Name="Slash" Data="{StaticResource IconSlash}" Style="{StaticResource IconCell}"
                                           Stroke="{StaticResource TextDimBrush}" Visibility="Collapsed"/>
-                                    <Path x:Name="Badge" Data="{StaticResource IconArrowUp}" Style="{StaticResource IconCell}"
-                                          Width="8" Height="8" StrokeThickness="2" Stroke="{StaticResource GreenBrush}"
-                                          HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="Collapsed"/>
                                 </Grid>
                             </Button>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding HasDeviceCell, Mode=OneTime}" Value="False">
                                     <Setter TargetName="Cell" Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding OnDevice, Mode=OneTime}" Value="False">
-                                    <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource GreenBrush}"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding CanUpload, Mode=OneTime}" Value="True">
-                                    <Setter TargetName="Badge" Property="Visibility" Value="Visible"/>
-                                    <Setter TargetName="Cell" Property="Cursor" Value="Hand"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Outdated, Mode=OneTime}" Value="True">
-                                    <Setter TargetName="Badge" Property="Stroke" Value="{StaticResource AmberBrush}"/>
-                                </DataTrigger>
-                                <!-- One upload at a time. -->
-                                <DataTrigger Binding="{Binding UploadBusy, Mode=OneTime}" Value="True">
-                                    <Setter TargetName="Badge" Property="Opacity" Value="0.35"/>
-                                    <Setter TargetName="Cell" Property="Cursor" Value="Arrow"/>
-                                </DataTrigger>
                                 <DataTrigger Binding="{Binding Enabling, Mode=OneTime}" Value="True">
                                     <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource AmberBrush}"/>
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Disabled, Mode=OneTime}" Value="True">
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Disabled, Mode=OneTime}" Value="True"/>
+                                        <Condition Binding="{Binding CanUpload, Mode=OneTime}" Value="False"/>
+                                    </MultiDataTrigger.Conditions>
                                     <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource TextFaintBrush}"/>
                                     <Setter TargetName="Slash" Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                                <DataTrigger Binding="{Binding CanUpload, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Icon" Property="Data" Value="{StaticResource IconUpload}"/>
+                                    <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource GreenBrush}"/>
+                                    <Setter TargetName="Cell" Property="Cursor" Value="Hand"/>
                                 </DataTrigger>
+                                <DataTrigger Binding="{Binding Outdated, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Icon" Property="Data" Value="{StaticResource IconRefresh}"/>
+                                    <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource AmberBrush}"/>
+                                </DataTrigger>
+                                <!-- One upload at a time. -->
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CanUpload, Mode=OneTime}" Value="True"/>
+                                        <Condition Binding="{Binding UploadBusy, Mode=OneTime}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="Icon" Property="Opacity" Value="0.35"/>
+                                    <Setter TargetName="Cell" Property="Cursor" Value="Arrow"/>
+                                </MultiDataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -364,11 +391,34 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+                <DataGridTextColumn x:Name="SizeColumn" Header="{x:Static res:Strings.DataGridHeader_Size}" Binding="{Binding SizeText, Mode=OneTime}"
+                                    SortMemberPath="Size" Width="Auto" ElementStyle="{StaticResource FilesCellText}"/>
                 <DataGridTextColumn x:Name="ModifiedColumn" Header="{x:Static res:Strings.DataGridHeader_LastModified}" Binding="{Binding LastModified, Mode=OneTime}"
                                     Width="Auto" ElementStyle="{StaticResource FilesCellText}"/>
+                <DataGridTemplateColumn x:Name="ShareColumn" Header="{x:Static res:Strings.DataGridHeader_Share}"
+                                        Width="Auto" HeaderStyle="{StaticResource IconColumnHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button x:Name="Cell" Style="{StaticResource CellButton}" Cursor="Hand" Tag="{Binding}" Click="RowShare_Click"
+                                    ToolTip="{x:Static res:Strings.Tooltip_ShareDashboard}">
+                                <Path Data="{StaticResource IconShare}" Style="{StaticResource IconCell}"/>
+                            </Button>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding CanShare, Mode=OneTime}" Value="False">
+                                    <Setter TargetName="Cell" Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
 
-        <TextBlock x:Name="StatusText" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        <!-- The device's storage, once it has reported it: the table's bottom edge, used part shaded. -->
+        <Grid x:Name="StoragePanel" Height="20" Visibility="Collapsed">
+            <ProgressBar x:Name="StorageBar" Style="{StaticResource StorageBarStyle}"/>
+            <TextBlock x:Name="StorageText" Style="{StaticResource MutedHintText}" FontSize="11"
+                       Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+        </Grid>
     </StackPanel>
 </UserControl>

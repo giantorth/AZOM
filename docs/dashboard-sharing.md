@@ -181,7 +181,8 @@ published version and every pending submission.
 
 - **Exact**: SHA-256 of the canonical mzdash (parsed; `lastModified`, `window.GUID`, `name`
   dropped; keys sorted) + the sorted image hashes. A match is auto-rejected as a duplicate of
-  `<id>`, unless it comes from the same owner (then it's a no-op update).
+  `<id>`, unless it is an update of that dashboard: then it's refused only when the listing
+  (name, author, description, tags, mappings) is unchanged too. The fingerprint covers none of those.
 - **Near**: Jaccard over (a) the image-hash set (content-addressed, so shared custom art means
   shared origin) and (b) a structural shingle set (node type + rounded geometry + bound channel).
   Above a threshold it's flagged to the moderator as "similar to `<id>` (n %)", not rejected.
@@ -241,8 +242,8 @@ factory-fingerprints.json     PitHouse's 52 factory dashboards, hashes only
   dashboard as-is (targets, then same canvas + outline), so Browse filters on the attached
   device without opening bundles.
 - **Duplicate screening** (`catalog.py check`): exact fingerprint vs every published version
-  (another dashboard → `published`; the same dashboard's latest → `unchanged`), queued
-  submissions (`pending`) and factory dashboards (`factory`) is a refusal. Near matches —
+  (another dashboard → `published`; the same dashboard's latest with the same listing →
+  `unchanged`), other dashboards' queued submissions (`pending`) and factory dashboards (`factory`) is a refusal. Near matches —
   MinHash structure ≥ 0.80, or image Jaccard ≥ 0.60 over ≥ 2 shared images, or ≥ 0.90 against a
   factory dashboard — go to the reviewer as `similar`. Across the 1,326 factory pairs the highest
   structure score is 0.61.
@@ -269,10 +270,12 @@ a transport failure. The multipart builder and edge-block check are shared (`UI/
 | `POST /like/<id>` `DELETE /like/<id>` | `X-Voter-Token` | like a published dashboard / take it back → `{id, liked, likes}` |
 
 States: `validating` → `review` (or `rejected` by the workflow) → `publishing` → `published`;
+an update that reaches `review` replaces the same dashboard's earlier submissions still waiting
+(`rejected`, "replaced by a newer submission");
 `failed` when a workflow run fails; `withdrawing` → `withdrawn` for every published version once
 the dashboard is taken down. The workflow, not the plugin, supplies the review images
 (`POST /actions/image/<sid>/<name>`, raw body, before the verdict). Admin and workflow routes
-are token-gated and documented with the Worker (`worker/share/README.md`, outside git), as is its self-test (139 checks, playing the
+are token-gated and documented with the Worker (`worker/share/README.md`, outside git), as is its self-test (148 checks, playing the
 workflow with the same requests and `catalog.py` commands as `share.yml`).
 
 - **GitHub credential**: a GitHub App installed only on the catalog repo with Contents read &
@@ -298,19 +301,20 @@ workflow with the same requests and `catalog.py` commands as `share.yml`).
 
 The dashboard list on the Dashboard tab (its file actions are hidden for the built-in FSR1/CM1 pages), on both
 the wheel and CM2 pages (`IsCm2Target` picks the mapping target page). It calls `ShareActions` and
-exports the selected row (library copy, else the wheel-download copy). Its one Import picker takes
+shares a row from its Share column (library copy, else the wheel-download copy). Its one Import picker takes
 every dashboard format and routes by extension: `.azomdash` here, `.djson`/`.simhubdash` to the
 converter, `.mzdash` listed as a local file. The dialogs paint SimHub's own page colour (`HostBackdrop`), not a fixed
 hex:
 
-- **Export dashboard…**: current pick (library entry or local file; not embedded builtins) →
+- **Share**: the row's icon, on every row this PC holds a copy of (not embedded builtins) →
   dialog with made-for line, contents, preview, mapping rows (tickable; refused ones show why),
   author/description/tags and a rights checkbox → **Save…** or **Publish…**. No license picker:
   every export is `CC-BY-4.0`, and the checkbox states it in plain words (made it or may share it;
   anyone may use and modify it with credit to the author).
 - **Publish…** submits the same bundle. It is an update (same id, owner token sent) when this PC
   holds the token for the dashboard's sidecar id, else for an earlier submission of the same
-  name; otherwise a new dashboard, whose returned token is stored.
+  name; otherwise a new dashboard, whose returned token is stored. An accepted submission closes
+  the dialog and the dashboard list's status line confirms it; a failed one stays open with the error.
 - **Import dashboard…**: `.azomdash` → `ShareBundleFormat.Read` → dialog with name, made for,
   your display + fit, mappings, plugins the mappings need that aren't running, problems.
   Name clashes (`ShareImporter.CheckName`): an earlier import of the same bundle is an update

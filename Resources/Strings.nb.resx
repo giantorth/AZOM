@@ -474,7 +474,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Kan ikke hente rådata for «{0}» – velg en lokal fil i stedet.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Opplasting i kø – sender «{0}» til rattet…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Opplasting ikke startet – rattet er ikke tilkoblet eller ingen administrasjonsøkt ennå.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Opplasting fullført (status 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Opplasting fullført</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Opplasting stoppet ved {0} % (status 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Avbryter opplasting…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Opplasting avbrutt ved {0} %</value></data>
@@ -1013,7 +1013,6 @@ Manuelle endringer i disse filene går tapt. Fortsette?</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Skaler effekter</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Start SimHub på nytt for å fullføre byttet av AZOM-versjon.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x kjører</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lagre valgt dashbord med bilder og kanaltilpasninger som én .azomdash-fil</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importer et .azomdash- eller .mzdash-dashbord, eller konverter en SimHub-.djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LAGRE…</value></data>
@@ -1069,7 +1068,7 @@ Manuelle endringer i disse filene går tapt. Fortsette?</value></data>
   <data name="Status_ShareSaved" xml:space="preserve"><value>Lagret {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Kunne ikke lagre: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Oppdaterer kopien importert {0}; tilpasninger du har endret beholdes.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Eksporter dashbord</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Del dashbord</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importer dashbord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Ikke byttet: forrige dashbordbytte pågår fortsatt.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Ingen kopi av «{0}» på denne PC-en å eksportere.</value></data>
@@ -1280,4 +1279,8 @@ Spør deretter om AZOM i en ny chat og skriv inn koden du får, nedenfor. Foresp
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Last opp til enheten</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>PC-kopien er ulik den på enheten: klikk for å laste den opp</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Deaktivert: klikk for å aktivere</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Del</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Lagre som .azomdash-fil eller publiser i den delte katalogen</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Størrelse</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} ledig av {1}</value></data>
 </root>

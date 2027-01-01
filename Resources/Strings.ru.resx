@@ -469,7 +469,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Не удаётся получить байты для «{0}» — выберите локальный файл.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Загрузка в очереди — отправка «{0}» на руль…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Загрузка не начата — руль не подключён или сеанс управления ещё не установлен.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Загрузка завершена (статус 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Загрузка завершена</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Загрузка остановлена на {0}% (статус 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Отмена загрузки…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Загрузка отменена на {0}%</value></data>
@@ -1008,7 +1008,6 @@
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Масштабировать эффекты</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Перезапустите SimHub, чтобы завершить смену версии AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x запущен</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Сохранить выбранную панель, её изображения и назначения каналов в один файл .azomdash</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Импортировать панель .azomdash или .mzdash либо преобразовать .djson из SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>ИМПОРТ</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>СОХРАНИТЬ…</value></data>
@@ -1064,7 +1063,7 @@
   <data name="Status_ShareSaved" xml:space="preserve"><value>Сохранено: {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Не удалось сохранить: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Обновляет копию, импортированную {0}; изменённые вами назначения сохраняются.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Экспорт панели</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Поделиться панелью</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Импорт панели</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Не переключено: предыдущее переключение панели ещё не завершено.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>На этом ПК нет копии «{0}» для экспорта.</value></data>
@@ -1275,4 +1274,8 @@ chatgpt.com: добавьте свой MCP-сервер с этим адресо
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Загрузить на устройство</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>Копия на ПК отличается от копии на устройстве: нажмите, чтобы загрузить её</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Отключено: нажмите, чтобы включить</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Поделиться</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Сохранить в файл .azomdash или опубликовать в общем каталоге</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Размер</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>Свободно {0} из {1}</value></data>
 </root>

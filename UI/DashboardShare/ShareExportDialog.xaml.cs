@@ -22,10 +22,14 @@ namespace Azom.UI.DashboardShare
         private readonly List<MappingRowView> _rows;
         private bool _rendering;
         private bool _publishing;
+        private readonly Action _onPublished;
 
-        internal ShareExportDialog(AzomPlugin plugin, ShareExportSource source, Guid? pageGuid, bool cm2)
+        /// <param name="onPublished">Runs once a submission is accepted, also when the
+        /// dialog was closed while it was being sent.</param>
+        internal ShareExportDialog(AzomPlugin plugin, ShareExportSource source, Guid? pageGuid, bool cm2, Action onPublished)
         {
             _plugin = plugin;
+            _onPublished = onPublished;
             _catalog = new PluginShareCatalog(plugin.DashProfileStore);
             _draft = ShareExporter.Prepare(plugin, source, pageGuid, cm2, _catalog);
             _rows = _draft.Mappings.Select(r => new MappingRowView(r)).ToList();
@@ -221,8 +225,9 @@ namespace Azom.UI.DashboardShare
             });
             MozaLog.Info($"[AZOM] Share: submitted '{manifest.Name}' as {receipt.Sid} " +
                          $"({(updateOf != null ? "update of " + updateOf : "new " + receipt.Id)}, {built.Bytes.Length} bytes)");
-            StatusText.Text = Strings.Status_SharePublished;
             RememberAuthor(manifest);
+            _onPublished();
+            if (IsVisible) DialogResult = true;
         }
 
         private void ShowProblems(string text)

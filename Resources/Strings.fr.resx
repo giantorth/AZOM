@@ -469,7 +469,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Impossible de résoudre les octets bruts pour « {0} » — choisissez plutôt un fichier local.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Téléversement en file d'attente — envoi de « {0} » vers le volant…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Téléversement non démarré — volant non connecté ou aucune session de gestion pour l'instant.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Téléversement terminé (statut 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Téléversement terminé</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Téléversement arrêté à {0} % (statut 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Annulation du téléversement…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Téléversement annulé à {0} %</value></data>
@@ -1008,7 +1008,6 @@ Toute modification manuelle de ces fichiers sera perdue. Continuer ?</value></da
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Remise à l'échelle des effets</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Redémarrez SimHub pour terminer le changement de version d'AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x est en cours d'exécution</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Enregistrer le tableau de bord sélectionné, ses images et ses affectations de canaux dans un seul fichier .azomdash</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importer un tableau de bord .azomdash ou .mzdash, ou convertir un .djson SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTER</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>ENREGISTRER…</value></data>
@@ -1064,7 +1063,7 @@ Toute modification manuelle de ces fichiers sera perdue. Continuer ?</value></da
   <data name="Status_ShareSaved" xml:space="preserve"><value>Enregistré : {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Enregistrement impossible : {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Met à jour la copie importée le {0} ; les affectations que vous avez modifiées sont conservées.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Exporter un tableau de bord</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Partager un tableau de bord</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importer un tableau de bord</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Pas de changement : le changement de tableau de bord précédent n'est pas terminé.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Aucune copie de « {0} » sur ce PC à exporter.</value></data>
@@ -1275,4 +1274,8 @@ Posez ensuite une question sur AZOM dans un nouveau chat et saisissez ci-dessous
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Envoyer vers l'appareil</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>La copie du PC diffère de celle de l'appareil : cliquez pour l'envoyer</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Désactivé : cliquez pour l'activer</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Partager</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Enregistrer dans un fichier .azomdash ou publier dans le catalogue partagé</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Taille</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} libres sur {1}</value></data>
 </root>

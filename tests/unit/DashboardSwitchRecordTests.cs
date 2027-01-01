@@ -35,6 +35,18 @@ namespace UnitTests
             Assert.True(DashboardKey.NameOf(null) == null && DashboardKey.NameOf("other") == null, "no name");
         }
 
+        // A captured kind=16 value: the display's free and total bytes.
+        public static void TestReadsStorage()
+        {
+            var value = new byte[] { 0, 0xe0, 0x07, 0xb1, 0, 0, 0, 0, 0, 0x40, 0xfc, 0xb8, 0, 0, 0, 0 };
+            Assert.True(SessionPropertyPushBuilder.TryParseStorage(value, out long free, out long total), "parsed");
+            Assert.Equal(2970083328L, free, "free");
+            Assert.Equal(3103539200L, total, "total");
+            value[4] = 1;
+            Assert.True(!SessionPropertyPushBuilder.TryParseStorage(value, out _, out _), "free above total");
+            Assert.True(!SessionPropertyPushBuilder.TryParseStorage(new byte[8], out _, out _), "wrong size");
+        }
+
         public static void TestRejectsOtherRecordsAndDamage()
         {
             var other = SessionPropertyPushBuilder.BuildU64Body(SessionPropertyPushBuilder.KindDashStandbyMs, 1);

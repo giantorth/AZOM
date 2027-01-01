@@ -14,12 +14,13 @@ namespace Azom.UI
         /// (it divides by 9.8).</summary>
         public static double PitHouseKg(double newtons) => newtons / 9.8;
 
-        /// <summary>A download size for the update banners: B, KB or MB.</summary>
+        /// <summary>A size as B, KB, MB or GB.</summary>
         public static string FormatBytes(long bytes)
         {
             if (bytes < 1024) return bytes + " B";
             if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("F0") + " KB";
-            return (bytes / (1024.0 * 1024)).ToString("F1") + " MB";
+            if (bytes < 1024L * 1024 * 1024) return (bytes / (1024.0 * 1024)).ToString("F1") + " MB";
+            return (bytes / (1024.0 * 1024 * 1024)).ToString("F2") + " GB";
         }
 
         public static double Clamp(double value, double min, double max)

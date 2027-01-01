@@ -115,9 +115,8 @@ namespace Azom.Telemetry
         internal int DeviceLogPayloads => System.Threading.Interlocked.CompareExchange(ref _deviceLogPayloadsReceived, 0, 0);
 
         /// <summary>Whether the device-log pull is on. Gates BOTH directions —
-        /// with it off the inbound reassembler must not run either, or the
-        /// plugin still buffers + scans every catalog-session chunk and still
-        /// files device log text into bug-report bundles.</summary>
+        /// with it off, log payloads that still arrive must not be filed into
+        /// bug-report bundles.</summary>
         internal static bool DeviceLogPullEnabled
             => AzomPlugin.Instance?.Settings?.EnableDeviceLogPull == true;
 
@@ -135,7 +134,6 @@ namespace Azom.Telemetry
                             && WheelModelInfoProvider?.Invoke()?.MultiDialKnobOrder != null;
             // Likewise its stored standby time (kind=10) and brightness (kind=1).
             bool wantScreen = _displayStandby.HasWanted || _displayBrightness.HasWanted;
-            if (!wantLog && !wantDial && !wantScreen) return;
             _ffScratch.Clear();
             _ffStream.Append(session, seq, chunkPayload, crcValid, _ffScratch);
             for (int i = 0; i < _ffScratch.Count; i++)
@@ -146,6 +144,9 @@ namespace Azom.Telemetry
                 if (wantLog && rec.Kind == SessionPropertyPushBuilder.KindDeviceLogRequest
                     && rec.Value.Length > 4)
                     OnDeviceLogPayload(rec.Session, rec.Value);
+                else if (rec.Kind == SessionPropertyPushBuilder.KindStorage
+                    && SessionPropertyPushBuilder.TryParseStorage(rec.Value, out long free, out long total))
+                    _displayStorage = Tuple.Create(free, total);
                 else if (wantDial && rec.Kind == SessionPropertyPushBuilder.MultiDialLabelsKind
                     && SessionPropertyPushBuilder.TryParseMultiDialLabels(rec.Value, out var labels))
                     MultiDialLabelsReceived?.Invoke(labels);
@@ -157,6 +158,11 @@ namespace Azom.Telemetry
                     _displayBrightness.OnReported((int)Math.Min(BitConverter.ToUInt32(rec.Value, 0), 100u));
             }
         }
+
+        private volatile Tuple<long, long>? _displayStorage;
+
+        /// <summary>The display's free and total storage in bytes; null until it reports them.</summary>
+        internal Tuple<long, long>? DisplayStorage => _displayStorage;
 
         /// <summary>Wheel-reported multi-mode dial label table (b2h kind=18).
         /// Serial read thread — handlers must not send from it. Assigned (not
@@ -219,6 +225,7 @@ namespace Azom.Telemetry
         internal void ResetDeviceLogPull()
         {
             _ffStream.Clear();
+            _displayStorage = null;
             _displayStandby.SessionReset();
             _displayBrightness.SessionReset();
             _deviceLogDecodeFailLogged = false;

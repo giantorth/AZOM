@@ -474,7 +474,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>No se pueden obtener los bytes sin procesar de «{0}»; seleccione un archivo local en su lugar.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Carga en cola: enviando «{0}» al volante…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Carga no iniciada: el volante no está conectado o aún no hay sesión de gestión.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Carga completada (estado 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Carga completada</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Carga detenida al {0} % (estado 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Cancelando la carga…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Carga cancelada al {0} %</value></data>
@@ -1013,7 +1013,6 @@ Se perderán los cambios manuales en esos archivos. ¿Continuar?</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Reescalar efectos</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Reinicia SimHub para terminar el cambio de versión de AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x está en ejecución</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Guardar el panel seleccionado, sus imágenes y sus asignaciones de canales en un único archivo .azomdash</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importar un panel .azomdash o .mzdash, o convertir un .djson de SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTAR</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>GUARDAR…</value></data>
@@ -1069,7 +1068,7 @@ Se perderán los cambios manuales en esos archivos. ¿Continuar?</value></data>
   <data name="Status_ShareSaved" xml:space="preserve"><value>Guardado: {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>No se pudo guardar: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Actualiza la copia importada el {0}; se conservan las asignaciones que usted cambió.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Exportar panel</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Compartir panel</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importar panel</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>No se cambió: el cambio de panel anterior aún no ha terminado.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No hay una copia de «{0}» en este PC para exportar.</value></data>
@@ -1280,4 +1279,8 @@ Después pregunta por AZOM en un chat nuevo e introduce abajo el código que te 
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Subir al dispositivo</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>La copia del PC es distinta de la del dispositivo: haz clic para subirla</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Desactivado: haz clic para activarlo</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Compartir</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Guardar como archivo .azomdash o publicar en el catálogo compartido</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} libres de {1}</value></data>
 </root>

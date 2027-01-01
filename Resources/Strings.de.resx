@@ -469,7 +469,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Rohdaten für „{0}“ können nicht aufgelöst werden – wählen Sie stattdessen eine lokale Datei.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Upload in Warteschlange – „{0}“ wird an das Lenkrad gesendet…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Upload nicht gestartet – Lenkrad nicht verbunden oder noch keine Verwaltungssitzung.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Upload abgeschlossen (Status 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Upload abgeschlossen</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Upload bei {0} % gestoppt (Status 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Upload wird abgebrochen…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Upload bei {0} % abgebrochen</value></data>
@@ -1008,7 +1008,6 @@ Manuelle Änderungen an diesen Dateien gehen verloren. Fortfahren?</value></data
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Effekte neu skalieren</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Starten Sie SimHub neu, um den Wechsel der AZOM-Version abzuschließen.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x läuft</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Das gewählte Dashboard samt Bildern und Kanal-Zuordnungen als eine .azomdash-Datei speichern</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Ein .azomdash- oder .mzdash-Dashboard importieren oder ein SimHub-.djson umwandeln</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTIEREN</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SPEICHERN…</value></data>
@@ -1064,7 +1063,7 @@ Manuelle Änderungen an diesen Dateien gehen verloren. Fortfahren?</value></data
   <data name="Status_ShareSaved" xml:space="preserve"><value>Gespeichert: {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Speichern fehlgeschlagen: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Aktualisiert die am {0} importierte Kopie; von Ihnen geänderte Zuordnungen bleiben erhalten.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Dashboard exportieren</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Dashboard teilen</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Dashboard importieren</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nicht gewechselt: Der letzte Dashboard-Wechsel läuft noch.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Keine Kopie von „{0}“ auf diesem PC zum Exportieren.</value></data>
@@ -1275,4 +1274,8 @@ Frag dann in einem neuen Chat etwas zu AZOM und gib den angezeigten Code unten e
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Auf das Gerät hochladen</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>Die PC-Kopie weicht von der auf dem Gerät ab: zum Hochladen klicken</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Deaktiviert: zum Aktivieren klicken</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Teilen</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Als .azomdash-Datei speichern oder im gemeinsamen Katalog veröffentlichen</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Größe</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} von {1} frei</value></data>
 </root>

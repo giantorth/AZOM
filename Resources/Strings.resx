@@ -547,7 +547,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Cannot resolve raw bytes for "{0}" — pick a local file instead.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Upload queued — pushing "{0}" to the wheel…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Upload not started — wheel not connected or no management session yet.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Upload complete (status 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Upload complete</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Upload stopped at {0}% (status 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Cancelling upload…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Upload cancelled at {0}%</value></data>
@@ -1015,7 +1015,6 @@ Any manual edits to those files will be lost. Continue?</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Rescale Effects</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Restart SimHub to finish switching AZOM versions.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x is running</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Save the selected dashboard, its images and its channel mappings as one .azomdash file</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Import a .azomdash or .mzdash dashboard, or convert a SimHub .djson</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORT</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SAVE…</value></data>
@@ -1071,7 +1070,7 @@ Any manual edits to those files will be lost. Continue?</value></data>
   <data name="Status_ShareSaved" xml:space="preserve"><value>Saved {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Couldn't save: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Updates the copy imported {0}; mappings you changed are kept.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Export Dashboard</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Share Dashboard</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Import Dashboard</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Not switched: the last dashboard switch is still finishing.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>No copy of "{0}" on this PC to export.</value></data>
@@ -1282,4 +1281,8 @@ Then ask about AZOM in a new chat and enter the code it shows you below. Request
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Upload to the device</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>The PC copy differs from the one on the device: click to upload it</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Disabled: click to enable</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Save as a .azomdash file or publish to the shared catalog</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} free of {1}</value></data>
 </root>

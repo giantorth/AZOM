@@ -472,7 +472,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Impossibile risolvere i byte grezzi per «{0}» — scegli invece un file locale.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Caricamento in coda — invio di «{0}» al volante…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Caricamento non avviato — volante non connesso o nessuna sessione di gestione.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Caricamento completato (stato 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Caricamento completato</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Caricamento interrotto al {0}% (stato 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Annullamento del caricamento…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Caricamento annullato al {0}%</value></data>
@@ -1011,7 +1011,6 @@ Eventuali modifiche manuali a quei file andranno perse. Continuare?</value></dat
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Riscala effetti</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Riavvia SimHub per completare il cambio di versione di AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x è in esecuzione</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Salva il cruscotto selezionato, le sue immagini e le mappature canali in un unico file .azomdash</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Importa un cruscotto .azomdash o .mzdash, oppure converti un .djson di SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>IMPORTA</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>SALVA…</value></data>
@@ -1067,7 +1066,7 @@ Eventuali modifiche manuali a quei file andranno perse. Continuare?</value></dat
   <data name="Status_ShareSaved" xml:space="preserve"><value>Salvato: {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Impossibile salvare: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Aggiorna la copia importata il {0}; le mappature che hai modificato vengono mantenute.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Esporta cruscotto</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Condividi cruscotto</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Importa cruscotto</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Nessun cambio: il cambio di cruscotto precedente è ancora in corso.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Nessuna copia di «{0}» su questo PC da esportare.</value></data>
@@ -1278,4 +1277,8 @@ Poi chiedi qualcosa su AZOM in una nuova chat e inserisci qui sotto il codice ch
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Carica sul dispositivo</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>La copia sul PC è diversa da quella sul dispositivo: fai clic per caricarla</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Disattivata: fai clic per attivarla</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Condividi</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Salva come file .azomdash o pubblica nel catalogo condiviso</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Dimensione</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} liberi su {1}</value></data>
 </root>

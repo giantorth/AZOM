@@ -469,7 +469,7 @@
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Không thể lấy dữ liệu byte cho "{0}" — hãy chọn một tệp cục bộ.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Đã đưa tải lên vào hàng đợi — đang gửi "{0}" đến vô-lăng…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Chưa bắt đầu tải lên — vô-lăng chưa kết nối hoặc chưa có phiên quản lý.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Tải lên hoàn tất (trạng thái 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Tải lên hoàn tất</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Đã dừng tải lên ở {0}% (trạng thái 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Đang hủy tải lên…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Đã hủy tải lên ở {0}%</value></data>
@@ -1008,7 +1008,6 @@ Mọi chỉnh sửa thủ công trong các tệp đó sẽ bị mất. Tiếp t�
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Điều chỉnh tỷ lệ hiệu ứng</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Khởi động lại SimHub để hoàn tất việc chuyển phiên bản AZOM.</value></data>
   <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x đang chạy</value></data>
-  <data name="Tooltip_ExportDashboard" xml:space="preserve"><value>Lưu bảng điều khiển đã chọn, hình ảnh và ánh xạ kênh của nó thành một tệp .azomdash</value></data>
   <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Nhập bảng điều khiển .azomdash hoặc .mzdash, hoặc chuyển đổi .djson của SimHub</value></data>
   <data name="Button_ShareImport" xml:space="preserve"><value>NHẬP</value></data>
   <data name="Button_ShareSave" xml:space="preserve"><value>LƯU…</value></data>
@@ -1064,7 +1063,7 @@ Mọi chỉnh sửa thủ công trong các tệp đó sẽ bị mất. Tiếp t�
   <data name="Status_ShareSaved" xml:space="preserve"><value>Đã lưu {0}</value></data>
   <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Không thể lưu: {0}</value></data>
   <data name="Status_ShareUpdate" xml:space="preserve"><value>Cập nhật bản đã nhập lúc {0}; các ánh xạ bạn đã thay đổi được giữ lại.</value></data>
-  <data name="Title_ShareExport" xml:space="preserve"><value>Xuất bảng điều khiển</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Chia sẻ bảng điều khiển</value></data>
   <data name="Title_ShareImport" xml:space="preserve"><value>Nhập bảng điều khiển</value></data>
   <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Chưa chuyển: lần chuyển bảng điều khiển trước vẫn chưa xong.</value></data>
   <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>Không có bản sao của "{0}" trên máy này để xuất.</value></data>
@@ -1275,4 +1274,8 @@ Sau đó hỏi về AZOM trong một cuộc trò chuyện mới và nhập mã �
   <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Tải lên thiết bị</value></data>
   <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>Bản trên PC khác với bản trên thiết bị: nhấp để tải lên</value></data>
   <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Đã tắt: nhấp để bật</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Chia sẻ</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Lưu thành tệp .azomdash hoặc xuất bản lên danh mục chia sẻ</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Kích thước</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>Còn trống {0} / {1}</value></data>
 </root>

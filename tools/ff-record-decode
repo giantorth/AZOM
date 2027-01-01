@@ -51,7 +51,7 @@ KIND_NAMES = {
     11: "init_catalog_b",
     14: "device_log (request h2b / payload b2h)",
     15: "device_log_receipt",
-    16: "wheel_init_b",
+    16: "display_storage",
 }
 
 # A backward seq step at least this large reads as the device restarting its

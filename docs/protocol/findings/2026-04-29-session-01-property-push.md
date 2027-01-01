@@ -105,7 +105,7 @@ entirely different record formats.
 | 9      | LED color report | 25B: `[00] [addr] [...0A...] [hex_color_UTF16]` | Wheel reports current LED color as hex string (e.g. "#64d90a"). Different format from h2b |
 | 10     | standby echo | varies | Single occurrence per session |
 | 14     | **device log payload** | 4B reserved + zlib, multi-chunk | `[count u32 BE]` + `count × ([byteLen u32 BE][UTF-16BE])` — the display's MOZADash log, answering the h2b kind=14 request. **SOLVED 2026-08-07**, was guessed as "dashboard state" |
-| 16     | address report | 16B: two `[addr:u32] [0:u32]` pairs | Wheel-only. 4 records per session |
+| 16     | display storage | 16B: `[free:u64 LE] [total:u64 LE]` | Wheel-only, every ~10 s. See [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md) § kind=16 |
 
 ### ~~Periodic heartbeat pattern~~ — SUPERSEDED 2026-08-07
 
