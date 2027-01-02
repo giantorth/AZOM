@@ -103,6 +103,8 @@ namespace Azom
         // to re-ACK on the new instance — which is unreliable on the reused
         // wire and would otherwise leave tabs hidden until SimHub restarts.
         private static DeviceDetectionState? s_persistentDetectionState;
+        // The data that went with it (MozaData.CarryIdentityFrom).
+        private static MozaData? s_persistentData;
 
         private MozaSerialConnection _connection = null!;
         private MozaData _data = null!;
@@ -233,7 +235,8 @@ namespace Azom
         private int _torqueRepliesAtPoll = -1;
         private long _torquePollSentAt;
 
-        // The Status-tab wheelbase row's torque graph spans the minute its traffic graph does.
+        // The Status-tab wheelbase row's graphs all span the minute its traffic graph does.
+        internal const int StatusTempSamples = DeviceTrafficSamples;
         internal const int StatusTorqueSamples = DeviceTrafficSamples * TempHistoryIntervalMs / TorqueHistoryIntervalMs;
 
         // Game-start edge latch for the per-session torque peak (AzomPlugin.MaxTorque).

@@ -1349,5 +1349,9 @@ namespace Azom.Resources
         public static string Button_UseProfile => Get("Button_UseProfile");
         public static string Label_SelectedGame => Get("Label_SelectedGame");
         public static string Dialog_UseOtherGame => Get("Dialog_UseOtherGame");
+        public static string Label_Traffic => Get("Label_Traffic");
+        public static string Label_Motor => Get("Label_Motor");
+        public static string Label_Dash => Get("Label_Dash");
+        public static string DeviceStatus_DisplayFmt => Get("DeviceStatus_DisplayFmt");
     }
 }

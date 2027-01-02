@@ -1284,4 +1284,8 @@ Arf woof AZOM grr bark awoo ruff yap bork. Yip AZOM woof barff.</value></data>
   <data name="Button_UseProfile" xml:space="preserve"><value>Fetch</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>Chosen ball</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" is for {1}, but {2} is the chosen ball. SimHub will drop it the next time it sniffs a woof for {2}. Fetch anyway?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Yip!</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Arf!!</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Yowl!</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Woof {0}!</value></data>
 </root>

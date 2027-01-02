@@ -1283,4 +1283,8 @@ chatgpt.com: προσθέστε έναν προσαρμοσμένο διακομ
   <data name="Button_UseProfile" xml:space="preserve"><value>Χρήση</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>Επιλεγμένο παιχνίδι</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>Το «{0}» είναι για {1}, αλλά στο SimHub είναι επιλεγμένο: {2}. Το SimHub θα το αλλάξει την επόμενη φορά που θα επιλέξει προφίλ για {2}. Να χρησιμοποιηθεί ούτως ή άλλως;</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Κίνηση</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Μοτέρ</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Ταμπλό</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Οθόνη {0}</value></data>
 </root>

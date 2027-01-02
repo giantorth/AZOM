@@ -1283,4 +1283,8 @@ chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบก�
   <data name="Button_UseProfile" xml:space="preserve"><value>ใช้</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>เกมที่เลือก</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" เป็นโปรไฟล์สำหรับ {1} แต่ใน SimHub เลือก {2} อยู่ SimHub จะเปลี่ยนไปใช้โปรไฟล์อื่นเมื่อเลือกโปรไฟล์สำหรับ {2} ครั้งถัดไป ต้องการใช้ต่อหรือไม่</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>การรับส่งข้อมูล</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>มอเตอร์</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>แดช</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>หน้าจอ {0}</value></data>
 </root>

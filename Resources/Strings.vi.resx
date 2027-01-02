@@ -1284,4 +1284,8 @@ Sau đó hỏi về AZOM trong một cuộc trò chuyện mới và nhập mã �
   <data name="Button_UseProfile" xml:space="preserve"><value>Dùng</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>Trò chơi đang chọn</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" dành cho {1}, nhưng SimHub đang chọn {2}. SimHub sẽ đổi sang hồ sơ khác vào lần tới khi chọn hồ sơ cho {2}. Vẫn dùng?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Lưu lượng</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Động cơ</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Bảng</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Màn hình {0}</value></data>
 </root>

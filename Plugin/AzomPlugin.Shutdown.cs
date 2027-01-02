@@ -101,6 +101,7 @@ namespace Azom
                 // disposed manager.
                 DetectionState.ClearOwners();
                 s_persistentDetectionState = DetectionState;
+                s_persistentData = _data;
             }
             else
             {
@@ -140,6 +141,7 @@ namespace Azom
                 // Wire is gone — discard the captured detection bag too so the
                 // next Init re-probes against whatever's actually attached.
                 s_persistentDetectionState = null;
+                s_persistentData = null;
             }
             else
             {
@@ -407,6 +409,7 @@ namespace Azom
             }
             catch { }
             s_persistentDetectionState = null;
+            s_persistentData = null;
             // Stop the persistent CoAP stub on full process exit so its child
             // process (and the registry redirect) don't outlive SimHub.
             // TryStop bounds the call at 1.5 s — well inside the ~2 s

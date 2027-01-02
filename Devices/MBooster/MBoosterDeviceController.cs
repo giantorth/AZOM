@@ -1954,7 +1954,7 @@ namespace Azom.Devices.MBooster
             lock (_calibLock) _deviceCalib.Clear();
             // A different physical pedal may occupy a chain slot after
             // reconnect. Do not combine cached and freshly read serial halves.
-            lock (_unitIdentity) _unitIdentity.Clear();
+            lock (_unitIdentity) { _unitIdentity.Clear(); _unitFirmware.Clear(); }
             _serialPartA = _serialPartB = "";
             // Re-probe proven chained ids on the next connect — their answers
             // are what the role map needs, and _deviceCalib was just cleared.
@@ -2105,6 +2105,7 @@ namespace Azom.Devices.MBooster
                     }
                     break;
                 case "mbooster-device-type":
+                    StoreUnitFirmware(HostDeviceId, r.ArrayValue);
                     MozaLog.Debug($"[AZOM/mBooster] {ShortIdentity(Identity)} device-type=[{ToHex(r.ArrayValue)}]");
                     break;
                 case MBoosterPedalTheta.Throttle:
@@ -3104,8 +3105,25 @@ namespace Azom.Devices.MBooster
         // stay the host's.
         private readonly Dictionary<byte, string[]> _unitIdentity = new Dictionary<byte, string[]>();
 
+        // Each unit's group-0x04 reply, the host's included; under _unitIdentity's lock.
+        private readonly Dictionary<byte, byte[]> _unitFirmware = new Dictionary<byte, byte[]>();
+
+        private void StoreUnitFirmware(byte dev, byte[]? bytes)
+        {
+            if (bytes == null || bytes.Length < 4) return;
+            lock (_unitIdentity) _unitFirmware[dev] = (byte[])bytes.Clone();
+        }
+
+        /// <summary>A unit's firmware version; "unknown" until it reports one.</summary>
+        public string FirmwareVersionText(byte dev)
+        {
+            lock (_unitIdentity)
+                return MozaData.FormatFwVersion(_unitFirmware.TryGetValue(dev, out var v) ? v : null);
+        }
+
         private void StoreUnitIdentity(byte dev, string name, byte[]? bytes)
         {
+            if (name == "mbooster-device-type") StoreUnitFirmware(dev, bytes);
             int idx = name == "mbooster-serial-a" ? 0 : name == "mbooster-serial-b" ? 1 : name == "mbooster-model-name" ? 2 : -1;
             if (idx < 0) return;
             string text = MozaData.ParseNullTerminatedString(bytes ?? Array.Empty<byte>());

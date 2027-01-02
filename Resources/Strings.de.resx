@@ -1284,4 +1284,8 @@ Frag dann in einem neuen Chat etwas zu AZOM und gib den angezeigten Code unten e
   <data name="Button_UseProfile" xml:space="preserve"><value>Verwenden</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>Ausgewähltes Spiel</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>„{0}“ ist für {1}, in SimHub ist aber {2} ausgewählt. SimHub wechselt wieder davon weg, sobald es das nächste Mal ein Profil für {2} auswählt. Trotzdem verwenden?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Datenverkehr</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Motor</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Dash</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Display {0}</value></data>
 </root>

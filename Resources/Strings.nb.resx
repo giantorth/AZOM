@@ -1289,4 +1289,8 @@ Spør deretter om AZOM i en ny chat og skriv inn koden du får, nedenfor. Foresp
   <data name="Button_UseProfile" xml:space="preserve"><value>Bruk</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>Valgt spill</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>«{0}» er for {1}, men {2} er valgt i SimHub. SimHub bytter bort fra den neste gang det velger en profil for {2}. Bruke den likevel?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Trafikk</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Motor</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Dash</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Skjerm {0}</value></data>
 </root>

@@ -38,6 +38,8 @@ namespace MozaControls
             row.Children.Add(_dot);
             row.Children.Add(_text);
             Child = row;
+            // The default look never raises a change.
+            Apply();
         }
 
         public static readonly DependencyProperty TextProperty =

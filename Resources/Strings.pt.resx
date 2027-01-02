@@ -1283,4 +1283,8 @@ Depois pergunte sobre o AZOM em um novo chat e digite abaixo o código que ele m
   <data name="Button_UseProfile" xml:space="preserve"><value>Usar</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>Jogo selecionado</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" é para {1}, mas {2} está selecionado no SimHub. O SimHub vai trocá-lo na próxima vez que escolher um perfil para {2}. Usar mesmo assim?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Tráfego</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Motor</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Painel</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Tela {0}</value></data>
 </root>

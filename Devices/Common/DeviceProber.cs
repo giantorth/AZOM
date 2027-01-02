@@ -293,7 +293,8 @@ namespace Azom.Devices
             return list.ToArray();
         }
 
-        internal static readonly string[] HandbrakeSettingsReadCommands = PeripheralSettingTable.Handbrake.ReadCommands;
+        internal static readonly string[] HandbrakeSettingsReadCommands = PeripheralSettingTable.Handbrake.ReadCommands
+            .Concat(new[] { "handbrake-device-type" }).ToArray();
 
         // Per-model settings read once a relayed shifter's model is resolved (the
         // standalone lane reads its own per-model list via StandalonePeripheralDescriptor).
@@ -301,11 +302,12 @@ namespace Azom.Devices
         internal static readonly string[] HgpSettingsReadCommands = new[]
         {
             "shifter-direction", "shifter-paddle-sync", "shifter-hid-mode", "shifter-apply-mode",
+            "shifter-device-type",
         };
         internal static readonly string[] SgpSettingsReadCommands = new[]
         {
             "shifter-direction", "shifter-paddle-sync", "shifter-hid-mode", "shifter-apply-mode",
-            "shifter-brightness", "shifter-colors",
+            "shifter-brightness", "shifter-colors", "shifter-device-type",
         };
 
         // FCS: identity + every stored 0x4E setting + rod type (Pit House's connect sweep).
@@ -470,6 +472,7 @@ namespace Azom.Devices
             Reads = HandbrakeSettingsReadCommands,
             OnDetected = p =>
             {
+                p._data.HandbrakeFwVersion = null;
                 p._plugin.DeviceProfiles?.BeginFirstRead(DeviceProfileKind.Handbrake);
                 p._plugin.HardwareApplier.ApplyHandbrakeToHardware();
             },
@@ -506,7 +509,11 @@ namespace Azom.Devices
             Detected = d => d.HgpDetected, SetDetected = d => d.HgpDetected = true,
             Owner = d => d.HgpOwner, SetOwner = (d, o) => d.HgpOwner = o,
             Reads = HgpSettingsReadCommands,
-            OnDetected = p => p._plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Hgp),
+            OnDetected = p =>
+            {
+                p._data.ShifterHgp.FwVersion = null;
+                p._plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Hgp);
+            },
         };
 
         private static readonly PeripheralKind Sgp = new PeripheralKind
@@ -515,7 +522,11 @@ namespace Azom.Devices
             Detected = d => d.SgpDetected, SetDetected = d => d.SgpDetected = true,
             Owner = d => d.SgpOwner, SetOwner = (d, o) => d.SgpOwner = o,
             Reads = SgpSettingsReadCommands,
-            OnDetected = p => p._plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Sgp),
+            OnDetected = p =>
+            {
+                p._data.ShifterSgp.FwVersion = null;
+                p._plugin.HardwareApplier.ArmShifterConnectApply(ShifterModelKind.Sgp);
+            },
         };
 
         private static readonly PeripheralKind Fcs = new PeripheralKind
@@ -1724,7 +1735,7 @@ namespace Azom.Devices
                     var relayDt = _data.RelayShifterDeviceType;
                     if (relayDt.Length > 0)
                         MozaLog.Info($"[AZOM] Shifter device-type reply = [{System.BitConverter.ToString(relayDt)}] " +
-                            "(relayed lane; identical on HGP and SGP, evidence only)");
+                            "(firmware version; doesn't tell HGP from SGP)");
                     break;
 
                 case "hub-port2-loss":

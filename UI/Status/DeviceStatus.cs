@@ -235,7 +235,7 @@ namespace Azom.UI
     }
 
     /// <summary>
-    /// The wheelbase row's live readouts: motor temperature, and torque over the
+    /// The wheelbase row's live readouts: motor temperature and torque, over the
     /// same minute as the row's traffic graph. Kept out of row equality and
     /// copied in place, as <see cref="DeviceStatusTraffic"/> is.
     /// </summary>
@@ -335,6 +335,9 @@ namespace Azom.UI
         public string Key { get; }
         public string Name { get; }
         public string Detail { get; }
+        /// <summary>Firmware of the device's screen, which runs its own; empty elsewhere.</summary>
+        public string DisplayDetail { get; }
+        public bool HasDisplayDetail => DisplayDetail.Length != 0;
         public DeviceStatusState State { get; }
         public string StateText { get; }
         public IReadOnlyList<string> Messages { get; }
@@ -347,6 +350,8 @@ namespace Azom.UI
         public int Depth { get; }
         /// <summary>The last child of its parent (the tree connector stops at this row).</summary>
         public bool IsLastChild { get; }
+        /// <summary>Rows follow that hang off this one (the connector leaves its picture).</summary>
+        public bool HasChildren { get; }
         /// <summary>Product render key (<see cref="DeviceThumbnails"/>); empty when none ships.</summary>
         public string ThumbnailKey { get; }
 
@@ -387,14 +392,20 @@ namespace Azom.UI
         public bool CanAdd => State == DeviceStatusState.NotAdded && Identity.Kind != DeviceIdentityKind.None
             && !SimHubInstanceId.HasValue;
         public bool CanOpenDevice => SimHubInstanceId.HasValue;
-        public bool HasDetail => Detail.Length != 0;
+        /// <summary>The state in words; empty where the dot says it all.</summary>
+        public string ShownState => State == DeviceStatusState.Ready || State == DeviceStatusState.Offline ? "" : StateText;
+        /// <summary><see cref="Detail"/> as it follows <see cref="ShownState"/> on the row's second line.</summary>
+        public string DetailAfterState => Detail.Length != 0 && ShownState.Length != 0 ? " · " + Detail : Detail;
+        public bool HasSecondLine => Detail.Length != 0 || ShownState.Length != 0;
         public bool HasMessages => Messages.Count != 0;
         public bool IsChild => Depth > 0;
         // DeviceStatusRowTemplate's connector column: each level's picture slot
         // (54 px) sits 43 px right of its parent's, and the column ends 4 px short
         // of it (the child row's left padding), so the stem 12 px in from its end
         // drops from the middle of the parent's slot.
-        public double IndentWidth => Depth == 0 ? 0 : 6 + 43 * Depth;
+        public double IndentWidth => Depth == 0 ? 0 : 6 + Inset;
+        /// <summary>How much narrower than a top-level row the indent leaves this one.</summary>
+        public double Inset => 43 * Depth;
 
         /// <summary>The row's plugin tab exists and is showing.</summary>
         public bool CanOpenSettings { get; set; }
@@ -406,7 +417,7 @@ namespace Azom.UI
             IReadOnlyList<string> messages, DeviceIdentity identity, DeviceStatusTab tab, Guid? simHubInstanceId = null,
             int depth = 0, bool isLastChild = false, string? thumbnailKey = null, DeviceStatusTraffic? traffic = null,
             DeviceStatusBaseTelemetry? baseTelemetry = null, IReadOnlyList<string>? dashboards = null,
-            DeviceStatusDashboard? dashboard = null)
+            DeviceStatusDashboard? dashboard = null, bool hasChildren = false, string? displayDetail = null)
         {
             Key = key ?? "";
             Name = name ?? "";
@@ -419,6 +430,8 @@ namespace Azom.UI
             SimHubInstanceId = simHubInstanceId;
             Depth = depth;
             IsLastChild = isLastChild;
+            HasChildren = hasChildren;
+            DisplayDetail = displayDetail ?? "";
             ThumbnailKey = thumbnailKey ?? "";
             Traffic = traffic ?? new DeviceStatusTraffic();
             BaseTelemetry = baseTelemetry ?? new DeviceStatusBaseTelemetry();
@@ -448,6 +461,7 @@ namespace Azom.UI
             if (!(string.Equals(Key, other.Key, StringComparison.Ordinal)
                   && string.Equals(Name, other.Name, StringComparison.Ordinal)
                   && string.Equals(Detail, other.Detail, StringComparison.Ordinal)
+                  && string.Equals(DisplayDetail, other.DisplayDetail, StringComparison.Ordinal)
                   && State == other.State
                   && string.Equals(StateText, other.StateText, StringComparison.Ordinal)
                   && Identity.Equals(other.Identity)
@@ -455,6 +469,7 @@ namespace Azom.UI
                   && SimHubInstanceId == other.SimHubInstanceId
                   && Depth == other.Depth
                   && IsLastChild == other.IsLastChild
+                  && HasChildren == other.HasChildren
                   && string.Equals(ThumbnailKey, other.ThumbnailKey, StringComparison.Ordinal)
                   && CanOpenSettings == other.CanOpenSettings
                   && SameTexts(Messages, other.Messages)

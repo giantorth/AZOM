@@ -85,6 +85,10 @@ leaves the pipe undecided and the probe running, rather than guessing.
 
 ### Group `0x04` device-type — does NOT discriminate
 
+The reply is the firmware version in the usual group-`0x04` order (`01 02 08 01` = 1.2.1.8). AZOM
+reads it with the settings, on a shifter's own USB pipe (at `0x12`) too; no reply from there has
+been captured yet.
+
 Request `7e 00 04 1a`, reply `84 a1 01 02 08 01` — **the same on both models**:
 
 | Device | dev-type (`01 02 [DT_2] [DT_3]`) | Source |

@@ -67,6 +67,7 @@ namespace Azom.UI
             public DeviceStatusBaseTelemetry? BaseTelemetryView;
             public IReadOnlyList<string>? Dashboards;
             public DeviceStatusDashboard? DashboardView;
+            public string? DisplayDetail;
 
             public Draft(string key, string name, MozaDeviceCategory category, string? coverKey = null)
             {
@@ -87,7 +88,7 @@ namespace Azom.UI
                 if (state > State) State = state;
             }
 
-            public DeviceStatusRow Freeze(int depth, bool isLastChild)
+            public DeviceStatusRow Freeze(int depth, bool isLastChild, bool hasChildren)
             {
                 var parts = new List<string>(DetailParts.Count + 2);
                 if (!string.IsNullOrEmpty(Route)) parts.Add(Route!);
@@ -96,7 +97,7 @@ namespace Azom.UI
                 return new DeviceStatusRow(Key, Name, string.Join(Separator, parts), State, StateText(State),
                     Messages.ToArray(), Identity, Tab, SimHubInstance, depth, isLastChild,
                     Art ?? DeviceThumbnails.KeyFor(Identity), TrafficView, BaseTelemetryView,
-                    Dashboards, DashboardView);
+                    Dashboards, DashboardView, hasChildren, DisplayDetail);
             }
         }
 
@@ -186,6 +187,8 @@ namespace Azom.UI
                     BusId = MozaProtocol.DeviceWheel,
                 };
                 r.Detail(Firmware(data.WheelFwVersionText));
+                if (plugin.WheelModelInfo?.HasDisplay != false)
+                    r.DisplayDetail = DisplayFirmware(data.WheelDisplay);
                 // An old-protocol wheel may never report a model; that is final, not pending.
                 if (model.Length == 0 && d.NewWheelDetected) r.Raise(DeviceStatusState.Identifying);
                 if (plugin.Settings?.MultipleWheelsPerModel == true && model.Length != 0)
@@ -209,6 +212,7 @@ namespace Azom.UI
                     Identity = new DeviceIdentity(cm1 ? DeviceIdentityKind.DashCm1 : DeviceIdentityKind.DashCm2),
                     Pipe = usb ? plugin.DashboardConnection : plugin.Connection,
                     BusId = MozaProtocol.DeviceDash,
+                    DisplayDetail = cm1 ? null : DisplayFirmware(data.DashDisplay),
                 });
             }
 
@@ -219,7 +223,7 @@ namespace Azom.UI
                     Pipe = d.PedalsOwner?.Connection,
                     BusId = MozaProtocol.DevicePedals,
                     Art = DeviceThumbnails.KeyForPedals(plugin.PedalsModelName),
-                });
+                }.Detail(Firmware(data.PedalsFwVersionText)));
 
             if (d.HandbrakeDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Handbrake, Strings.TabHeader_Handbrake, MozaDeviceCategory.Handbrake)
@@ -228,7 +232,7 @@ namespace Azom.UI
                     Pipe = d.HandbrakeOwner?.Connection,
                     BusId = MozaProtocol.DeviceHandbrake,
                     Art = DeviceThumbnails.Handbrake,
-                });
+                }.Detail(Firmware(data.HandbrakeFwVersionText)));
 
             if (d.HgpDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Hgp, Strings.TabHeader_ShifterHgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: false))
@@ -237,7 +241,7 @@ namespace Azom.UI
                     Pipe = d.HgpOwner?.Connection,
                     BusId = MozaProtocol.DeviceHPattern,
                     Art = DeviceThumbnails.ShifterHgp,
-                });
+                }.Detail(Firmware(data.ShifterHgp.FwVersionText)));
 
             if (d.SgpDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Sgp, Strings.TabHeader_ShifterSgp, MozaDeviceCategory.Shifter, ShifterCoverKey(sgp: true))
@@ -246,7 +250,7 @@ namespace Azom.UI
                     Pipe = d.SgpOwner?.Connection,
                     BusId = MozaProtocol.DeviceHPattern,
                     Art = DeviceThumbnails.ShifterSgp,
-                });
+                }.Detail(Firmware(data.ShifterSgp.FwVersionText)));
 
             var ab9 = plugin.Ab9Manager?.Connection;
             if (d.Ab9Detected || ab9?.IsConnected == true)
@@ -283,6 +287,7 @@ namespace Azom.UI
                     r.Detail(PedalRoleName(c, units[0].axis, settings));
                     if (detected > 1)
                         r.Detail(AzomPlugin.ScreenId(MBoosterDeviceController.ShortIdentity(c.Identity)));
+                    r.Detail(Firmware(c.FirmwareVersionText(units[0].dev)));
                     if (!c.IsConnected) r.Raise(DeviceStatusState.NotConnected);
                     rows.Add(r);
                     // Routed: the pedal id plus each chained unit proven on that
@@ -323,12 +328,14 @@ namespace Azom.UI
 
             if (d.FcsDetected)
                 rows.Add(new Draft(DeviceStatusKeys.Fcs, WithoutBrand(DeviceDefinitionDeployer.FcsDeviceName), MozaDeviceCategory.Fcs)
-                    { Identity = new DeviceIdentity(DeviceIdentityKind.Fcs), Pipe = d.FcsOwner?.Connection });
+                    { Identity = new DeviceIdentity(DeviceIdentityKind.Fcs), Pipe = d.FcsOwner?.Connection }
+                    .Detail(Firmware(data.Fcs.FwVersionText)));
 
             // Presence, not connection: the lane only opens the port while motion runs.
             if (plugin.IsMotionPresent)
                 rows.Add(new Draft(DeviceStatusKeys.Motion, "Motion Controller", MozaDeviceCategory.Motion)
-                    { TrafficPipe = plugin.MotionController?.Connection });
+                    { TrafficPipe = plugin.MotionController?.Connection }
+                    .Detail(Firmware(plugin.MotionController?.Snapshot().FirmwareVersion)));
         }
 
         // The pedals behind a lane's host, under its row in pedal order: units
@@ -353,6 +360,7 @@ namespace Azom.UI
                 r.Detail(PedalRoleName(c, u.axis, settings));
                 if (u.dev != 0)
                 {
+                    r.Detail(Firmware(c.FirmwareVersionText(u.dev)));
                     r.TrafficPipe = c.Connection;
                     r.TrafficIds = new[] { u.dev };
                     hostIds.Remove(u.dev);
@@ -621,8 +629,9 @@ namespace Azom.UI
         private static void Emit(Draft row, int depth, bool isLastChild,
             Dictionary<Draft, List<Draft>> children, List<DeviceStatusRow> result)
         {
-            result.Add(row.Freeze(depth, isLastChild));
-            if (!children.TryGetValue(row, out var kids)) return;
+            bool hasChildren = children.TryGetValue(row, out var kids);
+            result.Add(row.Freeze(depth, isLastChild, hasChildren));
+            if (!hasChildren) return;
             for (int i = 0; i < kids.Count; i++)
                 Emit(kids[i], depth + 1, i == kids.Count - 1, children, result);
         }
@@ -698,15 +707,13 @@ namespace Azom.UI
                 if (r.Key != DeviceStatusKeys.Base) continue;
                 string unit = data.UseFahrenheit ? "°F" : "°C";
                 string Temp(int raw) => $"{resolver.ConvertTemp(raw):F0} {unit}";
-                var temps = plugin.TemperatureHistory.Take();
-                var motorC = new double[temps.Motor.Length];
-                for (int i = 0; i < motorC.Length; i++) motorC[i] = temps.Motor[i] / 100.0;
+                var motorC = plugin.TemperatureHistory.TakeMotorC(AzomPlugin.StatusTempSamples, out int motorMaxRaw);
                 int limitRaw = Diagnostics.ThermalLimitMonitor.LimitRawFor(data.TempStrategy);
                 if (limitRaw == 0) limitRaw = Diagnostics.ThermalLimitMonitor.FullLimitRaw;
                 var torque = plugin.TorqueHistory;
                 r.BaseTelemetryView = new DeviceStatusBaseTelemetry(
                     motorC, limitRaw / 100.0, Temp(data.MotorTemp),
-                    temps.MotorMaxRaw >= 0 ? "max " + Temp(temps.MotorMaxRaw) : "",
+                    motorMaxRaw >= 0 ? "max " + Temp(motorMaxRaw) : "",
                     torque.Take(AzomPlugin.StatusTorqueSamples), torque.ScaleNm(data.BaseRatedNm),
                     data.LiveTorqueNm, data.LiveTorquePeakNm);
                 return;
@@ -1043,10 +1050,13 @@ namespace Azom.UI
             }
         }
 
-        private static string? Firmware(string? version) =>
+        private static string? Firmware(string? version, string? format = null) =>
             string.IsNullOrEmpty(version) || version == "unknown"
                 ? null
-                : string.Format(Strings.DeviceStatus_FirmwareFmt, version);
+                : string.Format(format ?? Strings.DeviceStatus_FirmwareFmt, version);
+
+        private static string? DisplayFirmware(DisplayIdentity display) =>
+            Firmware(MozaData.FormatFwVersion(display.DeviceType), Strings.DeviceStatus_DisplayFmt);
 
         /// <summary>How a device behind a pipe is reached: through the wheelbase,
         /// through the hub, or on its own USB port (a dedicated lane).</summary>

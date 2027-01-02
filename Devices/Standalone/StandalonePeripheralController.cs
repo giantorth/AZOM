@@ -118,12 +118,6 @@ namespace Azom.Devices
                 s => s.HandbrakeDetected,
                 DeviceProber.HandbrakeSettingsReadCommands);
 
-        private static readonly string[] ShifterCommonReads =
-            { "shifter-direction", "shifter-paddle-sync", "shifter-hid-mode", "shifter-apply-mode" };
-        private static readonly string[] ShifterSgpReads =
-            { "shifter-direction", "shifter-paddle-sync", "shifter-hid-mode", "shifter-apply-mode",
-              "shifter-brightness", "shifter-colors" };
-
         // HGP: H-pattern shifter, no LEDs.
         public static readonly StandalonePeripheralDescriptor Hgp =
             new StandalonePeripheralDescriptor(
@@ -135,7 +129,7 @@ namespace Azom.Devices
                 "shifter",
                 (prober, issueReads) => prober.MarkHgpDetected(issueReads),
                 s => s.HgpDetected,
-                ShifterCommonReads,
+                DeviceProber.HgpSettingsReadCommands,
                 shifterModel: ShifterModelKind.Hgp);
 
         // SGP: sequential shifter with 2 configurable LEDs.
@@ -149,7 +143,7 @@ namespace Azom.Devices
                 "shifter",
                 (prober, issueReads) => prober.MarkSgpDetected(issueReads),
                 s => s.SgpDetected,
-                ShifterSgpReads,
+                DeviceProber.SgpSettingsReadCommands,
                 shifterModel: ShifterModelKind.Sgp);
 
         // FCS: Pit House heartbeats every 500 ms and polls the right-rod type every

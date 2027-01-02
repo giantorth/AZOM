@@ -1283,4 +1283,8 @@ chatgpt.com: 이 주소로 사용자 지정 MCP 서버를 추가하고 No authen
   <data name="Button_UseProfile" xml:space="preserve"><value>사용</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>선택된 게임</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" 프로필은 {1}용이지만 SimHub에서 선택된 게임은 {2}입니다. 다음에 SimHub가 {2}의 프로필을 고를 때 다른 프로필로 바뀝니다. 그래도 사용할까요?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>트래픽</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>모터</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>대시</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>디스플레이 {0}</value></data>
 </root>

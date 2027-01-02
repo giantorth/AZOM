@@ -34,6 +34,10 @@ namespace Azom
 
         public string PedalsFwVersionText => FormatFwVersion(PedalsFwVersion);
 
+        // handbrake-device-type, read on detection.
+        public volatile byte[]? HandbrakeFwVersion;
+        public string HandbrakeFwVersionText => FormatFwVersion(HandbrakeFwVersion);
+
         /// <summary>A CRP2 (RS21-P02) or SRP2 (P03) on firmware 1.2.5.0 or later,
         /// whose brake load cell Pit House shows live
         /// (<c>pedals-pressure-weight</c>).</summary>
@@ -62,6 +66,19 @@ namespace Azom
             if (ticks == 0) return double.NaN;
             double age = (System.Diagnostics.Stopwatch.GetTimestamp() - ticks) / (double)System.Diagnostics.Stopwatch.Frequency;
             return age <= maxAge.TotalSeconds ? n : double.NaN;
+        }
+
+        /// <summary>Take over identity that is read only on first detection, from the
+        /// data of the plugin instance whose detection state this one continues.</summary>
+        internal void CarryIdentityFrom(MozaData last)
+        {
+            PedalsHwVersion = last.PedalsHwVersion;
+            PedalsFwVersion = last.PedalsFwVersion;
+            HandbrakeFwVersion = last.HandbrakeFwVersion;
+            ShifterHgp.FwVersion = last.ShifterHgp.FwVersion;
+            ShifterSgp.FwVersion = last.ShifterSgp.FwVersion;
+            WheelDisplay.DeviceType = last.WheelDisplay.DeviceType;
+            DashDisplay.DeviceType = last.DashDisplay.DeviceType;
         }
 
         /// <summary>Forget the pedal set's identity and force: a newly detected
@@ -859,6 +876,8 @@ namespace Azom
             public volatile int Led1Index = -1;   // SGP LED S1 palette index 0-7
             public volatile int Led2Index = -1;   // SGP LED S2 palette index 0-7
             public volatile int Theta = -1;       // read-only raw axis (output-x)
+            public volatile byte[]? FwVersion;    // shifter-device-type, group-0x04 wire order
+            public string FwVersionText => FormatFwVersion(FwVersion);
         }
         public readonly ShifterState ShifterHgp = new ShifterState();
         public readonly ShifterState ShifterSgp = new ShifterState();
@@ -913,7 +932,12 @@ namespace Azom
             if (name == null || !name.StartsWith("shifter-", StringComparison.Ordinal)) return false;
             if (name == "shifter-device-type")
             {
-                if (arrayValue != null) RelayShifterDeviceType = (byte[])arrayValue.Clone();
+                if (arrayValue != null)
+                {
+                    RelayShifterDeviceType = (byte[])arrayValue.Clone();
+                    var shifter = ShifterFor(model);
+                    if (shifter != null && arrayValue.Length >= 4) shifter.FwVersion = RelayShifterDeviceType;
+                }
                 return true;
             }
             if (name == "shifter-model-name" || name == "shifter-hw-version")
@@ -1585,6 +1609,10 @@ namespace Azom
             else if (commandName == "pedals-device-type")
             {
                 if (data.Length >= 4) PedalsFwVersion = (byte[])data.Clone();
+            }
+            else if (commandName == "handbrake-device-type")
+            {
+                if (data.Length >= 4) HandbrakeFwVersion = (byte[])data.Clone();
             }
             else if (commandName == "base-hw-sub")
             {

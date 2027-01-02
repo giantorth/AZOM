@@ -70,6 +70,18 @@ namespace Azom.UI
             }
         }
 
+        /// <summary>The newest <paramref name="count"/> motor samples in °C, laid out
+        /// as <see cref="TorqueHistory.Take(int)"/> (unfilled and disconnected slots
+        /// read 0), and the raw session peak.</summary>
+        public double[] TakeMotorC(int count, out int maxRaw)
+        {
+            lock (_gate)
+            {
+                maxRaw = _motorMaxRaw;
+                return Array.ConvertAll(_samples.ToRightAligned(count), s => s.Motor / 100.0);
+            }
+        }
+
         public sealed class Snapshot
         {
             public Snapshot(int[] mcu, int[] mosfet, int[] motor, bool[] connected,

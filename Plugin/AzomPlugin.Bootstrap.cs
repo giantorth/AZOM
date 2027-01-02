@@ -373,6 +373,8 @@ namespace Azom
                     if (s_persistentDetectionState != null)
                     {
                         DetectionState = s_persistentDetectionState;
+                        if (s_persistentData != null) _data.CarryIdentityFrom(s_persistentData);
+                        s_persistentData = null;
                         // Drop the stale miss counter: the new instance has a
                         // fresh _deviceManager (_wheelDetected=false until
                         // ProbeWheelDetection re-locks), so its

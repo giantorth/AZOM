@@ -1284,4 +1284,8 @@ chatgpt.com: добавьте свой MCP-сервер с этим адресо
   <data name="Button_UseProfile" xml:space="preserve"><value>Использовать</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>Выбранная игра</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>Профиль «{0}» предназначен для {1}, но в SimHub выбрана игра {2}. SimHub сменит его, когда в следующий раз будет выбирать профиль для {2}. Всё равно использовать?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Трафик</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Мотор</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Табло</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Экран {0}</value></data>
 </root>

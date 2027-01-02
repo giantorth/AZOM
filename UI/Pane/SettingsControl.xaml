@@ -163,19 +163,53 @@
                 <Setter Property="AlternatingRowBackground" Value="{StaticResource BgCard2Brush}"/>
             </Style>
 
-            <!-- Status tab row (UI/Status/DeviceStatus.cs DeviceStatusRow): product
-                 render (slot kept empty when none ships), name, connection/firmware
-                 line, a screen's dashboard picker, the wheelbase's motor temperature and torque, live traffic, actions,
-                 state, and problem text beneath. A child
-                 is indented under the device it's reached through, with a connector
-                 from the middle of the parent's picture slot (geometry:
-                 DeviceStatusRow.IndentWidth). The actions column is one shared size
-                 across the list, so with room every traffic graph lines up. Open
-                 Settings switches to the device's plugin tab; Open Device goes to its
-                 page in SimHub's Devices list; clicking the row does the first of
-                 those it has. -->
+            <!-- Status tab row (UI/Status/DeviceStatus.cs DeviceStatusRow). Left:
+                 product render (slot kept empty when none ships), state dot and name,
+                 a problem state and the connection/firmware detail, a screen's own
+                 firmware; beneath, what's wrong with its button. Right, in named
+                 lines: the live graphs (three on the wheelbase) and a screen's
+                 dashboard picker; the graphs' readings over their maxima; the two
+                 open buttons. Columns line up across the list (StatusRowPanel).
+                 A child is indented under the device it's reached through, with a
+                 connector from the middle of the parent's picture slot (geometry: DeviceStatusRow.IndentWidth).
+                 Open Settings switches to the device's plugin tab; Open Device goes
+                 to its page in SimHub's Devices list; clicking the row does the
+                 first of those it has. -->
             <DataTemplate x:Key="DeviceStatusRowTemplate">
                 <Grid>
+                    <Grid.Resources>
+                        <!-- One line of the live columns. -->
+                        <Style x:Key="StatusLine" TargetType="FrameworkElement">
+                            <Setter Property="Height" Value="30"/>
+                        </Style>
+                        <Style x:Key="StatusPickerLine" TargetType="FrameworkElement">
+                            <Setter Property="Height" Value="38"/>
+                            <Setter Property="Visibility" Value="{Binding HasDashboards, Converter={StaticResource BoolToVisibility}}"/>
+                        </Style>
+                        <Style x:Key="StatusGraph" TargetType="ctrl:BandwidthSparkline">
+                            <Setter Property="Height" Value="26"/>
+                            <Setter Property="MinHeight" Value="0"/>
+                            <Setter Property="Margin" Value="16,2,0,2"/>
+                            <Setter Property="LineThickness" Value="2"/>
+                        </Style>
+                        <Style x:Key="StatusLabelText" TargetType="TextBlock">
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                        </Style>
+                        <Style x:Key="StatusLiveText" TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                        </Style>
+                        <Style x:Key="StatusMaxText" TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                            <Setter Property="FontSize" Value="10"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
+                        </Style>
+                    </Grid.Resources>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -201,123 +235,169 @@
                             <Image x:Name="Picture" Grid.Column="0" Width="54" Height="36" Margin="0,0,10,0" VerticalAlignment="Top"
                                    Source="{Binding Thumbnail}" Stretch="Uniform"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <StackPanel Grid.Column="1">
+                            <!-- The children's connector, from below the picture through the
+                                 row's padding and border to the first child's own stem. -->
+                            <Rectangle Grid.Column="0" Width="1" HorizontalAlignment="Left" Margin="27,40,0,-11"
+                                       Fill="{StaticResource BorderBrightBrush}"
+                                       Visibility="{Binding HasChildren, Converter={StaticResource BoolToVisibility}}"/>
+                            <ctrl:StatusRowPanel Grid.Column="1" LeadMin="260" Inset="{Binding Inset}">
+                                <!-- As tall as the picture, a lone name centred on it. -->
                                 <Grid MinHeight="36">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="StatusRowActions"/>
-                                    </Grid.ColumnDefinitions>
-                                    <!-- Name and detail at the left, readouts right-aligned against
-                                         the actions. Short of room the graphs shrink first, then the
-                                         readouts drop from the left; the name trims only after that.
-                                         Each graph's reading, its max beneath, sits against it in a
-                                         box sized for the widest value, so the graphs hold still as readings change. -->
-                                    <ctrl:PriorityLinePanel Grid.Column="0" MinShrinkWidth="40">
-                                        <ctrl:PriorityLinePanel.Resources>
-                                            <Style x:Key="StatusLiveText" TargetType="TextBlock">
-                                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
-                                                <Setter Property="FontSize" Value="12"/>
-                                            </Style>
-                                            <Style x:Key="StatusMaxText" TargetType="TextBlock">
-                                                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
-                                                <Setter Property="FontSize" Value="10"/>
-                                                <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
-                                                <Setter Property="Margin" Value="0,1,0,0"/>
-                                            </Style>
-                                        </ctrl:PriorityLinePanel.Resources>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock x:Name="NameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Detail}" FontFamily="{StaticResource FontMono}" FontSize="12"
-                                                       Foreground="{StaticResource TextFaintBrush}" Margin="0,2,0,0"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}"/>
-                                        </StackPanel>
-                                        <!-- Devices with a screen: the dashboard it shows; a pick switches it. -->
-                                        <ComboBox Width="190" Margin="16,0,0,0" VerticalAlignment="Center"
-                                                  ToolTip="{x:Static res:Strings.TabHeader_Dashboard}"
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <ctrl:StatusPill Tone="{Binding Tone}"/>
+                                        <TextBlock x:Name="NameText" Grid.Column="1" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,2,0,0" FontSize="12"
+                                                   Foreground="{StaticResource TextFaintBrush}" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding HasSecondLine, Converter={StaticResource BoolToVisibility}}"
+                                                   ><Run Text="{Binding ShownState, Mode=OneWay}"><Run.Style>
+                                                <Style TargetType="Run">
+                                                    <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                                                            <Setter Property="Foreground" Value="{StaticResource AmberBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Error">
+                                                            <Setter Property="Foreground" Value="{StaticResource RedBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Run.Style></Run><Run Text="{Binding DetailAfterState, Mode=OneWay}"
+                                                 FontFamily="{StaticResource FontMono}"/></TextBlock>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,2,0,0" Text="{Binding DisplayDetail}"
+                                                   FontFamily="{StaticResource FontMono}" FontSize="12"
+                                                   Foreground="{StaticResource TextFaintBrush}" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding HasDisplayDetail, Converter={StaticResource BoolToVisibility}}"/>
+                                    </Grid>
+                                </Grid>
+
+                                <!-- The button follows the text, or wraps beneath it. -->
+                                <WrapPanel ctrl:StatusRowPanel.Place="Beneath" Margin="16,4,0,0"
+                                           Visibility="{Binding HasMessages, Converter={StaticResource BoolToVisibility}}">
+                                    <ItemsControl ItemsSource="{Binding Messages}" Margin="0,0,12,0" Focusable="False"
+                                                  VerticalAlignment="Center">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5"
+                                                           Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
+                                            Margin="0,4,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
+                                    <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
+                                            Margin="0,4,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
+                                </WrapPanel>
+
+                                <!-- The names of the lines to the right. -->
+                                <StackPanel ctrl:StatusRowPanel.Place="BeforeNext" Margin="0,3,0,0" VerticalAlignment="Top">
+                                    <Grid Style="{StaticResource StatusLine}"
+                                          Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{x:Static res:Strings.Label_Traffic}" Margin="16,0,0,0" Style="{StaticResource StatusLabelText}"/>
+                                    </Grid>
+                                    <Grid Style="{StaticResource StatusLine}"
+                                          Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{x:Static res:Strings.Label_Torque}" Margin="16,0,0,0" Style="{StaticResource StatusLabelText}"/>
+                                    </Grid>
+                                    <Grid Style="{StaticResource StatusLine}"
+                                          Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="{x:Static res:Strings.Label_Motor}" Margin="16,0,0,0" Style="{StaticResource StatusLabelText}"/>
+                                    </Grid>
+                                    <Grid Style="{StaticResource StatusPickerLine}">
+                                        <TextBlock Text="{x:Static res:Strings.Label_Dash}" Margin="16,0,0,0" Style="{StaticResource StatusLabelText}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Traffic to and from the device on its pipe over the last
+                                     minute (DeviceStatusTraffic): inbound cyan, outbound amber,
+                                     on a log scale of the serial link's byte cap. Wheelbase
+                                     only (DeviceStatusBaseTelemetry): |torque| over the same
+                                     minute, scaled to the rated Nm, then motor temperature over
+                                     the Base tab graph's 5 minutes, scaled to the motor's
+                                     thermal limit. -->
+                                <StackPanel ctrl:StatusRowPanel.Place="Right" ctrl:StatusRowPanel.Column="336" ctrl:StatusRowPanel.MinColumn="116"
+                                            Margin="0,3,0,0" VerticalAlignment="Top">
+                                    <ctrl:BandwidthSparkline Style="{StaticResource StatusGraph}"
+                                                             InSamples="{Binding Traffic.In}" OutSamples="{Binding Traffic.Out}"
+                                                             InBrush="{StaticResource CyanBrush}"
+                                                             OutBrush="{StaticResource AmberBrush}"
+                                                             InFillBrush="{StaticResource BwInAreaBrush}"
+                                                             OutFillBrush="{StaticResource BwOutAreaBrush}"
+                                                             MaxValue="1"
+                                                             Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    <ctrl:BandwidthSparkline Style="{StaticResource StatusGraph}"
+                                                             InSamples="{Binding BaseTelemetry.Torque}" MaxValue="{Binding BaseTelemetry.TorqueScale}"
+                                                             InBrush="{StaticResource BlueBrush}"
+                                                             InFillBrush="{StaticResource BlueAreaBrush}"
+                                                             Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    <ctrl:BandwidthSparkline Style="{StaticResource StatusGraph}"
+                                                             InSamples="{Binding BaseTelemetry.Motor}" MaxValue="{Binding BaseTelemetry.MotorScale}"
+                                                             InBrush="{StaticResource GreenBrush}"
+                                                             InFillBrush="{StaticResource GreenAreaBrush}"
+                                                             Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    <!-- Devices with a screen: the dashboard it shows; a pick switches it. -->
+                                    <Grid Style="{StaticResource StatusPickerLine}">
+                                        <ComboBox MinWidth="0" Margin="16,0,0,0" VerticalAlignment="Center"
                                                   ItemsSource="{Binding Dashboards}"
                                                   SelectedIndex="{Binding Dashboard.Selected, Mode=OneWay}"
                                                   IsEnabled="{Binding Dashboard.CanSwitch}"
-                                                  SelectionChanged="StatusRowDashboard_Changed"
-                                                  Visibility="{Binding HasDashboards, Converter={StaticResource BoolToVisibility}}"/>
-                                        <!-- Wheelbase only (DeviceStatusBaseTelemetry): motor temperature over
-                                             the Base tab graph's 5 minutes, scaled to the motor's thermal limit,
-                                             then |torque| over the traffic graph's minute, scaled to the rated
-                                             Nm. Left of the traffic graph, so that one still lines up with every
-                                             other row's. -->
-                                        <ctrl:BandwidthSparkline ctrl:PriorityLinePanel.ShrinkWidth="160" Height="36" MinHeight="0" Margin="16,0,0,0" ToolTip="{x:Static res:Strings.Brand_Motor}"
-                                                                 InSamples="{Binding BaseTelemetry.Motor}" MaxValue="{Binding BaseTelemetry.MotorScale}"
-                                                                 InBrush="{StaticResource GreenBrush}"
-                                                                 InFillBrush="{StaticResource GreenAreaBrush}"
-                                                                 LineThickness="2.5"
-                                                                 Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}"/>
-                                        <StackPanel Width="64" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{x:Static res:Strings.Brand_Motor}"
-                                                    Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="{Binding BaseTelemetry.MotorText}" Style="{StaticResource StatusLiveText}" Foreground="{StaticResource GreenBrush}"/>
-                                            <TextBlock Text="{Binding BaseTelemetry.MotorMaxText}" Style="{StaticResource StatusMaxText}"/>
-                                        </StackPanel>
-                                        <ctrl:BandwidthSparkline ctrl:PriorityLinePanel.ShrinkWidth="160" Height="36" MinHeight="0" Margin="16,0,0,0"
-                                                                 InSamples="{Binding BaseTelemetry.Torque}" MaxValue="{Binding BaseTelemetry.TorqueScale}"
-                                                                 InBrush="{StaticResource AmberBrush}"
-                                                                 InFillBrush="{StaticResource BwOutAreaBrush}"
-                                                                 LineThickness="2.5"
-                                                                 Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}"/>
-                                        <StackPanel Width="72" Margin="8,0,0,0" VerticalAlignment="Center"
-                                                    Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="{Binding BaseTelemetry.TorqueText}" Style="{StaticResource StatusLiveText}" Foreground="{StaticResource AmberBrush}"/>
-                                            <TextBlock Text="{Binding BaseTelemetry.TorqueMaxText}" Style="{StaticResource StatusMaxText}"/>
-                                        </StackPanel>
-                                        <!-- Traffic to and from the device on its pipe over the last
-                                             minute (DeviceStatusTraffic): inbound cyan, outbound amber,
-                                             on a log scale of the serial link's byte cap, then the
-                                             outbound rate and its max, refreshed once a second. -->
-                                        <ctrl:BandwidthSparkline ctrl:PriorityLinePanel.ShrinkWidth="240" Height="36" MinHeight="0" Margin="16,0,0,0"
-                                                                 InSamples="{Binding Traffic.In}" OutSamples="{Binding Traffic.Out}"
-                                                                 InBrush="{StaticResource CyanBrush}"
-                                                                 OutBrush="{StaticResource AmberBrush}"
-                                                                 InFillBrush="{StaticResource BwInAreaBrush}"
-                                                                 OutFillBrush="{StaticResource BwOutAreaBrush}"
-                                                                 LineThickness="2.5" MaxValue="1"
-                                                                 Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}"/>
-                                        <StackPanel Width="88" Margin="8,0,0,0" VerticalAlignment="Center"
-                                                    Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="{Binding Traffic.OutText}" Style="{StaticResource StatusLiveText}" Foreground="{StaticResource AmberBrush}"/>
+                                                  SelectionChanged="StatusRowDashboard_Changed"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Readings, their maxima beneath; the traffic ones are outbound,
+                                     refreshed once a second. -->
+                                <StackPanel ctrl:StatusRowPanel.Place="Right" ctrl:StatusRowPanel.Column="82" ctrl:StatusRowPanel.DropOrder="1"
+                                            Margin="8,3,0,0" VerticalAlignment="Top">
+                                    <Grid Style="{StaticResource StatusLine}"
+                                          Visibility="{Binding Traffic.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Traffic.OutText}" Style="{StaticResource StatusLiveText}"/>
                                             <TextBlock Text="{Binding Traffic.OutMaxText}" Style="{StaticResource StatusMaxText}"/>
                                         </StackPanel>
-                                    </ctrl:PriorityLinePanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                Margin="12,0,0,0">
-                                        <StackPanel.Resources>
-                                            <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
-                                        </StackPanel.Resources>
-                                        <Button Content="{x:Static res:Strings.Button_AddToSimHub}" Click="StatusRowAdd_Click"
-                                                Margin="0,0,8,0" VerticalAlignment="Center"
-                                                Visibility="{Binding CanAdd, Converter={StaticResource BoolToVisibility}}"/>
-                                        <Button Content="{x:Static res:Strings.Button_RestartSimHub}" Click="StatusRowRestart_Click"
-                                                Margin="0,0,8,0" VerticalAlignment="Center"
-                                                Visibility="{Binding CanRestart, Converter={StaticResource BoolToVisibility}}"/>
-                                        <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconOptions}"
-                                                ToolTip="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
-                                                Margin="0,0,6,0" VerticalAlignment="Center"
-                                                Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
-                                        <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconUsb}"
-                                                ToolTip="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
-                                                Margin="0,0,8,0" VerticalAlignment="Center"
-                                                Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
-                                        <ctrl:StatusPill Text="{Binding StateText}" Tone="{Binding Tone}"/>
-                                    </StackPanel>
-                                </Grid>
-                                <ItemsControl ItemsSource="{Binding Messages}" Margin="0,4,0,0" Focusable="False"
-                                              Visibility="{Binding HasMessages, Converter={StaticResource BoolToVisibility}}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5"
-                                                       Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
+                                    </Grid>
+                                    <Grid Style="{StaticResource StatusLine}"
+                                          Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding BaseTelemetry.TorqueText}" Style="{StaticResource StatusLiveText}"/>
+                                            <TextBlock Text="{Binding BaseTelemetry.TorqueMaxText}" Style="{StaticResource StatusMaxText}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Style="{StaticResource StatusLine}"
+                                          Visibility="{Binding BaseTelemetry.IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding BaseTelemetry.MotorText}" Style="{StaticResource StatusLiveText}"/>
+                                            <TextBlock Text="{Binding BaseTelemetry.MotorMaxText}" Style="{StaticResource StatusMaxText}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel ctrl:StatusRowPanel.Place="Right" ctrl:StatusRowPanel.Column="84" Orientation="Horizontal"
+                                            Margin="8,0,0,0" VerticalAlignment="Top">
+                                    <StackPanel.Resources>
+                                        <sys:Double x:Key="IconButtonGlyphSize">18</sys:Double>
+                                    </StackPanel.Resources>
+                                    <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconUsb}"
+                                            ToolTip="{x:Static res:Strings.Button_OpenDevice}" Click="StatusRowOpenDevice_Click"
+                                            Margin="0,0,6,0" VerticalAlignment="Center"
+                                            Visibility="{Binding CanOpenDevice, Converter={StaticResource BoolToVisibility}}"/>
+                                    <Button Style="{StaticResource MozaIconButton}" Content="{StaticResource IconOptions}"
+                                            ToolTip="{x:Static res:Strings.Button_OpenSettings}" Click="StatusRowOpenSettings_Click"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding CanOpenSettings, Converter={StaticResource BoolToVisibility}}"/>
+                                </StackPanel>
+                            </ctrl:StatusRowPanel>
                         </Grid>
                     </Border>
                 </Grid>
@@ -488,7 +568,7 @@
                                 </TextBlock>
                                 <TextBlock x:Name="StatusEmptyText" Text="{x:Static res:Strings.Status_NoDevicesDetected}"
                                            Style="{StaticResource MutedHintText}" Visibility="Collapsed"/>
-                                <ItemsControl x:Name="StatusDeviceList" Focusable="False" Grid.IsSharedSizeScope="True"
+                                <ItemsControl x:Name="StatusDeviceList" Focusable="False"
                                               ItemTemplate="{StaticResource DeviceStatusRowTemplate}"/>
                             </StackPanel>
                         </ctrl:SectionCard>

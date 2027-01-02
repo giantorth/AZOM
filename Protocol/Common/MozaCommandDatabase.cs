@@ -517,6 +517,8 @@ namespace Azom.Protocol
             AddCommand("cm2-live-bitmask", "cm2-main", 0xFF, 0x32, new byte[] { 0x14, 0x00 }, 8,  "array");
 
             // ===== HANDBRAKE (device: handbrake, read group 91, write group 92) =====
+            // App firmware, as pedals-device-type.
+            AddCommand("handbrake-device-type", "handbrake", 4, 0xFF, new byte[] { }, 4, "array");
             AddCommand("handbrake-direction",        "handbrake", 91, 92, new byte[] { 1 },  2, "int");
             AddCommand("handbrake-min",              "handbrake", 91, 92, new byte[] { 2 },  2, "int");
             AddCommand("handbrake-max",              "handbrake", 91, 92, new byte[] { 3 },  2, "int");

@@ -1284,4 +1284,8 @@ chatgpt.com：用此地址添加自定义 MCP 服务器，并选择 No authentic
   <data name="Button_UseProfile" xml:space="preserve"><value>使用</value></data>
   <data name="Label_SelectedGame" xml:space="preserve"><value>当前所选游戏</value></data>
   <data name="Dialog_UseOtherGame" xml:space="preserve"><value>“{0}”用于 {1}，但 SimHub 当前选择的是 {2}。SimHub 下次为 {2} 选择配置文件时会切换到其他配置文件。仍要使用吗？</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>流量</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>电机</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>仪表</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>显示屏 {0}</value></data>
 </root>
