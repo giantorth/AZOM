@@ -7,10 +7,10 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using MozaPlugin.Settings;
+using Azom.Settings;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.UpdateCheck
+namespace Azom.UI.UpdateCheck
 {
     public enum UpdateCheckErrorKind
     {
@@ -26,10 +26,12 @@ namespace MozaPlugin.UI.UpdateCheck
         public bool Success { get; }
         public string LatestVersion { get; }
         public string ReleaseUrl { get; }
-        // browser_download_url of the release's plugin ZIP (see ExtractAssetUrl;
+        // browser_download_url of the release's plugin ZIP (see ExtractAsset;
         // empty if the release has no matching asset — happens for hand-cut
         // tags). Used by the in-app installer to fetch the new DLL.
         public string AssetUrl { get; }
+        // SHA-256 GitHub publishes for that ZIP; empty when it reports none.
+        public string AssetSha256 { get; }
         public UpdateCheckErrorKind ErrorKind { get; }
         public string ErrorMessage { get; }
 
@@ -38,6 +40,7 @@ namespace MozaPlugin.UI.UpdateCheck
             string latestVersion,
             string releaseUrl,
             string assetUrl,
+            string assetSha256,
             UpdateCheckErrorKind errorKind,
             string errorMessage)
         {
@@ -45,18 +48,19 @@ namespace MozaPlugin.UI.UpdateCheck
             LatestVersion = latestVersion ?? "";
             ReleaseUrl = releaseUrl ?? "";
             AssetUrl = assetUrl ?? "";
+            AssetSha256 = assetSha256 ?? "";
             ErrorKind = errorKind;
             ErrorMessage = errorMessage ?? "";
         }
 
-        public static UpdateCheckResult Ok(string version, string url, string assetUrl)
-            => new UpdateCheckResult(true, version, url, assetUrl, UpdateCheckErrorKind.None, "");
+        public static UpdateCheckResult Ok(ReleaseEntry e)
+            => new UpdateCheckResult(true, e.Version, e.HtmlUrl, e.AssetUrl, e.AssetSha256, UpdateCheckErrorKind.None, "");
 
         public static UpdateCheckResult NoReleaseAvailable()
-            => new UpdateCheckResult(true, "", "", "", UpdateCheckErrorKind.None, "");
+            => new UpdateCheckResult(true, "", "", "", "", UpdateCheckErrorKind.None, "");
 
         public static UpdateCheckResult Fail(UpdateCheckErrorKind kind, string message)
-            => new UpdateCheckResult(false, "", "", "", kind, message);
+            => new UpdateCheckResult(false, "", "", "", "", kind, message);
     }
 
     /// <summary>
@@ -134,7 +138,7 @@ namespace MozaPlugin.UI.UpdateCheck
             catch { version = "unknown"; }
 
             s_http.DefaultRequestHeaders.UserAgent.ParseAdd(
-                $"MozaPlugin/{version} (+https://github.com/{RepoOwner}/{RepoName})");
+                $"AzomPlugin/{version} (+https://github.com/{RepoOwner}/{RepoName})");
             s_http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         }
 
@@ -149,6 +153,16 @@ namespace MozaPlugin.UI.UpdateCheck
                 && channelId.StartsWith("pr/", StringComparison.Ordinal)
                 && int.TryParse(channelId.Substring(3), out prNumber)
                 && prNumber > 0;
+        }
+
+        private static readonly Regex s_prVersionNumberRx =
+            new Regex(@"^\d+\.\d+\.\d+-pr\.(\d+)\.", RegexOptions.Compiled);
+
+        /// <summary>The PR a build's version ("2.0.0-pr.42.a1b2c3d") came from; 0 for any other build.</summary>
+        public static int PrNumberOfVersion(string? version)
+        {
+            var m = s_prVersionNumberRx.Match(version ?? "");
+            return m.Success && int.TryParse(m.Groups[1].Value, out int n) ? n : 0;
         }
 
         // ----- Snapshot fetch + cache -----
@@ -249,10 +263,12 @@ namespace MozaPlugin.UI.UpdateCheck
         {
             DateTime published =
                 ((DateTime?)rel["published_at"])?.ToUniversalTime() ?? DateTime.MinValue;
+            var asset = ExtractAsset(rel);
             return new ReleaseEntry(
                 version,
                 (string?)rel["html_url"] ?? "",
-                ExtractAssetUrl(rel, version),
+                asset.url,
+                asset.sha256,
                 published);
         }
 
@@ -317,8 +333,7 @@ namespace MozaPlugin.UI.UpdateCheck
                 foreach (var ch in snapshot.PrChannels)
                 {
                     if (ch.Number != prNumber) continue;
-                    var e = ch.Newest;
-                    return UpdateCheckResult.Ok(e.Version, e.HtmlUrl, e.AssetUrl);
+                    return UpdateCheckResult.Ok(ch.Newest);
                 }
                 channelFound = false;
                 return UpdateCheckResult.NoReleaseAvailable();
@@ -327,7 +342,7 @@ namespace MozaPlugin.UI.UpdateCheck
             var st = snapshot.Stable;
             return st == null
                 ? UpdateCheckResult.NoReleaseAvailable()
-                : UpdateCheckResult.Ok(st.Version, st.HtmlUrl, st.AssetUrl);
+                : UpdateCheckResult.Ok(st);
         }
 
         /// <summary>
@@ -357,12 +372,12 @@ namespace MozaPlugin.UI.UpdateCheck
         }
 
         /// <summary>
-        /// When <see cref="MozaPluginSettings.FollowBetaChannel"/> is on, moves
+        /// When <see cref="AzomPluginSettings.FollowBetaChannel"/> is on, moves
         /// the selected channel to <see cref="ResolveBetaChannelId"/>'s pick,
         /// clearing the per-channel cache like a manual switch. Returns true
         /// when the channel changed.
         /// </summary>
-        public static bool ApplyBetaFollow(MozaPluginSettings s, UpdateSnapshot snapshot)
+        public static bool ApplyBetaFollow(AzomPluginSettings s, UpdateSnapshot snapshot)
         {
             if (!s.FollowBetaChannel) return false;
             string id = ResolveBetaChannelId(snapshot, out string label);
@@ -377,6 +392,7 @@ namespace MozaPlugin.UI.UpdateCheck
             s.LastSeenLatestVersion = "";
             s.LastSeenReleaseUrl = "";
             s.LastSeenAssetUrl = "";
+            s.LastSeenAssetSha256 = "";
             s.LastSkippedVersion = "";
             s.StableDowngradeFromVersion = "";
             return true;
@@ -441,53 +457,39 @@ namespace MozaPlugin.UI.UpdateCheck
             }
         }
 
-        // Asset name prefixes: 1.x ships MozaPlugin*.zip, 2.0 AzomPlugin*.zip
-        // (stable `<prefix>_v1.5.1.zip`, PR builds `<prefix>_pr42_a1b2c3d.zip`).
-        private const string AssetPrefix = "MozaPlugin";
-        private const string SuccessorAssetPrefix = "AzomPlugin";
+        // Stable (`AzomPlugin_v2.0.0.zip`) and PR builds
+        // (`AzomPlugin_pr42_a1b2c3d.zip`) share this prefix. AZOM 1.x releases
+        // ship MozaPlugin*.zip, which never matches: there is no in-app
+        // downgrade to 1.x.
+        private const string AssetPrefix = "AzomPlugin";
 
-        // Pull the browser_download_url of the release's plugin ZIP: an
-        // AzomPlugin*.zip if there is one, else a MozaPlugin*.zip — but never on
-        // a 2.x release, which would be this same DLL reinstalled in a loop.
-        // Returns "" if nothing matches — the caller treats absent asset URL as
-        // "in-app install unavailable, fall back to release-notes link".
-        internal static string ExtractAssetUrl(JObject json, string version)
+        private static readonly Regex s_assetDigestRx =
+            new Regex(@"^sha256:([0-9a-f]{64})$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        // Pull the browser_download_url and SHA-256 for the first ZIP asset that
+        // looks like our plugin bundle. Returns an empty URL if no matching asset is found —
+        // the caller treats absent asset URL as "in-app install unavailable,
+        // fall back to release-notes link".
+        internal static (string url, string sha256) ExtractAsset(JObject json)
         {
-            string legacy = "";
             try
             {
                 var assets = json["assets"] as JArray;
-                if (assets == null) return "";
+                if (assets == null) return ("", "");
                 foreach (var asset in assets)
                 {
                     string assetName = (string?)asset["name"] ?? "";
-                    if (!assetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
-                    string url = (string?)asset["browser_download_url"] ?? "";
-                    if (assetName.StartsWith(SuccessorAssetPrefix, StringComparison.OrdinalIgnoreCase))
-                        return url;
-                    if (legacy.Length == 0
-                        && assetName.StartsWith(AssetPrefix, StringComparison.OrdinalIgnoreCase))
-                        legacy = url;
+                    if (assetName.StartsWith(AssetPrefix, StringComparison.OrdinalIgnoreCase)
+                        && assetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var digest = s_assetDigestRx.Match((string?)asset["digest"] ?? "");
+                        return ((string?)asset["browser_download_url"] ?? "",
+                            digest.Success ? digest.Groups[1].Value.ToLowerInvariant() : "");
+                    }
                 }
             }
-            catch { /* malformed assets array — fall through to what was found */ }
-            if (legacy.Length == 0) return "";
-            ParseVersion(version ?? "", out int[] core, out _);
-            return core[0] >= 2 ? "" : legacy;
-        }
-
-        /// <summary>True when the asset is an AZOM 2.0 (AzomPlugin*.zip) bundle.</summary>
-        internal static bool IsSuccessorAssetUrl(string? url)
-        {
-            if (string.IsNullOrEmpty(url)) return false;
-            try
-            {
-                string name = Uri.TryCreate(url, UriKind.Absolute, out var uri)
-                    ? System.IO.Path.GetFileName(Uri.UnescapeDataString(uri.AbsolutePath))
-                    : System.IO.Path.GetFileName(url);
-                return name.StartsWith(SuccessorAssetPrefix, StringComparison.OrdinalIgnoreCase);
-            }
-            catch { return false; }
+            catch { /* malformed assets array — fall through to empty */ }
+            return ("", "");
         }
 
         // Pulls "1.5.3-pr.42.a1b2c3d" out of a release named

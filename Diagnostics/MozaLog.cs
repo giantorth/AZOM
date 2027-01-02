@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// Thin wrapper over <c>SimHub.Logging.Current</c> that mirrors every
@@ -21,7 +22,7 @@ namespace MozaPlugin
         // insert under the global lock at frame rate. Everything else logs
         // unconditionally. Default OFF so steady-state frame traffic can't evict
         // the connect/handshake history from the ring; the wire trace carries the
-        // same bytes into the same bundle. MozaPluginSettings.VerboseWireDebugLog
+        // same bytes into the same bundle. AzomPluginSettings.VerboseWireDebugLog
         // turns it back on. Applies before settings load too, so a slow cold start
         // doesn't log frames the user never asked for.
         public static volatile bool WireDebugEnabled = false;
@@ -30,18 +31,18 @@ namespace MozaPlugin
         // silently; the export pulls a chronological snapshot on demand.
         private const int MaxLines = 5000;
 
-        private static readonly LinkedList<string> _lines = new LinkedList<string>();
+        private static readonly Diagnostics.BoundedRing<string> _lines = new Diagnostics.BoundedRing<string>(MaxLines);
         private static readonly object _gate = new object();
 
         public static void Info(string message)
         {
-            try { SimHub.Logging.Current.Info(message); } catch { }
+            SimHubLog.Write(SimHubLog.Info, message);
             Record("INFO", message);
         }
 
         public static void Debug(string message)
         {
-            try { SimHub.Logging.Current.Debug(message); } catch { }
+            SimHubLog.Write(SimHubLog.Debug, message);
             Record("DEBUG", message);
         }
 
@@ -53,7 +54,7 @@ namespace MozaPlugin
         /// </summary>
         public static void DebugNoRing(string message)
         {
-            try { SimHub.Logging.Current.Debug(message); } catch { }
+            SimHubLog.Write(SimHubLog.Debug, message);
         }
 
         // Repeat-suppression state for DebugIfChanged, keyed per call site.
@@ -111,14 +112,96 @@ namespace MozaPlugin
 
         public static void Warn(string message)
         {
-            try { SimHub.Logging.Current.Warn(message); } catch { }
+            SimHubLog.Write(SimHubLog.Warn, message);
             Record("WARN", message);
         }
 
         public static void Error(string message)
         {
-            try { SimHub.Logging.Current.Error(message); } catch { }
+            SimHubLog.Write(SimHubLog.Error, message);
             Record("ERROR", message);
+        }
+
+        /// <summary>
+        /// <c>SimHub.Logging.Current</c>, bound by name. It is a log4net <c>ILog</c>, and
+        /// SimHub 9.13.12 moved log4net from 2.0.15 to 3.6: a direct call bakes one log4net
+        /// version into our IL, and each SimHub's binding redirect stops at its own, so the
+        /// other SimHub can't load it. Keep log4net out of the project references.
+        /// </summary>
+        private sealed class SimHubLog
+        {
+            internal const int Info = 0, Debug = 1, Warn = 2, Error = 3;
+
+            // ILog.Info/Debug/Warn/Error(object), indexed by level.
+            private static readonly MethodInfo[]? s_methods;
+            private static volatile Func<object>? s_current;
+            private static volatile SimHubLog? s_bound;
+
+            private readonly object _logger;
+            private readonly Action<object>[] _write;
+
+            static SimHubLog()
+            {
+                try
+                {
+                    var current = typeof(SimHub.Logging).GetProperty("Current", BindingFlags.Public | BindingFlags.Static);
+                    var getter = current?.GetGetMethod();
+                    if (current == null || getter == null)
+                        throw new MissingMemberException("SimHub.Logging", "Current");
+                    var ilog = current.PropertyType;
+                    var arg = new[] { typeof(object) };
+                    var methods = new[]
+                    {
+                        ilog.GetMethod("Info", arg),
+                        ilog.GetMethod("Debug", arg),
+                        ilog.GetMethod("Warn", arg),
+                        ilog.GetMethod("Error", arg),
+                    };
+                    if (Array.IndexOf(methods, null) >= 0)
+                        throw new MissingMethodException($"{ilog.FullName} lacks Info/Debug/Warn/Error(object)");
+                    s_methods = methods;
+                    s_current = (Func<object>)Delegate.CreateDelegate(typeof(Func<object>), getter);
+                }
+                catch (Exception e)
+                {
+                    Disable(e);
+                }
+            }
+
+            private SimHubLog(object logger)
+            {
+                _logger = logger;
+                _write = new Action<object>[s_methods!.Length];
+                for (int i = 0; i < _write.Length; i++)
+                    _write[i] = (Action<object>)Delegate.CreateDelegate(typeof(Action<object>), logger, s_methods[i]);
+            }
+
+            internal static void Write(int level, string message)
+            {
+                var current = s_current;
+                if (current == null) return;
+                try
+                {
+                    var logger = current();
+                    if (logger == null) return;
+                    var bound = s_bound;
+                    // Rebinds only if SimHub replaces its logger (Logging.Reset).
+                    if (bound == null || !ReferenceEquals(bound._logger, logger))
+                    {
+                        try { bound = new SimHubLog(logger); }
+                        catch (Exception e) { Disable(e); return; }
+                        s_bound = bound;
+                    }
+                    bound._write[level](message);
+                }
+                catch { }
+            }
+
+            private static void Disable(Exception e)
+            {
+                s_current = null;
+                Record("ERROR", $"[AZOM] SimHub log unavailable: {e.GetType().Name}: {e.Message}");
+            }
         }
 
         private static void Record(string level, string message)
@@ -130,9 +213,7 @@ namespace MozaPlugin
                 + " " + level.PadRight(5) + " " + message;
             lock (_gate)
             {
-                _lines.AddLast(line);
-                while (_lines.Count > MaxLines)
-                    _lines.RemoveFirst();
+                _lines.Add(line);
             }
         }
 
@@ -148,7 +229,7 @@ namespace MozaPlugin
             {
                 if (_lines.Count == 0) return string.Empty;
                 var sb = new StringBuilder(_lines.Count * 80);
-                foreach (var l in _lines)
+                foreach (var l in _lines.ToArray())
                     sb.Append(l).Append('\n');
                 return sb.ToString();
             }

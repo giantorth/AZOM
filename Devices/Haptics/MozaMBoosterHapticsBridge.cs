@@ -3,9 +3,9 @@ using BA63Driver;
 using BA63Driver.Interfaces;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Device;
 using SimHub.Plugins.DataPlugins.ShakeItV3.Device.MotorsWithFrequency;
-using MozaPlugin.Integration;
+using Azom.Integration;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// The mBooster side of a haptics-only device definition (SimHub 9.12+). Same
@@ -21,7 +21,7 @@ namespace MozaPlugin.Devices.Haptics
 
         /// <summary>Build the replacement manager lazily, inside a caller's guard.</summary>
         public static object CreateConnectionManager() => new MozaHapticsConnectionManager(
-            () => MozaPlugin.Instance?.IsMBoosterShakeItActive == true,
+            () => AzomPlugin.Instance?.IsMBoosterShakeItActive == true,
             new MozaMBoosterMotorsDriver());
 
         /// <summary>
@@ -29,22 +29,9 @@ namespace MozaPlugin.Devices.Haptics
         /// output-manager slot; a profile switch stamps the stock one back.
         /// </summary>
         public static void TryInstallChannelsProvider(object motorsDeviceExtension)
-            => MozaBaseHapticsBridge.InstallOnOutputManagers(motorsDeviceExtension, Install, "mBooster");
-
-        private static void Install(object? outputManager, object settings)
-        {
-            if (!(outputManager is MotorsOutputManagerBase manager)) return;
-            if (manager.ShakeItChannelsInfoProvider is MozaMBoosterChannelsProvider) return;
-
-            var provider = new MozaMBoosterChannelsProvider();
-            manager.ShakeItChannelsInfoProvider = provider;
-
-            if (settings is SimHub.Plugins.DataPlugins.ShakeItV3.Settings.ShakeItSettings shakeItSettings)
-                provider.SetSettings(shakeItSettings);
-
-            MozaLog.Info("[AZOM] Installed the MOZA mBooster channels provider "
-                       + $"({MozaMBoosterChannelsProvider.ChannelCount} pedal roles)");
-        }
+            => MozaBaseHapticsBridge.InstallProvider(motorsDeviceExtension, () => new MozaMBoosterChannelsProvider(), "mBooster",
+                _ => "[AZOM] Installed the MOZA mBooster channels provider "
+                   + $"({MozaMBoosterChannelsProvider.ChannelCount} pedal roles)");
     }
 
     /// <summary>
@@ -54,14 +41,14 @@ namespace MozaPlugin.Devices.Haptics
     /// </summary>
     internal sealed class MozaMBoosterMotorsDriver : IMotorsDriver
     {
-        public bool IsConnected => MozaPlugin.Instance?.IsMBoosterShakeItActive == true;
+        public bool IsConnected => AzomPlugin.Instance?.IsMBoosterShakeItActive == true;
 
         public string SerialNumber => "";
         public string FirmwareVersion => "";
 
         public bool SendMotors(MotorStates states, bool forceRefresh)
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin == null) return false;
 
             var s = states?.States;
@@ -78,7 +65,7 @@ namespace MozaPlugin.Devices.Haptics
             return true;
         }
 
-        public void Clear() => MozaPlugin.Instance?.ClearShakeItMBooster();
+        public void Clear() => AzomPlugin.Instance?.ClearShakeItMBooster();
 
         public void Dispose() => Clear();
     }

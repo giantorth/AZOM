@@ -67,7 +67,7 @@ swapping the profile and rebuilding the tier-def. At that moment the
 wheel hasn't started pushing the new catalog yet, so the wait is
 satisfied by the quiet window (no incoming activity for 200 ms), not by
 detecting any new content. Then we flush the tier-def with the stale
-catalog. The 12-round blind retransmit (Telemetry/TelemetrySender.cs
+catalog. The 12-round blind retransmit (Telemetry/Sender/TelemetrySender.cs
 `_tierDefBlindFrames`) re-sends the same bad tier-def 12 more times.
 
 End-to-end consequence: value frames on the new flag bytes carry
@@ -94,7 +94,7 @@ b2h sess=0x02: 11 unique-seq chunks → 42 bytes
 
 ```
 dir   sess  kind  name                              count
-h2b   0x02     2  init_nonce                            4
+h2b   0x02     2  init_clock                            4
 h2b   0x02     7  init_enum                             4
 h2b   0x02     8  init_payload_a (channel catalog)      6
 h2b   0x02     9  periodic                            111
@@ -125,9 +125,9 @@ Per-kind reassembled and decompressed bodies:
   property catalog** (the `decrementXxx` half — `incrementXxx` and
   setters likely follow).
 
-- **kind=2 (init_nonce)** 16 B body: looks like a session salt /
-  identifier (`c996f269 00000000 909dffff 1f3d320c`).
-
+- **kind=2 (init_clock)** 12 B value: host Unix time, zero, UTC offset
+  (decoded 2026-12-24, see
+  [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md)).
 - **kind=7 (init_enum)** 12 B body: small enum, payload starts
   `03 00 00 00 …` (u32=3) — likely a protocol version / capability
   selector.
@@ -139,7 +139,7 @@ t=0.101  b2h TLV 07 size=1            ← wheel announces protocol on b2h
 t=0.101  b2h TLV 01 size=97           ← wheel TIER record
 t=0.101  b2h TLV 04 size=9            ← wheel CHANNEL_INFO
 t=2.105  b2h (same triplet repeated — wheel poll while host silent)
-t=2.970  h2b FF kind=2  init_nonce
+t=2.970  h2b FF kind=2  init_clock
 t=2.970  h2b FF kind=7  init_enum
 t=2.970  h2b FF kind=8  init_payload_a (1.7KB, channel catalog)
 t=3.079  h2b FF kind=11 init_payload_b (2.5KB, FFB property catalog)

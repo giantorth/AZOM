@@ -44,7 +44,7 @@ Synthesised from four 2026-05-17 bridge captures (13-dashboard wheel, R5 base + 
 - `sim/logs/bridge-20260517-081336.jsonl` — 14 backward wheel switches
 - `sim/logs/bridge-20260517-082046.jsonl` — 10 wheel-side page changes within Grids
 
-Open items still pending more captures: full `28:00` register behaviour, FF-record kind=16/0x10 semantics, `b8 XX 02` byte 2 meaning for dashboard cases. (kind=14/15 resolved 2026-08-07 — the device log pull, see [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md) § Device log pull.)
+Open items still pending more captures: full `28:00` register behaviour, `b8 XX 02` byte 2 meaning for dashboard cases. (kind=16 is the display's storage report; kind=14/15 resolved 2026-08-07 — the device log pull, see [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md) § Device log pull.)
 
 A dashboard or page switch can be initiated by either the host (PitHouse UI) or the wheel hardware (knob/button on the rim). The wire signature differs by initiator; the post-switch re-bind sequence is largely the same when a dashboard changes.
 
@@ -71,7 +71,7 @@ For dashboard cases (`AA` = `0x00` / `0x01`), byte `BB` is always `0x02` — mat
 | Wheel (hardware) — dashboard | b2h kind=4 FF-record on session 0x02 | b2h `b8 [00\|01] 02` (~0.1 ms before kind=4) | no host h2b kind=4 emitted |
 | Wheel (hardware) — page | b2h kind=4 FF-record on session 0x02 | b2h `b8 02 [00\|01]` (~351 ms before kind=4) | no host h2b kind=4 emitted; PitHouse continues 27:NN polling but does not echo |
 
-A PitHouse-initiated page change has NOT been observed yet (PitHouse UI may not expose a page-control directly). If it exists, the wire signature is unknown.
+A PitHouse-initiated page change has NOT been observed (its UI may not expose one). The wheel does accept a host kind=4 naming the current slot and another page — see below.
 
 See [`../devices/wheel-0x17.md`](../devices/wheel-0x17.md) § Group 0x43 for the `b8 ?? 02` entry in the wheel device table.
 
@@ -103,6 +103,8 @@ Payload (25 bytes):
 |-----------------|-----------------|
 | dashboard switch (wheel-initiated) | ~0.1 ms (back-to-back, same bridge tick) |
 | page change (wheel-initiated) | ~351 ms (consistent across 10 events in `bridge-20260517-082046.jsonl`) |
+
+The plugin tracks `field3` with the slot and repeats it in every same-slot kind=4 (convergence nudges, re-applies), so they don't return the wheel to page 0; a `b8 02` holds the nudges for 1 s. To set a page, the `DashboardPageNext` / `DashboardPagePrev` actions and the Dashboard tab's preview arrows emit kind=4 with the current slot and a new `field3` (verified on a W17, display firmware 1.2.7.17).
 
 The longer page-change delay suggests the wheel performs page-state work locally before announcing commitment. Cause unverified.
 
@@ -170,11 +172,11 @@ Observed range: 151-960 ms for first tier-def emission, 3-14 emissions over ~5-1
 
 **PitHouse does NOT re-parse the Phase 3 catalog push.** It builds the tier-def from its own locally-cached mzdash channel metadata + the initial preamble catalog indices (which stay valid for the entire session). The wheel's post-switch catalog push is informational — the wheel confirms what it switched to, but PitHouse already knows. See [`../dashboard-upload/download-session-0x0b.md`](../dashboard-upload/download-session-0x0b.md) for how PitHouse downloads mzdash files from the wheel at cold-start.
 
-#### Plugin implementation (hot re-negotiation, gated on `MozaPluginSettings.EnableHotRenegotiation`)
+#### Plugin implementation (hot re-negotiation, gated on `AzomPluginSettings.EnableHotRenegotiation`)
 
 PitHouse-initiated switch (UI dropdown):
 
-1. `MozaPlugin.OnDashboardSwitched(slot)` → `ApplyTelemetrySettings` (stages new profile in sender) → `TelemetrySender.SwitchToProfile(slot, null)`.
+1. `AzomPlugin.OnDashboardSwitched(slot)` → `ApplyTelemetrySettings` (stages new profile in sender) → `TelemetrySender.SwitchToProfile(slot, null)`.
 2. `SwitchToProfile` emits kind=4 via `SendDashboardSwitch`, then arms the hot-reneg burst: `_pendingHotTierDefReemit = HotSwitchEmissionCount = 4`.
 3. `TickGrowSubscriptionIfCatalogStable` runs in the tick loop; once the wheel's post-switch catalog activity has been seen and quieted (or fallback timer at 1500 ms) — except that if an END that advanced since arm has not yet been re-asserted (`ChannelCatalogParser.HasUnsettledEndSince`, see [`session-02-channel-catalog.md`](session-02-channel-catalog.md) § END settle), the first emission waits for the re-assertion instead, capped at `FirstEmissionUnsettledCapMs` (4000 ms): an END that lands mid-announcement would be echoed for a partial generation (bundle DJQ23F6D). It then calls `ApplySubscription(force:true)` which builds a fresh tier-def reading `_catalogParser.LastWheelEndMarker` and emits on sess=0x01. Decrements the counter; subsequent emissions pace `HotSwitchEmissionSpacingMs = 1000` ms apart.
 4. After 4 emissions the counter clears.
@@ -185,7 +187,7 @@ Wheel-initiated switch (user pressed wheel hardware control):
    - Updates `_lastEmittedKind4Slot` to the new slot (so subsequent echoes don't re-trigger).
    - Arms the same hot-reneg burst (`_pendingHotTierDefReemit = HotSwitchEmissionCount`) **without emitting kind=4** — the wheel already did.
    - Raises `WheelInitiatedSwitch` event with the new slot.
-2. `MozaPlugin.OnWheelInitiatedSwitch` resolves slot → dashboard name via `WheelStateForDiagnostics.ConfigJsonList`, updates `ActiveTelemetryProfileName`, calls `ApplyTelemetrySettings` (stages the new profile in the sender), persists settings, and raises `DashboardSelectionChanged` so the UI dropdown reflects the wheel's choice.
+2. `AzomPlugin.OnWheelInitiatedSwitch` resolves slot → dashboard name via `WheelStateForDiagnostics.ConfigJsonList`, updates `ActiveTelemetryProfileName`, calls `ApplyTelemetrySettings` (stages the new profile in the sender), persists settings, and raises `DashboardSelectionChanged` so the UI dropdown reflects the wheel's choice.
 3. From here the same `TickGrowSubscriptionIfCatalogStable` tick loop fires the 4-emission tier-def burst at the wheel's new flag-base, echoing the END marker the wheel just pushed.
 
-Wheel-initiated page change uses the same `b8 02 [00|01]` → b2h kind=4 path with `field3 != 0`; same hot-reneg burst applies, but the channel set doesn't change (same dashboard) so the tier-def's flag-base advances yet binds the same channels at a higher flag.
+Wheel-initiated page change uses the same `b8 02 [00|01]` → b2h kind=4 path with the unchanged slot and the new page in `field3`. `WheelSlotTracker` only records the page: same dashboard, same channels, no burst.

@@ -105,14 +105,17 @@ Written: V`. The controller also logs `LightManageConfig_SetCmd: Global: switch=
 | `0B 01 01 02` | 6 | 2 | global: mode 2 |
 | `0B 02 01 03` | 7 | 3 | global: mode 3 |
 | `0B 03 01 50` | 8 | 80 | global: brightness 80 |
-| `0B 04 01 000000` … `0B 04 08 000000` | 9–16 | per zone 4: params 1..8 | zone 4: `01`=0, `02`=0 or `F7C283`, `03`..`06`=`F7C283` (RGB), `07`/`08`=0 |
-| `0B 05 01…08` | 17–24 | zone 5 | colour `1AC1C7` |
-| `0B 06 01…08` | 25–32 | zone 6 | colour `FF0000` |
+| `0B 04 01…08` | 9–16 | zone 4, param = actuator port 1..8 | colour `F7C283` on populated ports, `000000` on empty ones |
+| `0B 05 01…08` | 17–24 | zone 5, same layout | colour `1AC1C7` |
+| `0B 06 01…08` | 25–32 | zone 6, same layout | colour `FF0000` |
 
 Zones 4–6 take 3-byte values (RGB `F7 C2 83` = warm white, `1A C1 C7` = teal, `FF 00 00` = red);
-zones 0–3 take 1 byte. The Nürburgring capture wrote the identical table, so the user's lighting
-page was never exercised — which parameter is "on/off", "mode", "colour A/B" etc. is only
-partially inferable from the shape. Readback `9F 21 0B [zone][param][value]`.
+zones 0–3 take 1 byte. In zones 4–6 the param is the 1-based actuator port: with actuators on ports
+3/4/5/6 (`Startup-Shutdown`, `Selftest`, Nürburgring) Motion Manager colours params 3–6, and on
+2/4/5/6 after the re-seat (`Coldstart-software`, `ports and self test`) params 2, 4, 5 and 6.
+Writing only params 3–6 on a rig with ports 1–4 populated changed two of the four legs (bundle
+`YT53Q75N`). The lighting page was never exercised under capture, so what zones 4, 5 and 6 each
+stand for, and the meaning of the zone 0–2 values, is not known. Readback `9F 21 0B [zone][param][value]`.
 
 ## Everything else on `0x1F`
 

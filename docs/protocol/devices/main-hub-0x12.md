@@ -39,7 +39,7 @@ CM2, and dev=`0x17` for a wheel-resident display. See
 [`../telemetry/live-stream.md`](../telemetry/live-stream.md) § Target device id
 and [`dash-0x14.md`](dash-0x14.md).
 
-Plugin implementation: `MozaPlugin.ShouldUseStandaloneDashboardTarget()` returns true when the open USB port has a Dashboard-category PID and no wheel is detected; the dashboard binding coordinator then pins `TelemetrySender.TargetDeviceId` to the meter — `0x14` for a base-bridged CM2, `0x12` for a standalone-USB CM2 (`MozaPlugin.PreferredStandaloneDashboardTargetDeviceId`).
+Plugin implementation: `AzomPlugin.ShouldUseStandaloneDashboardTarget()` returns true when the open USB port has a Dashboard-category PID and no wheel is detected; the dashboard binding coordinator then pins `TelemetrySender.TargetDeviceId` to the meter — `0x14` for a base-bridged CM2, `0x12` for a standalone-USB CM2 (`AzomPlugin.PreferredStandaloneDashboardTargetDeviceId`).
 
 ### Group `0x01` (1) — Lifecycle (soft reboot)
 
@@ -107,8 +107,8 @@ b2h  7E 02 9F 21 13 01 [chk]     ← echo/ack
 `00` for 218 replies, then `01` for every reply after t+844.08 — 687 ms after
 the write, bounded by the poll interval rather than the apply time.
 
-The plugin drives both from the Options tab's Forza Horizon compatibility
-toggle (`UI/SettingsControl.Options.cs`): toggling writes `main-set-compat-mode`
+The plugin drives both from the Forza Horizon compatibility toggle in
+Options › Games (`UI/Pane/SettingsControl.Options.cs`): toggling writes `main-set-compat-mode`
 (plain `1`/`0`), and `main-get-compat-mode` is part of the settings-page read
 batch issued when the pane is loaded (`RequestAllSettingsThrottled`, not the
 constructor). The reply lands in `MozaData.CompatMode`, which the toggle
@@ -176,11 +176,12 @@ disagree:
 - FirmwareManager says `0` = connected, `1` = not connected.
 - `rs21_parameter.db` gives the range `[1, 2]`.
 
-The plugin therefore shows the pedal row from pedal detection on the hub pipe,
-and logs the raw byte on change (`Hub pedal-port connect byte = …`) so a rig
-with hub pedals can settle the enum.
+The plugin therefore places pedals on the pedal port from pedal detection on
+the hub pipe (when no numbered port reports them), and logs the raw byte on
+change (`Hub pedal-port connect byte = …`) so a rig with hub pedals can settle
+the enum.
 
 Plugin wiring:
 - `DeviceProber.HubReadCommands` holds all twelve reads. They are polled every 5 s, by `PollHubPeripherals` on the dedicated hub pipe or by `PollStatusCore` on a hub-bound primary.
 - `hub-port2-loss` (cmd `03`) is the hub-presence trigger, since any `0xE4` reply proves the hub.
-- The Hub tab reads `MozaData.HubPortDevice` / `HubPortLoss`.
+- The Status tab reads `MozaData.HubPortDevice` / `HubPortLoss`: each occupied port labels the row of the device it reports (or gets its own row under the hub), empty ports are not shown (`DeviceStatusBuilder.AttachHubPorts`).

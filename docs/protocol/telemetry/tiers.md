@@ -129,9 +129,9 @@ profile replacing the preamble one). The tick re-syncs the timer period to
 the current `_baseTickMs` (`SyncTickTimerToBaseTick`) so the tier rates hold.
 
 (Source:
-[`Telemetry/TelemetrySender.cs:231`](../../../Telemetry/TelemetrySender.cs)
+[`Telemetry/Sender/TelemetrySender.cs:231`](../../../Telemetry/Sender/TelemetrySender.cs)
 profile setter,
-[`Telemetry/TelemetrySender.cs:1684`](../../../Telemetry/TelemetrySender.cs)
+[`Telemetry/Sender/TelemetrySender.cs:1684`](../../../Telemetry/Sender/TelemetrySender.cs)
 dispatch loop.)
 
 ## Empty tier stub

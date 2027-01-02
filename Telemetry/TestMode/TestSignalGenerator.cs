@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Telemetry.TestMode
+namespace Azom.Telemetry.TestMode
 {
     /// <summary>
     /// Pure function that maps (TestSignal, wall-clock ms) → synthetic value.

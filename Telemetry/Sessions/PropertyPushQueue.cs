@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Protocol;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Coalescing queue for wheel-integrated dashboard FF property pushes
@@ -82,8 +82,7 @@ namespace MozaPlugin.Telemetry.Sessions
         {
             if (body == null) return;
             byte session = sessionOverride ?? _sender.ResolveFfSession();
-            bool onFlagByte = session == _sender.FlagByte && _sender.FlagByte != 0;
-            object seqLock = onFlagByte ? _sender.Session02SeqLock : _sender.Session01SeqLock;
+            var counter = _sender.TierDefCounter(session);
 
             // Body layout from SessionPropertyPushBuilder.WrapFfRecord:
             //   [0]      0xFF
@@ -96,7 +95,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 ? (uint)(body[9] | (body[10] << 8) | (body[11] << 16) | (body[12] << 24))
                 : 0u;
 
-            lock (seqLock)
+            lock (counter.Lock)
             {
                 // Drop prior seqs for the same kind from the retransmitter
                 // before queuing the new chunk. Prevents stale brightness=0
@@ -108,8 +107,7 @@ namespace MozaPlugin.Telemetry.Sessions
                         _sender.Retransmitter.Drop(session, s);
                 }
 
-                int seq = System.Math.Max(2,
-                    onFlagByte ? _sender.Session02OutboundSeq : _sender.Session01OutboundSeq);
+                int seq = System.Math.Max(2, counter.Next);
                 var frames = TierDefinitionBuilder.ChunkMessage(body, session, ref seq, _sender.TargetDeviceId);
                 var newSeqs = haveKind ? new List<int>(frames.Count) : null;
                 foreach (var frame in frames)
@@ -119,8 +117,7 @@ namespace MozaPlugin.Telemetry.Sessions
                     if (newSeqs != null && frame.Length >= 10)
                         newSeqs.Add(frame[8] | (frame[9] << 8));
                 }
-                if (onFlagByte) _sender.Session02OutboundSeq = seq;
-                else            _sender.Session01OutboundSeq = seq;
+                counter.Next = seq;
 
                 if (haveKind)
                     _lastSeqs[(session, kind)] = newSeqs!;

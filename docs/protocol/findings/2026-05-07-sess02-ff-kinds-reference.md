@@ -16,7 +16,7 @@ init handshake + 10 dashboard switches). Tools used:
 ## Summary
 
 All meaningful host↔wheel FF-tagged property records ride on session 0x02
-(NOT session 0x01 as an earlier comment in `Telemetry/TelemetrySender.cs`
+(NOT session 0x01 as an earlier comment in `Telemetry/Sender/TelemetrySender.cs`
 suggested). The wheel will not echo dashboard-switch FF kind=4 records
 nor bind post-switch tier-defs to display widgets until it has received
 the host-side init handshake. The init handshake is four FF records on
@@ -51,7 +51,7 @@ its own seq + CRC, the wheel reassembles before parsing the inner FF record.
 
 | Kind | Direction | Name (working hypothesis)        | Typical wire size | Body shape                                      |
 |-----:|-----------|----------------------------------|------------------:|-------------------------------------------------|
-|    2 | h2b       | `init_nonce`                     | 16 B              | timestamp + magic                               |
+|    2 | h2b       | `init_clock`                     | 16 B              | Unix time + UTC offset                          |
 |    4 | h2b → b2h | `DASH_SWITCH` (and its echo)     | 12 B              | slot index                                      |
 |    5 | h2b       | `display_rotation` (VGS)         | 5 B               | 1-byte mode: 0=off, 1=smooth, 2=immediate       |
 |    7 | h2b       | `init_enum`                      | 12 B              | small flags / version                           |
@@ -61,7 +61,7 @@ its own seq + CRC, the wheel reassembles before parsing the inner FF record.
 |   11 | h2b       | `init_payload_b` (FFB props)     | 2.5 KB            | length-prefixed UTF-16-BE name list, zlib       |
 |   14 | both      | `device_log_request` / `device_log_payload` | 8 B h2b, 2.7–3.2 KB b2h | h2b: `maxLines u32 LE` (=100). b2h: `[4 B reserved][zlib]` |
 |   15 | h2b       | `device_log_receipt`             | 8 B               | `linesRead u32 LE` — device drops that many     |
-|   16 | b2h       | `wheel_state_b`                  | 20 B              | status (sent right after kind=10)               |
+|   16 | b2h       | `display_storage`                | 20 B              | free + total bytes, u64 LE each, every ~10 s    |
 
 ## Init handshake timing (PitHouse first 10 s on sess=0x02)
 
@@ -73,7 +73,7 @@ t=0.101  b2h TLV stream: tag=0x07 size=1 (proto-ver), tag=0x01 size=97
          tag=0x06 size=N (END marker)
 t=2.105  b2h re-pushes the same TLV stream (host hasn't FC-acked yet)
 t=2.917  h2b FC acks seq=6 and seq=10  (drains wheel's pending state)
-t=2.970  h2b FF kind=2  (init_nonce)
+t=2.970  h2b FF kind=2  (init_clock)
 t=2.970  h2b FF kind=7  (init_enum)
 t=2.970  h2b FF kind=8  (init_payload_a)   ← the big channel catalog
 t=3.079  h2b FF kind=11 (init_payload_b)   ← the big FFB property catalog
@@ -89,10 +89,11 @@ kind=10 / kind=16, and (per the symptoms documented in
 `2026-05-07-sess02-init-protocol-and-stale-catalog.md`) it does not
 echo subsequent FF kind=4 dashboard-switch records.
 
-## Body decode — kind=2 (`init_nonce`)
+## Body decode — kind=2 (`init_clock`)
 
-16-byte body, comparison across captures (decoded with
-`tools/bridge-decode-ff-init <cap> --until-switch -k 2`):
+12-byte value, comparison across captures (decoded with
+`tools/bridge-decode-ff-init <cap> --until-switch -k 2`, which reads 4 bytes
+too many — the last column is not part of the record):
 
 ```
 bridge-20260428-155714.jsonl   4e3bf169 00000000 909dffff 01d7b784
@@ -107,17 +108,11 @@ Field layout (verified by cross-capture diff):
 |-------:|-----:|------------------|------------------------------------------------------|
 |   0..3 |    4 | timestamp_u32_LE | Unix epoch seconds at session start; varies per cap. |
 |   4..7 |    4 | reserved         | always `00 00 00 00`.                                |
-|  8..11 |    4 | magic            | always `90 9d ff ff` (LE 0xFFFF9D90).                |
-| 12..15 |    4 | (uncertain)      | varies per capture; possibly inner-CRC or salt.      |
+|  8..11 |    4 | utc_offset_i32_LE | Host UTC offset in seconds; `90 9d ff ff` = −25200.  |
 
-**Note**: bytes 12..15 vary across captures and are NOT constant. They may be
-a checksum of the first 12 bytes, or a session-specific salt the wheel
-verifies. Plugin's current `Telemetry/Sessions/SessionPropertyPushBuilder.BuildSessionInitField2Body`
-emits the current Unix time at offsets 0..3, zeros at 4..11, and bytes
-`90 9d ff ff` at 12..15 — but this puts the magic in the wrong slot
-(should be at 8..11) and omits any CRC/salt at 12..15. **TODO**: re-derive
-bytes 12..15 from a fresh capture and update the builder; consider whether
-to compute a CRC32 or copy them as captured.
+**Corrected 2026-12-24**: offsets 8..11 were read as a constant "magic", but
+captures taken after the DST change carry `80 8f ff ff` (−28800). See
+[`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md).
 
 ## Body decode — kind=7 (`init_enum`)
 
@@ -329,8 +324,9 @@ Brief observations; each warrants its own note when used:
   ("per-event payload channel", "small u32 setting write") are wrong. Canonical
   decode: [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md)
   § Device log pull.
-- **kind=16** — wheel-only, 20 B. Sent immediately after kind=10. Pairs
-  with kind=10 to fully ack init.
+- **kind=16** — wheel-only, 20 B. The display's storage, not an init ack:
+  [`../sessions/session-0x02-ff-init.md`](../sessions/session-0x02-ff-init.md)
+  § kind=16.
 
 ## Reusable tools
 
@@ -354,8 +350,8 @@ Brief observations; each warrants its own note when used:
    require?** The wheel's kind=10/16 ack arrives 2.4 s after the full
    handshake — we don't yet know if any kind alone is sufficient.
 
-3. **What are the bytes 12..15 of kind=2 (`init_nonce`)?** Vary per
-   capture, semantics unclear.
+3. ~~**What are the bytes 12..15 of kind=2?**~~ Not part of the record
+   (decoder over-read, corrected 2026-12-24).
 
 4. **What is the structure of kind=8 sub-format B?** Strict parser halts;
    need a careful walk to fully decode the wheel-config records.

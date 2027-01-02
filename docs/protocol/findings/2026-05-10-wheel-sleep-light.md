@@ -71,7 +71,7 @@ Plugin entry: `wheel-idle-speed`, `[34]`, 3-byte array. Previously
 registered as `[34, 0]` with a 2-byte int payload — that hardcoded the
 mode byte to `0x00`, so any `WriteSetting("wheel-idle-speed", N)` call
 silently sent the slider for sleep-mode-0 rather than the active mode.
-Fixed in `Protocol/MozaCommandDatabase.cs` on 2026-05-10; callers must now
+Fixed in `Protocol/Common/MozaCommandDatabase.cs` on 2026-05-10; callers must now
 build the `[mode, ms_msb, ms_lsb]` payload explicitly via `WriteArray`.
 
 ## cmd 0x24 — sleep-light color
@@ -92,8 +92,8 @@ existing registration matches PitHouse byte-for-byte — no change required.
 
 ## Plugin alignment summary
 
-All four commands are registered in `Protocol/MozaCommandDatabase.cs` as of
-2026-05-10. The wheel UI (`Devices/Ui/MozaWheelSettingsControl.xaml(.cs)`)
+All four commands are registered in `Protocol/Common/MozaCommandDatabase.cs` as of
+2026-05-10. The wheel UI (`UI/Devices/Wheel/MozaWheelSettingsControl.xaml(.cs)`)
 does **not** expose any controls for these settings — sleep-light
 configuration is currently driven only via PitHouse. Adding mode,
 timeout, speed, and color UI would round out the wheel page.

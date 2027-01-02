@@ -1,7 +1,7 @@
 using System.Text;
 using System.Threading;
 
-namespace MozaPlugin.Sdk.Resources.Shifter
+namespace Azom.Sdk.Resources.Shifter
 {
     /// <summary>
     /// Generic "gap" resource for the H-pattern shifter URIs the plugin

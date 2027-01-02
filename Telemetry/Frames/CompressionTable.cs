@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     // Single source of truth for every compression code observed in PitHouse traffic:
     // one row per code with its bit width, encoder and test range.
@@ -148,14 +148,13 @@ namespace MozaPlugin.Telemetry.Frames
                 v => Math.Min((ulong)Math.Max(0, (int)Sanitize(v)), 15ul), (0, 15)));
 
             // 32-bit ints
-            Add(new Entry("int32_t", 0x08, 32,
+            // PitHouse emits code 0x05 width 32 for TimeAbsolute in truck-sim
+            // tier-defs (bridge-20260514-170002 idx=15); the inferred 0x08 isn't
+            // decoded by the wheel (TimeAbsolute rendered 00:00). 0x05 is int16_t at
+            // width 16 and a 32-bit int at width 32. Raw value through. int32_5 is
+            // the same encoding with a test range for a time of day.
+            Add(new Entry("int32_t", 0x05, 32,
                 v => (ulong)(uint)(int)Sanitize(v), (-10000, 10000)));
-            // 32-bit int via code 0x05 (not 0x08). PitHouse emits comp=0x05
-            // width=32 for TimeAbsolute in truck-sim tier-defs
-            // (bridge-20260514-170002 idx=15); the inferred int32_t code 0x08
-            // isn't decoded by the wheel (TimeAbsolute rendered 00:00). 0x05 is
-            // int16_t at width 16 and a 32-bit int at width 32 — same code,
-            // width-dependent, like 0x09 (location_t at width 64). Raw value through.
             Add(new Entry("int32_5", 0x05, 32,
                 v => (ulong)(uint)(int)Sanitize(v), (0, 86400)));
             // PitHouse emits code 0x06 width 32 for uint32_t — CONFIRMED from the

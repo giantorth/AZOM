@@ -1,4 +1,4 @@
-namespace MozaPlugin.Telemetry.TestMode
+namespace Azom.Telemetry.TestMode
 {
     /// <summary>
     /// Shape of the synthetic value generated for a channel while

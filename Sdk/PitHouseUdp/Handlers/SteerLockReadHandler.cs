@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.PitHouseUdp.Handlers
+namespace Azom.Sdk.PitHouseUdp.Handlers
 {
     /// <summary>
     /// PacketId 4 — read steering lock. Body shape (observed from RSF):

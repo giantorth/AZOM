@@ -2,6 +2,161 @@
 
 All notable changes to the AZOM plugin are documented here.
 
+## [2.0.0]
+
+## Highlights
+
+- **Status tab;** every MOZA device with its picture, state, live graphs and what it still needs, with one-click adding to SimHub and shortcuts to its settings.
+- **Every device has its own profiles;** set the pedals for all games and the wheelbase per game, each with its own selector.
+- **Profiles tab;** shows every device's profiles and values, per device or per game, compares two, copies a section to others, adds, edits, copies or deletes whole profiles, and deletes everything stored for a device you no longer have.
+- **Dashboard picker on the Status tab;** shows and switches the dashboard on the wheel's and dash's screens.
+- **Update firmware from the Status tab;** opens MOZA's firmware tool from the Pit House install (stable or beta), releasing every MOZA device until it closes.
+- **Multiple wheels of the same model;** each is recognised by serial number and gets its own SimHub device, LED effects, profiles and Control Mapper mappings (Options › Wheels).
+- **Share dashboards as one file;** export and import a `.azomdash` with the dashboard, its images and channel mappings.
+- **Browse and publish shared dashboards;** a reviewed community catalog, filtered to the attached display, with likes and sorting by newest, name, downloads or likes.
+- **mBooster load cell calibration;** matches Max Threshold to the brake's measured force, per pedal and across profiles, and Pedal Feel shows Pressure, Travel and Output separately.
+- **mBooster clutch effects on Pedal Feel segments;** click a segment of the graph to set how it feels on Press and on Release, so the engine is felt grabbing at the bite point.
+- **AI apps can help with settings and dashboards;** Claude and other AI apps can explain and change profiles and settings, with undo, and design dashboards and upload them from the PC or from claude.ai and chatgpt.com (Help › AI tool support, off by default).
+
+## Upgrading from 1.x
+
+- **The plugin is now `AzomPlugin.dll`;** it retires `MozaPlugin.dll` on first start and imports the 1.x settings.
+- **Properties and actions are named `AzomPlugin.<Name>`;** the 1.x names `MozaPlugin.AZOM.<Name>` keep working, so nothing needs remapping.
+
+## Added
+
+### mBooster pedals
+
+- **Automatic bite point Manual mode;** drag the Pedal Feel peak to set the bite point, and the points beside it to shape the curve.
+- **Calibrate button for the clutch bite point;** the pedal goes linear and learns only while it's on, with On / Off / Toggle actions.
+- **Tare button;** sets Deadzone to the pedal's live load-cell kg.
+- **Max Force has a Max checkbox;** the slider covers 0-50 kg for finer control, and Max opens the full 200 kg (on by default for the brake).
+
+### Wheelbase and accessories
+
+- **Pedals, handbrake and shifter tabs on the wheelbase device page;** for whatever is plugged into the base, in place of their plugin tabs. Passive pedals on an mBooster get a Pedals tab on its page too.
+- **New wheelbase detection;** connecting a wheelbase of another torque offers to rescale Game FFB Strength in every profile.
+- **Thermal throttling warning;** shown once the motor has stayed at the Performance Output limit (60 °C Reserved, 70 °C Full) for 30 s, also as `AzomPlugin.ThermalThrottling`.
+- **Live torque update interval;** 20-1000 ms, in Options › Advanced.
+- **Wheelbase haptics pause while the wheel is off;** LFE and the gearshift bump resume when it's back (Options, on by default).
+
+### Plugin
+
+- **Complex SimHub dashboards convert properly;** JavaScript formulas, paged widgets, overlays, SVG images, maps and data from other plugins now reach the wheel.
+- **Stretch to fill for converted SimHub dashboards;** fills the wheel's screen instead of keeping the dashboard's shape.
+- **Next/previous dashboard page actions;** `DashboardPageNext` and `DashboardPagePrev` change the page of the dashboard on the wheel's or CM2's screen.
+- **The dashboard preview's page arrows also change the page on the screen;** and the preview follows a page change made on the wheel.
+- **Each profile remembers its dashboard's page;** on the wheel and the CM2.
+- **Save On-Device Changes;** saves dashboard and page changes made on the wheel or CM2 itself to its profile (Dashboard options, off by default).
+- **Thai translation;** pick ไทย in Options › Language, or it follows SimHub's language.
+
+## Changed
+
+### Plugin
+
+- **One dashboard list on the Dashboard tab replaces the dropdown and the Files tab;** icons show which is active, on the device and in the PC library, and one Import button takes `.azomdash`, `.mzdash` and SimHub dashboards.
+- **Any dashboard in the PC library can be previewed;** selecting one no longer switches the screen: click its dot, double-click it or use Show on screen.
+- **Upload and share from each row of the dashboard list;** green uploads a dashboard, an amber circular arrow updates an older copy on the device, and the share icon exports or publishes it.
+- **The dashboard list shows sizes and the screen's storage;** a Size column for the PC copies with their images, and a bar under the list with the free space.
+- **The dashboard telemetry switch is in the card's header;** next to its status.
+- **Channel mappings names the dashboard it edits;** the one on the screen.
+- **Dashboards can be deleted from the PC library too;** Delete asks for the device, the library or both, and library files go to the recycle bin.
+- **Channel mappings and Dashboard options are collapsible cards;** each remembers whether it was open.
+- **A dashboard picked on the CM2 itself is no longer saved to the profile;** unless Save On-Device Changes is on.
+- **The Hub tab and device warnings moved to the Status tab;** devices are a tree under what they connect through, with hub ports and link loss, and a line above the tabs counts those needing attention.
+- **Updates have their own tab;** with an icon on it while an update is available.
+- **Options are grouped by purpose;** rarely used switches, redeploy and reset are in a collapsed Advanced card.
+- **PitHouse preset import is an icon beside the profile selector;** it replaces the Import tab, and is on the wheelbase and mBooster device pages while they show those settings.
+- **Curve presets are icons;** hover one for its name.
+- **Connection off releases every MOZA device;** not only the wheelbase, AB9 and hub.
+
+### Wheelbase and mBooster
+
+- **The profile selector above the tabs belongs to the open tab's device;** wheelbase, pedals, handbrake, shifters, mBooster, S12, HMA150 and stalks each switch on their own. Existing profiles and game links are kept; a device set the same in every profile gets one profile.
+- **Setting Wheelbase LFE or the mBooster source to Device only moves the controls to the device page;** the profiles are the same in both places.
+- **Screen brightness and Standby Time are kept per device;** they start from the current profile's values.
+- **Wheelbase LEDs are global and follow SimHub's brightness slider;** they start from the current profile, and the separate brightness slider is gone.
+
+### Clutch effects
+
+- **Clutch Engine Vibration plays at engine RPM and only in gear;** or in the Min/Max Range, and Min pedal travel keeps it still with no foot on the pedal.
+- **Clutch Bite Point can follow engine RPM;** Frequency in the ShakeIt effect picks Fixed or Engine RPM.
+- **The mBooster Clutch Bite Point card is replaced by the Pedal Feel segment effects;** calibration status and reset move under Automatic bite point, and the pulse's settings aren't carried over.
+- **Clutch bite points stay within 5-95 %;** measured, Manual and set trigger levels.
+- **mBooster Automatic bite point's End of travel defaults to 100 %;** the pedal returns faster.
+
+## Fixed
+
+### Dashboards and displays
+
+- **Converted SimHub dashboards look right on the wheel;** they fill the ESSENZA SCV12 screen, formula-driven positions and sizes are scaled, embedded images, groups and on/off images are kept, and text and thin borders stay readable.
+- **The wheel dashboard no longer stays at zero after a SimHub restart;** a wheel still holding the previous run's sessions is detected at startup.
+- **A wheel screen is no longer mistaken for a CM2 connected with it;** its size, PitHouse dashboards and the AI upload check are its own.
+- **Bug reports hide the serial numbers of both screens;** with a CM2 connected, the wheel screen's could stay readable in the capture.
+- **The idle dashboard no longer flips when a game briefly drops telemetry;** it shows after 30 s without driving and leaves as soon as driving starts.
+- **Changing page right after a dashboard switch sticks;** the wheel was sent back to page 1 for a few seconds.
+- **Dashboards that show the display's own clock show the right hour;** it was set to UTC−7 for everyone.
+- **Truck dashboards with the rest stop timer send its value in a format the wheel accepts;** the old one could freeze speed, RPM and lamps.
+- **Channel mappings are saved to the dashboard the wheel shows;** a pick made during a switch could leave edits on a different one.
+- **Dashboards on the PC are found again after a game change;** the library was only loaded when the wheel connected.
+- **The screen's Standby Time no longer shows blank after a restart;** the wheel and CM2 pages show the saved value.
+- **Dashboard lists, switches, uploads and deletes are more reliable;** lost, late or repeated chunks no longer reset the list, force a resend or make the wheel reconnect, and a cancelled upload closes on the first try.
+- **Deleting or switching away from a large dashboard no longer drops the wheel's connection;** data still waiting to be sent was queued again and again.
+- **All values come back after a dashboard switch;** some tyre channels, and channels sent along with a map's cars, stayed at 0 until the wheel reconnected.
+- **After a dashboard switch only the new dashboard's channels are sent;** those of the previous one still took bandwidth.
+- **Large dashboard uploads recover from lost data;** one loss could slow the rest of the upload to a crawl.
+- **A CM2's channel setup and settings are resent until the dash confirms them;** a lost one was only retried on the wheel.
+- **The CM2 dashboard page shows its own pending switch;** a waiting wheel switch no longer locks its selector.
+- **A CM1 dash shows correct speed, RPM, gear, pedals and tyre temperatures;** they were sent in the wrong format or scale.
+- **A CM1 dash is recognised within about 10 s of connecting;** it was set up as a CM2 first, which took over a minute.
+- **CM1 dashboard picks write its memory less;** repeat picks send nothing, and quick picks send only the last one.
+- **A CM1 dash's "not added in SimHub" notice names the CM1 device;** it named the CM2.
+
+### LEDs
+
+- **Dash, wheelbase ambient and FCS LED settings no longer revert on a SimHub restart or game switch.**
+- **Wheel LED brightness always follows SimHub's brightness slider and zone limits;** not only once the slider is moved.
+- **Dash, screen, FCS and shifter LEDs no longer stay dim after a device starts up with the wrong brightness.**
+- **A CM2's rim stays lit with no game running, and turns off when it should;** it went dark after 45 s, and over USB ignored Clear LEDs and plugin shutdown.
+- **HMA150 light colours change on all four legs;** only actuators on controller ports 3–6 were set.
+
+### Wheels
+
+- **The CS V2P wheel has its own name and no longer also shows the CS device as connected;** with individual wheel recognition on, its Control Mapper mappings need to be made again.
+- **Old-protocol wheels such as the ES keep their sleep, idle and multi-dial settings from 1.x.**
+- **FSR V1 knobs each get their own Button/Knob selector;** its single All Rotaries switch never changed them.
+- **Knob Button/Knob selectors show the mode each knob is really in;** the value read back could be wrong.
+- **A new profile's multi-mode dial starts from the wheel's own setting again;** since 1.7.8 it started unset.
+- **A new profile starts as a copy of the one in use;** it started empty, so switching to it changed almost nothing.
+- **A profile switch applies every wheelbase, pedal, handbrake and shifter setting;** ones a profile never set kept the previous profile's value and now get the device's own.
+- **Joystick assignment follows the profile;** a profile switch only changed the setting on screen, not on the wheel.
+
+### Wheelbase and accessories
+
+- **The R16S Ultra wheelbase connects in SimHub;** its device stayed on searching and its light bar had the wrong LED count.
+- **An unplugged wheelbase no longer reports as connected;** `AzomPlugin.BaseConnected` stayed true.
+- **Wheelbase settings such as FFB EQ and game effects no longer change on their own;** a value the base reports differently is written again instead of saved into the profile.
+- **Setting Wheelbase LFE back to Plugin tab no longer loses the wheelbase's SimHub haptics effects;** they come back when it is set to Device again.
+- **AB9 engine vibration stops if game data stops arriving;** like the wheelbase LFE and S12.
+- **Pedals plugged into an S12 read their settings paced;** instead of 27 reads at once.
+- **Auto-standby waits while you work on the wheel, dash, FCS or HMA150 device page;** as on the other pages.
+- **No pending-response warning at connect for devices that aren't attached.**
+- **A device page's value box takes a comma decimal and snaps to the slider's step;** it rejected "5,5" and rounded fractional settings.
+
+### mBooster and pedals
+
+- **A passive pedal on an mBooster no longer shows up as a second, chained mBooster;** its direction, range and curve are applied.
+- **mBooster settings apply when it is plugged in before SimHub starts;** the first detection skipped them.
+- **mBooster sleep timeout is saved per unit for every profile;** switching profiles showed a different value.
+- **mBooster Automatic bite point follows the Sim Input Mapping;** the force peak sits where the game's bite point is reached, and the Pedal Feel live dot shows travel to match.
+- **mBooster Automatic bite point updates as soon as the clutch is released;** pressing it again quickly could hold the new curve back.
+- **mBooster pedals and CRP2 and SRP2 brakes show live load-cell kg;** as Pit House does; CRP2 and SRP2 need pedal firmware 1.2.5.0 or later.
+- **mBooster effects stop while the game is paused, in a menu or stops sending data;** and Gear Shift no longer fires as a new session starts.
+
+### Plugin
+
+- **Failed in-app updates show the actual reason,** on every page's update banner and in the log; antivirus blocks and cut-off downloads no longer read "release package is invalid".
+
 ## [1.7.9]
 
 ## Fixed
@@ -1338,7 +1493,7 @@ mBooster pedal feel and effects work contributed by [@tacodevhaydz](https://gith
 
 > **Breaking:** KS Pro users must reconfigure knob effects — 4 ghost buttons were
 > removed, shifting the knob LED index by 4. Updated ATSR profiles are available in
-> the [ATSR LED profiles guide](https://giant.orth.cc/guides/atsr-led-profiles/).
+> the [ATSR LED profiles guide](https://azom.app/guides/atsr-led-profiles/).
 
 ### Added
 

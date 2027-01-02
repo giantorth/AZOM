@@ -28,7 +28,7 @@ timing out the host or to surface device-side debug information.
 Plugin builds 13 cached frames at start-up, one per device ID 18..30, and
 sends the subset matching `DetectedDeviceMask` once per slow tick
 (`TelemetrySender.SendHeartbeat`, `_cachedHeartbeatFrames` in
-[`Telemetry/TelemetrySender.cs:1908`](../../Telemetry/TelemetrySender.cs)).
+[`Telemetry/Sender/TelemetrySender.cs:1908`](../../Telemetry/Sender/TelemetrySender.cs)).
 Sub-set sending — only emitting heartbeats for IDs that responded to the probe
 phase — keeps the bus quiet for absent devices.
 

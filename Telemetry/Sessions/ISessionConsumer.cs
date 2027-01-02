@@ -1,4 +1,4 @@
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// A component that owns one or more serial sessions and processes their

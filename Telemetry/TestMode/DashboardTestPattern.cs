@@ -1,6 +1,6 @@
-using MozaPlugin.Telemetry.TestMode;
+using Azom.Telemetry.TestMode;
 
-namespace MozaPlugin.Telemetry.TestMode
+namespace Azom.Telemetry.TestMode
 {
     /// <summary>
     /// Synthetic value source for the "Send Test Pattern" button on the standalone

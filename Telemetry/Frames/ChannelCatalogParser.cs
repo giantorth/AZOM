@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Buffers inbound 7c:00 session-data chunk bytes from the wheel and parses out
@@ -27,19 +28,16 @@ namespace MozaPlugin.Telemetry.Frames
     /// last-write-wins on <c>idx</c> collisions stays deterministic and matches
     /// the byte-arrival ordering the old single-buffer parser saw.
     ///
-    /// The parser is intricate because the wire format encodes URLs in three
-    /// different forms (full text, prefix-compressed via 0x01, abbreviation-
-    /// compressed via 0x5C 0x31) plus back-references (zero-length records that
-    /// refer to a prior URL by idx). Dash switches re-index URLs without
-    /// re-announcing all of them, so back-refs are heavy at switch time and the
-    /// merge step preserves prior idx→URL bindings unless the wheel overrides them.
+    /// Records either bind an idx (its URL, in full or shortened: 0x01 or a 0x5C
+    /// code) or unbind it (an empty URL). On a dashboard switch the wheel unbinds
+    /// every idx of the old dashboard, then binds those of the new one, spread over
+    /// several END markers. See docs/protocol/tier-definition/session-02-channel-catalog.md.
     ///
     /// Locking: <c>_bufferLock</c> guards the per-session buffers and reassembly
     /// state (the read thread appends under it). <c>_parseLock</c> serialises
     /// <see cref="TryParse"/>, <see cref="ClearBuffer"/>,
     /// <see cref="BeginCatalogEpoch"/> and <see cref="Reset"/>, which own the
-    /// generation state (pending/committed markers, live set, epoch flags); it is
-    /// never taken on the read thread and is always acquired before
+    /// bindings and the published catalogs; it is never taken on the read thread and is always acquired before
     /// <c>_bufferLock</c>. The parsed catalogs are published via volatile fields
     /// so readers need no lock.
     /// </summary>
@@ -100,14 +98,14 @@ namespace MozaPlugin.Telemetry.Frames
         private readonly Dictionary<byte, int> _headBlockedSinceTickMs = new();
         // Per-session Environment.TickCount of last successful append. Used by
         // the stale-garbage cleanup in TryParse: when a session has buffered
-        // bytes but ZERO valid catalog records (sFull+sPrefix+sAbbr+sBackref==0)
+        // bytes but ZERO valid catalog records (sFull+sPrefix+sAbbr+sUnbound==0)
         // AND no new bytes have arrived for StaleGarbageThresholdMs, the
         // buffer is non-catalog noise that the wheel sent on a catalog session
         // and the parser has held onto forever waiting for an END marker that
         // will never come. Observed on the issue-#43 user's bundle: 51 bytes
         // of W13-display identity-like content landed on sess=0x02 (FlagByte)
         // pre-capture, parser correctly rejected every record (sizeReject=3
-        // backrefFail=1 distinctIdx=0), but with no END marker the buffer
+        // full=0), but with no END marker the buffer
         // sat for 208 s rejecting the same bytes on every parse pass and
         // would have stayed indefinitely. Dropping the noise lets the next
         // legitimate catalog burst start clean.
@@ -119,7 +117,7 @@ namespace MozaPlugin.Telemetry.Frames
         // measures: bundle VG9V7XB2 (W18/R12, 2026-08-22) had the wheel's
         // device-log FF records riding sess=0x01 at ~1 Hz, so the arrival-based
         // test never went stale and the buffer grew 2713 → 5003 B in three
-        // minutes with full=prefix=abbr=backref=0 throughout — heading for the
+        // minutes with full=prefix=abbr=0 throughout — heading for the
         // destructive ClearOverflowingSessions wipe at 64 kB. Bytes arriving is
         // not progress; records parsing is.
         private readonly Dictionary<byte, int> _lastProgressTickMs = new();
@@ -165,95 +163,64 @@ namespace MozaPlugin.Telemetry.Frames
         private readonly Dictionary<byte, uint> _endMarkerBySession = new();
         // END settle tracking, per session. The END marker is a ~1 Hz tick that
         // carries the wheel's cumulative catalog record count, so a tick can land
-        // mid-announcement (bundle DJQ23F6D: b19 b22 END=179, then 25 back-refs +
+        // mid-announcement (bundle DJQ23F6D: 2 records, END=179, then 25 empty ones +
         // 27 URLs, END=231). The announcement is finished once a tick re-asserts the
         // same value with no records since. Guarded by _bufferLock.
         private readonly Dictionary<byte, int> _endChangedTickBySession = new();
         private readonly Dictionary<byte, uint> _settledEndBySession = new();
-        // END value each session buffer was last trimmed through: the walk's
+        // END value each session buffer was last trimmed past: the walk's
         // "previous END" for the bytes that remain.
         private readonly Dictionary<byte, uint> _trimmedEndBySession = new();
-        // Sessions that have ever produced ≥1 valid URL/back-ref catalog record
+        // Sessions that have ever produced ≥1 valid catalog record
         // in TryParse. Used by HasRealCatalogOnSession to distinguish a session
         // carrying the wheel's real channel catalog from a degenerate one (the
         // cold R5 base advertised idx=0/empty on sess=0x01 while the real 4
         // channels were on sess=0x02). Guarded by _bufferLock.
         private readonly HashSet<byte> _sessionsWithValidUrls = new();
 
-        // Live-set tracking: dashboard switches don't drop stale idxs from
-        // _catalog (preserving prior bindings is required for back-ref
-        // resolution under the wire protocol — see the parser's class
-        // docs). For consumers that need "ONLY the channels in the wheel's
-        // currently-loaded dashboard" (catalog-only profile synthesis,
-        // tier-def channel filter), we additionally track which idxs the
-        // wheel touched in the current END-marker generation and publish
-        // a masked view of the catalog. _pendingIdxs accumulates each idx
-        // (full URL or back-ref) parsed since the last END marker bump;
-        // when LastWheelEndMarker advances, _liveCatalog is rebuilt as
-        // _catalog with non-pending positions blanked, and _pendingIdxs is
-        // cleared for the next generation.
-        private readonly HashSet<int> _pendingIdxs = new HashSet<int>();
+        // What the wheel's idxs stood for at the last END marker. Guarded by _parseLock.
+        private Bindings _bound = new Bindings();
         private volatile List<string>? _liveCatalog;
-        // END-marker value at last commit. Diagnostic only (used in log).
-        private uint _committedEndMarker;
-        // Switch-boundary signal: arm-count from HotSwitchCoordinator. Every
-        // ArmBurst (host-initiated OR wheel-initiated switch) increments the
-        // counter. CommitLiveSet REPLACES _liveCatalog on the first commit
-        // observing a new arm count (real switch boundary — clears stale
-        // entries from prior dashboard), then UNIONs subsequent commits at
-        // the same arm count (multi-batch publication of the same dashboard's
-        // catalog — preserves entries across all batches in the burst).
-        //
-        // Replaces an earlier time-based gate that assumed users wouldn't
-        // switch dashboards within 10 s of each other — wrong, rapid-fire
-        // dashboard switching is a normal user pattern. Arm-count is an
-        // event-driven signal that fires exactly on real switch boundaries
-        // regardless of timing. Callback because the parser doesn't directly
-        // depend on HotSwitchCoordinator; TelemetrySender wires it at
-        // construction.
-        private Func<int>? _getArmCount;
-        private int _lastSeenArmCount = -1;
-        public void SetArmCountProvider(Func<int>? getArmCount) => _getArmCount = getArmCount;
-        // Set of every markerValue that has already triggered a commit
-        // since session start. Per the docs (session-02-channel-catalog.md
-        // §"Back-references and END-marker generations"), the wheel emits:
-        //   (a) keepalive ENDs at the CURRENT generation's marker (same
-        //       value as last commit — handled by the markerValue ==
-        //       _committedEndMarker fast path);
-        //   (b) historical re-affirmation ENDs at PRIOR generations'
-        //       markers, with full-URL records before them re-declaring
-        //       the prior dashboard's idxs (so the wheel's back-ref table
-        //       stays consistent on the host). These come at DIFFERENT
-        //       markerValues from the current generation but are NOT real
-        //       switches — they're the wheel replaying past mappings.
-        // The doc explicitly states "switch END markers bump to a new
-        // value", so any markerValue we've already committed in this
-        // session cannot be a real switch — it must be re-affirmation.
-        // Tracking the full set lets us drop case (b) cleanly; the prior
-        // single-uint check only caught case (a) and let (b) overwrite
-        // _liveCatalog with stale prior-dashboard idxs (observed
-        // 2026-05-24 on slot=1→slot=0 contracting switches: parse pass
-        // produced end=24→3 liveIdxs={1,2,3} followed by end=3→24
-        // liveIdxs={1..18}, leaving _liveCatalog with the 18 ETS2-ATS
-        // idxs instead of the 3 Simple Rally idxs).
-        private readonly HashSet<uint> _committedMarkers = new HashSet<uint>();
-        // True from a session (re)start until the next successful commit. The
-        // wheel's END counter is per-WHEEL-SESSION and restarts low on every
-        // session open (observed 5 → 17 → 18 → 27 → 79 across four opens in one
-        // plugin run), while _committedMarkers persisted for the life of the
-        // sender — which survives plugin reloads. Every value the counter re-treads
-        // therefore looked like re-affirmation and CommitLiveSet dropped it, so
-        // _liveCatalog froze on whatever generation happened to commit first and no
-        // later advertisement could ever correct it (bundle 5XR0GQDB: the wheel
-        // published a complete 18-channel catalog twice, but the live set stayed
-        // pinned to an earlier 17-channel burst plus 3 slots held over from a prior
-        // dashboard — LastLapTime was never subscribed and could not be re-mapped).
-        // BeginCatalogEpoch clears the marker set at that boundary; this flag makes
-        // the epoch's FIRST commit an unconditional replace (no same-burst union, no
-        // cross-switch preservation) because the wheel re-declares its whole catalog
-        // from scratch after a session open — carrying slots over from the previous
-        // epoch is what leaked the prior dashboard's idxs into the tier-def.
-        private bool _epochFirstCommitPending;
+        private volatile bool _hasAnnounced;
+
+        /// <summary>The channel each of the wheel's idxs is bound to.</summary>
+        private sealed class Bindings
+        {
+            private readonly SortedDictionary<int, string> _urls;
+            private bool _stale;
+
+            public Bindings() => _urls = new SortedDictionary<int, string>();
+            public Bindings(Bindings other)
+            {
+                _urls = new SortedDictionary<int, string>(other._urls);
+                _stale = other._stale;
+            }
+
+            /// <summary>The wheel's session was reopened: it names all its channels
+            /// again, so the first one replaces everything bound before.</summary>
+            public void MarkStale() => _stale = true;
+
+            public void Bind(int idx, string url)
+            {
+                if (_stale) _urls.Clear();
+                _stale = false;
+                _urls[idx] = url;
+            }
+
+            public bool Unbind(int idx) => _urls.Remove(idx);
+
+            /// <summary>The URLs at position idx-1, "" where an idx is free.</summary>
+            public List<string> ToList()
+            {
+                var list = new List<string>();
+                foreach (var kv in _urls)
+                {
+                    while (list.Count < kv.Key - 1) list.Add("");
+                    list.Add(kv.Value);
+                }
+                return list;
+            }
+        }
 
         /// <summary>u32 value of the most-recently-seen wheel-side END
         /// marker (tag 0x06) in a catalog push. PitHouse echoes this in
@@ -327,30 +294,26 @@ namespace MozaPlugin.Telemetry.Frames
             }
         }
 
-        /// <summary>Latest parsed catalog (idx-1 positional, "" for unannounced
-        /// gaps). Null until the first parse succeeds. Reads are volatile.
-        /// Contains URLs from every dashboard the wheel has ever loaded in
-        /// the current session — stale idxs from prior dashes remain so
-        /// back-ref resolution keeps working. Callers that need the
-        /// current dash's URLs ONLY should use <see cref="LiveCatalog"/>.</summary>
+        /// <summary>The channels bound right now, also those announced since the last
+        /// END marker (idx-1 positional, "" for free idxs). Null until the first
+        /// parse succeeds. Reads are volatile.</summary>
         public IReadOnlyList<string>? Catalog => _catalog;
 
-        /// <summary>Catalog filtered to the wheel's most-recently-committed
-        /// END-marker generation: same positional shape as
-        /// <see cref="Catalog"/>, but slots not touched in the current
-        /// generation are blanked (empty strings). Null until the first
-        /// END marker bump observes a non-empty pending set. Use this for
-        /// tier-def synthesis and channel-mapping UI — drops stale idxs
-        /// from prior dashes after a switch.</summary>
+        /// <summary><see cref="Catalog"/> as of the last END marker: what a tier-def
+        /// and the channel-mapping UI go by. Null before the first one, empty while the
+        /// wheel is between two dashboards or shows one without channels.</summary>
         public IReadOnlyList<string>? LiveCatalog => _liveCatalog;
 
-        /// <summary>Channel count in the latest catalog, or 0 if none.</summary>
-        public int Count => _catalog?.Count ?? 0;
+        /// <summary>Whether the wheel has announced any channel since <see cref="Reset"/>,
+        /// also when the current dashboard has none.</summary>
+        public bool HasAnnounced => _hasAnnounced;
 
-        /// <summary>Size of the current END-marker generation (<see cref="LiveCatalog"/>),
-        /// or 0 before one commits. Diagnostics render this list; <see cref="Count"/>
-        /// is the never-pruned union across every generation.</summary>
-        public int LiveCount => _liveCatalog?.Count ?? 0;
+        /// <summary>The wheel has unbound the old dashboard's channels and announced no
+        /// new ones: a tier-def now could only declare channels it doesn't have.</summary>
+        public bool HasNoChannels => _hasAnnounced && _liveCatalog is { Count: 0 };
+
+        /// <summary>Highest bound idx, or 0 if none.</summary>
+        public int Count => _catalog?.Count ?? 0;
 
         /// <summary>Build the first-occurrence-wins URL → 1-based idx map from
         /// an arbitrary catalog list. Used by callers that receive the catalog
@@ -452,7 +415,7 @@ namespace MozaPlugin.Telemetry.Frames
             // from ever calling TryParse, so the stall escape never runs either.
             // Bundle A77WDXAV (W17/CS-Pro, 2026-08-23): keepalives at seq 0x11/0x12
             // froze the head, and the wheel's post-switch catalog re-advertisement
-            // (back-ref records at 0x13-0x18 plus a new END=10) was parked and
+            // (empty records at 0x13-0x18 plus a new END=10) was parked and
             // never parsed — so the dash kept the previous dashboard's channels.
             if (chunkBytes == null || length < 0) return false;
             bool firstChunkOnSession = false;
@@ -650,8 +613,7 @@ namespace MozaPlugin.Telemetry.Frames
 
         /// <summary>Drop a session's buffer and all reassembly state so the next
         /// chunk starts a clean generation. Caller holds <c>_bufferLock</c>.
-        /// Does NOT touch the parsed catalog — back-references from prior
-        /// generations must survive.</summary>
+        /// Does NOT touch the parsed catalog.</summary>
         private void DropSessionReassemblyLocked(byte session)
         {
             if (_buffersBySession.Remove(session))
@@ -700,9 +662,8 @@ namespace MozaPlugin.Telemetry.Frames
         }
 
         /// <summary>Reset the per-session buffers (typically on session restart
-        /// or before a forced reparse). Does NOT clear the parsed catalog — the
-        /// wheel relies on prior idx→URL bindings for back-references after a
-        /// dash switch.
+        /// or before a forced reparse). Does NOT clear the parsed catalog — a
+        /// warm restart shows it until the wheel has announced again.
         ///
         /// DOES clear which session carried the catalog/END. The wheel assigns
         /// the catalog and FF roles per session open and can swap them between
@@ -789,103 +750,33 @@ namespace MozaPlugin.Telemetry.Frames
             return cleared;
         }
 
-        /// <summary>Drop bytes from the front of each session buffer up to
-        /// and including the latest END marker whose value is already in
-        /// <see cref="_committedMarkers"/>. Called at the end of every
-        /// <see cref="TryParse"/> pass to keep buffers bounded to in-flight
-        /// content only.
-        ///
-        /// Safety: the back-ref handler resolves idx → URL from
-        /// <see cref="_catalog"/> (the merged historical map), NOT from the
-        /// buffer, so dropping the original tag-0x04 / tag-0x06 record
-        /// bytes does not break future back-ref resolution. The
-        /// <see cref="_committedMarkers"/> set keeps us idempotent: any
-        /// already-committed END marker the wheel re-sends as a keepalive
-        /// is still dropped (correctly) on the next parse.
-        ///
-        /// Bytes AFTER the latest committed END (in-flight content for the
-        /// next generation that hasn't yet been bounded by a NEW END
-        /// marker) are preserved.
-        ///
-        /// If no committed END marker is present in a session's buffer,
-        /// nothing is trimmed for that session — there is no safe boundary,
-        /// and all bytes are potentially in-flight content the parser will
-        /// need on a future pass.</summary>
-        private void TrimProcessedBytes()
+        /// <summary>Drop the bytes a parse pass is done with: those up to the last END
+        /// marker, and log records after it. Later records stay, for the END marker that
+        /// closes them.</summary>
+        private void TrimProcessedBytes(List<(byte session, List<byte> source, int length, uint end)> processed)
         {
             lock (_bufferLock)
             {
-                int newTotal = 0;
-                foreach (var sess in _sessionOrder)
+                foreach (var (session, source, length, end) in processed)
                 {
-                    if (!_buffersBySession.TryGetValue(sess, out var buf) || buf.Count == 0)
+                    // Only appended to since the snapshot, unless it was dropped.
+                    if (!_buffersBySession.TryGetValue(session, out var buf) || !ReferenceEquals(buf, source))
                         continue;
-
-                    // Forward scan: find offset of byte immediately AFTER
-                    // the latest END marker (0x06 0x04 0x00 0x00 0x00 u32)
-                    // whose value is in _committedMarkers. Iterating forward
-                    // and overwriting `trimTo` means the last match wins,
-                    // matching the "latest committed END" requirement.
-                    int trimTo = 0;
-                    uint trimEnd = 0;
-                    int n = buf.Count;
-                    for (int i = 0; i + 8 < n; i++)
-                    {
-                        if (buf[i] != 0x06) continue;
-                        if (buf[i + 1] != 0x04
-                            || buf[i + 2] != 0
-                            || buf[i + 3] != 0
-                            || buf[i + 4] != 0) continue;
-                        uint val = (uint)(buf[i + 5]
-                            | (buf[i + 6] << 8)
-                            | (buf[i + 7] << 16)
-                            | (buf[i + 8] << 24));
-                        if (_committedMarkers.Contains(val))
-                        {
-                            trimTo = i + 9; // byte immediately past this END
-                            trimEnd = val;
-                        }
-                    }
-                    if (trimTo > 0)
-                    {
-                        buf.RemoveRange(0, trimTo);
-                        _trimmedEndBySession[sess] = trimEnd;
-                    }
-                    newTotal += buf.Count;
+                    buf.RemoveRange(0, length);
+                    if (end != 0) _trimmedEndBySession[session] = end;
+                    // TickAbsorbCatalogIfChanged compares this with the buffer's length.
+                    _lastParseLen -= length;
                 }
-                // Re-stamp _lastParseLen so the "buffer grew since last
-                // parse" trigger in TickAbsorbCatalogIfChanged compares
-                // against the POST-trim total rather than the pre-trim one
-                // (which would otherwise look like a buffer shrink and
-                // suppress the next parse even if new bytes arrive).
-                _lastParseLen = newTotal;
             }
         }
 
-        /// <summary>
-        /// Start a new catalog epoch: forget which END-marker values have already
-        /// been committed, and make the next commit an unconditional replace.
-        /// Call on every session (re)start that does NOT go through
-        /// <see cref="Reset"/> — i.e. the warm/persistent-wire path, which keeps
-        /// <see cref="Catalog"/> so back-refs still resolve.
-        ///
-        /// The generation-dedup in CommitLiveSet ("already committed this END value
-        /// ⇒ re-affirmation, drop it") is only valid WITHIN one wheel session: the
-        /// wheel's END counter restarts low on each session open, so across opens it
-        /// re-treads values the host has already burned. Without this reset the live
-        /// set froze permanently after a few reconnects — see
-        /// <see cref="_epochFirstCommitPending"/>.
-        /// </summary>
+        /// <summary>The catalog sessions are being reopened. The wheel then names all
+        /// its channels again without unbinding the old ones first; until it does, the
+        /// known ones stay. Call on every start that does NOT go through
+        /// <see cref="Reset"/>.</summary>
         public void BeginCatalogEpoch()
         {
-            lock (_parseLock)
-            {
-                _committedEndMarker = 0;
-                _committedMarkers.Clear();
-                _pendingIdxs.Clear();
-                _lastSeenArmCount = -1;
-                _epochFirstCommitPending = true;
-            }
+            lock (_parseLock) _bound.MarkStale();
         }
 
         /// <summary>Reset both buffers AND parsed catalog. Use only on full session
@@ -899,7 +790,8 @@ namespace MozaPlugin.Telemetry.Frames
                 _idxByUrl = null;
                 _lastActivityMs = 0;
                 _liveCatalog = null;
-                BeginCatalogEpoch();
+                _hasAnnounced = false;
+                _bound = new Bindings();
             }
         }
 
@@ -909,12 +801,43 @@ namespace MozaPlugin.Telemetry.Frames
         /// without locking.</summary>
         public int LastParsedBufferLen => _lastParseLen;
 
+        /// <summary>A name after "\1" as the wheel shortens it in announcements after a dashboard
+        /// switch; after a reconnect it sends them in full.</summary>
+        internal static string ExpandShorthand(string suffix)
+        {
+            suffix = suffix
+                .Replace("\\t", "TyreTemp")
+                .Replace("\\P", "TyrePressure")
+                // \b → "BrakeTemp": fourth member of the tire-corner
+                // instrumentation family (alongside TyreTemp via \t
+                // and TyrePressure via \P). Inferred — not directly
+                // observed in any PH bridge capture (none of those
+                // wheels emit BrakeTemp channels), but the issue
+                // #43 user's broken catalog showed 4 corrupted
+                // entries at \bRearRight / \bFrontRight / \bRearLeft
+                // / \bFrontLeft positioned alongside the parallel
+                // TyreTemp/TyrePressure rows for the same corners,
+                // which is the only sensible expansion. Their
+                // working capture had the same channels as full
+                // "BrakeTempXxx" names, confirming the channel
+                // family exists on the wheel side. If a future
+                // PH capture shows \b expanding to something else,
+                // revisit.
+                .Replace("\\b", "BrakeTemp")
+                .Replace("{TT}", "TyresTemperature");
+            return s_corner.Replace(suffix, m =>
+                (m.Groups[1].Value == "F" ? "Front" : "Rear") + (m.Groups[2].Value == "L" ? "Left" : "Right")
+                + (m.Groups[3].Value switch { "I" => "Inner", "M" => "Middle", "O" => "Outer", _ => "" }));
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex s_corner
+            = new System.Text.RegularExpressions.Regex(@"\{([FR])([LR])([IMO]?)\}");
+
         /// <summary>
         /// Parse the wheel's channel catalog from buffered 7c:00 session data. The
         /// wheel sends tag 0x04 entries with channel URLs during the preamble.
-        /// Each session's buffer is parsed independently and successfully-parsed
-        /// records are merged into the shared <see cref="Catalog"/>; no-op if no
-        /// buffer contains URL records.
+        /// Each session's buffer is parsed independently, and its records are applied
+        /// in order to the shared <see cref="Catalog"/>.
         /// </summary>
         public void TryParse()
         {
@@ -926,7 +849,7 @@ namespace MozaPlugin.Telemetry.Frames
             // Snapshot all session buffers under lock, in arrival order, then
             // release the lock before parsing (parsing is purely CPU work on
             // the snapshots and shouldn't block appends).
-            List<(byte session, byte[] bytes, uint prevEnd)> snapshots;
+            List<(byte session, List<byte> source, byte[] bytes, uint prevEnd)> snapshots;
             int totalBytes;
             lock (_bufferLock)
             {
@@ -934,12 +857,12 @@ namespace MozaPlugin.Telemetry.Frames
                 // Give up on any hole that never filled before snapshotting, so a
                 // single lost chunk cannot wedge a session's reassembly forever.
                 EscapePendingStallLocked();
-                snapshots = new List<(byte, byte[], uint)>(_sessionOrder.Count);
+                snapshots = new List<(byte, List<byte>, byte[], uint)>(_sessionOrder.Count);
                 totalBytes = 0;
                 foreach (var s in _sessionOrder)
                 {
                     if (!_buffersBySession.TryGetValue(s, out var buf) || buf.Count == 0) continue;
-                    snapshots.Add((s, buf.ToArray(),
+                    snapshots.Add((s, buf, buf.ToArray(),
                         _trimmedEndBySession.TryGetValue(s, out var te) ? te : 0u));
                     totalBytes += buf.Count;
                 }
@@ -947,82 +870,24 @@ namespace MozaPlugin.Telemetry.Frames
             _lastParseLen = totalBytes;
             if (snapshots.Count == 0) return;
 
-            // Clear pending at start: the parse loop walks the whole buffer
-            // each pass and rebuilds pending in byte order. Carrying pending
-            // across passes would let URLs from an in-flight (uncommitted)
-            // generation pollute the FIRST commit of the next pass — that
-            // commit would erroneously include them in a prior generation's
-            // live set. TrimProcessedBytes at the end of each parse keeps
-            // post-commit bytes out of the buffer, but pre-commit in-flight
-            // bytes are preserved (they sit after the latest committed END
-            // marker) — those get re-parsed on the next pass and accumulate
-            // correctly into a fresh pending; when their END marker
-            // eventually lands they commit cleanly without contamination
-            // from prior carry-over.
-            _pendingIdxs.Clear();
-
-            var parsed = new Dictionary<int, string>();
+            // Records after the last END marker are read again on every pass until one
+            // closes them, so they go to copies: `current` takes them all, `bound` below
+            // only its own session's, for that session's next END marker.
+            var current = new Bindings(_bound);
+            var processed = new List<(byte session, List<byte> source, int length, uint end)>();
             // Per-session diagnostic counters; aggregated at end for the
             // summary log line, but also emitted per-session below so
             // record-loss on one specific session is visible.
             var perSessionStats = new List<(byte session, int full, int prefix, int abbr,
-                int backref, int backrefFail, int sizeReject, int plausReject,
-                int distinctIdxBefore, int distinctIdxAfter)>();
+                int unbound, int unboundFree, int sizeReject, int plausReject)>();
             int totalFull = 0, totalPrefix = 0, totalAbbr = 0;
-            int totalBackref = 0, totalBackrefFail = 0;
+            int totalUnbound = 0, totalUnboundFree = 0;
             int totalSizeReject = 0, totalPlausReject = 0;
-            var existingCatalog = _catalog;
 
-            foreach (var (session, buffer, trimmedEnd) in snapshots)
+            foreach (var (session, source, buffer, trimmedEnd) in snapshots)
             {
-                // Pre-scan: any tag=0x04 URL records OR tag=0x06 END markers
-                // present? Skip the (expensive) parse + diag logging when the
-                // buffer has neither.
-                //
-                // END markers MUST trigger the walk even without URL records:
-                // a chunk that only carries a 0x06 marker still needs to be
-                // processed so CommitLiveSet can commit pending content from
-                // prior chunks (or, if the marker is new and pending is empty,
-                // so subsequent passes accumulate against the correct prior
-                // generation). Skipping END-only chunks was the second half
-                // of the 2026-05-25 Nebula bug — after the brute-force buffer
-                // wipe lost the URL records, the lone END=324 chunk that
-                // arrived afterwards never made it into the parse loop and
-                // _liveCatalog was frozen on the prior dashboard forever.
-                bool hasUrlRecord = false;
-                bool hasEndMarker = false;
-                for (int b = 0; b + 5 < buffer.Length; b++)
-                {
-                    if (buffer[b] == 0x04)
-                    {
-                        uint sz = (uint)(buffer[b + 1] | (buffer[b + 2] << 8)
-                                       | (buffer[b + 3] << 16) | (buffer[b + 4] << 24));
-                        if (sz >= 1 && sz < 200 && b + 5 + (int)sz <= buffer.Length)
-                        {
-                            hasUrlRecord = true;
-                            break;
-                        }
-                    }
-                    else if (!hasEndMarker
-                             && b + 8 < buffer.Length
-                             && buffer[b] == 0x06
-                             && buffer[b + 1] == 0x04
-                             && buffer[b + 2] == 0
-                             && buffer[b + 3] == 0
-                             && buffer[b + 4] == 0)
-                    {
-                        hasEndMarker = true;
-                        // Don't break — keep looking for URL records so the
-                        // diagnostic log line accurately reflects what's
-                        // present. URL records short-circuit; END markers
-                        // are a fallback.
-                    }
-                }
-                if (!hasUrlRecord && !hasEndMarker) continue;
-
-                int distinctIdxBefore = parsed.Count;
                 int sFull = 0, sPrefix = 0, sAbbr = 0;
-                int sBackref = 0, sBackrefFail = 0;
+                int sUnbound = 0, sUnboundFree = 0;
                 int sSizeReject = 0, sPlausReject = 0;
 
                 // Diagnostic: hex-dump first 128 bytes of this session's buffer.
@@ -1051,215 +916,14 @@ namespace MozaPlugin.Telemetry.Frames
                 // before/after a dash switch (verified in moza-wire 161929: idx 4 =
                 // Gear under Core, idx 4 = TyreTempFrontRight under Grids). Plugin
                 // MUST honor the wheel's idx, not parse-order positional.
-                //
-                // Catalog stored as List<string?> indexed by idx-1; nulls fill
-                // unannounced gaps. Merge writes URLs at canonical positions.
-                // Live-set commit helper. Called inline whenever the parse
-                // loop crosses an END marker (tag 0x06): the records BEFORE
-                // the marker belong to one generation, records AFTER belong
-                // to the next. By committing at boundaries we cleanly
-                // separate the wheel's keepalive re-announcements
-                // (back-refs → END → next keepalive) from a real dashboard
-                // switch's set, so post-switch live catalogs aren't
-                // polluted by stale prior-dash back-refs that landed in
-                // _pendingIdxs in the same parse pass.
-                // Commit live set for the just-walked END marker.
-                // `markerValue` is the u32 value of THIS END marker (taken
-                // from buffer[i+5..i+8] at the parse loop's current position),
-                // not _lastWheelEndMarker — which holds the LATEST end marker
-                // value in the buffer set by the pre-parse wire scan and is
-                // wrong for any non-final END in a multi-END buffer.
-                //
-                // Within a generation, the FIRST commit (markerValue differs
-                // from _committedEndMarker) defines that dashboard's channel
-                // set. Subsequent commits at the SAME markerValue are
-                // current-generation keepalive re-affirmation. Subsequent
-                // commits at a DIFFERENT-BUT-ALREADY-SEEN markerValue are
-                // PRIOR-GENERATION re-affirmation: the wheel re-declares
-                // older dashboards' full-URL mappings (so its back-ref table
-                // stays consistent on the host) terminated by the END
-                // marker of THAT older generation. Both cases must drop —
-                // commits at any previously-committed marker would let
-                // stale prior-dashboard idxs overwrite the current
-                // dashboard's _liveCatalog. The doc states "switch END
-                // markers bump to a new value", so a real switch always
-                // brings a markerValue not yet in _committedMarkers.
-                // Discarding same-marker bursts also implicitly preserves
-                // the FIRST commit's idxs against later subset bursts
-                // (e.g. wheel emitting {1,2,3} after first committing
-                // {1..9} would otherwise blank channels 4..9 — the
-                // dropped-Gear case).
-                void CommitLiveSet(uint markerValue)
-                {
-                    if (_pendingIdxs.Count == 0) return;
-
-                    if (_committedMarkers.Contains(markerValue))
-                    {
-                        // A same-marker re-advertise is normally a keepalive or a
-                        // prior-generation re-affirmation — the first commit at this
-                        // marker was authoritative, so drop it.
-                        //
-                        // EXCEPTION — dropped-chunk recovery: on a saturated link
-                        // (radar/track-map dashes push h2b to ~93% of the 115200
-                        // budget) the wheel's catalog advertisement loses inbound
-                        // chunks, leaving a PERMANENT hole in _liveCatalog (observed
-                        // idx 244-251 ri, 98-101, 123). The wheel re-advertises at the
-                        // SAME END marker, so this dedup throws away the very copy that
-                        // would fill the hole. If this re-advertise carries an idx that
-                        // is currently MISSING from the live set (and we now have a URL
-                        // for it), let it through to UNION the gap closed. Converges:
-                        // once filled, the idx is no longer missing, so the next
-                        // same-marker re-advertise dedups normally.
-                        bool fillsLiveGap = false;
-                        foreach (var ix in _pendingIdxs)
-                        {
-                            int k = ix - 1;
-                            if (k < 0) continue;
-                            bool missingInLive = _liveCatalog == null
-                                || k >= _liveCatalog.Count
-                                || string.IsNullOrEmpty(_liveCatalog[k]);
-                            if (!missingInLive) continue;
-                            bool haveUrl = parsed.ContainsKey(ix)
-                                || (_catalog != null && k < _catalog.Count
-                                    && !string.IsNullOrEmpty(_catalog[k]));
-                            if (haveUrl) { fillsLiveGap = true; break; }
-                        }
-                        if (!fillsLiveGap)
-                        {
-                            _pendingIdxs.Clear();
-                            return;
-                        }
-                        // else fall through: UNION the recovered idxs into _liveCatalog.
-                    }
-
-                    var targetIdxs = new HashSet<int>(_pendingIdxs);
-
-                    // Switch-boundary detection via HotSwitchCoordinator arm
-                    // count. The first commit observed after a new arm count
-                    // (a real switch event — host-initiated SwitchToProfile or
-                    // wheel-initiated slot-record) REPLACES _liveCatalog.
-                    // Subsequent commits at the same arm count UNION with
-                    // prior _liveCatalog — these are continuation batches of
-                    // the same publication burst (CS-Pro W17 sends 3-4 END
-                    // markers within ~5 s during a single switch, each carrying
-                    // a different idx subset; UNION preserves the full set).
-                    // Rapid-fire user switches each bump the arm count, so a
-                    // back-to-back A→B→C sequence correctly REPLACES on each
-                    // boundary regardless of timing.
-                    int currentArmCount = _getArmCount?.Invoke() ?? 0;
-                    bool firstSinceArm = currentArmCount != _lastSeenArmCount;
-                    // Epoch boundary (session (re)open) outranks the arm count: the
-                    // wheel re-declares its full catalog after a session open, so the
-                    // first commit of an epoch replaces outright — see
-                    // _epochFirstCommitPending.
-                    bool epochFirst = _epochFirstCommitPending;
-                    bool useUnion = !epochFirst && !firstSinceArm && _liveCatalog != null;
-                    _lastSeenArmCount = currentArmCount;
-
-                    // No SetEquals dedup here: two real switches CAN produce
-                    // identical idx sets with different URL content (e.g.,
-                    // dash A uses idxs 1-5 with URLs {Speed, RPM, Gear, Lap,
-                    // Fuel}; user switches to dash B which also uses idxs 1-5
-                    // but with URLs {SpeedMph, EngineTemp, Gear, BestLap,
-                    // FuelPct}). Skipping the commit on idx-set match would
-                    // leave _liveCatalog pointing at dash A's URLs even
-                    // though the wheel has re-bound those idxs to dash B's
-                    // URLs in _catalog (via the full-URL records). The
-                    // _committedMarkers.Contains(markerValue) check above
-                    // already prevents redundant commits at the SAME end
-                    // value; per-pass commits at DIFFERENT end values must
-                    // always fire so URL changes propagate.
-                    // Build masked positional catalog. URL at each idx
-                    // resolves from parsed (latest in this pass) first,
-                    // falling back to _catalog (prior generations).
-                    int maxIdx = 0;
-                    foreach (var ix in targetIdxs) if (ix > maxIdx) maxIdx = ix;
-                    int catCount = _catalog?.Count ?? 0;
-                    // Always include the prior live-catalog extent so the cross-switch
-                    // preservation below can reach idxs a dropped/incomplete generation
-                    // left out of targetIdxs (e.g. idx 81 = Gear).
-                    int liveCount = _liveCatalog?.Count ?? 0;
-                    int size = Math.Max(Math.Max(maxIdx, catCount), liveCount);
-                    var masked = new List<string>(size);
-                    int preservedIdxs = 0;
-                    for (int k = 0; k < size; k++)
-                    {
-                        int oneIdx = k + 1;
-                        if (targetIdxs.Contains(oneIdx))
-                        {
-                            if (parsed.TryGetValue(oneIdx, out var pu))
-                                masked.Add(pu);
-                            else if (_catalog != null && k < _catalog.Count)
-                                masked.Add(_catalog[k]);
-                            else
-                                masked.Add("");
-                        }
-                        else if (useUnion
-                                 && _liveCatalog != null
-                                 && k < _liveCatalog.Count
-                                 && !string.IsNullOrEmpty(_liveCatalog[k]))
-                        {
-                            // Same-burst UNION: preserve idxs from prior
-                            // commits in this same publication burst (same
-                            // arm count). Wheel emits the post-switch catalog
-                            // in multiple END-marker batches; without this
-                            // union the last batch's idx subset would blank
-                            // everything else (observed CS-Pro W17 8→6→4 ch
-                            // shrinkage across a single switch's batches).
-                            masked.Add(_liveCatalog[k]);
-                        }
-                        else if (!useUnion
-                                 && !epochFirst
-                                 && _liveCatalog != null
-                                 && k < _liveCatalog.Count
-                                 && !string.IsNullOrEmpty(_liveCatalog[k])
-                                 && _catalog != null
-                                 && k < _catalog.Count
-                                 && string.Equals(_liveCatalog[k], _catalog[k], StringComparison.Ordinal))
-                        {
-                            // Cross-switch preservation of an UNCHANGED channel. A switch
-                            // normally REPLACES the live set with the winning generation,
-                            // but the wheel re-advertises its catalog across several
-                            // generations and one can arrive INCOMPLETE — a dropped catalog
-                            // chunk under Wine/USB silently omits a contiguous idx range.
-                            // REPLACE then blanks stable telemetry channels the new
-                            // dashboard still uses (observed on a radar-dash switch: idx
-                            // 77-81 YellowFlag/WhiteFlag/Flag_Orange/EngineStarted/Gear
-                            // dropped → gear stuck on neutral, flags dead). Preserve an idx
-                            // from the prior live set ONLY when its URL is unchanged vs the
-                            // current parsed _catalog: a genuinely re-bound idx (different
-                            // URL on a real A→B switch) still drops, and old-dashboard
-                            // channels can't leak (their URL no longer matches _catalog).
-                            masked.Add(_liveCatalog[k]);
-                            preservedIdxs++;
-                        }
-                        else
-                        {
-                            masked.Add("");
-                        }
-                    }
-                    _liveCatalog = masked;
-                    int liveNonEmpty = 0;
-                    for (int k = 0; k < masked.Count; k++)
-                        if (!string.IsNullOrEmpty(masked[k])) liveNonEmpty++;
-                    MozaLog.Debug(
-                        $"[AZOM] Live catalog committed: end={_committedEndMarker}→{markerValue} " +
-                        $"liveIdxs={{{string.Join(",", targetIdxs.OrderBy(x => x))}}} " +
-                        (useUnion
-                            ? $"(same-burst UNION arm={currentArmCount}, total live={liveNonEmpty})"
-                            : epochFirst
-                                ? $"(epoch-first replace arm={currentArmCount}, no preservation, total live={liveNonEmpty})"
-                                : $"(replace arm={currentArmCount}, preservedUnchanged={preservedIdxs}, total live={liveNonEmpty})"));
-                    _committedEndMarker = markerValue;
-                    _committedMarkers.Add(markerValue);
-                    _epochFirstCommitPending = false;
-                    _pendingIdxs.Clear();
-                }
+                var bound = new Bindings(_bound);
+                int done = 0;
 
                 // Settle detection: an END that repeats the previous END's value
                 // with no records in between means the announcement is finished.
                 uint prevEnd = trimmedEnd;
                 int recordsSinceEnd = 0;
+                bool changedSinceEnd = false;
                 uint settledEnd = 0;
                 int i = 0;
                 while (i + 6 < buffer.Length)
@@ -1283,11 +947,28 @@ namespace MozaPlugin.Telemetry.Frames
                             if (recordsSinceEnd == 0 && markerValue == prevEnd && markerValue != 0)
                                 settledEnd = markerValue;
                             prevEnd = markerValue;
+                            if (changedSinceEnd)
+                            {
+                                _bound = new Bindings(bound);
+                                PublishLiveCatalog(session, markerValue);
+                            }
                             recordsSinceEnd = 0;
-                            CommitLiveSet(markerValue);
+                            changedSinceEnd = false;
                             i += 9;
+                            done = i;
                             continue;
                         }
+                    }
+                    if (tag == 0xFF)
+                    {
+                        // A log record: its bytes can look like a catalog record.
+                        if (FfRecordReader.TryParse(buffer, i, buffer.Length, out _, out _, out _, out int ffLength, out bool partial))
+                        {
+                            i += ffLength;
+                            if (!changedSinceEnd) done = i;
+                            continue;
+                        }
+                        if (partial && (buffer.Length - i < FfRecordReader.HeaderBytes || IsFfKind(buffer, i))) break;
                     }
                     if (tag != 0x04) { i++; continue; }
                     uint param = (uint)(buffer[i + 1] | (buffer[i + 2] << 8) |
@@ -1304,44 +985,10 @@ namespace MozaPlugin.Telemetry.Frames
 
                     if (urlLen == 0)
                     {
-                        // Backref: payload is just the idx byte. Resolve URL from
-                        // the existing catalog at this idx; record the same idx
-                        // in our parse map so merge preserves the binding.
-                        //
-                        // Successful back-refs DO add to _pendingIdxs. Earlier
-                        // versions excluded them on the theory that keepalive
-                        // bursts re-announce every historical idx via back-ref
-                        // and would balloon the live set with stale entries.
-                        // That theory was wrong in practice: keepalive bursts
-                        // terminate at an ALREADY-COMMITTED end marker, so the
-                        // _committedMarkers.Contains(markerValue) drop at the
-                        // top of CommitLiveSet clears any pending the keepalive
-                        // accumulated before it can affect _liveCatalog.
-                        //
-                        // Crediting back-refs is REQUIRED for dashboard
-                        // switches that re-use existing wheel idxs without
-                        // re-announcing them as full URLs (verified 2026-05-25
-                        // moza-wire-20260525-204404 trace: Nebula switch sent
-                        // back-refs for idxs 5-8 + full URLs for idxs 1-4,
-                        // followed by a NEW end marker; the back-ref'd 5-8
-                        // were dropped from _pendingIdxs, so the new end
-                        // committed only {1..4} instead of {1..8} and the
-                        // synthesised profile filter then stripped the back-
-                        // ref'd channels as "not in catalog").
-                        if (existingCatalog != null && idx >= 1 && idx <= existingCatalog.Count
-                            && !string.IsNullOrEmpty(existingCatalog[idx - 1]))
-                        {
-                            parsed[idx] = existingCatalog[idx - 1];
-                            _pendingIdxs.Add(idx);
-                            sBackref++;
-                        }
-                        else
-                        {
-                            // Cannot resolve to a URL — skip pending so we
-                            // don't commit an empty-string slot into the
-                            // live set.
-                            sBackrefFail++;
-                        }
+                        // idx 0 is the wheel's slot record (04 <slot u32> 00000000) for slot 1.
+                        current.Unbind(idx);
+                        if (bound.Unbind(idx)) { sUnbound++; changedSinceEnd = true; }
+                        else sUnboundFree++;
                         i += 5 + (int)param;
                         continue;
                     }
@@ -1357,8 +1004,7 @@ namespace MozaPlugin.Telemetry.Frames
                     // The `\p` form was missing — channels like
                     // `patch/TrackPositionPercent` were emitted by the wheel
                     // as `\pTrackPositionPercent` and rejected here, never
-                    // entered _pendingIdxs, and got blanked out of LiveCatalog
-                    // on the dashboard-switch commit (the slot was visible to
+                    // entered LiveCatalog (the slot was visible to
                     // the wheel but invisible to host synth → channel missing
                     // from the channel-mapping grid and from the live tier-
                     // def we sub back).
@@ -1388,7 +1034,7 @@ namespace MozaPlugin.Telemetry.Frames
                     // an expected character set. URLs are ASCII printable; the
                     // 0x01 prefix and 0x5C/0x31 abbrev markers are special-cased
                     // but the trailing characters of those forms are still
-                    // printable ASCII or the {FL}/{FR}/{RL}/{RR} placeholders.
+                    // printable ASCII or placeholders like {FL} and {RLI}.
                     // Without this, a "false 0x04 tag" inside another record's
                     // data — combined with happen-to-pass plausibility on the
                     // first 3 bytes — leaks a corrupt URL into the catalog
@@ -1429,29 +1075,7 @@ namespace MozaPlugin.Telemetry.Frames
                     {
                         string suffix = Encoding.ASCII.GetString(
                             buffer, urlStart + 2, urlLen - 2);
-                        suffix = suffix
-                            .Replace("\\t", "TyreTemp")
-                            .Replace("\\P", "TyrePressure")
-                            // \b → "BrakeTemp": fourth member of the tire-corner
-                            // instrumentation family (alongside TyreTemp via \t
-                            // and TyrePressure via \P). Inferred — not directly
-                            // observed in any PH bridge capture (none of those
-                            // wheels emit BrakeTemp channels), but the issue
-                            // #43 user's broken catalog showed 4 corrupted
-                            // entries at \bRearRight / \bFrontRight / \bRearLeft
-                            // / \bFrontLeft positioned alongside the parallel
-                            // TyreTemp/TyrePressure rows for the same corners,
-                            // which is the only sensible expansion. Their
-                            // working capture had the same channels as full
-                            // "BrakeTempXxx" names, confirming the channel
-                            // family exists on the wheel side. If a future
-                            // PH capture shows \b expanding to something else,
-                            // revisit.
-                            .Replace("\\b", "BrakeTemp")
-                            .Replace("{FL}", "FrontLeft")
-                            .Replace("{FR}", "FrontRight")
-                            .Replace("{RL}", "RearLeft")
-                            .Replace("{RR}", "RearRight");
+                        suffix = ExpandShorthand(suffix);
                         url = "v1/gameData/" + suffix;
                         sAbbr++;
                     }
@@ -1509,8 +1133,9 @@ namespace MozaPlugin.Telemetry.Frames
                     }
                     if (idx >= 1)
                     {
-                        parsed[idx] = url;
-                        _pendingIdxs.Add(idx);
+                        current.Bind(idx, url);
+                        bound.Bind(idx, url);
+                        changedSinceEnd = true;
                     }
                     i += 5 + (int)param;
                 }
@@ -1526,12 +1151,12 @@ namespace MozaPlugin.Telemetry.Frames
                     }
                 }
 
-                int distinctIdxAfter = parsed.Count;
-                perSessionStats.Add((session, sFull, sPrefix, sAbbr, sBackref,
-                    sBackrefFail, sSizeReject, sPlausReject,
-                    distinctIdxBefore, distinctIdxAfter));
+                if (done > 0) processed.Add((session, source, done, prevEnd));
+                if (sFull + sPrefix + sAbbr + sUnbound + sUnboundFree + sSizeReject + sPlausReject == 0) continue;
+                perSessionStats.Add((session, sFull, sPrefix, sAbbr, sUnbound,
+                    sUnboundFree, sSizeReject, sPlausReject));
                 totalFull += sFull; totalPrefix += sPrefix; totalAbbr += sAbbr;
-                totalBackref += sBackref; totalBackrefFail += sBackrefFail;
+                totalUnbound += sUnbound; totalUnboundFree += sUnboundFree;
                 totalSizeReject += sSizeReject; totalPlausReject += sPlausReject;
             }
 
@@ -1542,28 +1167,23 @@ namespace MozaPlugin.Telemetry.Frames
                 // Repeat-suppressed: TryParse re-runs every tick during a burst and
                 // the counters only move when a record lands.
                 foreach (var s in perSessionStats)
-                {
-                    int newOnSess = s.distinctIdxAfter - s.distinctIdxBefore;
                     MozaLog.DebugIfChanged("catalog-parse-" + s.session,
                         $"[AZOM] Catalog parse sess=0x{s.session:X2}: " +
                         $"full={s.full} prefix={s.prefix} abbr={s.abbr} " +
-                        $"backref={s.backref} backrefFail={s.backrefFail} " +
-                        $"sizeReject={s.sizeReject} plausReject={s.plausReject} " +
-                        $"distinct-idx+={newOnSess}");
-                }
+                        $"unbound={s.unbound} unboundFree={s.unboundFree} " +
+                        $"sizeReject={s.sizeReject} plausReject={s.plausReject}");
                 // Aggregate summary line, preserves the pre-split format for
                 // anyone grepping for "Catalog parse stats: full=...".
                 MozaLog.DebugIfChanged("catalog-parse-stats",
                     $"[AZOM] Catalog parse stats: full={totalFull} prefix={totalPrefix} " +
-                    $"abbr={totalAbbr} backref={totalBackref} backrefFail={totalBackrefFail} " +
-                    $"sizeReject={totalSizeReject} plausReject={totalPlausReject} " +
-                    $"distinct-idx={parsed.Count}");
+                    $"abbr={totalAbbr} unbound={totalUnbound} unboundFree={totalUnboundFree} " +
+                    $"sizeReject={totalSizeReject} plausReject={totalPlausReject}");
             }
 
             // Stale-garbage cleanup. Sessions that have produced zero valid
-            // records (full+prefix+abbr+backref == 0) for StaleGarbageThresholdMs
+            // records (full+prefix+abbr+unbound == 0) for StaleGarbageThresholdMs
             // are holding non-catalog noise — drop them so the parser doesn't
-            // keep emitting the same backrefFail/sizeReject counters on every
+            // keep emitting the same sizeReject counters on every
             // pass, and so subsequent legitimate catalog chunks start from a
             // clean buffer. Sessions that previously contributed valid records
             // have those records preserved in _catalog, so clearing the buffer
@@ -1577,13 +1197,13 @@ namespace MozaPlugin.Telemetry.Frames
             // destructive 64 kB ClearOverflowingSessions wipe. Progress-based
             // subsumes the arrival case: a quiet no-record buffer makes no
             // progress either.
-            // The pre-scan-skipped sessions (no URL/END at all) are NOT in
+            // Sessions without any record are NOT in
             // perSessionStats, so iterate _sessionOrder directly and check
             // staleness for any buffer with no current-pass valid records.
             int nowTick = Environment.TickCount;
             var validRecordsBySession = new Dictionary<byte, bool>();
             foreach (var s in perSessionStats)
-                validRecordsBySession[s.session] = (s.full + s.prefix + s.abbr + s.backref) > 0;
+                validRecordsBySession[s.session] = (s.full + s.prefix + s.abbr + s.unbound) > 0;
             lock (_bufferLock)
             {
                 // Persist which sessions have EVER carried a real catalog
@@ -1603,8 +1223,7 @@ namespace MozaPlugin.Telemetry.Frames
                     byte sess = _sessionOrder[i];
                     if (!_buffersBySession.TryGetValue(sess, out var sBuf) || sBuf.Count == 0)
                         continue;
-                    // Sessions absent from validRecordsBySession were pre-scan-
-                    // skipped (no URL/END found) — treat as "no valid records".
+                    // Absent from validRecordsBySession: no valid records.
                     if (validRecordsBySession.TryGetValue(sess, out bool hadValid) && hadValid)
                         continue;
                     if (!_lastProgressTickMs.TryGetValue(sess, out int lastProgress))
@@ -1633,59 +1252,42 @@ namespace MozaPlugin.Telemetry.Frames
                 }
             }
 
-            if (parsed.Count > 0)
+            var prior = _catalog;
+            var merged = current.ToList();
+            if (prior == null ? merged.Count > 0 : !prior.SequenceEqual(merged, StringComparer.OrdinalIgnoreCase))
             {
-                // Build/extend the idx-positional catalog. Latest wheel
-                // announcement wins per idx (dashboard switches re-index URLs).
-                var prior = _catalog;
-                int maxIdx = parsed.Keys.Max();
-                int newSize = Math.Max(maxIdx, prior?.Count ?? 0);
-                var merged = new List<string>(newSize);
-                for (int k = 0; k < newSize; k++)
+                _catalog = merged;
+                _idxByUrl = BuildIdxByUrl(merged);
+                if (merged.Count > 0) _hasAnnounced = true;
+                var diff = new StringBuilder();
+                for (int k = 0; k < Math.Max(merged.Count, prior?.Count ?? 0); k++)
                 {
-                    string? entry = (prior != null && k < prior.Count) ? prior[k] : null;
-                    if (parsed.TryGetValue(k + 1, out var u)) entry = u;
-                    merged.Add(entry ?? "");
+                    string before = prior != null && k < prior.Count ? prior[k] : "", now = k < merged.Count ? merged[k] : "";
+                    if (now.Length > 0 && !string.Equals(before, now, StringComparison.OrdinalIgnoreCase)) diff.Append($" [{k + 1}]={now}");
                 }
-                bool changed = prior == null
-                    || prior.Count != merged.Count
-                    || !prior.SequenceEqual(merged, StringComparer.OrdinalIgnoreCase);
-                if (changed)
-                {
-                    _catalog = merged;
-                    _idxByUrl = BuildIdxByUrl(merged);
-                    var diff = new StringBuilder();
-                    foreach (var kv in parsed.OrderBy(kv => kv.Key))
-                    {
-                        bool wasDifferent = prior == null
-                            || kv.Key - 1 >= prior.Count
-                            || !string.Equals(prior[kv.Key - 1], kv.Value, StringComparison.OrdinalIgnoreCase);
-                        if (wasDifferent) diff.Append($" [{kv.Key}]={kv.Value}");
-                    }
-                    MozaLog.Debug(
-                        $"[AZOM] Wheel channel catalog updated (size {prior?.Count ?? 0}→{merged.Count}):{diff}");
-                }
+                MozaLog.Debug(
+                    $"[AZOM] Wheel channel catalog updated (size {prior?.Count ?? 0}→{merged.Count}):{diff}");
             }
 
-            // Live-set commits happen inline in the parse loop (CommitLiveSet
-            // helper above) at each tag-0x06 END marker. By the time we get
-            // here, every committed generation has already been published
-            // to _liveCatalog. No post-merge commit needed.
-
-            // Proactive buffer trim: drop bytes up to and including the
-            // latest END marker we've committed (either just now in this
-            // parse pass, or in a prior pass). Keeps each session buffer
-            // bounded to in-flight bytes for the next generation. Without
-            // this, the append-only buffer grows unbounded as keepalive
-            // END markers accumulate, eventually tripping the hard-limit
-            // safety wipe which loses any in-flight bytes too. See
-            // _committedMarkers / TrimProcessedBytes docs for safety
-            // argument.
-            //
-            // Run unconditionally — committedMarkers may have entries from
-            // prior parse passes that older buffer bytes can be trimmed
-            // against, even if this particular pass added nothing new.
-            TrimProcessedBytes();
+            TrimProcessedBytes(processed);
         }
+
+        /// <summary>Publish what is bound at an END marker, if it changed. Caller holds
+        /// <c>_parseLock</c>.</summary>
+        private void PublishLiveCatalog(byte session, uint end)
+        {
+            var prior = _liveCatalog;
+            var live = _bound.ToList();
+            if (prior == null ? live.Count == 0 : prior.SequenceEqual(live, StringComparer.Ordinal)) return;
+            _liveCatalog = live;
+            MozaLog.Debug(
+                $"[AZOM] Live catalog committed: sess=0x{session:X2} end={end} " +
+                $"channels {prior?.Count(u => u.Length > 0) ?? 0}→{live.Count(u => u.Length > 0)}");
+        }
+
+        /// <summary>Whether a record that is not complete yet names a plausible kind, so
+        /// that a stray 0xFF doesn't hold up the catalog.</summary>
+        private static bool IsFfKind(byte[] buffer, int offset) =>
+            buffer[offset + 9] != 0 && buffer[offset + 10] == 0 && buffer[offset + 11] == 0 && buffer[offset + 12] == 0;
     }
 }

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// SimHub font family → a family the wheel actually has.
@@ -24,11 +24,16 @@ namespace MozaPlugin.UI.DjsonImport
         private readonly HashSet<string> _available =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Family → advance widths in 1/1000 em: digits and capitals at regular
+        /// weight, then the same at bold.</summary>
+        private readonly Dictionary<string, double[]> _widths =
+            new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase);
+
         public string Default { get; private set; } = "Lato";
 
         public FontMap()
         {
-            var root = LoadEmbedded("MozaPlugin.Data.DjsonFontMap.json");
+            var root = LoadEmbedded("Azom.Data.DjsonFontMap.json");
             if (root == null) return;
 
             string? dflt = (string?)root["default"];
@@ -37,6 +42,15 @@ namespace MozaPlugin.UI.DjsonImport
             if (root["available"] is JArray avail)
                 foreach (var a in avail)
                     if (a.Type == JTokenType.String) _available.Add(((string?)a ?? "").Trim());
+
+            if (root["widths"] is JObject widths)
+            {
+                foreach (var prop in widths.Properties())
+                {
+                    if (prop.Name.StartsWith("_", StringComparison.Ordinal)) continue;
+                    if (prop.Value is JArray { Count: 4 } w) _widths[prop.Name] = w.ToObject<double[]>()!;
+                }
+            }
 
             if (root["map"] is JObject map)
             {
@@ -75,6 +89,32 @@ namespace MozaPlugin.UI.DjsonImport
 
             mapped = false;
             return Default;
+        }
+
+        /// <summary>How much to shrink text whose font became <paramref name="target"/> so it
+        /// still fits the box the author sized for <paramref name="source"/>: the wheel masks
+        /// each element to its box. 1 when the target is no wider or either is unmeasured.</summary>
+        public double WidthCorrection(string? source, string target, int weight)
+        {
+            if (!_widths.TryGetValue((source ?? "").Trim(), out var s)
+                || !_widths.TryGetValue(target, out var t)) return 1;
+            int i = weight >= 600 ? 2 : 0;
+            return Math.Min(1, Math.Min(s[i] / t[i], s[i + 1] / t[i + 1]));
+        }
+
+        /// <summary>The families a wheel has.</summary>
+        internal IReadOnlyCollection<string> Available => _available;
+
+        /// <summary>Roughly how wide <paramref name="text"/> is drawn, or null for an unmeasured
+        /// family. Only digits and capitals are measured; the rest is judged from those.</summary>
+        internal double? TextWidth(string family, int weight, double size, string text)
+        {
+            if (!_widths.TryGetValue((family ?? "").Trim(), out var w)) return null;
+            int i = weight >= 600 ? 2 : 0;
+            double em = 0;
+            foreach (char c in text)
+                em += char.IsUpper(c) ? w[i + 1] : char.IsLetterOrDigit(c) || c == '-' || c == '+' ? w[i] : c > 127 ? 1000 : w[i] * 0.5;
+            return em * size / 1000;
         }
 
         private static JObject? LoadEmbedded(string logicalName)

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>Outcome of one conversion.</summary>
     public sealed class ConversionResult
@@ -47,13 +47,23 @@ namespace MozaPlugin.UI.DjsonImport
         public int CanvasWidth { get; set; } = CanvasFitter.WheelWidth;
         public int CanvasHeight { get; set; } = CanvasFitter.WheelHeight;
 
+        /// <summary>Fill the canvas, distorting a source of another shape, rather than
+        /// keeping its aspect ratio with empty gutters.</summary>
+        public bool StretchToFill { get; set; }
+
         /// <summary>Set the canvas from a display's reported <c>productType</c>
         /// (<c>"W17 Display"</c>, <c>"S09 Display"</c>, …). Returns false and leaves the
         /// canvas alone when the type isn't in <c>Data/DjsonDisplayMap.json</c>.</summary>
         public bool TargetDisplay(string? productType)
         {
             var canvas = DisplayCanvasMap.Resolve(productType, out bool known);
-            if (!known) return false;
+            if (!known)
+            {
+                _displayNote = string.IsNullOrWhiteSpace(productType)
+                    ? $"no display connected — sized for the default {CanvasWidth}x{CanvasHeight}"
+                    : $"'{productType}' is not a known display — sized for the default {CanvasWidth}x{CanvasHeight}";
+                return false;
+            }
             CanvasWidth = canvas.Width;
             CanvasHeight = canvas.Height;
             _displayNote = string.IsNullOrEmpty(canvas.Note)
@@ -70,34 +80,25 @@ namespace MozaPlugin.UI.DjsonImport
         /// own push the dashboard past anything the wheel has been seen to load, and is
         /// held at its static page instead. Each decision is written to the report.
         /// </summary>
-        private HashSet<string> ChoosePageExpansions(int baseline,
+        private HashSet<string> ChoosePageExpansions(int current,
             Dictionary<string, PageExpansionCandidate> candidates, ConversionReport report,
             Func<HashSet<string>, int> measure)
         {
             var admitted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            if (candidates.Count == 0) return admitted;
 
             // The estimate only orders the attempts; every admission is measured.
-            int current = baseline;
             foreach (var c in candidates.Values.OrderBy(c => c.Pages).ThenBy(c => c.ExtraNodes))
             {
                 admitted.Add(c.File);
                 int actual = measure(admitted);
-                if (actual <= MaxNodes)
-                {
-                    current = actual;
-                    report.Notes.Add($"paged widget '{c.File}' ({c.Pages} pages): expanded — "
-                                   + $"dashboard now {actual} nodes");
-                }
-                else
-                {
-                    admitted.Remove(c.File);
-                    report.Notes.Add($"paged widget '{c.File}' ({c.Pages} pages): held at one page — "
-                                   + $"expanding it brings the dashboard to {actual} nodes, budget {MaxNodes}");
-                }
+                if (actual <= MaxNodes) current = actual;
+                else admitted.Remove(c.File);
+                report.Notes.Add($"paged widget '{c.File}' ({c.Pages} pages): " + (actual <= MaxNodes
+                    ? $"expanded — dashboard now {actual} nodes"
+                    : $"held at one page — expanding it brings the dashboard to {actual} nodes, budget {MaxNodes}"));
             }
-            report.Notes.Add($"node budget {MaxNodes}: {baseline} baseline, {admitted.Count} of "
-                           + $"{candidates.Count} paged widgets expanded, {current} nodes");
+            if (candidates.Count > 0)
+                report.Notes.Add($"node budget {MaxNodes}: {admitted.Count} of {candidates.Count} paged widgets expanded, {current} nodes");
             return admitted;
         }
 
@@ -116,12 +117,12 @@ namespace MozaPlugin.UI.DjsonImport
             return n;
         }
 
-        private static int CountNodes(IrDashboard dashboard)
+        private static int CountNodes(IrDashboard dashboard, bool layers = true)
         {
             int n = 1; // the Window
             void Walk(IrNode node)
             {
-                n++;
+                if (layers || node.Kind != IrKind.Layer) n++;
                 foreach (var c in node.Children) Walk(c);
             }
             foreach (var s in dashboard.Screens) Walk(s);
@@ -157,6 +158,14 @@ namespace MozaPlugin.UI.DjsonImport
         /// </summary>
         public bool AllowChannelAllocation { get; set; } = true;
 
+        /// <summary>SimHub's properties, to tell a dashboard's settings from its telemetry and to
+        /// see what it shows now.</summary>
+        public IPropertySource? Properties { get; set; }
+
+        /// <summary>Where the script folders go that channel mappings refer to. Without one,
+        /// JavaScript formulas aren't carried.</summary>
+        public string? ScriptRoot { get; set; }
+
         /// <summary>
         /// The largest dashboard a wheel has been shown to load: a converted community
         /// dashboard at 817 nodes / 3.4 MB. The same dashboard fully expanded to 8006
@@ -178,6 +187,28 @@ namespace MozaPlugin.UI.DjsonImport
         /// cap (ids below 10000) is the hard upper bound.</para>
         /// </summary>
         public int MaxNodes { get; set; } = DefaultMaxNodes;
+
+        /// <summary>The dashboard's formulas, or null when they can't be run here.</summary>
+        private DashboardFormulas? OpenFormulas(string sourceDir, JObject root, ConversionReport report)
+        {
+            if (Properties == null || ScriptRoot == null) return null;
+            try
+            {
+                var formulas = CreateFormulas(sourceDir, root);
+                foreach (var p in formulas.Problems) report.Notes.Add(p);
+                return formulas;
+            }
+            catch (Exception ex) when (ex is IOException || ex is BadImageFormatException || ex is TypeLoadException || ex is MissingMemberException)
+            {
+                MozaLog.Warn($"[AZOM] DjsonImport: SimHub's JavaScript engine can't be used: {ex.GetType().Name}: {ex.Message}");
+                report.Notes.Add("this SimHub has no JavaScript engine AZOM can use, so JavaScript formulas are handed over unchanged");
+                return null;
+            }
+        }
+
+        // On its own, so the engine is only looked for in here.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private DashboardFormulas CreateFormulas(string sourceDir, JObject root) => new DashboardFormulas(sourceDir, SimHubRoot, Properties!, root);
 
         /// <summary>
         /// Convert one dashboard into <c>&lt;outputRoot&gt;/&lt;name&gt;/&lt;name&gt;.mzdash</c>,
@@ -253,92 +284,57 @@ namespace MozaPlugin.UI.DjsonImport
 
             try
             {
-                // Each conversion gets a clean allocation pool — borrowings are recorded
-                // per dashboard, so one dashboard's must not leak into the next.
-                _channels.ResetAllocations();
-
                 using var images = ResourceExtractor.Extract(djsonPath, outputDir, StudioImageRoot, report, SimHubRoot);
+                images.AddEmbedded(root);
+                // Twice the size on screen keeps thin lines clean.
+                if (report.SourceWidth > 0 && report.SourceHeight > 0)
+                    images.PixelScale = 2 * Math.Min(CanvasWidth / report.SourceWidth, CanvasHeight / report.SourceHeight);
                 var widgets = new WidgetSource(sourceDir);
 
-                // Pass 1 — the probe. Allocation off, no page expansion. It settles two
-                // things the real pass needs first: which channels the dashboard reads for
-                // their own meaning (reserved, so a borrowed channel can never collide with
-                // one), and what each paged widget would cost to expand. Mapping is pure
-                // apart from writing the images it resolves, so extra passes cost parse time.
-                _channels.AllocationEnabled = false;
-                var probeReport = new ConversionReport();
-                var probe = new DjsonToIr(
-                    new BindingTranslator(_channels, new NCalcToJs(_channels), images,probeReport),
-                    _fonts, probeReport, images, widgets);
-                var baseline = probe.Convert(root, name);
-                _channels.ReserveDirect(probeReport.Channels);
+                _channels.Formulas = OpenFormulas(sourceDir, root, report);
 
-                // Admit page expansions against the node budget, each one MEASURED by a dry
-                // run rather than estimated: a paged widget nested inside another only
-                // becomes real once its parent expands, so no static count sees the
-                // interaction. Allocation has to be on for the measurement — a page selector
-                // rides a borrowed channel, and without one the widget stays at its static
-                // page — and is reset to the probe's reservations after each.
-                int Measure(HashSet<string> set)
+                // One pass over the dashboard, down to what can show on this canvas.
+                (IrDashboard Dashboard, DjsonToIr Mapper, DashboardCarrier? Carrier) Pass(ConversionReport into, ISet<string>? expanded, ISet<string>? skipped)
                 {
-                    _channels.AllocationEnabled = true;
-                    var scratch = new ConversionReport();
+                    var carrier = AllowChannelAllocation ? new DashboardCarrier() : null;
+                    _channels.Carrier = carrier;
+                    var mapper = new DjsonToIr(new BindingTranslator(_channels, new NCalcToJs(_channels), images, into), _fonts, into, images, widgets)
+                        { ExpandedWidgets = expanded, SkippedOverlays = skipped };
+                    var made = mapper.Convert(root, name);
+                    IrFlattener.Apply(made, carrier);
+                    CanvasFitter.Fit(made, CanvasWidth, CanvasHeight, report.SourceWidth, report.SourceHeight, into, StretchToFill);
+                    CanvasFitter.FillWithMaps(made);
+                    int outside = report.SourceWidth > 0 ? IrFlattener.RemoveOffCanvas(made, CanvasWidth, CanvasHeight) : 0;
+                    if (outside > 0) into.Notes.Add($"{outside} element(s) outside the canvas left out");
+                    return (made, mapper, carrier);
+                }
+                int Elements(IrDashboard d) => CountNodes(d, layers: false);
 
-                    // Same shape as the real pipeline, or the measurement lies: without the
-                    // containers-first pass, leaf offloads drain the pool before any page
-                    // selector is reached, nothing expands, and the count is the static tree.
-                    new DjsonToIr(
-                        new BindingTranslator(_channels, new NCalcToJs(_channels), images,scratch)
-                            { ContainerBindingsOnly = true },
-                        _fonts, scratch, images, widgets)
-                        { ExpandedWidgets = set }
-                        .Convert(root, name);
-
-                    var dry = new DjsonToIr(
-                        new BindingTranslator(_channels, new NCalcToJs(_channels), images,scratch),
-                        _fonts, scratch, images, widgets)
-                        { ExpandedWidgets = set };
-                    int n = CountNodes(dry.Convert(root, name));
-
-                    _channels.ResetAllocations();
-                    _channels.ReserveDirect(probeReport.Channels);
-                    return n;
+                // First without what can be done without, then with as much of it as the node
+                // budget takes, each addition measured: a paged widget in another only becomes
+                // real once that one expands.
+                var probe = Pass(new ConversionReport(), null, null);
+                var skipped = new HashSet<string>(StringComparer.Ordinal);
+                int size = Elements(probe.Dashboard);
+                foreach (var overlay in probe.Mapper.Overlays.OrderByDescending(o => o.Value))
+                {
+                    if (size <= MaxNodes) break;
+                    skipped.Add(overlay.Key);
+                    size = Elements(Pass(new ConversionReport(), null, skipped).Dashboard);
+                    report.Notes.Add($"overlay page '{overlay.Key}' ({overlay.Value} nodes on all pages) left out: with it the dashboard is over the budget of {MaxNodes} nodes");
                 }
 
-                var expanded = AllowChannelAllocation
-                    ? ChoosePageExpansions(CountNodes(baseline), probe.PagedWidgets, report, Measure)
-                    : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                if (!AllowChannelAllocation && probe.PagedWidgets.Count > 0)
-                    report.Notes.Add("paged widgets held at one page — a page selector needs channel allocation");
+                var expanded = ChoosePageExpansions(size, probe.Mapper.PagedWidgets, report,
+                    set => Elements(Pass(new ConversionReport(), set, skipped).Dashboard));
 
-                _channels.AllocationEnabled = AllowChannelAllocation;
-
-                // Pass 2 — priority. Let the bindings that gate whole subtrees borrow their
-                // channels before any leaf readout can. Allocations are cached by source
-                // expression, so the real pass below reuses them rather than paying twice.
-                if (AllowChannelAllocation)
-                {
-                    var priorityReport = new ConversionReport();
-                    var priority = new DjsonToIr(
-                        new BindingTranslator(_channels, new NCalcToJs(_channels), images,priorityReport)
-                            { ContainerBindingsOnly = true },
-                        _fonts, priorityReport, images, widgets)
-                        { ExpandedWidgets = expanded };
-                    priority.Convert(root, name);
-                }
-
-                // The earlier passes resolved images for pages the budget may have held
-                // back; only what this pass references goes into the bundle.
+                // Earlier passes drew images this one may not need; only what it references goes
+                // into the bundle.
                 images.ResetReferences();
-                var translator = new BindingTranslator(_channels, new NCalcToJs(_channels), images,report);
-                var mapper = new DjsonToIr(translator, _fonts, report, images, widgets)
-                    { ExpandedWidgets = expanded };
-
-                var dashboard = mapper.Convert(root, name);
+                var (dashboard, _, carrier) = Pass(report, expanded, skipped);
+                if (CountNodes(dashboard) > MaxNodes / 2) IrFlattener.RemoveLayers(dashboard);
+                images.KeepReferenced(dashboard);
                 dashboard.ImageResources.AddRange(images.Resources);
                 report.ScreenCount = dashboard.Screens.Count;
-                report.NodeCount = CountNodes(dashboard);
-                report.BindingCount = CountBindings(dashboard);
 
                 if (dashboard.Screens.Count == 0)
                 {
@@ -346,22 +342,23 @@ namespace MozaPlugin.UI.DjsonImport
                     return result;
                 }
 
-                report.ChannelOverrides.AddRange(_channels.Allocations);
-                if (_channels.AllocationEnabled && _channels.AvailableChannels == 0)
+                if (carrier != null)
                 {
-                    int starved = 0;
-                    foreach (var n in report.Notes)
-                        if (n.IndexOf("no spare channel", StringComparison.Ordinal) >= 0) starved++;
-                    if (starved > 0 || report.UnresolvedProperties.Count > 0)
+                    const string placeholder = "scripts";
+                    var without = carrier.Assign(dashboard, _channels.Catalog, report.ChannelOverrides, placeholder, _channels.Formulas != null && ScriptRoot != null);
+                    if (without.Count > 0)
                     {
-                        report.Notes.Insert(0, $"every spare channel is in use — {starved} "
-                                             + "formula(s) and the remaining unresolved properties "
-                                             + "were dropped");
+                        report.Notes.Insert(0, $"every spare channel is in use — {without.Count} value(s) keep their fixed look:");
+                        report.Notes.InsertRange(1, without.Take(40).Select(v => "  " + v.Label));
                     }
+                    if (_channels.Formulas != null && ScriptRoot != null)
+                        report.ScriptFolder = carrier.WriteScripts(ScriptRoot, placeholder, _channels.Formulas, report.ChannelOverrides, name) ?? "";
                 }
-
-                CanvasFitter.Fit(dashboard, CanvasWidth, CanvasHeight,
-                                 report.SourceWidth, report.SourceHeight, report);
+                foreach (var url in DashboardCarrier.ChannelsOf(dashboard)) report.Channels.Add(url);
+                report.NodeCount = CountNodes(dashboard);
+                report.BindingCount = CountBindings(dashboard);
+                if (report.NodeCount > MaxNodes)
+                    report.Notes.Insert(0, $"{report.NodeCount} nodes are over the budget of {MaxNodes}");
 
                 var writer = new MzdashWriter();
                 var document = writer.Build(

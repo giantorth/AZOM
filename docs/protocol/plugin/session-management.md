@@ -10,12 +10,12 @@ for the open frame layout.
 
 | Session | Symbol / use | Open behavior |
 |---------|--------------|---------------|
-| `0x01` | Management — wheel identity, log push, channel catalog binary | Plugin opens with `type=0x81`; waits up to **500 ms** for `fc:00` ACK before proceeding |
+| `0x01` | Management — wheel identity, log push, channel catalog binary | Plugin opens with `type=0x81`; waits up to **500 ms** for `fc:00` ACK (from when the frame is written, not queued) before proceeding |
 | `0x02` | Telemetry — `FlagByte`, tier definition + FF-prefixed settings push | Same as 0x01; opens in same USB write |
 | `0x03` | Aux — tile-server channel | Plugin opens it, then sends an empty tile-server state blob (12-byte envelope + zlib, chunked) once per connect via `SendTileServerState()`. Host→wheel only — the wheel never pushes back, but the plugin ACKs any unsolicited data |
 
 Plugin builds `7E 0A 43 17 7C 00 [session] 81 [port] [port] FD 02 [chk]`
-for each via [`SendSessionOpen`](../../../Telemetry/TelemetrySender.cs).
+for each via [`SendSessionOpen`](../../../Telemetry/Sender/TelemetrySender.cs).
 The two telemetry sessions are sent concurrently so the wheel sees one
 USB packet with both opens.
 
@@ -105,7 +105,7 @@ The plugin handles this with a **silence gate**, now its own class
 - Cold-start (first start in the process) skips the gate.
 
 Dashboard switches **do NOT route through Stop+Start in the current default**
-(`EnableHotRenegotiation = true` in `MozaPluginSettings`). The hot-reneg path
+(`EnableHotRenegotiation = true` in `AzomPluginSettings`). The hot-reneg path
 keeps sessions 0x01-0x03 open across switches and emits a paced multi-emission
 tier-def burst echoing the wheel's END marker — see
 [`../tier-definition/handshake.md`](../tier-definition/handshake.md) § In-game
@@ -115,7 +115,7 @@ The legacy `OnDashboardSwitched → RestartForSwitch` Stop+Start cycle (with the
 full 11 s silence gate) is reached only from:
 
 - `EnableHotRenegotiation = false`,
-- Game-switch / wheel hot-swap (`MozaPlugin.ResetWheelDetection`),
+- Game-switch / wheel hot-swap (`AzomPlugin.ResetWheelDetection`),
 - sess=0x02 engagement-watchdog exhaustion (`TickSession02EngagementWatchdog`
   escalation after 5-round backoff).
 
@@ -170,5 +170,5 @@ sends an ACK for every received chunk, not cumulatively.
 
 [`Telemetry/Lifecycle/TelemetryInboundDispatcher.cs`](../../../Telemetry/Lifecycle/TelemetryInboundDispatcher.cs)
 (`OnMessageDuringPreamble`, `HandleDeviceInit`).
-[`Telemetry/TelemetrySender.cs`](../../../Telemetry/TelemetrySender.cs)
+[`Telemetry/Sender/TelemetrySender.cs`](../../../Telemetry/Sender/TelemetrySender.cs)
 (`SendSessionOpen`, `SendSessionAck`, `SendSessionClose`).

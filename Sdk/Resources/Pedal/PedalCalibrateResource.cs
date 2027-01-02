@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Pedal
+namespace Azom.Sdk.Resources.Pedal
 {
     /// <summary>
     /// Shared scaffolding for pedal calibration-trigger resources. Each
@@ -41,7 +41,7 @@ namespace MozaPlugin.Sdk.Resources.Pedal
 
             try
             {
-                _hardware.WriteIfPedalsDetected(_commandName, 1);
+                _hardware.WriteIfPedalsDetected(_commandName, 1, profileBacked: false);
             }
             catch (Exception ex)
             {

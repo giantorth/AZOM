@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Settings;
+using Azom.Settings;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Maps a PitHouse Pedals preset onto the CRP / CRP2 / SRP pedal surface —
-    /// the passive pedal sets whose calibration lives on <see cref="MozaProfile"/>
+    /// the passive pedal sets whose calibration lives on <see cref="MozaPedalsProfile"/>
     /// (<c>Pedals*</c>) and reaches the device through
     /// <c>HardwareApplier.ApplyPedalsToHardware</c>.
     ///
@@ -33,7 +33,7 @@ namespace MozaPlugin.UI.Import
             ("clutch",   "Clutch"),
         };
 
-        public static ImportPlan BuildPlan(PitHousePreset preset, MozaProfile profile)
+        public static ImportPlan BuildPlan(PitHousePreset preset, MozaPedalsProfile profile)
         {
             var plan = new ImportPlan();
             if (preset == null || profile == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
@@ -83,7 +83,7 @@ namespace MozaPlugin.UI.Import
         // ------------------------------------------------------------
 
         private static void AddDirection(
-            ImportPlan plan, JObject dp, string prefix, string label, MozaProfile profile)
+            ImportPlan plan, JObject dp, string prefix, string label, MozaPedalsProfile profile)
         {
             var v = Num(plan, dp, prefix + "_outdir");
             if (v == null) return;
@@ -108,7 +108,7 @@ namespace MozaPlugin.UI.Import
         /// <see cref="PitHousePedalsMapper"/> has to skip these two.
         /// </summary>
         private static void AddRange(
-            ImportPlan plan, JObject dp, string prefix, string label, MozaProfile profile)
+            ImportPlan plan, JObject dp, string prefix, string label, MozaPedalsProfile profile)
         {
             var lo = Num(plan, dp, prefix + "_min");
             var hi = Num(plan, dp, prefix + "_max");
@@ -149,7 +149,7 @@ namespace MozaPlugin.UI.Import
         /// All five must be present: filling a gap with 0 would flatten that segment.
         /// </summary>
         private static void AddCurve(
-            ImportPlan plan, JObject dp, string prefix, string label, MozaProfile profile)
+            ImportPlan plan, JObject dp, string prefix, string label, MozaPedalsProfile profile)
         {
             var y = new int[5];
             int found = 0;
@@ -187,7 +187,7 @@ namespace MozaPlugin.UI.Import
         /// (<c>pedals-brake-angle-ratio</c>): the CRP2's angle-sensor ↔ load-cell
         /// blend, 0-100 on both sides.
         /// </summary>
-        private static void AddAngleRatio(ImportPlan plan, JObject dp, string label, MozaProfile profile)
+        private static void AddAngleRatio(ImportPlan plan, JObject dp, string label, MozaPedalsProfile profile)
         {
             var v = Num(plan, dp, "brake_press_combine");
             if (v == null) return;
@@ -231,16 +231,16 @@ namespace MozaPlugin.UI.Import
         }
 
         // Per-role profile accessors. A switch beats three parallel delegate sets:
-        // MozaProfile stores the nine pedal fields flat, not per-role.
+        // The profile stores the nine pedal fields flat, not per-role.
 
-        private static int GetDir(MozaProfile p, string prefix) => prefix switch
+        private static int GetDir(MozaPedalsProfile p, string prefix) => prefix switch
         {
             "throttle" => p.PedalsThrottleDir,
             "brake"    => p.PedalsBrakeDir,
             _          => p.PedalsClutchDir,
         };
 
-        private static void SetDir(MozaProfile p, string prefix, int v)
+        private static void SetDir(MozaPedalsProfile p, string prefix, int v)
         {
             switch (prefix)
             {
@@ -250,14 +250,14 @@ namespace MozaPlugin.UI.Import
             }
         }
 
-        private static int GetMin(MozaProfile p, string prefix) => prefix switch
+        private static int GetMin(MozaPedalsProfile p, string prefix) => prefix switch
         {
             "throttle" => p.PedalsThrottleMin,
             "brake"    => p.PedalsBrakeMin,
             _          => p.PedalsClutchMin,
         };
 
-        private static void SetMin(MozaProfile p, string prefix, int v)
+        private static void SetMin(MozaPedalsProfile p, string prefix, int v)
         {
             switch (prefix)
             {
@@ -267,14 +267,14 @@ namespace MozaPlugin.UI.Import
             }
         }
 
-        private static int GetMax(MozaProfile p, string prefix) => prefix switch
+        private static int GetMax(MozaPedalsProfile p, string prefix) => prefix switch
         {
             "throttle" => p.PedalsThrottleMax,
             "brake"    => p.PedalsBrakeMax,
             _          => p.PedalsClutchMax,
         };
 
-        private static void SetMax(MozaProfile p, string prefix, int v)
+        private static void SetMax(MozaPedalsProfile p, string prefix, int v)
         {
             switch (prefix)
             {
@@ -284,14 +284,14 @@ namespace MozaPlugin.UI.Import
             }
         }
 
-        private static int[]? GetCurve(MozaProfile p, string prefix) => prefix switch
+        private static int[]? GetCurve(MozaPedalsProfile p, string prefix) => prefix switch
         {
             "throttle" => p.PedalsThrottleCurve,
             "brake"    => p.PedalsBrakeCurve,
             _          => p.PedalsClutchCurve,
         };
 
-        private static void SetCurve(MozaProfile p, string prefix, int[] v)
+        private static void SetCurve(MozaPedalsProfile p, string prefix, int[] v)
         {
             switch (prefix)
             {

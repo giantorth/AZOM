@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Profile store tests against SimHub's own profile classes (see Program.cs).
+#
+#   profile-tests --simhub <dir> --plugin <AzomPlugin.dll> [Class.Method filter]
+#
+# Builds against the given plugin. On Windows the exe runs directly; elsewhere it runs
+# under Wine (set WINE and WINEPREFIX, as for tests/simhub-interface).
+#
+# Exit code 0 pass, 1 failures, 2 usage/setup error.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+usage() { sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2; }
+
+simhub="" plugin="" filter=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --simhub) simhub="$2"; shift 2 ;;
+        --plugin) plugin="$2"; shift 2 ;;
+        -*) usage ;;
+        *) filter="$1"; shift ;;
+    esac
+done
+[ -d "$simhub" ] && [ -f "$plugin" ] || usage
+plugin="$(realpath "$plugin")"
+
+dotnet build -c Release --nologo -v quiet -p:PluginDll="$plugin" "$here/profile-tests.csproj" >&2
+exe="$here/bin/Release/profile-tests.exe"
+
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) "$exe" --simhub "$simhub" --plugin "$plugin" $filter ;;
+    *)
+        wine="${WINE:-wine}"
+        win() { "$wine" winepath -w "$1" 2>/dev/null | tr -d '\r'; }
+        WINEDEBUG="${WINEDEBUG:--all}" "$wine" "$exe" --simhub "$(win "$simhub")" --plugin "$(win "$plugin")" $filter ;;
+esac

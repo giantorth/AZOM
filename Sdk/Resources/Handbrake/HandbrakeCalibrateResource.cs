@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Handbrake
+namespace Azom.Sdk.Resources.Handbrake
 {
     /// <summary>
     /// Shared scaffolding for handbrake calibration-trigger resources
@@ -37,7 +37,7 @@ namespace MozaPlugin.Sdk.Resources.Handbrake
 
             try
             {
-                _hardware.WriteIfHandbrakeDetected(_commandName, 1);
+                _hardware.WriteIfHandbrakeDetected(_commandName, 1, profileBacked: false);
             }
             catch (Exception ex)
             {

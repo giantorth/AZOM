@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MozaPlugin.Devices.StalksTruckSim
+namespace Azom.Devices.StalksTruckSim
 {
     /// <summary>
     /// Pure planning for stepping a game's cycling control (wipers, light knob) from a

@@ -1,0 +1,239 @@
+<Window x:Class="Azom.UI.DashboardShare.ShareBrowseDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:MozaControls"
+        xmlns:res="clr-namespace:Azom.Resources"
+        Title="{x:Static res:Strings.Title_ShareBrowse}"
+        Width="980" Height="760" MinWidth="780" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Background="{DynamicResource SurfaceOpaqueBrush}"
+        TextElement.Foreground="{DynamicResource TextBrush}"
+        TextElement.FontFamily="{DynamicResource FontUi}"
+        TextElement.FontSize="13">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/UI/DashboardShare/ShareDialogStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <Style x:Key="ShareLink" TargetType="Button">
+                <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="Margin" Value="0,2,0,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <TextBlock x:Name="Text" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{TemplateBinding Foreground}"
+                                       Background="Transparent" FontSize="12"/>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Text" Property="TextDecorations" Value="Underline"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ShareRow" TargetType="ListBoxItem">
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border Padding="{TemplateBinding Padding}" BorderThickness="0,0,0,1"
+                                    BorderBrush="{DynamicResource BorderBrush}" Background="Transparent">
+                                <ContentPresenter/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ShareList" TargetType="ListBox">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource ShareRow}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource BgCardBrush}"/>
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+                <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+                <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+            </Style>
+            <DataTemplate x:Key="SubmissionRow">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="130"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding When}" Style="{StaticResource MutedHintText}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Visibility="{Binding HasDetail, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{Binding StateBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StateText}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{x:Static res:Strings.Button_ShareWithdraw}" VerticalAlignment="Center"
+                            Visibility="{Binding CanWithdraw, Converter={StaticResource BoolToVis}}"
+                            Click="Withdraw_Click" Tag="{Binding}"/>
+                </Grid>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Darkens the host colour the window is painted with, so the lists stand out lighter. -->
+    <Border Background="{DynamicResource BgDeepBrush}" Padding="18,14,18,14">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl Style="{StaticResource MozaHeaderTabControl}">
+            <TabItem Header="{x:Static res:Strings.Tab_ShareBrowse}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="3*" MaxWidth="260"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*" MinWidth="80"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource ShareKey}" Text="{x:Static res:Strings.Label_ShareSearch}"/>
+                        <TextBox Grid.Column="1" x:Name="SearchBox" Margin="0" TextChanged="Filter_Changed"/>
+                        <CheckBox Grid.Column="2" x:Name="FitsCheck" Margin="16,0,0,0" VerticalAlignment="Center"
+                                  Foreground="{StaticResource TextBrush}" Visibility="Collapsed"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                        <TextBlock Grid.Column="3" Style="{StaticResource ShareKey}" Margin="16,0,12,0"
+                                   Text="{x:Static res:Strings.Label_ShareSort}"/>
+                        <ComboBox Grid.Column="4" x:Name="SortCombo" MinWidth="130" SelectedIndex="0" SelectionChanged="Sort_Changed"
+                                  AutomationProperties.Name="{x:Static res:Strings.Label_ShareSort}">
+                            <ComboBoxItem Content="{x:Static res:Strings.Share_SortNewest}"/>
+                            <ComboBoxItem Content="{x:Static res:Strings.Share_SortName}"/>
+                            <ComboBoxItem Content="{x:Static res:Strings.Share_SortDownloads}"/>
+                            <ComboBoxItem Content="{x:Static res:Strings.Share_SortLikes}"/>
+                        </ComboBox>
+                        <TextBlock Grid.Column="5" x:Name="CountText" Style="{StaticResource MutedHintText}"
+                                   Margin="16,0,0,0" VerticalAlignment="Center"/>
+                        <Button Grid.Column="6" x:Name="RefreshButton" Content="{x:Static res:Strings.Button_Refresh}"
+                                Click="Refresh_Click"/>
+                    </Grid>
+
+                    <ListBox Grid.Row="1" x:Name="EntryList" Style="{StaticResource ShareList}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="242"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border HorizontalAlignment="Center" VerticalAlignment="Top"
+                                            BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="Black">
+                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
+                                           Width="{Binding ThumbWidth}" Height="{Binding ThumbHeight}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                        <TextBlock Text="{Binding Name}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Meta}" Style="{StaticResource MutedHintText}" Margin="0,2,0,0"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding DisplayText}" Foreground="{Binding DisplayBrush}" Margin="0,4,0,0"
+                                                   TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Description}" Margin="0,4,0,0" MaxHeight="{Binding DescriptionMaxHeight}"
+                                                   Style="{StaticResource MutedHintText}" TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis" SizeChanged="Description_SizeChanged"/>
+                                        <Button Content="{Binding ExpandText}" Style="{StaticResource ShareLink}"
+                                                Visibility="{Binding CanExpand, Converter={StaticResource BoolToVis}}"
+                                                Click="Expand_Click" Tag="{Binding}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="14,0,0,0" MinWidth="130">
+                                        <Button Content="{Binding ActionText}" IsEnabled="{Binding CanAct}"
+                                                Style="{StaticResource MozaButtonPrimary}" Click="Install_Click" Tag="{Binding}"/>
+                                        <TextBlock Text="{Binding InstalledText}" Style="{StaticResource MutedHintText}"
+                                                   Margin="0,6,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+                                            <Button Style="{StaticResource MozaButtonGhost}" Padding="9,5" IsEnabled="{Binding CanLike}"
+                                                    ToolTip="{Binding LikeAction}" AutomationProperties.Name="{Binding LikeAction}"
+                                                    Click="Like_Click" Tag="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource IconHeart}" Width="14" Height="14" Stretch="Uniform"
+                                                          StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center">
+                                                        <Path.Style>
+                                                            <Style TargetType="Path">
+                                                                <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Liked}" Value="True">
+                                                                        <Setter Property="Stroke" Value="{StaticResource RedBrush}"/>
+                                                                        <Setter Property="Fill" Value="{StaticResource RedBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Path.Style>
+                                                    </Path>
+                                                    <TextBlock Text="{Binding Likes}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" Background="Transparent"
+                                                        ToolTip="{x:Static res:Strings.Share_SortDownloads}"
+                                                        Visibility="{Binding HasDownloads, Converter={StaticResource BoolToVis}}">
+                                                <Path Data="{StaticResource IconImport}" Width="13" Height="13" Stretch="Uniform"
+                                                      Stroke="{StaticResource TextDimBrush}" StrokeThickness="1.5" StrokeLineJoin="Round"
+                                                      VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Downloads}" Style="{StaticResource MutedHintText}"
+                                                           Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="{x:Static res:Strings.Section_ShareMySubmissions}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Button x:Name="RefreshSubmissionsButton" HorizontalAlignment="Right" Margin="0,0,0,10"
+                            Content="{x:Static res:Strings.Button_Refresh}" Click="RefreshSubmissions_Click"/>
+                    <ListBox Grid.Row="1" x:Name="SubmissionList" Style="{StaticResource ShareList}"
+                             ItemTemplate="{StaticResource SubmissionRow}"/>
+                    <TextBlock Grid.Row="1" x:Name="NoSubmissionsText" Style="{StaticResource MutedHintText}" Visibility="Collapsed"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Text="{x:Static res:Strings.Status_ShareNoSubmissions}"/>
+                    <StackPanel Grid.Row="2" x:Name="WithdrawnPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource ShareSection}" Text="{x:Static res:Strings.Share_State_Withdrawn}"/>
+                        <ListBox x:Name="WithdrawnList" Style="{StaticResource ShareList}" MaxHeight="200"
+                                 ItemTemplate="{StaticResource SubmissionRow}"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <TextBlock x:Name="StatusText" Style="{StaticResource MutedHintText}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" Margin="0,0,110,0"/>
+            <Button HorizontalAlignment="Right" Content="{x:Static res:Strings.Button_Close}" MinWidth="90"
+                    Click="Close_Click"/>
+        </Grid>
+    </Grid>
+    </Border>
+</Window>

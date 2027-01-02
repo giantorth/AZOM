@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Brake Fade's temperature → calibration math, shared by
@@ -135,7 +135,7 @@ namespace MozaPlugin.Devices.MBooster
     /// <summary>
     /// A Brake Fade override a unit holds in its EEPROM: the value written and
     /// the one it replaced, per register (-1 pair = not overridden). Persisted
-    /// (MozaPluginSettings.MBoosterBrakeFadeOverrides) from the write until the
+    /// (AzomPluginSettings.MBoosterBrakeFadeOverrides) from the write until the
     /// restore, so after a restart AZOM can tell a faded register from the
     /// pedal's own setting. Treated as immutable once built.
     /// </summary>
@@ -158,7 +158,7 @@ namespace MozaPlugin.Devices.MBooster
         /// <summary>Configured End of Travel (screw mm; -1 = not set) and what the pedal holds now.</summary>
         public readonly float BaseTravelEndMm;
         public readonly float TravelEndMm;
-        /// <summary>Configured Max Threshold (kg; -1 = not set) and what the pedal holds now.</summary>
+        /// <summary>Configured Max Threshold (nominal kg; -1 = not set) and what the pedal holds now, without load-cell compensation.</summary>
         public readonly float BaseThresholdKg;
         public readonly float ThresholdKg;
 

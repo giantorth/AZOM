@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using MozaPlugin.Diagnostics;
+using Azom.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>One display's dashboard canvas.</summary>
     public readonly struct DisplayCanvas
@@ -15,12 +15,21 @@ namespace MozaPlugin.UI.DjsonImport
         public int Height { get; }
         /// <summary>Human name for the report, e.g. "CS Pro".</summary>
         public string Note { get; }
+        /// <summary>Studio's screen outline (<c>Rectangle</c>, <c>Round</c>,
+        /// <c>CircularTrapezoid</c>); "" when the table doesn't say. Two displays with
+        /// the same size can still differ here — FSR V2 and ESSENZA SCV12 are both
+        /// 847x480.</summary>
+        public string Shape { get; }
+        /// <summary>The <c>hardwareVersion</c> Studio declares in a dashboard for this display.</summary>
+        public string Hardware { get; }
 
-        public DisplayCanvas(int width, int height, string note)
+        public DisplayCanvas(int width, int height, string note, string shape = "", string hardware = "")
         {
             Width = width;
             Height = height;
             Note = note ?? "";
+            Shape = shape ?? "";
+            Hardware = hardware ?? "";
         }
     }
 
@@ -50,7 +59,10 @@ namespace MozaPlugin.UI.DjsonImport
 
             lock (Gate)
             {
-                if (s_displays != null && s_displays.TryGetValue(productType!.Trim(), out var hit))
+                // Some factory dashboards declare the bare family: "W06" for "W06 Display".
+                string type = productType!.Trim();
+                if (s_displays != null && (s_displays.TryGetValue(type, out var hit)
+                                           || s_displays.TryGetValue(type + " Display", out hit)))
                 {
                     known = true;
                     return hit;
@@ -74,7 +86,7 @@ namespace MozaPlugin.UI.DjsonImport
                 if (s_displays != null) return;
                 s_displays = new Dictionary<string, DisplayCanvas>(StringComparer.OrdinalIgnoreCase);
 
-                var root = LoadEmbedded("MozaPlugin.Data.DjsonDisplayMap.json");
+                var root = LoadEmbedded("Azom.Data.DjsonDisplayMap.json");
                 if (root == null) return;
 
                 if (root["default"] is JObject dflt)
@@ -96,7 +108,8 @@ namespace MozaPlugin.UI.DjsonImport
                         continue;
                     }
                     s_displays[prop.Name] = new DisplayCanvas(
-                        w, h, (string?)entry["note"] ?? "");
+                        w, h, (string?)entry["note"] ?? "", (string?)entry["shape"] ?? "",
+                        (string?)entry["hardware"] ?? "");
                 }
             }
         }

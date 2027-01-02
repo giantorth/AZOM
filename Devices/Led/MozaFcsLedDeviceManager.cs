@@ -1,8 +1,8 @@
 using System;
 using System.Drawing;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.Led
+namespace Azom.Devices.Led
 {
     /// <summary>
     /// FCS button LEDs (six, SimHub's buttons channel) driven live while the panel's
@@ -26,21 +26,21 @@ namespace MozaPlugin.Devices.Led
         protected override Color[] SourceColors(Color[] leds, Color[] buttons) => buttons;
         protected override double SourceBrightness(double rpmBrightness, double buttonsBrightness) => buttonsBrightness;
 
-        protected override MozaDeviceManager? Pipe(MozaPlugin plugin) => plugin.DetectionState.FcsOwner;
+        protected override MozaDeviceManager? Pipe(AzomPlugin plugin) => plugin.DetectionState.FcsOwner;
 
         // Live frames only show in Telemetry light mode (2).
-        protected override bool LaneReady(MozaPlugin plugin)
+        protected override bool LaneReady(AzomPlugin plugin)
             => plugin.DetectionState.FcsDetected && plugin.Data.Fcs.LightMode == 2;
 
-        public override bool IsConnected() => MozaPlugin.Instance?.DetectionState.FcsDetected ?? false;
+        public override bool IsConnected() => AzomPlugin.Instance?.DetectionState.FcsDetected ?? false;
 
         public override string GetSerialNumber()
         {
-            var uid = MozaPlugin.Instance?.Data?.Fcs.McuUid;
-            return uid == null || uid.Length == 0 ? "" : MozaPlugin.ScreenId(BitConverter.ToString(uid).Replace("-", ""));
+            var uid = AzomPlugin.Instance?.Data?.Fcs.McuUid;
+            return uid == null || uid.Length == 0 ? "" : AzomPlugin.ScreenId(BitConverter.ToString(uid).Replace("-", ""));
         }
 
-        public override string GetFirmwareVersion() => MozaPlugin.Instance?.Data?.Fcs.FwVersionText ?? "";
+        public override string GetFirmwareVersion() => AzomPlugin.Instance?.Data?.Fcs.FwVersionText ?? "";
 
         private static readonly byte[] s_index = { 0, 1, 2, 3, 4, 5 };
         private static readonly string[] s_mask = { "fcs-live-mask" };

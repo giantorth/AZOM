@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Integration;
+using Azom.Integration;
 using SimHub.Plugins.Devices;
 using SimHub.Plugins.Devices.DeviceExtensions;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// Tells SimHub to attach MozaWheelDeviceExtension to MOZA wheel devices.
@@ -41,13 +41,11 @@ namespace MozaPlugin.Devices.Extensions
 
             if (types.Count == 0) return types;
 
-            // AZOM 2.0 attaches extensions with these same names; two on one device
+            // AZOM 1.x attaches extensions with these same names; two on one device
             // make every device save throw.
-            bool dormant = SuccessorPlugin.IsDormant;
-            SuccessorPlugin.NoteFilterDecision(dormant);
-            if (dormant)
+            if (LegacyPlugin.WithholdExtensions)
             {
-                MozaLog.Debug($"[AZOM] ExtensionFilter: AZOM 2.0 is active, no extensions for {typeId}");
+                MozaLog.Debug($"[AZOM] ExtensionFilter: AZOM 1.x attaches its extensions, none for {typeId}");
                 return Array.Empty<Type>();
             }
             return types;

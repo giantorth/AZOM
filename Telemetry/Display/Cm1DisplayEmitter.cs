@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Telemetry.Display
+namespace Azom.Telemetry.Display
 {
     /// <summary>
     /// Builds the group-<c>0x35</c> keyed value-stream frames for the CM1 base-bridged
     /// dash (device id <c>0x14</c>). Unlike the FSR1's positional group-0x42 records, the
     /// CM1 stream is flat: each record is a 16-bit field key followed by a big-endian
-    /// float32 value:
-    /// <code>7E &lt;6N&gt; 35 14  [&lt;keyHi&gt;&lt;keyLo&gt;&lt;float32 BE&gt;] * N  &lt;csum&gt;</code>
+    /// float32 or int32 value (per key, see <see cref="Cm1FieldDef.Integer"/>):
+    /// <code>7E &lt;6N&gt; 35 14  [&lt;keyHi&gt;&lt;keyLo&gt;&lt;value BE32&gt;] * N  &lt;csum&gt;</code>
     /// (group <c>0x36</c> is a lower-rate secondary stream, same record shape.) Records are
     /// streamed round-robin, 10 per frame. Handshake/switch mirror the FSR1 family but
     /// address dev <c>0x14</c>. Frame structure + encoding are proven against
@@ -26,21 +26,32 @@ namespace MozaPlugin.Telemetry.Display
 
         /// <summary>Group-0x43 1-byte session ping (<c>7E 01 43 14 00</c>), ~1 Hz.</summary>
         internal static readonly byte[] SessionPing =
-            BuildRaw(new byte[] { 0x7E, 0x01, 0x43, Dev, 0x00 });
+            MozaFrame.Build(0x43, Dev, 0x00);
 
         /// <summary>Group-0x00 presence probe (<c>7E 00 00 14</c>); dash acks 0x80.</summary>
         internal static readonly byte[] PresenceProbe =
-            BuildRaw(new byte[] { 0x7E, 0x00, 0x00, Dev });
+            MozaFrame.Build(0x00, Dev);
 
         internal const int MinDashboardIndex = Cm1DashboardCatalog.MinDashboardIndex;
         internal const int MaxDashboardIndex = Cm1DashboardCatalog.MaxDashboardIndex;
 
-        /// <summary>One field's wire value: a field key + its resolved float.</summary>
+        /// <summary>One field's wire value: a field key + its 32 value bits.</summary>
         internal readonly struct Record
         {
             public readonly byte[] Key;   // 2 bytes, wire order
-            public readonly float Value;
-            public Record(byte[] key, float value) { Key = key; Value = value; }
+            public readonly uint Bits;
+            public Record(byte[] key, float value) { Key = key; Bits = FloatBits.ToUInt32(value); }
+            public Record(byte[] key, int value) { Key = key; Bits = unchecked((uint)value); }
+        }
+
+        /// <summary>Encode <paramref name="value"/> the way <paramref name="field"/>'s channel
+        /// is typed: a rounded int32 or a float32.</summary>
+        internal static Record Encode(Cm1FieldDef field, double value)
+        {
+            if (!field.Integer) return new Record(field.Key, (float)value);
+            if (double.IsNaN(value)) value = 0;
+            double r = Math.Round(value, MidpointRounding.AwayFromZero);
+            return new Record(field.Key, (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, r)));
         }
 
         /// <summary>
@@ -54,49 +65,33 @@ namespace MozaPlugin.Telemetry.Display
         {
             if (index < MinDashboardIndex) index = MinDashboardIndex;
             if (index > MaxDashboardIndex) index = MaxDashboardIndex;
-            return BuildRaw(new byte[]
-            {
-                0x7E, 0x05, 0x32, Dev, 0x81,
+            return MozaFrame.Build(0x32, Dev, 0x81,
                 (byte)((index >> 24) & 0xFF), (byte)((index >> 16) & 0xFF),
-                (byte)((index >> 8) & 0xFF), (byte)(index & 0xFF),
-            });
+                (byte)((index >> 8) & 0xFF), (byte)(index & 0xFF));
         }
 
         /// <summary>
         /// Build a value frame for <paramref name="records"/> (≤ <see cref="RecordsPerFrame"/>)
         /// on <paramref name="group"/> (0x35 primary / 0x36 secondary). Each record is 6
-        /// bytes: 2-byte key + big-endian float32.
+        /// bytes: 2-byte key + big-endian 32-bit value.
         /// </summary>
         internal static byte[] BuildValueFrame(byte group, IReadOnlyList<Record> records)
         {
             if (records == null) throw new ArgumentNullException(nameof(records));
             int n = records.Count;
-            int payloadLen = n * 6;
-            var frame = new byte[4 + payloadLen + 1];
-            frame[0] = 0x7E;
-            frame[1] = (byte)payloadLen;
-            frame[2] = group;
-            frame[3] = Dev;
-            int o = 4;
+            var frame = MozaFrame.Create(group, Dev, n * 6);
+            int o = MozaFrame.PayloadOffset;
             for (int i = 0; i < n; i++)
             {
                 var rec = records[i];
                 frame[o++] = rec.Key[0];
                 frame[o++] = rec.Key[1];
-                FloatBits.WriteF32BE(frame, o, rec.Value);
-                o += 4;
+                frame[o++] = (byte)(rec.Bits >> 24);
+                frame[o++] = (byte)(rec.Bits >> 16);
+                frame[o++] = (byte)(rec.Bits >> 8);
+                frame[o++] = (byte)rec.Bits;
             }
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
-        }
-
-        /// <summary>Append the wire checksum to a literal 7E…payload prefix.</summary>
-        private static byte[] BuildRaw(byte[] prefix)
-        {
-            var frame = new byte[prefix.Length + 1];
-            Array.Copy(prefix, frame, prefix.Length);
-            frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame, frame.Length - 1);
-            return frame;
+            return MozaFrame.Seal(frame);
         }
     }
 }

@@ -4,10 +4,10 @@ using Newtonsoft.Json.Linq;
 using SimHub.Plugins;
 using SimHub.Plugins.Devices;
 using SimHub.Plugins.OutputPlugins.GraphicalDash.LedModules;
-using MozaPlugin.Devices.Led;
-using MozaPlugin.Devices.Ui;
+using Azom.Devices.Led;
+using Azom.Devices.Ui;
 
-namespace MozaPlugin.Devices.Extensions
+namespace Azom.Devices.Extensions
 {
     /// <summary>
     /// SimHub device extension for the MOZA FCS: drives its six button LEDs from
@@ -21,8 +21,6 @@ namespace MozaPlugin.Devices.Extensions
 
         protected override string LogLabel => "fcs";
         protected override MozaFcsLedDeviceManager CreateDriver() => new MozaFcsLedDeviceManager();
-        protected override void UpdateDriverConnection(MozaFcsLedDeviceManager driver) => driver.UpdateConnectionState();
-        protected override void ReleaseDriver(MozaFcsLedDeviceManager driver) => driver.Release();
 
         // The generated definition declares six button LEDs; set the module count too
         // (the wheel extension does the same).
@@ -34,9 +32,9 @@ namespace MozaPlugin.Devices.Extensions
             pluginManager.AttachDelegate(
                 LinkedDevice.DeviceDescriptor.Name + "_MozaFcsActive",
                 this.GetType(),
-                () => MozaPlugin.Instance?.IsFcsDetected ?? false);
+                () => AzomPlugin.Instance?.IsFcsDetected ?? false);
 
-            MozaPlugin.FcsDeviceExtensionActive = true;
+            AzomPlugin.FcsDeviceExtensionActive = true;
         }
 
         public override void End(PluginManager pluginManager)
@@ -45,7 +43,7 @@ namespace MozaPlugin.Devices.Extensions
                 LinkedDevice.DeviceDescriptor.Name + "_MozaFcsActive",
                 this.GetType());
 
-            MozaPlugin.FcsDeviceExtensionActive = false;
+            AzomPlugin.FcsDeviceExtensionActive = false;
 
             RestoreLedDriver();
         }
@@ -64,7 +62,7 @@ namespace MozaPlugin.Devices.Extensions
 
         private void Capture()
         {
-            var plugin = MozaPlugin.Instance;
+            var plugin = AzomPlugin.Instance;
             if (plugin != null)
                 _settings.CaptureFromCurrent(plugin.Data, plugin.DeviceProfiles?.FcsProfile(seed: false));
         }
@@ -73,7 +71,7 @@ namespace MozaPlugin.Devices.Extensions
         {
             _settings = settings.ToObject<MozaFcsExtensionSettings>() ?? new MozaFcsExtensionSettings();
             if (!isDefault)
-                MozaPlugin.Instance?.HardwareApplier.ApplyFcsExtensionSettings(_settings);
+                AzomPlugin.Instance?.HardwareApplier.ApplyFcsExtensionSettings(_settings);
         }
 
         public override Control CreateSettingControl() => new MozaFcsSettingsControl();

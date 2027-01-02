@@ -32,6 +32,12 @@
 
     <Geometry x:Key="IconCurve">M3,20 C7,20 9,4 21,4 M3,20 H21</Geometry>
 
+    <!-- Curve presets: output over input -->
+    <Geometry x:Key="IconCurveLinear">M3,21 L21,3</Geometry>
+    <Geometry x:Key="IconCurveSCurve">M3,21 C13,21 11,3 21,3</Geometry>
+    <Geometry x:Key="IconCurveExponential">M3,21 C14,20 20,14 21,3</Geometry>
+    <Geometry x:Key="IconCurveParabolic">M3,21 C4,10 10,4 21,3</Geometry>
+
     <Geometry x:Key="IconShift">M12,3 V21 M5,8 L12,3 L19,8 M5,16 L12,21 L19,16</Geometry>
 
     <Geometry x:Key="IconMisc">M3.4,12 A1.6,1.6 0 1 1 6.6,12 A1.6,1.6 0 1 1 3.4,12 Z M10.4,12 A1.6,1.6 0 1 1 13.6,12 A1.6,1.6 0 1 1 10.4,12 Z M17.4,12 A1.6,1.6 0 1 1 20.6,12 A1.6,1.6 0 1 1 17.4,12 Z</Geometry>
@@ -60,7 +66,6 @@
     <Geometry x:Key="IconGearShift">M5,6 V18 M12,6 V18 M19,6 V12 M5,12 H19 M3.5,4.5 A1.5,1.5 0 1 1 6.5,4.5 A1.5,1.5 0 1 1 3.5,4.5 Z M10.5,4.5 A1.5,1.5 0 1 1 13.5,4.5 A1.5,1.5 0 1 1 10.5,4.5 Z M17.5,4.5 A1.5,1.5 0 1 1 20.5,4.5 A1.5,1.5 0 1 1 17.5,4.5 Z</Geometry>
     <Geometry x:Key="IconLockup">M6,10 A6,6 0 1 1 18,10 A6,6 0 1 1 6,10 Z M7.8,6 L16.2,14 M2,20 H22 M4,17.5 H8</Geometry>
     <Geometry x:Key="IconThreshold">M3,7 H6 M9,7 H15 M18,7 H21 M12,21 V10 M8.5,13.5 L12,10 L15.5,13.5</Geometry>
-    <Geometry x:Key="IconBitePoint">M3,19 C9,19 9,9 12,9 S15,5 21,5 M10,9 A2,2 0 1 1 14,9 A2,2 0 1 1 10,9 Z M12,12 V21</Geometry>
     <Geometry x:Key="IconEngine">M6,9 H17 L19,11 H21 V17 H19 L17,19 H8 L6,17 Z M9,9 V6 H14 M11.5,6 V9 M6,13 H3 M3,11 V15</Geometry>
     <Geometry x:Key="IconRoadTexture">M2,15 L4.5,12 L6.5,15 L9.5,11 L12,15 L14.5,12.5 L17,15 L19.5,11.5 L22,14 M2,19 H22</Geometry>
     <Geometry x:Key="IconBrakeFade">M4,14 A8,8 0 1 1 20,14 A8,8 0 1 1 4,14 Z M9,14 A3,3 0 1 1 15,14 A3,3 0 1 1 9,14 Z M8,2 C7,3.5 9,4 8,5.5 M12,1.5 C11,3 13,3.5 12,5 M16,2 C15,3.5 17,4 16,5.5</Geometry>
@@ -70,6 +75,29 @@
 
     <!-- Pencil/edit icon for inline-edit affordances (e.g. channel-mapping row). -->
     <Geometry x:Key="IconEdit">M4,20 L4,16 L14,6 L18,10 L8,20 Z M14,6 L17,3 A1.4,1.4 0 0 1 19,3 L21,5 A1.4,1.4 0 0 1 21,7 L18,10</Geometry>
+
+    <!-- Arrow into a tray: preset import, beside the profile selectors. -->
+    <Geometry x:Key="IconImport">M12,3 V15 M7,10 L12,15 L17,10 M4,15 V19 A2,2 0 0 0 6,21 H18 A2,2 0 0 0 20,19 V15</Geometry>
+
+    <!-- Dashboard list: where a dashboard is. The slash marks one that is not enabled. -->
+    <Geometry x:Key="IconSteeringWheel">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M9.5,12 A2.5,2.5 0 1 1 14.5,12 A2.5,2.5 0 1 1 9.5,12 Z M3,11.5 L9.5,12 M21,11.5 L14.5,12 M12,14.5 V21</Geometry>
+    <Geometry x:Key="IconScreen">M3,5 H21 V16 H3 Z M12,16 V20 M8,20 H16</Geometry>
+    <Geometry x:Key="IconFolder">M3,6 A1.5,1.5 0 0 1 4.5,4.5 H9 L11.5,7 H19.5 A1.5,1.5 0 0 1 21,8.5 V18 A1.5,1.5 0 0 1 19.5,19.5 H4.5 A1.5,1.5 0 0 1 3,18 Z</Geometry>
+    <Geometry x:Key="IconFile">M6,3 H14 L19,8 V21 H6 Z M14,3 V8 H19</Geometry>
+    <Geometry x:Key="IconSlash">M3,21 L21,3</Geometry>
+
+    <!-- Arrow out of a tray: upload to the device. -->
+    <Geometry x:Key="IconUpload">M12,15 V3 M7,8 L12,3 L17,8 M4,15 V19 A2,2 0 0 0 6,21 H18 A2,2 0 0 0 20,19 V15</Geometry>
+    <Geometry x:Key="IconPlus">M12,4 V20 M4,12 H20</Geometry>
+    <!-- Three linked dots. -->
+    <Geometry x:Key="IconShare">M15,5 A3,3 0 1 1 21,5 A3,3 0 1 1 15,5 Z M3,12 A3,3 0 1 1 9,12 A3,3 0 1 1 3,12 Z M15,19 A3,3 0 1 1 21,19 A3,3 0 1 1 15,19 Z M8.6,10.5 L15.4,6.5 M8.6,13.5 L15.4,17.5</Geometry>
+    <Geometry x:Key="IconTrash">M4,6.5 H20 M9,6.5 V4 H15 V6.5 M6,6.5 L7,21 H17 L18,6.5 M10,10.5 V17 M14,10.5 V17</Geometry>
+
+    <!-- Heart: like a shared dashboard; filled when liked. -->
+    <Geometry x:Key="IconHeart">M12,20.5 L4.2,12.9 A4.9,4.9 0 0 1 4.2,5.9 A4.9,4.9 0 0 1 11.1,5.9 L12,6.8 L12.9,5.9 A4.9,4.9 0 0 1 19.8,5.9 A4.9,4.9 0 0 1 19.8,12.9 Z</Geometry>
+
+    <!-- USB trident: open the device in SimHub (Status tab rows). -->
+    <Geometry x:Key="IconUsb">M12,2 L9.8,5.6 H14.2 Z M12,5.6 V18 M12,14.5 L6,11.5 V9.6 M12,14.5 L18,11.5 V9.6 M4.6,8.2 A1.4,1.4 0 1 1 7.4,8.2 A1.4,1.4 0 1 1 4.6,8.2 Z M16.6,6.8 H19.4 V9.6 H16.6 Z M10.4,19.6 A1.6,1.6 0 1 1 13.6,19.6 A1.6,1.6 0 1 1 10.4,19.6 Z</Geometry>
 
     <!-- Filled transport glyphs and stroked chevrons. -->
     <Geometry x:Key="IconPlay">M7,4 L20,12 L7,20 Z</Geometry>

@@ -29,15 +29,22 @@
     <!-- Same logical names the plugin uses: the pipeline loads these through
          Assembly.GetExecutingAssembly(), which here is this tool. -->
     <EmbeddedResource Include="../../Data/DjsonPropertyMap.json"
-                      LogicalName="MozaPlugin.Data.DjsonPropertyMap.json" />
+                      LogicalName="Azom.Data.DjsonPropertyMap.json" />
+    <EmbeddedResource Include="../../Data/DjsonCarry.js"
+                      LogicalName="Azom.Data.DjsonCarry.js" />
+    <EmbeddedResource Include="../../Data/MzdashElements.json"
+                      LogicalName="Azom.Data.MzdashElements.json" />
     <EmbeddedResource Include="../../Data/DjsonFontMap.json"
-                      LogicalName="MozaPlugin.Data.DjsonFontMap.json" />
+                      LogicalName="Azom.Data.DjsonFontMap.json" />
     <EmbeddedResource Include="../../Data/DjsonDisplayMap.json"
-                      LogicalName="MozaPlugin.Data.DjsonDisplayMap.json" />
+                      LogicalName="Azom.Data.DjsonDisplayMap.json" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Jint" Version="4.2.2" />
+    <PackageReference Include="Svg.Skia" Version="5.1.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
   </ItemGroup>
 
 </Project>

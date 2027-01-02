@@ -1,0 +1,491 @@
+{
+  "_comment": [
+    "Default nodes for the element types MzdashWriter doesn't write, for dashboards built over MCP.",
+    "Key sets are the factory dashboards' own (Pit House bin/dashes)."
+  ],
+  "Map": {
+    "actions": {},
+    "binding": {},
+    "borderStyle": {
+      "allBorders": 0,
+      "allCornerRadius": 0,
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "bordersBottom": 0,
+      "bordersLeft": 0,
+      "bordersRight": 0,
+      "bordersTop": 0,
+      "radiusBottomLeft": 0,
+      "radiusBottomRight": 0,
+      "radiusTopLeft": 0,
+      "radiusTopRight": 0
+    },
+    "children": [],
+    "effect": {
+      "blinkDelay": 250,
+      "blinkEnabled": false,
+      "blurRadius": 0,
+      "gravitySensorEnabled": false,
+      "opacity": 100,
+      "rotation": 0
+    },
+    "general": {
+      "backgroundColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderRadius": 0,
+      "borderWidth": 0,
+      "height": 200,
+      "locked": false,
+      "visible": true,
+      "width": 200,
+      "x": 0,
+      "y": 0
+    },
+    "id": 0,
+    "macros": {},
+    "map": {
+      "alternateTrackSectorColor": {
+        "color": "#FF000000",
+        "type": "SOLID"
+      },
+      "autoDirection": false,
+      "scale": 100,
+      "startLineColor": {
+        "color": "#FFFF0000",
+        "type": "SOLID"
+      },
+      "startLineEnabled": true,
+      "startLineHeight": 20,
+      "startLineWidth": 5,
+      "trackBorderColor": {
+        "color": "#FFFFFFFF",
+        "type": "SOLID"
+      },
+      "trackBorderWidth": 2,
+      "trackColor": {
+        "color": "#FF000000",
+        "type": "SOLID"
+      },
+      "trackWidth": 4
+    },
+    "name": "Map",
+    "opponents": {
+      "dotBorderColor": {
+        "color": "#FF000000",
+        "type": "SOLID"
+      },
+      "dotBorderThickness": 2,
+      "dotColor": {
+        "color": "#FFFFFFFF",
+        "type": "SOLID"
+      },
+      "dotRadius": 10,
+      "fontColor": {
+        "color": "#FFFFFFFF",
+        "type": "SOLID"
+      },
+      "fontFamily": "Source Han Sans CN",
+      "fontSize": 16,
+      "fontWeight": 500
+    },
+    "player": {
+      "dotBorderColor": {
+        "color": "#FF000000",
+        "type": "SOLID"
+      },
+      "dotBorderThickness": 2,
+      "dotColor": {
+        "color": "#FFFF0000",
+        "type": "SOLID"
+      },
+      "dotRadius": 10,
+      "fontColor": {
+        "color": "#FFFFFFFF",
+        "type": "SOLID"
+      },
+      "fontFamily": "Source Han Sans CN",
+      "fontSize": 16,
+      "fontWeight": 500
+    },
+    "plugins": [],
+    "type": "Map.qml"
+  },
+  "DialGauge": {
+    "actions": {},
+    "binding": {},
+    "borderStyle": {
+      "allBorders": 0,
+      "allCornerRadius": 0,
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "bordersBottom": 0,
+      "bordersLeft": 0,
+      "bordersRight": 0,
+      "bordersTop": 0,
+      "radiusBottomLeft": 0,
+      "radiusBottomRight": 0,
+      "radiusTopLeft": 0,
+      "radiusTopRight": 0
+    },
+    "children": [],
+    "dial": {
+      "borderStrokeColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "dialBackgroundColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "innerRadius": 0,
+      "innerStrokeThickness": 0,
+      "outerRadius": 100,
+      "outerStrokeThickness": 0
+    },
+    "effect": {
+      "blinkDelay": 250,
+      "blinkEnabled": false,
+      "blurRadius": 0,
+      "gravitySensorEnabled": false,
+      "opacity": 100,
+      "rotation": 0
+    },
+    "general": {
+      "backgroundColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderRadius": 0,
+      "borderWidth": 0,
+      "height": 200,
+      "locked": false,
+      "visible": true,
+      "width": 200,
+      "x": 0,
+      "y": 0
+    },
+    "id": 0,
+    "macros": {},
+    "majorTicks": {
+      "majorTickColor": {
+        "color": "#FFFFFF",
+        "type": "SOLID"
+      },
+      "majorTickLength": 12,
+      "majorTickRadius": 98,
+      "majorTickThickness": 3,
+      "valuePerMajorDivision": 10
+    },
+    "minorTicks": {
+      "minorDivisionsCount": 5,
+      "minorTickColor": {
+        "color": "#808080",
+        "type": "SOLID"
+      },
+      "minorTickLength": 6,
+      "minorTickRadius": 98,
+      "minorTickThickness": 1
+    },
+    "name": "DialGauge",
+    "needle": {
+      "capRadius": 6,
+      "needleImage": "",
+      "needleLength": 70,
+      "needleOffset": 0,
+      "needleThickness": 3,
+      "showNeedle": true
+    },
+    "optimalRange": {
+      "aboveOptimalStyle": {
+        "arcColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "customLabelColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "majorTickColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "minorTickColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "showCustomLabelColor": false,
+        "showMajorTickColor": true,
+        "showMinorTickColor": true
+      },
+      "arcRadius": 98,
+      "arcThickness": 4,
+      "belowOptimalStyle": {
+        "arcColor": {
+          "color": "#00000000",
+          "type": "SOLID"
+        },
+        "customLabelColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "majorTickColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "minorTickColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "showCustomLabelColor": false,
+        "showMajorTickColor": false,
+        "showMinorTickColor": false
+      },
+      "endValue": 100,
+      "optimalStyle": {
+        "arcColor": {
+          "color": "#00000000",
+          "type": "SOLID"
+        },
+        "customLabelColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "majorTickColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "minorTickColor": {
+          "color": "#FF0000",
+          "type": "SOLID"
+        },
+        "showCustomLabelColor": false,
+        "showMajorTickColor": false,
+        "showMinorTickColor": false
+      },
+      "startValue": 0
+    },
+    "plugins": [],
+    "radialGauge": {
+      "radialGaugeColor": {
+        "color": "#FFFFFF",
+        "type": "SOLID"
+      },
+      "radialGaugeRadius": 98,
+      "radialGaugeStartOffset": 0,
+      "radialGaugeThickness": 8,
+      "showRadialGauge": false
+    },
+    "scale": {
+      "scaleGlowColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "scaleGlowRadius": 0,
+      "startAngle": 135,
+      "sweepAngle": 270
+    },
+    "scaleLabels": {
+      "alternateLabelStyle": {
+        "fontColor": {
+          "color": "#FFFFFF",
+          "type": "SOLID"
+        },
+        "fontFamily": "Lato",
+        "fontSize": 16,
+        "fontWeight": 500,
+        "positionRadius": 75,
+        "useAlternateLabel": false
+      },
+      "circularLabelOrientation": false,
+      "fontColor": {
+        "color": "#FFFFFF",
+        "type": "SOLID"
+      },
+      "fontFamily": "Lato",
+      "fontSize": 16,
+      "fontWeight": 500,
+      "labelAngleOffset": 0,
+      "labelsCustomText": "",
+      "majorTicksPerLabel": 1,
+      "positionRadius": 75
+    },
+    "type": "DialGauge.qml",
+    "value": {
+      "maximum": 100,
+      "minimum": 0,
+      "value": 0
+    }
+  },
+  "Chart": {
+    "actions": {},
+    "binding": {},
+    "borderStyle": {
+      "allBorders": 0,
+      "allCornerRadius": 0,
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "bordersBottom": 0,
+      "bordersLeft": 0,
+      "bordersRight": 0,
+      "bordersTop": 0,
+      "radiusBottomLeft": 0,
+      "radiusBottomRight": 0,
+      "radiusTopLeft": 0,
+      "radiusTopRight": 0
+    },
+    "chart": {
+      "chartEnabled": true,
+      "currentValue": 0,
+      "lineColor": {
+        "color": "#FFFFFF",
+        "type": "SOLID"
+      },
+      "lineThickness": 2,
+      "maximum": 1,
+      "minimum": 0,
+      "pointsCount": 200,
+      "useMaximum": true,
+      "useMinimum": true
+    },
+    "children": [],
+    "effect": {
+      "blinkDelay": 250,
+      "blinkEnabled": false,
+      "blurRadius": 0,
+      "gravitySensorEnabled": false,
+      "opacity": 100,
+      "rotation": 0
+    },
+    "general": {
+      "backgroundColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderRadius": 0,
+      "borderWidth": 0,
+      "height": 200,
+      "locked": false,
+      "visible": true,
+      "width": 200,
+      "x": 0,
+      "y": 0
+    },
+    "id": 0,
+    "macros": {},
+    "name": "Chart",
+    "plugins": [],
+    "type": "Chart.qml"
+  },
+  "Radar": {
+    "actions": {},
+    "binding": {},
+    "borderStyle": {
+      "allBorders": 0,
+      "allCornerRadius": 0,
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "bordersBottom": 0,
+      "bordersLeft": 0,
+      "bordersRight": 0,
+      "bordersTop": 0,
+      "radiusBottomLeft": 0,
+      "radiusBottomRight": 0,
+      "radiusTopLeft": 0,
+      "radiusTopRight": 0
+    },
+    "children": [],
+    "effect": {
+      "blinkDelay": 250,
+      "blinkEnabled": false,
+      "blurRadius": 0,
+      "gravitySensorEnabled": false,
+      "opacity": 100,
+      "rotation": 0
+    },
+    "general": {
+      "backgroundColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderColor": {
+        "color": "#00000000",
+        "type": "SOLID"
+      },
+      "borderRadius": 0,
+      "borderWidth": 0,
+      "height": 200,
+      "locked": false,
+      "visible": true,
+      "width": 200,
+      "x": 0,
+      "y": 0
+    },
+    "id": 0,
+    "macros": {},
+    "name": "Radar",
+    "opponents": {
+      "carBorderColor": {
+        "color": "#FF000000",
+        "type": "SOLID"
+      },
+      "carBorderThickness": 2,
+      "carColor": {
+        "color": "#fdf35b",
+        "type": "SOLID"
+      },
+      "carRadius": 20,
+      "fontColor": {
+        "color": "#FF000000",
+        "type": "SOLID"
+      },
+      "fontFamily": "Source Han Sans CN",
+      "fontSize": 16,
+      "fontWeight": 500,
+      "showPlayerNumber": true
+    },
+    "player": {
+      "carBorderColor": {
+        "color": "#ffffff",
+        "type": "SOLID"
+      },
+      "carBorderThickness": 2,
+      "carColor": {
+        "color": "#4588c9",
+        "type": "SOLID"
+      },
+      "carRadius": 20,
+      "fontColor": {
+        "color": "#FFFFFFFF",
+        "type": "SOLID"
+      },
+      "fontFamily": "Source Han Sans CN",
+      "fontSize": 16,
+      "fontWeight": 500,
+      "showPlayerNumber": true
+    },
+    "plugins": [],
+    "type": "Radar.qml"
+  }
+}

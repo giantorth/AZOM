@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace MozaPlugin.Sdk.PitHouseUdp
+namespace Azom.Sdk.PitHouseUdp
 {
     /// <summary>
     /// Handler for one PacketId in the PitHouse UDP control protocol.

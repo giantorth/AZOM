@@ -1,0 +1,338 @@
+using System;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Threading;
+using static Azom.UI.UiHelpers;
+
+namespace Azom.Devices.Ui
+{
+    // Wheel-input controls (paddles · joystick) that used to live in the
+    // plugin-pane WheelTab. The plugin pane keeps its controls hidden so its
+    // existing handlers don't fire; this file owns the per-device behaviour.
+    //
+    // Per-knob rotary signal-mode rows live on the Knobs sub-tab, with a clone
+    // at the bottom of this tab — also driven from here so all knob/encoder UI
+    // ships through a single refresh path.
+    //
+    // No forwarding to SettingsControl.Instance: all reads come from `_data`,
+    // all writes go to `_plugin.WriteIfWheelDetected` + `_plugin.SaveSettings`
+    // and update `_plugin.UpdateActiveWheelProfile`. Same path the plugin-pane
+    // handlers use, no logic duplication risk because plugin-pane WheelTab is
+    // hidden and its handlers no longer fire.
+    public partial class MozaWheelSettingsControl
+    {
+        // 33Hz timer just for live paddle + button display — too fast for the
+        // 500ms RefreshWheel tick, separate from it so HID input feels live
+        // even when no telemetry is streaming.
+        private DispatcherTimer? _inputsLiveTimer;
+
+        // Run the live timer only while the Inputs tab is showing (the ES wheel's
+        // headerless single page is the Inputs tab too).
+        private void UpdateInputsLiveTimer()
+        {
+            if (IsLoaded && ReferenceEquals(WheelTabs.SelectedItem, InputsTab))
+                EnsureInputsLiveTimer();
+            else
+                StopInputsLiveTimer();
+        }
+
+        private void EnsureInputsLiveTimer()
+        {
+            if (_inputsLiveTimer != null) return;
+            _inputsLiveTimer = new DispatcherTimer(DispatcherPriority.Render)
+            {
+                Interval = TimeSpan.FromMilliseconds(33)
+            };
+            _inputsLiveTimer.Tick += (_, __) => RefreshInputsLive();
+            _inputsLiveTimer.Start();
+        }
+
+        private void StopInputsLiveTimer()
+        {
+            if (_inputsLiveTimer == null) return;
+            _inputsLiveTimer.Stop();
+            _inputsLiveTimer = null;
+        }
+
+        // ── Live paddle bars + active buttons ──────────────────────────
+
+        private ActiveButtonsRenderer? _wiActiveButtons;
+
+        private void RefreshInputsLive()
+        {
+            if (_data == null || WiLeftPaddleBar == null) return;
+            _wiActiveButtons ??= new ActiveButtonsRenderer(WiActiveButtonsText, MozaData.MaxButtons);
+            bool connected = _plugin?.HidReader != null && _data.IsHidConnected;
+            if (!connected)
+            {
+                WiLeftPaddleBar.Value = 0;
+                WiRightPaddleBar.Value = 0;
+                WiCombinedPaddleBar.Value = 0;
+                _wiActiveButtons.ShowNone();
+                return;
+            }
+            WiLeftPaddleBar.Value     = _data.LeftPaddlePosition;
+            WiRightPaddleBar.Value    = _data.RightPaddlePosition;
+            WiCombinedPaddleBar.Value = _data.CombinedPaddlePosition;
+            _wiActiveButtons.Refresh(_data.ButtonStates, _data.ButtonCount);
+        }
+
+        // 0=Buttons → no live bars visible
+        // 1=Combined → single combined bar + Clutch Split Point slider visible
+        // 2=Split → left + right bars visible
+        private void ApplyPaddleVisibility(int mode)
+        {
+            bool buttons = mode == 0;
+            bool combined = mode == 1;
+            WiSplitPaddlePanel.Visibility    = !buttons && !combined ? Visibility.Visible : Visibility.Collapsed;
+            WiCombinedPaddlePanel.Visibility = combined ? Visibility.Visible : Visibility.Collapsed;
+            WiClutchPointPanel.Visibility    = combined ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // ── Paddle + joystick + knob signal-mode handlers ──────────────
+
+        private void WiPaddlesModeCombo_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvents || _plugin == null || _data == null) return;
+            int val = WiPaddlesModeCombo.SelectedIndex;
+            _data.WheelPaddlesMode = val;
+            _plugin.UpdateActiveWheelProfile(o => o.WheelPaddlesMode = val);
+            ApplyPaddleVisibility(val);
+            _plugin.HardwareApplier.WriteIfWheelDetected("wheel-paddles-mode", val + 1);
+            _plugin.SaveSettings();
+        }
+
+        private DispatcherTimer? _paddleCalTimer;
+        private int _paddleCalRemaining;
+        // Pit House capture: ~11 s sweep, verdict 2.5 s after the save.
+        private const int PaddleCalSeconds = 10;
+        private const int PaddleCalConfirmSeconds = 10;
+
+        // Clutch-paddle calibration (no profile state), Pit House's sequence: 08 01,
+        // sweep countdown, 08 05 + 08 02, then wait for the wheel's 3f 71 08 03 (saved)
+        // or 08 04 (rejected). Without 08 05 the wheel silently keeps its old
+        // calibration. See wheel-0x17.md.
+        private void WiPaddleCalStartButton_Click(object sender, RoutedEventArgs e)
+        {
+            var data = _data;
+            if (_plugin == null || data == null) return;
+            _plugin.HardwareApplier.WriteIfWheelDetected("wheel-paddles-calibration", 1);  // start
+
+            WiPaddleCalStartButton.IsEnabled = false;
+            _paddleCalRemaining = PaddleCalSeconds;
+            WiPaddleCalStatus.Text = string.Format(
+                global::Azom.Resources.Strings.Hint_PaddleCalibrate, _paddleCalRemaining);
+            WiPaddleCalStatus.Visibility = Visibility.Visible;
+
+            int resultSeq = 0, waited = 0;
+            _paddleCalTimer?.Stop();
+            _paddleCalTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _paddleCalTimer.Tick += (s, ev) =>
+            {
+                if (_paddleCalRemaining > 0)
+                {
+                    _paddleCalRemaining--;
+                    if (_paddleCalRemaining > 0)
+                    {
+                        WiPaddleCalStatus.Text = string.Format(
+                            global::Azom.Resources.Strings.Hint_PaddleCalibrate, _paddleCalRemaining);
+                        return;
+                    }
+                    resultSeq = data.PaddleCalibResultSeq;
+                    _plugin?.HardwareApplier.WriteIfWheelDetected("wheel-paddles-calibration", 5);
+                    _plugin?.HardwareApplier.WriteIfWheelDetected("wheel-paddles-calibration", 2);  // save
+                    WiPaddleCalStatus.Text = global::Azom.Resources.Strings.Hint_PaddleCalibrateSaving;
+                    return;
+                }
+                bool answered = data.PaddleCalibResultSeq != resultSeq;
+                if (!answered && ++waited < PaddleCalConfirmSeconds) return;
+                ((DispatcherTimer)s!).Stop();
+                if (ReferenceEquals(_paddleCalTimer, s)) _paddleCalTimer = null;
+                WiPaddleCalStatus.Text = !answered
+                    ? global::Azom.Resources.Strings.Hint_PaddleCalibrateUnconfirmed
+                    : data.PaddleCalibResult == 0x03
+                        ? global::Azom.Resources.Strings.Hint_PaddleCalibrateDone
+                        : global::Azom.Resources.Strings.Hint_PaddleCalibrateFailed;
+                WiPaddleCalStartButton.IsEnabled = true;
+            };
+            _paddleCalTimer.Start();
+        }
+
+        private void WiClutchPointSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_suppressEvents || _plugin == null || _data == null) return;
+            int val = (int)Math.Round(e.NewValue);
+            WiClutchPointValue.Text = $"{val}%";
+            _data.WheelClutchPoint = val;
+            _plugin.UpdateActiveWheelProfile(o => o.WheelClutchPoint = val);
+            _plugin.HardwareApplier.WriteIfWheelDetected("wheel-clutch-point", val);
+            _plugin.SaveSettings();
+        }
+
+        // Shared by the Knobs-tab and Inputs-tab "All Rotaries" combos.
+        private void WiKnobModeCombo_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvents || _plugin == null || _data == null) return;
+            int val = ((Selector)sender).SelectedIndex;
+            if (val < 0) return;
+            _data.WheelKnobMode = val;
+            _plugin.UpdateActiveWheelProfile(o => o.WheelKnobMode = val);
+            _plugin.HardwareApplier.WriteIfWheelDetected("wheel-knob-mode", val);
+            _plugin.SaveSettings();
+            using (_suppressor.Begin())
+            {
+                SetComboSafe(WiKnobModeCombo, val);
+                SetComboSafe(WiInputsKnobModeCombo, val);
+            }
+        }
+
+        // force = the user clicked the segment that was already selected. That is a
+        // deliberate "put this back on the wheel", so it must bypass the write-on-change
+        // gate — the whole point is that the wheel's real state disagrees with what the
+        // plugin cached.
+        private void WriteWiKnobSignalMode(int index, int value, bool force = false)
+        {
+            if (_suppressEvents || _plugin == null || _data == null) return;
+            if (value < 0) return; // no selection
+            _data.WheelKnobSignalModes[index] = value;
+            _plugin.UpdateActiveWheelProfile(o =>
+                o.WheelKnobSignalModes = (int[])_data.WheelKnobSignalModes.Clone());
+            // index is the logical knob (LED/UI order); the wire command addresses
+            // the firmware signal-mode index, which differs on the KS Pro.
+            int fwIndex = _plugin.WheelModelInfo?.SignalModeFirmwareIndex(index) ?? index;
+            _plugin.HardwareApplier.WriteIfWheelDetected($"wheel-knob-signal-mode{fwIndex}", value, force);
+            _plugin.SaveSettings();
+            SyncKnobSignalChips(); // mirror into the other tab's selector
+        }
+
+        // Old-protocol stick mode (ES + old-firmware new wheels): 0=Buttons, 1=D-Pad.
+        // Wire value is the 2-byte form 0x0100 for D-Pad, 0 for Buttons.
+        private void WiStickModeOldCombo_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvents || _plugin == null || _data == null) return;
+            int val = WiStickModeOldCombo.SelectedIndex;
+            if (val < 0) return; // fires during refresh
+            _data.WheelStickMode = val;
+            _plugin.UpdateActiveWheelProfile(o => o.WheelStickMode = val);
+            _plugin.HardwareApplier.WriteIfWheelDetected("wheel-stick-mode", val * 256);
+            _plugin.SaveSettings();
+        }
+
+        private void WiStickModeCombo_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressEvents || _plugin == null || _data == null) return;
+            int val = WiStickModeCombo.SelectedIndex;
+            _data.WheelStickMode = val;
+            _plugin.UpdateActiveWheelProfile(o => o.WheelStickMode = val);
+            _plugin.HardwareApplier.WriteIfWheelDetected("wheel-stick-mode-new", val);
+            _plugin.SaveSettings();
+        }
+
+        // ── Refresh: pulls _data state into Inputs + Knobs UI ──────────
+
+        private void RefreshInputsAndKnobsSignalMode(bool newWheelDetected, bool oldWheelDetected)
+        {
+            if (_data == null) return;
+            using (_suppressor.Begin())
+            {
+                // Analog-paddle indicators + paddle settings only apply to
+                // new-protocol wheels. The ES (old protocol) has no analog
+                // paddles — hide those cards and let Active Buttons span the row.
+                if (WiLivePaddlesCard != null)
+                {
+                    bool esWheel = oldWheelDetected;
+                    WiLivePaddlesCard.Visibility    = esWheel ? Visibility.Collapsed : Visibility.Visible;
+                    WiPaddleSettingsCard.Visibility = esWheel ? Visibility.Collapsed : Visibility.Visible;
+                    Grid.SetColumn(WiActiveButtonsCard, esWheel ? 0 : 1);
+                    Grid.SetColumnSpan(WiActiveButtonsCard, esWheel ? 2 : 1);
+                    WiActiveButtonsCard.Margin = esWheel
+                        ? new Thickness(0) : new Thickness(7, 0, 0, 0);
+                    Grid.SetColumn(WiJoystickCard, esWheel ? 0 : 1);
+                    Grid.SetColumnSpan(WiJoystickCard, esWheel ? 2 : 1);
+                    WiJoystickCard.Margin = esWheel
+                        ? new Thickness(0, 0, 0, 14) : new Thickness(7, 0, 0, 14);
+                    // ES RPM indicator mode lives on this main page (the ES has no tabs).
+                    EsIndicatorCard.Visibility = esWheel ? Visibility.Visible : Visibility.Collapsed;
+                }
+
+                // Input modes render overlay-first, _data as fallback — same rule the
+                // LED swatches and the sleep bundle already follow. Newer firmware
+                // silently drops the wheel-paddles-mode / wheel-clutch-point readback
+                // (see WheelOverride's "Inputs" comment), and _data is not per-wheel:
+                // ClearWheelIdentity leaves these mirrors alone, so after a rim swap
+                // _data still holds the OTHER rim's mode. The wheel profile lives in the
+                // wheel page's own store, so it is the only per-wheel truth available.
+                var ov = _plugin?.ActiveWheelProfile;
+
+                if (newWheelDetected)
+                {
+                    int paddlesMode = ov != null && ov.WheelPaddlesMode >= 0
+                        ? ov.WheelPaddlesMode : _data.WheelPaddlesMode;
+                    int clutchPoint = ov != null && ov.WheelClutchPoint >= 0
+                        ? ov.WheelClutchPoint : _data.WheelClutchPoint;
+                    SetComboSafe(WiPaddlesModeCombo, paddlesMode);
+                    ApplyPaddleVisibility(paddlesMode);
+                    WiClutchPointSlider.Value = Math.Max(0, Math.Min(100, clutchPoint));
+                    WiClutchPointValue.Text   = $"{clutchPoint}%";
+
+                    bool perKnob = PerKnobSignalMode();
+                    // Legacy "All Rotaries" panel: visible only when the wheel HAS
+                    // encoders but does NOT support per-knob signal mode. Without the
+                    // encoder check, a wheel that answered neither read would still
+                    // show a selector that writes nowhere.
+                    bool hasEncoders = HasKnobEncoders();
+                    var legacyVis = (!perKnob && hasEncoders) ? Visibility.Visible : Visibility.Collapsed;
+                    WiKnobModeLegacyPanel.Visibility = legacyVis;
+                    WiInputsKnobModeLegacyPanel.Visibility = legacyVis;
+                    if (!perKnob)
+                    {
+                        int knobMode = ov != null && ov.WheelKnobMode >= 0
+                            ? ov.WheelKnobMode : _data.WheelKnobMode;
+                        SetComboSafe(WiKnobModeCombo, knobMode);
+                        SetComboSafe(WiInputsKnobModeCombo, knobMode);
+                    }
+                    SyncKnobSignalChips();
+                }
+                // Set outside the new-wheel branch: the ES keeps the Inputs tab visible.
+                WiInputsSignalModeCard.Visibility = newWheelDetected && HasKnobEncoders()
+                    ? Visibility.Visible : Visibility.Collapsed;
+                RefreshMultiDial(newWheelDetected);
+
+                // Left stick mode — shown for any detected wheel. The ES + old
+                // firmware report the 2-byte form (Buttons/D-Pad segmented); newer
+                // firmware reports the 1-byte assignment enum (None/Left/Right).
+                if (newWheelDetected || oldWheelDetected)
+                {
+                    int stickMode = ov != null && ov.WheelStickMode >= 0
+                        ? ov.WheelStickMode : _data.WheelStickMode;
+                    if (_data.WheelDualStickSupported)
+                    {
+                        WiStickModeNewPanel.Visibility = Visibility.Visible;
+                        WiStickModeOldPanel.Visibility = Visibility.Collapsed;
+                        WiStickModeNotDetected.Visibility = Visibility.Collapsed;
+                        SetComboSafe(WiStickModeCombo, stickMode);
+                    }
+                    else
+                    {
+                        WiStickModeOldPanel.Visibility = Visibility.Visible;
+                        WiStickModeNewPanel.Visibility = Visibility.Collapsed;
+                        WiStickModeNotDetected.Visibility = Visibility.Collapsed;
+                        SetComboSafe(WiStickModeOldCombo, stickMode != 0 ? 1 : 0);
+                    }
+                }
+                else
+                {
+                    // No wheel detected → show the not-detected hint in the
+                    // Joystick card; collapse both control panels.
+                    WiStickModeOldPanel.Visibility = Visibility.Collapsed;
+                    WiStickModeNewPanel.Visibility = Visibility.Collapsed;
+                    WiStickModeNotDetected.Visibility = Visibility.Visible;
+                }
+            }
+        }
+    }
+}

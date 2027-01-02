@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Handbrake
+namespace Azom.Sdk.Resources.Handbrake
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/HandbrakeNonLinear</c>.
@@ -88,7 +88,7 @@ namespace MozaPlugin.Sdk.Resources.Handbrake
             for (int i = 0; i < values.Length; i++)
             {
                 curve[i] = values[i];
-                _hardware.WriteFloatIfHandbrakeDetected($"handbrake-y{i + 1}", values[i]);
+                _hardware.WriteFloatIfHandbrakeDetected($"handbrake-y{i + 1}", values[i], profileBacked: false);
             }
             return CoapResourceResponse.Valid();
         }

@@ -11,7 +11,7 @@ using System.Windows;
 using SimHub.Plugins;
 using SimHub.Plugins.OutputPlugins.GraphicalDash;
 
-namespace MozaPlugin.Integration.ControlDash
+namespace Azom.Integration.ControlDash
 {
     /// <summary>
     /// Installs the generated dashboards into <c>DashTemplates/&lt;name&gt;/</c> through
@@ -117,7 +117,7 @@ namespace MozaPlugin.Integration.ControlDash
         }
 
         /// <summary>Keep the user's copies; ask again only for a later version.</summary>
-        internal static void DismissPending(MozaPlugin plugin)
+        internal static void DismissPending(AzomPlugin plugin)
         {
             var pending = Interlocked.Exchange(ref _pending, new Template[0]);
             var settings = plugin.Settings;
@@ -156,7 +156,7 @@ namespace MozaPlugin.Integration.ControlDash
                 Install(template);
                 return false;
             }
-            var dismissed = MozaPlugin.Instance?.Settings?.DashTemplateDismissedVersions;
+            var dismissed = AzomPlugin.Instance?.Settings?.DashTemplateDismissedVersions;
             if (dismissed != null && dismissed.TryGetValue(template.Name, out var version) && version == template.Version)
                 return false;
             MozaLog.Info($"[AZOM] {template.Name} dashboard: new version waiting for confirmation, {djsonPath} was saved outside the plugin");

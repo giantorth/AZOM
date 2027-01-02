@@ -25,7 +25,6 @@
 | [`session-01-mgmt-rpc.md`](session-01-mgmt-rpc.md) | Session 0x01 management RPC envelope |
 | [`upload-handshake-2026-04.md`](upload-handshake-2026-04.md) | 2026-04+ firmware upload handshake: full sequence, `ff*4` sentinel + 1-byte XOR status, multi-round zlib, TLV firmware variance table, cross-session ack flow (wheel acks on b2h sess=0x04 for any host upload session) |
 | [`sess05-bundle-contents.md`](sess05-bundle-contents.md) | 2026-05+ multi-file bundle structure: one upload session carries `.mzdash` + content-addressed PNG dependencies (`/home/moza/resource/images/MD5/<hash>.png`) |
-| [`implementation-plan.md`](implementation-plan.md) | Ordered checklist of plugin gaps against the decoded protocol — cross-session ack handling, multi-file bundle, type=0x03 chunking, staging path, compressed-header layout |
 | [`6-byte-submsg-header.md`](6-byte-submsg-header.md) | New-firmware 6-byte sub-msg header (2026-04+) |
 | [`per-chunk-trailer.md`](per-chunk-trailer.md) | Per-chunk metadata trailer (continuation chunks) |
 | [`multi-attempt-interleaving.md`](multi-attempt-interleaving.md) | Multi-attempt upload interleaving in the buffer |

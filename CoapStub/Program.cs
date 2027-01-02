@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace MozaPlugin.CoapStub
+namespace Azom.CoapStub
 {
     /// <summary>
     /// Stub that runs as <c>MOZA Pit House.exe</c> so process-name probes from

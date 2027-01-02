@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Protocol;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Frames;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Builds the tier definition message that Pithouse sends to the wheel via
@@ -30,7 +30,7 @@ namespace MozaPlugin.Telemetry.Frames
     /// sorts between two channels of a different tier. Compression codes are
     /// firmware-internal IDs mapped from type name strings.
     /// </summary>
-    public static class TierDefinitionBuilder
+    public static partial class TierDefinitionBuilder
     {
         /// <summary>
         /// Maps compression type name → firmware numeric code.
@@ -392,21 +392,7 @@ namespace MozaPlugin.Telemetry.Frames
                     payload[chunkSize + 3] = (byte)((crc >> 24) & 0xFF);
                 }
 
-                // Build the moza frame: 7E [N] 43 <dev> 7C 00 [session] [type=01] [seq LE] [payload] [checksum]
-                int n = 2 + 1 + 1 + 2 + payload.Length; // cmd(2) + session(1) + type(1) + seq(2) + payload
-                var frame = new byte[4 + n + 1]; // start(1) + N(1) + group(1) + device(1) + n_payload + checksum(1)
-                frame[0] = MozaProtocol.MessageStart;
-                frame[1] = (byte)n;
-                frame[2] = MozaProtocol.TelemetrySendGroup;
-                frame[3] = deviceId;
-                frame[4] = 0x7C;
-                frame[5] = 0x00;
-                frame[6] = session;
-                frame[7] = 0x01; // type = data
-                frame[8] = (byte)(seq & 0xFF);
-                frame[9] = (byte)((seq >> 8) & 0xFF);
-                Array.Copy(payload, 0, frame, 10, payload.Length);
-                frame[frame.Length - 1] = MozaProtocol.CalculateWireChecksum(frame);
+                var frame = Sessions.SessionFrames.Data(deviceId, session, (ushort)seq, payload);
 
                 frames.Add(frame);
                 offset += chunkSize;
@@ -414,37 +400,6 @@ namespace MozaPlugin.Telemetry.Frames
             }
 
             return frames;
-        }
-
-        /// <summary>
-        /// Standard CRC-32 (ISO 3309 / zlib / Ethernet).
-        /// Polynomial 0xEDB88320 (reflected), init 0xFFFFFFFF, xor-out 0xFFFFFFFF.
-        /// </summary>
-        public static uint Crc32(byte[] data, int offset, int length)
-        {
-            // Table-driven: this runs on the serial read thread for every inbound
-            // chunk (catalog, tile-server, FF records) and per outbound chunk.
-            var table = s_crc32Table;
-            uint crc = 0xFFFFFFFF;
-            int end = offset + length;
-            for (int i = offset; i < end; i++)
-                crc = table[(crc ^ data[i]) & 0xFF] ^ (crc >> 8);
-            return crc ^ 0xFFFFFFFF;
-        }
-
-        private static readonly uint[] s_crc32Table = BuildCrc32Table();
-
-        private static uint[] BuildCrc32Table()
-        {
-            var table = new uint[256];
-            for (uint n = 0; n < 256; n++)
-            {
-                uint c = n;
-                for (int bit = 0; bit < 8; bit++)
-                    c = (c & 1) != 0 ? (c >> 1) ^ 0xEDB88320 : c >> 1;
-                table[n] = c;
-            }
-            return table;
         }
     }
 }

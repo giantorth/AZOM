@@ -86,6 +86,12 @@ Both share one model-name hot-swap path.
                  ApplyProfile  → per-wheel page settings bind by model GUID
 ```
 
+**Probes to absent ids:** a base with no ES rim answers both `0x13` probes
+(`40 13 1c 00`, `40 13 18 00`) with an empty `c0 31` — no command bytes, so the
+reply can't be matched to a read (R16 + KS Pro, bundle 2RXT8CFT). `0x15` stays
+silent when the wheel is on `0x17`. The plugin sends the probes untracked and
+repeats them each 5 s poll until a wheel locks.
+
 **Hot-swap triggers (both protocols):** model-name change (above), responder
 device-id change, or `WheelMissThreshold` poll misses. PollStatus re-reads
 `wheel-model-name` for new wheels and additionally `es-wheel-model-name` for

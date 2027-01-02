@@ -20,7 +20,7 @@ On that unit:
 0x17 (modern wheel id) and arbitrary ids (0x15/0x16/0x22/...) are silent — the
 base does not echo-answer every address.
 
-Wire details (match Protocol/MozaProtocol.cs + Protocol/SerialProbeCore.cs):
+Wire details (match Protocol/Common/MozaProtocol.cs + Protocol/Common/SerialProbeCore.cs):
   frame   = [0x7E, len, group, dev, <cmd bytes>, checksum]
   len     = number of cmd bytes after group+dev (NOT incl. checksum)
   cksum   = (0x0D + sum(all bytes before cksum) + 0x7E for each 0x7E at idx>=2) & 0xFF

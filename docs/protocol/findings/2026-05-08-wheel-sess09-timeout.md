@@ -50,11 +50,11 @@ emitting its own b2h heartbeats on 0x09. The session itself is not the
 issue; only its dashboard-binding state has the timeout. Closing 0x09
 host-side either no-ops (best case) or severs the wheel's willingness to
 re-engage at all (worst case, prior empirical evidence at
-`Telemetry/TelemetrySender.cs CloseHostSessions` doc comment).
+`Telemetry/Sender/TelemetrySender.cs CloseHostSessions` doc comment).
 
 ## Plugin response
 
-Two changes in `Telemetry/TelemetrySender.cs`:
+Two changes in `Telemetry/Sender/TelemetrySender.cs`:
 
 1. **`_lastStopUtcTicks` (static field) + `MinSilenceAfterStopMs = 11000`** —
    `Stop()` records `DateTime.UtcNow.Ticks` at completion. `StartInner`,
@@ -84,13 +84,13 @@ longer used for switches.
 
 ## Files
 
-- `Telemetry/TelemetrySender.cs`
+- `Telemetry/Sender/TelemetrySender.cs`
   - `CloseHostSessions` (closes 01/02/03 only; doc explains why 04..0a
     stay alone)
   - `Stop()` records `_lastStopUtcTicks` at end
   - `StartInner` enforces `MinSilenceAfterStopMs` gate
   - `RestartForSwitch` for dashboard-switch pipeline cycle
   - `TickRetryS09IfNotEstablished` for sess=0x09 establishment retry
-- `MozaPlugin.cs`
+- `Plugin/AzomPlugin.cs`
   - `OnDashboardSwitched` calls `ApplyTelemetrySettings()` +
     `sender.RestartForSwitch()`

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression check for Protocol/MozaMotionProtocol.cs frame building.
+"""Regression check for Protocol/Motion/MozaMotionProtocol.cs frame building.
 
 Mirrors the C# builders in Python and rebuilds every host->controller frame of the
 Motion Manager captures from its decoded fields; any byte difference is reported.

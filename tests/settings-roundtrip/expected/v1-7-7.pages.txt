@@ -1,0 +1,8 @@
+20eb05ac-3d72-5f3c-9cc8-200d766931cb Idle = {"ButtonsEffect": 1, "ButtonsSpeedMs": -1, "KnobBreathColors": null, "KnobEffect": -1, "KnobSpeedMs": -1, "TelemetryEffect": 2, "TelemetrySpeedMs": -1}
+20eb05ac-3d72-5f3c-9cc8-200d766931cb NaturalInertia = 1100
+20eb05ac-3d72-5f3c-9cc8-200d766931cb Sleep = {"Color": [6732031], "Mode": 1, "SpeedMs": 5000, "TimeoutMin": -1}
+48a89516-43d4-5abc-aed3-2886a85e4979 NaturalInertia = 1100
+4c14e84e-0ca7-5dc5-adba-1e8dc1920152 Idle = {"ButtonsEffect": 1, "ButtonsSpeedMs": -1, "KnobBreathColors": [66015, -1, -1, -1, -1], "KnobEffect": 0, "KnobSpeedMs": -1, "TelemetryEffect": 2, "TelemetrySpeedMs": -1}
+4c14e84e-0ca7-5dc5-adba-1e8dc1920152 MultiDial = {"Enabled": -1, "Knob": -1, "Labels": [{"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}, {"Left": "", "Right": ""}], "Left": -1, "LeftWheel": -1, "Right": -1, "RightWheel": -1}
+4c14e84e-0ca7-5dc5-adba-1e8dc1920152 NaturalInertia = 1100
+4c14e84e-0ca7-5dc5-adba-1e8dc1920152 Sleep = {"Color": [6732031], "Mode": 1, "SpeedMs": 5000, "TimeoutMin": 15}

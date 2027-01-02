@@ -22,6 +22,9 @@ The TLV walk uses size-prefix arithmetic (`i += 5 + param`); duplicated regions 
 
 ## 3. Catalog persists across Stop+Start
 
+> **Superseded:** the size-1 records unbind an idx, see
+> [`../tier-definition/session-02-channel-catalog.md`](../tier-definition/session-02-channel-catalog.md).
+
 `StartInner → InitTickStateAndTransitionToStarting` was calling `_catalogParser.Reset()` which wipes the resolved `_catalog`. Post-switch the wheel uses **back-reference records** (size=1, just the idx byte) to say "URL at idx X is unchanged from before". With `_catalog` wiped, every back-reference resolved to `backRefFail` and the entry stayed empty.
 
 Symptom: cold-start → 20 channels parsed cleanly. Switch to another dashboard and back → only the channels the wheel re-announced as full URLs survived; back-referenced channels were missing from the post-switch catalog. User-visible as "we always seem to get all the channels at first launch but gaps after switching".
@@ -98,13 +101,13 @@ User-visible: dashboard switches no longer halt the test pattern post-cycle; tir
 
 | Area | File | What changed |
 |------|------|--------------|
-| Per-seq acks | `Telemetry/TelemetrySender.cs` (~2315, ~2380, ~2406) | Send `(ushort)seq`, ack 0x04..0x08, no-op `SendStatusPush` |
+| Per-seq acks | `Telemetry/Sender/TelemetrySender.cs` (~2315, ~2380, ~2406) | Send `(ushort)seq`, ack 0x04..0x08, no-op `SendStatusPush` |
 | Retransmit dedup | `Telemetry/Frames/ChannelCatalogParser.cs` | New `AppendChunkIfNew(session, seq, …)` |
-| Catalog persist | `Telemetry/TelemetrySender.cs:898` | `Reset()` → `ClearBuffer()` |
-| Inbound CRC | `Telemetry/TelemetrySender.cs` (~2516, ~2580) | Validate CRC32 LE; expose reject counters |
+| Catalog persist | `Telemetry/Sender/TelemetrySender.cs:898` | `Reset()` → `ClearBuffer()` |
+| Inbound CRC | `Telemetry/Sender/TelemetrySender.cs` (~2516, ~2580) | Validate CRC32 LE; expose reject counters |
 | Strict URL bytes | `Telemetry/Frames/ChannelCatalogParser.cs` | All-printable-ASCII check before accept |
-| Blind retransmit early-exit | `Telemetry/TelemetrySender.cs:2837` + `Telemetry/Sessions/SessionRetransmitter.cs` | New `Contains` API; `AllBlindChunksAcked` helper |
-| ConfigJson resilience | `Telemetry/Dashboard/ConfigJsonClient.cs` + `Telemetry/TelemetrySender.cs` | Split `Reset` / `HardReset`; tiered gap recovery; narrowed watchdog |
-| WriteBudget | `Protocol/WriteBudget.cs` + `Protocol/MozaSerialConnection.cs` | Raise targets, remove stream-lane gate, monotonic peak |
-| State guards | `Telemetry/TelemetrySender.cs` + `Devices/Ui/MozaWheelSettingsControl.xaml.cs` | Cooldown gate on kind=4; UI lock; preamble extension |
-| Growth + re-sync | `Telemetry/TelemetrySender.cs` | `TickGrowSubscriptionIfCatalogStable` + `ScheduleCatalogResyncProbe` |
+| Blind retransmit early-exit | `Telemetry/Sender/TelemetrySender.cs:2837` + `Telemetry/Sessions/SessionRetransmitter.cs` | New `Contains` API; `AllBlindChunksAcked` helper |
+| ConfigJson resilience | `Telemetry/Dashboard/ConfigJsonClient.cs` + `Telemetry/Sender/TelemetrySender.cs` | Split `Reset` / `HardReset`; tiered gap recovery; narrowed watchdog |
+| WriteBudget | `Protocol/Common/WriteBudget.cs` + `Protocol/Common/MozaSerialConnection.cs` | Raise targets, remove stream-lane gate, monotonic peak |
+| State guards | `Telemetry/Sender/TelemetrySender.cs` + `UI/Devices/Wheel/MozaWheelSettingsControl.xaml.cs` | Cooldown gate on kind=4; UI lock; preamble extension |
+| Growth + re-sync | `Telemetry/Sender/TelemetrySender.cs` | `TickGrowSubscriptionIfCatalogStable` + `ScheduleCatalogResyncProbe` |

@@ -18,7 +18,7 @@ timed out (caller should proceed best-effort).
 import sys, os, glob, time, termios, select
 
 # Base probe frame (raw wire bytes) + expected response group — mirrors
-# Protocol/SerialProbeCore.cs (Base: grp 0x2B dev 0x13 cmd 2; resp grp 0xAB).
+# Protocol/Common/SerialProbeCore.cs (Base: grp 0x2B dev 0x13 cmd 2; resp grp 0xAB).
 BASE_PROBE = bytes([0x7E, 0x03, 0x2B, 0x13, 0x02, 0x00, 0x00, 0xCE])
 BASE_RESP_GROUP = 0xAB
 MSG_START = 0x7E

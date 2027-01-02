@@ -1,7 +1,7 @@
 using System;
 using System.Net.Sockets;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>Socket setup shared by the loopback UDP servers.</summary>
     internal static class LoopbackUdpSocket

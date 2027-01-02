@@ -1,6 +1,6 @@
 name: Sign plugin DLL
 description: >-
-  Signs MozaPlugin.dll through SignPath, verifies the signature and metadata,
+  Signs the plugin DLL through SignPath, verifies the signature and metadata,
   and zips the signed DLL as the release asset. Shared by build.yml (PR
   pre-releases) and release.yml (stable). Needs a Windows runner and a job with
   `actions: read` + `contents: read`.
@@ -16,7 +16,13 @@ inputs:
     description: SignPath project slug (vars.SIGNPATH_PROJECT_SLUG).
     required: true
   unsigned-artifact-id:
-    description: artifact-id output of the upload-artifact step that uploaded the unsigned MozaPlugin.dll.
+    description: artifact-id output of the upload-artifact step that uploaded the unsigned DLL.
+    required: true
+  dll-name:
+    description: >-
+      The plugin's AssemblyName (.github/scripts/plugin-name.ps1): MozaPlugin on
+      1.x, AzomPlugin from 2.0. Picks the SignPath artifact configuration,
+      <name lower-cased>-dll (mozaplugin-dll.xml / azomplugin-dll.xml here).
     required: true
   version:
     description: The $(Version) the DLL was built with; must equal its ProductVersion.
@@ -33,6 +39,18 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Resolve artifact configuration
+      id: artifact
+      shell: pwsh
+      env:
+        DLL_NAME: ${{ inputs.dll-name }}
+      run: |
+        if ($env:DLL_NAME -cnotmatch '^[A-Za-z][A-Za-z0-9]*$') {
+          Write-Output "::error::Invalid dll-name '$env:DLL_NAME'"
+          exit 1
+        }
+        "slug=$($env:DLL_NAME.ToLowerInvariant())-dll" >> $env:GITHUB_OUTPUT
+
     # A signing policy can require a manual approval in SignPath, so this
     # waits for it: 5 h, inside the sign jobs' 330-minute timeout.
     - name: Submit signing request
@@ -42,7 +60,7 @@ runs:
         organization-id: ${{ inputs.organization-id }}
         project-slug: ${{ inputs.project-slug }}
         signing-policy-slug: ${{ inputs.signing-policy-slug }}
-        artifact-configuration-slug: mozaplugin-dll
+        artifact-configuration-slug: ${{ steps.artifact.outputs.slug }}
         github-artifact-id: ${{ inputs.unsigned-artifact-id }}
         wait-for-completion: true
         wait-for-completion-timeout-in-seconds: 18000
@@ -53,12 +71,13 @@ runs:
     - name: Verify signature and metadata
       shell: pwsh
       env:
+        DLL_NAME: ${{ inputs.dll-name }}
         EXPECTED_VERSION: ${{ inputs.version }}
         SIGNING_POLICY: ${{ inputs.signing-policy-slug }}
       run: |
-        $dll = 'signed/MozaPlugin.dll'
+        $dll = "signed/$env:DLL_NAME.dll"
         if (-not (Test-Path $dll)) {
-          Write-Output "::error::SignPath returned no MozaPlugin.dll"
+          Write-Output "::error::SignPath returned no $env:DLL_NAME.dll"
           Get-ChildItem -Recurse signed | ForEach-Object { $_.FullName }
           exit 1
         }
@@ -72,7 +91,7 @@ runs:
         # missing or broken signature is NotSigned / HashMismatch.
         $accepted = if ($env:SIGNING_POLICY -eq 'test-signing') { 'Valid', 'UnknownError', 'NotTrusted' } else { @('Valid') }
         if ($null -eq $sig.SignerCertificate -or $accepted -notcontains "$($sig.Status)") {
-          Write-Output "::error::MozaPlugin.dll signature is $($sig.Status) under $env:SIGNING_POLICY (accepted: $($accepted -join ', '))"
+          Write-Output "::error::$env:DLL_NAME.dll signature is $($sig.Status) under $env:SIGNING_POLICY (accepted: $($accepted -join ', '))"
           exit 1
         }
         $vi = (Get-Item $dll).VersionInfo
@@ -85,5 +104,6 @@ runs:
     - name: Zip signed DLL
       shell: pwsh
       env:
+        DLL_NAME: ${{ inputs.dll-name }}
         ZIP_NAME: ${{ inputs.zip-name }}
-      run: Compress-Archive -Path signed/MozaPlugin.dll -DestinationPath "./$env:ZIP_NAME"
+      run: Compress-Archive -Path "signed/$env:DLL_NAME.dll" -DestinationPath "./$env:ZIP_NAME"

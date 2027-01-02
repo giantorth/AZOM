@@ -50,7 +50,7 @@ in that same field, so:
 
 ## Components
 
-### `Telemetry/NCalcExpressionEvaluator.cs` (new)
+### `Telemetry/Properties/NCalcExpressionEvaluator.cs` (new)
 
 Isolates the typed SimHub dependency; lazy-inits one shared `NCalcEngineBase`
 inside a try/catch so a future SimHub rename degrades gracefully (expressions
@@ -70,19 +70,24 @@ return their default `0`/`null`) instead of breaking the resolver.
   collections; see [`docs/simhub.md`](simhub.md) § Formula Engine). The
   resolver's shared evaluator serves the ~30 ms telemetry tick and the 500 ms
   UI display tick; the 50 Hz haptics workers (LFE, mBooster) get their OWN
-  evaluator instances via `MozaPlugin.CreateHapticsFormulaResolver()` +
+  evaluator instances via `AzomPlugin.CreateHapticsFormulaResolver()` +
   `SimHubPropertyResolver.ResolveAsDouble(path, formula)` so their ticks never
   queue behind telemetry/UI evaluations. Stateful functions (`blink()`,
   `changed()`, `inertia()`) keep per-engine state, so isolation also keeps each
   consumer's timing state independent.
 - Exposes the `NCalcEngineBase Engine` for the UI's advanced formula dialog.
 
+### `Telemetry/Properties/DashboardScriptHost.cs`
+
+Mappings of [converted dashboards](dashboard-conversion.md) (`js:/*azom:<hash>*/…`) run on an engine
+of their own per dashboard, with its script folder, and in the background.
+
 ### `SimHubPropertyResolver`
 
 `ResolveAsDouble`, `ResolveAsString`, and `GetValueForDisplay` branch to the
 evaluator when `LooksLikeExpression(path)` (after the existing `@internal/`
 check); otherwise unchanged. Exposes `FormulaEngine` (the shared
-`NCalcEngineBase`). `MozaPlugin.ChannelFormulaEngine` forwards it to the UI.
+`NCalcEngineBase`). `AzomPlugin.ChannelFormulaEngine` forwards it to the UI.
 
 ### UI — dual mode (pencil + ƒₓ)
 

@@ -5,14 +5,11 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHeader_Base" xml:space="preserve"><value>베이스</value></data>
-  <data name="TabHeader_Handbrake" xml:space="preserve"><value>핸드브레이크</value></data>
+  <data name="TabHeader_Handbrake" xml:space="preserve"><value>HBP</value></data>
   <data name="TabHeader_Pedals" xml:space="preserve"><value>페달</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>허브</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>옵션</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>가져오기</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>도움말</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>연결 안 됨</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>새로 고침</value></data>
@@ -119,8 +116,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>주파수</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>기어 변속</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>진동 강도</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>mBooster 페달</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// 호스트 렌더링 효과 · 장치별 역할 + 위치</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>역할</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>사용 안 함</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>스로틀</value></data>
@@ -157,34 +152,19 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>트리거 입력 레벨</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>진동 감쇠</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>장치에서 읽기</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>페달</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>페달 포트</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>액세서리</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>포트 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>포트 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>포트 3</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>설정</value></data>
+  <data name="Section_General" xml:space="preserve"><value>일반</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>게임</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>햅틱</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>고급</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>시작 시 프로필 설정 적용</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>대시보드 텔레메트리</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>연결 시 대시보드 업로드</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>휠에서 대시보드 다운로드</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>모든 탭 표시 (고급)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>장치 정의</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>모든 탭 표시</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>모든 정의 다시 배포</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>PID {2}에 대해 {1}개 중 {0}개의 정의를 기록했습니다. 적용하려면 SimHub를 다시 시작하세요.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>초기화</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>모든 설정 및 프로필 지우기</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>모든 플러그인 설정과 프로필이 기본값으로 초기화됩니다.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>대시보드 업로드</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>로컬 .mzdash 파일</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>대시보드 라이브러리</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>.MZDASH 선택…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(선택된 파일 없음)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>대시보드:</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>지금 업로드</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>대기</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>휠 파일</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>상태</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>제목</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>마지막 수정</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>삭제</value></data>
@@ -259,8 +239,9 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>릴리스 패키지가 유효하지 않습니다</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>이전 설치가 대기 중입니다 — 먼저 SimHub를 재시작하세요</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>플러그인 폴더에 쓸 수 없습니다</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>다운로드가 완료되지 않았습니다</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>파일이 차단되었습니다. 백신 프로그램 때문일 수 있습니다</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>업데이트</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// 플러그인 내장 업데이트 알림</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>수신</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>송신</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>용량</value></data>
@@ -319,7 +300,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>버튼</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>노브</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>파일</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>절전</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>휠 검색 중...</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>실시간 패들</value></data>
@@ -432,7 +412,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// 유휴 시간 초과 후 휠에 표시되는 내용</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>속도</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>색상</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>언어</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>언어</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>변경하려면 재시작이 필요합니다.</value></data>
   <data name="Import_DialogTitle" xml:space="preserve"><value>PitHouse 프리셋 가져오기</value></data>
@@ -482,25 +461,18 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>중지됨</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>실행 중 (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>스텁 관리자</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>캡처 중… (상시 캡처가 켜져 있음 — 준비되면 중지를 클릭하세요)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>캡처 중… (다른 탭을 열어 장치를 사용한 뒤 돌아와 중지하세요)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>{0}(으)로 내보냄</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>보정 전송됨</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>보정 중 — 끝까지 당긴 후 멈추세요</value></data>
   <data name="Status_Done" xml:space="preserve"><value>완료</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>텔레메트리 송신기를 사용할 수 없음 (플러그인이 초기화되지 않음).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>먼저 .mzdash 파일이나 라이브러리 항목을 선택하세요.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(아직 configJson 상태를 받지 못함)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>"{0}"의 원시 바이트를 확인할 수 없습니다 — 대신 로컬 파일을 선택하세요.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>업로드 대기 중 — "{0}"을(를) 휠로 전송하는 중…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>업로드를 시작하지 못함 — 휠이 연결되지 않았거나 관리 세션이 아직 없습니다.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>업로드 완료 (상태 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>업로드 완료</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>{0}%에서 업로드 중지됨 (상태 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>업로드 취소 중…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>{0}%에서 업로드 취소됨</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>"{0}"은(는) 이미 변경 없이 휠에 있습니다 — 업로드하지 않음</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>업로드할 .mzdash 파일을 선택하세요</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Moza 대시보드 (*.mzdash)|*.mzdash|모든 파일 (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>.mzdash 대시보드 파일이 있는 폴더를 선택하세요</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>모든 플러그인 설정과 프로필이 영구적으로 삭제됩니다.
 
@@ -514,13 +486,8 @@
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>.mzdash 파일을 읽지 못했습니다:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>"{0}"을(를) 삭제할 수 없습니다: 휠이 id를 할당하지 않았습니다.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>휠에서 "{0}"을(를) 삭제하시겠습니까?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — 삭제 확인</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>텔레메트리 송신기를 사용할 수 없습니다.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>completelyRemove("{0}")가 시간 초과되었습니다. 대시보드가 여전히 휠에 남아 있을 수 있습니다.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>폴더</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>프리셋</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>프로필</value></data>
@@ -533,7 +500,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>이 프리셋에 매핑 가능한 설정이 없습니다</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>{0}개 설정이 이미 일치합니다 — 적용할 항목이 없습니다</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{1}개 중 {0}개 설정이 변경됩니다</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>중지됨 — {0}개 프레임 캡처됨</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP 보관 파일 (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>보간</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>패들 보정</value></data>
@@ -626,6 +592,56 @@ Id: {2}</value></data>
   <data name="Preset_RoadRumble" xml:space="preserve"><value>노면 진동</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>각도</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>로드셀</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>로드셀 설정</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>압력</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>이동 거리</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>출력</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>페달 출력으로 추정한 이동 거리입니다.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>모든 프로필에서 이 브레이크에 적용됩니다.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>로드셀 보정</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>보정 계수</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>적용 임계값</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>브레이크 페달을 연결하고 선택하세요.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter로 저장, Esc로 취소하세요.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>0.5000~1.0000 사이에서 소수점 이하 4자리까지 입력하세요.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>이 페달에 저장했습니다.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>브레이크 페이드와 다른 보정을 먼저 중지하세요.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>보정 중 {0}을 100%로 설정한 후 {1}%로 복원합니다.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>연결과 페달 설정을 확인한 후 다시 시도하세요.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>같은 브레이크를 다시 연결하고 {0}({1}%)을 확인하세요.</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>다시 시작</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>계속</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>각 방향에서 {2}개 구간 중 최소 {1}개에 걸쳐 샘플 {0}개를 수집하세요.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>측정 {0} · 범위 내 {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>측정 중지</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>한 번 더 측정하세요</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>발을 떼세요. 계속하면 샘플을 유지하고 다시 시작하면 지웁니다.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>브레이크에서 발을 떼세요</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>카운트다운이 끝날 때까지 기다리세요.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>정지 시 브레이크 출력이 높습니다. 데드존과 임계값을 확인하세요.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>{0}까지 누르세요</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>천천히 떼세요</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>{0}초 동안 녹색 구간을 따라가세요. 멈출 필요가 없습니다.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>방향을 유지하며 속도를 줄이세요.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>속도가 좋습니다. 계속하세요.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>{0}초 후 일시 정지</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>움직임이 멈췄습니다</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>데드존을 천천히 지나세요.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>누를 때와 뗄 때 차이가 큽니다. 효과를 끄고 같은 속도로 반복하세요.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>매핑을 확인하세요. 효과를 끄고 선형 곡선을 사용해 보세요.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>데드존을 확인하고 임계값을 0보다 크게 설정하세요.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>샘플</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>구간</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>새 센서 데이터가 없습니다. 페달 연결을 확인하세요.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>시간이 초과되었습니다. 페달을 놓고 다시 시작하세요.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>저장하지 못했습니다. 설정 폴더를 확인하세요.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>각도만 사용합니다. 보정 효과가 없습니다.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>페달의 설정 확인을 기다리는 중…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>위치 확인 불가</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ 힘과 Pedal Feel 곡선으로 추정한 이동 거리입니다.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>목표 {1}초 동안 {0}</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>Pedal Feel 곡선에서 위치를 하나로 정할 수 없습니다.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>페달 출력이 한계에 도달했습니다. 각도 값이 없으면 ≥는 최소 이동 거리를 표시합니다.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>페달 느낌 및 시뮬레이션 입력 매핑</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>브레이크 페이드</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>브레이크가 뜨거워질수록 필요한 이동 거리와 최대 힘을 늘립니다.</value></data>
@@ -693,7 +709,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>토크</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>범위</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>STUDIO에서 편집</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>새 대시보드…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>선택한 대시보드를 MOZA Dashboard Studio에서 엽니다</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>연결된 디스플레이 크기에 맞춰 MOZA Dashboard Studio에서 새 대시보드를 만듭니다</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Studio에서 열림 — 완료 후 새로 고침을 누르세요.</value></data>
@@ -712,11 +727,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>레이아웃 되읽기</value></data>
   <data name="Label_State" xml:space="preserve"><value>상태</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>상태 오류</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>상태:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>업로드 중 - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>완료 - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>중지됨 - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>업로드 소스</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>휠베이스 LFE 햅틱이 MOZA 휠베이스 장치로 통합되었습니다 — 해당 장치를 추가하면 효과가 그대로 이전됩니다.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>행정 캘리브레이션</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>모터 캘리브레이션</value></data>
@@ -727,8 +738,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>감쇠 (밟을 때)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>감쇠 (놓을 때)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>SimHub 대시보드 가져오기</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>SIMHUB 대시 가져오기…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>SimHub .djson 대시보드를 MOZA .mzdash로 변환합니다</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>파일 선택…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>변환</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>SimHub 대시보드 (*.djson;*.simhubdash)|*.djson;*.simhubdash|모든 파일 (*.*)|*.*</value></data>
@@ -837,12 +846,10 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>실시간 출력</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>펄스 길이</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>페달</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>포트 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>스티어링 휠</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>대시보드</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>페달</value></data>
   <data name="HubDevice_Shifter" xml:space="preserve"><value>시프터</value></data>
-  <data name="HubDevice_Handbrake" xml:space="preserve"><value>핸드브레이크</value></data>
   <data name="HubDevice_EsWheel" xml:space="preserve"><value>ES 스티어링 휠</value></data>
   <data name="HubDevice_Wheelbase" xml:space="preserve"><value>휠베이스</value></data>
   <data name="HubDevice_Unknown" xml:space="preserve"><value>장치 0x{0:X2}</value></data>
@@ -952,9 +959,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>휠 잠김</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>스트리머 모드</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>자동 물림점</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>물림점 이전 (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>물림점 이후 (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>이동 종료 (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>설치 및 설정</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>휠베이스</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>페달</value></data>
@@ -981,7 +985,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>마지막 출발 {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>성공 · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>MOZA 클러치 물림 지점 미니</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>정지 출발을 측정할 수 있는 동안에만 클러치 막대를 표시하고, 이후 그 결과를 표시합니다.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>정지 출발을 측정할 수 있는 동안에만 클러치 막대를 표시하고, 이후 그 결과를 표시합니다. mBooster 클러치를 보정하는 동안에는 계속 표시됩니다.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>새 SimHub 대시보드 버전: {0}. 설치하면 현재 사본은 _Backups 폴더에 보관됩니다.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>차량 ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>게임 ×{0}</value></data>
@@ -1001,10 +1005,286 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>최대 페이드</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>업데이트 주기 (초)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>효과 재조정</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 실행 중</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>AZOM 버전 전환을 마치려면 SimHub를 재시작하세요.</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0(AzomPlugin.dll)이 설치되어 있지만 SimHub에서 꺼져 있습니다.</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>2.0으로 전환</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>2.0 제거</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0이 이미 설치되어 있습니다</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x 실행 중</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>.azomdash 또는 .mzdash 대시보드를 가져오거나 SimHub .djson을 변환합니다</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>가져오기</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>저장…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>덮어쓰기</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>이 대시보드를 직접 만들었거나 공유할 권한이 있으며, 누구나 제작자를 표시하면 사용하고 수정할 수 있습니다</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>가져온 후 장치에 업로드</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>출처</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>AZOM 대시보드 (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>가져온 항목</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>작성자</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>구성</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>설명</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>대상 장치</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>태그</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>내 디스플레이</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>{0}에도 맞음</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>요소 {0}개 · 이미지 {1}개 · 미리보기 {2}개</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>모든 {0} 디스플레이</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>번들에 예상치 못한 파일이 있습니다: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}이(가) 너무 길거나 허용되지 않는 문자가 있습니다.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>지원하지 않는 라이선스: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>번들 정보가 손상되었습니다.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>대시보드 파일이 손상되었거나 대시보드가 아닙니다.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>이름: 문자, 숫자, 공백, - 또는 _ 최대 64자</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>이미지가 손상되었거나 지원하지 않는 형식입니다: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>대시보드에서 사용하지 않는 이미지: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>이미지를 찾을 수 없습니다: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>최신 AZOM에서 만든 파일입니다(번들 형식 {0}). 가져오려면 AZOM을 업데이트하세요.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>올바른 AZOM 대시보드 파일이 아닙니다.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>미리보기 {0}은(는) 사용할 수 있는 PNG가 아닙니다.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>파일 또는 그 안의 항목이 공유 대시보드 허용 크기를 넘습니다.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>요소 {0}개: 공유 대시보드는 최대 {1}개까지 가능합니다.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>크기와 모양이 같음</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>이 디스플레이용</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>크기나 모양이 다름</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>이 대시보드</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>채널 기본값</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>이 SimHub에 없음: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>허용되지 않는 문자가 있음</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>비어 있음</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>공유 매핑에서는 {0}()을(를) 쓸 수 없음</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>공유 매핑에서는 JavaScript를 쓸 수 없음</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>대시보드가 이 채널을 쓰지 않음</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>{0}자 초과</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>AZOM이 공급하지 않는 채널: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>사용자 지정 폴더에 같은 이름의 대시보드가 있습니다. 다른 이름을 선택하세요.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>장치에 같은 이름의 대시보드가 있습니다.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>라이브러리에 같은 이름의 대시보드가 있습니다.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>{0} 가져옴</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>가져오기 실패: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>이 대시보드의 채널 매핑을 설치하려면 휠을 연결하세요.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>미리보기 생성 중…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>저장됨: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>저장할 수 없음: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>{0}에 가져온 사본을 업데이트합니다. 변경한 매핑은 유지됩니다.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>대시보드 공유</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>대시보드 가져오기</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>전환되지 않음: 이전 대시보드 전환이 아직 끝나지 않았습니다.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>내보낼 "{0}"의 사본이 이 PC에 없습니다.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>새 대시보드 받기</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>다른 드라이버가 공유한 대시보드를 찾아 설치합니다</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>공유 대시보드</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>검색</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>{0}에 맞음</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>설치</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>업데이트</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>다시 설치</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>게시 철회</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>설치됨</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>v{0} 설치됨, v{1} 사용 가능</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>공유 카탈로그에서 "{0}"을(를) 제거할까요? 이미 설치된 사본은 그대로 남습니다.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} 철회됨. 몇 분 안에 카탈로그에서 사라집니다.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>철회 실패: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>내 제출</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>카탈로그를 불러오는 중…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>카탈로그를 불러오지 못했습니다: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>업데이트하지 못했습니다 — 마지막으로 받은 카탈로그를 표시합니다.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{1}개 중 {0}개</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>{0} 다운로드 중…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>다운로드 실패: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>공유 서비스에 연결할 수 없습니다</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>요청이 너무 많습니다. 나중에 다시 시도하세요</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>이 PC는 해당 대시보드의 소유자가 아닙니다</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>받은 데이터가 손상되었습니다</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>서비스 오류 {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>검사 중</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>검토 대기 중</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>게시 중</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>게시됨</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>거부됨</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>서비스 문제</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>버전 {0} 게시됨</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>이미 카탈로그에 있습니다.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>이미 검토를 기다리고 있습니다.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>MOZA 기본 대시보드와 같습니다.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>이미 게시된 버전과 같습니다.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>게시…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>공유 카탈로그에 제출합니다. 검토 후 표시됩니다</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>"{0}"을(를) 공유 카탈로그에 제출할까요? 검토를 통과하면 표시됩니다.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>"{0}"을(를) 공유 대시보드의 새 버전으로 제출할까요? 검토를 통과하면 현재 버전을 대체합니다.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>대시보드 게시</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>제출 중…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>제출 실패: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>검토를 위해 제출했습니다.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>상태</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>장치</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>오프라인 장치</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>감지된 MOZA 장치가 없습니다.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>준비됨</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>확인 중</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>연결 안 됨</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>오프라인</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>재시작 필요</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>추가 안 됨</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>확인 필요</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>오류</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>휠베이스</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>휠</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>알 수 없는 장치</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>휠베이스 경유</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>허브 경유</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>펌웨어 {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>SimHub 장치 정의가 변경되었습니다. 불러오려면 SimHub를 재시작하세요.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>플러그인 연결이 꺼져 있습니다.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>옵션에서 AB9 감지가 꺼져 있습니다.</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>SimHub에서 비활성화됨</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>SimHub에 추가</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>상태 보기</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>확인이 필요한 장치: {0}</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>구성</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>장치 열기</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>설정 열기</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} 프리셋은 여기에서 가져올 수 없습니다.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>포트 {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>허브 포트 {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>페달 포트</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>패시브 페달</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>휠</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>같은 모델의 여러 휠</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>같은 모델의 여러 휠</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>같은 모델의 각 휠은 자체 SimHub 장치를 갖습니다. 플러그인은 일련번호로 각 휠을 식별합니다.
+
+첫 번째 휠은 모델의 현재 장치와 설정을 유지합니다. 나머지 휠은 이 설정의 복사본을 가진 새 장치로 시작하며, 다시 시작한 후 이 장치를 SimHub에 추가합니다.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>모델</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>일련번호</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>장치</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>마지막 확인</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>새 장치</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>삭제</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>휠 삭제</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>이 휠을 삭제할까요?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>이 휠을 삭제할까요? {0}의 설정이 삭제됩니다.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>일련번호 …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>MCU 고유 ID …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>일련번호를 보고하지 않아 {0}을(를) 사용합니다.</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>펌웨어 업데이트</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>베타</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub가 모든 MOZA 장치를 해제하고 MOZA 펌웨어 도구를 엽니다. 도구를 닫으면 장치가 다시 연결됩니다. 계속하시겠습니까?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>펌웨어 도구를 찾을 수 없음 — MOZA Pit House를 설치하세요.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>대시보드 업로드가 끝날 때까지 기다리세요.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>mBooster 보정이 끝날 때까지 기다리세요.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>장치 해제 중…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>{0} 닫히기를 기다리는 중…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>펌웨어 도구 실행 중 — 장치 해제됨.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>MOZA Device Service 종료 대기 중…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>펌웨어 도구를 시작하지 못함: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>펌웨어 업데이트</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>펌웨어 업데이트를 위해 해제됨.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>영점</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>휠 분리 시 휠베이스 햅틱 일시 정지</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>최소 페달 이동 (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>엔진 회전수</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>고정</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>회전수 비율 (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>구간 효과</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>점진 증가 (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>저더 주기 (Hz)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>저더 (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>거칠기 (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>정지 시 강도 (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>스로틀 영향 (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>최대</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>엔진 회전수에 대한 진동 주파수의 비율입니다. 100 %이면 3000 rpm에서 50 Hz, 50 %이면 25 Hz입니다.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>클러치가 1초에 몇 번 붙었다 미끄러지는지를 정합니다. 진동이 커졌다 풀리는 느낌입니다. 0이면 저더가 꺼집니다.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>클러치가 미끄러질 때마다 진동이 얼마나 약해지는지를 정합니다. 0이면 일정하게 유지됩니다.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>마모되거나 고르지 않은 클러치 마찰재처럼 강도가 불규칙하게 떨어집니다. 0이면 매끄럽습니다.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>서행할 때처럼 페달을 가만히 유지하는 동안 남는 진동의 양입니다. 100이면 그대로 유지되고 0이면 멈춥니다.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>스로틀 입력이 클러치 진동을 얼마나 키우는지 정합니다.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>열로 인한 출력 제한 가능성</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>휠베이스 모터 온도가 한계인 {0}에 계속 머물러 이 세션에서 포스 피드백이 약해졌을 수 있습니다.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>업데이트</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>변경 내역</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>실시간 토크 업데이트 간격</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>조정</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>새 휠베이스 감지됨: {0} ({1} Nm) → {2} ({3} Nm), {4}× 더 강함. 모든 프로필의 게임 FFB 강도를 이에 맞게 조정할까요?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>새 휠베이스 감지됨: {0} ({1} Nm) → {2} ({3} Nm), {4}× 더 약함. 모든 프로필의 게임 FFB 강도를 이에 맞게 조정할까요?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>AI 도구 지원</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>복사</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>기타 로컬 코딩 앱</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>확장 프로그램 저장</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>복사됨</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>코드</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>연결</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>알 수 없거나 만료된 코드</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>연결 해제</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>{0}에 연결됨</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>{0}에서 실행 중</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Claude Desktop 확장 프로그램 (*.mcpb)|*.mcpb</value></data>
+  <data name="Check_StretchToFill" xml:space="preserve"><value>화면에 맞게 늘리기</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>로컬 앱</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>웹 앱</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>주소</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>터미널에서 사용하는 앱의 명령을 실행하거나, 확장 프로그램을 저장한 뒤 Claude Desktop으로 여세요. 그런 다음 앱에 AZOM에 대해 물어보고 표시되는 코드를 아래에 입력하세요.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: Connectors에서 이 주소로 사용자 지정 커넥터를 추가하고 No sign-in(로그인 없음)을 선택하세요.
+chatgpt.com: 이 주소로 사용자 지정 MCP 서버를 추가하고 No authentication(인증 없음)을 선택하세요.
+그런 다음 새 채팅에서 AZOM에 대해 물어보고 표시되는 코드를 아래에 입력하세요. 요청은 AZOM의 중계 서버를 거칩니다.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>다른 PC가 이 주소를 사용하고 있습니다. 여기에서 사용하려면 껐다가 다시 켜세요.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>웹 앱을 사용하려면 AZOM을 업데이트하세요.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>오늘 이 네트워크에서 웹 주소가 너무 많이 만들어졌습니다. 내일 다시 시도하세요.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>AZOM의 중계 서버가 이 주소를 차단했습니다.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>정렬</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>최신순</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>이름</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>다운로드</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>좋아요</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>좋아요</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>좋아요 취소</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>좋아요를 저장하지 못했습니다: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>둘러보기</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>철회 중</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>철회됨</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>아직 제출한 항목이 없습니다</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>더 보기</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>간단히 보기</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>라이브러리 폴더</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>기기에 있음</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>활성화 중…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>라이브러리</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>로컬 파일</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>대시보드 (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|모든 파일 (*.*)|*.*</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>대시보드 옵션</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>기기에서 변경한 내용 저장</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>활성</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>화면에 표시</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>"{0}"을(를) 삭제할까요?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>기기에서</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>라이브러리에서</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>둘 다</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>"{0}"을(를) 삭제할 수 없습니다: {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>기기에 업로드</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>PC의 사본이 기기의 것과 다릅니다: 클릭하여 업로드</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>비활성화됨: 클릭하여 활성화</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>공유</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>.azomdash 파일로 저장하거나 공유 카탈로그에 게시합니다</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>크기</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>{1} 중 {0} 사용 가능</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>프로필</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>사용 중</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>설정 안 됨</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>모든 게임</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>다른 게임</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>비교 대상</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>차이 없음</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>다른 프로필로 복사</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>실행 취소</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (변경됨)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>모두 삭제</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>{0}의 모든 프로필({1}개)을 삭제할까요?</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>삭제됨: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>장치 삭제</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>{0}의 모든 프로필과 설정을 함께 삭제할까요?</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>새 프로필</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>편집</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>사용</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>선택된 게임</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" 프로필은 {1}용이지만 SimHub에서 선택된 게임은 {2}입니다. 다음에 SimHub가 {2}의 프로필을 고를 때 다른 프로필로 바뀝니다. 그래도 사용할까요?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>트래픽</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>모터</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>대시</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>디스플레이 {0}</value></data>
 </root>

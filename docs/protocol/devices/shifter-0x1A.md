@@ -11,7 +11,7 @@ Command IDs/groups below are verified against `usb-capture/rs21_parameter.db`
 group `0x53` (83); calibration write group `0x54` (84). All payloads 2 bytes, big-endian.
 
 The plugin implements these as the `shifter-*` command family
-([`Protocol/MozaCommandDatabase.cs`](../../../Protocol/MozaCommandDatabase.cs)); config surface
+([`Protocol/Common/MozaCommandDatabase.cs`](../../../Protocol/Common/MozaCommandDatabase.cs)); config surface
 via the standalone-peripheral lane + a "Shifter" settings tab.
 
 **Write policy.** Every group `0x52` write is an EEPROM commit on the shifter (its group `0x0E`
@@ -84,6 +84,10 @@ hw-version's `RS21` prefix, so a substring search for "S" matches an HGP.
 leaves the pipe undecided and the probe running, rather than guessing.
 
 ### Group `0x04` device-type — does NOT discriminate
+
+The reply is the firmware version in the usual group-`0x04` order (`01 02 08 01` = 1.2.1.8). AZOM
+reads it with the settings, on a shifter's own USB pipe (at `0x12`) too; no reply from there has
+been captured yet.
 
 Request `7e 00 04 1a`, reply `84 a1 01 02 08 01` — **the same on both models**:
 

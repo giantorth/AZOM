@@ -1,11 +1,14 @@
 using System;
+using Azom.Diagnostics;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>The images a converted dashboard references.</summary>
     public sealed class ImageSet : IDisposable
@@ -33,6 +36,36 @@ namespace MozaPlugin.UI.DjsonImport
         private readonly Dictionary<string, ZipArchive?> _openArchives =
             new Dictionary<string, ZipArchive?>(StringComparer.OrdinalIgnoreCase);
 
+        private readonly HashSet<JObject> _embeddedRead = new HashSet<JObject>();
+
+        /// <summary>Index the images a <c>.djson</c> carries inline as base64
+        /// (<c>Images[].Data</c>), as older dashboards do. Archive entries of the same name
+        /// win. Call for the dashboard and for every widget as it is inlined.</summary>
+        internal void AddEmbedded(JObject root)
+        {
+            if (!_embeddedRead.Add(root)) return;
+            foreach (var image in DjsonReader.Items(root["Images"]))
+            {
+                string name = DjsonReader.Str(image, "Name").Trim();
+                string data = DjsonReader.Str(image, "Data");
+                if (name.Length == 0 || data.Length == 0) continue;
+
+                if (!Index.TryGetValue(name, out var list))
+                {
+                    list = new List<ImageCandidate>(1);
+                    Index[name] = list;
+                }
+                list.Add(new ImageCandidate
+                {
+                    Name = name,
+                    Ext = DjsonReader.Str(image, "Extension"),
+                    EntryName = name,
+                    Base64 = data,
+                });
+                _unresolvable.Remove(name);
+            }
+        }
+
         /// <summary>Start a fresh <see cref="Resources"/> list. Earlier conversion passes
         /// resolve images for content the final tree may not keep (pages held back by the
         /// node budget); the bundle should list only what the final pass references.</summary>
@@ -41,6 +74,93 @@ namespace MozaPlugin.UI.DjsonImport
             Resources.Clear();
             _referenced.Clear();
         }
+
+        /// <summary>Drop from <see cref="Resources"/>, and from the disk, what the finished
+        /// dashboard doesn't show.</summary>
+        internal void KeepReferenced(IrDashboard dashboard)
+        {
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            void Walk(IrNode n)
+            {
+                foreach (var s in new[] { n.ImageSrc, n.Gauge?.GaugeImage, n.Gauge?.BackgroundImage })
+                    if (!string.IsNullOrEmpty(s)) used.Add(s!);
+                foreach (var b in n.Bindings)
+                    foreach (var r in ByName.Values)
+                        if (b.Target == "image.src" && (b.Format.Contains(r) || b.Expression.Contains(r))) used.Add(r);
+                foreach (var c in n.Children) Walk(c);
+            }
+            foreach (var s in dashboard.Screens) Walk(s);
+            Resources.RemoveAll(r => !used.Contains(r));
+            foreach (var r in ByName.Values.Distinct())
+            {
+                if (used.Contains(r)) continue;
+                try { File.Delete(Path.Combine(OutputDir, "Resource", r)); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+            }
+        }
+
+        /// <summary>The dashboard's folder; its SVG files are in <c>svg</c> there.</summary>
+        internal string SourceDir { get; set; } = "";
+        /// <summary>Canvas pixels per unit of the source, to draw SVG files large enough.</summary>
+        internal double PixelScale { get; set; } = 1;
+        private bool _noSvg;
+
+        /// <summary>The SVG files whose names start like this, for a formula that puts a name together.</summary>
+        internal IEnumerable<string> SvgNames(string prefix)
+        {
+            string folder = Path.Combine(SourceDir, "svg");
+            if (prefix.Length < 4 || !Directory.Exists(folder)) return Array.Empty<string>();
+            return Directory.GetFiles(folder, "*.svg").Select(f => Path.GetFileName(f)!).Where(f => f.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Whether a name from a dashboard can be one of a file: a formula gives any text,
+        /// and .NET Framework's Path throws at what Windows doesn't allow.</summary>
+        internal static bool CanBeFile(string name) => !name.Any(c => c < ' ' || "\"<>|:*?".IndexOf(c) >= 0);
+
+        /// <summary>An SVG file of the dashboard as a picture, in a size and color. Drawn once for
+        /// each.</summary>
+        /// <param name="guess">The name may be no file at all: say nothing then.</param>
+        public bool TryResolveSvg(string? file, double width, double height, string? tint, out string src, bool guess = false)
+        {
+            src = "";
+            string name = (file ?? "").Trim();
+            if (name.Length == 0 || width <= 0 || height <= 0 || !CanBeFile(name) || name.IndexOfAny(new[] { '/', '\\' }) >= 0) return false;
+            double w = width * PixelScale, h = height * PixelScale;
+            string key = FormattableString.Invariant($"svg:{name}|{w:0}x{h:0}|{tint}");
+            if (ByName.ContainsKey(key)) return TryResolve(key, out src);
+            if (_noSvg || _unresolvable.Contains(key)) return false;
+
+            string path = Path.Combine(SourceDir, "svg", name);
+            byte[]? png = null;
+            try
+            {
+                if (File.Exists(path)) png = DrawSvg(File.ReadAllText(path), w, h, tint);
+                else if (!guess) Report?.Notes.Add($"'{name}' isn't among the dashboard's SVG files");
+            }
+            catch (Exception ex) when (ex is TypeLoadException || ex is MissingMemberException || ex is BadImageFormatException || ex is DllNotFoundException
+                                       || ex is FileNotFoundException || ex is TypeInitializationException)
+            {
+                _noSvg = true;
+                Report?.Notes.Add($"SVG files left out: this SimHub can't draw them ({ex.GetType().Name})");
+                MozaLog.Warn($"[AZOM] DjsonImport: SVG drawing isn't available: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Report?.Notes.Add($"'{name}' can't be drawn: {ex.Message}");
+            }
+            if (png == null || !ResourceExtractor.Register(this, key, ".png", png))
+            {
+                _unresolvable.Add(key);
+                return false;
+            }
+            src = ByName[key];
+            return true;
+        }
+
+        // On its own, so the drawing library is only looked for in here.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static byte[]? DrawSvg(string svg, double width, double height, string? tint) => SvgPicture.Draw(svg, width, height, tint);
 
         internal void NoteReferenced(string relative)
         {
@@ -88,7 +208,7 @@ namespace MozaPlugin.UI.DjsonImport
 
             const string prefix = "library:";
             if (!n.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
-            if (string.IsNullOrEmpty(SimHubRoot)) return false;
+            if (string.IsNullOrEmpty(SimHubRoot) || !CanBeFile(n.Substring(prefix.Length))) return false;
 
             string relative = n.Substring(prefix.Length).Replace('\\', Path.DirectorySeparatorChar)
                                                         .Replace('/', Path.DirectorySeparatorChar)
@@ -111,6 +231,20 @@ namespace MozaPlugin.UI.DjsonImport
 
         private byte[]? ReadCandidate(ImageCandidate c)
         {
+            if (c.Base64 != null)
+            {
+                try
+                {
+                    // Tolerate a data: URI prefix; a comma is never base64.
+                    return Convert.FromBase64String(c.Base64.Substring(c.Base64.IndexOf(',') + 1));
+                }
+                catch (FormatException ex)
+                {
+                    Report?.Notes.Add($"embedded image '{c.Name}' could not be decoded: {ex.Message}");
+                    return null;
+                }
+            }
+
             if (c.ArchivePath == null)
             {
                 try { return File.ReadAllBytes(c.FilePath!); }
@@ -169,16 +303,19 @@ namespace MozaPlugin.UI.DjsonImport
         public int EntryIndex { get; set; }
         /// <summary>Loose file, when <see cref="ArchivePath"/> is null.</summary>
         public string? FilePath { get; set; }
+        /// <summary>Inline content from the <c>.djson</c> itself, when embedded.</summary>
+        public string? Base64 { get; set; }
     }
 
     /// <summary>
     /// Extracts a SimHub dashboard's images into the content-addressed layout the wheel
     /// expects.
     ///
-    /// <para>SimHub does <b>not</b> embed image bytes in the <c>.djson</c> — the top-level
-    /// <c>Images[]</c> array is metadata only (name, extension, size, MD5) and the bytes
-    /// live in a sibling ZIP named <c>&lt;Dashboard&gt;.djson.ressources</c> (SimHub's own
-    /// French spelling, two s). Items reference an image by bare name.</para>
+    /// <para>The top-level <c>Images[]</c> array is usually metadata only (name, extension,
+    /// size, MD5), with the bytes in a sibling ZIP named
+    /// <c>&lt;Dashboard&gt;.djson.ressources</c> (SimHub's own French spelling, two s). Older
+    /// dashboards have no archive and carry the bytes inline as base64 in <c>Data</c>
+    /// (<see cref="ImageSet.AddEmbedded"/>). Items reference an image by bare name.</para>
     ///
     /// <para>Files are written to <c>Resource/MD5/&lt;md5&gt;.&lt;ext&gt;</c> beside the
     /// dashboard, which is where <c>DashboardUploader</c> looks when building the upload
@@ -213,6 +350,7 @@ namespace MozaPlugin.UI.DjsonImport
             var set = new ImageSet
             {
                 OutputDir = outputDir,
+                SourceDir = Path.GetDirectoryName(djsonPath) ?? "",
                 StudioImageRoot = studioImageRoot,
                 SimHubRoot = simHubRoot,
                 Report = report,
@@ -263,7 +401,7 @@ namespace MozaPlugin.UI.DjsonImport
         }
 
         /// <summary>File type from the first bytes, or null when unrecognised.</summary>
-        private static string? SniffExtension(byte[] b)
+        internal static string? SniffExtension(byte[] b)
         {
             if (b.Length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return ".png";
             if (b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return ".jpg";

@@ -79,7 +79,7 @@ internal static class Program
     {
         try
         {
-            using (var layout = MozaPlugin.Protocol.HidInputLayout.Open(dev.DevicePath ?? ""))
+            using (var layout = Azom.Protocol.HidInputLayout.Open(dev.DevicePath ?? ""))
             {
                 Console.WriteLine($"  layout: inputLength={layout.InputReportLength} values={layout.Values.Count} buttonRuns={layout.Buttons.Count}");
                 foreach (var v in layout.Values)

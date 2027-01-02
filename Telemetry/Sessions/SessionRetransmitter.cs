@@ -1,19 +1,22 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Reliable-stream retransmit queue for SerialStream session-data chunks
-    /// (frames matching <c>7E N 43 17 7C 00 [session] [type=01] [seq_lo seq_hi]
+    /// (frames matching <c>7E N 43 [dev] 7C 00 [session] [type=01] [seq_lo seq_hi]
     /// [payload] [crc32]</c>). PitHouse re-emits each unacked chunk continuously
     /// until the wheel acks via <c>fc:00 [session] [ack_seq:u16 LE]</c>; plugin
     /// previously fired-and-forgot, leaving session-02 chunk rate ~70× below
     /// PitHouse on the wire (2026-04-29 nebula diff).
     ///
     /// Usage:
-    ///   1. After <c>_connection.Send(frame)</c> for a session-data chunk, call
-    ///      <see cref="Track"/> to enqueue it.
+    ///   1. Send a session-data chunk with <see cref="Send"/>, and a due one again
+    ///      with <see cref="Resend"/>. The backoff runs from the moment the chunk is
+    ///      written, not queued: resends of chunks still waiting would only make the
+    ///      write queue longer, and everything in it later.
     ///   2. In the fc:00 ack handler, call <see cref="Ack"/> with the parsed
     ///      session and ack_seq. All chunks with seq &lt;= ack_seq drop from the
     ///      session's queue.
@@ -45,6 +48,17 @@ namespace MozaPlugin.Telemetry.Sessions
             public int LastSentTicks;
             public int SendCount;
             public int NextDelayMs;
+            // The copy in the write queue; null once it was written or discarded.
+            public Task<bool>? Waiting;
+
+            public bool IsWaiting(int now)
+            {
+                if (Waiting == null) return false;
+                if (!Waiting.IsCompleted) return true;
+                Waiting = null;
+                LastSentTicks = now;
+                return false;
+            }
         }
 
         private readonly Dictionary<(byte session, int seq), Pending> _queue
@@ -146,22 +160,49 @@ namespace MozaPlugin.Telemetry.Sessions
         /// </summary>
         private const int HeldRetransmitWindow = 8;
 
+        /// <summary><see cref="Track"/> a chunk and send it. <paramref name="send"/> queues it
+        /// and returns a task that completes when it was written or discarded.</summary>
+        public void Send(byte[] frame, Func<byte[], Task<bool>> send)
+        {
+            Track(frame);
+            Resend(frame, send);
+        }
+
+        /// <summary>Send a tracked chunk again.</summary>
+        public void Resend(byte[] frame, Func<byte[], Task<bool>> send)
+        {
+            var written = send(frame);
+            if (frame == null || frame.Length < 12) return;
+            lock (_lock)
+                if (_queue.TryGetValue((frame[6], frame[8] | (frame[9] << 8)), out var chunk)) chunk.Waiting = written;
+        }
+
+        /// <summary>Whether chunks of <paramref name="session"/> are still in the write queue.</summary>
+        public bool HasWaiting(byte session)
+        {
+            if (_count == 0) return false;
+            lock (_lock)
+            {
+                if (!_seqsBySession.TryGetValue(session, out var seqs)) return false;
+                int now = Environment.TickCount;
+                foreach (int seq in seqs)
+                    if (_queue[(session, seq)].IsWaiting(now)) return true;
+                return false;
+            }
+        }
+
         /// <summary>
-        /// Inspect <paramref name="frame"/>; if it's a session-data chunk on
-        /// group 0x43 dev 0x17, enqueue it for retransmit. No-op otherwise.
-        /// Frame must be the unstuffed wire form: <c>7E N 43 17 7C 00 sess
-        /// type seq_lo seq_hi …</c>.
+        /// Inspect <paramref name="frame"/>; if it's a group-0x43 session-data
+        /// chunk, enqueue it for retransmit. No-op otherwise. Any target device:
+        /// the wheel and the CM2 both fc:00-ack every data chunk (CM2:
+        /// <c>cm2.pcapng</c>, <c>cm2(1).pcapng</c>). Frame must be the unstuffed
+        /// wire form: <c>7E N 43 dev 7C 00 sess type seq_lo seq_hi …</c>.
         /// </summary>
-        public void Track(byte[] frame, bool anyDevice = false)
+        public void Track(byte[] frame)
         {
             if (frame == null || frame.Length < 12) return;
             if (frame[0] != 0x7E) return;
-            // Default: wheel-target (0x17) frames only — the broad paths
-            // (value frames, property pushes) must not start retransmitting
-            // to CM2 targets whose ack behavior is unverified. Config-session
-            // sends (low-rate, wheel-acked on current firmware) opt in to
-            // any-device tracking so CM2 config sends heal too.
-            if (frame[2] != 0x43 || (!anyDevice && frame[3] != 0x17)) return;
+            if (frame[2] != 0x43) return;
             if (frame[4] != 0x7C || frame[5] != 0x00) return;
             if (frame[7] != 0x01) return;  // data chunks only — skip type=00 ends and type=81 opens
 
@@ -231,12 +272,12 @@ namespace MozaPlugin.Telemetry.Sessions
             }
             if (warn)
             {
-                global::MozaPlugin.MozaLog.Warn(
+                global::Azom.MozaLog.Warn(
                     $"[AZOM] session 0x{session:X2} seq approaching u16 wrap: {seq} (queue={queueSize})");
             }
             if (evictWarn)
             {
-                global::MozaPlugin.MozaLog.Warn(
+                global::Azom.MozaLog.Warn(
                     $"[AZOM] retransmit queue over cap {MaxQueueSize}, evicted oldest " +
                     $"sess=0x{evictedSession:X2} seq={evictedSeq} (queue={evictedQueueSize})");
             }
@@ -327,12 +368,20 @@ namespace MozaPlugin.Telemetry.Sessions
             lock (_lock) return _queue.ContainsKey((session, seq));
         }
 
+        /// <summary>Whether the peer still has to ack chunks of <paramref name="session"/>.</summary>
+        public bool HasPending(byte session)
+        {
+            if (_count == 0) return false;
+            lock (_lock) return _seqsBySession.TryGetValue(session, out var seqs) && seqs.Count > 0;
+        }
+
         /// <summary>
         /// Return frames whose per-chunk backoff has elapsed. Chunks past
         /// <paramref name="maxRetries"/> sends are dropped (assume permanent
         /// loss). Each successful retransmit doubles the chunk's next delay
         /// (capped at <see cref="MaxBackoffMs"/>) so a stuck chunk doesn't
-        /// keep flooding the link.
+        /// keep flooding the link. Each session's frames come in rising seq
+        /// order: the peer discards whatever arrives past a gap.
         /// </summary>
         public List<byte[]> DueRetransmits(int maxRetries)
         {
@@ -341,24 +390,25 @@ namespace MozaPlugin.Telemetry.Sessions
             List<byte[]>? output = null;
             lock (_lock)
             {
-                // Held session: anchor its retransmit window on the lowest
-                // unacked seq — the chunk the peer is actually waiting for.
                 byte held = _heldSession;
-                int heldFloor = int.MaxValue;
-                if (held != 0 && _seqsBySession.TryGetValue(held, out var heldSeqs) && heldSeqs.Count > 0)
-                    heldFloor = heldSeqs[0];
-
                 List<(byte, int)>? doomed = null;
-                foreach (var kv in _queue)
+                // Walk the sorted index, not _queue: a Dictionary that reuses
+                // freed slots enumerates close to backwards.
+                foreach (var kv in _seqsBySession)
                 {
-                    bool isHeld = held != 0 && kv.Key.session == held;
-                    // Past the frontier window on a held session — the peer will
-                    // discard it until the gap below is filled, so spending wire
-                    // on it only delays the fill.
-                    if (isHeld && kv.Key.seq >= heldFloor + HeldRetransmitWindow) continue;
-                    if (now - kv.Value.LastSentTicks < kv.Value.NextDelayMs) continue;
-                    if (kv.Value.SendCount >= maxRetries)
+                    byte session = kv.Key;
+                    var seqs = kv.Value;
+                    bool isHeld = held != 0 && session == held;
+                    foreach (int seq in seqs)
                     {
+                        // Held session: the window is anchored on the lowest
+                        // unacked seq, the chunk the peer is waiting for. It
+                        // discards anything past the gap, so spending wire on
+                        // that only delays the fill.
+                        if (isHeld && seq >= seqs[0] + HeldRetransmitWindow) break;
+                        var chunk = _queue[(session, seq)];
+                        if (chunk.IsWaiting(now)) continue;
+                        if (now - chunk.LastSentTicks < chunk.NextDelayMs) continue;
                         // A held session's chunks are never dropped: on a
                         // reliable stream an evicted chunk is not recovery, it
                         // is a guaranteed deadlock — the peer's cumulative ack
@@ -366,18 +416,18 @@ namespace MozaPlugin.Telemetry.Sessions
                         // the capped backoff and let the transfer's own stall
                         // timeout (which watches AckedChunkCount) decide to give
                         // up and report a failure.
-                        if (!isHeld)
+                        if (chunk.SendCount >= maxRetries && !isHeld)
                         {
-                            (doomed ??= new List<(byte, int)>()).Add(kv.Key);
+                            (doomed ??= new List<(byte, int)>()).Add((session, seq));
                             continue;
                         }
+                        (output ??= new List<byte[]>()).Add(chunk.Frame);
+                        if (isHeld) _heldRetransmits++;
+                        chunk.LastSentTicks = now;
+                        chunk.SendCount++;
+                        int next = chunk.NextDelayMs * 2;
+                        chunk.NextDelayMs = next > MaxBackoffMs ? MaxBackoffMs : next;
                     }
-                    (output ??= new List<byte[]>()).Add(kv.Value.Frame);
-                    if (isHeld) _heldRetransmits++;
-                    kv.Value.LastSentTicks = now;
-                    kv.Value.SendCount++;
-                    int next = kv.Value.NextDelayMs * 2;
-                    kv.Value.NextDelayMs = next > MaxBackoffMs ? MaxBackoffMs : next;
                 }
                 if (doomed != null)
                 {

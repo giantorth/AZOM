@@ -1,7 +1,8 @@
 using System;
-using MozaPlugin.Devices.Led;
+using Azom.Devices;
+using Azom.Devices.Led;
 
-namespace MozaPlugin
+namespace Azom
 {
     /// <summary>
     /// Holds the latest values read from Moza hardware.
@@ -14,17 +15,80 @@ namespace MozaPlugin
         /// <summary>
         /// True when a standalone dashboard (e.g. CM2 Racing Dash on PID 0x0025) is
         /// confirmed on the serial bus — either via USB-PID-driven detection in
-        /// <c>MozaPlugin.MarkStandaloneDashboardDetectedFromUsb</c> or because the
+        /// <c>AzomPlugin.MarkStandaloneDashboardDetectedFromUsb</c> or because the
         /// dashboard answered a dash-* settings read on the wire. Lets
         /// <see cref="IsConnected"/> turn true without a wheelbase/hub present.
         /// </summary>
         public volatile bool IsDashboardConnected;
         public volatile bool BaseSettingsRead;
         // Set once the device has reported its pedal / handbrake calibration
-        // (a *-max read landed). Gates CaptureFromCurrent so the pre-read default
-        // isn't persisted, mirroring BaseSettingsRead.
+        // (a *-max read landed).
         public volatile bool PedalsSettingsRead;
         public volatile bool HandbrakeSettingsRead;
+
+        // Pedal set identity, read on detection: pedals-hw-version
+        // ("RS21-P02-HW …") and pedals-device-type (app firmware, group-0x04
+        // wire order).
+        public volatile string PedalsHwVersion = "";
+        public volatile byte[]? PedalsFwVersion;
+
+        public string PedalsFwVersionText => FormatFwVersion(PedalsFwVersion);
+
+        // handbrake-device-type, read on detection.
+        public volatile byte[]? HandbrakeFwVersion;
+        public string HandbrakeFwVersionText => FormatFwVersion(HandbrakeFwVersion);
+
+        /// <summary>A CRP2 (RS21-P02) or SRP2 (P03) on firmware 1.2.5.0 or later,
+        /// whose brake load cell Pit House shows live
+        /// (<c>pedals-pressure-weight</c>).</summary>
+        public bool PedalsReportForce
+        {
+            get
+            {
+                string hw = PedalsHwVersion;
+                return (hw.StartsWith("RS21-P02-HW", StringComparison.Ordinal)
+                        || hw.StartsWith("RS21-P03-HW", StringComparison.Ordinal))
+                    && FwVersionAtLeast(PedalsFwVersion, 1, 2, 5, 0);
+            }
+        }
+
+        // Brake load cell (pedals-pressure-weight) in N and when it arrived
+        // (Stopwatch ticks), as double bits: a plain double can tear on the x86 build.
+        private long _pedalsForceBits = BitConverter.DoubleToInt64Bits(double.NaN);
+        private long _pedalsForceTicks;
+
+        /// <summary>The pedal set's brake load cell in N; NaN when nothing arrived
+        /// within <paramref name="maxAge"/>.</summary>
+        public double PedalsForceN(TimeSpan maxAge)
+        {
+            long ticks = System.Threading.Interlocked.Read(ref _pedalsForceTicks);
+            double n = BitConverter.Int64BitsToDouble(System.Threading.Interlocked.Read(ref _pedalsForceBits));
+            if (ticks == 0) return double.NaN;
+            double age = (System.Diagnostics.Stopwatch.GetTimestamp() - ticks) / (double)System.Diagnostics.Stopwatch.Frequency;
+            return age <= maxAge.TotalSeconds ? n : double.NaN;
+        }
+
+        /// <summary>Take over identity that is read only on first detection, from the
+        /// data of the plugin instance whose detection state this one continues.</summary>
+        internal void CarryIdentityFrom(MozaData last)
+        {
+            PedalsHwVersion = last.PedalsHwVersion;
+            PedalsFwVersion = last.PedalsFwVersion;
+            HandbrakeFwVersion = last.HandbrakeFwVersion;
+            ShifterHgp.FwVersion = last.ShifterHgp.FwVersion;
+            ShifterSgp.FwVersion = last.ShifterSgp.FwVersion;
+            WheelDisplay.DeviceType = last.WheelDisplay.DeviceType;
+            DashDisplay.DeviceType = last.DashDisplay.DeviceType;
+        }
+
+        /// <summary>Forget the pedal set's identity and force: a newly detected
+        /// set reports its own.</summary>
+        public void ClearPedalsIdentity()
+        {
+            PedalsHwVersion = "";
+            PedalsFwVersion = null;
+            System.Threading.Interlocked.Exchange(ref _pedalsForceTicks, 0);
+        }
 
         /// <summary>
         /// True when any Moza device is confirmed on the serial bus (base, hub,
@@ -44,9 +108,9 @@ namespace MozaPlugin
         /// <summary>
         /// FSR V1 (hw "RS21-D03-*", model "FSR") — a distinct, older product from
         /// FSR V2 ("W13"). Keyed primarily on the hw-version (most specific), with the
-        /// model name as corroboration. Lives here rather than on MozaPlugin so the
+        /// model name as corroboration. Lives here rather than on AzomPlugin so the
         /// hardware-write path can consult it without a plugin back-reference;
-        /// <c>MozaPlugin.IsFsr1DisplayWheel</c> forwards to this.
+        /// <c>AzomPlugin.IsFsr1DisplayWheel</c> forwards to this.
         /// </summary>
         public bool IsFsr1DisplayWheel =>
             (WheelHwVersion?.StartsWith("RS21-D03", StringComparison.OrdinalIgnoreCase) ?? false)
@@ -60,25 +124,24 @@ namespace MozaPlugin
         public byte[] WheelIdentity11 = System.Array.Empty<byte>();    // from 0x11 cmd=04 reply
         public volatile int WheelDevicePresence;                       // from 0x02 reply first byte (protocol ver?)
 
-        // Display sub-device identity (populated by Plugin.SendDisplayProbe responses).
-        // Display hangs off group 0x43 wrapper and has its own identity separate from wheel.
-        public volatile string DisplayModelName = "";
-        public volatile string DisplayHwVersion = "";
-        public volatile string DisplaySwVersion = "";
-        public volatile string DisplaySerialNumber = "";
-        public volatile int DisplaySubDeviceCount;
-        public volatile int DisplayDevicePresence;
-        public byte[] DisplayMcuUid = System.Array.Empty<byte>();
-        public byte[] DisplayDeviceType = System.Array.Empty<byte>();
-        public byte[] DisplayCapabilities = System.Array.Empty<byte>();
-        public byte[] DisplayIdentity11 = System.Array.Empty<byte>();
+        /// <summary>The wheel's own screen.</summary>
+        public readonly DisplayIdentity WheelDisplay = new DisplayIdentity();
+        /// <summary>A CM2 dash, bridged or on its own USB. Outlives a rim swap.</summary>
+        public readonly DisplayIdentity DashDisplay = new DisplayIdentity();
         private volatile string _serialPartA = "";
         private volatile string _serialPartB = "";
+        private volatile bool _serialPartAReceived;
+        private volatile bool _serialPartBReceived;
+
+        /// <summary>Both wheel-serial halves have answered since the last
+        /// <see cref="ClearWheelIdentity"/>, so <see cref="WheelSerialNumber"/> is the
+        /// whole serial (possibly empty) rather than half of one.</summary>
+        public bool WheelSerialComplete => _serialPartAReceived && _serialPartBReceived;
 
         /// <summary>
         /// Byte sequences that appear verbatim on the wire and identify this
         /// specific hardware — MCU UIDs (raw wire bytes) and serial-number ASCII.
-        /// <see cref="MozaPlugin.Diagnostics.CaptureRedactor"/> masks any
+        /// <see cref="Azom.Diagnostics.CaptureRedactor"/> masks any
         /// occurrence of these inside an uploaded/exported serial capture. Only
         /// sequences of ≥ 6 bytes are returned so a short value can't
         /// false-positive against ordinary telemetry bytes.
@@ -93,11 +156,13 @@ namespace MozaPlugin
                     list.Add(System.Text.Encoding.ASCII.GetBytes(s));
             }
             AddBytes(WheelMcuUid);
-            AddBytes(DisplayMcuUid);
+            AddBytes(WheelDisplay.McuUid);
+            AddBytes(DashDisplay.McuUid);
             AddBytes(BaseMcuUid);
             AddAscii(_serialPartA);
             AddAscii(_serialPartB);
-            AddAscii(DisplaySerialNumber);
+            AddAscii(WheelDisplay.SerialNumber);
+            AddAscii(DashDisplay.SerialNumber);
             return list;
         }
 
@@ -141,13 +206,13 @@ namespace MozaPlugin
             Math.Abs(LiveTorqueRaw - LiveTorqueZeroBias) / 10.0;
 
         /// <summary>Signed live torque in Nm; the sign is which way the base is
-        /// pulling. Feeds AZOM.CurrentTorqueRaw.</summary>
+        /// pulling. Feeds AzomPlugin.CurrentTorqueRaw.</summary>
         public double LiveTorqueSignedNm =>
             (LiveTorqueRaw - LiveTorqueZeroBias) / 10.0;
 
         // Peak |torque| since the last ResetLiveTorquePeak(), in wire counts so
         // the compare-and-store below stays an int (no Interlocked on a double).
-        // Reset per game session by MozaPlugin.DataUpdate; feeds AZOM.MaxTorque.
+        // Reset per game session by AzomPlugin.DataUpdate; feeds AzomPlugin.MaxTorque.
         public volatile int LiveTorquePeakDeviation;
 
         // Rejected as garbage by the peak-hold: 100 Nm, ~4x the largest MOZA base.
@@ -157,6 +222,21 @@ namespace MozaPlugin
         public double LiveTorquePeakNm => LiveTorquePeakDeviation / 10.0;
 
         public void ResetLiveTorquePeak() => LiveTorquePeakDeviation = 0;
+
+        // Bumped per live-torque reply; paces AzomPlugin.PollLiveTorque.
+        public volatile int LiveTorqueReplies;
+
+        // Largest |torque| since the last TakeLiveTorqueWindowPeakNm(), in wire
+        // counts; -1 = no reply since.
+        private int _liveTorqueWindowPeak = -1;
+
+        /// <summary>Peak torque in Nm since the previous call, or the latest reading
+        /// when no reply arrived in between. Single consumer: the torque history.</summary>
+        public double TakeLiveTorqueWindowPeakNm()
+        {
+            int dev = System.Threading.Interlocked.Exchange(ref _liveTorqueWindowPeak, -1);
+            return dev >= 0 ? dev / 10.0 : LiveTorqueNm;
+        }
 
         // AB9 status registers, read off the AB9's own pipe on group 0x2B (dev 0x12).
         // Only the ones that carry data: the wheelbase's mosfet/motor/torque registers
@@ -203,6 +283,11 @@ namespace MozaPlugin
         public volatile int ThrottlePosition;   // 0-100
         public volatile int BrakePosition;      // 0-100
         public volatile int ClutchPosition;     // 0-100
+        // UI samples in tenths of a percent, captured before rounding the
+        // existing whole-percent fields used by other plugin features.
+        internal volatile int ThrottleHidTenths;
+        internal volatile int BrakeHidTenths;
+        internal volatile int ClutchHidTenths;
         public volatile int HandbrakePosition;  // 0-100
         public volatile int LeftPaddlePosition;     // 0-100
         public volatile int RightPaddlePosition;    // 0-100
@@ -223,7 +308,7 @@ namespace MozaPlugin
         // Stalks settings tab's visibility).
         public volatile bool IsStalksConnected;
 
-        // AB9 / AB6 HID buttons (0-based) — one per gear, see Devices/Ab9Gear.cs.
+        // AB9 / AB6 HID buttons (0-based) — one per gear, see Devices/Ab9/Ab9Gear.cs.
         public const int MaxAb9Buttons = 32;
         public readonly bool[] Ab9ButtonStates = new bool[MaxAb9Buttons];
         public volatile bool IsAb9HidConnected;
@@ -331,9 +416,10 @@ namespace MozaPlugin
         // otherwise indistinguishable — and that distinction is what decides whether the
         // legacy All-Rotaries selector is offered on a wheel with no per-knob support.
         public volatile bool WheelKnobModeSupported;
-        // Per-rotary-encoder signal mode (newer firmware). 0=Buttons, 1=Knob. -1 = unknown/no response yet.
+        // Per-rotary-encoder signal mode by logical knob, from the wheel heartbeat
+        // (FollowRotaryModeHeartbeat). 0=Buttons, 1=Knob. -1 = not reported yet.
         public readonly int[] WheelKnobSignalModes = { -1, -1, -1, -1, -1 };
-        // True once at least one per-knob response has arrived, indicating firmware supports [42, N].
+        // True once the wheel answered a [42, N] read or logged a per-encoder RotaryMode.
         public volatile bool WheelKnobSignalModeSupported;
 
         // Bit n set => the wheel answered wheel-knob-signal-mode for LOGICAL knob n,
@@ -360,36 +446,54 @@ namespace MozaPlugin
                          ref _wheelKnobSignalModeMask, prev | bit, prev) != prev);
         }
 
-        // Store a wheel-knob-signal-mode{firmwareIndex} response into the slot for
-        // the LOGICAL knob it controls. Most wheels are identity; the KS Pro
-        // firmware addresses signal modes in a different order than its LED groups
-        // (firmware 0..4 → physical knobs 1,5,4,2,3), so map through the model's
-        // KnobSignalModeOrder. WheelModelName is always resolved before signal-mode
-        // reads are issued (DeviceProber gates them on the known model).
-        //
-        // SEED-ONCE: the value slot is filled only while still -1. The telemetry
-        // widget poll emits `40 17 2A 00 00` (TelemetrySender.Frames.cs), which is
-        // byte-identical to the wheel-knob-signal-mode0 read, so its reply lands
-        // here every cycle and would otherwise rewrite logical knob 0 behind the
-        // user's back. The readback is untrustworthy anyway: bundle WDCZXZ83 has the
-        // wheel reporting fw0=1 nine seconds before a write proved that bit clear
-        // in its own Table 2 Param 19 mask (docs/protocol/devices/wheel-0x17.md).
-        // The capability latches below stay unconditional — they only record that
-        // the encoder answered at all.
-        private void StoreKnobSignalMode(int firmwareIndex, int value)
+        // A wheel-knob-signal-mode{firmwareIndex} answer proves the encoder index is
+        // configurable. Its VALUE is not the mode (wheel-0x17.md § rotary-signal-mode:
+        // WDCZXZ83 / 9YB420DH contradict the heartbeat and Param 19), and the telemetry
+        // widget poll `40 17 2A 00 00` (TelemetrySender.Frames.cs) is byte-identical to
+        // the fw-0 read, so its reply lands here every cycle. The mode comes from
+        // FollowRotaryModeHeartbeat. The firmware index maps to the LOGICAL knob through
+        // KnobSignalModeOrder (KS Pro fw 0..4 → knobs 1,5,4,2,3); WheelModelName is
+        // resolved before these reads go out (DeviceProber gates them on the model).
+        private void NoteKnobSignalModeAnswer(int firmwareIndex)
         {
             int logical = Devices.WheelModelInfo.FromModelName(WheelModelName)
                 .SignalModeLogicalKnob(firmwareIndex);
-            if (logical >= 0 && logical < WheelKnobSignalModes.Length
-                && WheelKnobSignalModes[logical] < 0)
-                WheelKnobSignalModes[logical] = value;
             SetKnobSignalModePresent(logical);
             WheelKnobSignalModeSupported = true;
+        }
+
+        // Heartbeat line "RotaryMode <fw>:<v>" (wheel_diag.c Release Heartbeat Log, once a
+        // minute, one per firmware index): the wheel's real Param 19 bit, which tracks
+        // every write, so it overwrites. Lines arrive joined, without the '\n'.
+        private static readonly System.Text.RegularExpressions.Regex s_rotaryModeRe =
+            new System.Text.RegularExpressions.Regex(@"RotaryMode\s+(\d+):([01])\s*$",
+                System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>True when <paramref name="line"/> was a RotaryMode report, with its
+        /// firmware index and mode for the write-cache prime.</summary>
+        public bool FollowRotaryModeHeartbeat(string line, out int firmwareIndex, out int mode)
+        {
+            firmwareIndex = mode = -1;
+            if (line.IndexOf("RotaryMode", System.StringComparison.Ordinal) < 0) return false;
+            // The fw → logical map needs the model; a heartbeat before it is skipped.
+            string model = WheelModelName;
+            if (string.IsNullOrEmpty(model)) return false;
+            var m = s_rotaryModeRe.Match(line);
+            if (!m.Success || !int.TryParse(m.Groups[1].Value, out int fw)) return false;
+            int logical = Devices.WheelModelInfo.FromModelName(model).SignalModeLogicalKnob(fw);
+            if (logical < 0 || logical >= WheelKnobSignalModes.Length) return false;
+            firmwareIndex = fw;
+            mode = m.Groups[2].Value[0] - '0';
+            WheelKnobSignalModes[logical] = mode;
+            WheelKnobSignalModeSupported = true;
+            return true;
         }
         public volatile int WheelStickMode;
         // True when firmware uses the new 1-byte stick mode (0=none,1=left,2=right,3=both).
         // False when firmware uses old 2-byte format (left stick toggle only).
         public volatile bool WheelDualStickSupported;
+        // The wheel has answered a stick-mode read, so WheelDualStickSupported is its own.
+        public volatile bool WheelStickModeKnown;
         public volatile int WheelRpmDisplayMode;
 
         // Single lock guarding all wheel/dash LED colour byte[][] arrays for
@@ -494,8 +598,8 @@ namespace MozaPlugin
         public volatile int DashRpmDisplayMode;
         public volatile int DashRpmBrightness;
         public volatile int DashFlagsBrightness;
+        // Last applied or picked, for the SDK; each screen's own is DevicePageSettings.ScreenBrightness.
         public volatile int DashDisplayBrightness = -1;
-        public volatile int DashDisplayStandbyMin;
         // VGS display-rotation mode (0=off, 1=smooth, 2=immediate). Sentinel -1 =
         // not yet populated; UI mirror only (push-only setting, wheel never reports it).
         public volatile int DashDisplayRotation = -1;
@@ -670,12 +774,9 @@ namespace MozaPlugin
         /// <summary>Wheel firmware from its group-0x04 reply (<see cref="WheelDeviceType"/>).</summary>
         public string WheelFwVersionText => FormatFwVersion(WheelDeviceType);
 
-        /// <summary>Display sub-device firmware from its 0x43-wrapped group-0x04 reply.</summary>
-        public string DisplayFwVersionText => FormatFwVersion(DisplayDeviceType);
-
         // Group-0x04 replies share the base's wire order [major, minor, build, patch];
         // MOZA shows major.minor.patch.build.
-        private static string FormatFwVersion(byte[]? b) =>
+        internal static string FormatFwVersion(byte[]? b) =>
             b == null || b.Length < 4 ? "unknown" : $"{b[0]}.{b[1]}.{b[3]}.{b[2]}";
 
         /// <summary>Group-0x04 reply <paramref name="v"/> is at least a.b.c.d in
@@ -775,6 +876,8 @@ namespace MozaPlugin
             public volatile int Led1Index = -1;   // SGP LED S1 palette index 0-7
             public volatile int Led2Index = -1;   // SGP LED S2 palette index 0-7
             public volatile int Theta = -1;       // read-only raw axis (output-x)
+            public volatile byte[]? FwVersion;    // shifter-device-type, group-0x04 wire order
+            public string FwVersionText => FormatFwVersion(FwVersion);
         }
         public readonly ShifterState ShifterHgp = new ShifterState();
         public readonly ShifterState ShifterSgp = new ShifterState();
@@ -829,7 +932,12 @@ namespace MozaPlugin
             if (name == null || !name.StartsWith("shifter-", StringComparison.Ordinal)) return false;
             if (name == "shifter-device-type")
             {
-                if (arrayValue != null) RelayShifterDeviceType = (byte[])arrayValue.Clone();
+                if (arrayValue != null)
+                {
+                    RelayShifterDeviceType = (byte[])arrayValue.Clone();
+                    var shifter = ShifterFor(model);
+                    if (shifter != null && arrayValue.Length >= 4) shifter.FwVersion = RelayShifterDeviceType;
+                }
                 return true;
             }
             if (name == "shifter-model-name" || name == "shifter-hw-version")
@@ -1058,9 +1166,53 @@ namespace MozaPlugin
             return arr;
         }
 
+        /// <summary>Raised with each int a device reported itself (no write echoes). Serial read threads.</summary>
+        internal Action<string, int>? SettingRead;
+
+        /// <summary>Store a parsed reply: its int value, the bytes of an array
+        /// reply and the full value of a float one.</summary>
+        public void UpdateFromResponse(in Azom.Protocol.ParsedResponse r)
+        {
+            if (r.ArrayValue != null
+                && (DisplayIdentity.IsDash(r.DeviceId) ? DashDisplay : WheelDisplay).TryUpdate(r.Name, r.ArrayValue))
+                return;
+            UpdateFromCommand(r.Name, r.IntValue);
+            if (!r.IsWriteEcho && r.ArrayValue == null) SettingRead?.Invoke(r.Name, r.IntValue);
+            if (r.ArrayValue != null) UpdateFromArray(r.Name, r.ArrayValue);
+            if (r.FloatValue is float f) UpdateFromFloat(r.Name, f);
+        }
+
+        private void UpdateFromFloat(string commandName, float value)
+        {
+            if (commandName != "pedals-pressure-weight" || float.IsNaN(value) || float.IsInfinity(value)) return;
+            System.Threading.Interlocked.Exchange(ref _pedalsForceBits, BitConverter.DoubleToInt64Bits(value));
+            System.Threading.Interlocked.Exchange(ref _pedalsForceTicks, System.Diagnostics.Stopwatch.GetTimestamp());
+        }
+
         public void UpdateFromCommand(string commandName, int value)
         {
             if (Fcs.TryUpdate(commandName, value, null)) return;
+            // Base settings (Settings/Base/BaseSettingTable). The damper's reply filters
+            // the high-speed damping overlay in the switch below.
+            if (Settings.BaseSettingTable.ByReply.TryGetValue(commandName, out var baseField)
+                && baseField != Settings.BaseSettingTable.Damper)
+            {
+                baseField.DataSet!(this, value);
+                if (baseField == Settings.BaseSettingTable.Limit) BaseSettingsRead = true;
+                return;
+            }
+            // Pedals and handbrake (Settings/Common/PeripheralSettingTable).
+            if (Settings.PeripheralSettingTable.ByReply.TryGetValue(commandName, out var peripheral))
+            {
+                if (peripheral.Field != null) peripheral.Field.DataSet(this, value);
+                else peripheral.Curve!.Data(this)[peripheral.Point] = value;
+                if (peripheral.Field?.MarksRead == true)
+                {
+                    if (peripheral.Device == Settings.PeripheralSettingTable.Pedals) PedalsSettingsRead = true;
+                    else HandbrakeSettingsRead = true;
+                }
+                return;
+            }
             switch (commandName)
             {
                 // Temperatures
@@ -1083,6 +1235,9 @@ namespace MozaPlugin
                     if (torqueDev > LiveTorquePeakDeviation
                         && torqueDev <= LiveTorqueMaxPlausibleDeviation)
                         LiveTorquePeakDeviation = torqueDev;
+                    if (torqueDev > System.Threading.Volatile.Read(ref _liveTorqueWindowPeak))
+                        System.Threading.Volatile.Write(ref _liveTorqueWindowPeak, torqueDev);
+                    LiveTorqueReplies++;
                     break;
 
                 // AB9 status registers (diagnostic). Routed here only from the AB9
@@ -1097,53 +1252,18 @@ namespace MozaPlugin
                 case "base-state":          BaseState = value; break;
                 case "base-state-err":      BaseStateError = value; break;
                 case "base-torque-boost":   BaseTorqueBoost = value; break;
-                case "base-ffb-style":      FfbStyle = value; break;
 
-                // Core settings
-                case "base-limit":          Limit = value; BaseSettingsRead = true; break;
-                case "base-max-angle":      MaxAngle = value; break;
-                case "base-ffb-strength":   FfbStrength = value; break;
-                case "base-torque":         Torque = value; break;
-                case "base-speed":          Speed = value; break;
-
-                // Effects
+                // Damper: filters the high-speed damping overlay
                 case "base-damper":
                     if (DamperSpeedBoost > 0) break;
                     if (value == DamperBoostedWire && value != Damper) { DamperWireStale = true; break; }
                     Damper = value;
                     break;
-                case "base-friction":       Friction = value; break;
-                case "base-inertia":        Inertia = value; break;
-                case "base-spring":         Spring = value; break;
-
-                // Protection
-                case "base-protection":         Protection = value; break;
-                case "base-natural-inertia":    NaturalInertia = value; break;
-
-                // High speed damping
-                case "base-speed-damping":       SpeedDamping = value; break;
-                case "base-speed-damping-point": SpeedDampingPoint = value; break;
-
-                // Soft limit
-                case "base-soft-limit-stiffness": SoftLimitStiffness = value; break;
-                case "base-soft-limit-strength":  SoftLimitStrength = value; break;
-                case "base-soft-limit-retain":    SoftLimitRetain = value; break;
-
-                // FFB misc
-                case "base-ffb-reverse":    FfbReverse = value; break;
-                case "base-temp-strategy":  TempStrategy = value; break;
-                case "base-gearshift-vibration": GearshiftVibration = value; break;
 
                 // Startup music
                 case "base-music-enabled-get": BaseMusicEnabled = value; break;
                 case "base-music-index-get":   BaseMusicIndex = value; break;
                 case "base-music-volume-get":  BaseMusicVolume = value; break;
-
-                // Game effects
-                case "main-get-damper-gain":   GameDamper = value; break;
-                case "main-get-friction-gain": GameFriction = value; break;
-                case "main-get-inertia-gain":  GameInertia = value; break;
-                case "main-get-spring-gain":   GameSpring = value; break;
 
                 // Main device
                 case "main-get-work-mode":
@@ -1151,7 +1271,6 @@ namespace MozaPlugin
                     System.Threading.Interlocked.Increment(ref _workModeReadSeq);
                     break;
                 case "main-get-led-status":    LedStatus = value; break;
-                case "main-get-interpolation": Interpolation = value; break;
                 case "main-get-ble-mode":      BleMode = value; break;
                 case "main-get-compat-mode":   CompatMode = value; break;
 
@@ -1173,11 +1292,11 @@ namespace MozaPlugin
                 case "wheel-paddles-mode":           WheelPaddlesMode = value - 1; break; // raw 1/2/3 → display 0/1/2
                 case "wheel-clutch-point":           WheelClutchPoint = value; break;
                 case "wheel-knob-mode":              WheelKnobMode = value; WheelKnobModeSupported = true; break;
-                case "wheel-knob-signal-mode0":      StoreKnobSignalMode(0, value); break;
-                case "wheel-knob-signal-mode1":      StoreKnobSignalMode(1, value); break;
-                case "wheel-knob-signal-mode2":      StoreKnobSignalMode(2, value); break;
-                case "wheel-knob-signal-mode3":      StoreKnobSignalMode(3, value); break;
-                case "wheel-knob-signal-mode4":      StoreKnobSignalMode(4, value); break;
+                case "wheel-knob-signal-mode0":      NoteKnobSignalModeAnswer(0); break;
+                case "wheel-knob-signal-mode1":      NoteKnobSignalModeAnswer(1); break;
+                case "wheel-knob-signal-mode2":      NoteKnobSignalModeAnswer(2); break;
+                case "wheel-knob-signal-mode3":      NoteKnobSignalModeAnswer(3); break;
+                case "wheel-knob-signal-mode4":      NoteKnobSignalModeAnswer(4); break;
                 case "wheel-stick-mode":             WheelStickMode = value; break;
                 case "wheel-rpm-indicator-mode":     WheelRpmIndicatorMode = value - 1; break; // raw 1/2/3 → display 0/1/2
                 case "wheel-get-rpm-display-mode":  WheelRpmDisplayMode = value; break;
@@ -1212,72 +1331,6 @@ namespace MozaPlugin
                     break;
                 }
 
-                // FFB Equalizer
-                case "base-equalizer1": Equalizer1 = value; break;
-                case "base-equalizer2": Equalizer2 = value; break;
-                case "base-equalizer3": Equalizer3 = value; break;
-                case "base-equalizer4": Equalizer4 = value; break;
-                case "base-equalizer5": Equalizer5 = value; break;
-                case "base-equalizer6": Equalizer6 = value; break;
-                case "base-equalizer7": Equalizer7 = value; break;
-                case "base-equalizer8": Equalizer8 = value; break;
-                case "base-equalizer9": Equalizer9 = value; break;
-                case "base-equalizer10": Equalizer10 = value; break;
-                case "base-road-sensitivity": RoadSensitivity = value; break;
-
-                // FFB Curve (X input positions + Y output values)
-                case "base-ffb-curve-x1": FfbCurveX1 = value; break;
-                case "base-ffb-curve-x2": FfbCurveX2 = value; break;
-                case "base-ffb-curve-x3": FfbCurveX3 = value; break;
-                case "base-ffb-curve-x4": FfbCurveX4 = value; break;
-                case "base-ffb-curve-y1": FfbCurveY1 = value; break;
-                case "base-ffb-curve-y2": FfbCurveY2 = value; break;
-                case "base-ffb-curve-y3": FfbCurveY3 = value; break;
-                case "base-ffb-curve-y4": FfbCurveY4 = value; break;
-                case "base-ffb-curve-y5": FfbCurveY5 = value; break;
-
-                // Pedals settings
-                case "pedals-throttle-dir": PedalsThrottleDir = value; break;
-                case "pedals-throttle-min": PedalsThrottleMin = value; break;
-                case "pedals-throttle-max": PedalsThrottleMax = value; PedalsSettingsRead = true; break;
-                case "pedals-brake-dir":    PedalsBrakeDir    = value; break;
-                case "pedals-brake-min":    PedalsBrakeMin    = value; break;
-                case "pedals-brake-max":    PedalsBrakeMax    = value; PedalsSettingsRead = true; break;
-                case "pedals-brake-angle-ratio": PedalsBrakeAngleRatio = value; break;
-                case "pedals-clutch-dir":   PedalsClutchDir   = value; break;
-                case "pedals-clutch-min":   PedalsClutchMin   = value; break;
-                case "pedals-clutch-max":   PedalsClutchMax   = value; PedalsSettingsRead = true; break;
-
-                // Pedal curves (float values cast to int, 0-100 range)
-                case "pedals-throttle-y1": PedalsThrottleCurve[0] = value; break;
-                case "pedals-throttle-y2": PedalsThrottleCurve[1] = value; break;
-                case "pedals-throttle-y3": PedalsThrottleCurve[2] = value; break;
-                case "pedals-throttle-y4": PedalsThrottleCurve[3] = value; break;
-                case "pedals-throttle-y5": PedalsThrottleCurve[4] = value; break;
-                case "pedals-brake-y1":    PedalsBrakeCurve[0]    = value; break;
-                case "pedals-brake-y2":    PedalsBrakeCurve[1]    = value; break;
-                case "pedals-brake-y3":    PedalsBrakeCurve[2]    = value; break;
-                case "pedals-brake-y4":    PedalsBrakeCurve[3]    = value; break;
-                case "pedals-brake-y5":    PedalsBrakeCurve[4]    = value; break;
-                case "pedals-clutch-y1":   PedalsClutchCurve[0]   = value; break;
-                case "pedals-clutch-y2":   PedalsClutchCurve[1]   = value; break;
-                case "pedals-clutch-y3":   PedalsClutchCurve[2]   = value; break;
-                case "pedals-clutch-y4":   PedalsClutchCurve[3]   = value; break;
-                case "pedals-clutch-y5":   PedalsClutchCurve[4]   = value; break;
-
-                // Handbrake settings
-                case "handbrake-direction":        HandbrakeDirection        = value; break;
-                case "handbrake-min":              HandbrakeMin              = value; break;
-                case "handbrake-max":              HandbrakeMax              = value; HandbrakeSettingsRead = true; break;
-                case "handbrake-mode":             HandbrakeMode             = value; break;
-                case "handbrake-button-threshold": HandbrakeButtonThreshold  = value; break;
-
-                // Handbrake curve
-                case "handbrake-y1": HandbrakeCurve[0] = value; break;
-                case "handbrake-y2": HandbrakeCurve[1] = value; break;
-                case "handbrake-y3": HandbrakeCurve[2] = value; break;
-                case "handbrake-y4": HandbrakeCurve[3] = value; break;
-                case "handbrake-y5": HandbrakeCurve[4] = value; break;
 
                 // Shifter settings (HGP/SGP) are model-aware — routed via
                 // UpdateShifter/TryUpdateShifter, not this shared switch.
@@ -1478,11 +1531,13 @@ namespace MozaPlugin
             {
                 _serialPartA = ParseNullTerminatedString(data);
                 WheelSerialNumber = _serialPartA + _serialPartB;
+                _serialPartAReceived = true;
             }
             else if (commandName == "wheel-serial-b")
             {
                 _serialPartB = ParseNullTerminatedString(data);
                 WheelSerialNumber = _serialPartA + _serialPartB;
+                _serialPartBReceived = true;
             }
             else if (commandName == "wheel-presence")
             {
@@ -1547,6 +1602,18 @@ namespace MozaPlugin
             {
                 BaseHwVersion = ParseNullTerminatedString(data);
             }
+            else if (commandName == "pedals-hw-version")
+            {
+                PedalsHwVersion = ParseNullTerminatedString(data);
+            }
+            else if (commandName == "pedals-device-type")
+            {
+                if (data.Length >= 4) PedalsFwVersion = (byte[])data.Clone();
+            }
+            else if (commandName == "handbrake-device-type")
+            {
+                if (data.Length >= 4) HandbrakeFwVersion = (byte[])data.Clone();
+            }
             else if (commandName == "base-hw-sub")
             {
                 BaseHwSubVersion = ParseNullTerminatedString(data);
@@ -1600,47 +1667,6 @@ namespace MozaPlugin
             {
                 WheelIdentity11 = (byte[])data.Clone();
             }
-            // Display sub-device responses
-            else if (commandName == "display-model-name")
-            {
-                DisplayModelName = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-hw-version")
-            {
-                DisplayHwVersion = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-sw-version")
-            {
-                DisplaySwVersion = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-serial")
-            {
-                DisplaySerialNumber = ParseNullTerminatedString(data);
-            }
-            else if (commandName == "display-presence")
-            {
-                if (data.Length >= 1) DisplaySubDeviceCount = data[0];
-            }
-            else if (commandName == "display-device-presence")
-            {
-                if (data.Length >= 1) DisplayDevicePresence = data[0];
-            }
-            else if (commandName == "display-mcu-uid")
-            {
-                DisplayMcuUid = (byte[])data.Clone();
-            }
-            else if (commandName == "display-device-type")
-            {
-                DisplayDeviceType = (byte[])data.Clone();
-            }
-            else if (commandName == "display-capabilities")
-            {
-                DisplayCapabilities = (byte[])data.Clone();
-            }
-            else if (commandName == "display-identity-11")
-            {
-                DisplayIdentity11 = (byte[])data.Clone();
-            }
         }
 
         public void ClearWheelIdentity()
@@ -1657,30 +1683,23 @@ namespace MozaPlugin
             WheelDevicePresence = 0;
             // Knob-encoder capability is per-rim and must not survive a swap: a CS Pro's
             // four answers would otherwise draw four selectors on a 2-encoder rim. The
-            // per-knob signal-mode VALUES clear with it, because StoreKnobSignalMode is
-            // seed-once — left set, the previous rim's modes would pin this mirror for
-            // the rest of the session and the new rim's own sweep could never fill it.
+            // per-knob signal-mode VALUES clear with it, or the previous rim's modes
+            // would show until the new rim's first heartbeat (up to a minute).
             // The overlay stays the truth for any knob the user has actually set.
             System.Threading.Interlocked.Exchange(ref _wheelKnobSignalModeMask, 0);
             for (int i = 0; i < WheelKnobSignalModes.Length; i++)
                 WheelKnobSignalModes[i] = -1;
             WheelKnobSignalModeSupported = false;
             WheelKnobModeSupported = false;
+            // The stick-mode wire form is per-rim too; the next detection re-reads it.
+            WheelStickModeKnown = false;
+            WheelDualStickSupported = false;
             WheelMcuUid = System.Array.Empty<byte>();
             WheelDeviceType = System.Array.Empty<byte>();
             WheelFwVersionProbeRetries = 0;
             WheelCapabilities = System.Array.Empty<byte>();
             WheelIdentity11 = System.Array.Empty<byte>();
-            DisplayModelName = "";
-            DisplayHwVersion = "";
-            DisplaySwVersion = "";
-            DisplaySerialNumber = "";
-            DisplaySubDeviceCount = 0;
-            DisplayDevicePresence = 0;
-            DisplayMcuUid = System.Array.Empty<byte>();
-            DisplayDeviceType = System.Array.Empty<byte>();
-            DisplayCapabilities = System.Array.Empty<byte>();
-            DisplayIdentity11 = System.Array.Empty<byte>();
+            WheelDisplay.Clear();
             // Base identity is NOT cleared here — see ClearBaseIdentity. This reset
             // fires on rim hot-swaps and presence misses, where the base is still
             // attached; blanking base identity there empties the SDK DeviceCatalog
@@ -1693,6 +1712,8 @@ namespace MozaPlugin
             Last28xReplyTickMs = 0;
             _serialPartA = "";
             _serialPartB = "";
+            _serialPartAReceived = false;
+            _serialPartBReceived = false;
         }
 
         /// <summary>

@@ -78,7 +78,7 @@ This is a TestMode-only ergonomic fix; live game data sweeps at the natural per-
 
 ## Files changed
 
-- `Telemetry/TelemetrySender.cs` — broadcast formula
+- `Telemetry/Sender/TelemetrySender.cs` — broadcast formula
 - `Telemetry/Frames/TelemetryFrameBuilder.cs` — TestMode phase scaling
 - `Data/Telemetry.json` — 12 SimHub mappings + tyre compression flip to `float`
 - `docs/protocol/README.md` — 2026-04-30 status banner

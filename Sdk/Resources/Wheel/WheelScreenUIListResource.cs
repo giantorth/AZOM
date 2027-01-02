@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Wheel
+namespace Azom.Sdk.Resources.Wheel
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/ScreenUIList</c>.

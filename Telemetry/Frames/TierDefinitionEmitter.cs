@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using MozaPlugin.Telemetry.Dashboard;
-using MozaPlugin.Telemetry.Era;
-using MozaPlugin.Telemetry.TestMode;
-using MozaPlugin.Telemetry;
+using Azom.Telemetry.Dashboard;
+using Azom.Telemetry.Era;
+using Azom.Telemetry.TestMode;
+using Azom.Telemetry;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Builds and emits the tier-definition on the wheel's tier-def session.
@@ -30,7 +30,7 @@ namespace MozaPlugin.Telemetry.Frames
         private int _tierDefBlindSentRounds;
         private int _tierDefBlindLastTickCount;
         private static int TierDefBlindMaxRounds
-            => global::MozaPlugin.Telemetry.RetryBackoff.TierDefBlindMs.Length;
+            => global::Azom.Telemetry.RetryBackoff.TierDefBlindMs.Length;
 
         // Tier-def binding completeness (last emission). Channels whose URL
         // isn't in the wheel's catalog get chIndex=0 → wheel can't bind them.
@@ -307,19 +307,9 @@ namespace MozaPlugin.Telemetry.Frames
             // channels are sent.
             // NEVER assign Profile property here — its setter re-expands tiers exponentially.
             //
-            // LiveCatalog, not Catalog: Catalog is the never-pruned merge of every
-            // dashboard the wheel has loaded this connection (stale idxs are kept
-            // deliberately so back-ref resolution keeps working). Filtering the
-            // tier-def against it declares channels the CURRENT dashboard has no
-            // slot for — bundle 5XR0GQDB emitted idx 19/20 (TyreWearRearLeft,
-            // TyrePressureRearRight, left over from a prior "Nebula" dash) into the
-            // pkg-2000 tier, and the wheel logged
-            // "TelemetryBitPackageError:type size not match" and never rendered that
-            // tier, killing BestLapTime while the pkg-30 tier kept working.
-            // LiveCatalog is Catalog masked to the current END-marker generation —
-            // same positional idxs, stale slots blanked — so this only ever narrows
-            // what we declare. Falls back to Catalog before the first live commit
-            // (cold start), preserving the old behaviour there.
+            // LiveCatalog: the channels as of the END marker this tier-def echoes.
+            // Declaring one the current dashboard has no slot for makes the wheel drop
+            // the whole tier ("TelemetryBitPackageError:type size not match", 5XR0GQDB).
             var catalog = _sender.CatalogParser.LiveCatalog ?? _sender.CatalogParser.Catalog;
             var policy = _sender.Policy;
             if (catalog != null && catalog.Count > 0)
@@ -344,9 +334,7 @@ namespace MozaPlugin.Telemetry.Frames
             // rejected — its catalog+END=9 land on 0x02 while we emitted on 0x01
             // with END=0, so the wheel acked then CLOSED 0x01). Era-agnostic.
             byte tierDefSession = _sender.ResolveTierDefSession();
-            byte flagByte = _sender.FlagByte;
-            bool onFlagByte = tierDefSession == flagByte && flagByte != 0;
-            object seqLock = onFlagByte ? _sender.Session02SeqLock : _sender.Session01SeqLock;
+            var counter = _sender.TierDefCounter(tierDefSession);
 
             // Host-side only (no wire bytes); kept outside the seq lock so the
             // profile lock never nests inside it.
@@ -356,11 +344,9 @@ namespace MozaPlugin.Telemetry.Frames
             // Reserve seq range under the per-session lock so no other writer
             // (V0 value frames, FF property pushes, RPC reply) interleaves a
             // seq into the middle of our chunk train.
-            lock (seqLock)
+            lock (counter.Lock)
             {
-            int seq = onFlagByte
-                ? Math.Max(2, _sender.Session02OutboundSeq)
-                : Math.Max(2, _sender.Session01OutboundSeq);
+            int seq = Math.Max(2, counter.Next);
 
             // Send wrapper: under blind-retransmit policy (Era2026), every
             // tier-def chunk is also tracked by the retransmitter for the
@@ -574,13 +560,8 @@ namespace MozaPlugin.Telemetry.Frames
                 }
             }
 
-            // Persist the new seq counter on whichever session we actually
-            // emitted on (matches the seqLock pick above).
-            if (onFlagByte)
-                _sender.Session02OutboundSeq = seq;
-            else
-                _sender.Session01OutboundSeq = seq;
-            } // lock (seqLock)
+            counter.Next = seq;
+            } // lock (counter.Lock)
         }
 
         private void CaptureSubscriptionDiag(byte session, string format,
@@ -614,6 +595,17 @@ namespace MozaPlugin.Telemetry.Frames
                 + System.Diagnostics.Stopwatch.Frequency * 5);
         }
 
+        /// <summary>Whether the wheel still has to ack the last tier-def. A next one before that
+        /// only adds to what it has to get through; <paramref name="patienceMs"/> covers a wheel
+        /// that never acks.</summary>
+        public bool AwaitingAck(int patienceMs)
+        {
+            var frames = _tierDefBlindFrames;
+            return frames != null && !AllBlindChunksAcked(frames)
+                && (_sender.Retransmitter.HasWaiting(frames[0][6])
+                    || unchecked(Environment.TickCount - _tierDefBlindLastTickCount) < patienceMs);
+        }
+
         /// <summary>Re-emit blind tier-def chunks (Era2024 doesn't ack sess=0x01).</summary>
         public void TickEmitTierDefBlindRetransmits()
         {
@@ -629,7 +621,7 @@ namespace MozaPlugin.Telemetry.Frames
             }
             // Early-exit: every tier-def chunk was tracked via SendAndTrackChunk,
             // so SessionRetransmitter.Contains tells us per-chunk ack state.
-            if (_tierDefBlindSentRounds > 0 && AllBlindChunksAcked(frames))
+            if (AllBlindChunksAcked(frames))
             {
                 MozaLog.Debug(
                     $"[AZOM] Blind retransmit early-exit after round {_tierDefBlindSentRounds}/{TierDefBlindMaxRounds} " +
@@ -637,16 +629,20 @@ namespace MozaPlugin.Telemetry.Frames
                 Interlocked.CompareExchange(ref _tierDefBlindFrames, null, frames);
                 return;
             }
-            var schedule = global::MozaPlugin.Telemetry.RetryBackoff.TierDefBlindMs;
+            // The gate runs from when the chunks went out, not from when they were queued.
+            if (_sender.Retransmitter.HasWaiting(frames[0][6]))
+            {
+                _tierDefBlindLastTickCount = Environment.TickCount;
+                return;
+            }
+            var schedule = global::Azom.Telemetry.RetryBackoff.TierDefBlindMs;
             int gateMs = schedule[Math.Min(_tierDefBlindSentRounds, schedule.Length - 1)];
             if (Environment.TickCount - _tierDefBlindLastTickCount < gateMs) return;
 
             _tierDefBlindSentRounds++;
             _tierDefBlindLastTickCount = Environment.TickCount;
-            // Selective retransmit on rounds > 1: skip frames whose seqs are
-            // no longer in SessionRetransmitter (i.e., the wheel has already
-            // acked them). Round 1 always sends every frame because the seq
-            // tracker is freshly populated and acks haven't arrived yet.
+            // Selective retransmit: skip frames whose seqs are no longer in
+            // SessionRetransmitter (i.e., the wheel has already acked them).
             // Reduces queue pressure proportional to ack rate — PH bridge
             // captures show wheels acking 15-90% of sess=0x01 chunks, so
             // dropping acked re-sends is a multiplicative bandwidth saving
@@ -658,7 +654,7 @@ namespace MozaPlugin.Telemetry.Frames
                 if (_sender.StateIsIdle || !_sender.ConnectionIsConnected) break;
                 var frame = frames[i];
                 if (frame == null) continue;
-                if (_tierDefBlindSentRounds > 1 && frame.Length >= 10)
+                if (frame.Length >= 10)
                 {
                     byte sess = frame[6];
                     int seq = frame[8] | (frame[9] << 8);
@@ -670,7 +666,7 @@ namespace MozaPlugin.Telemetry.Frames
                         continue;
                     }
                 }
-                _sender.SendRawFrame(frame);
+                _sender.ResendChunk(frame);
                 sent++;
             }
             MozaLog.Debug(

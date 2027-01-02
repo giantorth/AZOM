@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerate the S12 Haptics tab cards in UI/SettingsControl.xaml.
+"""Regenerate the S12 Haptics tab cards in UI/Pane/SettingsControl.xaml.
 
 Rewrites everything between the S12-GEN-START / S12-GEN-END markers: a live
 output card (scope + Test all) followed by one card per S12 firmware channel,
 in slot order. Element names follow S12{Channel}{Field}; every handler is
-tag-dispatched (Tag="abs", Tag="abs:frequency"), so UI/SettingsControl.PedalHaptics.cs
+tag-dispatched (Tag="abs", Tag="abs:frequency"), so UI/Pane/SettingsControl.PedalHaptics.cs
 needs no per-channel code.
 
     python3 tools/rebuild_s12_cards.py [--check]
@@ -15,7 +15,7 @@ import argparse
 import os
 import sys
 
-XAML = os.path.join(os.path.dirname(__file__), "..", "UI", "SettingsControl.xaml")
+XAML = os.path.join(os.path.dirname(__file__), "..", "UI", "Pane", "SettingsControl.xaml")
 START = "<!-- S12-GEN-START -->"
 END = "<!-- S12-GEN-END -->"
 

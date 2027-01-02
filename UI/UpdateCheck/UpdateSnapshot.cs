@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.UI.UpdateCheck
+namespace Azom.UI.UpdateCheck
 {
     /// <summary>
     /// One release as the updater sees it — the newest stable release, or a
@@ -12,14 +12,17 @@ namespace MozaPlugin.UI.UpdateCheck
         public string Version { get; }
         public string HtmlUrl { get; }
         public string AssetUrl { get; }
+        /// <summary>Lower-case hex SHA-256 of the asset; empty when GitHub reports none.</summary>
+        public string AssetSha256 { get; }
         public DateTime PublishedAtUtc { get; }
 
         public ReleaseEntry(
-            string version, string htmlUrl, string assetUrl, DateTime publishedAtUtc)
+            string version, string htmlUrl, string assetUrl, string assetSha256, DateTime publishedAtUtc)
         {
             Version = version ?? "";
             HtmlUrl = htmlUrl ?? "";
             AssetUrl = assetUrl ?? "";
+            AssetSha256 = assetSha256 ?? "";
             PublishedAtUtc = publishedAtUtc;
         }
     }

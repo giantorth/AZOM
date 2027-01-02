@@ -5,14 +5,11 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TabHeader_Base" xml:space="preserve"><value>База</value></data>
-  <data name="TabHeader_Handbrake" xml:space="preserve"><value>Ручник</value></data>
+  <data name="TabHeader_Handbrake" xml:space="preserve"><value>HBP</value></data>
   <data name="TabHeader_Pedals" xml:space="preserve"><value>Педали</value></data>
   <data name="TabHeader_Ab9Shifter" xml:space="preserve"><value>AB9</value></data>
   <data name="TabHeader_MBooster" xml:space="preserve"><value>mBooster</value></data>
-  <data name="TabHeader_Hub" xml:space="preserve"><value>Хаб</value></data>
   <data name="TabHeader_Options" xml:space="preserve"><value>Параметры</value></data>
-  <data name="Section_Sdk" xml:space="preserve"><value>SDK</value></data>
-  <data name="TabHeader_Import" xml:space="preserve"><value>Импорт</value></data>
   <data name="TabHeader_Help" xml:space="preserve"><value>Справка</value></data>
   <data name="Status_Disconnected" xml:space="preserve"><value>Отключено</value></data>
   <data name="Button_Refresh" xml:space="preserve"><value>ОБНОВИТЬ</value></data>
@@ -119,8 +116,6 @@
   <data name="SliderLabel_Frequency" xml:space="preserve"><value>Частота</value></data>
   <data name="Section_GearShift" xml:space="preserve"><value>ПЕРЕКЛЮЧЕНИЕ ПЕРЕДАЧ</value></data>
   <data name="SliderLabel_VibrationIntensity" xml:space="preserve"><value>Интенсивность вибрации</value></data>
-  <data name="Section_MBoosterPedals" xml:space="preserve"><value>ПЕДАЛИ MBOOSTER</value></data>
-  <data name="Subtitle_MBoosterPedals" xml:space="preserve"><value>// эффекты формируются хостом · роль и положение по устройству</value></data>
   <data name="SliderLabel_Role" xml:space="preserve"><value>Роль</value></data>
   <data name="Option_Disabled" xml:space="preserve"><value>Отключено</value></data>
   <data name="Option_Throttle" xml:space="preserve"><value>Газ</value></data>
@@ -157,34 +152,19 @@
   <data name="SliderLabel_TriggerLevel" xml:space="preserve"><value>Уровень срабатывания</value></data>
   <data name="SliderLabel_VibrationDecay" xml:space="preserve"><value>Затухание вибрации</value></data>
   <data name="Button_ReadFromDevice" xml:space="preserve"><value>ПРОЧИТАТЬ С УСТРОЙСТВА</value></data>
-  <data name="Section_UniversalHubPedals" xml:space="preserve"><value>ПЕДАЛИ</value></data>
-  <data name="Label_PedalsPort" xml:space="preserve"><value>Порт педалей</value></data>
-  <data name="Section_Accessories" xml:space="preserve"><value>АКСЕССУАРЫ</value></data>
-  <data name="Label_Port1" xml:space="preserve"><value>Порт 1</value></data>
-  <data name="Label_Port2" xml:space="preserve"><value>Порт 2</value></data>
-  <data name="Label_Port3" xml:space="preserve"><value>Порт 3</value></data>
-  <data name="Section_Settings" xml:space="preserve"><value>НАСТРОЙКИ</value></data>
+  <data name="Section_General" xml:space="preserve"><value>Общие</value></data>
+  <data name="Section_Games" xml:space="preserve"><value>Игры</value></data>
+  <data name="Section_Haptics" xml:space="preserve"><value>Тактильная отдача</value></data>
+  <data name="Section_Advanced" xml:space="preserve"><value>Дополнительно</value></data>
   <data name="SliderLabel_ApplyProfileOnLaunch" xml:space="preserve"><value>Применять настройки профиля при запуске</value></data>
-  <data name="Section_DashboardTelemetry" xml:space="preserve"><value>ТЕЛЕМЕТРИЯ ПАНЕЛИ</value></data>
   <data name="Label_UploadDashboardOnConnect" xml:space="preserve"><value>Загружать панель при подключении</value></data>
   <data name="Label_DownloadDashboardsFromWheel" xml:space="preserve"><value>Скачивать панели с руля</value></data>
-  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Показывать все вкладки (для опытных)</value></data>
-  <data name="Section_DeviceDefinitions" xml:space="preserve"><value>ОПРЕДЕЛЕНИЯ УСТРОЙСТВ</value></data>
+  <data name="SliderLabel_ShowAllTabs" xml:space="preserve"><value>Показывать все вкладки</value></data>
   <data name="Button_RedeployDefinitions" xml:space="preserve"><value>ПЕРЕУСТАНОВИТЬ ВСЕ ОПРЕДЕЛЕНИЯ</value></data>
   <data name="Status_RedeployedFmt" xml:space="preserve"><value>Записано {0} из {1} определений для PID {2}. Перезапустите SimHub, чтобы применить их.</value></data>
-  <data name="Section_Reset" xml:space="preserve"><value>СБРОС</value></data>
   <data name="Button_ClearAllSettings" xml:space="preserve"><value>ОЧИСТИТЬ ВСЕ НАСТРОЙКИ И ПРОФИЛИ</value></data>
   <data name="Hint_ClearAllSettingsWarning" xml:space="preserve"><value>Это сбросит все настройки и профили плагина к значениям по умолчанию.</value></data>
-  <data name="Section_DashboardUpload" xml:space="preserve"><value>ЗАГРУЗКА ПАНЕЛИ</value></data>
-  <data name="Option_LocalMzdashFile" xml:space="preserve"><value>Локальный файл .mzdash</value></data>
-  <data name="Option_DashboardLibrary" xml:space="preserve"><value>Библиотека панелей</value></data>
-  <data name="Button_PickMzdash" xml:space="preserve"><value>ВЫБРАТЬ .MZDASH…</value></data>
   <data name="Status_NoFileSelected" xml:space="preserve"><value>(файл не выбран)</value></data>
-  <data name="Label_Dashboard" xml:space="preserve"><value>Панель:</value></data>
-  <data name="Button_UploadNow" xml:space="preserve"><value>ЗАГРУЗИТЬ СЕЙЧАС</value></data>
-  <data name="Status_Idle" xml:space="preserve"><value>ожидание</value></data>
-  <data name="Section_WheelFiles" xml:space="preserve"><value>ФАЙЛЫ РУЛЯ</value></data>
-  <data name="DataGridHeader_State" xml:space="preserve"><value>Состояние</value></data>
   <data name="DataGridHeader_Title" xml:space="preserve"><value>Название</value></data>
   <data name="DataGridHeader_LastModified" xml:space="preserve"><value>Изменено</value></data>
   <data name="Button_Delete" xml:space="preserve"><value>УДАЛИТЬ</value></data>
@@ -259,8 +239,9 @@
   <data name="Status_InstallFailedBadPackage" xml:space="preserve"><value>пакет обновления повреждён</value></data>
   <data name="Status_InstallFailedPendingRestart" xml:space="preserve"><value>предыдущая установка ожидает — сначала перезапустите SimHub</value></data>
   <data name="Status_InstallFailedWriteDenied" xml:space="preserve"><value>нет доступа на запись в папку плагина</value></data>
+  <data name="Status_InstallFailedIncomplete" xml:space="preserve"><value>загрузка не завершена</value></data>
+  <data name="Status_InstallFailedBlocked" xml:space="preserve"><value>файл заблокирован, возможно, антивирусом</value></data>
   <data name="Section_Updates" xml:space="preserve"><value>ОБНОВЛЕНИЯ</value></data>
-  <data name="Subtitle_Updates" xml:space="preserve"><value>// встроенный уведомитель об обновлениях</value></data>
   <data name="Label_Inbound" xml:space="preserve"><value>ВХОДЯЩИЙ</value></data>
   <data name="Label_Outbound" xml:space="preserve"><value>ИСХОДЯЩИЙ</value></data>
   <data name="Label_Capacity" xml:space="preserve"><value>ПРОПУСКНАЯ</value></data>
@@ -319,7 +300,6 @@
   <data name="TabHeader_Rpm" xml:space="preserve"><value>RPM</value></data>
   <data name="TabHeader_Buttons" xml:space="preserve"><value>Кнопки</value></data>
   <data name="TabHeader_Knobs" xml:space="preserve"><value>Энкодеры</value></data>
-  <data name="TabHeader_Files" xml:space="preserve"><value>Файлы</value></data>
   <data name="TabHeader_Sleep" xml:space="preserve"><value>Сон</value></data>
   <data name="Status_SearchingForWheel" xml:space="preserve"><value>Поиск руля…</value></data>
   <data name="Section_LivePaddles" xml:space="preserve"><value>ЛЕПЕСТКИ В РЕАЛЬНОМ ВРЕМЕНИ</value></data>
@@ -432,7 +412,6 @@
   <data name="Subtitle_SleepLight" xml:space="preserve"><value>// что показывает руль после истечения времени простоя</value></data>
   <data name="SliderLabel_Speed" xml:space="preserve"><value>Скорость</value></data>
   <data name="SliderLabel_Color" xml:space="preserve"><value>Цвет</value></data>
-  <data name="Section_Language" xml:space="preserve"><value>ЯЗЫК</value></data>
   <data name="SliderLabel_Language" xml:space="preserve"><value>Язык</value></data>
   <data name="Hint_LanguageChangeRestart" xml:space="preserve"><value>После изменения требуется перезапуск.</value></data>
   <!-- PitHouse preset import (Button_ImportProfile + Import_*) -->
@@ -483,25 +462,18 @@
   <data name="Sdk_Status_Stopped" xml:space="preserve"><value>Остановлено</value></data>
   <data name="Sdk_Status_RunningPid" xml:space="preserve"><value>Работает (PID {0})</value></data>
   <data name="Label_StubManager" xml:space="preserve"><value>Менеджер заглушки</value></data>
-  <data name="Status_CapturingClickStop" xml:space="preserve"><value>идёт захват… (постоянный захват включён — нажмите «Стоп», когда будете готовы)</value></data>
-  <data name="Status_CapturingOpenTab" xml:space="preserve"><value>идёт захват… (откройте другую вкладку и используйте устройство, затем вернитесь, чтобы остановить)</value></data>
   <data name="Status_ExportedTo" xml:space="preserve"><value>экспортировано в {0}</value></data>
   <data name="Status_CalibrationSent" xml:space="preserve"><value>Калибровка отправлена</value></data>
-  <data name="Status_HbCalibrating" xml:space="preserve"><value>Калибровка — потяните до конца, затем отпустите</value></data>
   <data name="Status_Done" xml:space="preserve"><value>Готово</value></data>
   <data name="Status_TelemetrySenderUnavailableInit" xml:space="preserve"><value>Отправитель телеметрии недоступен (плагин не инициализирован).</value></data>
-  <data name="Status_PickMzdashFirst" xml:space="preserve"><value>Сначала выберите файл .mzdash или запись из библиотеки.</value></data>
-  <data name="Status_NoConfigJsonState" xml:space="preserve"><value>(состояние configJson ещё не получено)</value></data>
   <data name="Upload_CannotResolveBytes" xml:space="preserve"><value>Не удаётся получить байты для «{0}» — выберите локальный файл.</value></data>
   <data name="Upload_Queued" xml:space="preserve"><value>Загрузка в очереди — отправка «{0}» на руль…</value></data>
   <data name="Upload_NotStarted" xml:space="preserve"><value>Загрузка не начата — руль не подключён или сеанс управления ещё не установлен.</value></data>
-  <data name="Upload_Complete" xml:space="preserve"><value>Загрузка завершена (статус 0x{0})</value></data>
+  <data name="Upload_Complete" xml:space="preserve"><value>Загрузка завершена</value></data>
   <data name="Upload_Stopped" xml:space="preserve"><value>Загрузка остановлена на {0}% (статус 0x{1})</value></data>
   <data name="Upload_Cancelling" xml:space="preserve"><value>Отмена загрузки…</value></data>
   <data name="Upload_Cancelled" xml:space="preserve"><value>Загрузка отменена на {0}%</value></data>
   <data name="Upload_AlreadyOnWheel" xml:space="preserve"><value>«{0}» уже есть на руле без изменений — ничего не загружено</value></data>
-  <data name="Upload_FileDialog_Title" xml:space="preserve"><value>Выберите файл .mzdash для загрузки</value></data>
-  <data name="Upload_FileDialog_Filter" xml:space="preserve"><value>Панель Moza (*.mzdash)|*.mzdash|Все файлы (*.*)|*.*</value></data>
   <data name="Upload_FolderDialog_Description" xml:space="preserve"><value>Выберите папку с файлами панелей .mzdash</value></data>
   <data name="Dialog_ClearAllSettings_Body" xml:space="preserve"><value>Это безвозвратно удалит все настройки и профили плагина.
 
@@ -515,13 +487,8 @@
   <data name="Dialog_ReadMzdashFailed" xml:space="preserve"><value>Не удалось прочитать файл .mzdash:
 {0}</value></data>
   <data name="Dialog_CannotDeleteNoId" xml:space="preserve"><value>Невозможно удалить «{0}»: руль не назначил идентификатор.</value></data>
-  <data name="Dialog_ConfirmDelete_Body" xml:space="preserve"><value>Удалить «{0}» с руля?
-
-DirName: {1}
-Id: {2}</value></data>
   <data name="Dialog_ConfirmDelete_Caption" xml:space="preserve"><value>Moza — подтвердите удаление</value></data>
   <data name="Dialog_TelemetrySenderUnavailable" xml:space="preserve"><value>Отправитель телеметрии недоступен.</value></data>
-  <data name="Dialog_CompletelyRemoveTimeout" xml:space="preserve"><value>Время ожидания completelyRemove(«{0}») истекло. Панель может всё ещё находиться на руле.</value></data>
   <data name="Import_Label_Folder" xml:space="preserve"><value>ПАПКА</value></data>
   <data name="Import_Label_Preset" xml:space="preserve"><value>ПРЕСЕТ</value></data>
   <data name="Import_Label_Profile" xml:space="preserve"><value>ПРОФИЛЬ</value></data>
@@ -534,7 +501,6 @@ Id: {2}</value></data>
   <data name="Import_Footer_NoMappable" xml:space="preserve"><value>в этом пресете нет сопоставимых настроек</value></data>
   <data name="Import_Footer_AllMatch" xml:space="preserve"><value>все {0} настроек уже совпадают — применять нечего</value></data>
   <data name="Import_Footer_WillChange" xml:space="preserve"><value>{0} из {1} настроек будут изменены</value></data>
-  <data name="Status_CaptureStopped" xml:space="preserve"><value>остановлено — захвачено кадров: {0}</value></data>
   <data name="Diag_ZipFilter" xml:space="preserve"><value>ZIP-архив (*.zip)|*.zip</value></data>
   <data name="SliderLabel_Interpolation" xml:space="preserve"><value>Интерполяция</value></data>
   <data name="SliderLabel_PaddleCalibration" xml:space="preserve"><value>Калибровка лепестков</value></data>
@@ -627,6 +593,56 @@ Id: {2}</value></data>
   <data name="Preset_RoadRumble" xml:space="preserve"><value>Дорожная вибрация</value></data>
   <data name="Label_AngleSensor" xml:space="preserve"><value>Угол</value></data>
   <data name="Label_LoadCell" xml:space="preserve"><value>Тензодатчик</value></data>
+  <data name="LoadCell_Settings" xml:space="preserve"><value>Настройки тензодатчика</value></data>
+  <data name="LoadCell_Pressure" xml:space="preserve"><value>Усилие</value></data>
+  <data name="LoadCell_Travel" xml:space="preserve"><value>Ход</value></data>
+  <data name="LoadCell_Output" xml:space="preserve"><value>Выход</value></data>
+  <data name="LoadCell_Estimated" xml:space="preserve"><value>Ход оценён по выходу педали.</value></data>
+  <data name="LoadCell_Shared" xml:space="preserve"><value>Для этой педали тормоза во всех профилях.</value></data>
+  <data name="LoadCell_Compensation" xml:space="preserve"><value>Компенсация тензодатчика</value></data>
+  <data name="LoadCell_Factor" xml:space="preserve"><value>Коэффициент</value></data>
+  <data name="LoadCell_Effective" xml:space="preserve"><value>Порог с поправкой</value></data>
+  <data name="LoadCell_Select" xml:space="preserve"><value>Подключи и выбери педаль тормоза.</value></data>
+  <data name="LoadCell_Edit" xml:space="preserve"><value>Enter сохраняет, Esc отменяет.</value></data>
+  <data name="LoadCell_Invalid" xml:space="preserve"><value>Введи 0,5000–1,0000, до 4 знаков после запятой.</value></data>
+  <data name="LoadCell_Saved" xml:space="preserve"><value>Настройки педали сохранены.</value></data>
+  <data name="LoadCell_Busy" xml:space="preserve"><value>Сначала отключи Brake Fade и заверши другие калибровки.</value></data>
+  <data name="LoadCell_Temporary" xml:space="preserve"><value>Во время калибровки «{0}» изменится на 100%, затем вернётся к {1}%.</value></data>
+  <data name="LoadCell_Check" xml:space="preserve"><value>Проверь подключение и настройки педали, затем повтори.</value></data>
+  <data name="LoadCell_Restore" xml:space="preserve"><value>Подключи ту же педаль тормоза и проверь «{0}» ({1}%).</value></data>
+  <data name="LoadCell_Restart" xml:space="preserve"><value>Заново</value></data>
+  <data name="LoadCell_Continue" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="LoadCell_Goal" xml:space="preserve"><value>В каждую сторону собери {0} замеров минимум на {1} из {2} участков.</value></data>
+  <data name="LoadCell_Totals" xml:space="preserve"><value>Всего {0} · В диапазоне {1}</value></data>
+  <data name="LoadCell_Stopped" xml:space="preserve"><value>Замер остановлен</value></data>
+  <data name="LoadCell_More" xml:space="preserve"><value>Нужен ещё один проход</value></data>
+  <data name="LoadCell_Keep" xml:space="preserve"><value>Сними ногу. «Продолжить» сохранит замеры, «Заново» очистит их.</value></data>
+  <data name="LoadCell_Rest" xml:space="preserve"><value>Убери ногу с тормоза</value></data>
+  <data name="LoadCell_Wait" xml:space="preserve"><value>Дождись конца отсчёта.</value></data>
+  <data name="LoadCell_RestHigh" xml:space="preserve"><value>Сигнал тормоза в покое слишком высокий. Проверь мёртвую зону и порог.</value></data>
+  <data name="LoadCell_Press" xml:space="preserve"><value>Нажимай до {0}</value></data>
+  <data name="LoadCell_Release" xml:space="preserve"><value>Плавно отпускай</value></data>
+  <data name="LoadCell_Follow" xml:space="preserve"><value>Веди точку в зелёной зоне {0} с. Удерживать не нужно.</value></data>
+  <data name="LoadCell_Slow" xml:space="preserve"><value>Медленнее, без обратного движения.</value></data>
+  <data name="LoadCell_Good" xml:space="preserve"><value>Хороший темп. Продолжай.</value></data>
+  <data name="LoadCell_Pause" xml:space="preserve"><value>Через {0} с пауза</value></data>
+  <data name="LoadCell_Paused" xml:space="preserve"><value>Движение остановилось</value></data>
+  <data name="LoadCell_Deadzone" xml:space="preserve"><value>Плавно пройди мёртвую зону.</value></data>
+  <data name="LoadCell_Mismatch" xml:space="preserve"><value>Нажатие и отпускание расходятся. Отключи эффекты и повтори в одинаковом темпе.</value></data>
+  <data name="LoadCell_Linear" xml:space="preserve"><value>Проверь кривую сигнала. Попробуй линейную кривую без эффектов.</value></data>
+  <data name="LoadCell_Range" xml:space="preserve"><value>Проверь мёртвую зону и задай порог выше нуля.</value></data>
+  <data name="LoadCell_Samples" xml:space="preserve"><value>Замеры</value></data>
+  <data name="LoadCell_Sections" xml:space="preserve"><value>Участки</value></data>
+  <data name="LoadCell_Signal" xml:space="preserve"><value>Нет свежих данных. Проверь подключение педали.</value></data>
+  <data name="LoadCell_Timeout" xml:space="preserve"><value>Время вышло. Отпусти педаль и начни заново.</value></data>
+  <data name="LoadCell_SaveFailed" xml:space="preserve"><value>Не удалось сохранить. Проверь папку настроек.</value></data>
+  <data name="LoadCell_AngleOnly" xml:space="preserve"><value>Только угол. Компенсация не влияет на выход.</value></data>
+  <data name="LoadCell_Checking" xml:space="preserve"><value>Ждём подтверждения настроек от педали…</value></data>
+  <data name="LoadCell_Unavailable" xml:space="preserve"><value>Положение неизвестно</value></data>
+  <data name="LoadCell_FeelEstimate" xml:space="preserve"><value>≈ Ход рассчитан по усилию и кривой Pedal Feel.</value></data>
+  <data name="LoadCell_Target" xml:space="preserve"><value>Цель — {0} за {1} с</value></data>
+  <data name="LoadCell_Ambiguous" xml:space="preserve"><value>По кривой Pedal Feel нельзя однозначно определить ход.</value></data>
+  <data name="LoadCell_Clipped" xml:space="preserve"><value>Выход педали достиг предела. Угол недоступен. Знак ≥ показывает минимальный ход.</value></data>
   <data name="Section_PedalFeelSimInput" xml:space="preserve"><value>ОЩУЩЕНИЕ ПЕДАЛИ &amp; СОПОСТАВЛЕНИЕ ВВОДА СИМУЛЯТОРА</value></data>
   <data name="Section_BrakeFade" xml:space="preserve"><value>Затухание тормозов</value></data>
   <data name="Hint_BrakeFadeExperimental" xml:space="preserve"><value>Увеличивает ход и максимальное усилие по мере нагрева тормозов.</value></data>
@@ -694,7 +710,6 @@ Id: {2}</value></data>
   <data name="Label_Torque" xml:space="preserve"><value>Крутящий момент</value></data>
   <data name="Label_GraphScale" xml:space="preserve"><value>Масштаб</value></data>
   <data name="Button_EditInStudio" xml:space="preserve"><value>ОТКРЫТЬ В STUDIO</value></data>
-  <data name="Button_NewDashboard" xml:space="preserve"><value>НОВЫЙ ДАШБОРД…</value></data>
   <data name="Tooltip_EditInStudio" xml:space="preserve"><value>Открыть выбранный дашборд в MOZA Dashboard Studio</value></data>
   <data name="Tooltip_NewDashboard" xml:space="preserve"><value>Создать дашборд в MOZA Dashboard Studio под размер подключённого экрана</value></data>
   <data name="Studio_Launched" xml:space="preserve"><value>Открыто в Studio — нажмите «Обновить» по завершении.</value></data>
@@ -713,11 +728,7 @@ Id: {2}</value></data>
   <data name="Label_Ab9LayoutReadback" xml:space="preserve"><value>Обратное чтение раскладки</value></data>
   <data name="Label_State" xml:space="preserve"><value>Состояние</value></data>
   <data name="Label_StateError" xml:space="preserve"><value>Ошибка состояния</value></data>
-  <data name="Label_UploadStatus" xml:space="preserve"><value>Статус:</value></data>
   <data name="Upload_StatusUploading" xml:space="preserve"><value>Загрузка - {0}%</value></data>
-  <data name="Upload_StatusComplete" xml:space="preserve"><value>Завершено - 100%</value></data>
-  <data name="Upload_StatusStopped" xml:space="preserve"><value>Остановлено - {0}%</value></data>
-  <data name="Section_UploadSource" xml:space="preserve"><value>ИСТОЧНИК ЗАГРУЗКИ</value></data>
   <data name="Banner_LegacyLfeMigrated_Body" xml:space="preserve"><value>Тактильная отдача LFE базы теперь часть устройства базы MOZA — добавьте это устройство, чтобы перенести ваши эффекты.</value></data>
   <data name="Button_TravelCalibration" xml:space="preserve"><value>КАЛИБР. ХОДА</value></data>
   <data name="Button_MotorCalibration" xml:space="preserve"><value>КАЛИБР. МОТОРА</value></data>
@@ -728,8 +739,6 @@ Id: {2}</value></data>
   <data name="SliderLabel_DampingPress" xml:space="preserve"><value>Демпфирование (нажатие)</value></data>
   <data name="SliderLabel_DampingRelease" xml:space="preserve"><value>Демпфирование (отпускание)</value></data>
   <data name="Title_DjsonImport" xml:space="preserve"><value>Импорт панели SimHub</value></data>
-  <data name="Button_ImportSimHubDash" xml:space="preserve"><value>ИМПОРТ ПАНЕЛИ SIMHUB…</value></data>
-  <data name="Tooltip_ImportSimHubDash" xml:space="preserve"><value>Преобразовать панель SimHub .djson в MOZA .mzdash</value></data>
   <data name="Button_PickDjson" xml:space="preserve"><value>ВЫБРАТЬ ФАЙЛ…</value></data>
   <data name="Button_Convert" xml:space="preserve"><value>ПРЕОБРАЗОВАТЬ</value></data>
   <data name="FileFilter_Djson" xml:space="preserve"><value>Панели SimHub (*.djson;*.simhubdash)|*.djson;*.simhubdash|Все файлы (*.*)|*.*</value></data>
@@ -838,12 +847,10 @@ Id: {2}</value></data>
   <data name="Section_PedalHapticsOutput" xml:space="preserve"><value>Текущий вывод</value></data>
   <data name="SliderLabel_PulseLength" xml:space="preserve"><value>Длительность импульса</value></data>
   <data name="Label_Pedals" xml:space="preserve"><value>Педали</value></data>
-  <data name="Label_Port4" xml:space="preserve"><value>Порт 4</value></data>
   <data name="HubDevice_Wheel" xml:space="preserve"><value>Руль</value></data>
   <data name="HubDevice_Dashboard" xml:space="preserve"><value>Приборная панель</value></data>
   <data name="HubDevice_Pedals" xml:space="preserve"><value>Педали</value></data>
   <data name="HubDevice_Shifter" xml:space="preserve"><value>Коробка передач</value></data>
-  <data name="HubDevice_Handbrake" xml:space="preserve"><value>Ручной тормоз</value></data>
   <data name="HubDevice_EsWheel" xml:space="preserve"><value>Руль ES</value></data>
   <data name="HubDevice_Wheelbase" xml:space="preserve"><value>База руля</value></data>
   <data name="HubDevice_Unknown" xml:space="preserve"><value>Устройство 0x{0:X2}</value></data>
@@ -953,9 +960,6 @@ Id: {2}</value></data>
   <data name="LedDefaults_WheelLock" xml:space="preserve"><value>Блокировка колеса</value></data>
   <data name="SliderLabel_StreamerMode" xml:space="preserve"><value>Режим стримера</value></data>
   <data name="Label_AutoBitePoint" xml:space="preserve"><value>Автоматическая точка схватывания</value></data>
-  <data name="SliderLabel_AutoBiteBefore" xml:space="preserve"><value>До точки схватывания (%)</value></data>
-  <data name="SliderLabel_AutoBiteAfter" xml:space="preserve"><value>После точки схватывания (%)</value></data>
-  <data name="SliderLabel_AutoBiteEnd" xml:space="preserve"><value>Конец хода (%)</value></data>
   <data name="GuideCategory_Setup" xml:space="preserve"><value>Установка и настройка</value></data>
   <data name="GuideCategory_Wheelbase" xml:space="preserve"><value>База руля</value></data>
   <data name="GuideCategory_Pedals" xml:space="preserve"><value>Педали</value></data>
@@ -982,7 +986,7 @@ Id: {2}</value></data>
   <data name="BiteDash_LastLaunch" xml:space="preserve"><value>Последний старт {0}% · {1}%/s</value></data>
   <data name="BiteCal_Captured" xml:space="preserve"><value>Успешно · {0}%</value></data>
   <data name="BiteDash_MiniTitle" xml:space="preserve"><value>Точка схватывания сцепления MOZA (мини)</value></data>
-  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Показывает полосу сцепления, только пока можно измерить старт с места, а затем его результат.</value></data>
+  <data name="BiteDash_MiniDescription" xml:space="preserve"><value>Показывает полосу сцепления, только пока можно измерить старт с места, а затем его результат. Остаётся на экране, пока калибруется сцепление mBooster.</value></data>
   <data name="Banner_DashUpdate" xml:space="preserve"><value>Новая версия панели SimHub: {0}. При установке ваша текущая копия сохранится в папке _Backups.</value></data>
   <data name="BiteCal_CarCount" xml:space="preserve"><value>Автомобиль ×{0}</value></data>
   <data name="BiteCal_GameCount" xml:space="preserve"><value>Игра ×{0}</value></data>
@@ -1002,10 +1006,286 @@ Id: {2}</value></data>
   <data name="Status_BrakeFadeFull" xml:space="preserve"><value>Полное затухание</value></data>
   <data name="SliderLabel_UpdateRateS" xml:space="preserve"><value>Частота обновления (с)</value></data>
   <data name="Label_RescaleEffects" xml:space="preserve"><value>Масштабировать эффекты</value></data>
-  <data name="Banner_AzomSuccessorRunning_Title" xml:space="preserve"><value>AZOM 2.0 запущен</value></data>
   <data name="Banner_AzomSwitchRestart" xml:space="preserve"><value>Перезапустите SimHub, чтобы завершить смену версии AZOM.</value></data>
-  <data name="Banner_AzomSuccessorInstalled" xml:space="preserve"><value>AZOM 2.0 (AzomPlugin.dll) установлен, но отключён в SimHub.</value></data>
-  <data name="Button_SwitchToAzom2" xml:space="preserve"><value>Перейти на 2.0</value></data>
-  <data name="Button_RemoveAzom2" xml:space="preserve"><value>Удалить 2.0</value></data>
-  <data name="Status_InstallFailedSuccessorPresent" xml:space="preserve"><value>AZOM 2.0 уже установлен</value></data>
+  <data name="Banner_AzomLegacyRunning_Title" xml:space="preserve"><value>AZOM 1.x запущен</value></data>
+  <data name="Tooltip_ImportDashboard" xml:space="preserve"><value>Импортировать панель .azomdash или .mzdash либо преобразовать .djson из SimHub</value></data>
+  <data name="Button_ShareImport" xml:space="preserve"><value>ИМПОРТ</value></data>
+  <data name="Button_ShareSave" xml:space="preserve"><value>СОХРАНИТЬ…</value></data>
+  <data name="Check_ShareReplace" xml:space="preserve"><value>Заменить</value></data>
+  <data name="Check_ShareRights" xml:space="preserve"><value>Я создал эту панель или имею право ею делиться, и любой может использовать и изменять её с указанием автора</value></data>
+  <data name="Check_ShareUploadNow" xml:space="preserve"><value>Загрузить на устройство после импорта</value></data>
+  <data name="DataGridHeader_ShareFrom" xml:space="preserve"><value>Источник</value></data>
+  <data name="FileFilter_ShareBundle" xml:space="preserve"><value>Панель AZOM (*.azomdash)|*.azomdash</value></data>
+  <data name="Label_DashFolderShared" xml:space="preserve"><value>Импорт</value></data>
+  <data name="Label_ShareAuthor" xml:space="preserve"><value>Автор</value></data>
+  <data name="Label_ShareContents" xml:space="preserve"><value>Содержимое</value></data>
+  <data name="Label_ShareDescription" xml:space="preserve"><value>Описание</value></data>
+  <data name="Label_ShareMadeFor" xml:space="preserve"><value>Для</value></data>
+  <data name="Label_ShareTags" xml:space="preserve"><value>Теги</value></data>
+  <data name="Label_ShareYourDisplay" xml:space="preserve"><value>Ваш дисплей</value></data>
+  <data name="Share_AlsoFits" xml:space="preserve"><value>подходит и для {0}</value></data>
+  <data name="Share_Contents" xml:space="preserve"><value>Элементов: {0} · изображений: {1} · превью: {2}</value></data>
+  <data name="Share_DisplayAny" xml:space="preserve"><value>Любой дисплей {0}</value></data>
+  <data name="Share_Err_BadEntry" xml:space="preserve"><value>Неожиданный файл в пакете: {0}</value></data>
+  <data name="Share_Err_BadField" xml:space="preserve"><value>{0}: слишком длинно или содержит недопустимые символы.</value></data>
+  <data name="Share_Err_BadLicense" xml:space="preserve"><value>Неподдерживаемая лицензия: {0}</value></data>
+  <data name="Share_Err_BadManifest" xml:space="preserve"><value>Сведения о пакете повреждены.</value></data>
+  <data name="Share_Err_BadMzdash" xml:space="preserve"><value>Файл панели повреждён или не является панелью.</value></data>
+  <data name="Share_Err_BadName" xml:space="preserve"><value>Имя: до 64 букв, цифр, пробелов, - или _</value></data>
+  <data name="Share_Err_ImageBad" xml:space="preserve"><value>Изображение повреждено или в неподдерживаемом формате: {0}</value></data>
+  <data name="Share_Err_ImageExtra" xml:space="preserve"><value>Изображение не используется панелью: {0}</value></data>
+  <data name="Share_Err_ImageMissing" xml:space="preserve"><value>Изображение не найдено: {0}</value></data>
+  <data name="Share_Err_NewerFormat" xml:space="preserve"><value>Создано в более новой версии AZOM (формат пакета {0}). Обновите AZOM, чтобы импортировать.</value></data>
+  <data name="Share_Err_NotBundle" xml:space="preserve"><value>Это не файл панели AZOM.</value></data>
+  <data name="Share_Err_PreviewBad" xml:space="preserve"><value>Превью {0} не является пригодным PNG.</value></data>
+  <data name="Share_Err_TooLarge" xml:space="preserve"><value>Файл или его часть больше, чем допустимо для общих панелей.</value></data>
+  <data name="Share_Err_TooManyNodes" xml:space="preserve"><value>Элементов: {0}; в общей панели допускается не более {1}.</value></data>
+  <data name="Share_FitCompatible" xml:space="preserve"><value>тот же размер и форма</value></data>
+  <data name="Share_FitExact" xml:space="preserve"><value>сделано для этого дисплея</value></data>
+  <data name="Share_FitIncompatible" xml:space="preserve"><value>другой размер или форма</value></data>
+  <data name="Share_FromDashboard" xml:space="preserve"><value>Эта панель</value></data>
+  <data name="Share_FromDefaults" xml:space="preserve"><value>Значения каналов по умолчанию</value></data>
+  <data name="Share_MissingPlugins" xml:space="preserve"><value>Нет в этом SimHub: {0}</value></data>
+  <data name="Share_Reason_Character" xml:space="preserve"><value>содержит недопустимые символы</value></data>
+  <data name="Share_Reason_Empty" xml:space="preserve"><value>пусто</value></data>
+  <data name="Share_Reason_Function" xml:space="preserve"><value>{0}() нельзя использовать в общем назначении</value></data>
+  <data name="Share_Reason_Javascript" xml:space="preserve"><value>JavaScript нельзя использовать в общем назначении</value></data>
+  <data name="Share_Reason_NotUsed" xml:space="preserve"><value>панель не использует этот канал</value></data>
+  <data name="Share_Reason_TooLong" xml:space="preserve"><value>длиннее {0} символов</value></data>
+  <data name="Share_Warn_UnknownChannels" xml:space="preserve"><value>Каналы, которые AZOM не передаёт: {0}</value></data>
+  <data name="Status_ShareClashBlocked" xml:space="preserve"><value>В вашей папке уже есть панель с таким именем. Выберите другое имя.</value></data>
+  <data name="Status_ShareClashDevice" xml:space="preserve"><value>На устройстве есть панель с таким именем.</value></data>
+  <data name="Status_ShareClashLibrary" xml:space="preserve"><value>В вашей библиотеке есть панель с таким именем.</value></data>
+  <data name="Status_ShareImported" xml:space="preserve"><value>Импортировано: {0}</value></data>
+  <data name="Status_ShareImportFailed" xml:space="preserve"><value>Ошибка импорта: {0}</value></data>
+  <data name="Status_ShareNoMappingPage" xml:space="preserve"><value>Подключите руль, чтобы установить назначения каналов этой панели.</value></data>
+  <data name="Status_ShareRendering" xml:space="preserve"><value>Создание превью…</value></data>
+  <data name="Status_ShareSaved" xml:space="preserve"><value>Сохранено: {0}</value></data>
+  <data name="Status_ShareSaveFailed" xml:space="preserve"><value>Не удалось сохранить: {0}</value></data>
+  <data name="Status_ShareUpdate" xml:space="preserve"><value>Обновляет копию, импортированную {0}; изменённые вами назначения сохраняются.</value></data>
+  <data name="Title_ShareExport" xml:space="preserve"><value>Поделиться панелью</value></data>
+  <data name="Title_ShareImport" xml:space="preserve"><value>Импорт панели</value></data>
+  <data name="Status_DashboardSwitchNotSent" xml:space="preserve"><value>Не переключено: предыдущее переключение панели ещё не завершено.</value></data>
+  <data name="Status_ShareNoLocalCopy" xml:space="preserve"><value>На этом ПК нет копии «{0}» для экспорта.</value></data>
+  <data name="Button_BrowseDashboards" xml:space="preserve"><value>ПОЛУЧИТЬ НОВЫЕ ПАНЕЛИ</value></data>
+  <data name="Tooltip_BrowseDashboards" xml:space="preserve"><value>Найти и установить панели, которыми поделились другие пилоты</value></data>
+  <data name="Title_ShareBrowse" xml:space="preserve"><value>Общие панели</value></data>
+  <data name="Label_ShareSearch" xml:space="preserve"><value>Поиск</value></data>
+  <data name="Check_ShareFitsDisplay" xml:space="preserve"><value>Подходит для {0}</value></data>
+  <data name="Button_ShareInstall" xml:space="preserve"><value>УСТАНОВИТЬ</value></data>
+  <data name="Button_ShareUpdate" xml:space="preserve"><value>ОБНОВИТЬ</value></data>
+  <data name="Button_ShareReinstall" xml:space="preserve"><value>ПЕРЕУСТАНОВИТЬ</value></data>
+  <data name="Button_ShareWithdraw" xml:space="preserve"><value>ОТОЗВАТЬ</value></data>
+  <data name="Share_Installed" xml:space="preserve"><value>Установлено</value></data>
+  <data name="Share_UpdateAvailable" xml:space="preserve"><value>Установлена v{0}, доступна v{1}</value></data>
+  <data name="Dialog_ShareWithdraw" xml:space="preserve"><value>Убрать «{0}» из общего каталога? Уже установленные копии останутся.</value></data>
+  <data name="Status_ShareWithdrawn" xml:space="preserve"><value>{0} отозвано; исчезнет из каталога в течение нескольких минут.</value></data>
+  <data name="Status_ShareWithdrawFailed" xml:space="preserve"><value>Не удалось отозвать: {0}</value></data>
+  <data name="Section_ShareMySubmissions" xml:space="preserve"><value>Мои заявки</value></data>
+  <data name="Status_ShareCatalogLoading" xml:space="preserve"><value>Загрузка каталога…</value></data>
+  <data name="Status_ShareCatalogFailed" xml:space="preserve"><value>Не удалось загрузить каталог: {0}</value></data>
+  <data name="Status_ShareCatalogStale" xml:space="preserve"><value>Не удалось обновить — показан последний загруженный каталог.</value></data>
+  <data name="Status_ShareCatalogCount" xml:space="preserve"><value>{0} из {1}</value></data>
+  <data name="Status_ShareDownloading" xml:space="preserve"><value>Загрузка {0}…</value></data>
+  <data name="Status_ShareDownloadFailed" xml:space="preserve"><value>Ошибка загрузки: {0}</value></data>
+  <data name="Share_Net_Unreachable" xml:space="preserve"><value>сервис обмена недоступен</value></data>
+  <data name="Share_Net_RateLimited" xml:space="preserve"><value>слишком много запросов — повторите позже</value></data>
+  <data name="Share_Net_Forbidden" xml:space="preserve"><value>этот ПК не является владельцем этой панели</value></data>
+  <data name="Share_Net_BadDownload" xml:space="preserve"><value>полученные данные повреждены</value></data>
+  <data name="Share_Net_Server" xml:space="preserve"><value>ошибка сервиса {0}</value></data>
+  <data name="Share_State_Validating" xml:space="preserve"><value>Проверка</value></data>
+  <data name="Share_State_Review" xml:space="preserve"><value>Ожидает модерации</value></data>
+  <data name="Share_State_Publishing" xml:space="preserve"><value>Публикация</value></data>
+  <data name="Share_State_Published" xml:space="preserve"><value>Опубликовано</value></data>
+  <data name="Share_State_Rejected" xml:space="preserve"><value>Отклонено</value></data>
+  <data name="Share_State_Failed" xml:space="preserve"><value>Сбой сервиса</value></data>
+  <data name="Share_PublishedVersion" xml:space="preserve"><value>Версия {0} опубликована</value></data>
+  <data name="Share_Dup_Published" xml:space="preserve"><value>Уже есть в каталоге.</value></data>
+  <data name="Share_Dup_Pending" xml:space="preserve"><value>Уже ожидает модерации.</value></data>
+  <data name="Share_Dup_Factory" xml:space="preserve"><value>Совпадает с заводской панелью MOZA.</value></data>
+  <data name="Share_Dup_Unchanged" xml:space="preserve"><value>Совпадает с уже опубликованной версией.</value></data>
+  <data name="Button_SharePublish" xml:space="preserve"><value>ОПУБЛИКОВАТЬ…</value></data>
+  <data name="Tooltip_SharePublish" xml:space="preserve"><value>Отправить в общий каталог; появится после модерации</value></data>
+  <data name="Dialog_SharePublishNew" xml:space="preserve"><value>Отправить «{0}» в общий каталог? Панель появится там после модерации.</value></data>
+  <data name="Dialog_SharePublishUpdate" xml:space="preserve"><value>Отправить «{0}» как новую версию вашей общей панели? Она заменит текущую после модерации.</value></data>
+  <data name="Title_SharePublish" xml:space="preserve"><value>Публикация панели</value></data>
+  <data name="Status_SharePublishing" xml:space="preserve"><value>Отправка…</value></data>
+  <data name="Status_SharePublishFailed" xml:space="preserve"><value>Не удалось отправить: {0}</value></data>
+  <data name="Status_SharePublished" xml:space="preserve"><value>Отправлено на модерацию.</value></data>
+  <data name="TabHeader_Status" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Section_StatusDevices" xml:space="preserve"><value>Устройства</value></data>
+  <data name="Section_StatusOffline" xml:space="preserve"><value>Устройства не в сети</value></data>
+  <data name="Status_NoDevicesDetected" xml:space="preserve"><value>Устройства MOZA не обнаружены.</value></data>
+  <data name="DeviceState_Ready" xml:space="preserve"><value>Готово</value></data>
+  <data name="DeviceState_Identifying" xml:space="preserve"><value>Определение</value></data>
+  <data name="DeviceState_NotConnected" xml:space="preserve"><value>Не подключено</value></data>
+  <data name="DeviceState_Offline" xml:space="preserve"><value>Не в сети</value></data>
+  <data name="DeviceState_RestartRequired" xml:space="preserve"><value>Нужен перезапуск</value></data>
+  <data name="DeviceState_NotAdded" xml:space="preserve"><value>Не добавлено</value></data>
+  <data name="DeviceState_Attention" xml:space="preserve"><value>Требует внимания</value></data>
+  <data name="DeviceState_Error" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="DeviceName_Wheelbase" xml:space="preserve"><value>База</value></data>
+  <data name="DeviceName_Wheel" xml:space="preserve"><value>Руль</value></data>
+  <data name="DeviceName_UnknownDevice" xml:space="preserve"><value>Неизвестное устройство</value></data>
+  <data name="DeviceStatus_ViaBase" xml:space="preserve"><value>через базу</value></data>
+  <data name="DeviceStatus_ViaHub" xml:space="preserve"><value>через хаб</value></data>
+  <data name="DeviceStatus_FirmwareFmt" xml:space="preserve"><value>Прошивка {0}</value></data>
+  <data name="DeviceStatus_RestartRequiredBody" xml:space="preserve"><value>Определение устройства SimHub изменилось. Перезапустите SimHub, чтобы загрузить его.</value></data>
+  <data name="DeviceStatus_ConnectionOff" xml:space="preserve"><value>Подключение плагина выключено.</value></data>
+  <data name="DeviceStatus_Ab9DetectionOff" xml:space="preserve"><value>Обнаружение AB9 выключено в разделе «Параметры».</value></data>
+  <data name="DeviceStatus_DisabledInSimHub" xml:space="preserve"><value>Отключено в SimHub</value></data>
+  <data name="Button_AddToSimHub" xml:space="preserve"><value>Добавить в SimHub</value></data>
+  <data name="Button_ViewStatus" xml:space="preserve"><value>Показать состояние</value></data>
+  <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Устройства, требующие внимания: {0}</value></data>
+  <data name="TabHeader_Configuration" xml:space="preserve"><value>Конфигурация</value></data>
+  <data name="Button_OpenDevice" xml:space="preserve"><value>Открыть устройство</value></data>
+  <data name="Button_OpenSettings" xml:space="preserve"><value>Открыть настройки</value></data>
+  <data name="Import_Error_NotHere" xml:space="preserve"><value>Пресеты {0} нельзя импортировать здесь.</value></data>
+  <data name="DeviceStatus_HubPortFmt" xml:space="preserve"><value>Порт {0}</value></data>
+  <data name="DeviceStatus_OnHubPortFmt" xml:space="preserve"><value>Порт хаба {0}</value></data>
+  <data name="DeviceStatus_HubPedalPort" xml:space="preserve"><value>Порт педалей</value></data>
+  <data name="DeviceName_PassivePedal" xml:space="preserve"><value>Пассивная педаль</value></data>
+  <data name="Section_WheelDevices" xml:space="preserve"><value>Рули</value></data>
+  <data name="SliderLabel_MultipleWheelsPerModel" xml:space="preserve"><value>Несколько рулей одной модели</value></data>
+  <data name="Dialog_MultipleWheels_Caption" xml:space="preserve"><value>Несколько рулей одной модели</value></data>
+  <data name="Dialog_MultipleWheels_Body" xml:space="preserve"><value>Каждый руль одной модели получает своё устройство SimHub. Плагин определяет каждый руль по серийному номеру.
+
+Первый руль сохраняет текущее устройство и настройки модели. Остальные рули начинают с копии этих настроек на новом устройстве, которое нужно добавить в SimHub после перезапуска.</value></data>
+  <data name="Header_WheelModel" xml:space="preserve"><value>Модель</value></data>
+  <data name="Header_WheelIdentity" xml:space="preserve"><value>Серийный номер</value></data>
+  <data name="Header_WheelDevice" xml:space="preserve"><value>Устройство</value></data>
+  <data name="Header_WheelLastSeen" xml:space="preserve"><value>Последний раз</value></data>
+  <data name="Option_NewWheelDevice" xml:space="preserve"><value>Новое устройство</value></data>
+  <data name="Button_ForgetWheel" xml:space="preserve"><value>Забыть</value></data>
+  <data name="Dialog_ForgetWheel_Caption" xml:space="preserve"><value>Забыть руль</value></data>
+  <data name="Dialog_ForgetWheel_Body" xml:space="preserve"><value>Забыть этот руль?</value></data>
+  <data name="Dialog_ForgetWheelDevice_BodyFmt" xml:space="preserve"><value>Забыть этот руль? Настройки {0} будут удалены.</value></data>
+  <data name="Label_WheelSerialFmt" xml:space="preserve"><value>серийный …{0}</value></data>
+  <data name="Label_WheelUidFmt" xml:space="preserve"><value>UID MCU …{0}</value></data>
+  <data name="Status_WheelNoSerialFmt" xml:space="preserve"><value>Не сообщает серийный номер; использует {0}.</value></data>
+  <data name="Button_UpdateFirmware" xml:space="preserve"><value>Обновить прошивку</value></data>
+  <data name="FirmwareBranch_Beta" xml:space="preserve"><value>Бета</value></data>
+  <data name="Dialog_UpdateFirmware_Body" xml:space="preserve"><value>SimHub освободит все устройства MOZA и откроет утилиту прошивки MOZA. Устройства переподключатся после закрытия утилиты. Продолжить?</value></data>
+  <data name="FirmwareUpdate_NotInstalled" xml:space="preserve"><value>Утилита прошивки не найдена — установите MOZA Pit House.</value></data>
+  <data name="FirmwareUpdate_BusyUpload" xml:space="preserve"><value>Дождитесь окончания загрузки панели.</value></data>
+  <data name="FirmwareUpdate_BusyCalibration" xml:space="preserve"><value>Дождитесь окончания калибровки mBooster.</value></data>
+  <data name="FirmwareUpdate_Releasing" xml:space="preserve"><value>Освобождение устройств…</value></data>
+  <data name="FirmwareUpdate_WaitingForPortsFmt" xml:space="preserve"><value>Ожидание закрытия {0}…</value></data>
+  <data name="FirmwareUpdate_Running" xml:space="preserve"><value>Утилита прошивки запущена — устройства освобождены.</value></data>
+  <data name="FirmwareUpdate_WaitingForService" xml:space="preserve"><value>Ожидание завершения MOZA Device Service…</value></data>
+  <data name="FirmwareUpdate_LaunchFailedFmt" xml:space="preserve"><value>Не удалось запустить утилиту прошивки: {0}</value></data>
+  <data name="Status_FirmwareUpdate" xml:space="preserve"><value>Обновление прошивки</value></data>
+  <data name="DeviceStatus_FirmwareUpdate" xml:space="preserve"><value>Освобождено для обновления прошивки.</value></data>
+  <data name="Button_Tare" xml:space="preserve"><value>ТАРА</value></data>
+  <data name="SliderLabel_PauseHapticsWithoutWheel" xml:space="preserve"><value>Приостанавливать тактильную отдачу базы при снятом руле</value></data>
+  <data name="SliderLabel_MinPedalTravel" xml:space="preserve"><value>Минимальный ход педали (%)</value></data>
+  <data name="Option_EngineFrequencyRpm" xml:space="preserve"><value>Обороты двигателя</value></data>
+  <data name="Option_FrequencyFixed" xml:space="preserve"><value>Фиксированная</value></data>
+  <data name="SliderLabel_RpmFraction" xml:space="preserve"><value>Доля оборотов (%)</value></data>
+  <data name="Label_SegmentEffects" xml:space="preserve"><value>Эффекты участка</value></data>
+  <data name="SliderLabel_BuildUp" xml:space="preserve"><value>Нарастание (%)</value></data>
+  <data name="SliderLabel_JudderRateHz" xml:space="preserve"><value>Частота рывков (Гц)</value></data>
+  <data name="SliderLabel_JudderDepth" xml:space="preserve"><value>Рывки (%)</value></data>
+  <data name="SliderLabel_FrictionRoughness" xml:space="preserve"><value>Шероховатость (%)</value></data>
+  <data name="SliderLabel_HoldStrength" xml:space="preserve"><value>Сила при удержании (%)</value></data>
+  <data name="SliderLabel_EngineLoad" xml:space="preserve"><value>Влияние газа (%)</value></data>
+  <data name="Label_MaxForceUncap" xml:space="preserve"><value>Макс.</value></data>
+  <data name="Tooltip_SegmentRpmFraction" xml:space="preserve"><value>Частота вибрации как доля оборотов двигателя. При 100 % 3000 об/мин дают 50 Гц, при 50 % — 25 Гц.</value></data>
+  <data name="Tooltip_SegmentJudderRate" xml:space="preserve"><value>Сколько раз в секунду сцепление схватывает и проскальзывает; вибрация нарастает и спадает. 0 отключает рывки.</value></data>
+  <data name="Tooltip_SegmentJudderDepth" xml:space="preserve"><value>Насколько вибрация ослабевает при каждом проскальзывании сцепления. При 0 она остаётся ровной.</value></data>
+  <data name="Tooltip_SegmentRoughness" xml:space="preserve"><value>Случайные провалы силы, как при изношенных или неровных накладках сцепления. 0 — ровно.</value></data>
+  <data name="Tooltip_SegmentHoldStrength" xml:space="preserve"><value>Сколько вибрации остаётся, когда педаль удерживается неподвижно, например при движении ползком. 100 сохраняет всю, 0 останавливает.</value></data>
+  <data name="Tooltip_SegmentEngineLoad" xml:space="preserve"><value>Насколько нажатие газа усиливает вибрацию сцепления.</value></data>
+  <data name="Banner_ThermalThrottling_Title" xml:space="preserve"><value>Возможен тепловой троттлинг</value></data>
+  <data name="Banner_ThermalThrottling_BodyFmt" xml:space="preserve"><value>Мотор базы долго работал на пределе {0}, поэтому обратная связь в этом сеансе могла быть ослаблена.</value></data>
+  <data name="TabHeader_Updates" xml:space="preserve"><value>Обновления</value></data>
+  <data name="Section_Changelog" xml:space="preserve"><value>СПИСОК ИЗМЕНЕНИЙ</value></data>
+  <data name="SliderLabel_LiveTorqueInterval" xml:space="preserve"><value>Интервал обновления крутящего момента</value></data>
+  <data name="Button_Rescale" xml:space="preserve"><value>ПЕРЕСЧИТАТЬ</value></data>
+  <data name="Banner_NewBaseStrongerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× мощнее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
+  <data name="Banner_NewBaseWeakerFmt" xml:space="preserve"><value>Обнаружена новая база: {0} ({1} Нм) → {2} ({3} Нм), в {4}× слабее. Пересчитать силу FFB в игре во всех профилях под неё?</value></data>
+  <data name="Section_AiApps" xml:space="preserve"><value>Поддержка ИИ-инструментов</value></data>
+  <data name="Button_McpCopy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="Label_McpOtherApps" xml:space="preserve"><value>Другие локальные приложения для программирования</value></data>
+  <data name="Button_SaveMcpExtension" xml:space="preserve"><value>Сохранить расширение</value></data>
+  <data name="Status_McpSetupCopied" xml:space="preserve"><value>Скопировано</value></data>
+  <data name="SliderLabel_McpCode" xml:space="preserve"><value>Код</value></data>
+  <data name="Button_McpConnect" xml:space="preserve"><value>Подключить</value></data>
+  <data name="Status_McpCodeUnknown" xml:space="preserve"><value>Неизвестный или просроченный код</value></data>
+  <data name="Button_McpDisconnect" xml:space="preserve"><value>Отключить</value></data>
+  <data name="Mcp_AppAddedFmt" xml:space="preserve"><value>Подключено {0}</value></data>
+  <data name="Mcp_Status_RunningFmt" xml:space="preserve"><value>Работает на {0}</value></data>
+  <data name="Mcp_ExtensionFilter" xml:space="preserve"><value>Расширение Claude Desktop (*.mcpb)|*.mcpb</value></data>
+  <data name="Check_StretchToFill" xml:space="preserve"><value>Растянуть на весь экран</value></data>
+  <data name="SliderLabel_McpLocal" xml:space="preserve"><value>Локальные приложения</value></data>
+  <data name="SliderLabel_McpWeb" xml:space="preserve"><value>Веб-приложения</value></data>
+  <data name="Label_McpAddress" xml:space="preserve"><value>Адрес</value></data>
+  <data name="Mcp_LocalSteps" xml:space="preserve"><value>Выполните команду для своего приложения в терминале или сохраните расширение и откройте его в Claude Desktop. Затем спросите приложение об AZOM и введите ниже код, который оно покажет.</value></data>
+  <data name="Mcp_WebSteps" xml:space="preserve"><value>claude.ai: в разделе Connectors добавьте свой коннектор с этим адресом и выберите No sign-in (без входа).
+chatgpt.com: добавьте свой MCP-сервер с этим адресом и вариантом No authentication (без аутентификации).
+Затем спросите об AZOM в новом чате и введите ниже код, который он покажет. Запросы проходят через сервер-ретранслятор AZOM.</value></data>
+  <data name="Mcp_WebReplaced" xml:space="preserve"><value>Этот адрес занял другой компьютер. Выключите и снова включите, чтобы использовать его здесь.</value></data>
+  <data name="Mcp_WebRefusedUpdate" xml:space="preserve"><value>Обновите AZOM, чтобы использовать веб-приложения.</value></data>
+  <data name="Mcp_WebRefusedAddresses" xml:space="preserve"><value>Сегодня из этой сети создано слишком много веб-адресов. Повторите попытку завтра.</value></data>
+  <data name="Mcp_WebRefusedBlocked" xml:space="preserve"><value>Сервер-ретранслятор AZOM заблокировал этот адрес.</value></data>
+  <data name="Label_ShareSort" xml:space="preserve"><value>Сортировка</value></data>
+  <data name="Share_SortNewest" xml:space="preserve"><value>Сначала новые</value></data>
+  <data name="Share_SortName" xml:space="preserve"><value>Название</value></data>
+  <data name="Share_SortDownloads" xml:space="preserve"><value>Загрузки</value></data>
+  <data name="Share_SortLikes" xml:space="preserve"><value>Отметки «Нравится»</value></data>
+  <data name="Button_ShareLike" xml:space="preserve"><value>Нравится</value></data>
+  <data name="Button_ShareUnlike" xml:space="preserve"><value>Убрать отметку «Нравится»</value></data>
+  <data name="Status_ShareLikeFailed" xml:space="preserve"><value>Не удалось сохранить отметку «Нравится»: {0}</value></data>
+  <data name="Tab_ShareBrowse" xml:space="preserve"><value>Обзор</value></data>
+  <data name="Share_State_Withdrawing" xml:space="preserve"><value>Отзывается</value></data>
+  <data name="Share_State_Withdrawn" xml:space="preserve"><value>Отозвано</value></data>
+  <data name="Status_ShareNoSubmissions" xml:space="preserve"><value>Пока ничего не отправлено</value></data>
+  <data name="Button_ShareMore" xml:space="preserve"><value>Показать больше</value></data>
+  <data name="Button_ShareLess" xml:space="preserve"><value>Показать меньше</value></data>
+  <data name="Button_LibraryFolders" xml:space="preserve"><value>ПАПКИ БИБЛИОТЕКИ</value></data>
+  <data name="DashState_OnDevice" xml:space="preserve"><value>На устройстве</value></data>
+  <data name="DashState_Enabling" xml:space="preserve"><value>Включается…</value></data>
+  <data name="DashState_Library" xml:space="preserve"><value>Библиотека</value></data>
+  <data name="DashState_LocalFile" xml:space="preserve"><value>Локальный файл</value></data>
+  <data name="FileFilter_AnyDashboard" xml:space="preserve"><value>Панели (*.azomdash, *.mzdash, *.djson, *.simhubdash)|*.azomdash;*.mzdash;*.djson;*.simhubdash|Все файлы (*.*)|*.*</value></data>
+  <data name="Section_DashboardOptions" xml:space="preserve"><value>ПАРАМЕТРЫ ПАНЕЛИ</value></data>
+  <data name="SliderLabel_SaveOnDeviceChanges" xml:space="preserve"><value>Сохранять изменения с устройства</value></data>
+  <data name="DashState_Active" xml:space="preserve"><value>Активна</value></data>
+  <data name="Button_ShowDashboard" xml:space="preserve"><value>ПОКАЗАТЬ НА ЭКРАНЕ</value></data>
+  <data name="Dialog_DeleteDashboard" xml:space="preserve"><value>Удалить «{0}»?</value></data>
+  <data name="Button_DeleteFromDevice" xml:space="preserve"><value>С УСТРОЙСТВА</value></data>
+  <data name="Button_DeleteFromLibrary" xml:space="preserve"><value>ИЗ БИБЛИОТЕКИ</value></data>
+  <data name="Button_DeleteBoth" xml:space="preserve"><value>ОТОВСЮДУ</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Не удалось удалить «{0}»: {1}</value></data>
+  <data name="Tooltip_UploadDashboard" xml:space="preserve"><value>Загрузить на устройство</value></data>
+  <data name="Tooltip_UpdateDashboard" xml:space="preserve"><value>Копия на ПК отличается от копии на устройстве: нажмите, чтобы загрузить её</value></data>
+  <data name="Tooltip_EnableDashboard" xml:space="preserve"><value>Отключено: нажмите, чтобы включить</value></data>
+  <data name="DataGridHeader_Share" xml:space="preserve"><value>Поделиться</value></data>
+  <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Сохранить в файл .azomdash или опубликовать в общем каталоге</value></data>
+  <data name="DataGridHeader_Size" xml:space="preserve"><value>Размер</value></data>
+  <data name="Status_DisplayStorage" xml:space="preserve"><value>Свободно {0} из {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>Профили</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>Используется</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>Не задано</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>Все игры</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>Другие игры</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>Сравнить с</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>Различий нет</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>Копировать в другие профили</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (изменено)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>Удалить все</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>Удалить все профили {0} ({1})?</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>Удалено: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>Удалить устройство</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>Удалить {0} со всеми профилями и настройками?</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>Новый профиль</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>Использовать</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>Выбранная игра</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>Профиль «{0}» предназначен для {1}, но в SimHub выбрана игра {2}. SimHub сменит его, когда в следующий раз будет выбирать профиль для {2}. Всё равно использовать?</value></data>
+  <data name="Label_Traffic" xml:space="preserve"><value>Трафик</value></data>
+  <data name="Label_Motor" xml:space="preserve"><value>Мотор</value></data>
+  <data name="Label_Dash" xml:space="preserve"><value>Табло</value></data>
+  <data name="DeviceStatus_DisplayFmt" xml:space="preserve"><value>Экран {0}</value></data>
 </root>

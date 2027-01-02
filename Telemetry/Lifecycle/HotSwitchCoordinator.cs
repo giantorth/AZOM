@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Hot-renegotiation burst state machine. When the user switches
@@ -66,6 +66,10 @@ namespace MozaPlugin.Telemetry.Lifecycle
         /// this sits above that; it bounds a firmware that never re-asserts.</summary>
         public const int FirstEmissionUnsettledCapMs = 4000;
 
+        /// <summary>How long a burst waits for the channels of a dashboard that has
+        /// announced none, before it counts as one without channels.</summary>
+        public const int NoChannelsCapMs = 10_000;
+
         // ── State ─────────────────────────────────────────────────────────
         // Pending count is the residual emission budget. Arm sets it to
         // MaxEmissions; the adaptive logic in MarkEmission clamps to MinEmissions
@@ -74,21 +78,11 @@ namespace MozaPlugin.Telemetry.Lifecycle
         private int _emissionsSent;
         private int _armTickMs;
         private int _lastEmissionTickMs;
-        // Monotonic counter incremented on every ArmBurst call. Read by
-        // ChannelCatalogParser as the switch-boundary signal: any commit
-        // that observes a different arm count than the prior commit is the
-        // FIRST commit since a new switch (REPLACE _liveCatalog). Subsequent
-        // commits at the same arm count are continuation of the same
-        // publication burst (UNION). This replaces a time-based gate that
-        // failed for rapid back-to-back switches — users can click switch
-        // dashboards in succession faster than any meaningful quiet window.
-        private int _armCount;
-        public int ArmCount => Volatile.Read(ref _armCount);
 
         /// <summary>Feature flag. When false, dashboard switches cycle the
         /// full Stop+Start pipeline; when true, switches stay in this hot
         /// path. Defaults ON, matching
-        /// <c>MozaPluginSettings.EnableHotRenegotiation</c> — that setting is the
+        /// <c>AzomPluginSettings.EnableHotRenegotiation</c> — that setting is the
         /// override, not the only switch. The default must stay true: every
         /// TelemetrySender owns one of these, and a secondary sender whose owner
         /// forgets to propagate the setting would otherwise be silently stuck on
@@ -106,41 +100,16 @@ namespace MozaPlugin.Telemetry.Lifecycle
         /// pacing gate. The pending counter is set to <see cref="MaxEmissions"/>
         /// up front; <see cref="MarkEmission"/> clamps it down based on
         /// per-emission bind reports.</summary>
-        /// <param name="countsAsSwitch">True for a real dashboard switch: bumps
-        /// ArmCount, which the catalog parser's live-set tracker treats as a
-        /// switch boundary and REPLACES the live-set. False re-arms the
-        /// emission burst WITHOUT bumping ArmCount, so the live-set keeps
-        /// ACCUMULATING (unioning) channels across catalog generations until an
-        /// actual switch — the wheel ships one dashboard's channels across
-        /// several END-marker generations, so treating each generation as a
-        /// switch drops the earlier ones (e.g. OpponentCount / PlayerIndex when
-        /// the radar dots land in a later generation). Used by the
-        /// generation-advance re-arm in MaybeSwapProfileForCatalog.</param>
-        public void ArmBurst(bool countsAsSwitch = true)
+        public void ArmBurst()
         {
             _armTickMs = Environment.TickCount;
             _lastEmissionTickMs = 0;
             Interlocked.Exchange(ref _emissionsSent, 0);
             Interlocked.Exchange(ref _pendingReemit, MaxEmissions);
-            if (countsAsSwitch)
-                Interlocked.Increment(ref _armCount);
         }
 
-        /// <summary>
-        /// Bump the arm count without scheduling emissions. Called by
-        /// <see cref="TelemetrySender.Stop"/> so that any subsequent
-        /// catalog commit (e.g. after wheel disconnect/reconnect) is
-        /// treated as a fresh-session REPLACE boundary by the catalog
-        /// parser — without this, the wheel's first post-reconnect
-        /// catalog batch would UNION with the stale prior-session
-        /// _liveCatalog. Wheel display takes ~20 s to boot after USB
-        /// re-attach, so we can't rely on time alone to detect that the
-        /// session is fresh; the explicit boundary signal is required.
-        /// </summary>
-        public void NotifySessionBoundary()
-        {
-            Interlocked.Increment(ref _armCount);
-        }
+        /// <summary>Drop what is left of the burst.</summary>
+        public void EndBurst() => Interlocked.Exchange(ref _pendingReemit, 0);
 
         /// <summary>Decide whether the tick handler should emit a tier-def
         /// re-application this tick. Encapsulates the catalog-END handshake

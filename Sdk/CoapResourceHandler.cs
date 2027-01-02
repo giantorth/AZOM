@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Sdk.Coap;
+using Azom.Sdk.Coap;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// Abstract base for every URI that the SDK CoAP server can respond to.

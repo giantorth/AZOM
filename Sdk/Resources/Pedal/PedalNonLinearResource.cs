@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Pedal
+namespace Azom.Sdk.Resources.Pedal
 {
     /// <summary>
     /// Shared scaffolding for the three pedal "non-linear curve" resources
@@ -109,7 +109,7 @@ namespace MozaPlugin.Sdk.Resources.Pedal
             for (int i = 0; i < values.Length; i++)
             {
                 _curve[i] = values[i];
-                _hardware.WriteFloatIfPedalsDetected($"{_commandPrefix}{i + 1}", values[i]);
+                _hardware.WriteFloatIfPedalsDetected($"{_commandPrefix}{i + 1}", values[i], profileBacked: false);
             }
             return CoapResourceResponse.Valid();
         }

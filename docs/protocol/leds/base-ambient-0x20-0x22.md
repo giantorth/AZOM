@@ -20,13 +20,14 @@ width; the frame shapes are identical.
 | Base | Model-name prefix (grp `0x07` @ dev `0x12`) | LEDs/strip | Total | Bitmask max | Chunk 2 shape | Evidence |
 |---|---|---|---|---|---|---|
 | R16 Ultra | `R16 Black # MOT-3-V01` | **6** | **12** | `0x3F` | 1 entry (LED 5), wire `N=6` | Measured 2026-08-22 + physical LED count confirmed |
+| R16S Ultra | `R16S Black # MOT-3-V01` | **6** | **12** | `0x3F` | 1 entry (LED 5), wire `N=6` | R16 Ultra hardware (`D12`, PID `0x0000`) plus PlayStation support (project owner confirms); name and `0xA2` replies in bundle `T06P5NA6`, no live-LED capture |
 | R25 | `R25 Black # MOT-1 -V01` | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Measured 2026-05-05 |
 | R21 Ultra, R27 | *(not captured)* | 9 | 18 | `0x1FF` | 4 entries (LEDs 5–8), wire `N=18` | Project owner confirms 9/side; no wire capture yet |
 | R21 V2 (`D00`) | `R21 Black # MOT-3-V01` | **none** | — | — | — | No light bar (project owner confirms). Answers the `base-ambient-brightness` read with a bare `a2 21`, no payload, on every retry (bundle `ZPBB2MAR`) |
 | R16 V1/V2, R21 V1 | *(not captured)* | **none** | — | — | — | No light bar — only Ultras have one (project owner confirms); no wire capture |
 | R3, R5, R9, R12 | e.g. `R5 Black # MOT-1` | **none** | — | — | — | No ambient strip; these bases silently drop the `0xA2` read |
 
-`Devices/BaseModelInfo.cs` is the code-side copy of this table (model token →
+`Devices/Base/BaseModelInfo.cs` is the code-side copy of this table (model token →
 friendly name → LEDs per strip, `0` meaning "no strip"). It also names the
 per-model SimHub device definition, so a token added here needs a row there.
 
@@ -186,10 +187,8 @@ hours unit and no scale flag. The R25's long-recorded `00 0F` was therefore
 15 minutes.
 
 > The device accepts at least 300. The plugin's own slider
-> ([`MozaBaseSettingsControl.xaml:142`](../../../Devices/Ui/MozaBaseSettingsControl.xaml))
-> is capped at `Maximum="120"`, so it cannot express anything above 2 hours
-> even though the hardware and the vendor UI both go to 5. Not a correctness
-> bug — 120 is a valid value — but it caps below hardware capability.
+> ([`MozaBaseSettingsControl.xaml:172`](../../../UI/Devices/Base/MozaBaseSettingsControl.xaml))
+> runs to `Maximum="300"`, the same 5 hours as the vendor UI.
 
 ### Observed values from R25 base
 
@@ -553,7 +552,7 @@ Measured from the R16 Ultra capture (strip-0 `0x1B` inter-frame gaps):
 - The idle keepalive keeps sending `0x00`; it does **not** go silent. Going
   silent is what hands the strip back to the firmware standby animation.
 - Plugin: `MozaBaseLedDeviceManager` sends the bitmask on change from `Display()`
-  and the 1 Hz refresh from the LED keepalive timer, so a stalled SimHub LED
+  and a refresh every 0.75 s (the wheel's cadence) from the LED keepalive timer, so a stalled SimHub LED
   pipeline no longer lets the strip go stale. The refresh follows the wheel's hold
   rules (game active, lit, or within `WheelKeepaliveTimeoutSec` of the last lit
   bit) and stops after the idle-release frame.
@@ -603,24 +602,24 @@ returns currently-stored value of the corresponding write.
 ### Plugin status
 
 The plugin drives these LEDs. The `base-ambient-*` command block is registered
-in [`MozaCommandDatabase`](../../../Protocol/MozaCommandDatabase.cs)
+in [`MozaCommandDatabase`](../../../Protocol/Common/MozaCommandDatabase.cs)
 (§ BASE AMBIENT LEDS); the live RPM bar is emitted by
 [`MozaBaseLedDeviceManager`](../../../Devices/Led/MozaBaseLedDeviceManager.cs)
 as a virtual SimHub LED device; config and per-LED palette writes go through
 `HardwareApplier.ApplyBaseAmbientToHardware`. That apply is change-gated against
-the static per-base config cache (`s_baseCfgCache`, which survives the
+the static per-base config cache (`s_baseCfgApplied`, which survives the
 game-switch reload): a value is written only when it differs from what was last
 sent to the base, and recorded only once actually dispatched, so a write dropped
 on a dead wire is retried by the next apply. UI writes always go out and are
 recorded too, keeping the gate in step. The ambient entries are dropped only on
-a real base loss (`ResetBaseDetection`, `OnBaseDisconnected`) — the apply runs
+a real base loss (`ResetBaseDetection` with `baseGone`; not when the base only moves to its own pipe) — the apply runs
 before a swapped-in base's UID is known — so a reload or profile switch with
 unchanged values writes nothing, and a new base gets the full set. Capability is gated on an `0xA2`
 answer to `base-ambient-brightness` (`DeviceProber`), which R9/R12 silently
 drop and the R21 V2 answers empty.
 
 **Geometry** is resolved from the base model name by
-[`BaseModelInfo`](../../../Devices/BaseModelInfo.cs) — 6 LEDs/strip for `R16`,
+[`BaseModelInfo`](../../../Devices/Base/BaseModelInfo.cs) — 6 LEDs/strip for `R16`,
 9 for `R21`/`R25`/`R27`, 9 for anything unrecognised. Only Ultras have a
 strip, so the R16 and R21 entries are the Ultras'. Those tokens cover the V1/V2
 too, so whether the deployed definition gets a LED section waits on the hardware
@@ -633,10 +632,20 @@ per-LED read/write index range.
 Because the model name is the only discriminator, `DeviceProber` reads it
 **before** the ambient capability probe (the device answers FIFO, so the
 reverse order left `BaseModelName` empty at deploy time). A late-arriving model
-name re-deploys the definition from `MozaPlugin.Inbound`; the deployer's
+name re-deploys the definition from `AzomPlugin.Inbound`; the deployer's
 staleness check makes that idempotent.
 
-**Ranges implemented:** brightness slider 0–100 (percent), sleep-timeout slider
+**Storage:** every setting here is global per wheelbase model
+(`DevicePageSettings.BaseAmbient`), not per profile; the first use takes over the
+values the page's current profile held.
+
+**Brightness** has no control of its own: `1F FF` follows SimHub's LED brightness
+for the wheelbase device (master slider × LEDs limiter, 0–100), settled on the poll
+timer (`AzomPlugin.TickBaseAmbientBrightness`) and divided back out of the live
+frames, as on the wheels. That assumes the register dims live `1A`/`1B` frames as
+well as the stored effects (not measured).
+
+**Ranges implemented:** sleep-timeout slider
 0–300 (minutes), standby dropdown 6 entries mapping 1:1 onto modes 0–5, sleep
 dropdown labelled by effect (Disabled / Breathing) rather than on/off.
 
@@ -658,5 +667,3 @@ only the active mode's palette is visible.
 > Stored profiles from earlier builds are **not** migrated. A profile whose
 > `BaseAmbientStandbyMode` is `0` was written by the old dropdown's "Constant"
 > entry and now correctly means *off*; the user re-picks their mode once.
-> Brightness is clamped to 100 on write so an old 0..255 value cannot go out
-> of range.

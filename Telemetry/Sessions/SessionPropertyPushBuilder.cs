@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Session-0x01 host→wheel property push records (ff-tagged format):
@@ -94,29 +94,30 @@ namespace MozaPlugin.Telemetry.Sessions
             return WrapFfRecord(kv);
         }
 
-        /// <summary>Dashboard-switch FF record. <paramref name="slotIndex"/> = 0-based configJsonList index.</summary>
-        public static byte[] BuildDashboardSwitchBody(uint slotIndex)
+        /// <summary>Dashboard-switch FF record. <paramref name="slotIndex"/> = 0-based configJsonList
+        /// index, <paramref name="pageIndex"/> = 0-based page within that dashboard.</summary>
+        public static byte[] BuildDashboardSwitchBody(uint slotIndex, uint pageIndex)
         {
             var kv = new byte[12];
             WriteU32LE(kv, 0, DashSwitchField1);  // field1 = 4
             WriteU32LE(kv, 4, slotIndex);          // field2 = 0-based configJsonList index
-            WriteU32LE(kv, 8, 0u);                 // field3 = 0
+            WriteU32LE(kv, 8, pageIndex);          // field3 = 0-based page
             return WrapFfRecord(kv);
         }
 
         /// <summary>
-        /// Session-init record #1 (kind=2) on sess=0x02. Body:
-        /// <c>[timestamp_u32_LE | 00 00 00 00 | 90 9d ff ff]</c>. Required so
-        /// the wheel echoes dashboard-switch FF records.
+        /// Session-init record #1 (kind=2) on sess=0x02: sets the display's clock.
+        /// Body: <c>[unix_seconds:u32 LE | 00 00 00 00 | utc_offset_seconds:i32 LE]</c>.
+        /// Required so the wheel echoes dashboard-switch FF records.
         /// </summary>
         public static byte[] BuildSessionInitField2Body()
         {
             var kv = new byte[16];
             WriteU32LE(kv, 0, 2u);
-            uint nowUnix = (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            WriteU32LE(kv, 4, nowUnix);
+            var now = DateTimeOffset.Now;
+            WriteU32LE(kv, 4, (uint)now.ToUnixTimeSeconds());
             // bytes 8-11 stay zero
-            kv[12] = 0x90; kv[13] = 0x9d; kv[14] = 0xff; kv[15] = 0xff;
+            WriteU32LE(kv, 12, unchecked((uint)(int)now.Offset.TotalSeconds));
             return WrapFfRecord(kv);
         }
 
@@ -141,6 +142,18 @@ namespace MozaPlugin.Telemetry.Sessions
             WriteU32LE(kv, 4, InitEnumValue);
             WriteU32LE(kv, 8, 0u);
             return WrapFfRecord(kv);
+        }
+
+        /// <summary>The display's storage, sent b2h about every 10 s: free and total bytes, u64 LE each.</summary>
+        public const uint KindStorage = 16;
+
+        public static bool TryParseStorage(byte[] value, out long free, out long total)
+        {
+            free = total = 0;
+            if (value.Length != 16) return false;
+            free = BitConverter.ToInt64(value, 0);
+            total = BitConverter.ToInt64(value, 8);
+            return total > 0 && free >= 0 && free <= total;
         }
 
         /// <summary>Multi-mode dial label table (wheel stores it; sent b2h at session init).</summary>
@@ -211,7 +224,7 @@ namespace MozaPlugin.Telemetry.Sessions
         internal static byte[] WrapFfRecord(byte[] kindAndValue)
         {
             int size = kindAndValue.Length;                 // 4 + sizeof(value)
-            uint innerCrc = global::MozaPlugin.Telemetry.Frames.TierDefinitionBuilder
+            uint innerCrc = global::Azom.Telemetry.Frames.TierDefinitionBuilder
                 .Crc32(kindAndValue, 0, size);
 
             var body = new byte[1 + 4 + 4 + size];

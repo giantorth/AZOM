@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace MozaPlugin.Telemetry.Frames
+namespace Azom.Telemetry.Frames
 {
     /// <summary>
     /// Builds the host → wheel string-channel value push that travels as a

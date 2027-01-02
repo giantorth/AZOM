@@ -57,7 +57,7 @@ namespace SimHubInterfaceTest
             try
             {
                 // LoadFile, not LoadFrom: LoadFrom hands back a same-identity copy from the
-                // probing path, and a local SimHub folder usually has a deployed MozaPlugin.dll.
+                // probing path, and a local SimHub folder usually has a deployed AzomPlugin.dll.
                 plugin = Assembly.LoadFile(pluginPath);
             }
             catch (Exception e)

@@ -67,8 +67,15 @@ jobs:
   # A `paths:` filter on `pull_request` matches the PR's *cumulative* diff, not
   # the commits just pushed — so once a PR touches source, every later push
   # (a README tweak, a changelog line) re-fires the build. This narrows the
-  # question to github.event.before..after. It fails open: anything it cannot
-  # determine reports `true`, so a real code change is never silently dropped.
+  # question to what changed since the PR's newest pre-release (release-capable
+  # PRs) or since github.event.before (fork/draft compile gates). It fails open:
+  # anything it cannot determine reports `true`, so a real code change is never
+  # silently dropped.
+  #
+  # Not event.before alone for releasable PRs: pushes made while the PR had
+  # merge conflicts get no pull_request run, and a push cancels the previous
+  # run's release through `concurrency` — either way those commits were never
+  # released, and the next push must still build them.
   #
   # Only `synchronize` needs narrowing — every other event short-circuits to
   # `true` in the first guard below, and `push` already gets a range-scoped
@@ -91,6 +98,9 @@ jobs:
           ACTION: ${{ github.event.action }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.event.after }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: |
           set -euo pipefail
 
@@ -106,13 +116,27 @@ jobs:
             build "event ${EVENT_NAME}/${ACTION:-none} is not a PR push."
           fi
 
-          empty=0000000000000000000000000000000000000000
-          if [ -z "$BEFORE" ] || [ -z "$AFTER" ] || [ "$BEFORE" = "$empty" ]; then
-            build "no usable range (before=${BEFORE:-unset} after=${AFTER:-unset})."
+          # Same release gate as `compile`'s mode step. Its tags point at the
+          # built head; a fork's would point at the base branch, but forks only
+          # release by dispatch, which skips this job.
+          base="$BEFORE"; label="${BEFORE:0:7}"
+          if [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] && [ "$DRAFT" != "true" ]; then
+            if ! tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 \
+                --json tagName,publishedAt \
+                --jq "[.[] | select(.tagName | test(\"^pr-${PR_NUMBER}-[0-9a-f]{7}\$\"))] | sort_by(.publishedAt) | last | .tagName // empty"); then
+              build "could not list releases for PR #${PR_NUMBER}."
+            fi
+            [ -n "$tag" ] || build "PR #${PR_NUMBER} has no pre-release yet."
+            base="$tag"; label="$tag"
           fi
 
-          if ! resp=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BEFORE}...${AFTER}"); then
-            build "compare ${BEFORE}...${AFTER} failed — force-push, or a fork commit the base repo cannot reach."
+          empty=0000000000000000000000000000000000000000
+          if [ -z "$base" ] || [ -z "$AFTER" ] || [ "$base" = "$empty" ]; then
+            build "no usable range (base=${base:-unset} after=${AFTER:-unset})."
+          fi
+
+          if ! resp=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${base}...${AFTER}"); then
+            build "compare ${base}...${AFTER} failed — force-push, or a fork commit the base repo cannot reach."
           fi
 
           # The compare endpoint caps its file list at 300. A push that large is
@@ -124,7 +148,7 @@ jobs:
           # previous_filename catches renames out of a source extension
           # (Foo.cs -> Foo.cs.bak), which .filename alone would miss.
           files=$(jq -r '.files[]? | .filename, (.previous_filename // empty)' <<<"$resp")
-          echo "Files changed in ${BEFORE:0:7}..${AFTER:0:7}:"
+          echo "Files changed in ${label}..${AFTER:0:7}:"
           printf '%s\n' "${files:-  (none)}" | sed 's/^/  /'
 
           # Mirrors the two `paths:` filters above — all three lists must
@@ -139,7 +163,7 @@ jobs:
             esac
           done <<<"$files"
 
-          skip "pushed commits touch no buildable source."
+          skip "no buildable source changed since ${label}."
 
   # This job compiles the PR's own code — MSBuild can run arbitrary targets —
   # so it never holds a write token. Releasing happens in `publish` below, which
@@ -165,6 +189,7 @@ jobs:
       pr_version: ${{ steps.vars.outputs.pr_version }}
       short_sha: ${{ steps.vars.outputs.short_sha }}
       zip_name: ${{ steps.vars.outputs.zip_name }}
+      plugin_name: ${{ steps.plugin.outputs.name }}
       commit_count: ${{ steps.vars.outputs.commit_count }}
       build_timestamp: ${{ steps.vars.outputs.build_timestamp }}
       unsigned_artifact_id: ${{ steps.upload-unsigned.outputs.artifact-id }}
@@ -314,11 +339,18 @@ jobs:
             8.0.x
             9.0.x
 
+      # MozaPlugin on 1.x, AzomPlugin from 2.0: names the DLL and the ZIP.
+      - name: Plugin name
+        id: plugin
+        shell: pwsh
+        run: ./.github/scripts/plugin-name.ps1 -Output
+
       - name: Compute PR build version
         id: vars
         if: steps.mode.outputs.release == 'true'
         shell: bash
         env:
+          PLUGIN_NAME: ${{ steps.plugin.outputs.name }}
           PR_NUMBER: ${{ steps.mode.outputs.pr_number }}
           TITLE_VERSION: ${{ steps.mode.outputs.title_version }}
           HEAD_SHA: ${{ steps.mode.outputs.head_sha }}
@@ -358,7 +390,7 @@ jobs:
           {
             echo "short_sha=${short_sha}"
             echo "pr_version=${pr_version}"
-            echo "zip_name=MozaPlugin_pr${PR_NUMBER}_${short_sha}.zip"
+            echo "zip_name=${PLUGIN_NAME}_pr${PR_NUMBER}_${short_sha}.zip"
             echo "commit_count=${commit_count}"
             echo "build_timestamp=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
             echo "commit_list<<COMMIT_LIST_EOF"
@@ -382,15 +414,15 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # SignPath signs MozaPlugin.dll inside the zip this step makes — see
-      # .github/actions/sign-plugin/artifact-configuration.xml.
+      # SignPath signs the DLL inside the zip this step makes — see
+      # .github/actions/sign-plugin/<name>-dll.xml.
       - name: Upload unsigned DLL
         id: upload-unsigned
         if: steps.mode.outputs.release == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: unsigned-pr-${{ steps.mode.outputs.pr_number }}-${{ steps.vars.outputs.short_sha }}
-          path: ./bin/x86/Release/MozaPlugin.dll
+          path: ./bin/x86/Release/${{ steps.plugin.outputs.name }}.dll
           retention-days: 1
           if-no-files-found: error
 
@@ -481,6 +513,7 @@ jobs:
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
           unsigned-artifact-id: ${{ needs.compile.outputs.unsigned_artifact_id }}
+          dll-name: ${{ needs.compile.outputs.plugin_name }}
           version: ${{ needs.compile.outputs.pr_version }}
           zip-name: ${{ needs.compile.outputs.zip_name }}
 

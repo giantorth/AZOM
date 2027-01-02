@@ -1,12 +1,12 @@
 using System;
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// Owns the third-party SDK emulation surface: the CoAP server (port 40266),
     /// the <c>MOZA Pit House.exe</c> impersonation stub, and the PitHouse-compatible
-    /// plain-UDP control server (port 40288). Extracted from MozaPlugin.
+    /// plain-UDP control server (port 40288). Extracted from AzomPlugin.
     ///
     /// <para>All transitions are serialized by <see cref="_gate"/>. The three
     /// teardown entry points are deliberately distinct because the callers have

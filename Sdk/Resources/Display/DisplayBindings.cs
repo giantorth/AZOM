@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Display
+namespace Azom.Sdk.Resources.Display
 {
     /// <summary>
     /// Wires the standalone-Display resource handlers (api-inventory §3.6)
@@ -55,10 +55,10 @@ namespace MozaPlugin.Sdk.Resources.Display
         {
             _ = catalog;
 
-            r.Bind(SpeedUnitUri,        new DisplayScreenSpeedUnitResource(data, hw));
-            r.Bind(TemperatureUnitUri,  new DisplayScreenTemperatureUnitResource(data, hw));
-            r.Bind(ScreenBrightnessUri, new DisplayScreenScreenBrightnessResource(data, hw));
-            r.Bind(ScreenCurrentUIUri,  new DisplayScreenScreenCurrentUIResource(data, hw));
+            r.Bind(SpeedUnitUri,        Scalars.Display(data, hw, "DisplayScreenSpeedUnit", null, null));
+            r.Bind(TemperatureUnitUri,  Scalars.Display(data, hw, "DisplayScreenTemperatureUnit", null, null));
+            r.Bind(ScreenBrightnessUri, Scalars.Display(data, hw, "DisplayScreenScreenBrightness", d => d.DashDisplayBrightness, null));
+            r.Bind(ScreenCurrentUIUri,  Scalars.Display(data, hw, "DisplayScreenScreenCurrentUI", null, null));
             r.Bind(ScreenUIListUri,     new DisplayScreenScreenUIListResource(data, hw));
         }
     }

@@ -1,13 +1,13 @@
 using System;
 using Newtonsoft.Json.Linq;
-using MozaPlugin.Resources;
-using MozaPlugin.Settings;
+using Azom.Resources;
+using Azom.Settings;
 
-namespace MozaPlugin.UI.Import
+namespace Azom.UI.Import
 {
     /// <summary>
     /// Maps a Motion Manager preset (<c>tags.deviceType = "GMotion"</c>, e.g. the HMA150)
-    /// onto the active profile's <see cref="MozaProfile.MotionEffects"/>. <c>Strength</c> is the
+    /// onto the HMA150 profile's <see cref="MozaMotionProfile.MotionEffects"/>. <c>Strength</c> is the
     /// slot intensity and <c>Flatness</c> its smoothness: the "iRacing gt3" and "iRacing
     /// caterham" presets match their captured <c>0x1E/05</c> / <c>0x1E/06</c> writes field for
     /// field (docs/protocol/motion/effect-parameters.md). Everything else in the preset has no
@@ -18,7 +18,7 @@ namespace MozaPlugin.UI.Import
         // Preset section per MotionEffectsSettings index.
         private static readonly string[] Sections = { "Pitch", "Roll", "Heave", "AccToPitch", "AccToRoll", "RoadDetail" };
 
-        public static ImportPlan BuildPlan(PitHousePreset preset, MozaProfile profile)
+        public static ImportPlan BuildPlan(PitHousePreset preset, MozaMotionProfile profile)
         {
             var plan = new ImportPlan();
             if (preset == null || profile == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
@@ -97,14 +97,14 @@ namespace MozaPlugin.UI.Import
             return plan;
         }
 
-        private static void SetIntensity(MozaProfile profile, int index, int value)
+        private static void SetIntensity(MozaMotionProfile profile, int index, int value)
         {
             var effects = profile.MotionEffects ??= new MotionEffectsSettings();
             var (_, s) = effects.Get(index);
             effects.Set(index, value, s);
         }
 
-        private static void SetSmoothness(MozaProfile profile, int index, int value)
+        private static void SetSmoothness(MozaMotionProfile profile, int index, int value)
         {
             var effects = profile.MotionEffects ??= new MotionEffectsSettings();
             var (i, _) = effects.Get(index);

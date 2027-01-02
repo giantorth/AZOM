@@ -45,14 +45,14 @@ firmware era = `New2026_04_Type02`):
 No trailing per-tier enables for the new flags (REMOVED — was breaking
 pre-switch test mode).
 
-### Profile expansion (`Telemetry/TelemetrySender.cs:~430`)
+### Profile expansion (`Telemetry/Sender/TelemetrySender.cs:~430`)
 
 Multi-broadcast restored: each sub-tier replicated `max(3, N+1)` times
 with consecutive flag bytes within a flagBase. So Grids' 2 mzdash tiers
 become 8 tier declarations (4 broadcasts × 2 sub-tiers) before the
 builder runs.
 
-### Flag-base advance (`Telemetry/TelemetrySender.cs:~1383`)
+### Flag-base advance (`Telemetry/Sender/TelemetrySender.cs:~1383`)
 
 `_nextFlagBase` (private byte) starts 0, advances by `profile.Tiers.Count`
 after each `SendTierDefinition()` call. Cleared only on Stop/Start.
@@ -61,7 +61,7 @@ Effect: post-switch tier-def uses fresh flag bytes (e.g. 0x08+ when
 prior dash used 0..7). Flag bytes never reused across switches in one
 session.
 
-### Value-frame stamping (`Telemetry/TelemetrySender.cs:~2790`)
+### Value-frame stamping (`Telemetry/Sender/TelemetrySender.cs:~2790`)
 
 Frame loop uses `flagByte = subFlagBase + i` where `subFlagBase` is
 read from `_activeSubscription.FlagBase`. Originally was `(byte)i`
@@ -111,7 +111,7 @@ END val=12 (max idx)
 
 ## Critical files (current state)
 
-- `Telemetry/TelemetrySender.cs` — `_nextFlagBase`, `_declaredFlags`,
+- `Telemetry/Sender/TelemetrySender.cs` — `_nextFlagBase`, `_declaredFlags`,
   `_priorSubscriptions`, value-frame loop
 - `Telemetry/Frames/TierDefinitionBuilder.cs` — `BuildTierDefinitionMessageType02`
 

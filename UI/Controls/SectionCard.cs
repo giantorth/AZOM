@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -31,6 +32,17 @@ namespace MozaControls
         {
             get => (string)GetValue(TitleProperty);
             set => SetValue(TitleProperty, value);
+        }
+
+        /// <summary>A control in the title's place, before the subtitle.</summary>
+        public static readonly DependencyProperty TitleContentProperty =
+            DependencyProperty.Register(nameof(TitleContent), typeof(object), typeof(SectionCard),
+                new PropertyMetadata(null));
+
+        public object? TitleContent
+        {
+            get => GetValue(TitleContentProperty);
+            set => SetValue(TitleContentProperty, value);
         }
 
         public static readonly DependencyProperty SubtitleProperty =
@@ -68,13 +80,16 @@ namespace MozaControls
 
         public static readonly DependencyProperty IsExpandedProperty =
             DependencyProperty.Register(nameof(IsExpanded), typeof(bool), typeof(SectionCard),
-                new PropertyMetadata(true));
+                new PropertyMetadata(true, (d, _) =>
+                    ((SectionCard)d).ExpandedChanged?.Invoke(d, EventArgs.Empty)));
 
         public bool IsExpanded
         {
             get => (bool)GetValue(IsExpandedProperty);
             set => SetValue(IsExpandedProperty, value);
         }
+
+        public event EventHandler? ExpandedChanged;
 
         private Border? _headerBorder;
 

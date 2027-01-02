@@ -1,9 +1,9 @@
 using System;
-using MozaPlugin.Devices;
-using MozaPlugin.Devices.Extensions;
-using MozaPlugin.Settings;
+using Azom.Devices;
+using Azom.Devices.Extensions;
+using Azom.Settings;
 
-namespace MozaPlugin.Hardware
+namespace Azom.Hardware
 {
     /// <summary>
     /// FCS (farming control panel) writes. LED settings follow the FCS device profile
@@ -56,6 +56,7 @@ namespace MozaPlugin.Hardware
                 if (intValue < 0) return;
                 deviceValue = intValue;
             }
+            _plugin.DeviceProfiles?.NoteOwn(DeviceProfileKind.Fcs, key, (int)deviceValue);
             if (!s_readbackCfg.Prime(FcsTag, key, deviceValue)) return;
             var profile = _plugin.ActiveFcsProfile;
             if (profile != null && ProfileWritesAllowed) ApplyFcsSetting(profile, key);
@@ -66,6 +67,7 @@ namespace MozaPlugin.Hardware
         {
             var profile = _plugin.ActiveFcsProfile;
             if (profile == null || !ProfileWritesAllowed) return;
+            _plugin.DeviceProfiles!.FillUnset(DeviceProfileKind.Fcs, Guid.Empty, profile);
             foreach (var key in s_fcsProfileKeys)
                 ApplyFcsSetting(profile, key);
         }
@@ -153,7 +155,8 @@ namespace MozaPlugin.Hardware
         public void ApplyFcsExtensionSettings(MozaFcsExtensionSettings extSettings)
         {
             var profile = _plugin.ActiveFcsProfile;
-            extSettings.ApplyTo(_data, profile);
+            if (profile != null)
+                DrainExtensionOnce(Settings.DeviceProfileCoordinator.FcsPageGuid, () => extSettings.DrainInto(profile));
             ApplyFcsToHardware();
             _plugin.PersistSettings();
         }

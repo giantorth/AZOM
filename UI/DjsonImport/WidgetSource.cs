@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// The widget <c>.djson</c> files a dashboard includes, located and parsed once per
@@ -50,6 +50,7 @@ namespace MozaPlugin.UI.DjsonImport
 
         private (string? path, string? lookupError) Find(string fileName)
         {
+            if (!ImageSet.CanBeFile(fileName)) return (null, null);
             string direct = Path.Combine(_sourceDir, fileName);
             if (File.Exists(direct)) return (direct, null);
 

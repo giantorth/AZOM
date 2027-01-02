@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Devices.Motion
+namespace Azom.Devices.Motion
 {
     /// <summary>
     /// Limits for the pose streamed in the controller's full control mode (mode 11), which follows

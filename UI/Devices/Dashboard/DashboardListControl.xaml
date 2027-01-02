@@ -1,0 +1,424 @@
+<UserControl x:Class="Azom.Devices.Ui.DashboardListControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:MozaControls"
+             xmlns:res="clr-namespace:Azom.Resources"
+             Padding="0"
+             TextElement.Foreground="{DynamicResource TextBrush}"
+             TextElement.FontFamily="{DynamicResource FontUi}"
+             TextElement.FontSize="13">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaTheme.xaml"/>
+                <ctrl:SharedResourceDictionary SharedSource="pack://application:,,,/AzomPlugin;component/Themes/MozaIcons.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Implicit chrome, mirroring DashboardManagementControl. Without
+                 it this control falls through to SimHub's app styles — bold
+                 DataGrid text and system-white headers. -->
+            <Style TargetType="Button" BasedOn="{StaticResource MozaButton}"/>
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            </Style>
+            <Style TargetType="DataGrid">
+                <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderBrush}"/>
+                <Setter Property="VerticalGridLinesBrush" Value="{StaticResource BorderBrush}"/>
+                <Setter Property="RowBackground" Value="{StaticResource BgCardBrush}"/>
+                <Setter Property="AlternatingRowBackground" Value="{StaticResource BgCard2Brush}"/>
+            </Style>
+            <!-- Headers read as headers from the darker band + brighter
+                 foreground, not from weight — nothing in this table is bold. -->
+            <Style TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="{StaticResource BgCard2Brush}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                <Setter Property="Padding" Value="8,6"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+            </Style>
+            <Style TargetType="DataGridRow">
+                <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+            </Style>
+            <Style TargetType="DataGridCell">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Padding" Value="8,2"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridCell">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Padding="{TemplateBinding Padding}"
+                                    SnapsToDevicePixels="True">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ToggleOnBrush}"/>
+                        <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <!-- Cell text follows the cell's colour, so a selected row reads as one. -->
+            <Style x:Key="FilesCellText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            </Style>
+            <Style x:Key="IconColumnHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="IconCell" TargetType="Path">
+                <Setter Property="Width" Value="16"/>
+                <Setter Property="Height" Value="16"/>
+                <Setter Property="Stretch" Value="Uniform"/>
+                <Setter Property="StrokeThickness" Value="1.5"/>
+                <Setter Property="StrokeLineJoin" Value="Round"/>
+                <Setter Property="StrokeStartLineCap" Value="Round"/>
+                <Setter Property="StrokeEndLineCap" Value="Round"/>
+                <Setter Property="Stroke" Value="{StaticResource CyanBrush}"/>
+            </Style>
+            <!-- Filled dot = the active dashboard; ring = click to show it on the screen. -->
+            <Style x:Key="ActiveDot" TargetType="Button">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid Background="Transparent" Width="26" Height="22">
+                                <Ellipse x:Name="Dot" Width="11" Height="11" StrokeThickness="1.5"
+                                         Stroke="{StaticResource TextDimBrush}" Fill="Transparent"/>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource CyanBrush}"/>
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsActive, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource CyanBrush}"/>
+                                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource CyanBrush}"/>
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasDot, Mode=OneTime}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <!-- Outlined while it can be clicked (Cursor = Hand); otherwise a plain status icon. -->
+            <Style x:Key="CellButton" TargetType="Button">
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Back" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                    CornerRadius="4" Width="32" Height="24" SnapsToDevicePixels="True">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Cursor" Value="Hand">
+                                    <Setter TargetName="Back" Property="Background" Value="{StaticResource BgCard2Brush}"/>
+                                    <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource BorderBrightBrush}"/>
+                                </Trigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsMouseOver" Value="True"/>
+                                        <Condition Property="Cursor" Value="Hand"/>
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="Back" Property="Background" Value="{StaticResource BorderBrightBrush}"/>
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="StorageBarStyle" TargetType="ProgressBar">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Border Background="{StaticResource BgCard2Brush}" BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1,0,1,1" SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Rectangle x:Name="PART_Track"/>
+                                    <Rectangle x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                               Fill="{StaticResource CyanBrush}" Opacity="0.35"/>
+                                </Grid>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="BarIcon" TargetType="Button" BasedOn="{StaticResource MozaIconButton}">
+                <Setter Property="Padding" Value="8"/>
+                <Setter Property="Margin" Value="0,0,6,4"/>
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+                <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+            <Style x:Key="BarIconDanger" TargetType="Button" BasedOn="{StaticResource BarIcon}">
+                <Setter Property="Foreground" Value="{StaticResource RedBrush}"/>
+            </Style>
+            <Style x:Key="PagerButton" TargetType="Button" BasedOn="{StaticResource MozaButtonGhost}">
+                <Setter Property="Padding" Value="6,10"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="PagerChevron" TargetType="Path">
+                <Setter Property="Width" Value="10"/>
+                <Setter Property="Height" Value="16"/>
+                <Setter Property="Stretch" Value="Uniform"/>
+                <Setter Property="StrokeThickness" Value="2"/>
+                <Setter Property="StrokeLineJoin" Value="Round"/>
+                <Setter Property="StrokeStartLineCap" Value="Round"/>
+                <Setter Property="StrokeEndLineCap" Value="Round"/>
+                <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Studio-rendered preview of the selected dashboard, on the device or not. Hidden
+             on FSR1/CM1, whose built-in pages have no mzdash. Fixed height, so the table
+             stays put while browsing. -->
+        <Grid x:Name="DashboardPreviewPanel" HorizontalAlignment="Center" Margin="0,0,0,12" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="DashboardPreviewPrevBtn" Grid.Column="0" Style="{StaticResource PagerButton}"
+                    Margin="0,0,6,0" Click="DashboardPreviewPrev_Click">
+                <Path Data="{StaticResource IconChevronLeft}" Style="{StaticResource PagerChevron}"/>
+            </Button>
+            <StackPanel Grid.Column="1">
+                <!-- Double-click re-renders. Transparent so the placeholder's
+                     empty interior takes the click too. -->
+                <Grid Height="180" Background="Transparent" MouseLeftButtonDown="DashboardPreview_MouseLeftButtonDown">
+                    <Image x:Name="DashboardPreviewImage" Stretch="Uniform" StretchDirection="DownOnly"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <!-- Stand-in while rendering or when no preview can be made. -->
+                    <Grid x:Name="DashboardPreviewPlaceholder" Width="560" Visibility="Collapsed">
+                        <Rectangle Stroke="{DynamicResource BorderBrightBrush}" StrokeThickness="1"
+                                   StrokeDashArray="4 3" RadiusX="4" RadiusY="4"/>
+                        <TextBlock x:Name="DashboardPreviewStatus" Style="{StaticResource MutedHintText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" TextAlignment="Center" Margin="10,0"/>
+                    </Grid>
+                </Grid>
+                <TextBlock x:Name="DashboardPreviewPageLabel" HorizontalAlignment="Center" Margin="0,4,0,0"
+                           FontFamily="{DynamicResource FontMono}" Foreground="{DynamicResource TextDimBrush}"/>
+            </StackPanel>
+            <Button x:Name="DashboardPreviewNextBtn" Grid.Column="2" Style="{StaticResource PagerButton}"
+                    Margin="6,0,0,0" Click="DashboardPreviewNext_Click">
+                <Path Data="{StaticResource IconChevronRight}" Style="{StaticResource PagerChevron}"/>
+            </Button>
+        </Grid>
+
+        <!-- Left: the selected dashboard. Right: adding dashboards, and where the table
+             reads from; hidden on FSR1/CM1, which take no dashboard files. -->
+        <DockPanel Margin="0,0,0,6">
+            <StackPanel x:Name="LibraryBar" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="{x:Static res:Strings.Button_BrowseDashboards}"
+                        ToolTip="{x:Static res:Strings.Tooltip_BrowseDashboards}"
+                        Margin="0,0,6,4" Click="BrowseDashboards_Click"/>
+                <Button x:Name="StudioCreateButton" Content="{StaticResource IconPlus}" Style="{StaticResource BarIcon}"
+                        Click="StudioCreate_Click"/>
+                <Button Content="{StaticResource IconImport}" Style="{StaticResource BarIcon}"
+                        ToolTip="{x:Static res:Strings.Tooltip_ImportDashboard}" Click="Import_Click"/>
+                <Button Content="{StaticResource IconFolder}" Style="{StaticResource BarIcon}"
+                        ToolTip="{x:Static res:Strings.Button_LibraryFolders}" Click="LibraryFolders_Click"/>
+                <Button Content="{StaticResource IconRefresh}" Style="{StaticResource BarIcon}" Margin="0,0,0,4"
+                        ToolTip="{x:Static res:Strings.Button_Refresh}" Click="Refresh_Click"/>
+            </StackPanel>
+            <WrapPanel DockPanel.Dock="Left">
+                <Button x:Name="ShowButton" Content="{x:Static res:Strings.Button_ShowDashboard}"
+                        Style="{StaticResource MozaButtonPrimary}" Margin="0,0,6,4" Click="Show_Click"/>
+                <WrapPanel x:Name="FileActions">
+                    <!-- Shown only while an upload attempt is running. -->
+                    <Button x:Name="UploadCancelButton" Content="{x:Static res:Strings.Button_Cancel}"
+                            Margin="0,0,6,4" Visibility="Collapsed" Click="UploadCancel_Click"/>
+                    <Button x:Name="StudioEditButton" Content="{StaticResource IconEdit}" Style="{StaticResource BarIcon}"
+                            Click="StudioEdit_Click"/>
+                    <Button x:Name="DeleteButton" Content="{StaticResource IconTrash}" Style="{StaticResource BarIconDanger}"
+                            ToolTip="{x:Static res:Strings.Button_Delete}" Click="Delete_Click"/>
+                </WrapPanel>
+            </WrapPanel>
+            <!-- Upload progress and results, between the buttons so the table doesn't move
+                 under the pointer when one appears. -->
+            <TextBlock x:Name="StatusText" Style="{StaticResource MutedHintText}" TextWrapping="Wrap" Margin="6,0,12,4"/>
+        </DockPanel>
+
+        <!-- PitHouse, Studio and Imported are scanned automatically; Custom is optional. -->
+        <Grid x:Name="FoldersPanel" Visibility="Collapsed" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <!-- Rows in scan order (DashboardLibraryFolders); later wins on a duplicate name. -->
+            <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
+                       VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderPitHouse}"/>
+            <TextBlock x:Name="FolderPitHouseText" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
+                       Style="{StaticResource KvValueText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
+                       VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderStudio}"/>
+            <TextBlock x:Name="FolderStudioText" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                       Style="{StaticResource KvValueText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,4"
+                       VerticalAlignment="Top" Text="{x:Static res:Strings.Label_DashFolderShared}"/>
+            <TextBlock x:Name="FolderSharedText" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                       Style="{StaticResource KvValueText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource KvKeyText}" Margin="0,0,12,0"
+                       VerticalAlignment="Center" Text="{x:Static res:Strings.Label_DashFolderCustom}"/>
+            <TextBlock x:Name="FolderCustomText" Grid.Row="3" Grid.Column="1"
+                       Style="{StaticResource KvValueText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <StackPanel Grid.Row="3" Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                <Button Content="{x:Static res:Strings.Button_SetFolder}" Click="SetFolder_Click"
+                        ToolTip="{x:Static res:Strings.Tooltip_SetFolder}"/>
+                <Button x:Name="ClearFolderButton" Content="{x:Static res:Strings.Button_ClearFolder}"
+                        Margin="4,0,0,0" Click="ClearFolder_Click" Visibility="Collapsed"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Every dashboard once: on the device, in the PC library, or both. Selecting one
+             previews it; the buttons above act on it. -->
+        <DataGrid x:Name="DashGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                  CanUserReorderColumns="False"
+                  SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                  BorderThickness="1" RowHeight="28" MinHeight="120" MaxHeight="320"
+                  SelectionChanged="DashGrid_SelectionChanged"
+                  MouseDoubleClick="DashGrid_MouseDoubleClick"
+                  PreviewMouseWheel="DashGrid_PreviewMouseWheel">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="{x:Static res:Strings.DashState_Active}" SortMemberPath="IsActive"
+                                        Width="Auto" HeaderStyle="{StaticResource IconColumnHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource ActiveDot}" HorizontalAlignment="Center"
+                                    ToolTip="{Binding ActiveTip, Mode=OneTime}" Tag="{Binding}" Click="ActiveDot_Click"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="{x:Static res:Strings.DataGridHeader_Title}" Binding="{Binding Title, Mode=OneTime}"
+                                    Width="*" ElementStyle="{StaticResource FilesCellText}"/>
+                <DataGridTemplateColumn x:Name="DeviceColumn" Header="{x:Static res:Strings.DashState_OnDevice}" SortMemberPath="OnDevice"
+                                        Width="Auto" HeaderStyle="{StaticResource IconColumnHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <!-- Installed and current: the device, nothing to click. Otherwise what a click
+                                 does: green = upload it, amber = update the device's older copy. -->
+                            <Button x:Name="Cell" Style="{StaticResource CellButton}" Tag="{Binding}" Click="RowUpload_Click"
+                                    ToolTip="{Binding DeviceTip, Mode=OneTime}">
+                                <Grid>
+                                    <Path x:Name="Icon" Data="{Binding DeviceIcon, Mode=OneTime}" Style="{StaticResource IconCell}"/>
+                                    <Path x:Name="Slash" Data="{StaticResource IconSlash}" Style="{StaticResource IconCell}"
+                                          Stroke="{StaticResource TextDimBrush}" Visibility="Collapsed"/>
+                                </Grid>
+                            </Button>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding HasDeviceCell, Mode=OneTime}" Value="False">
+                                    <Setter TargetName="Cell" Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Enabling, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource AmberBrush}"/>
+                                </DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Disabled, Mode=OneTime}" Value="True"/>
+                                        <Condition Binding="{Binding CanUpload, Mode=OneTime}" Value="False"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource TextFaintBrush}"/>
+                                    <Setter TargetName="Slash" Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                                <DataTrigger Binding="{Binding CanUpload, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Icon" Property="Data" Value="{StaticResource IconUpload}"/>
+                                    <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource GreenBrush}"/>
+                                    <Setter TargetName="Cell" Property="Cursor" Value="Hand"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Outdated, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Icon" Property="Data" Value="{StaticResource IconRefresh}"/>
+                                    <Setter TargetName="Icon" Property="Stroke" Value="{StaticResource AmberBrush}"/>
+                                </DataTrigger>
+                                <!-- One upload at a time. -->
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CanUpload, Mode=OneTime}" Value="True"/>
+                                        <Condition Binding="{Binding UploadBusy, Mode=OneTime}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="Icon" Property="Opacity" Value="0.35"/>
+                                    <Setter TargetName="Cell" Property="Cursor" Value="Arrow"/>
+                                </MultiDataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn x:Name="LibraryColumn" Header="{x:Static res:Strings.DashState_Library}" SortMemberPath="OnPc"
+                                        Width="Auto" HeaderStyle="{StaticResource IconColumnHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Grid x:Name="Cell" Background="Transparent" HorizontalAlignment="Center"
+                                  ToolTip="{Binding LibraryTip, Mode=OneTime}">
+                                <Path x:Name="Icon" Data="{StaticResource IconFolder}" Style="{StaticResource IconCell}"/>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding OnPc, Mode=OneTime}" Value="False">
+                                    <Setter TargetName="Cell" Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <!-- A file outside the library folders. -->
+                                <DataTrigger Binding="{Binding IsLocalFile, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Icon" Property="Data" Value="{StaticResource IconFile}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn x:Name="SizeColumn" Header="{x:Static res:Strings.DataGridHeader_Size}" Binding="{Binding SizeText, Mode=OneTime}"
+                                    SortMemberPath="Size" Width="Auto" ElementStyle="{StaticResource FilesCellText}"/>
+                <DataGridTextColumn x:Name="ModifiedColumn" Header="{x:Static res:Strings.DataGridHeader_LastModified}" Binding="{Binding LastModified, Mode=OneTime}"
+                                    Width="Auto" ElementStyle="{StaticResource FilesCellText}"/>
+                <DataGridTemplateColumn x:Name="ShareColumn" Header="{x:Static res:Strings.DataGridHeader_Share}"
+                                        Width="Auto" HeaderStyle="{StaticResource IconColumnHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button x:Name="Cell" Style="{StaticResource CellButton}" Cursor="Hand" Tag="{Binding}" Click="RowShare_Click"
+                                    ToolTip="{x:Static res:Strings.Tooltip_ShareDashboard}">
+                                <Path Data="{StaticResource IconShare}" Style="{StaticResource IconCell}"/>
+                            </Button>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding CanShare, Mode=OneTime}" Value="False">
+                                    <Setter TargetName="Cell" Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- The device's storage, once it has reported it: the table's bottom edge, used part shaded. -->
+        <Grid x:Name="StoragePanel" Height="20" Visibility="Collapsed">
+            <ProgressBar x:Name="StorageBar" Style="{StaticResource StorageBarStyle}"/>
+            <TextBlock x:Name="StorageText" Style="{StaticResource MutedHintText}" FontSize="11"
+                       Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+        </Grid>
+    </StackPanel>
+</UserControl>

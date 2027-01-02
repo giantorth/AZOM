@@ -5,7 +5,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>
     /// Serialises an <see cref="IrDashboard"/> as a <c>.mzdash</c> file.
@@ -110,8 +110,57 @@ namespace MozaPlugin.UI.DjsonImport
 
         // ── Nodes ─────────────────────────────────────────────────────────────
 
+        /// <summary>One node with the factory envelope, outside a document.</summary>
+        internal static JObject NewNode(IrNode node) => new MzdashWriter().Node(node);
+
+        private static readonly Lazy<JObject> s_native = new Lazy<JObject>(() =>
+        {
+            using var stream = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("Azom.Data.MzdashElements.json")
+                ?? throw new InvalidOperationException("MzdashElements.json isn't embedded");
+            using var reader = new StreamReader(stream);
+            return JObject.Parse(reader.ReadToEnd());
+        });
+
+        /// <summary>The wheel's own map or radar: its default node with the source's place and
+        /// colors.</summary>
+        private JObject Native(IrNode node)
+        {
+            var o = (JObject)s_native.Value[node.Kind.ToString()]!.DeepClone();
+            o["binding"] = Binding(node);
+            o["borderStyle"] = BorderStyle(node.Border);
+            o["effect"]!["opacity"] = Round(node.Effect.Opacity);
+            o["general"] = General(node);
+            o["id"] = _nextId++;
+            o["name"] = node.Name;
+            if (node.Map is IrMap map)
+            {
+                var m = (JObject)o["map"]!;
+                m["trackColor"] = Color(map.TrackColor);
+                m["alternateTrackSectorColor"] = Color(map.AlternateColor);
+                m["trackBorderColor"] = Color(map.BorderColor);
+                m["trackWidth"] = Round(map.TrackWidth);
+                m["trackBorderWidth"] = Round(map.BorderWidth);
+                m["startLineColor"] = Color(map.StartLineColor);
+                m["startLineEnabled"] = map.StartLine;
+                Dots((JObject)o["player"]!, map.Player);
+                Dots((JObject)o["opponents"]!, map.Opponents);
+            }
+            return SortKeys(o);
+        }
+
+        private static void Dots(JObject o, IrMapDots dots)
+        {
+            o["dotColor"] = Color(dots.Color);
+            o["dotBorderColor"] = Color(dots.BorderColor);
+            o["dotRadius"] = Round(dots.Radius);
+            o["fontColor"] = Color(dots.LabelColor);
+            o["fontSize"] = FontSize(dots.FontSize);
+        }
+
         private JObject Node(IrNode node)
         {
+            if (node.Kind == IrKind.Map || node.Kind == IrKind.Radar) return Native(node);
+
             var o = new JObject
             {
                 ["actions"] = new JObject(),
@@ -147,6 +196,7 @@ namespace MozaPlugin.UI.DjsonImport
 
             if (node.Kind == IrKind.Text)
             {
+                OnWholePixels((JObject)o["general"]!, IrFlattener.IsVisible(node.Background) || IrFlattener.HasBorder(node));
                 o["text"] = Text(node);
                 o["textEffect"] = TextEffect(node);
             }
@@ -185,19 +235,51 @@ namespace MozaPlugin.UI.DjsonImport
                 {
                     // Always a 2-step chain: compute, then format. 630 of the 633 bindings
                     // in factory dashboards have exactly this shape.
-                    ["methods"] = new JArray(b.Expression, b.Format),
+                    ["methods"] = new JArray(ScaledExpression(b), b.Format),
                     ["type"] = "METHOD_CHAINING",
                 };
             }
             return o;
         }
 
+        private static string ScaledExpression(IrBinding b)
+        {
+            if (b.Scale == 1 && b.Offset == 0) return b.Expression;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            return $"(Number({b.Expression})*{b.Scale.ToString("0.######", inv)}"
+                 + $"+({b.Offset.ToString("0.###", inv)}))";
+        }
+
+        /// <summary>The renderer holds font sizes in an <c>int</c> and masks an element to
+        /// its box, so round down rather than let the text grow past it.</summary>
+        private static JValue FontSize(double v)
+            => new JValue(Math.Max(1, (long)Math.Floor(v + 1e-6)));
+
+        /// <summary>Whole pixels: the screen draws the inside of a rounded border askew with
+        /// a fraction in its width or radius, and one below a pixel as a faint smear.</summary>
+        private static JValue BorderWidth(double v) => Round(v > 0 ? Math.Max(1, Math.Round(v, MidpointRounding.AwayFromZero)) : v);
+        private static JValue Radius(double v) => Round(Math.Round(v, MidpointRounding.AwayFromZero));
+
+        /// <summary>The renderer blurs a text that starts between two pixels. One with a box
+        /// keeps meeting its neighbours; any other gets the room it needs.</summary>
+        private static void OnWholePixels(JObject general, bool box)
+        {
+            foreach (var (at, size) in new[] { ("x", "width"), ("y", "height") })
+            {
+                double from = (double)general[at]!, to = from + (double)general[size]!;
+                from = box ? Math.Round(from, MidpointRounding.AwayFromZero) : Math.Floor(from + 1e-6);
+                to = box ? Math.Round(to, MidpointRounding.AwayFromZero) : Math.Ceiling(to - 1e-6);
+                general[at] = Round(from);
+                general[size] = Round(to - from);
+            }
+        }
+
         private static JObject General(IrNode node) => new JObject
         {
             ["backgroundColor"] = Color(node.Background),
             ["borderColor"] = Color(node.BorderColor),
-            ["borderRadius"] = Round(node.BorderRadius),
-            ["borderWidth"] = Round(node.BorderWidth),
+            ["borderRadius"] = Radius(node.BorderRadius),
+            ["borderWidth"] = BorderWidth(node.BorderWidth),
             ["height"] = Round(node.Height),
             ["locked"] = node.Locked,
             ["visible"] = node.Visible,
@@ -265,17 +347,17 @@ namespace MozaPlugin.UI.DjsonImport
 
         private static JObject BorderStyle(IrBorder b) => new JObject
         {
-            ["allBorders"] = Round(b.IsUniformWidth ? b.Top : 0),
-            ["allCornerRadius"] = Round(b.IsUniformRadius ? b.RadiusTopLeft : 0),
+            ["allBorders"] = BorderWidth(b.IsUniformWidth ? b.Top : 0),
+            ["allCornerRadius"] = Radius(b.IsUniformRadius ? b.RadiusTopLeft : 0),
             ["borderColor"] = Color(b.Color),
-            ["bordersBottom"] = Round(b.Bottom),
-            ["bordersLeft"] = Round(b.Left),
-            ["bordersRight"] = Round(b.Right),
-            ["bordersTop"] = Round(b.Top),
-            ["radiusBottomLeft"] = Round(b.RadiusBottomLeft),
-            ["radiusBottomRight"] = Round(b.RadiusBottomRight),
-            ["radiusTopLeft"] = Round(b.RadiusTopLeft),
-            ["radiusTopRight"] = Round(b.RadiusTopRight),
+            ["bordersBottom"] = BorderWidth(b.Bottom),
+            ["bordersLeft"] = BorderWidth(b.Left),
+            ["bordersRight"] = BorderWidth(b.Right),
+            ["bordersTop"] = BorderWidth(b.Top),
+            ["radiusBottomLeft"] = Radius(b.RadiusBottomLeft),
+            ["radiusBottomRight"] = Radius(b.RadiusBottomRight),
+            ["radiusTopLeft"] = Radius(b.RadiusTopLeft),
+            ["radiusTopRight"] = Radius(b.RadiusTopRight),
         };
 
         private static JObject Text(IrNode node)
@@ -285,12 +367,13 @@ namespace MozaPlugin.UI.DjsonImport
             {
                 ["fontColor"] = Color(t.Color),
                 ["fontFamily"] = t.FontFamily,
-                ["fontSize"] = Round(t.FontSize),
+                ["fontSize"] = FontSize(t.FontSize),
                 ["fontWeight"] = t.FontWeight,
                 ["horizontalAlignment"] = t.HorizontalAlignment,
                 ["paddingBottom"] = Round(t.PaddingBottom),
                 ["paddingLeft"] = Round(t.PaddingLeft),
-                ["paddingRight"] = Round(t.PaddingRight),
+                // It cuts the last column of pixels off a text that ends at the edge.
+                ["paddingRight"] = Round(t.HorizontalAlignment == "AlignRight" ? Math.Max(1, t.PaddingRight) : t.PaddingRight),
                 ["paddingTop"] = Round(t.PaddingTop),
                 ["text"] = t.Text,
                 ["verticalAlignment"] = t.VerticalAlignment,
@@ -310,7 +393,7 @@ namespace MozaPlugin.UI.DjsonImport
         {
             ["backgroundColor"] = Color(node.Background),
             ["borderColor"] = Color(node.Border.Color),
-            ["borderWidth"] = Round(node.Border.Top),
+            ["borderWidth"] = BorderWidth(node.Border.Top),
         };
 
         private static JObject LinearGauge(IrNode node)
@@ -355,7 +438,7 @@ namespace MozaPlugin.UI.DjsonImport
 
         /// <summary>Factory gradients all carry this same handle triple — it is the
         /// editor's default and the renderer expects three entries.</summary>
-        private static JArray DefaultGradientHandles() => new JArray
+        internal static JArray DefaultGradientHandles() => new JArray
         {
             new JObject { ["x"] = 0, ["y"] = 0 },
             new JObject { ["x"] = 1, ["y"] = 0 },

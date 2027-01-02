@@ -1,8 +1,9 @@
 using System;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
+using Azom.Telemetry.Sessions;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Unified, content-aware display watchdog. Replaces the five former
@@ -463,7 +464,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
             if (inGrace) return (false, "");
 
             // Context A — engagement establishment.
-            if (_sender.CatalogCount <= 0)
+            if (!_sender.CatalogAnnounced)
                 return (true, $"no channel catalog past {EngagementGraceMs} ms grace");
 
             // Context C — binding-channel liveness (binding dead under a green
@@ -705,7 +706,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
             // false for the whole session and nothing re-queries — so it is not
             // sufficient evidence of a screenless wheel on its own. The device
             // prober's identity read is the corroborating source, and
-            // MozaPlugin.IsDisplayDetected already fuses both.
+            // AzomPlugin.IsDisplayDetected already fuses both.
             //
             // Bundle TFYW9H33 (W17/CS-Pro, 2026-08-23, "no display"): the 0x87
             // reply arrived at 10:01:41.296, one millisecond after the sender
@@ -714,7 +715,9 @@ namespace MozaPlugin.Telemetry.Lifecycle
             // "DisplayDetected: sender=False probe=True" while the identity
             // block plainly showed "W17 Display" — and this parked a wheel that
             // has a screen, blaming a hardware trait rather than the race.
-            if (MozaPlugin.Instance?.IsDisplayDetected == true) return;
+            // A CM2's sender has the dash's identity as its corroborating source.
+            var plugin = AzomPlugin.Instance;
+            if (plugin?.IsDisplayDetected == true || plugin?.Data?.DashDisplay.Answered == true) return;
             _s09ScreenlessParked = true;
             _sender.Recovery.Park(
                 $"Screenless wheel — no display sub-device after {S09RetryMaxRounds} sess=0x09 rounds; " +
@@ -932,7 +935,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
             // Slot state is authoritative / positive-only and no longer gates the
             // engagement verdict (see EvaluateEngagement Context B); engagement is
             // catalog + configJson establishment.
-            bool engaged = catalog > 0 && state;
+            bool engaged = _sender.CatalogAnnounced && state;
             long nowUtc = DateTime.UtcNow.Ticks;
             long s01 = Interlocked.Read(ref _session01LastInboundUtcTicks);
             long s02 = Interlocked.Read(ref _session02LastInboundUtcTicks);
@@ -969,18 +972,7 @@ namespace MozaPlugin.Telemetry.Lifecycle
         /// </summary>
         public void SendConfigJsonOpenRequest(byte port, ushort seq)
         {
-            var frame = new byte[]
-            {
-                MozaProtocol.MessageStart, 0x0A,
-                MozaProtocol.TelemetrySendGroup, _sender.TargetDeviceId,
-                0x7C, 0x1E, 0x6C, 0x80,
-                (byte)(seq & 0xFF), (byte)(seq >> 8),
-                port, 0x00,
-                0xFE, 0x01,
-                0x00
-            };
-            frame[14] = MozaProtocol.CalculateWireChecksum(frame);
-            _sender.SendRawFrame(frame);
+            _sender.SendRawFrame(SessionFrames.ConfigJsonOpenRequest(_sender.TargetDeviceId, port, seq));
         }
     }
 }

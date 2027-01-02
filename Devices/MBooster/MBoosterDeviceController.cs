@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Protocol;
+using Azom.Protocol;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// Owns the lifecycle of one Moza mBooster Pedals unit on its own COM port:
@@ -21,7 +21,7 @@ namespace MozaPlugin.Devices.MBooster
     ///
     /// Reference: <c>docs/MozamBooster — Protocol Note.md</c>.
     /// </summary>
-    public sealed class MBoosterDeviceController : IDisposable
+    public sealed class MBoosterDeviceController : IPeripheralLane
     {
         private readonly MozaSerialConnection _connection;
         // One effect worker per possible HID axis slot (0/1/2). Each resolves
@@ -133,6 +133,9 @@ namespace MozaPlugin.Devices.MBooster
         /// <summary>Bumped whenever the channel→axis map changes.</summary>
         public int RoleMapVersion => Volatile.Read(ref _roleMapVersion);
         private string _lastSlotAxisLogged = "0,1,2";
+        private string _lastChannelAxes = "";
+        /// <summary>HID axis of each channel by the unit's own roles; null until <see cref="DeviceRolesKnown"/>.</summary>
+        public int[]? ChannelAxes => DeviceRolesKnown ? (int[])_slotAxis.Clone() : null;
 
         // Which pedals the device reports physically connected, indexed by HID
         // axis (0 = throttle/Rx, 1 = brake/Ry, 2 = clutch/Rz). From the
@@ -201,13 +204,14 @@ namespace MozaPlugin.Devices.MBooster
         // ===== Which physical unit each role lives on, from the host heartbeat =====
         // The host's group-0x0E heartbeat names the pedals it reaches over the
         // chain link — "<Role> Mean Loss Rate / Max Loss Rate / Max Recv Gap" —
-        // and prints "<T|B|C>-PD:[min …]" with min 65535 for any role that is
-        // not physically on it (absent or chained). A passive pedal wired to
-        // the host produces neither (bundles ARE6993X, J5PSSQG8, NWS6EY7X,
-        // A6N521CS); every genuine chain shows both (KG143GNC, 34JAASN5,
-        // C3SFMXWB). Accumulated per block — header "Active pedal heartbeat
-        // log", committed on "Log the end" or the next header — so a
-        // re-plugged chain is re-learned within one heartbeat.
+        // and prints "<T|B|C>-PD:[min …]" with min 65535 for an active role
+        // that is not physically on it (absent or chained); every genuine chain
+        // shows both (KG143GNC, 34JAASN5, C3SFMXWB). A passive pedal wired to
+        // the host gets no link statistics and a real min (ARE6993X, A6N521CS)
+        // or 65535 (W0BCF2XF, VFS6EMWG), so only link statistics place it.
+        // Accumulated per block — header "Active pedal heartbeat log",
+        // committed on "Log the end" or the next header — so a re-plugged chain
+        // is re-learned within one heartbeat.
         public const byte LocalityUnknown = 0, LocalityHost = 1, LocalityRemote = 2;
         private readonly bool[] _blockRemote = new bool[3];
         private readonly double[] _blockLocalMin = { double.NaN, double.NaN, double.NaN };
@@ -410,6 +414,38 @@ namespace MozaPlugin.Devices.MBooster
         /// roles, no effects", never as axis-order defaults.</summary>
         public MBoosterDeviceSettings? CurrentSettings => SettingsReady ? _settingsLookup() : null;
 
+        internal Func<string, MBoosterLoadCellPreference?>? LoadCellLookup { get; set; }
+
+        internal string? LoadCellSerial(byte dev)
+        {
+            if (dev == HostDeviceId) return string.IsNullOrWhiteSpace(Serial) ? null : Serial;
+            lock (_unitIdentity)
+                return _unitIdentity.TryGetValue(dev, out var parts) &&
+                    !string.IsNullOrEmpty(parts[0]) && !string.IsNullOrEmpty(parts[1])
+                    ? parts[0] + parts[1] : null;
+        }
+
+        internal float ThresholdKg(IMBoosterPedalConfig? cfg, MBoosterRole role, byte dev)
+        {
+            if (cfg == null || role != MBoosterRole.Brake || cfg.MaxThresholdKg <= 0)
+                return cfg?.MaxThresholdKg ?? -1;
+            return MBoosterLoadCell.DeviceKg(cfg, role, LoadCellPreference(dev));
+        }
+
+        private MBoosterLoadCellPreference? LoadCellPreference(byte dev)
+        {
+            var serial = LoadCellSerial(dev);
+            return serial == null ? null : LoadCellLookup?.Invoke(serial);
+        }
+
+        /// <summary>Device kg per nominal kg of Max Threshold; 1 without compensation.</summary>
+        internal double ThresholdFactor(MBoosterRole role, byte dev) =>
+            role == MBoosterRole.Brake ? MBoosterLoadCell.Factor(role, LoadCellPreference(dev)) : 1;
+
+        /// <summary><see cref="UnfadedThresholdKg"/> in the units a profile stores.</summary>
+        internal float NominalThresholdKg(MBoosterRole role, byte dev) =>
+            MBoosterLoadCell.NominalKg(UnfadedThresholdKg(dev), ThresholdFactor(role, dev));
+
         /// <summary>The settings gate just opened — rebuild the role map, whose
         /// single-pedal branch reads the role from the settings.</summary>
         public void OnSettingsResolved() => RecomputeChainRoleMap();
@@ -454,6 +490,12 @@ namespace MozaPlugin.Devices.MBooster
         /// persists it as the next controller's <see cref="SeedAxisTypes"/>.
         /// </summary>
         public event Action<byte[]>? AxisTypesResolved;
+
+        /// <summary>
+        /// Fired when the unit's own pedal roles are known, and on change: the HID
+        /// axis of each channel [T,B,C]. The plugin persists it for the Profiles tab.
+        /// </summary>
+        public event Action<int[]>? ChannelAxesResolved;
 
         /// <summary>
         /// Fired when the active/passive pedal-type diagnostic settles (or
@@ -1509,6 +1551,61 @@ namespace MozaPlugin.Devices.MBooster
         // Well below the profile's resolution, above float round-trip noise.
         private const float FloatRegisterTolerance = 0.01f;
 
+        // Latest live load-cell force per unit (N) and when it arrived
+        // (Stopwatch ticks). Guarded by _statusLock.
+        private readonly Dictionary<byte, (float Newtons, long Ticks)> _pressureWeight =
+            new Dictionary<byte, (float, long)>();
+
+        private const string PressureWeightName = "mbooster-pressure-weight";
+
+        private readonly MBoosterPedalTheta _pedalTheta = new MBoosterPedalTheta();
+
+        // The host can report zero for a pedal connected to a chained unit.
+        // Address the same physical unit as the pressure read.
+        internal void RequestPedalTheta(byte device, MBoosterRole role)
+        {
+            string? command = MBoosterPedalTheta.Command(role);
+            if (command != null) SendRead(command, device);
+        }
+
+        internal int PedalThetaRaw(byte device, MBoosterRole role, TimeSpan maxAge) =>
+            _pedalTheta.Read(device, role, maxAge);
+
+        private void StorePressureWeight(byte device, in ParsedResponse r)
+        {
+            if (r.Name != PressureWeightName || !(r.FloatValue is float n) || float.IsNaN(n) || float.IsInfinity(n)) return;
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            lock (_statusLock) _pressureWeight[device] = (n, now);
+        }
+
+        /// <summary>Ask <paramref name="device"/> for its live load-cell force
+        /// (Pit House's <c>pressure_weight</c>); see <see cref="PressureWeightN"/>.</summary>
+        public bool RequestPressureWeight(byte device) => SendRead(PressureWeightName, device);
+
+        internal (float Newtons, long Ticks) LastPressureWeight(byte device)
+        {
+            lock (_statusLock)
+                return _pressureWeight.TryGetValue(device, out var sample) ? sample : (float.NaN, 0L);
+        }
+
+        /// <summary>The live load-cell force <paramref name="device"/> last
+        /// reported, in N; NaN when nothing arrived within
+        /// <paramref name="maxAge"/>.</summary>
+        public float PressureWeightN(byte device, TimeSpan maxAge)
+        {
+            var v = LastPressureWeight(device);
+            double age = (System.Diagnostics.Stopwatch.GetTimestamp() - v.Ticks) / (double)System.Diagnostics.Stopwatch.Frequency;
+            return age <= maxAge.TotalSeconds ? v.Newtons : float.NaN;
+        }
+
+        private readonly Dictionary<byte, (float Value, long Ticks)> _ratioSamples =
+            new Dictionary<byte, (float, long)>();
+
+        internal (float Value, long Ticks) LastSensorRatio(byte device)
+        {
+            lock (_statusLock) return _ratioSamples.TryGetValue(device, out var value) ? value : (-1f, 0L);
+        }
+
         private void StoreOutputRegister(byte device, in ParsedResponse r)
         {
             if (!IsOutputRegister(r.Name)) return;
@@ -1517,6 +1614,8 @@ namespace MozaPlugin.Devices.MBooster
             {
                 _outputRegs[key] = RegisterValue(r);
                 if (r.FloatValue is float f) _outputFloatRegs[key] = f;
+                if (r.Name == LoadCellRatioRecovery.Register && r.FloatValue is float ratio)
+                    _ratioSamples[device] = (ratio, System.Diagnostics.Stopwatch.GetTimestamp());
             }
         }
 
@@ -1853,6 +1952,10 @@ namespace MozaPlugin.Devices.MBooster
             // carries it (same rationale as HardwareApplier's own flush teardown).
             try { StopCalibFlushTimer(flush: false); } catch { }
             lock (_calibLock) _deviceCalib.Clear();
+            // A different physical pedal may occupy a chain slot after
+            // reconnect. Do not combine cached and freshly read serial halves.
+            lock (_unitIdentity) { _unitIdentity.Clear(); _unitFirmware.Clear(); }
+            _serialPartA = _serialPartB = "";
             // Re-probe proven chained ids on the next connect — their answers
             // are what the role map needs, and _deviceCalib was just cleared.
             // The discovered set itself is kept: it identifies this rig's
@@ -1865,7 +1968,8 @@ namespace MozaPlugin.Devices.MBooster
             lock (_statusLock) _statusRegs.Clear();
             // Register values describe a live unit; a stale one would let the
             // next apply skip a write the reconnected unit needs.
-            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); }
+            lock (_statusLock) { _outputRegs.Clear(); _outputFloatRegs.Clear(); _pressureWeight.Clear(); _ratioSamples.Clear(); }
+            _pedalTheta.Clear();
             // The next connect-time apply resends every feel-curve X.
             lock (_lastFeel) _lastFeel.Clear();
             lock (_lastSegDamp) { _lastSegDamp.Clear(); _plainDampingLatest.Clear(); }
@@ -1915,17 +2019,24 @@ namespace MozaPlugin.Devices.MBooster
                 var probe = MozaResponseParser.Parse(data, busHint: "mbooster");
                 if (probe.HasValue && probe.Value.Name != null)
                 {
+                    if (data[0] == 0xa5 && (probe.Value.Name == MBoosterPedalTheta.Throttle ||
+                        probe.Value.Name == MBoosterPedalTheta.Brake))
+                    {
+                        _pedalTheta.Store(probe.Value);
+                        return; // High-rate position samples do not belong in the chain probe log.
+                    }
                     StoreCalib((byte)unswapped, probe.Value.Name, probe.Value.IntValue);
                     // A calibration routine driving a CHAINED pedal reads its
                     // motor-locate status back through this branch, not the
                     // host arm below.
                     StoreStatusRegister((byte)unswapped, probe.Value.Name, probe.Value.IntValue);
                     StoreOutputRegister((byte)unswapped, probe.Value);
+                    StorePressureWeight((byte)unswapped, probe.Value);
                     StoreUnitIdentity((byte)unswapped, probe.Value.Name, probe.Value.ArrayValue);
                 }
                 // Log each distinct READ response once; write-echoes change with
-                // every slider tick and would exhaust the cap.
-                if (data[0] == 0xa4) return;
+                // every slider tick and would exhaust the cap, as would the live force.
+                if (data[0] == 0xa4 || probe?.Name == PressureWeightName) return;
                 string hex = ToHex(data);
                 bool isNew;
                 // Wire-derived key: cap so a response carrying a changing value can't
@@ -1994,7 +2105,17 @@ namespace MozaPlugin.Devices.MBooster
                     }
                     break;
                 case "mbooster-device-type":
+                    StoreUnitFirmware(HostDeviceId, r.ArrayValue);
                     MozaLog.Debug($"[AZOM/mBooster] {ShortIdentity(Identity)} device-type=[{ToHex(r.ArrayValue)}]");
+                    break;
+                case MBoosterPedalTheta.Throttle:
+                case MBoosterPedalTheta.Brake:
+                    if (data[0] == 0xa5 && data[1] == _swappedHostId) _pedalTheta.Store(r);
+                    break;
+                case PressureWeightName:
+                    // Polled every 80 ms while shown: no per-read log.
+                    StorePressureWeight(HostDeviceId, r);
+                    StoreStatusRegister(HostDeviceId, r.Name, r.IntValue);
                     break;
                 default:
                     // Calibration read-backs — log at Debug so the bundle shows what
@@ -2265,12 +2386,14 @@ namespace MozaPlugin.Devices.MBooster
             if (!_blockOpen) return;
             _blockOpen = false;
             var connected = _slotConnected;
+            var slotTypes = _slotTypes;
             var loc = new byte[3];
             bool any = false;
             for (int r = 0; r < 3; r++)
             {
                 if (connected != null && (r >= connected.Length || !connected[r])) continue;
                 if (_blockRemote[r]) loc[r] = LocalityRemote;
+                else if (slotTypes != null && r < slotTypes.Length && slotTypes[r] == 2) loc[r] = LocalityHost;
                 else if (!double.IsNaN(_blockLocalMin[r]))
                     loc[r] = _blockLocalMin[r] >= LocalMinSentinel ? LocalityRemote : LocalityHost;
                 if (loc[r] != LocalityUnknown) any = true;
@@ -2371,6 +2494,12 @@ namespace MozaPlugin.Devices.MBooster
             _roleLocality = ToAxes(_slotLocality, map);
 
             string sig = string.Join(",", map);
+            if (DeviceRolesKnown && sig != _lastChannelAxes)
+            {
+                _lastChannelAxes = sig;
+                try { ChannelAxesResolved?.Invoke((int[])map.Clone()); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] ChannelAxesResolved handler: {ex.Message}"); }
+            }
             if (sig == _lastSlotAxisLogged) return;
             _lastSlotAxisLogged = sig;
             Interlocked.Increment(ref _roleMapVersion);
@@ -2651,11 +2780,14 @@ namespace MozaPlugin.Devices.MBooster
         /// <paramref name="device"/> selects WHICH mBooster unit on a chain (0x12
         /// host / 0x1d / 0x1e) — used to target a chained unit's own load cell.
         /// Omitted = this lane's host sub-device.</summary>
-        public bool SendFloatWrite(string commandName, float value, byte? device = null)
+        public bool SendFloatWrite(string commandName, float value, byte? device = null) =>
+            SendFloatWrite(commandName, value, device, force: false);
+
+        internal bool SendFloatWrite(string commandName, float value, byte? device, bool force)
         {
             if (!_connection.IsConnected) return false;
             byte dev = device ?? HostDeviceId;
-            if (UnitHoldsFloat(dev, commandName, value)) return true;
+            if (!force && UnitHoldsFloat(dev, commandName, value)) return true;
             var cmd = MozaCommandDatabase.Get(commandName);
             if (cmd == null) return false;
             var msg = cmd.BuildWriteFloat(dev, value);
@@ -2686,8 +2818,8 @@ namespace MozaPlugin.Devices.MBooster
         /// (0-100%, null/wrong-length = use the default Linear shape) — Y is
         /// a percentage of the Deadzone-Max Force span, X of the fixed
         /// 0-200kg full scale (the two axes are NOT interchangeable — see
-        /// <see cref="MozaMBoosterRegistry.ComputeFeelCurveY"/> and
-        /// <see cref="MozaMBoosterRegistry.ComputeFeelCurveX"/>).
+        /// <see cref="MBoosterCurveMath.ComputeFeelCurveY"/> and
+        /// <see cref="MBoosterCurveMath.ComputeFeelCurveX"/>).
         /// <paramref name="inputCurveEndY"/> is the last point's Y, same span
         /// (-1 = 100%); it, not Max Force itself, is what 0x0E carries.
         /// </summary>
@@ -2747,14 +2879,14 @@ namespace MozaPlugin.Devices.MBooster
 
             public FeelCurveRaw(double deadzoneKg, double maxForceKg, float[]? inputCurveY, float[]? inputCurveX, float inputCurveEndY)
             {
-                var midX = MozaMBoosterRegistry.ComputeFeelCurveX(inputCurveX);
-                var midY = MozaMBoosterRegistry.ComputeFeelCurveY(deadzoneKg, maxForceKg, inputCurveY);
+                var midX = MBoosterCurveMath.ComputeFeelCurveX(inputCurveX);
+                var midY = MBoosterCurveMath.ComputeFeelCurveY(deadzoneKg, maxForceKg, inputCurveY);
                 X = new int[midX.Length];
                 Y = new int[midY.Length];
                 for (int i = 0; i < midX.Length; i++) X[i] = MozaMBoosterProtocol.EncodeThresholdKg(midX[i]);
                 for (int i = 0; i < midY.Length; i++) Y[i] = MozaMBoosterProtocol.EncodeThresholdKg(midY[i]);
                 End = MozaMBoosterProtocol.EncodeThresholdKg(
-                    MozaMBoosterRegistry.ComputeFeelCurveEndY(deadzoneKg, maxForceKg, inputCurveEndY));
+                    MBoosterCurveMath.ComputeFeelCurveEndY(deadzoneKg, maxForceKg, inputCurveEndY));
                 Deadzone = MozaMBoosterProtocol.EncodeThresholdKg(deadzoneKg);
             }
 
@@ -2789,7 +2921,7 @@ namespace MozaPlugin.Devices.MBooster
         // HardwareApplier.QueueWheelCfgWrite uses for the wheel's own
         // flash-backed writes, minus its change cache.
         //
-        // The connect-time apply (MozaPlugin.ApplyMBoosterToHardware) deliberately
+        // The connect-time apply (AzomPlugin.ApplyMBoosterToHardware) deliberately
         // does NOT go through this — it fires once and must not be deferred.
         private const double CalibFlushDelayMs = 400.0;
         private readonly Dictionary<string, Action> _pendingCalibWrites =
@@ -2821,6 +2953,15 @@ namespace MozaPlugin.Devices.MBooster
                 _calibFlushTimer.Stop();
                 _calibFlushTimer.Start();
             }
+        }
+
+        /// <summary>The <see cref="QueueCalibWrite"/> key of a unit's feel curve.</summary>
+        internal static string FeelCurveWriteKey(byte device) => $"{device:x2}:feel-curve";
+
+        /// <summary>A write under <paramref name="key"/> is still parked.</summary>
+        internal bool IsCalibWritePending(string key)
+        {
+            lock (_pendingCalibLock) return _pendingCalibWrites.ContainsKey(key);
         }
 
         private void FlushPendingCalibWrites()
@@ -2964,8 +3105,25 @@ namespace MozaPlugin.Devices.MBooster
         // stay the host's.
         private readonly Dictionary<byte, string[]> _unitIdentity = new Dictionary<byte, string[]>();
 
+        // Each unit's group-0x04 reply, the host's included; under _unitIdentity's lock.
+        private readonly Dictionary<byte, byte[]> _unitFirmware = new Dictionary<byte, byte[]>();
+
+        private void StoreUnitFirmware(byte dev, byte[]? bytes)
+        {
+            if (bytes == null || bytes.Length < 4) return;
+            lock (_unitIdentity) _unitFirmware[dev] = (byte[])bytes.Clone();
+        }
+
+        /// <summary>A unit's firmware version; "unknown" until it reports one.</summary>
+        public string FirmwareVersionText(byte dev)
+        {
+            lock (_unitIdentity)
+                return MozaData.FormatFwVersion(_unitFirmware.TryGetValue(dev, out var v) ? v : null);
+        }
+
         private void StoreUnitIdentity(byte dev, string name, byte[]? bytes)
         {
+            if (name == "mbooster-device-type") StoreUnitFirmware(dev, bytes);
             int idx = name == "mbooster-serial-a" ? 0 : name == "mbooster-serial-b" ? 1 : name == "mbooster-model-name" ? 2 : -1;
             if (idx < 0) return;
             string text = MozaData.ParseNullTerminatedString(bytes ?? Array.Empty<byte>());
@@ -2997,12 +3155,21 @@ namespace MozaPlugin.Devices.MBooster
             return list;
         }
 
-        /// <summary>Every unit on this lane for the diagnostics dump: the host
-        /// first, then each chained id that answered or identified itself.
-        /// Serial is null until both halves are in.</summary>
-        public List<(byte dev, string? serial, string? model, bool answered)> ChainUnits()
+        /// <summary>Every unit on this lane: the host first, then each chained id
+        /// that answered or identified itself, then each pedal the host
+        /// heartbeat reaches over the chain link that no such unit holds yet
+        /// (dev 0). Axis is the pedal the unit holds, -1 until placed. Serial is
+        /// null until both halves are in.</summary>
+        public List<(byte dev, int axis, string? serial, string? model, bool answered)> ChainUnits()
         {
-            var list = new List<(byte, string?, string?, bool)> { (HostDeviceId, Serial, ModelName, Detected) };
+            var map = _roleToDevice;
+            int hostAxis = AxisOnUnit(map, HostDeviceId);
+            // A lone motor pedal is the host's own before any map exists.
+            var types = _axisTypes;
+            if (hostAxis < 0 && types != null && ActiveAxisCount == 1)
+                hostAxis = Array.IndexOf(types, (byte)1);
+            var list = new List<(byte, int, string?, string?, bool)> { (HostDeviceId, hostAxis, Serial, ModelName, Detected) };
+            var placed = new HashSet<int> { hostAxis };
             var ids = new SortedSet<byte>(AnsweredChainIds());
             lock (_unitIdentity) foreach (var d in _unitIdentity.Keys) ids.Add(d);
             foreach (var dev in ids)
@@ -3012,9 +3179,26 @@ namespace MozaPlugin.Devices.MBooster
                 lock (_unitIdentity)
                     if (_unitIdentity.TryGetValue(dev, out var p)) { a = p[0]; b = p[1]; model = p[2]; }
                 string? serial = !string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b) ? a + b : null;
-                list.Add((dev, serial, model, DeviceHasAnswered(dev)));
+                int axis = AxisOnUnit(map, dev);
+                placed.Add(axis);
+                list.Add((dev, axis, serial, model, DeviceHasAnswered(dev)));
             }
+            var loc = _roleLocality;
+            var connected = _connectedAxes;
+            if (loc != null)
+                for (int axis = 0; axis < loc.Length; axis++)
+                    if (loc[axis] == LocalityRemote && !placed.Contains(axis)
+                        && (connected == null || (axis < connected.Length && connected[axis])))
+                        list.Add((0, axis, null, null, false));
             return list;
+        }
+
+        private static int AxisOnUnit(Dictionary<int, byte>? map, byte dev)
+        {
+            if (map != null)
+                foreach (var kv in map)
+                    if (kv.Value == dev) return kv.Key;
+            return -1;
         }
 
         /// <summary>Chained mBooster ids this ROUTED lane has proven and may
@@ -3142,7 +3326,7 @@ namespace MozaPlugin.Devices.MBooster
             // motor device (host 0x12 until the map resolves — the first burst
             // is what discovers it), so a chained pedal's read reflects THAT
             // pedal's real values rather than the host's defaults. Mirrors the
-            // writes (see MozaPlugin.ApplyMBoosterToHardware).
+            // writes (see AzomPlugin.ApplyMBoosterToHardware).
             ReadRoleCalibration("throttle", 0);
             ReadRoleCalibration("brake", 1);
             ReadRoleCalibration("clutch", 2);
@@ -3200,7 +3384,7 @@ namespace MozaPlugin.Devices.MBooster
             "mbooster-status-21",
             "mbooster-status-22",
             "mbooster-status-23",
-            "mbooster-status-24",
+            PressureWeightName,
         };
 
         /// <summary>Fire a disable frame for every effect wire id; called on
@@ -3324,11 +3508,10 @@ namespace MozaPlugin.Devices.MBooster
         public void SetThresholdTestActive(bool on, int pedalIndex = 0) =>
             SetTestActive(MBoosterTestEffect.Threshold, on, pedalIndex);
 
-        /// <summary>Turn Bite Point's (Clutch-only) sustained test toggle on/off for
-        /// pedal <paramref name="pedalIndex"/> — same live-tracking and always-allow-off
-        /// semantics as SetThresholdTestActive.</summary>
-        public void SetBitePointTestActive(bool on, int pedalIndex = 0) =>
-            SetTestActive(MBoosterTestEffect.BitePoint, on, pedalIndex);
+        /// <summary>Turn the Pedal Feel segment effects' (Clutch-only) sustained test
+        /// toggle on/off for pedal <paramref name="pedalIndex"/>.</summary>
+        public void SetSegmentTestActive(bool on, int pedalIndex = 0) =>
+            SetTestActive(MBoosterTestEffect.SegmentEffects, on, pedalIndex);
 
         /// <summary>
         /// Forces Travel End and Max Threshold to their full-fade values
@@ -3500,9 +3683,10 @@ namespace MozaPlugin.Devices.MBooster
                     changed = true;
                     continue;
                 }
-                var cfg = SingletonOwnerConfig(dev);
+                var cfg = SingletonOwnerConfig(dev, out var ownerRole);
                 float restoreMm = (cfg?.TravelEndMm ?? -1) >= 0 ? cfg!.TravelEndMm : o.BaseTravelEndMm;
-                float restoreKg = (cfg?.MaxThresholdKg ?? -1) >= 0 ? cfg!.MaxThresholdKg : o.BaseThresholdKg;
+                float configuredKg = ThresholdKg(cfg, ownerRole, dev);
+                float restoreKg = configuredKg >= 0 ? configuredKg : o.BaseThresholdKg;
                 bool travelPending = o.TravelEndMm >= 0 && !ResolveBrakeFadeLeftover(dev, "mbooster-brake-travel-end",
                     MozaMBoosterProtocol.EncodeTravelMm(o.TravelEndMm),
                     restoreMm >= 0 ? MozaMBoosterProtocol.EncodeTravelMm(restoreMm) : -1, timedOut);
@@ -3559,8 +3743,9 @@ namespace MozaPlugin.Devices.MBooster
         /// <summary>The config of the pedal that owns <paramref name="dev"/>'s
         /// brake-named singleton registers (Travel, Max Threshold), as the
         /// connect apply addresses them; null when none does yet.</summary>
-        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev)
+        private IMBoosterPedalConfig? SingletonOwnerConfig(byte dev, out MBoosterRole ownerRole)
         {
+            ownerRole = MBoosterRole.Disabled;
             var s = CurrentSettings;
             if (s == null) return null;
             var connected = _connectedAxes;
@@ -3569,6 +3754,7 @@ namespace MozaPlugin.Devices.MBooster
             {
                 if (connected != null && (axis >= connected.Length || !connected[axis])) continue;
                 if (!OwnsSingletonRegisters(axis) || !TryCalibDeviceForAxis(axis, out byte d) || d != dev) continue;
+                ownerRole = AxisRole(axis, s);
                 return MozaMBoosterRegistry.PeekPedalConfig(s, axis, sole);
             }
             return null;

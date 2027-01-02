@@ -24,7 +24,10 @@ The CM2 (USB PID `0x0025`) connects in one of two topologies:
   model `S09 Display` (HW/SW `RS21-W08`, device type `01-02-08-06`).
 - **The CM2 is driven by the group-`0x43` telemetry session pipeline** — tier
   definitions on session `0x01`, value frames on session `0x02`, routed by
-  FlagByte. It acks host session opens with `fc:00` on sessions `0x01`/`0x02`.
+  FlagByte. It acks host session opens with `fc:00` on sessions `0x01`/`0x02`,
+  and acks every host data chunk there with a seq-bearing `fc:00` within ~6-12 ms
+  (`cm2.pcapng`, `cm2(1).pcapng`, base-bridged at `0x14`), so the plugin
+  retransmit-tracks CM2 chunks like the wheel's.
   For a base-bridged CM2 the whole pipeline targets dev `0x14`; PitHouse runs the
   session + value stream there and `0x14` answers with b2h session chunks
   (`cm2.pcapng` 2026-06-08).
@@ -78,7 +81,7 @@ bitmask  7E 0A   32 14 14 00 <active u32 LE> <window u32 LE> <csum> (~2.4 Hz)
   outside the window — driven by colour presence alone (no flag-lit capture on this
   firmware yet, so flag on/off semantics are unconfirmed).
 
-Plugin handling: `MozaPlugin.Cm2NewLedFirmware` (persisted) is set by
+Plugin handling: `AzomPlugin.Cm2NewLedFirmware` (persisted) is set by
 `DetectCm2LedFirmwareEra` from the heartbeat vocabulary (bidirectional, so a
 downgrade recovers). `MozaDashLedDeviceManager.DisplayNewEra` emits the group-`0x32`
 path via `cm2-live-colors` / `cm2-live-bitmask`; the legacy path is unchanged.
@@ -125,12 +128,18 @@ Decoded from `FSR1_CM1.pcapng` (PitHouse driving an FSR1 wheel + CM1 dash) via
 **Frame layout**
 
 ```
-7E <6N> 35 14  [ <keyHi><keyLo> <float32 BE> ] * N   <csum>
+7E <6N> 35 14  [ <keyHi><keyLo> <value BE32> ] * N   <csum>
 ```
 
 - Each record is **6 bytes**: a 16-bit field key (wire order `keyHi keyLo`) + a
-  **big-endian IEEE-754 float32** value. The high key byte clusters `0xDA`/`0xF5`/`0xD9`
-  but is **part of the key, not a type tag** — every value is a BE float32.
+  **big-endian 32-bit** value: IEEE-754 float32, or **int32** for the channels
+  `Data/Telemetry.json` types `int`/`bool`. The high key byte clusters `0xDA`/`0xF5`/`0xD9`
+  but is **part of the key, not a type tag**.
+- **int32 keys:** `f530` mph, `f531` km/h, `f533` RPM, `f534` max RPM, `f535` gear (−1 = R),
+  `f537` position, `f538` car count, `f53b` fuel %, `da67` engine on — all seen as small
+  integers in the capture, and the two speeds agree with the float `f532` m/s. `d9e2` DRS,
+  `da68`/`da69` blinkers, `f536` lap and `f562` lap count were always 0 there; they are int32
+  by catalog type only.
 - The full flat field set (67 keys, e.g. `0xf54d`, `0xdaa1`) streams **round-robin,
   10 records per frame**, cycling continuously (~80 Hz frame rate; ~14-20 Hz per field).
   The same set streams regardless of which dashboard is selected — a switch only changes
@@ -141,13 +150,12 @@ Decoded from `FSR1_CM1.pcapng` (PitHouse driving an FSR1 wheel + CM1 dash) via
   the session / slow-changing fields: track & air temp, fuel (remaining / range) + oil
   pressure, current lap, position, car count, last & best lap time, fuel %. The two key sets
   are **disjoint** (a key is on exactly one lane). The plugin mirrors this split (`Cm1FieldDef.Slow`).
-- Checksum is the standard wire checksum (`MozaProtocol.CalculateWireChecksum`). Encoding
-  proven byte-exact: 37319/37319 captured `0x35` frames reproduce under BE-float32 + that
-  checksum.
+- Checksum is the standard wire checksum (`MozaProtocol.CalculateWireChecksum`).
 
-**Why big-endian float32:** in the capture's driving window (car moving, ~t260s+) the
-values resolve to clean physical quantities only under BE-float — per-wheel quads at
-~25 (pressure), ~50/~120 (temps), pedals at 0..1. Little-endian int/float yield garbage.
+**Telling the types apart:** in the capture's driving window (car moving, ~t260s+) the
+float keys resolve to clean physical quantities — per-wheel quads at ~25 (pressure),
+~50/~120 (temps), pedals at 0..1. An int32 key read as float shows as ~0 (a denormal), or NaN
+for reverse gear.
 With the car parked (start of the capture) almost everything sits at 0, which is why a
 **driving** capture is required to confirm encoding and to map fields.
 
@@ -219,7 +227,9 @@ on dev `0x41`:
 [INFO]param_manage.c:344 Table 7, Param 6 Written: N
 ```
 
-so the plugin follows dash-initiated (button) switches with the FSR1 regex. The CM2 emits a
+so the plugin follows dash-initiated (button) switches with the FSR1 regex. Each select is an
+EEPROM write, so as on the FSR1 the plugin skips a pick of the page the dash is already on and
+sends at most one select per second (the latest pick wins). The CM2 emits a
 byte-identical line (`param_manage.c:340`; on the indicator firmware Param 6 is its
 indicator mode and Param 8 its brightness, both written by the plugin's meter config), so
 the plugin routes this log by `DashIsCm1` — a mis-latched CM2 would otherwise drive the CM1
@@ -233,45 +243,47 @@ wire**. Every key thus maps to its SimHub property via `Data/Telemetry.json` (MO
 channel catalog); the mapping is confirmed for all 67 observed keys and every one is
 user-overridable via the dash page's channel mapper.
 
-Values are raw physical quantities as BE-float32 — no bit-packing / bias artifacts (the
+Values are raw physical quantities — no bit-packing / bias artifacts (the
 FSR1's `+300` / `×1000` do **not** apply here). Groups:
 
 - **Per-wheel quads** — tyre temps (base FL/FR/RL/RR plus inner/middle/outer variants),
   tyre pressures, and brake temps. Each temperature also appears as a **°F unit-variant
-  key** (`&unit=F`), for which the plugin sends °C→°F (`Scale 1.8, Bias 32`).
+  key** (`&unit=F`), for which the plugin sends °C→°F (`Scale 1.8, Bias 32`). The °F key is
+  the °C key + `0x64`: tyres `f53d..f54c` → `f5a1..f5b0`, brakes `da3d..da40` → `daa1..daa4`,
+  track/air `da41/da42` → `daa5/daa6`. The outer/inner tyre keys were 0 °C / 32 °F throughout
+  the capture, so only their offset and position identify them.
 - **Scalars** — speeds (mph / km/h / m/s), RPM + max RPM, gear, pedals (throttle / brake /
-  clutch, 0..1), current lap / position / car-count / lap-count, lap times
+  clutch, 0..1 — the plugin scales SimHub's 0..100 by 0.01), current lap / position / car-count / lap-count, lap times
   (current / last / best / estimated), fuel (% / range / remaining), ERS / ABS / TC levels,
-  L/R blinkers, engine-enabled, oil pressure, track / air temp, odometers, front ARB.
-- Two keys have no generic SimHub channel (a track-name string, a kPa-unit pressure) and
-  ship unmapped for the user to assign.
-
-Earlier drafts shipped this as a flat catalog of range-guessed labels with blank default
-mappings; that guesswork was wrong on several fields (e.g. the brake-temp quad had been
-read as "speed", and the constant-`32.0` fields are real odometer / temperature-aggregate
-channels that simply read 0 in a parked capture).
+  L/R blinkers, engine-enabled, oil pressure, track / air temp.
 
 **Plugin handling**
 
 - `Telemetry/Display/Cm1DashboardCatalog.cs` — flat field set (keys + labels + SimHub channel +
-  per-field Scale/Bias for °F unit-variants).
-- `Telemetry/Display/Cm1DisplayEmitter.cs` — frame/handshake/switch builders (BE-float32).
+  per-field type and Scale/Bias).
+- `Telemetry/Display/Cm1DisplayEmitter.cs` — frame/handshake/switch builders.
 - `Telemetry/Display/Cm1DisplayDriver.cs` — standalone ~50 ms driver on the wheelbase connection,
   dash-lane stream slots 18-28 (disjoint from the wheel lane 0-8), so it runs concurrently
   with an FSR1/tier-def wheel screen.
 - **Discriminator** (`DualDisplayCoordinator.TickCm1Discriminator`, ~5 s poll): a bus-bridged
-  dash first gets the tier-def `_cm2Sender` with its engagement watchdog **suppressed**
-  (`TelemetrySender.SuppressDisplayWatchdog`). Classification is positive-evidence only:
+  dash is probed before any session is opened to it: the CM2 sender and the CM2 device
+  definition are held back for up to 16 s, while the display identity and the param register
+  are asked for. A display identity reply ends the hold at once and starts the CM2 lane; a
+  `0x8E` reply with no identity reply latches CM1 after 4 s. With neither, the dash gets the
+  CM2 definition and the tier-def `_cm2Sender` with its engagement watchdog **suppressed**
+  (`TelemetrySender.SuppressDisplayWatchdog`), and probing continues once that is active.
+  Classification is positive-evidence only:
   - **CM2 evidence** (sticky for the dash's presence cycle): display identity at `0x14`
     matching a known CM2 model (`S09 Display`), a `7c:23` catalog advertisement from
     `0x41`, or a parsed catalog. Any of these vetoes CM1 probing/latching and clears the
     watchdog suppress. Session `fc:00` acks are recorded for diagnostics only — a CM1
     acking a session open is unverified, so they must not veto.
   - **CM1 evidence**: a `0x8E` reply from `0x41` within 1.5 s of the plugin's own
-    `0E 14 00 00 01` probe, in the documented shape (register echoed + u32). After a 5 s
-    settle the dash is latched CM1 (`DashIsCm1`, session-only, never persisted): the CM1
-    `device.json` is deployed, the speculative CM2 one removed, the tier-def sender torn
-    down and the CM1 driver started.
+    `0E 14 00 00 01` probe, in the documented shape (register echoed + u32). After the
+    settle (4 s before a session, 5 s with one active) the dash is latched CM1 (`DashIsCm1`, session-only, never persisted): the CM1
+    `device.json` is deployed, any speculative CM2 one removed, the tier-def sender torn
+    down and the CM1 driver started. The display identity is asked for 12 more times (~1 min)
+    so a CM2 whose display was still booting reverses the latch.
   - **Un-latch**: CM2 evidence arriving while latched reverses it — CM1 driver stopped,
     CM2 definition restored, CM1 definition removed, CM2 lane restarted. A dash detach
     resets the cycle and the evidence but keeps the class as a hint until the re-attached

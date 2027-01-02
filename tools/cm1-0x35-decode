@@ -7,13 +7,11 @@ The CM1 dash (dev 0x14, responses 0x41) is driven by a keyed value stream:
     (group 0x36 = a lower-rate secondary stream, same record format)
 
 Every record is 6 bytes: a 16-bit field key (high byte clusters 0xDA/0xF5/0xD9 — it is
-PART OF THE KEY, not a type tag) followed by a **big-endian float32** value. The full flat
+PART OF THE KEY, not a type tag) followed by a big-endian float32 or int32 value. The full flat
 field set streams round-robin, 10 records/frame. There is NO catalog naming the fields.
 
-Encoding was proven from FSR1_CM1.pcapng's driving window (t>=~260s): under big-endian
-float32 the values resolve to clean physical quantities (tyre pressures ~25, temps ~50/~120,
-per-wheel groups of 4); little-endian int/float yield garbage. See
-docs/protocol/devices/ (CM1 group-0x35) once written.
+Int-typed channels (speed, RPM, gear, counters, flags) carry a big-endian int32 instead and
+print here as ~0 or NaN; the key list is in docs/protocol/devices/dash-0x14.md.
 
 Usage:
     tools/cm1-0x35-decode <capture.jsonl> [drive_start_s]

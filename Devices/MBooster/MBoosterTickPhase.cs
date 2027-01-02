@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using MozaPlugin.Devices.Haptics;
+using Azom.Devices.Haptics;
 
-namespace MozaPlugin.Devices.MBooster
+namespace Azom.Devices.MBooster
 {
     /// <summary>
     /// A plugin-tab waveform's phase for its ShakeIt port: advanced in the

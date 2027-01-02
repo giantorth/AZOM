@@ -26,7 +26,7 @@ Master reference for all compression types.
 | `brake_temp_1` | **32** | **0x07** (was 0x12/16) | IEEE 754 single bits | IEEE 754 reinterpret | full float | 14 |
 | `uint24_t` | 24 | — | `raw = value` | raw | 0–16777215 | — |
 | `float` | 32 | 0x07 ✓ | IEEE 754 single bits | IEEE 754 reinterpret | full float | 73 |
-| `int32_t` | 32 | 0x08 inferred | `raw = value` | raw | signed 32 | 3 |
+| `int32_t` | 32 | **0x05** (was 0x08) | `raw = value` | raw | signed 32 | 3 |
 | `uint32_t` | 32 | 0x09 inferred | `raw = value` | raw | 0–2³²-1 | 65 |
 | `double` | 64 | 0x0A inferred | IEEE 754 double bits | IEEE 754 reinterpret | full double | — |
 | `location_t` | 64 | 0x09 ✓ | packed fixed-point `[u16 Y\|u24 Z\|u24 X]` | per-axis `(field−center)/scale` | track coords — see [`track-map.md`](track-map.md) | 65 |

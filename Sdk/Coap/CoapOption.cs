@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MozaPlugin.Sdk.Coap
+namespace Azom.Sdk.Coap
 {
     /// <summary>
     /// Well-known CoAP option numbers used by the SDK emulation. Names match

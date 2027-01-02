@@ -3,7 +3,7 @@ using System.Globalization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Integration.ControlDash
+namespace Azom.Integration.ControlDash
 {
     /// <summary>
     /// Dash Studio item, binding and envelope primitives shared by the generated

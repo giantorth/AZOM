@@ -12,10 +12,13 @@ of the base MCU and share its UID/sw-version — the handbrake at `0x1B` is
 | hw_version (`0x08`) | `RS21-S01-HW HB-C` (`HB` = Handbrake module) |
 | sw_version (`0x0F`) | `RS21-S01-MC HB` (distinct from the base `RS21-D05-MC WB`) |
 | mcu_uid (`0x06`) | own UID (`…WHH096`), **not** shared with base/wheel/pedals |
-| dev_type (`0x04`) | `01 02 03 01` |
+| dev_type (`0x04`) | `01 02 03 01` (firmware 1.2.1.3) |
 
 See [`../identity/known-wheel-models.md`](../identity/known-wheel-models.md)
 § ES wheel identity for the full base device-id map.
+
+AZOM reads `0x04` on detection (`handbrake-device-type`, Pit House's 4 zero
+bytes), relayed or on the handbrake's own USB pipe (at `0x12`).
 
 ### Group `0x5B` / `0x5C` (91 / 92) — Settings
 

@@ -1,10 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Settings;
+using Azom.Protocol;
+using Azom.Settings;
+using static Azom.Devices.Haptics.HapticsMath;
 
-namespace MozaPlugin.Devices.Haptics
+namespace Azom.Devices.Haptics
 {
     /// <summary>
     /// Renders the three host-rendered wheelbase LFE channels (Engine / ABS /
@@ -24,12 +25,14 @@ namespace MozaPlugin.Devices.Haptics
     /// ShakeIt mode: while the "MOZA Wheelbase LFE" ShakeIt haptics device posts
     /// values (see ShakeIt/), the worker renders those on all three slots instead
     /// of the plugin channels. See the ShakeIt takeover block below.
+    ///
+    /// Both modes are held silent while the detected wheel is removed
+    /// (<see cref="AzomPlugin.WheelbaseHapticsPaused"/>).
     /// </summary>
-    internal sealed class BaseLfeEffectWorker : IDisposable
+    internal sealed class BaseLfeEffectWorker : HapticsWorkerBase
     {
         private const int TickPeriodMs = 20;                    // 50 Hz
         private const double TickPeriodSec = TickPeriodMs / 1000.0;
-        private const long FeedStaleMs = 250;                  // feed paused/stopped → silence game-driven effects
         private const long ShakeItStaleMs = 1000;              // ShakeIt device gone/stalled → fall back to plugin channels
         private const long GearshiftBurstMs = 120;             // per-shift / per-bump burst hold
         // Momentary test-button patterns. Which pattern a slot's Test plays is
@@ -51,15 +54,10 @@ namespace MozaPlugin.Devices.Haptics
         private readonly MozaData _data;
         private readonly Func<BaseLfeSettings?> _lookup;
         private readonly Func<bool> _isShuttingDown;
+        private readonly Func<bool> _isPaused;                 // wheel removed (AzomPlugin.WheelbaseHapticsPaused)
         private readonly Func<string, double> _evalFormula;    // NCalc/property → double (0 on error)
 
-        private Thread? _thread;
-        private volatile bool _stop;
-
-        // Feed liveness (from the SimHub data thread). gameActive = running and
-        // not paused/in-menu; _lastFrameTicks detects a stopped feed (game exit).
-        private volatile bool _latestGameActive;
-        private long _lastFrameTicks;
+        private bool _paused;                                  // worker thread only; edge for the log line
 
         // Momentary test triggers — one start timestamp per slot (0 = idle). The
         // pattern + duration come from the slot's Mode at render time.
@@ -98,7 +96,7 @@ namespace MozaPlugin.Devices.Haptics
             }
         }
         private volatile ShakeItSnapshot? _shakeIt;
-        private long _shakeItStaleTicks;
+        private readonly long _shakeItStaleTicks = Stopwatch.Frequency * ShakeItStaleMs / 1000;
 
         // Latest sent (carrier freq, amplitude) per slot for the settings scope.
         // Plain reads (viz only — a torn double read is a single invisible frame).
@@ -106,7 +104,7 @@ namespace MozaPlugin.Devices.Haptics
         public double ScopeAbsFreq => _absSt.ScopeFreq;       public double ScopeAbsAmp => _absSt.ScopeAmp;
         public double ScopeGearFreq => _gearSt.ScopeFreq;     public double ScopeGearAmp => _gearSt.ScopeAmp;
 
-        private long _burstTicks, _feedStaleTicks;
+        private readonly long _burstTicks = Stopwatch.Frequency * GearshiftBurstMs / 1000;
 
         // Per-slot (freq, amp) senders, built once: a this-capturing lambda at the
         // call site would allocate a delegate every tick.
@@ -118,7 +116,9 @@ namespace MozaPlugin.Devices.Haptics
             MozaData data,
             Func<BaseLfeSettings?> lookup,
             Func<string, double> evalFormula,
-            Func<bool> isShuttingDown)
+            Func<bool> isShuttingDown,
+            Func<bool> isPaused)
+            : base(TickPeriodMs, "MozaBaseLfe")
         {
             _base = baseManager;
             _detectionState = detectionState;
@@ -126,37 +126,17 @@ namespace MozaPlugin.Devices.Haptics
             _lookup = lookup;
             _evalFormula = evalFormula ?? (_ => 0.0);
             _isShuttingDown = isShuttingDown;
+            _isPaused = isPaused;
             _sendEngine = (f, a) => _base.SendBaseLfeEngineStream(playing: true, f, a);
             _sendAbs = (f, a) => _base.SendBaseLfeAbsStream(playing: true, f, a);
             _sendGearshiftBurst = (f, a) => _base.SendBaseLfeGearshiftBurst(f, a);
             _sendOsc0 = (f, a) => _base.SendBaseLfeOsc0Stream(playing: true, f, a);
         }
 
-        public void Start()
-        {
-            _stop = false;
-            _burstTicks = Stopwatch.Frequency * GearshiftBurstMs / 1000;
-            _feedStaleTicks = Stopwatch.Frequency * FeedStaleMs / 1000;
-            _shakeItStaleTicks = Stopwatch.Frequency * ShakeItStaleMs / 1000;
-            _thread = new Thread(Loop) { Name = "MozaBaseLfe", IsBackground = true };
-            _thread.Start();
-        }
-
-        public void Stop()
-        {
-            _stop = true;
-            try { _thread?.Join(1000); } catch { }
-            _thread = null;
-        }
-
-        public void Dispose() => Stop();
+        protected override string TickErrorPrefix => "[AZOM/LFE] tick";
 
         /// <summary>Feed liveness from the SimHub data thread (game running and not paused/in-menu).</summary>
-        public void PostFrame(bool gameActive)
-        {
-            _latestGameActive = gameActive;
-            Interlocked.Exchange(ref _lastFrameTicks, Stopwatch.GetTimestamp());
-        }
+        public void PostFrame(bool gameActive) => NoteFeed(gameActive);
 
         /// <summary>Latest ShakeIt per-oscillator (gain 0..1, freq Hz) for the three summed LFE slots (SimHub data thread).</summary>
         public void PostShakeItChannels(double gain0, double freq0, double gain1, double freq1, double gain2, double freq2)
@@ -170,23 +150,21 @@ namespace MozaPlugin.Devices.Haptics
         public void PostAbsTest() => Interlocked.Exchange(ref _absTestStart, Stopwatch.GetTimestamp());
         public void PostGearshiftTest() => Interlocked.Exchange(ref _gearTestStart, Stopwatch.GetTimestamp());
 
-        private void Loop()
-            => PacedWorkerLoop.Run(TickPeriodMs, () => _stop, IsActive, Tick, "[AZOM/LFE] tick");
-
         // False exactly when Tick is a no-op: no base, or no LFE support and no
         // slot left to silence. The loop idles instead of ticking.
-        private bool IsActive()
+        protected override bool IsActive()
         {
             if (_isShuttingDown()) return false;
             if (_base == null || !_base.IsConnected || !_detectionState.BaseDetected) return false;
             return _data.BaseSupportsLfe || _engineSt.Active || _absSt.Active || _gearSt.Active;
         }
 
-        private void Tick()
+        protected override void Tick()
         {
             if (_isShuttingDown()) return;
             if (_base == null || !_base.IsConnected || !_detectionState.BaseDetected) return;
             if (!_data.BaseSupportsLfe) { SilenceIfActive(); return; }
+            if (TickPaused()) return;
 
             // ShakeIt takeover: fresh provider values own all three slots (test
             // buttons included — the ShakeIt device page has its own test tools).
@@ -200,12 +178,11 @@ namespace MozaPlugin.Devices.Haptics
             // LFE routed to SimHub's ShakeIt haptics: the plugin's own engine/ABS/
             // gearshift modes must stay off the wire even between ShakeIt posts,
             // or a lull in the effect stream would let them bleed through.
-            if (MozaPlugin.Instance?.WheelbaseLfeRoutedToShakeIt == true) { SilenceIfActive(); return; }
+            if (AzomPlugin.Instance?.WheelbaseLfeRoutedToShakeIt == true) { SilenceIfActive(); return; }
 
             // Feed paused/stopped → game-driven activation goes false (test
             // triggers still fire on their own deadlines).
-            bool feedLive = _latestGameActive &&
-                (Stopwatch.GetTimestamp() - Interlocked.Read(ref _lastFrameTicks)) <= _feedStaleTicks;
+            bool feedLive = FeedLive;
 
             var lfe = _lookup() ?? DefaultLfe;
             TickEngine(lfe, feedLive);
@@ -393,6 +370,37 @@ namespace MozaPlugin.Devices.Haptics
             DisableIf(ref _gearSt, MozaBaseLfeProtocol.LfeEffect.Gearshift);
         }
 
+        // Wheel removed: all slots silent, tests included. Pending tests are dropped
+        // so they don't play late, and edges re-arm so a gear changed meanwhile
+        // doesn't fire a burst on resume.
+        private bool TickPaused()
+        {
+            bool paused = _isPaused();
+            if (paused != _paused)
+            {
+                _paused = paused;
+                MozaLog.Info(paused
+                    ? "[AZOM/LFE] Wheel removed — wheelbase LFE paused"
+                    : $"[AZOM/LFE] Wheelbase LFE resumed ({(_detectionState.WheelRemoved ? "option turned off" : "wheel detected")})");
+            }
+            if (!paused) return false;
+
+            SilenceIfActive();
+            Interlocked.Exchange(ref _engineTestStart, 0);
+            Interlocked.Exchange(ref _absTestStart, 0);
+            Interlocked.Exchange(ref _gearTestStart, 0);
+            ResetEdge(ref _engineSt);
+            ResetEdge(ref _absSt);
+            ResetEdge(ref _gearSt);
+            return true;
+        }
+
+        private static void ResetEdge(ref ChannelState st)
+        {
+            st.Edge.Reset();
+            st.BurstUntil = 0;
+        }
+
         // ── Helpers ───────────────────────────────────────────────────────────
 
         /// <summary>Trigger truth: empty formula = always active; else eval != 0.</summary>
@@ -424,7 +432,6 @@ namespace MozaPlugin.Devices.Haptics
         }
 
         private static double Clamp(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);
-        private static double Clamp01(double v) => v < 0 ? 0 : (v > 1 ? 1 : v);
         private static int ClampPct(int v) => v < 0 ? 0 : (v > 100 ? 100 : v);
     }
 }

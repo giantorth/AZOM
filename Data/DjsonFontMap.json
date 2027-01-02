@@ -21,6 +21,51 @@
     "DOUYU Font", "Fontquan-XinYilogoTi"
   ],
 
+  "widths": {
+    "_comment": [
+      "Mean advance widths in 1/1000 em: [digits, capitals, bold digits, bold capitals].",
+      "Text whose wheel font is wider than its source font is shrunk by the ratio, since",
+      "the wheel masks an element to its box. Measured from the font files; a family",
+      "with no row is not corrected."
+    ],
+
+    "Lato": [580, 663, 580, 673],
+    "Roboto": [563, 636, 574, 637],
+    "Montserrat": [617, 699, 617, 714],
+    "Aileron": [580, 645, 625, 679],
+    "League Gothic": [327, 348, 327, 348],
+    "Furore": [667, 706, 667, 706],
+    "Big John": [637, 760, 637, 760],
+    "FRIZON": [628, 749, 628, 749],
+    "Genuine": [457, 539, 457, 539],
+    "0Arame": [600, 600, 600, 600],
+    "Manrope3": [585, 657, 611, 689],
+    "Alibaba PuHuiTi": [575, 621, 590, 651],
+    "Source Han Sans CN": [555, 636, 589, 668],
+    "Alimama ShuHeiTi": [590, 663, 590, 663],
+    "DOUYU Font": [966, 817, 966, 817],
+    "Fontquan-XinYilogoTi": [678, 721, 678, 721],
+    "Droid Sans": [551, 602, 551, 602],
+    "Arial": [556, 677, 556, 688],
+    "Segoe UI": [539, 612, 575, 658],
+    "Verdana": [636, 687, 711, 765],
+    "Futura Md BT": [625, 692, 625, 692],
+    "Century Gothic": [554, 643, 560, 638],
+    "EurasiaEx": [877, 964, 975, 1058],
+    "Sui Generis": [759, 829, 838, 904],
+    "Sui Generis Free": [808, 872, 808, 872],
+    "RussellSquare": [576, 637, 576, 637],
+    "HandelGothic BT": [663, 713, 663, 713],
+    "DymoFontInvers": [944, 944, 944, 944],
+    "Electronic Highway Sign": [612, 612, 612, 612],
+    "Cousine": [600, 600, 600, 600],
+    "LCDMono": [512, 512, 512, 512],
+    "Courier New": [600, 600, 600, 600],
+    "Roboto Condensed": [494, 553, 506, 560],
+    "Impact": [499, 509, 499, 509],
+    "Bebas Neue": [396, 391, 396, 391]
+  },
+
   "map": {
     "_comment": "grouped by the character being matched, not alphabetically",
 

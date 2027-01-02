@@ -7,8 +7,8 @@ Observed against: MOZA Pit House install at `C:\Program Files (x86)\MOZA Pit Hou
 MOZA's dashboard editor ships as a **standalone Qt/QML executable inside the PitHouse
 install**, not as a view inside PitHouse itself. PitHouse drives it entirely over the
 command line, which is what lets this plugin drive it too — see
-[`UI/DashboardStudioLauncher.cs`](../UI/DashboardStudioLauncher.cs) and the Files tab in
-[`Devices/Ui/DashboardFilesControl.xaml.cs`](../Devices/Ui/DashboardFilesControl.xaml.cs).
+[`UI/Devices/Dashboard/DashboardStudioLauncher.cs`](../UI/Devices/Dashboard/DashboardStudioLauncher.cs) and the dashboard list in
+[`UI/Devices/Dashboard/DashboardListControl.xaml.cs`](../UI/Devices/Dashboard/DashboardListControl.xaml.cs).
 
 Everything below was captured live by polling `Win32_Process.CommandLine` while driving
 PitHouse's own UI, and cross-checked against string tables in the two executables.
@@ -75,14 +75,14 @@ only there; PitHouse's per-wheel tree holds whatever was synced to that specific
 including dashboards that were never in the local project set. The per-wheel folder is named
 after the wheel's **display sub-device** MCU UID, not the wheel's own: the folder
 `8ae5d086b2fcad7486dbe208` matches the wrapped reply `c3 71 86 8a e5 d0 86 b2 fc ad 74 86 db e2
-08` (`display-mcu-uid`, `MozaData.DisplayMcuUid`), while the same wheel's direct `0x86` reply
+08` (`display-mcu-uid`, `MozaData.WheelDisplay.McuUid`), while the same wheel's direct `0x86` reply
 is a different UID. The library reloads when the display UID arrives after the post-detection
 load. The display re-probe stops at the first identity field, so a lost UID reply is re-asked
 alone (`SendDisplayUidProbe`) every poll tick, up to 12 times per wheel session. One optional **custom folder** per wheel page is scanned
-on top. `MozaPlugin.DashboardLibraryFolders()` composes the list and
+on top. `AzomPlugin.DashboardLibraryFolders()` composes the list and
 `DashboardCache.LoadFromFolders(...)` scans it with **later folders winning** on a duplicate
-profile name: PitHouse's synced copy, then Studio's editable one, then the custom folder. The
-Files tab's source card shows each of the three on its own row, in that scan order; the custom row has Set folder
+profile name: PitHouse's synced copy for the wheel, then the one for a connected CM2, then Studio's editable one, then the custom folder. The
+dashboard list's Library folders panel shows each source on its own row, in that scan order; the custom row has Set folder
 and Clear, and a custom pick equal to an automatic folder is not stored.
 
 ## Command line
@@ -156,6 +156,15 @@ Observed behaviour, captured at PitHouse startup:
 - For an mzdash outside PitHouse's trees (the plugin's preview copies), Studio looks for
   images only in `<dir>\Resource\MD5\`, not in `imageRoot`.
 - The process exits on its own when the render completes.
+- Bindings aren't evaluated: an element is drawn with its fixed text, value, colour and visibility.
+- A dashboard whose `window.idealDeviceInfos` is missing or matches no display (an empty `hardwareVersion`
+  is enough) is drawn with a round outline, which is an ellipse on a wide canvas.
+- `borderStyle` radii only round the border here; a fill keeps square corners. Studio's QML does mask the
+  fill, so a wheel may round it (not checked).
+- Text that starts at a fraction of a pixel is blurred, and right-aligned text loses its last column of pixels
+  without `paddingRight`. The converter puts texts on whole pixels and pads them by 1.
+- The children of a `Layer` with `general.visible: false` are still drawn. All 84 Layers in the dashboards
+  at hand are visible, unbound and opaque, so whether a wheel hides them is untested.
 
 On the PitHouse side this is driven from `Sync_DashboardManager::startProcess` (for the
 per-wheel synced tree) and `Local_DashboardFileManager::startProcess` (for the local
@@ -163,7 +172,7 @@ project tree); both build the same `dashId` → `--update-preview-image` → `.\
 Studio.exe` invocation and log `Failed to start process with ID` when the spawn fails.
 
 **The plugin uses this flag for the preview atop the dashboard page's telemetry card**
-([`UI/DashboardPreviewRenderer.cs`](../UI/DashboardPreviewRenderer.cs)). It never renders in
+([`UI/Devices/Dashboard/DashboardPreviewRenderer.cs`](../UI/Devices/Dashboard/DashboardPreviewRenderer.cs)). It never renders in
 place: the selected dashboard's mzdash bytes (wheel cache, library folder, builtin or custom
 file) are copied to `%LOCALAPPDATA%\MozaSimHubPlugin\DashboardPreviews\<sha1>\<Name>\<Name>.mzdash`,
 along with any `Resource\` subtree beside the source, and every referenced image found only in
@@ -293,6 +302,26 @@ Getting these wrong writes an out-of-enum value that renders as the default with
 | `linearGauge.gaugeOrientation` | `Horizontal`, `Vertical` | `Horizontal` |
 | `text.fontWeight` | 100…900 in steps of 100 | `500` |
 | any `*.type` on a colour | `SOLID`, `GRADIENT_LINEAR`, `GRADIENT_RADIAL`, `GRADIENT_ANGULAR`, `GRADIENT_DIAMOND` | `SOLID` |
+
+### How the renderer draws an element
+
+From the element QML compiled into Studio (whether the wheel firmware runs the same QML is
+not verified):
+
+- **`text.fontSize` is an `int` fed to `font.pixelSize`**, so fractions are truncated. All 52
+  factory dashboards in `bin/dashes` use whole numbers.
+- **Every element is masked to its own box** (`OpacityMask`), so text wider or taller than its
+  box is cut off. The `.djson` importer shrinks text whose wheel font is wider than the source
+  font, from the `widths` table in [`Data/DjsonFontMap.json`](../Data/DjsonFontMap.json).
+- **Borders are drawn from `borderStyle.borders*`** as an antialiased canvas fill; a width below
+  1 px comes out faint. `general.borderWidth` isn't drawn. With rounded corners a fraction in the
+  width or the radius draws the inner edge askew, so use whole numbers for both.
+- A vertical `linearGauge` grows from the bottom with `AlignLeft`, from the top with `AlignRight`.
+- A bound `general.{x,y,width,height}` or `text.fontSize` replaces the static value outright, in
+  canvas pixels.
+
+`productType` also appears without its suffix in factory files: `W06` (the only Essenza one),
+`W13` and `S09`.
 
 ### Prebinding library — MOZA's own canonical bindings
 

@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
 using System.Text;
 using System.Threading;
-using MozaPlugin.Protocol;
-using MozaPlugin.Telemetry.Frames;
+using Azom.Protocol;
+using Azom.Telemetry.Frames;
 using Newtonsoft.Json.Linq;
 
-namespace MozaPlugin.Telemetry.Sessions
+namespace Azom.Telemetry.Sessions
 {
     /// <summary>
     /// Host→wheel JSON RPC machinery on session 0x0a. Wire format mirrors configJson:
@@ -17,10 +15,9 @@ namespace MozaPlugin.Telemetry.Sessions
     /// same session in the same envelope and are routed back to the waiter by integer
     /// <c>id</c>.
     ///
-    /// Reassembly of the inbound chunk stream is owned by <c>TelemetrySender</c> (it
-    /// shares <see cref="SessionDataReassembler"/> with the configJson handler and
-    /// other session-0x0a observers); this class consumes already-decompressed blobs
-    /// via <see cref="HandleReply"/>.
+    /// Reassembly of the inbound chunk stream is owned by <c>ConfigJsonClient</c>
+    /// (one reassembler per config session, 0x09 and 0x0a); this class consumes the
+    /// already-decompressed non-state blobs via <see cref="HandleReply"/>.
     /// </summary>
     internal sealed class RpcCallChannel : IDisposable
     {
@@ -88,10 +85,8 @@ namespace MozaPlugin.Telemetry.Sessions
         /// </summary>
         /// <param name="sendEnvelope">Optional transport override: chunk + send
         /// the RPC envelope on the caller's session with the caller's seq
-        /// counter, returning false to abort. When the override targets a
-        /// session whose inbound stream is not routed to
-        /// <see cref="HandleReply"/> (e.g. the configJson session 0x09, whose
-        /// blobs feed the state parser), the call returns null after
+        /// counter, returning false to abort. The wheel often answers with a
+        /// state push and no direct reply, so the call can return null after
         /// <paramref name="timeoutMs"/> even when the wheel accepted it —
         /// callers must treat null as "no direct reply", not failure.
         /// Default (null) keeps the legacy session-0x0a path.</param>
@@ -116,7 +111,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 else
                 {
                     id = _nextId++;
-                    global::MozaPlugin.MozaLog.Debug(
+                    global::Azom.MozaLog.Debug(
                         $"[AZOM] RPC method \"{method}\" has no known fixed id — " +
                         $"using counter {id}; current firmware may ignore it");
                 }
@@ -124,7 +119,7 @@ namespace MozaPlugin.Telemetry.Sessions
                 // overwrite the first and the two calls would steal each other's reply.
                 if (_waiters.ContainsKey(id))
                 {
-                    global::MozaPlugin.MozaLog.Debug($"[AZOM] RPC \"{method}\" (id {id}) already in flight — call dropped");
+                    global::Azom.MozaLog.Debug($"[AZOM] RPC \"{method}\" (id {id}) already in flight — call dropped");
                     busy = true;
                 }
                 else
@@ -258,44 +253,7 @@ namespace MozaPlugin.Telemetry.Sessions
             root["id"] = id;
             string json = root.ToString(Newtonsoft.Json.Formatting.None);
             byte[] uncompressed = Encoding.UTF8.GetBytes(json);
-            byte[] compressed = ZlibCompress(uncompressed);
-            var env = new byte[9 + compressed.Length];
-            env[0] = 0x00;
-            // comp_size = zlib length + 4 (protocol-wide PitHouse convention —
-            // see ConfigJsonClient.BuildConfigJsonReply and
-            // TileServerStateBuilder). The wheel slices the zlib region as
-            // comp_size − 4; the bare length truncates the stream and the
-            // wheel silently drops the message.
-            uint c = (uint)compressed.Length + 4;
-            env[1] = (byte)(c & 0xFF); env[2] = (byte)((c >> 8) & 0xFF);
-            env[3] = (byte)((c >> 16) & 0xFF); env[4] = (byte)((c >> 24) & 0xFF);
-            uint u = (uint)uncompressed.Length;
-            env[5] = (byte)(u & 0xFF); env[6] = (byte)((u >> 8) & 0xFF);
-            env[7] = (byte)((u >> 16) & 0xFF); env[8] = (byte)((u >> 24) & 0xFF);
-            Array.Copy(compressed, 0, env, 9, compressed.Length);
-            return env;
-        }
-
-        private static byte[] ZlibCompress(byte[] data)
-        {
-            using var output = new MemoryStream();
-            output.WriteByte(0x78);
-            output.WriteByte(0x9C);
-            using (var deflate = new DeflateStream(
-                output, CompressionLevel.Optimal, leaveOpen: true))
-                deflate.Write(data, 0, data.Length);
-            uint a = 1, b = 0;
-            for (int i = 0; i < data.Length; i++)
-            {
-                a = (a + data[i]) % 65521;
-                b = (b + a) % 65521;
-            }
-            uint adler = (b << 16) | a;
-            output.WriteByte((byte)((adler >> 24) & 0xFF));
-            output.WriteByte((byte)((adler >> 16) & 0xFF));
-            output.WriteByte((byte)((adler >> 8) & 0xFF));
-            output.WriteByte((byte)(adler & 0xFF));
-            return output.ToArray();
+            return Zlib.Envelope(uncompressed);
         }
     }
 }

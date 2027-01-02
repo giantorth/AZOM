@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using MozaPlugin.Devices;
+using Azom.Devices;
 
-namespace MozaPlugin.Sdk
+namespace Azom.Sdk
 {
     /// <summary>
     /// Synthesises the MOZA-SDK device catalogue served at
@@ -105,7 +105,7 @@ namespace MozaPlugin.Sdk
         /// them on the wire: <c>appVersion</c>, <c>hardwareVersion</c>,
         /// <c>id</c>, <c>mcuUid</c>, <c>parentId</c>, <c>productName</c>,
         /// <c>productType</c>. Feed straight into
-        /// <c>MozaPlugin.Sdk.Cbor.CborWriter.WriteMap(...)</c> to produce a
+        /// <c>Azom.Sdk.Cbor.CborWriter.WriteMap(...)</c> to produce a
         /// byte-identical replay of the capture's manifest frames.
         /// </summary>
         public IReadOnlyList<KeyValuePair<string, object>> ToCborEntries(DeviceManifest m)
@@ -137,7 +137,9 @@ namespace MozaPlugin.Sdk
 
             byte[] baseUid = _data.BaseMcuUid ?? Array.Empty<byte>();
             byte[] wheelUid = _data.WheelMcuUid ?? Array.Empty<byte>();
-            byte[] displayUid = _data.DisplayMcuUid ?? Array.Empty<byte>();
+            // The wheel's screen; a dash stands in when the wheel has none.
+            var display = _data.WheelDisplay.McuUid.Length > 0 ? _data.WheelDisplay : _data.DashDisplay;
+            byte[] displayUid = display.McuUid;
 
             bool haveBase = baseUid.Length > 0;
             bool haveWheel = wheelUid.Length > 0;
@@ -227,11 +229,9 @@ namespace MozaPlugin.Sdk
             if (haveDisplay)
             {
                 string displayId = DeriveDeviceId(displayUid);
-                string displayHw = _data.DisplayHwVersion ?? string.Empty;
-                string displayApp = _data.DisplaySwVersion ?? string.Empty;
-                string displayName = string.IsNullOrEmpty(_data.DisplayModelName)
-                    ? string.Empty
-                    : _data.DisplayModelName;
+                string displayHw = display.HwVersion;
+                string displayApp = display.SwVersion;
+                string displayName = display.ModelName;
 
                 list.Add(new DeviceManifest(
                     appVersion:      displayApp,

@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Handbrake
+namespace Azom.Sdk.Resources.Handbrake
 {
     /// <summary>
     /// Wires every Handbrake resource handler into a
@@ -20,8 +20,8 @@ namespace MozaPlugin.Sdk.Resources.Handbrake
         /// <summary>Bind every Handbrake handler.</summary>
         public static void Register(CoapResourceRegistry r, MozaData data, HardwareApplier hw)
         {
-            r.Bind(HandbrakeOutDirUri,           new HandbrakeOutDirResource(data, hw));
-            r.Bind(HandbrakeApplicationModeUri,  new HandbrakeApplicationModeResource(data, hw));
+            r.Bind(HandbrakeOutDirUri,           Scalars.Handbrake(data, hw, "HandbrakeOutDir", d => d.HandbrakeDirection, "handbrake-direction"));
+            r.Bind(HandbrakeApplicationModeUri,  Scalars.Handbrake(data, hw, "HandbrakeApplicationMode", d => d.HandbrakeMode, "handbrake-mode"));
             r.Bind(HandbrakeNonLinearUri,        new HandbrakeNonLinearResource(data, hw));
 
             r.Bind(HandbrakeCalibrateStartUri,   new HandbrakeCalibrateResource(hw, "handbrake-cal-start", "HandbrakeCalibrateStart"));

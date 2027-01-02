@@ -34,7 +34,7 @@ SKIP = {"qps-ploc"}
 BRAND_VALUES = {
     # Company / product names
     "AB9", "mBooster", "AZOM", "GitHub", "Bluetooth", "SimHub ShakeIt",
-    "HGP", "SGP",
+    "HBP", "HGP", "SGP",
     # Acronyms left untranslated across all our locales
     "ABS", "RPM", "SDK", "MCU", "MOSFET", "MD5:", "LEDs", "LEDS", "D-Pad",
     # Acronym + hardware index
@@ -50,8 +50,8 @@ BRAND_VALUES = {
 # correct in the target languages, not that it looks technical.
 IDENTICAL_TRANSLATIONS = {
     "Start", "LINEAR", "OK", "STOP", "■ STOP", "Test 1s", "Test", "Hash",
-    "Little-endian", "MOTOR", "PEDAL", "Angle", "CLUTCH", "Clutch",
-    "Dashboard", "Dashboard:", "Mode", "Mode 1", "Mode 2", "MODE", "PALETTE",
+    "Little-endian", "MOTOR", "Motor", "PEDAL", "Angle", "CLUTCH", "Clutch",
+    "Dash", "Display {0}", "Dashboard", "Dashboard:", "Mode", "Mode 1", "Mode 2", "MODE", "PALETTE",
     "Pedal {0}", "Port 1", "Port 2", "Port 3", "Position", "POSITION",
     "SESSION", "SOURCE", "Torque", "version —", "Cycle", "Full", "Stable",
     "CALIBRATION", "DISPLAY", "JOYSTICK", "MOZA DASHBOARD", "PROTECTION",

@@ -30,6 +30,7 @@
 | clutch-y4 | `19` | 4 | float | |
 | clutch-y5 | `1D` | 4 | float | |
 | brake-angle-ratio | `1A` | 4 | float | |
+| pressure-weight | `24` | 4 | float | Read-only: brake load cell in N (CRP2/SRP2) — see below |
 | throttle-hid-source | `1E` | 2 | int | |
 | throttle-hid-cmd | `1F` | 2 | int | |
 
@@ -40,6 +41,32 @@
 | throttle-output | `01` | 2 | int | |
 | brake-output | `02` | 2 | int | |
 | clutch-output | `03` | 2 | int | |
+
+### Live brake force — `pressure-weight` (CRP2 / SRP2)
+
+Pit House 1.4.2.7 shows a live "输出力" (output force) line, `N / 9.8` kg and
+the brake's position %, on the brake pane of a pedal set whose hardware
+version is `RS21-P02-HW…` (CRP2) or `RS21-P03-HW…` (SRP2) with app firmware
+1.2.5.0 or later. The value is `pressure_weight`, the same parameter as the
+mBooster's (one table, registered for hardware `P01|P02|P03`): cmd `0x24`,
+4-byte float — see
+[mbooster.md](mbooster.md#live-load-cell-force--0x24-pressure_weight). Its
+pane re-reads it every 250 ms (500 ms while Pit House isn't the active
+window), only while shown. From Pit House's binary and QML; no capture of a
+CRP2 answering it yet. Pit House notes the reading is only accurate with the
+matching `pedal_damping_presets_index` (stock damper vs. "pedal performance
+expansion pack"), which AZOM doesn't expose.
+
+AZOM reads the model and firmware on detection with the settings
+(`pedals-hw-version`, group `0x08` cmd `01`, and `pedals-device-type`,
+group `0x04` with Pit House's 4 zero bytes — the frames the routed-mBooster
+probe already sends to `0x19`; app firmware in group-`0x04` wire order, as
+`base-fw-version`). With both matching (`MozaData.PedalsReportForce`) the
+Pedals tab's brake card polls `pedals-pressure-weight` untracked on Pit
+House's cadence while visible and shows `Input Force: x kg`
+(`SettingsControl.UpdatePedalsLiveForce`); hidden with no reading in the
+last 2 s, and for an mBooster's passive pedals. Diagnostics: "Pedals
+identity".
 
 ### Group `0x26` (38) — Calibration (write-only)
 

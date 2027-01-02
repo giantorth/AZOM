@@ -10,7 +10,7 @@ using SimHub.Plugins.Motion.Geometry.Composites;
 using SimHub.Plugins.Motion.Geometry.G6Bypass;
 using SimHub.Plugins.Motion.Models;
 
-namespace MozaPlugin.Integration.Motion
+namespace Azom.Integration.Motion
 {
     /// <summary>
     /// The HMA150's SimHub Motion platform: <see cref="MozaHma150BypassGeometry"/> with SimHub's add-on

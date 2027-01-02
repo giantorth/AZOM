@@ -1,7 +1,7 @@
 using System;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Discovery
+namespace Azom.Sdk.Resources.Discovery
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice</c>.

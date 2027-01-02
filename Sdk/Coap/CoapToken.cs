@@ -2,7 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Threading;
 
-namespace MozaPlugin.Sdk.Coap
+namespace Azom.Sdk.Coap
 {
     /// <summary>
     /// Message-ID and token generators. RFC 7252 §4.4 requires MIDs to be

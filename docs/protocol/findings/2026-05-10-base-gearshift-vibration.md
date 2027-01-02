@@ -26,7 +26,7 @@ PitHouse-side clamp. (The "0" value hasn't been captured — likely either
 
 ## Plugin alignment
 
-`Protocol/MozaCommandDatabase.cs` (updated 2026-05-10) registers:
+`Protocol/Common/MozaCommandDatabase.cs` (updated 2026-05-10) registers:
 
 ```csharp
 AddCommand("base-gearshift-vibration", "base", 40, 41, new byte[] { 46 }, 2, "int");
@@ -35,6 +35,6 @@ AddCommand("base-gearshift-vibration", "base", 40, 41, new byte[] { 46 }, 2, "in
 `WriteSetting("base-gearshift-vibration", N)` will produce the correct wire
 bytes — `BuildWriteInt`'s big-endian 2-byte encoding matches PitHouse.
 
-The wheelbase settings UI (`UI/SettingsControl.xaml(.cs)`) does not yet
+The wheelbase settings UI (`UI/Pane/SettingsControl.xaml(.cs)`) does not yet
 expose this slider — adding it would mirror the existing FFB / damper /
 inertia / etc. sliders alongside the other `base-*` writers.

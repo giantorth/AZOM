@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
-using MozaPlugin.Hardware;
-using MozaPlugin.Sdk.Cbor;
+using Azom.Hardware;
+using Azom.Sdk.Cbor;
 
-namespace MozaPlugin.Sdk.Resources.Wheel
+namespace Azom.Sdk.Resources.Wheel
 {
     /// <summary>
     /// Handler for <c>/MOZARacing/ProductDevice/{id}/ShiftIndicatorColor</c>.

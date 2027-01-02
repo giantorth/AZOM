@@ -1,6 +1,6 @@
-using MozaPlugin.Hardware;
+using Azom.Hardware;
 
-namespace MozaPlugin.Sdk.Resources.Shifter
+namespace Azom.Sdk.Resources.Shifter
 {
     /// <summary>
     /// Wires every H-pattern shifter resource (per the SDK auto-blip group)

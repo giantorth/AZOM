@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace MozaPlugin.UI.DjsonImport
+namespace Azom.UI.DjsonImport
 {
     /// <summary>Outcome of transpiling one SimHub formula.</summary>
     public sealed class TranspileResult
@@ -51,6 +51,9 @@ namespace MozaPlugin.UI.DjsonImport
 
         public NCalcToJs(ChannelResolver channels) => _channels = channels;
 
+        /// <summary>Where the formulas being translated sit.</summary>
+        internal FormulaContext Context { get; set; } = FormulaContext.None;
+
         /// <param name="allowOffload">Whether an expression the wheel cannot evaluate may
         /// be handed to SimHub on a borrowed channel. False for targets that need text —
         /// a borrowed channel is numeric, so a colour would arrive as a number and render
@@ -71,13 +74,10 @@ namespace MozaPlugin.UI.DjsonImport
             if (declaredJavaScript == true || src.StartsWith("js:", StringComparison.OrdinalIgnoreCase))
                 return OffloadJavaScript(src, allowOffload);
 
-            // A failed parse may already have borrowed channels for the properties it
-            // resolved; none of them is read if the formula isn't carried as parsed.
-            var mark = _channels.MarkAllocations();
             var result = new TranspileResult();
             try
             {
-                var parser = new Parser(src, _channels, result);
+                var parser = new Parser(src, _channels, result, Context);
                 string js = parser.ParseExpression();
                 parser.ExpectEnd();
                 result.Js = js;
@@ -89,7 +89,6 @@ namespace MozaPlugin.UI.DjsonImport
                 result.Ok = false;
                 result.Problems.Add(ex.Message);
             }
-            _channels.RollbackAllocations(mark);
 
             // No interpreter flag: SimHub also takes JavaScript by shape. Only consulted
             // once the NCalc parse has failed, so a ';' inside a string literal can't
@@ -153,7 +152,7 @@ namespace MozaPlugin.UI.DjsonImport
         /// <summary>SimHub accepts JavaScript in a binding without the <c>js:</c> prefix
         /// and detects it by shape. None of these tokens is valid NCalc outside a string
         /// literal.</summary>
-        private static bool LooksLikeJavaScript(string src)
+        internal static bool LooksLikeJavaScript(string src)
             => src.IndexOf("$prop(", StringComparison.OrdinalIgnoreCase) >= 0
             || src.IndexOf("return ", StringComparison.Ordinal) >= 0
             || src.IndexOf("var ", StringComparison.Ordinal) >= 0
@@ -198,8 +197,11 @@ namespace MozaPlugin.UI.DjsonImport
             private readonly TranspileResult _result;
             private int _i;
 
-            public Parser(string src, ChannelResolver channels, TranspileResult result)
+            private readonly FormulaContext _context;
+
+            public Parser(string src, ChannelResolver channels, TranspileResult result, FormulaContext context)
             {
+                _context = context;
                 _channels = channels;
                 _result = result;
                 _toks = Tokenize(src);
@@ -362,6 +364,11 @@ namespace MozaPlugin.UI.DjsonImport
 
             private string ResolveProperty(string path)
             {
+                if (path.StartsWith("variable.", StringComparison.OrdinalIgnoreCase) && _context.Variables.TryGetValue(path.Substring(9), out var variable))
+                {
+                    if (variable.Body.Length > 0) throw new TranspileException($"[{path}] changes, which only SimHub sees");
+                    return variable.Value is string || variable.Value is double || variable.Value is bool ? DashboardCarrier.Literal(variable.Value) : "null";
+                }
                 var r = _channels.Resolve(path);
                 if (!r.IsUsable)
                 {
@@ -429,6 +436,12 @@ namespace MozaPlugin.UI.DjsonImport
                         if (a.Count == 1) return $"Math.round({A(0)})";
                         if (a.Count == 2) return $"Number(Number({A(0)}).toFixed({A(1)}))";
                         throw new TranspileException($"round() expects 1 or 2 arguments, got {a.Count}");
+
+                    case "repeatindex":
+                    {
+                        int depth = a.Count > 0 ? (int)(a[0].LiteralNumber ?? 0) : 0, at = _context.Repeat.Count - 1 - depth;
+                        return (at >= 0 && at < _context.Repeat.Count ? _context.Repeat[at] : 1).ToString(CultureInfo.InvariantCulture);
+                    }
 
                     // Our time channels are already seconds, so the conversion is identity.
                     case "timespantoseconds": Need(1); return $"({A(0)})";

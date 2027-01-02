@@ -1,6 +1,6 @@
 using System;
 
-namespace MozaPlugin.Telemetry.Lifecycle
+namespace Azom.Telemetry.Lifecycle
 {
     /// <summary>
     /// Post-switch catalog convergence watcher. Armed by every committed
