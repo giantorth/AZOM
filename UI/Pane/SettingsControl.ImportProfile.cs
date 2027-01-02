@@ -4,12 +4,9 @@ using Azom.UI.Import;
 namespace Azom.UI
 {
     /// <summary>
-    /// The top bar's preset import button, for what the main profiles hold: Motor
-    /// presets while the Base tab is in this pane, Pedals presets while the mBooster
-    /// tab is (or CRP/SRP pedals are attached with no mBooster), Motion Manager
-    /// presets while an HMA150 is attached. The wizard shows each offered kind as
-    /// its own tab. While the wheelbase or mBooster settings live on their device
-    /// page, that page's own button imports them instead.
+    /// The top bar's preset import button, beside the profile selector: presets for the
+    /// device of the tab shown, and Motion Manager presets on the tabs without one while
+    /// an HMA150 is attached (it has no tab here).
     /// </summary>
     public partial class SettingsControl
     {
@@ -19,13 +16,13 @@ namespace Azom.UI
         private void RefreshImportPresetButton()
         {
             var kinds = PresetImportKinds.None;
-            if (BaseTab.Visibility == Visibility.Visible) kinds |= PresetImportKinds.Motor;
-            if (MBoosterTab.Visibility == Visibility.Visible) kinds |= PresetImportKinds.MBooster;
-            // The Pedals tab in CRP/SRP mode: with an mBooster attached, a Pedals
-            // preset always goes to the mBooster.
-            if (PedalsTab.Visibility == Visibility.Visible && !(_plugin.MBoosterRegistry?.Devices.Count > 0))
-                kinds |= PresetImportKinds.CrpPedals;
-            if (_plugin.IsMotionPresent) kinds |= PresetImportKinds.Motion;
+            var tab = MainTabs.SelectedItem;
+            if (ReferenceEquals(tab, BaseTab) || ReferenceEquals(tab, BaseLfeTab)) kinds = PresetImportKinds.Motor;
+            else if (ReferenceEquals(tab, MBoosterTab)) kinds = PresetImportKinds.MBooster;
+            // With an mBooster attached, a Pedals preset always goes to the mBooster.
+            else if (ReferenceEquals(tab, PedalsTab))
+                kinds = _plugin.MBoosterRegistry?.Devices.Count > 0 ? PresetImportKinds.MBooster : PresetImportKinds.CrpPedals;
+            else if (_plugin.IsMotionPresent && !ReferenceEquals(tab, ProfilesTab) && SelectedTabProfileStore() == null) kinds = PresetImportKinds.Motion;
 
             _importKinds = kinds;
             var vis = kinds != PresetImportKinds.None ? Visibility.Visible : Visibility.Collapsed;

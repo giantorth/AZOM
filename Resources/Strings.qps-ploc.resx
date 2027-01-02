@@ -1138,20 +1138,6 @@
   <data name="Button_ViewStatus" xml:space="preserve"><value>Yip Arf!</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Woof Grr Bark: {0}!</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Sniff-sniff!</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Bork Woof!</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Grrowl Yip Bork Woof Ruff Awoo Barff.
-
-Woof?</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Awoo Ruff Grrowl Yap Bork Woof.
-
-Woof?</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Yip Woof!</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Yap Bork Grrowl Woof Awoo Ruff Barff.
-
-Woof?</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Awoo Yip Grrowl Bork Woof Ruff.
-
-Woof?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Woof Arf!</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Yip Bark!</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} Bork Yip Wan Boof Grr!</value></data>
@@ -1278,4 +1264,24 @@ Arf woof AZOM grr bark awoo ruff yap bork. Yip AZOM woof barff.</value></data>
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Bury as a .azomdash file or toss it into the dog park</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>Heft</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} of {1} left to dig</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>Woofs!</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>Wag wag!</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>Sniff?</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>Fetch fetch!</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>Arf fetch!</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>Sniff sniff</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>Same smell!</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>Yap to woofs!</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>Unbork!</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (chewed)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>Bury all!</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>Bury all woofs of {0} ({1})?</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>Buried: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>Bury bone!</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>Bury {0} with all its woofs?</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>New woof</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>Chew</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>Fetch</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>Chosen ball</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" is for {1}, but {2} is the chosen ball. SimHub will drop it the next time it sniffs a woof for {2}. Fetch anyway?</value></data>
 </root>

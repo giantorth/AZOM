@@ -1137,20 +1137,6 @@
   <data name="Button_ViewStatus" xml:space="preserve"><value>Προβολή κατάστασης</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Συσκευές που χρειάζονται προσοχή: {0}</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Διαμόρφωση</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Μετακίνηση ρυθμίσεων βάσης</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα μετακινηθεί στη σελίδα συσκευής της βάσης στο SimHub και οι ρυθμίσεις βάσης κάθε προφίλ θα μεταφερθούν εκεί στα δικά της προφίλ.
-
-Συνέχεια;</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Η καρτέλα Βάση θα επιστρέψει σε αυτό το πρόσθετο και τα προφίλ της βάσης θα επιστρέψουν τις ρυθμίσεις βάσης στα κύρια προφίλ.
-
-Συνέχεια;</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Μετακίνηση ρυθμίσεων mBooster</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Η καρτέλα mBooster θα μετακινηθεί στη σελίδα συσκευής mBooster στο SimHub και οι ρυθμίσεις mBooster κάθε προφίλ θα μεταφερθούν εκεί στα δικά της προφίλ.
-
-Συνέχεια;</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Η καρτέλα mBooster θα επιστρέψει σε αυτό το πρόσθετο και τα προφίλ της συσκευής mBooster θα επιστρέψουν τις ρυθμίσεις mBooster στα κύρια προφίλ.
-
-Συνέχεια;</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Άνοιγμα συσκευής</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Τα presets {0} δεν μπορούν να εισαχθούν εδώ.</value></data>
@@ -1277,4 +1263,24 @@ chatgpt.com: προσθέστε έναν προσαρμοσμένο διακομ
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Αποθήκευση ως αρχείο .azomdash ή δημοσίευση στον κοινόχρηστο κατάλογο</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>Μέγεθος</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} ελεύθερα από {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>Προφίλ</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>Σε χρήση</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>Δεν έχει οριστεί</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>Όλα τα παιχνίδια</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>Άλλα παιχνίδια</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>Σύγκριση με</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>Καμία διαφορά</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>Αντιγραφή σε άλλα προφίλ</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>Αναίρεση</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (τροποποιημένο)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>Διαγραφή όλων</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>Διαγραφή όλων των προφίλ για: {0} ({1});</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>Διαγράφηκαν: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>Διαγραφή συσκευής</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>Διαγραφή: {0}, με όλα τα προφίλ και τις ρυθμίσεις;</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>Νέο προφίλ</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>Χρήση</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>Επιλεγμένο παιχνίδι</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>Το «{0}» είναι για {1}, αλλά στο SimHub είναι επιλεγμένο: {2}. Το SimHub θα το αλλάξει την επόμενη φορά που θα επιλέξει προφίλ για {2}. Να χρησιμοποιηθεί ούτως ή άλλως;</value></data>
 </root>

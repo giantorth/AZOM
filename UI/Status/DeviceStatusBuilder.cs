@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using Azom.Devices;
 using Azom.Devices.Extensions;
 using Azom.Devices.MBooster;
 using Azom.Protocol;
 using Azom.Resources;
+using Azom.Settings;
 using Azom.Telemetry;
 using Azom.Telemetry.Display;
 
@@ -251,14 +253,14 @@ namespace Azom.UI
             {
                 var r = new Draft(DeviceStatusKeys.Ab9, MozaUsbIds.ActiveShifterShortName(ab9?.DiscoveredPid),
                         MozaDeviceCategory.Ab9)
-                    { Tab = DeviceStatusTab.Ab9, Pipe = ab9 };
+                    { Tab = DeviceStatusTab.Ab9, Pipe = ab9, Art = MozaUsbIds.ActiveShifterShortName(ab9?.DiscoveredPid) };
                 r.Detail(Firmware(data.Ab9FwVersionText));
                 rows.Add(r);
             }
 
             if (data.IsStalksConnected)
                 rows.Add(new Draft(DeviceStatusKeys.Stalks, Strings.TabHeader_Stalks, MozaDeviceCategory.Stalks)
-                    { Tab = DeviceStatusTab.Stalks });
+                    { Tab = DeviceStatusTab.Stalks, Art = DeviceThumbnails.Stalks });
 
             var boosters = plugin.MBoosterRegistry?.Devices;
             if (boosters != null)
@@ -472,6 +474,7 @@ namespace Azom.UI
                 case MozaDeviceCategory.Handbrake: return DeviceThumbnails.Handbrake;
                 case MozaDeviceCategory.Shifter:
                     return MozaUsbIds.IsShifterSgpPid(p.Pid) ? DeviceThumbnails.ShifterSgp : DeviceThumbnails.ShifterHgp;
+                case MozaDeviceCategory.Ab9: return PortDeviceName(p);
                 case MozaDeviceCategory.Dashboard: return DeviceDefinitionDeployer.DashCm2ThumbnailKey;
                 case MozaDeviceCategory.MBooster: return DeviceDefinitionDeployer.MBoosterThumbnailKey;
                 case MozaDeviceCategory.PedalHaptics: return DeviceDefinitionDeployer.PedalHapticsThumbnailKey;
@@ -873,6 +876,27 @@ namespace Azom.UI
             }
         }
 
+        /// <summary>The SimHub device whose page holds a profile list's settings; a connected one first.</summary>
+        internal static Guid? SimHubDeviceFor(AzomPlugin plugin, DeviceProfileKind kind, Guid page)
+        {
+            bool Holds(string typeId)
+            {
+                switch (kind)
+                {
+                    case DeviceProfileKind.Wheel: return WheelDeviceRef.FromDeviceTypeId(typeId)?.DefinitionGuid == page;
+                    case DeviceProfileKind.Base:
+                        return MozaDeviceConstants.GetBaseModelPrefix(typeId) is { Length: > 0 } prefix
+                            && Guid.TryParse(MozaDeviceConstants.ResolveBaseGuid(prefix), out var g) && g == page;
+                    case DeviceProfileKind.Dash: return new DeviceIdentity(page == AzomPlugin.Cm1PageGuid ? DeviceIdentityKind.DashCm1 : DeviceIdentityKind.DashCm2).Matches(typeId, forAdd: true);
+                    case DeviceProfileKind.Fcs: return new DeviceIdentity(DeviceIdentityKind.Fcs).Matches(typeId, forAdd: true);
+                    case DeviceProfileKind.MBooster: return new DeviceIdentity(DeviceIdentityKind.MBooster).Matches(typeId, forAdd: true);
+                    default: return false;
+                }
+            }
+            var found = TryReadSimHubDevices(plugin)?.Where(d => Holds(d.TypeId)).OrderByDescending(d => d.Connected).ToList();
+            return found?.Count > 0 ? found[0].InstanceId : (Guid?)null;
+        }
+
         // Each row's SimHub device, for Open Device: its own definition over a
         // legacy shared one, then a connected instance over an idle duplicate.
         private static void LinkSimHubDevices(List<SimHubDevice> devices, List<Draft> rows)
@@ -985,7 +1009,7 @@ namespace Azom.UI
         private const string Brand = "MOZA ";
 
         // Every row is a MOZA device, so names drop the brand SimHub's device names carry.
-        private static string WithoutBrand(string name) =>
+        internal static string WithoutBrand(string name) =>
             name.Length > Brand.Length && name.StartsWith(Brand, StringComparison.OrdinalIgnoreCase)
                 ? name.Substring(Brand.Length)
                 : name;

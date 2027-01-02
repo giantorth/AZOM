@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using Azom.Settings;
 
@@ -234,6 +235,57 @@ namespace Azom.Devices
             }
             _plugin.PersistSettings();
             Reconcile();
+        }
+
+        /// <summary>
+        /// Forget every rim that uses <paramref name="device"/>, and the names and identities
+        /// remembered for them. Its settings are the caller's. Returns the undo.
+        /// </summary>
+        internal Action Unbind(WheelDeviceRef device)
+        {
+            var settings = _plugin.Settings;
+            if (settings == null) return () => { };
+            bool SameModel(string? prefix) => string.Equals(prefix, device.Prefix, StringComparison.OrdinalIgnoreCase);
+            lock (_lock)
+            {
+                var bound = Rows.Where(b => b != null && SameModel(b.Prefix)).ToList();
+                var gone = bound.Where(b => b.Number == device.Number).ToList();
+                settings.WheelDevices = Rows.Except(gone).ToList();
+
+                // A rim without a binding uses the model's own device.
+                var ids = settings.KnownWheelIdentities;
+                int NumberOf(string uid) => ids.TryGetValue(uid, out var id) && bound.FirstOrDefault(b => b.IdentityKey == id) is WheelDeviceBinding b
+                    ? b.Number : WheelDeviceRef.ModelDevice;
+                var uids = settings.KnownWheelModels.Where(kv => SameModel(WheelModelInfo.ExtractPrefix(kv.Value)) && NumberOf(kv.Key) == device.Number)
+                    .Select(kv => kv.Key).ToList();
+                var models = Take(settings.KnownWheelModels, uids, d => settings.KnownWheelModels = d);
+                var identities = Take(ids, uids, d => settings.KnownWheelIdentities = d);
+                return () =>
+                {
+                    lock (_lock)
+                    {
+                        settings.WheelDevices = Rows.Concat(gone.Where(g => Find(settings.WheelDevices, g.Prefix, g.IdentityKey) == null)).ToList();
+                        settings.KnownWheelModels = Merged(settings.KnownWheelModels, models);
+                        settings.KnownWheelIdentities = Merged(settings.KnownWheelIdentities, identities);
+                    }
+                };
+            }
+        }
+
+        private static List<KeyValuePair<string, string>> Take(Dictionary<string, string> from, List<string> keys, Action<Dictionary<string, string>> set)
+        {
+            var taken = from.Where(kv => keys.Contains(kv.Key)).ToList();
+            var next = new Dictionary<string, string>(from, from.Comparer);
+            foreach (var kv in taken) next.Remove(kv.Key);
+            set(next);
+            return taken;
+        }
+
+        private static Dictionary<string, string> Merged(Dictionary<string, string> into, List<KeyValuePair<string, string>> back)
+        {
+            var next = new Dictionary<string, string>(into, into.Comparer);
+            foreach (var kv in back) if (!next.ContainsKey(kv.Key)) next[kv.Key] = kv.Value;
+            return next;
         }
 
         /// <summary>True when <paramref name="row"/> is the attached wheel.</summary>

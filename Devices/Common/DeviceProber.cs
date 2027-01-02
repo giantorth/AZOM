@@ -422,7 +422,7 @@ namespace Azom.Devices
 
             if (!bridgedDash && !_plugin.DashIsCm1 && DeviceDefinitionDeployer.DeployDashboard(_connection.DiscoveredPid))
                 _plugin.DeviceDefinitionDeployed = true;
-            _plugin.HardwareApplier.ApplyDashToHardware();
+            _plugin.ApplyDashOnConnect();
             // The Dash tab's RPM indicator mode shows the dash's stored value.
             _deviceManager.ReadSetting("dash-rpm-indicator-mode");
             MozaLog.Info(bridgedDash
@@ -468,7 +468,11 @@ namespace Azom.Devices
             Detected = d => d.HandbrakeDetected, SetDetected = d => d.HandbrakeDetected = true,
             Owner = d => d.HandbrakeOwner, SetOwner = (d, o) => d.HandbrakeOwner = o,
             Reads = HandbrakeSettingsReadCommands,
-            OnDetected = p => p._plugin.HardwareApplier.ApplyHandbrakeToHardware(p._plugin.Settings?.ProfileStore?.CurrentProfile),
+            OnDetected = p =>
+            {
+                p._plugin.DeviceProfiles?.BeginFirstRead(DeviceProfileKind.Handbrake);
+                p._plugin.HardwareApplier.ApplyHandbrakeToHardware();
+            },
         };
 
         private static readonly PeripheralKind Pedals = new PeripheralKind
@@ -480,7 +484,8 @@ namespace Azom.Devices
             OnDetected = p =>
             {
                 p._data.ClearPedalsIdentity();
-                p._plugin.HardwareApplier.ApplyPedalsToHardware(p._plugin.Settings?.ProfileStore?.CurrentProfile);
+                p._plugin.DeviceProfiles?.BeginFirstRead(DeviceProfileKind.Pedals);
+                p._plugin.HardwareApplier.ApplyPedalsToHardware();
             },
             // The pedal device on this pipe may be an mBooster (RJ45 hookup instead of
             // USB) — probe its identity at dev 0x19 and, if it is one, a routed mBooster
@@ -872,31 +877,10 @@ namespace Azom.Devices
                 _plugin.DeviceDefinitionDeployed = true;
             _plugin.WheelDeviceBindings?.NoteSeen(device.Prefix);
 
-            if (oldProtocol)
-            {
-                // ES: LED colours / brightness / indicator mode bind to the wheel's page.
-                var prof = _plugin.Settings?.ProfileStore?.CurrentProfile;
-                if (prof != null)
-                    _plugin.ApplyProfileOnConnect(prof);
-                return;
-            }
-
-            // First-sight wheel detect — fire the FULL ApplyProfile,
-            // not just ApplyWheelToHardware. The Init-time
-            // AutoApplyProfileOnLaunch call at AzomPlugin.InitProfileSystem
-            // fired when no wheel was detected yet, so all the
-            // per-section gates (NewWheelDetected, DashDetected, ...)
-            // were false and nothing wrote. Now that the wheel is
-            // up, re-run the full profile apply so colors / brightness
-            // / modes / dash / base etc. all land on hardware. The
-            // call is idempotent: Apply*ToHardware reads from the
-            // profile + overlay, not from device-modified _data
-            // state, so re-firing after the Init-time no-op pass
-            // produces the same writes regardless of how much of
-            // _data has been populated by intervening read responses.
-            var initialProfile = _plugin.Settings?.ProfileStore?.CurrentProfile;
-            if (initialProfile != null)
-                _plugin.ApplyProfileOnConnect(initialProfile);
+            // The launch apply ran before this wheel was known, so its profile goes out now
+            // (ES: LED colours / brightness / indicator mode bind to the wheel's page too).
+            _plugin.ApplyWheelOnConnect();
+            if (oldProtocol) return;
 
             // Auto-load the dashboard library (see
             // AzomPlugin.DashboardLibraryFolders).
@@ -1170,8 +1154,7 @@ namespace Azom.Devices
                 MozaLog.Debug("[AZOM] Base rode a persistent-wire reload — re-reading settings, identity and capabilities");
             }
 
-            // Base detection — IsBaseConnected was just set by UpdateFromCommand;
-            // re-apply the profile so base settings get pushed.
+            // Base detection — IsBaseConnected was just set by UpdateFromCommand.
             if (commandName == "base-mcu-temp" && !_detectionState.BaseDetected)
             {
                 // Owner first, then flag (mirrors MarkPedalsDetected). The owning
@@ -1181,11 +1164,8 @@ namespace Azom.Devices
                 _detectionState.BaseOwner = _deviceManager;
                 _detectionState.BaseDetected = true;
                 MozaLog.Info("[AZOM] Base detected");
-                // Writes queue first, reads after — device processes FIFO so
-                // read responses reflect the values we just wrote.
-                var profile = _plugin.Settings.ProfileStore.CurrentProfile;
-                if (profile != null)
-                    _plugin.ApplyProfileOnConnect(profile);
+                // Reads first — the base answers FIFO, so they bring its own values. Its
+                // profile goes out once the model name (read below) says which list is its.
                 _deviceManager.ReadSettings(BaseSettingsReadCommands);
 
                 // Capability probe for the wheelbase ambient strip (Ultras only) —
@@ -1226,6 +1206,8 @@ namespace Azom.Devices
                     // probes have to fly before we know whether to skip them.
                     SendBaseIdentityProbes();
                 }
+                _plugin.DeviceProfiles?.OnBaseIdentified();
+                _plugin.SyncTelemetryAfterApply();
             }
 
             switch (commandName)
@@ -1273,11 +1255,13 @@ namespace Azom.Devices
 
                     // Deferred equalizer7-10 apply+read: the main base sweep runs
                     // before the firmware version is known, and old firmware never
-                    // answers these registers. Writes queue before reads so the
-                    // read-backs reflect the profile values just applied.
+                    // answers these registers. Read before the first write for the base's
+                    // own values, and after it to see the profile's land.
                     if (_data.BaseSupportsEq10 && !_detectionState.BaseEq10Probed)
                     {
                         _detectionState.BaseEq10Probed = true;
+                        if (_plugin.DeviceProfiles?.OwnBaseValueMissing(BaseSettingTable.Equalizer.Last()) == true)
+                            _deviceManager.ReadSettings(BaseEq10ReadCommands);
                         _plugin.HardwareApplier.ApplyBaseToHardware();
                         _deviceManager.ReadSettings(BaseEq10ReadCommands);
                     }

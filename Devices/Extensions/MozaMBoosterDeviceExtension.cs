@@ -44,10 +44,6 @@ namespace Azom.Devices.Extensions
 
             TryInstallProvider();
             TakeOverConnectionSubDevice();
-
-            // The page is live: the mBooster settings can move onto it (no-op
-            // unless the source is Device).
-            AzomPlugin.Instance?.MBoosterSettingsHome?.Settle();
         }
 
         // Retried from DataUpdate for a composite that wasn't finished at Init.

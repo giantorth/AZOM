@@ -505,8 +505,7 @@ namespace Azom.Settings
         public override Control ProfileContentControl => null!;
 
         // ===== Base/Motor settings (raw device values from MozaData) =====
-        // The IBaseTabFields set. Dormant while BaseSettingsHome keeps them on the
-        // attached wheelbase's device profiles instead.
+        // The IBaseTabFields set.
         public int Limit { get; set; } = -1;               // raw = degrees / 2, mechanical stop
         public int MaxAngle { get; set; } = -1;            // raw = degrees / 2, in-game full lock (<= Limit)
         public int FfbStrength { get; set; } = -1;          // raw = percent * 10
@@ -709,8 +708,7 @@ namespace Azom.Settings
         //   "file:<filename>:<sha1-8>" — custom .mzdash file
         //   "builtin:<name>"           — embedded plugin profile
         // Null = no preference; the wheel keeps whatever dashboard is currently displayed
-        // when this profile loads. Captured from the active dashboard at SaveSettings()
-        // time; re-applied by ApplyProfile() so each SimHub game gets its own dashboard.
+        // when this profile loads.
         public string? TelemetryDashboardKey { get; set; }
 
         // ===== Wheel-page overlays =====
@@ -791,178 +789,7 @@ namespace Azom.Settings
 
         public override void CopyProfilePropertiesFrom(MozaProfile p)
         {
-            // Base tab: motor, effects, EQ, curve, gearshift
-            BaseTabFields.Copy(p, this);
-
-            // Wheel LED
-            WheelTelemetryMode = p.WheelTelemetryMode;
-            WheelKnobLedMode = p.WheelKnobLedMode;
-            WheelButtonsLedMode = p.WheelButtonsLedMode;
-            // Idle effect/speed moved to per-wheel-page DevicePageSettings.Idle
-            // in schema v9 — not copied per profile.
-            // WheelSleep* now lives on DevicePageSettings.Sleep
-            // (per-wheel, shared across profiles) — not copied here.
-            WheelRpmBrightness = p.WheelRpmBrightness; WheelButtonsBrightness = p.WheelButtonsBrightness;
-            WheelFlagsBrightness = p.WheelFlagsBrightness;
-
-            // ES wheel
-            WheelRpmIndicatorMode = p.WheelRpmIndicatorMode; WheelRpmDisplayMode = p.WheelRpmDisplayMode;
-            WheelESRpmBrightness = p.WheelESRpmBrightness;
-
-            // Dashboard
-            DashRpmBrightness = p.DashRpmBrightness; DashFlagsBrightness = p.DashFlagsBrightness;
-            DashDisplayBrightness = p.DashDisplayBrightness; DashDisplayStandbyMin = p.DashDisplayStandbyMin;
-            DashDisplayRotation = p.DashDisplayRotation;
-            DashRpmIndicatorMode = p.DashRpmIndicatorMode; DashRpmDisplayMode = p.DashRpmDisplayMode;
-            DashFlagsIndicatorMode = p.DashFlagsIndicatorMode;
-
-            PeripheralSettingTable.Handbrake.Copy(p, this);
-            PeripheralSettingTable.Pedals.Copy(p, this);
-
-            // Shifter (HGP + SGP, independent)
-            HgpDirection = p.HgpDirection; HgpPaddleSync = p.HgpPaddleSync;
-            HgpHidMode = p.HgpHidMode;
-            SgpDirection = p.SgpDirection; SgpPaddleSync = p.SgpPaddleSync;
-            SgpHidMode = p.SgpHidMode;
-            SgpBrightness = p.SgpBrightness;
-            SgpLed1Index = p.SgpLed1Index; SgpLed2Index = p.SgpLed2Index;
-
-            // Colors (deep copy)
-            WheelRpmColors = CloneArray(p.WheelRpmColors);
-            WheelRpmBlinkColors = CloneArray(p.WheelRpmBlinkColors);
-            WheelButtonColors = CloneArray(p.WheelButtonColors);
-            WheelButtonDefaultDuringTelemetry = p.WheelButtonDefaultDuringTelemetry != null
-                ? (bool[])p.WheelButtonDefaultDuringTelemetry.Clone() : null;
-            WheelFlagColors = CloneArray(p.WheelFlagColors);
-            WheelIdleColor = CloneArray(p.WheelIdleColor);
-            WheelESRpmColors = CloneArray(p.WheelESRpmColors);
-            WheelKnobPrimaryColors = CloneArray(p.WheelKnobPrimaryColors);
-            WheelKnobRingColors = CloneArray(p.WheelKnobRingColors);
-            WheelKnobRingBrightness = p.WheelKnobRingBrightness;
-            WheelKnobDefaultDuringTelemetry = p.WheelKnobDefaultDuringTelemetry;
-            WheelKnobStaticTimeoutMs = p.WheelKnobStaticTimeoutMs;
-            DashRpmColors = CloneArray(p.DashRpmColors);
-            DashRpmBlinkColors = CloneArray(p.DashRpmBlinkColors);
-            DashFlagColors = CloneArray(p.DashFlagColors);
-
-            Ab9 = p.Ab9?.Clone();
-            BaseLfe = p.BaseLfe?.Clone();
-            BaseLfePresetName = p.BaseLfePresetName;
-            PedalHaptics = p.PedalHaptics?.Clone();
-            MotionEffects = p.MotionEffects?.Clone();
-            StalksMode = p.StalksMode;
-            StalksTruckSim = p.StalksTruckSim?.Clone();
-
-            // mBooster — deep-copy each per-device settings entry.
-            MBoosterSettings = DeviceProfileCopy.MBooster(p.MBoosterSettings);
-
-            TelemetryDashboardKey = p.TelemetryDashboardKey;
-
-            // Wheel-page overlays (deep clone)
-            WheelOverridesByPageGuid = new Dictionary<Guid, WheelOverride>();
-            if (p.WheelOverridesByPageGuid != null)
-            {
-                foreach (var kvp in p.WheelOverridesByPageGuid)
-                    if (kvp.Value != null) WheelOverridesByPageGuid[kvp.Key] = kvp.Value.Clone();
-            }
-
-            // Telemetry channel mappings (deep clone)
-            TelemetryChannelMappings = new Dictionary<Guid, Dictionary<string, Dictionary<string, string>>>();
-            if (p.TelemetryChannelMappings != null)
-            {
-                foreach (var kvp in p.TelemetryChannelMappings)
-                {
-                    if (kvp.Value == null) continue;
-                    var middle = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var dash in kvp.Value)
-                    {
-                        if (dash.Value == null) continue;
-                        middle[dash.Key] = new Dictionary<string, string>(dash.Value, StringComparer.OrdinalIgnoreCase);
-                    }
-                    TelemetryChannelMappings[kvp.Key] = middle;
-                }
-            }
-
-            // FSR V1 dashboard field mappings (deep clone)
-            Fsr1DashboardMappings = new Dictionary<Guid, Dictionary<string, Dictionary<string, Fsr1FieldMapping>>>();
-            if (p.Fsr1DashboardMappings != null)
-            {
-                foreach (var kvp in p.Fsr1DashboardMappings)
-                {
-                    if (kvp.Value == null) continue;
-                    var middle = new Dictionary<string, Dictionary<string, Fsr1FieldMapping>>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var rec in kvp.Value)
-                    {
-                        if (rec.Value == null) continue;
-                        var inner = new Dictionary<string, Fsr1FieldMapping>(StringComparer.OrdinalIgnoreCase);
-                        foreach (var fld in rec.Value)
-                            if (fld.Value != null) inner[fld.Key] = fld.Value.Clone();
-                        middle[rec.Key] = inner;
-                    }
-                    Fsr1DashboardMappings[kvp.Key] = middle;
-                }
-            }
-
-            // CM1 dash field mappings (deep clone)
-            Cm1FieldMappings = new Dictionary<Guid, Dictionary<string, Fsr1FieldMapping>>();
-            if (p.Cm1FieldMappings != null)
-            {
-                foreach (var kvp in p.Cm1FieldMappings)
-                {
-                    if (kvp.Value == null) continue;
-                    var inner = new Dictionary<string, Fsr1FieldMapping>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var fld in kvp.Value)
-                        if (fld.Value != null) inner[fld.Key] = fld.Value.Clone();
-                    Cm1FieldMappings[kvp.Key] = inner;
-                }
-            }
-
-            // Base ambient
-            BaseAmbientBrightness = p.BaseAmbientBrightness;
-            BaseAmbientStandbyMode = p.BaseAmbientStandbyMode;
-            BaseAmbientIndicatorState = p.BaseAmbientIndicatorState;
-            BaseAmbientSleepMode = p.BaseAmbientSleepMode;
-            BaseAmbientSleepTimeout = p.BaseAmbientSleepTimeout;
-            BaseAmbientStartupColor = p.BaseAmbientStartupColor;
-            BaseAmbientShutdownColor = p.BaseAmbientShutdownColor;
-            BaseAmbientIdleColorsConstant = CloneArray(p.BaseAmbientIdleColorsConstant);
-            BaseAmbientIdleColorsBreath = CloneArray(p.BaseAmbientIdleColorsBreath);
-            BaseAmbientSleepColors = CloneArray(p.BaseAmbientSleepColors);
-            BaseAmbientStandbyIntervals = CloneArray(p.BaseAmbientStandbyIntervals);
-            BaseAmbientSleepBreathInterval = p.BaseAmbientSleepBreathInterval;
-        }
-
-        // ===== Capture current state =====
-
-        /// <summary>
-        /// Populate this profile by capturing the device-read main-tab state. The
-        /// Base tab's fields are captured separately (BaseTabFields.CaptureFromCurrent)
-        /// into whichever profile BaseSettingsHome says holds them.
-        /// </summary>
-        public void CaptureFromCurrent(MozaData data)
-        {
-            // Handbrake — only once the device has reported its calibration, so a
-            // pre-read default (e.g. min/max 0) isn't baked into the profile.
-            if (data.HandbrakeSettingsRead)
-                PeripheralSettingTable.Handbrake.Capture(this, data);
-
-            // Pedals — gated the same way (see handbrake note above).
-            if (data.PedalsSettingsRead)
-                PeripheralSettingTable.Pedals.Capture(this, data);
-
-            // Shifter (HGP + SGP, independent). Device-read fields, like handbrake/pedals
-            // above — only read on detect (no telemetry drift), so capturing _data is safe.
-            // shifter-type (ApplyMode) is device identity, never captured (see field notes).
-            HgpDirection = data.ShifterHgp.Direction; HgpPaddleSync = data.ShifterHgp.PaddleSync;
-            HgpHidMode = data.ShifterHgp.HidMode;
-            SgpDirection = data.ShifterSgp.Direction; SgpPaddleSync = data.ShifterSgp.PaddleSync;
-            SgpHidMode = data.ShifterSgp.HidMode;
-            // Not read yet (-1) would land as full, overwriting the saved value.
-            if (data.ShifterSgp.Brightness >= 0) SgpBrightness = data.ShifterSgp.Brightness;
-            SgpLed1Index = data.ShifterSgp.Led1Index; SgpLed2Index = data.ShifterSgp.Led2Index;
-
-            // NOTE: AB9 fields are written directly by their UI handlers. Wheel /
-            // dash / base-ambient live in the device profile stores.
+            if (p != null) SettingsCopy.SameNamed(p, this);
         }
 
         /// <summary>
@@ -1054,11 +881,6 @@ namespace Azom.Settings
                 target[i][1] = rgb[1];
                 target[i][2] = rgb[2];
             }
-        }
-
-        private static int[]? CloneArray(int[]? source)
-        {
-            return source != null ? (int[])source.Clone() : null;
         }
     }
 }

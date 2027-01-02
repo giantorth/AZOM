@@ -1219,12 +1219,6 @@ namespace Azom.Resources
         public static string Button_ViewStatus => Get("Button_ViewStatus");
         public static string Banner_DevicesNeedAttentionFmt => Get("Banner_DevicesNeedAttentionFmt");
         public static string TabHeader_Configuration => Get("TabHeader_Configuration");
-        public static string Dialog_MoveWheelbaseSettings_Caption => Get("Dialog_MoveWheelbaseSettings_Caption");
-        public static string Dialog_MoveWheelbaseSettingsToDevice_Body => Get("Dialog_MoveWheelbaseSettingsToDevice_Body");
-        public static string Dialog_MoveWheelbaseSettingsToPlugin_Body => Get("Dialog_MoveWheelbaseSettingsToPlugin_Body");
-        public static string Dialog_MoveMBoosterSettings_Caption => Get("Dialog_MoveMBoosterSettings_Caption");
-        public static string Dialog_MoveMBoosterSettingsToDevice_Body => Get("Dialog_MoveMBoosterSettingsToDevice_Body");
-        public static string Dialog_MoveMBoosterSettingsToPlugin_Body => Get("Dialog_MoveMBoosterSettingsToPlugin_Body");
         public static string Button_OpenDevice => Get("Button_OpenDevice");
         public static string Button_OpenSettings => Get("Button_OpenSettings");
         public static string Import_Error_NotHere => Get("Import_Error_NotHere");
@@ -1335,5 +1329,25 @@ namespace Azom.Resources
         public static string Tooltip_ShareDashboard => Get("Tooltip_ShareDashboard");
         public static string DataGridHeader_Size => Get("DataGridHeader_Size");
         public static string Status_DisplayStorage => Get("Status_DisplayStorage");
+        public static string TabHeader_Profiles => Get("TabHeader_Profiles");
+        public static string Label_ProfileInUse => Get("Label_ProfileInUse");
+        public static string Label_ProfileNotSet => Get("Label_ProfileNotSet");
+        public static string Label_AllGames => Get("Label_AllGames");
+        public static string Label_OtherGames => Get("Label_OtherGames");
+        public static string Label_CompareWith => Get("Label_CompareWith");
+        public static string Status_ProfilesSame => Get("Status_ProfilesSame");
+        public static string Button_CopyToProfiles => Get("Button_CopyToProfiles");
+        public static string Button_Undo => Get("Button_Undo");
+        public static string Label_ChangedFmt => Get("Label_ChangedFmt");
+        public static string Button_DeleteAllProfiles => Get("Button_DeleteAllProfiles");
+        public static string Dialog_DeleteAllProfiles => Get("Dialog_DeleteAllProfiles");
+        public static string Status_ProfilesDeletedFmt => Get("Status_ProfilesDeletedFmt");
+        public static string Button_DeleteDevice => Get("Button_DeleteDevice");
+        public static string Dialog_DeleteDevice => Get("Dialog_DeleteDevice");
+        public static string Button_NewProfile => Get("Button_NewProfile");
+        public static string Button_EditProfile => Get("Button_EditProfile");
+        public static string Button_UseProfile => Get("Button_UseProfile");
+        public static string Label_SelectedGame => Get("Label_SelectedGame");
+        public static string Dialog_UseOtherGame => Get("Dialog_UseOtherGame");
     }
 }

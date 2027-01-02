@@ -1,10 +1,10 @@
 using System;
 using Newtonsoft.Json.Linq;
 
-namespace Azom.Mcp
+namespace Azom.Settings.Catalog
 {
     /// <summary>One setting an MCP client can read and change.</summary>
-    internal sealed class McpSetting
+    internal sealed class CatalogSetting
     {
         /// <summary>"area.name", stable: clients and the undo log refer to it.</summary>
         public string Id = "";
@@ -15,10 +15,10 @@ namespace Azom.Mcp
         public string Meaning = "";
         /// <summary>Settings that affect or depend on it.</summary>
         public string[] Related = Array.Empty<string>();
-        public McpValue Value = new McpNumber();
+        public CatalogValue Value = new NumberValue();
         /// <summary>Which profile list holds it now: some settings move between lists.</summary>
-        public Func<McpProfileList> HeldBy = () => new McpProfileList();
-        public McpProfileList List => HeldBy();
+        public Func<CatalogProfileList> HeldBy = () => new CatalogProfileList();
+        public CatalogProfileList List => HeldBy();
         /// <summary>The device, pedal or dashboard it belongs to, where the id alone doesn't
         /// say; an undo is refused when it is another one by then.</summary>
         public string Scope = "";
@@ -39,10 +39,16 @@ namespace Azom.Mcp
         /// changes in place; null when there is none. Gets the shown value of a setting of
         /// the same list by id, and whether the call changes that setting.</summary>
         public Func<Func<string, JToken?>, Func<string, bool>, string?>? Conflict;
+        /// <summary>Whether another setting of the same profile leaves this one without effect,
+        /// from the shown values by id. The device's page doesn't show it then either.</summary>
+        public Func<Func<string, JToken?>, bool>? Unused;
+        /// <summary>In a view: the raw value the connected device reports, which is what it uses
+        /// while the profile has none; null when unknown.</summary>
+        public Func<JToken?>? OnDevice;
     }
 
     /// <summary>A profile as the tools see it.</summary>
-    internal sealed class McpProfile
+    internal sealed class CatalogProfile
     {
         public Guid Id;
         public string Name = "";
@@ -55,17 +61,17 @@ namespace Azom.Mcp
 
     /// <summary>One of AZOM's profile lists. <see cref="IsProfiled"/> is false for settings
     /// shared by every profile, which form a list of one.</summary>
-    internal sealed class McpProfileList
+    internal sealed class CatalogProfileList
     {
         public string Id = "";
         public string Title = "";
         public bool IsProfiled = true;
         /// <summary>The profiles now; empty when the device isn't there to say which list.</summary>
-        public Func<McpProfile[]> Profiles = () => Array.Empty<McpProfile>();
+        public Func<CatalogProfile[]> Profiles = () => Array.Empty<CatalogProfile>();
         /// <summary>Copy a profile under a new name, for a game code or (null) the source's
         /// game; null when the list can't grow.</summary>
-        public Func<McpProfile, string, string?, McpProfile>? Copy;
-        public Action<McpProfile, string>? Rename;
-        public Action<McpProfile>? Activate;
+        public Func<CatalogProfile, string, string?, CatalogProfile>? Copy;
+        public Action<CatalogProfile, string>? Rename;
+        public Action<CatalogProfile>? Activate;
     }
 }

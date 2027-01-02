@@ -1,14 +1,12 @@
-using System.Linq;
 using System;
+using System.Collections.Generic;
 
 namespace Azom.Settings
 {
     /// <summary>
     /// The wheelbase settings the Base tab edits (motor, FFB, effects, EQ, output
-    /// curve, gearshift). Carried by the main <see cref="MozaProfile"/>, or by the
-    /// attached base's <see cref="MozaBaseDeviceProfile"/> while they live on the
-    /// device page (<see cref="BaseSettingsHome"/>). -1 (EQ: -1000) = leave the
-    /// base's value alone.
+    /// curve, gearshift), on the base's <see cref="MozaBaseDeviceProfile"/>; the legacy
+    /// <see cref="MozaProfile"/> still has them for the split. -1 (EQ: -1000) = not set.
     /// </summary>
     public interface IBaseTabFields
     {
@@ -68,7 +66,7 @@ namespace Azom.Settings
         int GearshiftDebounceMs { get; set; }
     }
 
-    /// <summary>Copy, clear and capture for <see cref="IBaseTabFields"/>, over <see cref="BaseSettingTable"/>.</summary>
+    /// <summary>Copy, store and fill for <see cref="IBaseTabFields"/>, over <see cref="BaseSettingTable"/>.</summary>
     internal static class BaseTabFields
     {
         internal const int Unset = -1;
@@ -80,47 +78,38 @@ namespace Azom.Settings
                 f.Set!(to, f.Get!(from));
         }
 
-        /// <summary>Every field back to "leave the base alone".</summary>
-        public static void Clear(IBaseTabFields p)
+        /// <summary>Store one edited setting by its write command. False for a command that
+        /// isn't a profile setting.</summary>
+        public static bool Store(IBaseTabFields p, string writeCommand, int value)
         {
-            foreach (var f in BaseSettingTable.ProfileFields)
-                f.Set!(p, f.Unset);
+            var f = Array.Find(BaseSettingTable.ProfileFields, x => x.WriteCommand == writeCommand);
+            if (f == null) return false;
+            f.Set!(p, value);
+            return true;
         }
 
-        /// <summary>True when any field holds a value (not a sentinel).</summary>
-        public static bool HasAny(IBaseTabFields p)
-            => BaseSettingTable.ProfileFields.Any(f => f.Get!(p) != f.Unset);
-
-        /// <summary>
-        /// Capture the device-read base state into <paramref name="p"/>. The
-        /// gearshift coalescing pair is written by its UI handlers, not captured.
-        /// </summary>
-        public static void CaptureFromCurrent(IBaseTabFields p, MozaData data)
+        /// <summary>Change one setting to <paramref name="to"/> if it still is <paramref name="from"/>.</summary>
+        public static void Replace(IBaseTabFields p, string writeCommand, int from, int to)
         {
+            var f = Array.Find(BaseSettingTable.ProfileFields, x => x.WriteCommand == writeCommand);
+            if (f != null && f.Get!(p) == from) f.Set!(p, to);
+        }
+
+        /// <summary>Give every unset setting this base has the value <paramref name="own"/>
+        /// has for its name. Returns how many were filled; the names that stay unset go to
+        /// <paramref name="left"/>.</summary>
+        public static int FillUnset(IBaseTabFields p, MozaData data, Func<string, int?> own, ICollection<string> left)
+        {
+            int filled = 0;
             foreach (var f in BaseSettingTable.ProfileFields)
             {
-                switch (f.Kind)
-                {
-                    // These carry the -1 sentinel until the base reports them, so
-                    // capturing an unread field stores -1 and every downstream write
-                    // skips it. Ungated on purpose: a value the user just set in the UI
-                    // must reach the profile even on a base that never answered its
-                    // read sweep. A base without a register must not wipe a value saved
-                    // on one that has it.
-                    case BaseFieldKind.Register:
-                        if (f.IsSupported(data)) f.Set!(p, f.DataGet!(data));
-                        break;
-                    // EQ and the FFB curve default to real neutral values (flat / linear),
-                    // not a sentinel, so they need the read gate: capturing them unread
-                    // would overwrite the base's own curve on the next apply. Bands 7-10
-                    // only on 10-band firmware.
-                    case BaseFieldKind.Equalizer:
-                    case BaseFieldKind.CurveX:
-                    case BaseFieldKind.CurveY:
-                        if (data.BaseSettingsRead && f.IsSupported(data)) f.Set!(p, f.DataGet!(data));
-                        break;
-                }
+                if (f.Get!(p) != f.Unset || !f.IsSupported(data)) continue;
+                // No control sets max-angle on its own: it follows the rotation limit.
+                int? v = f == BaseSettingTable.MaxAngle && p.Limit >= 0 ? p.Limit : own(f.Name) ?? f.Default;
+                if (v.HasValue) { f.Set!(p, v.Value); filled++; }
+                else left.Add(f.Name);
             }
+            return filled;
         }
 
         /// <summary>

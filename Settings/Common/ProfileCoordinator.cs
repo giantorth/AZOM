@@ -50,17 +50,11 @@ namespace Azom.Settings
             catch { /* candidate resolver is conservative; ignore early-init errors */ }
         }
 
+        /// <summary>Save after an edit. The edit itself is already in its device's profile:
+        /// the HardwareApplier write helpers store it, or the caller did.</summary>
         internal void SaveSettings()
         {
             RecordWheelDashboard();
-            _plugin.Settings.ProfileStore?.CurrentProfile?.CaptureFromCurrent(_plugin.Data);
-            // The Base tab's settings go wherever they live (main or wheelbase
-            // profile); skipped while that's unresolved.
-            var baseTab = _plugin.BaseTabProfile;
-            if (baseTab != null) BaseTabFields.CaptureFromCurrent(baseTab, _plugin.Data);
-            // Single source of truth = profile + overlay. UI handlers write
-            // overlay/profile directly; CaptureFromCurrent picks up device-read
-            // state. No more legacy slot/UID mirror.
             ScheduleSave();
         }
 
@@ -147,7 +141,13 @@ namespace Azom.Settings
             // where a first-time install would, or "clear all settings" silently
             // hands them a worse configuration than a clean install (dashboard
             // telemetry off for new wheels, wheelbase LFE off ShakeIt).
-            _plugin._settings = AzomPluginSettings.CreateForNewInstall();
+            var old = _plugin.Settings;
+            var fresh = AzomPluginSettings.CreateForNewInstall();
+            // Facts about the hardware, not settings: what the devices held before AZOM
+            // wrote to them can't be read again.
+            fresh.DeviceOwnValues = old.DeviceOwnValues;
+            fresh.LastBasePage = old.LastBasePage;
+            _plugin._settings = fresh;
             _plugin.SaveCommonSettings(AzomPlugin.SettingsKey, _plugin.Settings);
             _plugin.LoadBitePointTravel();
             // InitProfileSystem re-pushes the master-mapper defaults from the
@@ -155,44 +155,18 @@ namespace Azom.Settings
             InitProfileSystem();
         }
 
-        // Tracks the ProfileStore we subscribed ActiveProfileChanged on, so we can
-        // detach when ClearSettings replaces _settings (orphaned subscription would
-        // otherwise mutate plugin state via captured `this` from a dead store).
-        private MozaProfileStore? _subscribedProfileStore;
-
         /// <summary>
-        /// Initialize the native SimHub profile system.
+        /// Initialize the native SimHub profile system: split what is still on the main
+        /// profiles, bring every device's list up, then apply the profiles in use.
         /// ProfileSettingsBase.Init() records the current game; SimHub selects its profile on GameLoaded.
         /// </summary>
         internal void InitProfileSystem()
         {
-            var store = _plugin.Settings.ProfileStore;
-
-            // Ensure at least one default profile exists. Seed its baselines
-            // from the legacy AzomPluginSettings flat fields so pre-refactor
-            // users (whose JSON has no profile entries at all) keep their values.
-            if (store.Profiles.Count == 0)
+            if (!_plugin.Settings.MainProfilesSplit)
             {
-                var defaultProfile = new MozaProfile { Name = "Default" };
-                defaultProfile.SeedBaselineFromFlatFields(_plugin.Settings);
-                store.Profiles.Add(defaultProfile);
+                DeviceProfileMigration.SplitMain(_plugin.Settings);
+                PersistSettings();
             }
-
-            // Init only records the game; the profile matching it is selected later,
-            // on SimHub's GameLoaded, and arrives through ActiveProfileChanged.
-            store.Init();
-            store.ResetActiveProfileBaseline();
-
-            // Detach prior subscription before re-subscribing (ClearSettings replaces _settings).
-            if (_subscribedProfileStore != null && !ReferenceEquals(_subscribedProfileStore, store))
-                _subscribedProfileStore.ActiveProfileChanged -= OnProfileChanged;
-
-            // Subscribe to profile changes (game switch, manual selection)
-            store.ActiveProfileChanged += OnProfileChanged;
-            _subscribedProfileStore = store;
-
-            // Host-side only, so not gated on AutoApplyProfileOnLaunch.
-            _plugin.ApplyStalksSettings();
 
             // The master mapper's channel defaults ride a store of their own. Bring it
             // up here — before the apply below, so the defaults are published ahead of
@@ -200,27 +174,19 @@ namespace Azom.Settings
             // lifecycle: switching one must never switch the other.
             InitChannelDefaultsStore();
 
-            // Each device page's own store, before the initial apply reads them.
             _plugin.DeviceProfiles?.InitAll();
-            // Then the Base tab's settings back to the main profiles if the LFE
-            // source left Device while they were on a wheelbase's (moving them onto
-            // one waits for that base to identify).
-            _plugin.BaseSettingsHome?.Settle();
-            _plugin.MBoosterSettingsHome?.Settle();
 
-            // Apply the initially selected profile
-            if (store.CurrentProfile != null)
-            {
-                MozaLog.Debug($"[AZOM] Initial profile: {store.CurrentProfile.Name}");
-                if (_plugin.Settings.AutoApplyProfileOnLaunch)
-                    ApplyProfile(store.CurrentProfile);
-                else
-                    MozaLog.Debug("[AZOM] Skipping auto-apply (disabled in Options)");
-            }
+            // Host-side only, so not gated on AutoApplyProfileOnLaunch.
+            _plugin.ApplyStalksSettings();
+
+            if (_plugin.Settings.AutoApplyProfileOnLaunch)
+                ApplyAllDevices();
+            else
+                MozaLog.Debug("[AZOM] Skipping auto-apply (disabled in Options)");
         }
 
-        // Tracks the channel-defaults store we subscribed on, mirroring
-        // _subscribedProfileStore above (ClearSettings replaces both).
+        // Tracks the channel-defaults store we subscribed on, to detach it when
+        // ClearSettings replaces it.
         private MozaChannelDefaultsStore? _subscribedChannelDefaultsStore;
 
         /// <summary>
@@ -315,9 +281,7 @@ namespace Azom.Settings
                 new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             MozaLog.Info($"[AZOM] Migrated {added} master channel default(s) "
                          + $"into channel-defaults profile \"{target.Name}\"");
-            // Land it now rather than waiting for an unrelated save. ScheduleSave, not
-            // SaveSettings — the latter runs CaptureFromCurrent against the DEVICE
-            // profile, and a partial device read could write sentinels into it.
+            // Land it now rather than waiting for an unrelated save.
             ScheduleSave();
         }
 
@@ -326,25 +290,10 @@ namespace Azom.Settings
         /// plugin during teardown.</summary>
         internal void DetachProfileStore()
         {
-            if (_subscribedProfileStore != null)
-                _subscribedProfileStore.ActiveProfileChanged -= OnProfileChanged;
-            _subscribedProfileStore = null;
             if (_subscribedChannelDefaultsStore != null)
                 _subscribedChannelDefaultsStore.ActiveProfileChanged -= OnChannelDefaultsProfileChanged;
             _subscribedChannelDefaultsStore = null;
             _plugin.DeviceProfiles?.DetachAll();
-        }
-
-        private void OnProfileChanged(object sender, EventArgs e)
-        {
-            _plugin.ApplyStalksSettings();
-            var profile = _plugin.Settings.ProfileStore.CurrentProfile;
-            if (profile != null)
-            {
-                MozaLog.Info($"[AZOM] Profile changed: {profile.Name}");
-                // Device pages switch on their own stores' events.
-                ApplyProfile(profile, includeDevices: false);
-            }
         }
 
         /// <summary>
@@ -380,18 +329,16 @@ namespace Azom.Settings
             }
         }
 
-        /// <summary>
-        /// Apply a profile by routing through the consolidated Apply*ToHardware
-        /// methods. Each method mirrors profile/overlay values into _data (always)
-        /// and writes to hardware when the matching device is detected.
-        /// </summary>
-        /// <param name="includeDevices">Also apply the attached devices' own profile
-        /// stores (wheel / wheelbase ambient / dash). False for a main-selector switch:
-        /// those stores switch on their own events.</param>
-        internal void ApplyProfile(MozaProfile profile, bool includeDevices = true)
+        /// <summary>Apply every device's profile in use: at launch, and after an import
+        /// that touched several devices.</summary>
+        internal void ApplyAllDevices()
         {
             _profileApplied = true;
-            ApplyProfileCore(profile, includeDevices);
+            MozaLog.Debug("[AZOM] Applying every device's profile");
+            _plugin.HardwareApplier.ApplyAllToHardware();
+            PersistSettings();
+            ApplySavedDashboards();
+            SyncTelemetryAfterApply();
         }
 
         // Set by the first deliberate apply (profile/game switch, import, or the
@@ -411,56 +358,31 @@ namespace Azom.Settings
         internal bool ProfileHardwareWritesAllowed =>
             _profileApplied || _plugin.Settings?.AutoApplyProfileOnLaunch != false;
 
-        /// <summary>The apply a device detection runs: the full apply when
-        /// profile writes are allowed, else only what AZOM needs to run.</summary>
-        internal void ApplyProfileOnConnect(MozaProfile profile)
+        /// <summary>The attached wheel has identified itself: apply its profile. The appliers
+        /// write only what AZOM needs while profile writes aren't allowed.</summary>
+        internal void ApplyWheelOnConnect()
         {
-            if (ProfileHardwareWritesAllowed)
-            {
-                ApplyProfileCore(profile);
-                return;
-            }
-            MozaLog.Debug($"[AZOM] Device detected — profile '{profile.Name}' not written (Apply profile settings on launch is off)");
-            _plugin.HardwareApplier.ApplyProfileHardware(profile, includeDevices: true);
+            _plugin.HardwareApplier.ApplyWheelToHardware();
+            _plugin.HardwareApplier.ApplyWheelInertiaToHardware();
+            if (ProfileHardwareWritesAllowed) ApplySavedDashboards();
+            else MozaLog.Debug("[AZOM] Wheel detected — profile not written (Apply profile settings on launch is off)");
             SyncTelemetryAfterApply();
         }
 
-        private void ApplyProfileCore(MozaProfile profile, bool includeDevices = true)
+        /// <summary>A dash is attached, or known to be a CM2 / CM1: apply its profile.</summary>
+        internal void ApplyDashOnConnect()
         {
-            MozaLog.Debug($"[AZOM] Applying profile: {profile.Name}" + (includeDevices ? " (+ device profiles)" : ""));
-            _plugin.HardwareApplier.ApplyProfileHardware(profile, includeDevices);
+            _plugin.HardwareApplier.ApplyDashToHardware();
+            if (ProfileHardwareWritesAllowed && _plugin.IsCm2Present && !_plugin.DashIsCm1)
+                ApplyCm2SavedDashboard(_plugin.DeviceProfiles?.Cm2DashboardProfile);
+        }
 
-            // Persist without re-capturing _data — profile already has the values
-            // we just applied; concurrent device reads could have overwritten _data
-            // before our writes were processed.
-            PersistSettings();
-
-            // Apply each screen's dashboard preference after its settings are in place.
-            if (includeDevices)
-            {
-                ApplySavedDashboardKey(_plugin.DeviceProfiles?.WheelDashboardKeyProfile);
-                if (_plugin.IsCm2Present && !_plugin.DashIsCm1)
-                    ApplyCm2SavedDashboard(_plugin.DeviceProfiles?.Cm2DashboardProfile);
-            }
-
-            // Telemetry-enable state is wheel-level, not profile-level
-            // (DevicePageSettings.TelemetryEnabled); which dashboard and which
-            // mzdash stay on the profile. A SimHub profile change doesn't
-            // change which physical wheel is attached, so re-evaluating
-            // ProfileTelemetryEnabled here is incorrect — the state should
-            // only change in response to user toggle (SetTelemetryEnabled)
-            // or a wheel physically attaching/detaching (StartTelemetryIfReady
-            // line 760 syncs on wheel detect; OnSerialDisconnected handles
-            // detach via Stop). The prior re-evaluation here caused a silent
-            // dash-freeze when a plugin hot-reload ran ApplyProfile before
-            // WheelDeviceExtension.Init populated WheelModelName (observed
-            // 2026-05-27 CS-Pro bundle: 3 ms race killed value-frame
-            // emission until manual re-enable).
-            //
-            // We still apply telemetry settings (dashboard mapping, mzdash
-            // resolution) and kick StartTelemetryIfReady so an inactive
-            // sender starts up — but we leave ProfileTelemetryEnabled alone.
-            SyncTelemetryAfterApply();
+        // Each screen's dashboard preference, after its settings are in place.
+        private void ApplySavedDashboards()
+        {
+            ApplySavedDashboardKey(_plugin.DeviceProfiles?.WheelDashboardKeyProfile);
+            if (_plugin.IsCm2Present && !_plugin.DashIsCm1)
+                ApplyCm2SavedDashboard(_plugin.DeviceProfiles?.Cm2DashboardProfile);
         }
 
         /// <summary>
@@ -529,6 +451,12 @@ namespace Azom.Settings
             }
         }
 
+        /// <summary>
+        /// Dashboard mapping and mzdash resolution, and start an inactive sender. Never
+        /// touches telemetry-enable: that is wheel-level (DevicePageSettings.TelemetryEnabled),
+        /// changed only by the user's toggle or a wheel (de)attaching. Re-evaluating it here
+        /// froze the dash when a reload applied before the wheel page resolved (2026-05-27).
+        /// </summary>
         internal void SyncTelemetryAfterApply()
         {
             try
@@ -590,20 +518,6 @@ namespace Azom.Settings
         {
             if (mutator == null) return;
             var profile = _plugin.DeviceProfiles?.FcsProfile();
-            if (profile == null) return;
-            mutator(profile);
-        }
-
-        /// <summary>
-        /// Apply <paramref name="mutator"/> to the current main profile (or no-op if
-        /// no profile is selected). Used by UI handlers that own main-tab fields
-        /// (handbrake/pedals/shifters/AB9/LFE); the Base tab's go through
-        /// AzomPlugin.UpdateBaseTabProfile, which follows BaseSettingsHome.
-        /// </summary>
-        internal void UpdateActiveProfile(Action<MozaProfile> mutator)
-        {
-            if (mutator == null) return;
-            var profile = _plugin.Settings?.ProfileStore?.CurrentProfile;
             if (profile == null) return;
             mutator(profile);
         }

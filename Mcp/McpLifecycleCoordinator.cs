@@ -1,4 +1,5 @@
 using System;
+using Azom.Settings.Catalog;
 using System.IO;
 using System.Net.Sockets;
 using System.Threading;
@@ -18,7 +19,7 @@ namespace Azom.Mcp
         private static readonly TimeSpan s_retry = TimeSpan.FromSeconds(5);
 
         // SimHub rebuilds the plugin on every game switch; an undo id must outlive that.
-        private static readonly McpChangeLog s_changes = new McpChangeLog();
+        private static readonly SettingsChangeLog s_changes = new SettingsChangeLog();
 
         private readonly AzomPlugin _plugin;
         private readonly object _gate = new object();

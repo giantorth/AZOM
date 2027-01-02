@@ -469,7 +469,7 @@ namespace Azom.Hardware
         //    which are ground truth (PrimeBaseCfgFromDevice). One re-assert per
         //    divergence — a base write is a flash write.
         // ApplyBaseToHardware runs on the serial dispatch thread (base detection) and
-        // the UI/profile thread (ApplyProfileHardware) concurrently, and readbacks
+        // the UI/profile thread concurrently, and readbacks
         // re-assert from the read thread. Both caches share s_baseCfgLock; gate,
         // enqueue and record happen under it so the caches see writes in wire order.
         // Holders only touch the caches, _data and the send queue — never I/O or logging.
@@ -570,10 +570,9 @@ namespace Azom.Hardware
         /// Fold a base settings readback into the device cache. When it contradicts what
         /// AZOM last wrote (another host, a base reset, a write that never landed), the
         /// cache adopts it, the intended value is written once more, and _data is put
-        /// back to that value so the read-back can't reach the profile through
-        /// SaveSettings' capture (bundle 3DR4P17M) — also while the contradiction is
+        /// back to that value (bundle 3DR4P17M) — also while the contradiction is
         /// still being verified. A value the base keeps refusing (a firmware clamp) is
-        /// accepted after that one re-assert. Serial read thread.
+        /// accepted after that one re-assert, in the profile too. Serial read thread.
         /// </summary>
         internal void PrimeBaseCfgFromDevice(string readCommand, int deviceValue)
         {
@@ -611,6 +610,9 @@ namespace Azom.Hardware
                     MozaLog.Debug($"[AZOM] base-cfg '{key}': base reports {deviceValue}, cache adopted it");
                     return;
                 case CfgPrimeAction.Refused:
+                    // Else every connect would write the refused value again.
+                    if (_plugin.BaseProfile is MozaBaseDeviceProfile held && p.Desired.HasValue)
+                        BaseTabFields.Replace(held, key, (int)p.Desired.Value, deviceValue);
                     MozaLog.Info($"[AZOM] base-cfg '{key}': base keeps {deviceValue} after re-asserting {p.Desired} — accepted");
                     return;
                 case CfgPrimeAction.Reassert:
@@ -647,22 +649,10 @@ namespace Azom.Hardware
         // may write it. Only ever acted on for a device that has answered something.
         private static readonly ReadbackReconcileCache s_readbackCfg = new ReadbackReconcileCache(15_000.0);
 
-        private static readonly string[] s_hgpProfileCommands =
-            { "shifter-direction", "shifter-paddle-sync", "shifter-hid-mode" };
-        private static readonly string[] s_sgpProfileCommands =
-            { "shifter-direction", "shifter-paddle-sync", "shifter-hid-mode", "shifter-brightness", "shifter-colors" };
-
-        private static string[] ShifterProfileCommands(ShifterModelKind model) =>
-            model == ShifterModelKind.Hgp ? s_hgpProfileCommands
-            : model == ShifterModelKind.Sgp ? s_sgpProfileCommands
-            : System.Array.Empty<string>();
-
         // The profile-applied set plus shifter-type, which the HGP tab writes and reads
         // back on user action.
         private static bool IsShifterCfgCommand(string command) =>
-            command == "shifter-apply-mode" || System.Array.IndexOf(s_sgpProfileCommands, command) >= 0;
-
-        private static long PackShifterColors(int s1, int s2) => ((long)s1 << 8) | (long)s2;
+            command == "shifter-apply-mode" || PeripheralSettingTable.Sgp.Field(command) != null;
 
         private static bool ShifterCfgChanged(ShifterModelKind model, string command, long value)
             => s_readbackCfg.Changed(model.ToString(), command, value);
@@ -675,7 +665,8 @@ namespace Azom.Hardware
         /// <summary>Called at detect in place of a profile apply: each profile-backed
         /// setting is written when, and only if, its readback shows a different value.</summary>
         internal void ArmShifterConnectApply(ShifterModelKind model)
-            => s_readbackCfg.Arm(model.ToString(), ShifterProfileCommands(model));
+            => s_readbackCfg.Arm(model.ToString(),
+                model == ShifterModelKind.Hgp ? PeripheralSettingTable.Hgp.ReadCommands : PeripheralSettingTable.Sgp.ReadCommands);
 
         /// <summary>True while this setting's connect-time readback is still due, so the
         /// apply path leaves the write to the reconcile. A shifter that has answered
@@ -698,7 +689,7 @@ namespace Azom.Hardware
             if (command == "shifter-colors")
             {
                 if (arrayValue == null || arrayValue.Length < 2) return;
-                deviceValue = PackShifterColors(arrayValue[0], arrayValue[1]);
+                deviceValue = PeripheralSettingTable.PackShifterColors(arrayValue[0], arrayValue[1]);
             }
             else
             {
@@ -706,10 +697,13 @@ namespace Azom.Hardware
                 deviceValue = intValue;
             }
 
+            if (command != "shifter-apply-mode")
+                _plugin.DeviceProfiles?.NoteOwn(model == ShifterModelKind.Hgp ? DeviceProfileKind.Hgp : DeviceProfileKind.Sgp,
+                    command, (int)deviceValue);
             bool reconcile = s_readbackCfg.Prime(model.ToString(), command, deviceValue);
-            if (!reconcile) return;
-            var profile = _plugin.Settings?.ProfileStore?.CurrentProfile;
-            if (profile != null && ProfileWritesAllowed) ApplyShifterCommand(model, profile, command);
+            if (!reconcile || !ProfileWritesAllowed) return;
+            if (model == ShifterModelKind.Hgp) ApplyShifter(model, PeripheralSettingTable.Hgp, _plugin.DeviceProfiles?.HgpProfile, command);
+            else ApplyShifter(model, PeripheralSettingTable.Sgp, _plugin.DeviceProfiles?.SgpProfile, command);
         }
 
         // ── Original CS RPM colours: write-on-change against the wheel's readback ──
@@ -1629,22 +1623,26 @@ namespace Azom.Hardware
             WriteBaseAmbientColorIfChanged(command, palette[index]);
         }
 
-        /// <summary>Push handbrake settings. No-op unless detected.</summary>
-        public void ApplyHandbrakeToHardware(MozaProfile? profile)
+        /// <summary>Push the handbrake profile. No-op unless detected.</summary>
+        public void ApplyHandbrakeToHardware()
         {
+            var profile = _plugin.DeviceProfiles?.HandbrakeProfile;
             if (profile == null || !ProfileWritesAllowed) return;
+            _plugin.DeviceProfiles!.FillUnset(DeviceProfileKind.Handbrake, Guid.Empty, profile);
             PeripheralSettingTable.Handbrake.Mirror(profile, _data);
-            if (!_detectionState.HandbrakeDetected) return;
+            if (!_detectionState.HandbrakeDetected || _plugin.DeviceProfiles.FirstReadPending(DeviceProfileKind.Handbrake)) return;
             var dm = HandbrakeManager;
             PeripheralSettingTable.Handbrake.Write(profile, dm.WriteSetting, dm.WriteFloat);
         }
 
-        /// <summary>Push pedal settings. No-op unless detected.</summary>
-        public void ApplyPedalsToHardware(MozaProfile? profile)
+        /// <summary>Push the pedals profile. No-op unless detected.</summary>
+        public void ApplyPedalsToHardware()
         {
+            var profile = _plugin.DeviceProfiles?.PedalsProfile;
             if (profile == null || !ProfileWritesAllowed) return;
+            _plugin.DeviceProfiles!.FillUnset(DeviceProfileKind.Pedals, Guid.Empty, profile);
             PeripheralSettingTable.Pedals.Mirror(profile, _data);
-            if (!_detectionState.PedalsDetected) return;
+            if (!_detectionState.PedalsDetected || _plugin.DeviceProfiles.FirstReadPending(DeviceProfileKind.Pedals)) return;
             // These writes bypass the WriteIfPedalsDetected wrappers, so the mBooster
             // guard has to be applied here too — one gate for the whole burst. Without
             // it a profile apply pushes the CRP/SRP calibration set onto a routed
@@ -1654,75 +1652,56 @@ namespace Azom.Hardware
             PeripheralSettingTable.Pedals.Write(profile, dm.WriteSetting, dm.WriteFloat);
         }
 
-        // HGP and SGP are independent devices — each applies from its own profile
-        // fields, mirrors into its own _data slot, and writes to its own pipe. _data is
+        // HGP and SGP are independent devices — each applies from its own profile list,
+        // mirrors into its own _data slot, and writes to its own pipe. _data is
         // mirrored regardless of detection; a write goes out only when that model is
         // present, its connect-time readback isn't still due, and the value differs from
         // what the shifter reported (see the shifter cfg cache above).
         // shifter-type (apply-mode) is device identity, never profile-applied — the
         // v1.5.1 shared-profile apply of it is what flipped HGPs into sequential mode.
-        public void ApplyHgpToHardware(MozaProfile? profile) => ApplyShifterToHardware(ShifterModelKind.Hgp, profile);
-        public void ApplySgpToHardware(MozaProfile? profile) => ApplyShifterToHardware(ShifterModelKind.Sgp, profile);
+        public void ApplyHgpToHardware() =>
+            ApplyShifter(ShifterModelKind.Hgp, PeripheralSettingTable.Hgp, _plugin.DeviceProfiles?.HgpProfile);
+        public void ApplySgpToHardware() =>
+            ApplyShifter(ShifterModelKind.Sgp, PeripheralSettingTable.Sgp, _plugin.DeviceProfiles?.SgpProfile);
 
-        private void ApplyShifterToHardware(ShifterModelKind model, MozaProfile? profile)
+        /// <summary>Apply a shifter's settings, or just <paramref name="only"/>.</summary>
+        private void ApplyShifter<TProfile>(ShifterModelKind model, PeripheralSettings<TProfile> table, TProfile? profile, string? only = null)
+            where TProfile : class, SimHub.Plugins.ProfilesCommon.IProfile
         {
             if (profile == null || !ProfileWritesAllowed) return;
-            foreach (var cmd in ShifterProfileCommands(model))
-                ApplyShifterCommand(model, profile, cmd);
-        }
-
-        private void ApplyShifterCommand(ShifterModelKind model, MozaProfile profile, string command)
-        {
+            _plugin.DeviceProfiles!.FillUnset(table.Kind, Guid.Empty, profile);
             bool hgp = model == ShifterModelKind.Hgp;
-            var d = hgp ? _data.ShifterHgp : _data.ShifterSgp;
             bool detected = hgp ? _detectionState.HgpDetected : _detectionState.SgpDetected;
             var dm = hgp ? HgpManager : SgpManager;
-
-            if (command == "shifter-colors")
+            foreach (var f in table.Fields)
             {
-                if (hgp) return;
-                if (profile.SgpLed1Index >= 0) d.Led1Index = profile.SgpLed1Index;
-                if (profile.SgpLed2Index >= 0) d.Led2Index = profile.SgpLed2Index;
-                // Both LEDs ride one 2-byte command, so only push when BOTH indices are
-                // known — otherwise we'd coerce the unknown LED to index 0 (red) and clobber
-                // it. In the normal flow the pair always travels together.
-                int l1 = d.Led1Index, l2 = d.Led2Index;
-                if (l1 < 0 || l2 < 0 || !detected || ShifterConnectPending(model, command)) return;
-                int s1 = Math.Min(7, l1), s2 = Math.Min(7, l2);
-                if (ShifterCfgChanged(model, command, PackShifterColors(s1, s2)))
-                    dm.WriteArray(command, new byte[] { (byte)s1, (byte)s2 });
-                return;
+                if (only != null && f.Command != only) continue;
+                int v = f.Get(profile);
+                if (!f.IsSet(v)) continue;
+                f.DataSet(_data, v);
+                if (!detected || ShifterConnectPending(model, f.Command) || !ShifterCfgChanged(model, f.Command, v)) continue;
+                if (f.Command == PeripheralSettingTable.ShifterColors)
+                    dm.WriteArray(f.Command, new byte[] { (byte)(v >> 8), (byte)v });
+                else
+                    dm.WriteSetting(f.Command, v);
             }
-
-            int v;
-            switch (command)
-            {
-                case "shifter-direction":   v = hgp ? profile.HgpDirection  : profile.SgpDirection;  if (v < 0) return; d.Direction  = v; break;
-                case "shifter-paddle-sync": v = hgp ? profile.HgpPaddleSync : profile.SgpPaddleSync; if (v < 0) return; d.PaddleSync = v; break;
-                case "shifter-hid-mode":    v = hgp ? profile.HgpHidMode    : profile.SgpHidMode;    if (v < 0) return; d.HidMode    = v; break;
-                case "shifter-brightness":  if (hgp) return; v = profile.SgpBrightness;            d.Brightness = v; break;
-                default: return;
-            }
-            if (!detected || ShifterConnectPending(model, command)) return;
-            if (ShifterCfgChanged(model, command, v)) dm.WriteSetting(command, v);
         }
 
-        /// <summary>Push the Base tab's settings from wherever they live
-        /// (<see cref="AzomPlugin.BaseTabProfile"/>).</summary>
-        public void ApplyBaseToHardware() => ApplyBaseToHardware(_plugin.BaseTabProfile);
-
         /// <summary>
-        /// Push base/FFB settings (motor limits, FFB curve breakpoints) to the
-        /// wheelbase. _data is mirrored always; writes gated on base-connected.
+        /// Push the wheelbase profile (motor limits, FFB, equalizer, output curve) and the
+        /// wheel's inertia. _data is mirrored always; writes gated on base-connected.
         /// </summary>
-        public void ApplyBaseToHardware(IBaseTabFields? profile)
+        public void ApplyBaseToHardware()
         {
-            if (profile == null) return;
+            var page = _plugin.DeviceProfiles?.BasePage;
+            var profile = _plugin.BaseProfile;
+            if (profile == null || !page.HasValue) return;
             // Captured from uninitialized device data (first-launch race): reset
-            // to sentinels so the device keeps its own values.
+            // to sentinels so the device's own values fill them.
             if (BaseTabFields.ResetIfZeroed(profile))
                 MozaLog.Warn("[AZOM] Profile has zeroed base settings — resetting to sentinels");
             if (!ProfileWritesAllowed) return;
+            _plugin.DeviceProfiles!.FillUnset(DeviceProfileKind.Base, page.Value, profile);
 
             // Drop the per-base write cache if a different base is now attached
             // (keeps base config from being re-pushed on every wheel hot-attach —
@@ -1745,69 +1724,24 @@ namespace Azom.Hardware
                 $"_data.IsBaseConnected={_data.IsBaseConnected}, baseSettingsRead={_data.BaseSettingsRead}");
 
             // One pass per field of BaseSettingTable, in its order (base-limit before
-            // base-max-angle is load-bearing): sentinel → seed from _data (so a
-            // SimHub-auto-created profile inherits the device state instead of
-            // silently skipping the write — the 2026-05-27 "rotation angle carries
-            // over to new profile" pattern) → mirror to _data → write when
-            // BaseDetected (persisted across plugin reloads). A new setting is one
+            // base-max-angle is load-bearing): unset → skip, mirror to _data → write
+            // when BaseDetected (persisted across plugin reloads). A new setting is one
             // table row and its IBaseTabFields member.
-            // Steering Wheel Inertia is per wheel, not per profile. Page resolved once
-            // so a hot-swap can't split the read and the seed across two wheels.
-            var wheelPage = _plugin.GetCurrentWheelPageGuid();
             foreach (var f in BaseSettingTable.Registers)
             {
                 if (!f.IsSupported(_data)) continue;
-                if (f.Kind == BaseFieldKind.PerWheel)
-                {
-                    if (!wheelPage.HasValue) continue;
-                    var page = wheelPage.Value;
-                    Apply(f, () => _plugin.GetWheelNaturalInertia(page), v => _plugin.SetWheelNaturalInertia(page, v));
-                    continue;
-                }
-                // No control sets max-angle on its own — the rotation slider and the
-                // "Rotation" catalog entry both write it from the limit — so a profile
-                // at sentinel follows its own limit. Without this the sentinel never
-                // resolves (the seed source is at sentinel too), the register is never
-                // written and _data.MaxAngle stays -1, which blanks the steering-angle
-                // readout, AzomPlugin.MaxAngle/SteeringAngle and @internal/SteeringWheelAngle.
-                if (f == BaseSettingTable.MaxAngle && profile.MaxAngle < 0 && profile.Limit >= 0)
-                    profile.MaxAngle = profile.Limit;
+                if (f.Kind == BaseFieldKind.PerWheel) { ApplyWheelInertiaToHardware(); continue; }
                 // Earlier builds saved "on" as 1; PitHouse writes 20 (cmd 0x1C).
                 if (f == BaseSettingTable.SoftLimitRetain && profile.SoftLimitRetain == 1)
                     profile.SoftLimitRetain = 20;
-                Apply(f, () => f.Get!(profile), v => f.Set!(profile, v));
-            }
-
-            void Apply(BaseField f, Func<int> profileGet, Action<int> profileSet)
-            {
-                int val = profileGet();
-                if (val < 0)
-                {
-                    // Profile field at sentinel — seed from current device state.
-                    // Requires BaseSettingsRead so we don't propagate uninitialized
-                    // zeros from a fresh MozaData (hot-reload before first echo).
-                    if (!_data.BaseSettingsRead) return;
-                    int seed = f.DataGet!(_data);
-                    if (seed < 0) return;  // _data sentinel too — nothing to apply
-                    val = seed;
-                    profileSet(val);
-                }
-                f.DataSet!(_data, val);
-                if (_detectionState.BaseDetected)
-                    WriteBaseIfChanged(f.WriteCommand!, val);
+                ApplyBaseField(f, f.Get!(profile));
             }
 
             // FFB Equalizer (sentinel = -1000): mirror always, write when live.
             // Gate on the persisted BaseDetected (not volatile _data.IsBaseConnected)
             // — see WriteIfBaseConnected.
             foreach (var f in BaseSettingTable.Equalizer)
-            {
-                int val = f.Get!(profile);
-                if (val <= f.Unset || !f.IsSupported(_data)) continue;
-                f.DataSet!(_data, val);
-                if (_detectionState.BaseDetected)
-                    WriteBaseIfChanged(f.WriteCommand!, val);
-            }
+                if (f.IsSupported(_data)) ApplyBaseField(f, f.Get!(profile));
 
             // FFB Curve X/Y values: mirror always; write when live.
             foreach (var f in BaseSettingTable.Curve)
@@ -1830,6 +1764,31 @@ namespace Azom.Hardware
             }
         }
 
+        private void ApplyBaseField(BaseField f, int value)
+        {
+            if (value <= f.Unset) return;
+            f.DataSet!(_data, value);
+            if (_detectionState.BaseDetected) WriteBaseIfChanged(f.WriteCommand!, value);
+        }
+
+        /// <summary>Steering Wheel Inertia: a base register, but stored per wheel, not per
+        /// profile. A wheel without one takes what the base holds.</summary>
+        public void ApplyWheelInertiaToHardware()
+        {
+            // Resolved once, so a hot-swap can't split the read and the seed across two wheels.
+            var page = _plugin.GetCurrentWheelPageGuid();
+            if (!page.HasValue || !ProfileWritesAllowed) return;
+            int value = _plugin.GetWheelNaturalInertia(page.Value);
+            if (value < 0)
+            {
+                // Not before the first read: a fresh MozaData holds zeros.
+                if (!_data.BaseSettingsRead || _data.NaturalInertia < 0) return;
+                value = _data.NaturalInertia;
+                _plugin.SetWheelNaturalInertia(page.Value, value);
+            }
+            ApplyBaseField(BaseSettingTable.NaturalInertia, value);
+        }
+
         // Tracked per point so each Y readback has something to be checked against.
         // Caller holds s_baseCfgLock.
         private void WriteBaseCurvePoint(string command, int value)
@@ -1845,11 +1804,11 @@ namespace Azom.Hardware
         /// settings. Only settings that differ from what the AB9 holds are written
         /// (see the reconcile in <see cref="MozaAb9DeviceManager"/>).
         /// </summary>
-        public void ApplyAb9ToHardware(MozaProfile? profile)
+        public void ApplyAb9ToHardware()
         {
             if (!ProfileWritesAllowed || !_detectionState.Ab9Detected || _ab9Manager == null || !_ab9Manager.IsConnected) return;
 
-            var ab9 = profile?.Ab9 ?? new Ab9Settings();
+            var ab9 = _plugin.DeviceProfiles?.Ab9Profile?.Ab9 ?? new Ab9Settings();
             _ab9Manager.ApplyInputModeIfChanged(ab9.InputMode);
             _ab9Manager.ApplyModeIfChanged(ab9.Mode);
             _ab9Manager.ApplySliderIfChanged(Ab9Slider.MechanicalResistance, ab9.MechanicalResistance);
@@ -1860,54 +1819,32 @@ namespace Azom.Hardware
             _ab9Manager.ApplyGearShiftVibrationIntensityIfChanged(ab9.GearShiftVibrationIntensity);
         }
 
-        /// <summary>
-        /// Run all Apply*ToHardware methods for a profile. The orchestrator
-        /// (persist + dashboard-pending + telemetry sync) stays with
-        /// <see cref="AzomPlugin.ApplyProfile"/>; this is the hardware-write half.
-        /// </summary>
-        /// <param name="includeDevices">Also apply the attached wheel / dash from their own
-        /// device profile stores, and the wheelbase's global ambient LEDs.</param>
-        public void ApplyProfileHardware(MozaProfile profile, bool includeDevices)
+        /// <summary>Apply every device's profile in use. Persisting, dashboards and telemetry
+        /// stay with <c>ProfileCoordinator.ApplyAllDevices</c>.</summary>
+        public void ApplyAllToHardware()
         {
-            // Was seeded by the dash apply when the dash fields lived here.
-            if (ProfileWritesAllowed && _plugin.Settings != null)
-                profile.SeedBaselineFromFlatFields(_plugin.Settings);
-
-            // The Base tab's settings: this profile's, unless they live on the
-            // wheelbase's device profiles — then a main-selector switch
-            // (includeDevices false) leaves them to that store's own switch.
-            var baseTab = _plugin.BaseTabProfile;
-            if (baseTab is MozaProfile)
-                ApplyBaseToHardware(profile);
-            else if (includeDevices)
-                ApplyBaseToHardware(baseTab);
-            if (includeDevices)
-            {
-                ApplyWheelToHardware();
-                ApplyDashToHardware();
-                ApplyBaseAmbientToHardware();
-            }
-            ApplyHandbrakeToHardware(profile);
-            ApplyPedalsToHardware(profile);
-            ApplyHgpToHardware(profile);
-            ApplySgpToHardware(profile);
-            ApplyAb9ToHardware(profile);
-            // From the main profile unless the mBooster settings live on the mBooster
-            // page's profiles — then a main-selector switch leaves them to that
-            // store's own switch.
-            if (includeDevices || _plugin.MBoosterSettingsHome?.OnDevice != true)
-                ApplyMBoosterToHardware();
-            ApplyMotionToHardware(profile);
+            ApplyBaseToHardware();
+            ApplyWheelToHardware();
+            ApplyDashToHardware();
+            ApplyBaseAmbientToHardware();
+            ApplyHandbrakeToHardware();
+            ApplyPedalsToHardware();
+            ApplyHgpToHardware();
+            ApplySgpToHardware();
+            ApplyFcsToHardware();
+            ApplyAb9ToHardware();
+            ApplyMBoosterToHardware();
+            ApplyMotionToHardware();
         }
 
         /// <summary>
         /// HMA150 Motion Effects. The lane keeps them and writes them once its port is
         /// open and the controller's current values are read, so this needs no connection.
         /// </summary>
-        public void ApplyMotionToHardware(MozaProfile? profile)
+        public void ApplyMotionToHardware()
         {
             if (!ProfileWritesAllowed) return;
-            AzomPlugin.PushMotionEffects(_plugin.MotionController, profile?.MotionEffects);
+            AzomPlugin.PushMotionEffects(_plugin.MotionController, _plugin.DeviceProfiles?.MotionProfile?.MotionEffects);
         }
 
         /// <summary>
@@ -1918,11 +1855,10 @@ namespace Azom.Hardware
         /// (re)connect (<see cref="AzomPlugin.OnMBoosterDeviceDetected"/>) or
         /// the manual "Apply Cal" button — a profile switch with the device
         /// already connected silently left the PREVIOUS profile's calibration
-        /// on the hardware, since nothing re-applied the new one. Takes no
-        /// profile (unlike the other Apply*ToHardware methods) —
+        /// on the hardware, since nothing re-applied the new one.
         /// AzomPlugin.GetOrCreateMBoosterSettings resolves per-device settings
-        /// off the current profile of wherever they live (MBoosterSettingsHome),
-        /// already the new one by the time a profile switch calls this. Host-rendered
+        /// off the mBooster list's current profile, already the new one by the
+        /// time a profile switch calls this. Host-rendered
         /// effect settings (Abs/Lockup/Engine/etc., Pedal Feel, custom
         /// effects) don't need this — MBoosterEffectWorker re-reads settings
         /// fresh every ~20ms tick regardless of profile switches; only the
@@ -2090,8 +2026,8 @@ namespace Azom.Hardware
         // _data.IsBaseConnected, which is false after a hot-reload until the
         // first echo. _deviceManager.WriteSetting still bails
         // on a dead wire, so this is correct even mid-reconnect.
-        /// <summary>Profile-backed write (Base tab, button actions — the caller saves the
-        /// value into the profile). True iff dispatched (base detected, wire up, known
+        /// <summary>Profile-backed write (Base tab, button actions): stored in the base's
+        /// profile, whether or not it is attached. True iff dispatched (base detected, wire up, known
         /// command). Recorded in the apply gate, or a later switch to a profile holding
         /// the previously applied value would skip the write (bundle 3DR4P17M).</summary>
         public bool WriteIfBaseConnected(string command, int value) => WriteBaseTracked(command, value, profileBacked: true);
@@ -2104,7 +2040,9 @@ namespace Azom.Hardware
 
         private bool WriteBaseTracked(string command, int value, bool profileBacked)
         {
-            if (value < 0 || !_detectionState.BaseDetected) return false;
+            if (value < 0) return false;
+            if (profileBacked && _plugin.BaseProfile is MozaBaseDeviceProfile p) BaseTabFields.Store(p, command, value);
+            if (!_detectionState.BaseDetected) return false;
             lock (s_baseCfgLock)
             {
                 if (!WriteBaseSetting(command, value)) return false;
@@ -2133,26 +2071,42 @@ namespace Azom.Hardware
         {
             if (_detectionState.BaseDetected) BaseManager.ReadSetting(command);
         }
-        public void WriteIfHandbrakeDetected(string command, int value)
+        // Pedals and handbrake: a setting is stored in the device's profile, attached or
+        // not. profileBacked false = a runtime override from an SDK client.
+        public void WriteIfHandbrakeDetected(string command, int value, bool profileBacked = true)
         {
             if (value < 0) return;
+            if (profileBacked) StoreHandbrake(command, value);
             if (_detectionState.HandbrakeDetected) HandbrakeManager.WriteSetting(command, value);
         }
-        public void WriteFloatIfHandbrakeDetected(string command, int value)
+        private void StoreHandbrake(string command, int value)
+        {
+            if (_plugin.DeviceProfiles?.HandbrakeProfile is MozaHandbrakeProfile p)
+                PeripheralSettingTable.Handbrake.Store(p, command, value, _data);
+        }
+        private void StorePedals(string command, int value)
+        {
+            if (_plugin.DeviceProfiles?.PedalsProfile is MozaPedalsProfile p)
+                PeripheralSettingTable.Pedals.Store(p, command, value, _data);
+        }
+        public void WriteFloatIfHandbrakeDetected(string command, int value, bool profileBacked = true)
         {
             if (value < 0) return;
+            if (profileBacked) StoreHandbrake(command, value);
             if (_detectionState.HandbrakeDetected) HandbrakeManager.WriteFloat(command, value);
         }
-        public void WriteIfPedalsDetected(string command, int value)
+        public void WriteIfPedalsDetected(string command, int value, bool profileBacked = true)
         {
             if (value < 0) return;
             if (SuppressPedalsWrite(command)) return;
+            if (profileBacked) StorePedals(command, value);
             if (_detectionState.PedalsDetected) PedalsManager.WriteSetting(command, value);
         }
-        public void WriteFloatIfPedalsDetected(string command, int value)
+        public void WriteFloatIfPedalsDetected(string command, int value, bool profileBacked = true)
         {
             if (value < 0) return;
             if (SuppressPedalsWrite(command)) return;
+            if (profileBacked) StorePedals(command, value);
             if (_detectionState.PedalsDetected) PedalsManager.WriteFloat(command, value);
         }
 
@@ -2165,6 +2119,10 @@ namespace Azom.Hardware
         // same two methods. The mBooster card owns that hardware.
         private readonly System.Collections.Generic.HashSet<string> _pedalsWriteSuppressedLogged =
             new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>The pedal slot (0x19) holds an mBooster, now or when last seen.</summary>
+        internal bool PedalSlotHoldsMBooster =>
+            (_plugin?.MBoosterRegistry?.AnyRoutedPedalLane ?? false) || (_plugin?.IsRoutedMBoosterPedalSlotRemembered() ?? false);
 
         private bool SuppressPedalsWrite(string command)
         {
@@ -2185,15 +2143,23 @@ namespace Azom.Hardware
         }
         public void WriteIfHgpDetected(string command, int value)
         {
-            if (value < 0 || !_detectionState.HgpDetected) return;
+            if (value < 0) return;
+            if (_plugin.DeviceProfiles?.HgpProfile is MozaHgpProfile p) PeripheralSettingTable.Hgp.Store(p, command, value, _data);
+            if (!_detectionState.HgpDetected) return;
             if (IsShifterCfgCommand(command)) ShifterCfgNoteUserWrite(ShifterModelKind.Hgp, command, value);
             HgpManager.WriteSetting(command, value);
         }
         public void WriteIfSgpDetected(string command, int value)
         {
-            if (value < 0 || !_detectionState.SgpDetected) return;
+            if (value < 0) return;
+            StoreSgp(command, value);
+            if (!_detectionState.SgpDetected) return;
             if (IsShifterCfgCommand(command)) ShifterCfgNoteUserWrite(ShifterModelKind.Sgp, command, value);
             SgpManager.WriteSetting(command, value);
+        }
+        private void StoreSgp(string command, int value)
+        {
+            if (_plugin.DeviceProfiles?.SgpProfile is MozaSgpProfile p) PeripheralSettingTable.Sgp.Store(p, command, value, _data);
         }
         // Readback path for the HGP shifter-type repair control: the reply lands in
         // the per-model mirror, so the tab shows what the device actually stored.
@@ -2205,9 +2171,11 @@ namespace Azom.Hardware
         // UI re-sends both whenever either changes. SGP-only (the HGP has no LEDs).
         public void WriteArrayIfSgpDetected(string command, byte[] payload)
         {
+            bool colors = command == PeripheralSettingTable.ShifterColors && payload.Length >= 2;
+            int packed = colors ? PeripheralSettingTable.PackShifterColors(payload[0], payload[1]) : -1;
+            if (colors) StoreSgp(command, packed);
             if (!_detectionState.SgpDetected) return;
-            if (command == "shifter-colors" && payload.Length >= 2)
-                ShifterCfgNoteUserWrite(ShifterModelKind.Sgp, command, PackShifterColors(payload[0], payload[1]));
+            if (colors) ShifterCfgNoteUserWrite(ShifterModelKind.Sgp, command, packed);
             SgpManager.WriteArray(command, payload);
         }
         // Base-ambient UI writes always go out; recording them keeps the apply's

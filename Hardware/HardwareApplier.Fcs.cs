@@ -56,6 +56,7 @@ namespace Azom.Hardware
                 if (intValue < 0) return;
                 deviceValue = intValue;
             }
+            _plugin.DeviceProfiles?.NoteOwn(DeviceProfileKind.Fcs, key, (int)deviceValue);
             if (!s_readbackCfg.Prime(FcsTag, key, deviceValue)) return;
             var profile = _plugin.ActiveFcsProfile;
             if (profile != null && ProfileWritesAllowed) ApplyFcsSetting(profile, key);
@@ -66,6 +67,7 @@ namespace Azom.Hardware
         {
             var profile = _plugin.ActiveFcsProfile;
             if (profile == null || !ProfileWritesAllowed) return;
+            _plugin.DeviceProfiles!.FillUnset(DeviceProfileKind.Fcs, Guid.Empty, profile);
             foreach (var key in s_fcsProfileKeys)
                 ApplyFcsSetting(profile, key);
         }

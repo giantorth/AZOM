@@ -1138,20 +1138,6 @@ Mọi chỉnh sửa thủ công trong các tệp đó sẽ bị mất. Tiếp t�
   <data name="Button_ViewStatus" xml:space="preserve"><value>Xem trạng thái</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Thiết bị cần chú ý: {0}</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Cấu hình</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Di chuyển cài đặt đế</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Thẻ Đế sẽ chuyển sang trang thiết bị của đế trong SimHub, và cài đặt đế của mỗi hồ sơ sẽ chuyển vào các hồ sơ riêng của đế đó.
-
-Tiếp tục?</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Thẻ Đế sẽ quay lại plugin này, và các hồ sơ của đế sẽ trả cài đặt đế về các hồ sơ chính.
-
-Tiếp tục?</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Di chuyển cài đặt mBooster</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Thẻ mBooster sẽ chuyển sang trang thiết bị mBooster trong SimHub, và cài đặt mBooster của mỗi hồ sơ sẽ chuyển vào các hồ sơ riêng của thiết bị đó.
-
-Tiếp tục?</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Thẻ mBooster sẽ quay lại plugin này, và các hồ sơ của thiết bị mBooster sẽ trả cài đặt mBooster về các hồ sơ chính.
-
-Tiếp tục?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Mở thiết bị</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Mở thiết lập</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Không thể nhập cài đặt {0} tại đây.</value></data>
@@ -1278,4 +1264,24 @@ Sau đó hỏi về AZOM trong một cuộc trò chuyện mới và nhập mã �
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Lưu thành tệp .azomdash hoặc xuất bản lên danh mục chia sẻ</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>Kích thước</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>Còn trống {0} / {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>Hồ sơ</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>Đang dùng</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>Chưa đặt</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>Tất cả trò chơi</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>Trò chơi khác</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>So sánh với</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>Không có khác biệt</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>Sao chép sang hồ sơ khác</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (đã thay đổi)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>Xóa tất cả</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>Xóa tất cả hồ sơ của {0} ({1})?</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>Đã xóa: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>Xóa thiết bị</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>Xóa {0} cùng tất cả hồ sơ và cài đặt?</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>Hồ sơ mới</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>Sửa</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>Dùng</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>Trò chơi đang chọn</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" dành cho {1}, nhưng SimHub đang chọn {2}. SimHub sẽ đổi sang hồ sơ khác vào lần tới khi chọn hồ sơ cho {2}. Vẫn dùng?</value></data>
 </root>

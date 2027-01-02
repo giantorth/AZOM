@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using Azom.Settings;
 using Azom.UI;
 using Azom.UI.Import;
 
@@ -9,10 +10,9 @@ namespace Azom.Devices.Ui
 {
     /// <summary>
     /// The mBooster device page's Configuration tab: the plugin pane's mBooster
-    /// tab, here while the vibration source is Device, with this page's own
-    /// profile list and Pedals preset import once it holds the mBooster settings
-    /// (MBoosterSettingsHome); and the Pedals tab while an mBooster hosts
-    /// passive pedals.
+    /// tab, here while the vibration source is Device, and the Pedals tab while an
+    /// mBooster hosts passive pedals; with the mBooster's profile list and Pedals
+    /// preset import.
     /// </summary>
     public partial class MozaMBoosterSettingsControl : UserControl
     {
@@ -34,18 +34,14 @@ namespace Azom.Devices.Ui
             var plugin = _plugin = AzomPlugin.Instance;
             bool routed = plugin?.MBoosterRoutedToShakeIt == true;
 
-            DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList,
-                routed && plugin!.MBoosterSettingsHome?.OnDevice == true
-                    ? plugin.DeviceProfiles?.MBoosterStore(seed: false) : null);
-
             // Same gate as the pane's tab: a unit is connected, or Show all tabs.
             bool showMBooster = routed
                 && (plugin!.MBoosterRegistry?.Devices.Count > 0 || plugin.Settings?.ShowAllTabs == true);
-            // Whichever profiles hold the mBooster settings: a passive pedal's
-            // settings are its mBooster's entry.
+            // A passive pedal's settings are its mBooster's entry.
             bool showPedals = plugin != null && PedalsSettingsPanel.HasPassivePedals(plugin);
 
-            // Inside the profile row, so it only shows while this page's list holds the settings.
+            DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList,
+                showMBooster || showPedals ? plugin!.DeviceProfiles?.Store(DeviceProfileKind.MBooster) : null);
             var importVis = showMBooster ? Visibility.Visible : Visibility.Collapsed;
             if (ImportPresetButton.Visibility != importVis) ImportPresetButton.Visibility = importVis;
             MBoosterSettingsTab.Visibility = showMBooster ? Visibility.Visible : Visibility.Collapsed;

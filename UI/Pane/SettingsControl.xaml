@@ -1912,6 +1912,12 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- Every device's profiles, connected or not (ProfilesPanel, built on
+                 first show). It scrolls its own two halves. -->
+            <TabItem x:Name="ProfilesTab" Header="{x:Static res:Strings.TabHeader_Profiles}">
+                <ContentControl x:Name="ProfilesTabHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Focusable="False"/>
+            </TabItem>
+
             <TabItem x:Name="OptionsTab" Header="{x:Static res:Strings.TabHeader_Options}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18,22,8">
                     <!-- Every row is a label/control Grid whose label column joins a

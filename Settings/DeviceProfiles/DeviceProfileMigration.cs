@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Azom.Devices;
 using Azom.Devices.Extensions;
+using Azom.Devices.StalksTruckSim;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -73,21 +74,6 @@ namespace Azom.Settings
         private static JsonSerializer Serializer => JsonSerializer.CreateDefault();
 
         /// <summary>
-        /// A fresh <typeparamref name="TTo"/> carrying <paramref name="source"/>'s SimHub
-        /// profile identity and game binding (ProfileId, Name, GameCode, ...) and none
-        /// of its settings — the same carry-over the split does.
-        /// </summary>
-        internal static TTo NewWithIdentityOf<TFrom, TTo>(TFrom source) where TTo : class, new()
-        {
-            var ser = Serializer;
-            var own = OwnPropertyNames(typeof(TFrom));
-            var tj = JObject.FromObject(new TTo(), ser);
-            foreach (var prop in JObject.FromObject(source!, ser).Properties())
-                if (!own.Contains(prop.Name)) tj[prop.Name] = prop.Value.DeepClone();
-            return tj.ToObject<TTo>(ser) ?? new TTo();
-        }
-
-        /// <summary>
         /// One-shot split. Runs before the profile system initialises. Creates a store
         /// for every device the user's data or SimHub's device roster mentions; anything
         /// else is seeded from the snapshot when first seen.
@@ -118,7 +104,7 @@ namespace Azom.Settings
             foreach (var g in found.Wheels)
                 if (!wheels.ContainsKey(g)) wheels[g] = BuildWheelStore(snapshot, g);
             foreach (var g in found.Bases)
-                if (!bases.ContainsKey(g)) bases[g] = BuildBaseStore(snapshot, g);
+                if (!bases.ContainsKey(g)) bases[g] = BuildStore<MozaBaseDeviceProfileStore, MozaBaseDeviceProfile>(snapshot, ToAmbient);
             foreach (var g in found.Dashes)
                 if (!dashes.ContainsKey(g)) dashes[g] = BuildDashStore(snapshot, g);
 
@@ -128,6 +114,120 @@ namespace Azom.Settings
 
             MozaLog.Info($"[AZOM] Device profile split: {main.Profiles.Count} profile(s) cloned into "
                          + $"{wheels.Count} wheel, {bases.Count} wheelbase, {dashes.Count} dash store(s)");
+        }
+
+        /// <summary>
+        /// One-shot: move what was still on the main profiles (pedals, handbrake, shifters,
+        /// AB9, S12, motion, stalks, and the base / mBooster settings not yet on their own
+        /// page) into one list per device. Each list gets the main list's profiles and game
+        /// links, or a single Default when the device's settings never differed. Settings
+        /// already on a wheelbase or mBooster page stay as they are. The main list is left
+        /// untouched as the rollback copy, and seeds a base first seen later.
+        /// </summary>
+        internal static void SplitMain(AzomPluginSettings settings)
+        {
+            if (settings == null || settings.MainProfilesSplit) return;
+            settings.MainProfilesSplit = true;
+
+            var registry = settings.DeviceProfiles ??= new DeviceProfileRegistry();
+            var main = MainJson(settings);
+
+            registry.Pedals ??= BuildStore<MozaPedalsProfileStore, MozaPedalsProfile>(main, FromMain<MozaPedalsProfile>, reduce: true);
+            registry.Handbrake ??= BuildStore<MozaHandbrakeProfileStore, MozaHandbrakeProfile>(main, FromMain<MozaHandbrakeProfile>, reduce: true);
+            registry.Hgp ??= BuildStore<MozaHgpProfileStore, MozaHgpProfile>(main, FromMain<MozaHgpProfile>, reduce: true);
+            registry.Sgp ??= BuildStore<MozaSgpProfileStore, MozaSgpProfile>(main, FromMain<MozaSgpProfile>, reduce: true);
+            registry.Ab9 ??= BuildStore<MozaAb9ProfileStore, MozaAb9Profile>(main, FromMain<MozaAb9Profile>, reduce: true);
+            registry.PedalHaptics ??= BuildStore<MozaPedalHapticsProfileStore, MozaPedalHapticsProfile>(main, FromMain<MozaPedalHapticsProfile>, reduce: true);
+            registry.Motion ??= BuildStore<MozaMotionProfileStore, MozaMotionProfile>(main, FromMain<MozaMotionProfile>, reduce: true);
+            // A main profile without its own took the plugin-wide ones.
+            registry.Stalks ??= BuildStore<MozaStalksProfileStore, MozaStalksProfile>(main, l => new MozaStalksProfile
+            {
+                StalksMode = l.StalksMode ?? settings.StalksMode,
+                StalksTruckSim = (l.StalksTruckSim ?? settings.StalksTruckSim)?.Clone() ?? new StalkTruckSimSettings(),
+            }, reduce: true);
+
+            var mBoosterPage = Guid.Parse(MozaDeviceConstants.MBoosterShakeItGuid);
+            var mBoosters = new Dictionary<Guid, MozaMBoosterDeviceProfileStore>(
+                registry.MBoosters ?? new Dictionary<Guid, MozaMBoosterDeviceProfileStore>());
+            if (!settings.MBoosterSettingsOnDevicePage || !mBoosters.ContainsKey(mBoosterPage))
+                mBoosters[mBoosterPage] = BuildStore<MozaMBoosterDeviceProfileStore, MozaMBoosterDeviceProfile>(main,
+                    l => new MozaMBoosterDeviceProfile { MBoosterSettings = DeviceProfileCopy.MBooster(l.MBoosterSettings) },
+                    reduce: true);
+            registry.MBoosters = mBoosters;
+
+            var bases = new Dictionary<Guid, MozaBaseDeviceProfileStore>(
+                registry.Bases ?? new Dictionary<Guid, MozaBaseDeviceProfileStore>());
+            var onPage = settings.BaseTabDevicePages ?? new List<Guid>();
+            SplitFfbReferences(settings, bases.Keys, onPage);
+            foreach (var page in bases.Keys.ToList())
+            {
+                if (onPage.Contains(page)) AddMainLfe(settings.ProfileStore, bases[page]);
+                else
+                {
+                    // The list held ambient LED values only, and those are per page now.
+                    if (bases[page].CurrentProfile is MozaBaseDeviceProfile held)
+                        settings.EditPage(page, p => p.BaseAmbient ??= BaseAmbientSettings.FromProfile(held));
+                    bases[page] = BuildBaseStore(settings, page);
+                }
+            }
+            registry.Bases = bases;
+
+            MozaLog.Info($"[AZOM] Main profile split ({settings.ProfileStore?.Profiles.Count ?? 0} profile(s)): "
+                         + $"pedals {registry.Pedals.Profiles.Count}, handbrake {registry.Handbrake.Profiles.Count}, "
+                         + $"HGP {registry.Hgp.Profiles.Count}, SGP {registry.Sgp.Profiles.Count}, AB9 {registry.Ab9.Profiles.Count}, "
+                         + $"S12 {registry.PedalHaptics.Profiles.Count}, motion {registry.Motion.Profiles.Count}, "
+                         + $"stalks {registry.Stalks.Profiles.Count}, mBooster {mBoosters[mBoosterPage].Profiles.Count}, "
+                         + $"wheelbases {string.Join("/", bases.Values.Select(b => b.Profiles.Count))}");
+        }
+
+        private static JObject MainJson(AzomPluginSettings settings)
+        {
+            var main = settings.ProfileStore;
+            if (main == null || main.Profiles.Count == 0)
+            {
+                main = new MozaProfileStore();
+                main.Profiles.Add(new MozaProfile { Name = DefaultName, ProfileId = Guid.NewGuid() });
+            }
+            return JObject.FromObject(main, Serializer);
+        }
+
+        private const string DefaultName = "Default";
+
+        private static TProfile FromMain<TProfile>(MozaProfile l) where TProfile : class, new()
+        {
+            var p = new TProfile();
+            SettingsCopy.SameNamed(l, p, keepDefaults: true);
+            return p;
+        }
+
+        // The LFE effects stayed on the main profiles while a page held the Base tab's settings.
+        private static void AddMainLfe(MozaProfileStore? main, MozaBaseDeviceProfileStore store)
+        {
+            if (main == null) return;
+            void Copy(MozaProfile from, MozaBaseDeviceProfile to)
+            {
+                to.BaseLfe = from.BaseLfe?.Clone() ?? new BaseLfeSettings();
+                to.BaseLfePresetName = from.BaseLfePresetName ?? "";
+            }
+            // A base profile with no twin played whatever the main list had active.
+            if (main.CurrentProfile is MozaProfile current)
+                foreach (var p in store.Profiles) Copy(current, p);
+            var targets = store.Profiles.ToList();
+            foreach (var pair in ProfileTwins.Pair(main.Profiles, targets, _ => true, _ => new MozaBaseDeviceProfile(), out _))
+                Copy(pair.Key, pair.Value);
+        }
+
+        // Each list's Game FFB Strength was set for a base: the main list's entry goes to
+        // every list built from it, and stays for a base first seen later.
+        private static void SplitFfbReferences(AzomPluginSettings settings, IEnumerable<Guid> bases, List<Guid> onPage)
+        {
+            var known = new Dictionary<Guid, FfbBaseReference>(settings.FfbStrengthBases ?? new Dictionary<Guid, FfbBaseReference>());
+            if (!known.TryGetValue(Guid.Empty, out var main)
+                && !(onPage.Count > 0 && known.TryGetValue(onPage[0], out main))) return;
+            known[Guid.Empty] = main;
+            foreach (var page in bases)
+                if (!onPage.Contains(page)) known[page] = main;
+            settings.FfbStrengthBases = known;
         }
 
         /// <summary>
@@ -194,8 +294,25 @@ namespace Azom.Settings
         internal static MozaWheelProfileStore BuildWheelStore(JObject? snapshot, Guid pageGuid) =>
             BuildStore<MozaWheelProfileStore, MozaWheelProfile>(snapshot, l => ToWheel(l, pageGuid));
 
-        internal static MozaBaseDeviceProfileStore BuildBaseStore(JObject? snapshot, Guid pageGuid) =>
-            BuildStore<MozaBaseDeviceProfileStore, MozaBaseDeviceProfile>(snapshot, ToBase);
+        /// <summary>A wheelbase list from the main profiles. Also takes the page's ambient
+        /// LED settings over from them when it has none.</summary>
+        internal static MozaBaseDeviceProfileStore BuildBaseStore(AzomPluginSettings settings, Guid page)
+        {
+            if (settings.ProfileStore?.CurrentProfile is MozaProfile current)
+                settings.EditPage(page, p => p.BaseAmbient ??= BaseAmbientSettings.FromProfile(ToAmbient(current)));
+            return BuildStore<MozaBaseDeviceProfileStore, MozaBaseDeviceProfile>(MainJson(settings), l =>
+            {
+                l.SeedBaselineFromFlatFields(settings);
+                BaseTabFields.ResetIfZeroed(l);
+                var p = new MozaBaseDeviceProfile
+                {
+                    BaseLfe = l.BaseLfe?.Clone() ?? new BaseLfeSettings(),
+                    BaseLfePresetName = l.BaseLfePresetName ?? "",
+                };
+                BaseTabFields.Copy(l, p);
+                return p;
+            }, reduce: true);
+        }
 
         internal static MozaDashProfileStore BuildDashStore(JObject? snapshot, Guid pageGuid) =>
             BuildStore<MozaDashProfileStore, MozaDashProfile>(snapshot, l => ToDash(l, pageGuid));
@@ -216,15 +333,10 @@ namespace Azom.Settings
             return new TStore();
         }
 
-        /// <summary>The mBooster page's store, born holding the main store's profile
-        /// identities and game-link state (no settings), so a game picks the same
-        /// profile on both lists when mBooster settings move over.</summary>
-        internal static MozaMBoosterDeviceProfileStore BuildMBoosterStore(MozaProfileStore? main) =>
-            BuildStore<MozaMBoosterDeviceProfileStore, MozaMBoosterDeviceProfile>(
-                main != null ? JObject.FromObject(main, Serializer) : null, _ => new MozaMBoosterDeviceProfile());
-
-        private static TStore BuildStore<TStore, TProfile>(JObject? snapshot, Func<MozaProfile, TProfile> convert)
+        private static TStore BuildStore<TStore, TProfile>(JObject? snapshot, Func<MozaProfile, TProfile> convert,
+            bool reduce = false)
             where TStore : class, new()
+            where TProfile : class, new()
         {
             if (snapshot?["Profiles"] is JArray profiles && profiles.Count > 0)
             {
@@ -248,6 +360,15 @@ namespace Azom.Settings
                                 dj[prop.Name] = prop.Value.DeepClone();
                         arr.Add(dj);
                     }
+                    if (reduce && arr.Count > 1 && MergeIdentical<TProfile>(arr) is JObject one)
+                    {
+                        arr = new JArray { one };
+                        storeJ = new JObject
+                        {
+                            ["ProfileSwitchingMode"] = storeJ["ProfileSwitchingMode"],
+                            ["activeProfileId"] = one["ProfileId"]!.DeepClone(),
+                        };
+                    }
                     storeJ["Profiles"] = arr;
                     var store = storeJ.ToObject<TStore>(ser);
                     if (store != null) return store;
@@ -258,6 +379,34 @@ namespace Azom.Settings
                 }
             }
             return new TStore();
+        }
+
+        /// <summary>
+        /// One Default profile for every game when no setting holds two different values
+        /// across <paramref name="profiles"/>; null when any does. An unset value (-1 /
+        /// null) isn't a difference: it kept whatever the previous profile had applied.
+        /// </summary>
+        private static JObject? MergeIdentical<TProfile>(JArray profiles) where TProfile : class, new()
+        {
+            var merged = JObject.FromObject(new TProfile(), Serializer);
+            foreach (var name in OwnPropertyNames(typeof(TProfile)))
+            {
+                var unset = merged[name];
+                if (unset == null) continue;
+                bool hasUnset = unset.Type == JTokenType.Null || (unset.Type == JTokenType.Integer && (long)unset < 0);
+                JToken? held = null;
+                foreach (var p in profiles)
+                {
+                    var v = p[name];
+                    if (v == null || (hasUnset && JToken.DeepEquals(v, unset))) continue;
+                    if (held != null && !JToken.DeepEquals(held, v)) return null;
+                    held = v;
+                }
+                if (held != null) merged[name] = held.DeepClone();
+            }
+            merged["Name"] = DefaultName;
+            merged["ProfileId"] = Guid.NewGuid();
+            return merged;
         }
 
         // ===== Legacy → device field mapping =====
@@ -346,7 +495,7 @@ namespace Azom.Settings
             return p;
         }
 
-        internal static MozaBaseDeviceProfile ToBase(MozaProfile l) => new MozaBaseDeviceProfile
+        private static MozaBaseDeviceProfile ToAmbient(MozaProfile l) => new MozaBaseDeviceProfile
         {
             BaseAmbientStandbyMode         = l.BaseAmbientStandbyMode,
             BaseAmbientIndicatorState      = l.BaseAmbientIndicatorState,

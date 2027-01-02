@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Azom.Devices;
+using Azom.Devices.Ui;
 using Azom.Resources;
 using Azom.Telemetry;
 using Azom.Telemetry.Dashboard;
@@ -298,28 +299,7 @@ namespace Azom.UI
                 : WheelbaseLfeSource.PluginTab;
             if (chosen == _plugin.Settings.WheelbaseLfeSource) return;
 
-            // The Base tab follows the source, and its per-profile settings with it.
-            bool toDevice = chosen == WheelbaseLfeSource.ShakeIt;
-            var home = _plugin.BaseSettingsHome;
-            if (home != null && home.WillMove(toDevice))
-            {
-                var answer = MessageBox.Show(
-                    toDevice ? Strings.Dialog_MoveWheelbaseSettingsToDevice_Body
-                             : Strings.Dialog_MoveWheelbaseSettingsToPlugin_Body,
-                    Strings.Dialog_MoveWheelbaseSettings_Caption,
-                    MessageBoxButton.OKCancel,
-                    MessageBoxImage.Information);
-                if (answer != MessageBoxResult.OK)
-                {
-                    using (_suppressor.Begin()) SyncWheelbaseLfeSourceCombo();
-                    return;
-                }
-            }
-
-            // Capture into where the settings live now, then flip and move them.
-            _plugin.SaveSettings();
             _plugin.Settings.WheelbaseLfeSource = chosen;
-            home?.Settle();
             _plugin.PersistSettings();
 
             // Otherwise the last ShakeIt values keep playing until they go stale.
@@ -434,27 +414,8 @@ namespace Azom.UI
             var source = idx == 1 ? MBoosterHapticsSource.ShakeIt : MBoosterHapticsSource.PluginTab;
             if (source == _plugin.Settings.MBoosterHapticsSource) return;
 
-            // The mBooster tab follows the source, and its per-profile settings with it.
-            bool toDevice = source == MBoosterHapticsSource.ShakeIt;
-            var home = _plugin.MBoosterSettingsHome;
-            if (home != null && home.WillMove(toDevice))
-            {
-                var answer = MessageBox.Show(
-                    toDevice ? Strings.Dialog_MoveMBoosterSettingsToDevice_Body
-                             : Strings.Dialog_MoveMBoosterSettingsToPlugin_Body,
-                    Strings.Dialog_MoveMBoosterSettings_Caption,
-                    MessageBoxButton.OKCancel,
-                    MessageBoxImage.Information);
-                if (answer != MessageBoxResult.OK)
-                {
-                    using (_suppressor.Begin()) SyncMBoosterSourceCombo();
-                    return;
-                }
-            }
-
             if (_plugin.SetMBoosterHapticsSource(source))
                 _mboosterRestartPending = true;
-            home?.Settle();
             UpdateMBoosterSourceStatus();
             MBoosterPanel?.OnVibrationSourceChanged();
         }
@@ -489,8 +450,7 @@ namespace Azom.UI
             using (_suppressor.Begin())
             {
                 SeedOptionsControls();
-                ProfileListControl.DataContext = null;
-                ProfileListControl.DataContext = _plugin.ProfileStore;
+                BindProfileList();
             }
             ApplySdkServers();
             ApplyMcpServer();
@@ -503,12 +463,52 @@ namespace Azom.UI
 
         // ===== Profile system (SimHub native) =====
 
-        private MozaProfileStore ProfileStore => _plugin.ProfileStore;
-
-        private void InitProfilesTab()
+        // The profile list of the tab shown. Status, Options, Updates and Help have none;
+        // the Profiles tab has every list, with its own buttons.
+        private object? SelectedTabProfileStore()
         {
-            ProfileListControl.DataContext = ProfileStore;
+            var lists = _plugin.DeviceProfiles;
+            var tab = MainTabs.SelectedItem;
+            DeviceProfileKind? kind =
+                ReferenceEquals(tab, BaseTab) || ReferenceEquals(tab, BaseLfeTab) ? DeviceProfileKind.Base
+                : ReferenceEquals(tab, HandbrakeTab) ? DeviceProfileKind.Handbrake
+                // Passive pedals on an mBooster are that mBooster's settings.
+                : ReferenceEquals(tab, PedalsTab) ? (PedalsSettingsPanel.HasPassivePedals(_plugin) ? DeviceProfileKind.MBooster : DeviceProfileKind.Pedals)
+                : ReferenceEquals(tab, PedalHapticsTab) ? DeviceProfileKind.PedalHaptics
+                : ReferenceEquals(tab, MBoosterTab) ? DeviceProfileKind.MBooster
+                : ReferenceEquals(tab, Ab9Tab) ? DeviceProfileKind.Ab9
+                : ReferenceEquals(tab, HgpTab) ? DeviceProfileKind.Hgp
+                : ReferenceEquals(tab, SgpTab) ? DeviceProfileKind.Sgp
+                : ReferenceEquals(tab, StalksTab) ? DeviceProfileKind.Stalks
+                : (DeviceProfileKind?)null;
+            if (lists == null || kind == null) return null;
+            return lists.Store(kind.Value, kind == DeviceProfileKind.Base ? lists.BasePage ?? Guid.Empty : Guid.Empty);
         }
+
+        private ProfilesPanel BuildProfilesPanel() => new ProfilesPanel(_plugin) { OpenDevice = OpenerFor };
+
+        /// <summary>Opens where a device is edited: its tab while that is shown, else its SimHub page. Null without either.</summary>
+        private Action? OpenerFor(DeviceProfileKind kind, Guid page)
+        {
+            TabItem? tab = kind switch
+            {
+                DeviceProfileKind.Base when _plugin.DeviceProfiles?.BasePage == page => BaseTab,
+                DeviceProfileKind.Pedals => PedalsTab,
+                DeviceProfileKind.Handbrake => HandbrakeTab,
+                DeviceProfileKind.Hgp => HgpTab,
+                DeviceProfileKind.Sgp => SgpTab,
+                DeviceProfileKind.Ab9 => Ab9Tab,
+                DeviceProfileKind.PedalHaptics => PedalHapticsTab,
+                DeviceProfileKind.MBooster => MBoosterTab,
+                DeviceProfileKind.Stalks => StalksTab,
+                _ => null,
+            };
+            if (IsTabShown(tab)) return () => MainTabs.SelectedItem = tab;
+            return DeviceStatusBuilder.SimHubDeviceFor(_plugin, kind, page) is Guid instance ? () => _plugin.ShowSimHubDevice(instance) : null;
+        }
+
+        private void BindProfileList() =>
+            DeviceProfileSelector.Bind(ProfileListControl, ProfileListControl, SelectedTabProfileStore());
 
         // ===== Telemetry (Options tab) =====
 

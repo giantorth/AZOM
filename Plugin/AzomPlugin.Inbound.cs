@@ -303,63 +303,7 @@ namespace Azom
                 }
             }
 
-            // Base model name (dev 0x12, group 0x07), arriving as two 16-byte
-            // chunks. Needs "main"-typed commands: the parser hints every dev-0x12
-            // reply as "main" and drops commands whose DeviceType differs, so the
-            // wheel-typed command retargeted at 0x12 never matched and this field
-            // stayed empty.
-            if ((r.Name == "main-model-name" || r.Name == "main-model-name-b")
-                && r.ArrayValue != null)
-            {
-                var chunk = MozaData.ParseNullTerminatedString(r.ArrayValue);
-                if (r.Name == "main-model-name") _baseModelChunk1 = chunk;
-                else _baseModelChunk2 = chunk;
-
-                var baseName = ((_baseModelChunk1 ?? string.Empty) + (_baseModelChunk2 ?? string.Empty)).Trim();
-                if (!string.IsNullOrEmpty(baseName) && _data.BaseModelName != baseName)
-                {
-                    _data.BaseModelName = baseName;
-                    MozaLog.Debug($"[AZOM] Base identity: {baseName}");
-
-                    // Latch the strip geometry as soon as the model is recognised.
-                    // BaseModelName itself is blanked by ClearWheelIdentity on any
-                    // rim swap or transient reconnect, so the emitter must not keep
-                    // re-deriving from it.
-                    if (Devices.BaseModelInfo.IsKnown(baseName))
-                        _data.BaseAmbientLedsPerStrip = Devices.BaseModelInfo.LedsPerStrip(baseName);
-
-                    // The ambient profile store is keyed by this model, so an apply
-                    // that ran before the name landed had no store to read. Writes
-                    // are change-gated against the base cfg cache.
-                    if (DetectionState.BaseAmbientLedSupported)
-                        _hardwareApplier?.ApplyBaseAmbientToHardware();
-
-                    // The base's profile list is known now: with the LFE source on
-                    // Device, move the Base tab's settings into it the first time
-                    // (queued to the UI thread), then apply from wherever they live
-                    // — a detect-time apply skipped them while the base was unnamed.
-                    _baseSettingsHome?.Settle();
-                    _hardwareApplier?.ApplyBaseToHardware();
-
-                    // This string NAMES the device definition and selects its LED
-                    // count, so nothing can be written until it lands. DeviceProber
-                    // reads the model before the capability probes so it is normally
-                    // known by then, but a dropped or reordered reply would leave the
-                    // base with no definition at all — deploy once the real name
-                    // arrives. Idempotent: the deployer's staleness check no-ops when
-                    // the file already matches.
-                    if (Devices.BaseModelInfo.IsKnown(baseName)
-                        && (DetectionState.BaseAmbientLedSupported || _data.BaseSupportsLfe))
-                    {
-                        if (Devices.Extensions.DeviceDefinitionDeployer.DeployForBaseModel(
-                                baseName, _deviceManager?.Connection?.DiscoveredPid,
-                                DetectionState.BaseAmbientLedSupported,
-                                _data.BaseFwVersion != 0 ? WheelbaseWantsShakeItHaptics : (bool?)null))
-                            DeviceDefinitionDeployed = true;
-                    }
-                }
-                return;
-            }
+            if (HandleBaseModelName(r, _deviceManager)) return;
 
             // Shifter replies share command names across HGP/SGP, so route a relayed
             // shifter's values into whichever model was detected on this pipe, and
@@ -498,7 +442,7 @@ namespace Azom
             if (rising)
             {
                 DetectionState.Ab9Detected = true;
-                _hardwareApplier.ApplyAb9ToHardware(_settings?.ProfileStore?.CurrentProfile);
+                _hardwareApplier.ApplyAb9ToHardware();
             }
 
             // Status-probe + layout read-back values. Every other ab9-* name falls
@@ -507,6 +451,49 @@ namespace Azom
             _data?.UpdateFromResponse(r);
 
             MozaLog.Debug($"[AZOM/AB9] {r.Name} = {r.IntValue}");
+        }
+
+        /// <summary>
+        /// Base model name (dev 0x12, group 0x07), arriving as two 16-byte chunks, on
+        /// whichever pipe holds the base. Needs "main"-typed commands: the parser hints
+        /// every dev-0x12 reply as "main" and drops commands whose DeviceType differs.
+        /// False for any other reply.
+        /// </summary>
+        internal bool HandleBaseModelName(in ParsedResponse r, MozaDeviceManager pipe)
+        {
+            if ((r.Name != "main-model-name" && r.Name != "main-model-name-b") || r.ArrayValue == null) return false;
+            var chunk = MozaData.ParseNullTerminatedString(r.ArrayValue);
+            if (r.Name == "main-model-name") _baseModelChunk1 = chunk;
+            else _baseModelChunk2 = chunk;
+
+            var baseName = ((_baseModelChunk1 ?? string.Empty) + (_baseModelChunk2 ?? string.Empty)).Trim();
+            if (string.IsNullOrEmpty(baseName) || _data.BaseModelName == baseName) return true;
+            _data.BaseModelName = baseName;
+            MozaLog.Debug($"[AZOM] Base identity: {baseName}");
+
+            // Latch the strip geometry as soon as the model is recognised: the
+            // emitter must not keep re-deriving it from a name a reconnect blanks.
+            if (Devices.BaseModelInfo.IsKnown(baseName))
+                _data.BaseAmbientLedsPerStrip = Devices.BaseModelInfo.LedsPerStrip(baseName);
+
+            // Its profile list is known now.
+            _deviceProfiles?.OnBaseIdentified();
+
+            // This string NAMES the device definition and selects its LED
+            // count, so nothing can be written until it lands. DeviceProber
+            // reads the model before the capability probes so it is normally
+            // known by then, but a dropped or reordered reply would leave the
+            // base with no definition at all — deploy once the real name
+            // arrives. Idempotent: the deployer's staleness check no-ops when
+            // the file already matches.
+            if (Devices.BaseModelInfo.IsKnown(baseName)
+                && (DetectionState.BaseAmbientLedSupported || _data.BaseSupportsLfe)
+                && Devices.Extensions.DeviceDefinitionDeployer.DeployForBaseModel(
+                    baseName, pipe?.Connection?.DiscoveredPid,
+                    DetectionState.BaseAmbientLedSupported,
+                    _data.BaseFwVersion != 0 ? WheelbaseWantsShakeItHaptics : (bool?)null))
+                DeviceDefinitionDeployed = true;
+            return true;
         }
     }
 }

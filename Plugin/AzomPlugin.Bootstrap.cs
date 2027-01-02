@@ -97,9 +97,8 @@ namespace Azom
                 _profileCoordinator = new ProfileCoordinator(this);
                 _multiDial = new Devices.MultiDialCoordinator(this, _profileCoordinator);
                 _deviceProfiles = new DeviceProfileCoordinator(this, _profileCoordinator);
-                _baseSettingsHome = new BaseSettingsHome(this, _deviceProfiles);
+                _data.SettingRead = _deviceProfiles.NoteReading;
                 _baseFfbRescale = new BaseFfbRescale(this);
-                _mboosterSettingsHome = new MBoosterSettingsHome(this, _deviceProfiles);
                 _idleDashboards = new IdleDashboardCoordinator(this, _profileCoordinator, _fsr1Cm1Mapping);
                 _channelMapping = new ChannelMappingCoordinator(this);
                 _updateCheck = new UpdateCheckCoordinator(this);
@@ -574,7 +573,7 @@ namespace Azom
                 _ab9Worker = new Ab9EngineVibrationWorker(
                     _ab9Manager,
                     DetectionState,
-                    () => _settings?.ProfileStore?.CurrentProfile?.Ab9,
+                    () => _deviceProfiles?.Ab9Profile?.Ab9,
                     () => IsShuttingDown);
                 _ab9Worker.Start();
 
@@ -585,7 +584,7 @@ namespace Azom
                     _deviceManager,
                     DetectionState,
                     _data,
-                    () => _settings?.ProfileStore?.CurrentProfile?.BaseLfe,
+                    () => BaseProfile?.BaseLfe,
                     CreateHapticsFormulaResolver(),   // NCalc/property → double, own engine
                     () => IsShuttingDown,
                     () => WheelbaseHapticsPaused);
@@ -610,6 +609,7 @@ namespace Azom
                     pedalSlotDetected: () => DetectionState.PedalsDetected,
                     axisTypesSeedLookup: LookupMBoosterKnownPedalTypes,
                     onAxisTypesResolved: OnMBoosterAxisTypesResolved,
+                    onChannelAxesResolved: OnMBoosterChannelAxesResolved,
                     settingsReady: c => IsMBoosterSettingsResolved(c, requireDetected: false),
                     onChainUnitSerialResolved: OnMBoosterChainUnitSerialResolved,
                     shakeItSink: _mboosterShakeItSink,
@@ -632,7 +632,7 @@ namespace Azom
                 // plugin tab and a unit is ready.
                 _pedalHapticsWorker = new Devices.PedalHaptics.PedalHapticsEffectWorker(
                     () => _pedalHapticsRegistry,
-                    () => _settings?.ProfileStore?.CurrentProfile?.PedalHaptics,
+                    () => _deviceProfiles?.PedalHapticsProfile?.PedalHaptics,
                     CreateHapticsFormulaResolver(),
                     () => PedalHapticsRoutedToPluginTab,
                     () => IsShuttingDown);
@@ -855,8 +855,7 @@ namespace Azom
                 DeviceDefinitionDeployer.RefreshDeployedSidecars();
                 Devices.Haptics.MozaLfeEffectDefaults.Deploy();
 
-                // Now safe to initialize the profile system — ApplyProfile (called
-                // by AutoApplyProfile on the initially selected game's profile)
+                // Now safe to initialize the profile system — its launch apply
                 // delegates to _hardwareApplier which is now constructed.
                 _profileCoordinator.InitProfileSystem();
 
@@ -885,7 +884,7 @@ namespace Azom
                     s_persistentTelemetrySender = _telemetrySender;
                 }
                 // A reused sender carries the PRIOR game's channel bindings — Init ran
-                // InitProfileSystem (and possibly ApplyProfile) before _telemetrySender
+                // InitProfileSystem (and possibly its launch apply) before _telemetrySender
                 // was even assigned, so that path's re-resolve reached nothing. Rebind
                 // now that it is wired. No-ops on a fresh sender.
                 try { _channelMapping.ReResolveAll(); } catch { }

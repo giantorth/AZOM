@@ -79,8 +79,7 @@ namespace Azom.UI.Import
         /// diffs in this plan. After all diffs have been applied, the caller
         /// must invoke <c>HardwareApplier.ApplyMBoosterToHardware(controller,
         /// controller.CurrentSettings)</c> on each to push the new
-        /// calibration to the device — the standard
-        /// <c>ApplyProfileHardware</c> path does not cover mBooster.
+        /// calibration to the device as a user-requested write.
         /// </summary>
         public HashSet<MBoosterDeviceController> TouchedMBoosters { get; }
             = new HashSet<MBoosterDeviceController>();

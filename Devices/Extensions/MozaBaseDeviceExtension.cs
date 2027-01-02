@@ -77,10 +77,6 @@ namespace Azom.Devices.Extensions
 
             TryEarlyProviderInstall();
             TakeOverConnectionSubDevice();
-
-            // A page added while the base is already identified: the Base tab's
-            // settings can move onto it now (no-op unless LFE is set to Device).
-            AzomPlugin.Instance?.BaseSettingsHome?.Settle();
         }
 
         protected override string LogLabel => "base";

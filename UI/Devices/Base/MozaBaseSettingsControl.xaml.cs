@@ -84,11 +84,7 @@ namespace Azom.Devices.Ui
 
             RefreshTabs(plugin);
 
-            // Profiles hold only the Base tab's settings; the ambient LEDs are global.
-            var pageGuid = PageGuid;
-            DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList,
-                pageGuid.HasValue && BaseSettingsTab.Visibility == Visibility.Visible
-                    ? plugin.DeviceProfiles?.BaseStore(pageGuid.Value, seed: true) : null);
+            BindProfileList(plugin);
 
             // Detection-based (matches MozaBaseLedDeviceManager.IsConnected) so the
             // tab reflects detection independent of the lazily-injected LED driver.
@@ -121,18 +117,14 @@ namespace Azom.Devices.Ui
         // ===== Tabs =====
 
         // All but LEDs show only on the attached base's page. The Base tab is the plugin
-        // pane's, moved here while Wheelbase LFE is set to Device; this page's
-        // profile list holds its settings (BaseSettingsHome) and its preset
-        // import comes along. The Pedals, Handbrake and shifter tabs show while
-        // that device is plugged into this base; their settings stay on the main
-        // profiles.
+        // pane's, shown here while Wheelbase LFE is set to Device. The Pedals,
+        // Handbrake and shifter tabs show while that device is plugged into this base.
         private void RefreshTabs(AzomPlugin plugin)
         {
             var page = PageGuid;
             bool attached = page.HasValue && page == plugin.DeviceProfiles?.CurrentBasePageGuid;
             var vis = attached && plugin.WheelbaseLfeRoutedToShakeIt ? Visibility.Visible : Visibility.Collapsed;
             BaseSettingsTab.Visibility = vis;
-            if (ImportPresetButton.Visibility != vis) ImportPresetButton.Visibility = vis;
             PedalsTab.Visibility = attached && plugin.PlainPedalsOnBase ? Visibility.Visible : Visibility.Collapsed;
             HandbrakeTab.Visibility = attached && plugin.HandbrakeOnBase ? Visibility.Visible : Visibility.Collapsed;
             HgpTab.Visibility = attached && plugin.HgpShifterOnBase ? Visibility.Visible : Visibility.Collapsed;
@@ -140,6 +132,36 @@ namespace Azom.Devices.Ui
             Tabs.EnsureVisibleSelected();
             EnsureTabContent(plugin);
         }
+
+        // The list of the tab shown, each device having its own. None on LEDs: the
+        // ambient LEDs are global.
+        private void BindProfileList(AzomPlugin plugin)
+        {
+            var lists = plugin.DeviceProfiles;
+            var page = PageGuid;
+            object? store = null;
+            var import = PresetImportKinds.None;
+            if (IsShownAndSelected(BaseSettingsTab))
+            {
+                if (page.HasValue) store = lists?.BaseStore(page.Value, seed: true);
+                import = PresetImportKinds.Motor;
+            }
+            else if (IsShownAndSelected(PedalsTab))
+            {
+                store = lists?.Store(DeviceProfileKind.Pedals);
+                if (!(plugin.MBoosterRegistry?.Devices.Count > 0)) import = PresetImportKinds.CrpPedals;
+            }
+            else if (IsShownAndSelected(HandbrakeTab)) store = lists?.Store(DeviceProfileKind.Handbrake);
+            else if (IsShownAndSelected(HgpTab)) store = lists?.Store(DeviceProfileKind.Hgp);
+            else if (IsShownAndSelected(SgpTab)) store = lists?.Store(DeviceProfileKind.Sgp);
+
+            DeviceProfileSelector.Bind(DeviceProfileRow, DeviceProfileList, store);
+            _importKinds = import;
+            var vis = import != PresetImportKinds.None ? Visibility.Visible : Visibility.Collapsed;
+            if (ImportPresetButton.Visibility != vis) ImportPresetButton.Visibility = vis;
+        }
+
+        private PresetImportKinds _importKinds;
 
         // The plugin instance the hosted panels were built for.
         private AzomPlugin? _panelsPlugin;
@@ -186,7 +208,9 @@ namespace Azom.Devices.Ui
         private void BaseTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!Tabs.OnSelectionChanged(e, IsLoaded)) return;
-            if (_plugin != null) EnsureTabContent(_plugin);
+            if (_plugin == null) return;
+            EnsureTabContent(_plugin);
+            BindProfileList(_plugin);
         }
 
         // Show only what the selected effects actually have. Standby modes 0
@@ -487,7 +511,7 @@ namespace Azom.Devices.Ui
         }
 
         private void ImportPresetButton_Click(object sender, RoutedEventArgs e)
-            => PitHouseImportDialog.Open(ImportPresetButton, PresetImportKinds.Motor);
+            => PitHouseImportDialog.Open(ImportPresetButton, _importKinds);
 
         private void ShowColorPicker(byte[] target, string command, Action<int> persistPacked, Border swatch)
         {

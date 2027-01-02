@@ -6,9 +6,9 @@ using Azom.Settings;
 using Azom.Telemetry.Dashboard;
 using Newtonsoft.Json.Linq;
 
-namespace Azom.Mcp
+namespace Azom.Settings.Catalog
 {
-    internal sealed partial class McpCatalog
+    internal sealed partial class SettingsCatalog
     {
         private const string ChannelMeaning = "What this field of the dashboard on show gets, for that dashboard and the profile in use. Empty goes back to AZOM's own choice. find_properties finds SimHub's names.";
 
@@ -53,27 +53,27 @@ namespace Azom.Mcp
 
         /// <summary>Raw is [what applies, what the user set or ""]: an undo puts the user's part
         /// back, so a field that followed AZOM's choice follows it again.</summary>
-        private void AddMapping(string id, ChannelMappingRow row, McpProfileList list, string scope, Func<string?> own, Action<string> set)
+        private void AddMapping(string id, ChannelMappingRow row, CatalogProfileList list, string scope, Func<string?> own, Action<string> set)
         {
             // Two fields of a dashboard can carry one name; the first keeps the plain id.
             if (_all.Exists(s => s.Id == id)) return;
             string shown = row.SimHubProperty ?? "";
-            Add(new McpSetting
+            Add(new CatalogSetting
             {
                 Id = id, HeldBy = () => list, Label = () => row.Name, Meaning = ChannelMeaning, Scope = scope,
-                Value = new McpMapped(Formula("a SimHub property name, like DataCorePlugin.GameData.SpeedKmh, or an NCalc formula with names in brackets; empty for AZOM's own choice"),
+                Value = new MappedValue(Formula("a SimHub property name, like DataCorePlugin.GameData.SpeedKmh, or an NCalc formula with names in brackets; empty for AZOM's own choice"),
                     both => (string)both[0]! + "", one => new JArray(one, one.DeepClone())),
                 Get = _ => new JArray(shown, own() ?? ""),
                 Set = (_, raw, __) => set((string?)raw[1] ?? ""),
             });
         }
 
-        private void AddChannel(string screen, ChannelMappingRow row, McpProfileList list, string scope, Func<string?> own, Action<string> set, HashSet<string> defaults)
+        private void AddChannel(string screen, ChannelMappingRow row, CatalogProfileList list, string scope, Func<string?> own, Action<string> set, HashSet<string> defaults)
         {
             AddMapping($"channels.{screen}.{row.Url}", row, list, scope, own, set);
             if (!defaults.Add(row.Url)) return;
             string url = row.Url;
-            Add(new McpSetting
+            Add(new CatalogSetting
             {
                 Id = "channels.default." + url, HeldBy = () => ChannelDefaults, Label = () => row.Name,
                 Meaning = "What this field gets on every dashboard that has no mapping of its own for it. Empty goes back to AZOM's own choice.",
@@ -97,28 +97,28 @@ namespace Azom.Mcp
             });
         }
 
-        private void AddFsr1Field(ChannelMappingRow row, McpProfileList list, string scope)
+        private void AddFsr1Field(ChannelMappingRow row, CatalogProfileList list, string scope)
         {
             Fsr1FieldMapping? Own() => _plugin.GetFsr1FieldMapping(row.RecordKey, row.FieldId);
             void Save(Fsr1FieldMapping? m) => _plugin.SetFsr1FieldMapping(row.RecordKey, row.FieldId, m);
             string id = "channels.wheel." + row.Url;
             AddMapping(id, row, list, scope, () => Own()?.Property, v => Save(v.Length == 0 ? null : With(Own() ?? new Fsr1FieldMapping { InMin = row.InMin, InMax = row.InMax }, v)));
-            AddScaling(id, row, list, scope, Own, Save, new McpFields(("from", Any(3)), ("to", Any(3)), ("scale", Any(6)), ("offset", Any(3))),
+            AddScaling(id, row, list, scope, Own, Save, new FieldsValue(("from", Any(3)), ("to", Any(3)), ("scale", Any(6)), ("offset", Any(3))),
                 "How the value becomes what this field shows. It is multiplied by scale, then offset is added. "
                 + (row.CapabilityText.StartsWith("0", StringComparison.Ordinal)
                     ? $"Then from and to are the values that give the field's lowest and highest output ({row.CapabilityText})." : "from and to aren't used by this field."));
         }
 
-        private void AddCm1Field(ChannelMappingRow row, McpProfileList list, string scope)
+        private void AddCm1Field(ChannelMappingRow row, CatalogProfileList list, string scope)
         {
             Fsr1FieldMapping? Own() => _plugin.GetCm1FieldMapping(row.FieldId);
             void Save(Fsr1FieldMapping? m) => _plugin.SetCm1FieldMapping(row.FieldId, m?.Property ?? "", m?.Scale);
             string id = "channels.dash." + row.FieldId;
             AddMapping(id, row, list, scope, () => Own()?.Property, v => Save(v.Length == 0 ? null : With(Own() ?? new Fsr1FieldMapping(), v)));
-            AddScaling(id, row, list, scope, Own, Save, new McpFields(("scale", Any(6))), "The value is multiplied by this before the field shows it.");
+            AddScaling(id, row, list, scope, Own, Save, new FieldsValue(("scale", Any(6))), "The value is multiplied by this before the field shows it.");
         }
 
-        private static McpNumber Any(int decimals) => new McpNumber(-1e6, 1e6, "", Math.Pow(10, -decimals)) { WholeRaw = false };
+        private static NumberValue Any(int decimals) => new NumberValue(-1e6, 1e6, "", Math.Pow(10, -decimals)) { WholeRaw = false };
 
         private static Fsr1FieldMapping With(Fsr1FieldMapping mapping, string property)
         {
@@ -130,14 +130,14 @@ namespace Azom.Mcp
         /// <summary>A field's scaling. The stored mapping holds source and scaling together, so
         /// raw also has the source a field without a mapping was on: an undo removes the mapping
         /// again, unless the source was changed since.</summary>
-        private void AddScaling(string channelId, ChannelMappingRow row, McpProfileList list, string scope, Func<Fsr1FieldMapping?> own, Action<Fsr1FieldMapping?> save, McpFields value, string meaning)
+        private void AddScaling(string channelId, ChannelMappingRow row, CatalogProfileList list, string scope, Func<Fsr1FieldMapping?> own, Action<Fsr1FieldMapping?> save, FieldsValue value, string meaning)
         {
             string id = channelId + ".scaling";
             if (_all.Exists(s => s.Id == id)) return;
             string shown = row.SimHubProperty ?? "";
             var defaults = Telemetry.Display.Cm1DashboardCatalog.ByFieldId(row.FieldId);
             double defaultScale = row.IsCm1 ? defaults?.Scale ?? 1 : row.DefaultScale;
-            Add(new McpSetting
+            Add(new CatalogSetting
             {
                 Id = id, HeldBy = () => list, Label = () => $"{row.Name}: {Strings.Edit_Scale}", Meaning = meaning, Scope = scope, Related = new[] { channelId }, Value = value,
                 Get = _ => new JObject

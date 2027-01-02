@@ -452,8 +452,7 @@ namespace Azom.Devices.Ui
                 // invalidation forces the live pipeline to re-send rather than
                 // dedup'ing against the stale frame.
                 _plugin.HardwareApplier.WriteLedColorIfWheelDetected($"wheel-knob{knob + 1}-active-color", r, g, b, LedKind.Knob);
-                // Wheel-LED fields aren't captured by MozaProfile.CaptureFromCurrent —
-                // UI handlers push into the wheel overlay directly (this slot only).
+                // This slot only.
                 PersistKnobActiveSlot(knob, MozaProfile.PackColor(new[] { r, g, b }));
                 _plugin.SaveSettings();
             }

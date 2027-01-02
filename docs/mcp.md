@@ -80,14 +80,13 @@ Not available over MCP: deleting dashboards on the PC or the device, firmware up
 | `Mcp/McpDashboards.cs` | The dashboard tools |
 | `Mcp/Dashboards/` | Reading, editing, checking and trying out an mzdash, the channel list, units, and the screen's log. Host-free |
 | `Mcp/Protocol/` | HTTP server, the connection to the relay (`McpWebLink`, `RelaySocket`), sign-in by code (`McpSignIn`) and JSON-RPC, for protocol 2026-07-28 and the older versions with a handshake. Host-free |
-| `Mcp/Settings/` | `McpSetting` (one setting: meaning, range, read, write), `McpChanger` (validate, apply, undo), `McpChangeLog`. Host-free |
-| `Mcp/Catalog/` | Every setting that can be read or changed, by area |
+| `Settings/Catalog/` | Every setting that can be read or changed, by area (`SettingsCatalog`), shared with the Profiles tab: `CatalogSetting` (label, meaning, range, read, write), `SettingsChanger` (validate, apply, undo), `SettingsChangeLog` |
 | `Mcp/Guides/`, `Resources/McpGuides/` | The guide texts and the list of online guides |
 | `Mcp/Extension/`, `Resources/McpExtension/` | The `.mcpb` for Claude Desktop, zipped when it is saved, and its Node script, which passes stdin messages on to the server |
 
 **A new tool** also has to be added to `src/tools.js` of the relay, and be live there before the plugin version that brings it: the relay refuses tools it doesn't know. `node worker/relay/tools/check-tools.mjs` compares the two.
 
-A new plugin setting needs an entry in the matching `Mcp/Catalog` file to show up here. Setting meanings and guides are English only. A new online guide goes in both the README table and `McpGuides.Online`; a unit test compares the two.
+A new plugin setting needs an entry in the matching `Settings/Catalog` file to show up here. Setting meanings and guides are English only. A new online guide goes in both the README table and `McpGuides.Online`; a unit test compares the two.
 
 `RelaySocket` is a WebSocket client of our own because Wine doesn't implement what `ClientWebSocket` needs (checked with 11.18). It keeps the connection up with protocol pings, which Cloudflare doesn't bill. The relay's side is described at the top of its `src/index.js`, in the azom-workers repo.
 

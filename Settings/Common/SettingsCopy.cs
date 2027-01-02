@@ -1,3 +1,4 @@
+using System.Reflection;
 using Newtonsoft.Json;
 
 namespace Azom.Settings
@@ -20,5 +21,27 @@ namespace Azom.Settings
 
         public static T Deep<T>(T source) where T : class
             => JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(source, s_json), s_json)!;
+
+        /// <summary>
+        /// Deep-copy every settable property <paramref name="to"/>'s own class declares
+        /// from <paramref name="from"/>'s property of the same name and type, skipping
+        /// names it doesn't have. With <paramref name="keepDefaults"/> a null leaves
+        /// <paramref name="to"/>'s value in place.
+        /// </summary>
+        public static void SameNamed(object from, object to, bool keepDefaults = false)
+        {
+            foreach (var target in to.GetType().GetProperties(
+                         BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                if (!target.CanWrite) continue;
+                var source = from.GetType().GetProperty(target.Name, BindingFlags.Public | BindingFlags.Instance);
+                if (source == null) continue;
+                var value = source.GetValue(from);
+                if (value == null && keepDefaults) continue;
+                if (value != null && !(value is string) && !value.GetType().IsValueType)
+                    value = JsonConvert.DeserializeObject(JsonConvert.SerializeObject(value, s_json), target.PropertyType, s_json);
+                target.SetValue(to, value);
+            }
+        }
     }
 }

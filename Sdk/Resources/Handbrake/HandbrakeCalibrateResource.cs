@@ -37,7 +37,7 @@ namespace Azom.Sdk.Resources.Handbrake
 
             try
             {
-                _hardware.WriteIfHandbrakeDetected(_commandName, 1);
+                _hardware.WriteIfHandbrakeDetected(_commandName, 1, profileBacked: false);
             }
             catch (Exception ex)
             {

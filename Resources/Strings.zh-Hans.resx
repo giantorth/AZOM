@@ -1138,20 +1138,6 @@
   <data name="Button_ViewStatus" xml:space="preserve"><value>查看状态</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>需要注意的设备：{0}</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>配置</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>移动基座设置</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>基座选项卡将移至 SimHub 中该基座的设备页面，每个配置文件中的基座设置将移入该基座自己的配置文件。
-
-是否继续？</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>基座选项卡将移回此插件，基座的配置文件会将基座设置交还给主配置文件。
-
-是否继续？</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>移动 mBooster 设置</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>mBooster 选项卡将移至 SimHub 中的 mBooster 设备页面，每个配置文件中的 mBooster 设置将移入该设备自己的配置文件。
-
-是否继续？</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>mBooster 选项卡将移回此插件，mBooster 设备的配置文件会将 mBooster 设置交还给主配置文件。
-
-是否继续？</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>打开设备</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>打开设置</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>无法在此处导入 {0} 预设。</value></data>
@@ -1278,4 +1264,24 @@ chatgpt.com：用此地址添加自定义 MCP 服务器，并选择 No authentic
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>保存为 .azomdash 文件，或发布到共享目录</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>大小</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>可用 {0}，共 {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>配置文件</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>使用中</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>未设置</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>所有游戏</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>其他游戏</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>对比</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>没有差异</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>复制到其他配置文件</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>撤销</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0}(已更改)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>全部删除</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>删除 {0} 的所有配置文件（{1} 个）？</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>已删除：{0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>删除设备</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>删除 {0} 及其所有配置文件和设置？</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>新建配置文件</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>编辑</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>使用</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>当前所选游戏</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>“{0}”用于 {1}，但 SimHub 当前选择的是 {2}。SimHub 下次为 {2} 选择配置文件时会切换到其他配置文件。仍要使用吗？</value></data>
 </root>

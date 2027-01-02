@@ -129,7 +129,7 @@ namespace Azom
         internal void SetMotionEffects(IReadOnlyDictionary<int, (int Intensity, int Smoothness)> values,
             int? engineStrength, int? tactile)
         {
-            var profile = _settings?.ProfileStore?.CurrentProfile;
+            var profile = _deviceProfiles?.MotionProfile;
             if (profile == null) return;
             var effects = profile.MotionEffects ??= new MotionEffectsSettings();
             foreach (var kv in values) effects.Set(kv.Key, kv.Value.Intensity, kv.Value.Smoothness);

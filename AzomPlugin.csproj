@@ -178,6 +178,7 @@
     <EmbeddedResource Include="DeviceTemplates\Thumbnails\*.png">
       <LogicalName>Azom.Devices.Thumbnails.%(Filename).png</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Integration\Motion\HMA150.png" LogicalName="Azom.Devices.Thumbnails.HMA150.png" />
     <!-- SimHub Motion output picture (MozaHma150Output.PreviewIcon, a pack URI). Built with
          tools/make-device-thumbnail. -->
     <Resource Include="Integration\Motion\HMA150.png" />

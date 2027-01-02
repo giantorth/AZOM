@@ -133,6 +133,9 @@ namespace Azom.Devices.MBooster
         /// <summary>Bumped whenever the channel→axis map changes.</summary>
         public int RoleMapVersion => Volatile.Read(ref _roleMapVersion);
         private string _lastSlotAxisLogged = "0,1,2";
+        private string _lastChannelAxes = "";
+        /// <summary>HID axis of each channel by the unit's own roles; null until <see cref="DeviceRolesKnown"/>.</summary>
+        public int[]? ChannelAxes => DeviceRolesKnown ? (int[])_slotAxis.Clone() : null;
 
         // Which pedals the device reports physically connected, indexed by HID
         // axis (0 = throttle/Rx, 1 = brake/Ry, 2 = clutch/Rz). From the
@@ -487,6 +490,12 @@ namespace Azom.Devices.MBooster
         /// persists it as the next controller's <see cref="SeedAxisTypes"/>.
         /// </summary>
         public event Action<byte[]>? AxisTypesResolved;
+
+        /// <summary>
+        /// Fired when the unit's own pedal roles are known, and on change: the HID
+        /// axis of each channel [T,B,C]. The plugin persists it for the Profiles tab.
+        /// </summary>
+        public event Action<int[]>? ChannelAxesResolved;
 
         /// <summary>
         /// Fired when the active/passive pedal-type diagnostic settles (or
@@ -2484,6 +2493,12 @@ namespace Azom.Devices.MBooster
             _roleLocality = ToAxes(_slotLocality, map);
 
             string sig = string.Join(",", map);
+            if (DeviceRolesKnown && sig != _lastChannelAxes)
+            {
+                _lastChannelAxes = sig;
+                try { ChannelAxesResolved?.Invoke((int[])map.Clone()); }
+                catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] ChannelAxesResolved handler: {ex.Message}"); }
+            }
             if (sig == _lastSlotAxisLogged) return;
             _lastSlotAxisLogged = sig;
             Interlocked.Increment(ref _roleMapVersion);

@@ -1,17 +1,18 @@
 using System;
+using Azom.Mcp;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace Azom.Mcp
+namespace Azom.Settings.Catalog
 {
     /// <summary>
     /// How one setting's stored (raw) value is shown and read: units, range and the
     /// messages for a value that doesn't fit. Raw values travel as <see cref="JToken"/> so
     /// the undo log can hold any of them.
     /// </summary>
-    internal abstract class McpValue
+    internal abstract class CatalogValue
     {
         /// <summary>"number", "on/off", "choice", …</summary>
         public abstract string Type { get; }
@@ -25,7 +26,7 @@ namespace Azom.Mcp
         protected static string Text(JToken t) => t.ToString(Newtonsoft.Json.Formatting.None);
     }
 
-    internal sealed class McpNumber : McpValue
+    internal sealed class NumberValue : CatalogValue
     {
         public Func<double> Min = () => 0;
         public Func<double> Max = () => 100;
@@ -37,8 +38,8 @@ namespace Azom.Mcp
         /// <summary>The raw value is a whole number.</summary>
         public bool WholeRaw = true;
 
-        public McpNumber() { }
-        public McpNumber(double min, double max, string unit = "", double step = 1)
+        public NumberValue() { }
+        public NumberValue(double min, double max, string unit = "", double step = 1)
         {
             Min = () => min; Max = () => max; Unit = unit; Step = step;
         }
@@ -85,15 +86,15 @@ namespace Azom.Mcp
         }
     }
 
-    internal sealed class McpToggle : McpValue
+    internal sealed class ToggleValue : CatalogValue
     {
         public JToken On = new JValue(1);
         public JToken Off = new JValue(0);
 
-        public McpToggle() { }
-        public McpToggle(int on, int off) { On = new JValue(on); Off = new JValue(off); }
+        public ToggleValue() { }
+        public ToggleValue(int on, int off) { On = new JValue(on); Off = new JValue(off); }
         /// <summary>Stored as a bool.</summary>
-        public static McpToggle Bool() => new McpToggle { On = new JValue(true), Off = new JValue(false) };
+        public static ToggleValue Bool() => new ToggleValue { On = new JValue(true), Off = new JValue(false) };
 
         public override string Type => "on/off";
         public override JToken Show(JToken raw) => new JValue(JToken.DeepEquals(raw, On));
@@ -103,14 +104,16 @@ namespace Azom.Mcp
     }
 
     /// <summary>One of a few named values.</summary>
-    internal sealed class McpChoice : McpValue
+    internal sealed class ChoiceValue : CatalogValue
     {
         private readonly (string Name, JToken Raw)[] _choices;
 
-        public McpChoice(params (string Name, int Raw)[] choices)
+        public ChoiceValue(params (string Name, int Raw)[] choices)
         {
             _choices = choices.Select(c => (c.Name, (JToken)new JValue((long)c.Raw))).ToArray();
         }
+
+        public IEnumerable<string> Names => _choices.Select(c => c.Name);
 
         public override string Type => "choice";
 
@@ -134,12 +137,12 @@ namespace Azom.Mcp
 
     /// <summary>A fixed number of values of one kind. A stored list may be shorter, and an
     /// entry the user never set reads as null.</summary>
-    internal sealed class McpList : McpValue
+    internal sealed class ListValue : CatalogValue
     {
-        public readonly McpValue Item;
+        public readonly CatalogValue Item;
         public readonly Func<int> Length;
         /// <summary>Set when an entry has limits of its own.</summary>
-        public Func<int, McpValue>? ItemAt;
+        public Func<int, CatalogValue>? ItemAt;
         /// <summary>What each entry stands for, when that isn't just its position.</summary>
         public string? Entries;
         /// <summary>Each value must be above the one before it.</summary>
@@ -147,7 +150,7 @@ namespace Azom.Mcp
         /// <summary>The raw number standing for "not set"; null when there is none.</summary>
         public int? Unset;
 
-        public McpList(McpValue item, Func<int> length) { Item = item; Length = length; }
+        public ListValue(CatalogValue item, Func<int> length) { Item = item; Length = length; }
 
         public override string Type => $"list of {Item.Type}";
 
@@ -190,20 +193,26 @@ namespace Azom.Mcp
 
     /// <summary>A value kept in several places at once: raw is all of them, so an undo puts
     /// each back, and one value stands for them.</summary>
-    internal sealed class McpMapped : McpValue
+    internal sealed class MappedValue : CatalogValue
     {
-        private readonly McpValue _inner;
+        private readonly CatalogValue _inner;
         private readonly Func<JToken, JToken> _one;
         private readonly Func<JToken, JToken> _all;
 
         /// <summary><paramref name="one"/> gives a string (shown as is) when they don't
         /// add up to one value, and null when there is none.</summary>
-        public McpMapped(McpValue inner, Func<JToken, JToken> one, Func<JToken, JToken> all)
+        public MappedValue(CatalogValue inner, Func<JToken, JToken> one, Func<JToken, JToken> all)
         {
             _inner = inner; _one = one; _all = all;
         }
 
         public override string Type => _inner.Type;
+        /// <summary>The one value and its kind; null when they don't add up to one.</summary>
+        public (CatalogValue Value, JToken Raw)? One(JToken raw)
+        {
+            var one = _one(raw);
+            return one.Type is JTokenType.Null || (one.Type is JTokenType.String && !(_inner is TextValue)) ? null : (_inner, one);
+        }
         public override JToken Show(JToken raw)
         {
             var one = _one(raw);
@@ -214,7 +223,7 @@ namespace Azom.Mcp
     }
 
     /// <summary>A colour as "#RRGGBB", stored packed.</summary>
-    internal sealed class McpColor : McpValue
+    internal sealed class ColorValue : CatalogValue
     {
         public override string Type => "colour";
         public override JToken Show(JToken raw) => "#" + ((long)raw & 0xFFFFFF).ToString("X6", CultureInfo.InvariantCulture);
@@ -229,7 +238,7 @@ namespace Azom.Mcp
         public override void Describe(JObject into) => into["format"] = "#RRGGBB";
     }
 
-    internal sealed class McpText : McpValue
+    internal sealed class TextValue : CatalogValue
     {
         public int MaxLength = 100;
         public string? Format;
@@ -253,12 +262,26 @@ namespace Azom.Mcp
         }
     }
 
+    /// <summary>Named rows whose number depends on the profile, like a dashboard's channel
+    /// sources. Shown and copied as a whole.</summary>
+    internal sealed class TableValue : CatalogValue
+    {
+        public readonly CatalogValue Item;
+        public readonly Func<JToken, IEnumerable<(string Name, JToken Raw)>> Rows;
+        public TableValue(CatalogValue item, Func<JToken, IEnumerable<(string Name, JToken Raw)>> rows) { Item = item; Rows = rows; }
+
+        public override string Type => "table";
+        public override JToken Show(JToken raw) => new JArray(Rows(raw).Select(r => new JObject { ["name"] = r.Name, ["value"] = Item.Show(r.Raw) }));
+        public override JToken Read(JToken given) => throw new McpToolException("can only be copied");
+    }
+
     /// <summary>Several named values that belong together. A change gives only the ones to
     /// change, so the raw value read from it has only those.</summary>
-    internal sealed class McpFields : McpValue
+    internal sealed class FieldsValue : CatalogValue
     {
-        private readonly (string Name, McpValue Value)[] _fields;
-        public McpFields(params (string Name, McpValue Value)[] fields) { _fields = fields; }
+        private readonly (string Name, CatalogValue Value)[] _fields;
+        public FieldsValue(params (string Name, CatalogValue Value)[] fields) { _fields = fields; }
+        public IReadOnlyList<(string Name, CatalogValue Value)> Fields => _fields;
 
         public override string Type => "group";
 

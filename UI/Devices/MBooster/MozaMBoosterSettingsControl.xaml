@@ -27,9 +27,8 @@
         <!-- The plugin pane's mBooster tab, here while the source is Device, and
              its Pedals tab while an mBooster hosts passive pedals; each hosts its
              shared panel (set in code-behind). Headerless without the Pedals tab.
-             This page's own profile list rides on the strip while it holds the
-             mBooster settings (bound in code-behind), with their Pedals preset
-             import, centred on the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
+             The mBooster's profile list rides on the strip (bound in code-behind),
+             with its Pedals preset import, centred on the dropdown by DeviceProfileSelector.CenterOnDropdown. -->
         <TabControl x:Name="MBoosterTabs" Style="{StaticResource MozaHeaderTabControl}" Tag="headerless"
                     SelectionChanged="MBoosterTabs_SelectionChanged">
             <ctrl:TabStrip.TrailingContent>

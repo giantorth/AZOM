@@ -43,7 +43,7 @@ namespace Azom.UI
                         && _plugin.PedalHapticsRegistry?.AnyDetected == true;
             PedalHapticsTab.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             if (!PedalHapticsTab.IsSelected) return;
-            SeedPedalHapticsControls(_plugin.Settings?.ProfileStore?.CurrentProfile?.PedalHaptics);
+            SeedPedalHapticsControls(_plugin.DeviceProfiles?.PedalHapticsProfile?.PedalHaptics);
         }
 
         private void SeedPedalHapticsControls(PedalHapticsSettings? settings)
@@ -151,7 +151,8 @@ namespace Azom.UI
 
         private void UpdateS12Effect(PedalHapticsEffectSlot slot, Action<PedalHapticsEffect> mutate)
         {
-            _plugin.UpdateActiveProfile(p => mutate((p.PedalHaptics ??= new PedalHapticsSettings()).For(slot)));
+            if (_plugin.DeviceProfiles?.PedalHapticsProfile is MozaPedalHapticsProfile p)
+                mutate((p.PedalHaptics ??= new PedalHapticsSettings()).For(slot));
             _plugin.SaveSettings();
         }
 
@@ -249,7 +250,7 @@ namespace Azom.UI
         // Every enabled card's test at once — the combined feel of the setup.
         private void S12TestAll_Click(object sender, RoutedEventArgs e)
         {
-            var settings = _plugin.Settings?.ProfileStore?.CurrentProfile?.PedalHaptics ?? new PedalHapticsSettings();
+            var settings = _plugin.DeviceProfiles?.PedalHapticsProfile?.PedalHaptics ?? new PedalHapticsSettings();
             foreach (var (_, _, slot) in S12Channels)
                 if (settings.Get(slot).Enabled) _plugin.TriggerPedalHapticsTest(slot);
         }
@@ -260,7 +261,7 @@ namespace Azom.UI
         {
             if ((sender as FrameworkElement)?.Tag is not string tag || !TryS12Channel(tag, out var ch)) return;
             string param = tag.Substring(tag.IndexOf(':') + 1);
-            var fx = (_plugin.Settings?.ProfileStore?.CurrentProfile?.PedalHaptics ?? new PedalHapticsSettings()).Get(ch.Slot);
+            var fx = (_plugin.DeviceProfiles?.PedalHapticsProfile?.PedalHaptics ?? new PedalHapticsSettings()).Get(ch.Slot);
             string? formula = await FormulaEditing.EditAsync(this, _plugin.ChannelFormulaEngine, GetS12Formula(fx, param), tag);
             if (formula == null) return;
             UpdateS12Effect(ch.Slot, f => SetS12Formula(f, param, formula));

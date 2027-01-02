@@ -174,10 +174,10 @@ namespace Azom.Integration
             Prop("TelemetryState", () => (_plugin.TelemetrySender?.Phase ?? PipelinePhase.Idle).ToString());
             Prop("DashboardBound", () => (_plugin.TelemetrySender?.Phase ?? PipelinePhase.Idle) == PipelinePhase.Active);
 
-            // Active plugin profile, and the dashboard on the active display — the
+            // The wheelbase profile in use, and the dashboard on the active display — the
             // wheel's screen, else a CM1/CM2 dash (same target as DashboardNext/Prev
             // for CM1). "" when nothing is known.
-            Prop("ProfileName", () => _plugin.Settings?.ProfileStore?.CurrentProfile?.Name ?? "");
+            Prop("ProfileName", () => _plugin.BaseProfile?.Name ?? "");
             Prop("DashboardName", () => CurrentDashboardName());
 
             // Live physical-input positions read directly from the device HID
@@ -650,10 +650,8 @@ namespace Azom.Integration
         // the UI's GetOrCreateAb9Profile). Null only when no profile is loaded.
         private Ab9Settings? GetOrCreateActiveAb9()
         {
-            var profile = _plugin.Settings?.ProfileStore?.CurrentProfile;
-            if (profile == null) return null;
-            if (profile.Ab9 == null) profile.Ab9 = new Ab9Settings();
-            return profile.Ab9;
+            var profile = _plugin.DeviceProfiles?.Ab9Profile;
+            return profile == null ? null : profile.Ab9 ??= new Ab9Settings();
         }
 
         // The ten mechanical layouts in UI-combo order (cf. SettingsControl's
@@ -686,7 +684,7 @@ namespace Azom.Integration
         // must not mutate). SevenPlusR_L1 mirrors the Ab9Settings default so a
         // missing block reads the same as the UI's defaults.
         private Ab9Mode CurrentAb9Layout()
-            => _plugin.Settings?.ProfileStore?.CurrentProfile?.Ab9?.Mode ?? Ab9Mode.SevenPlusR_L1;
+            => _plugin.DeviceProfiles?.Ab9Profile?.Ab9?.Mode ?? Ab9Mode.SevenPlusR_L1;
 
         private void CycleAb9Layout(int delta)
         {

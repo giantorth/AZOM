@@ -109,7 +109,7 @@ namespace Azom.Sdk.Resources.Pedal
             for (int i = 0; i < values.Length; i++)
             {
                 _curve[i] = values[i];
-                _hardware.WriteFloatIfPedalsDetected($"{_commandPrefix}{i + 1}", values[i]);
+                _hardware.WriteFloatIfPedalsDetected($"{_commandPrefix}{i + 1}", values[i], profileBacked: false);
             }
             return CoapResourceResponse.Valid();
         }

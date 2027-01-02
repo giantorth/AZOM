@@ -1137,20 +1137,6 @@
   <data name="Button_ViewStatus" xml:space="preserve"><value>ดูสถานะ</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>อุปกรณ์ที่ต้องตรวจสอบ: {0}</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>การกำหนดค่า</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>ย้ายการตั้งค่าฐานพวงมาลัย</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>แท็บฐานจะย้ายไปที่หน้าอุปกรณ์ของฐานพวงมาลัยใน SimHub และการตั้งค่าฐานพวงมาลัยของแต่ละโปรไฟล์จะย้ายไปอยู่ในโปรไฟล์ของฐานพวงมาลัยนั้นเอง
-
-ดำเนินการต่อหรือไม่?</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>แท็บฐานจะย้ายกลับมาที่ปลั๊กอินนี้ และโปรไฟล์ของฐานพวงมาลัยจะคืนการตั้งค่าฐานพวงมาลัยให้กับโปรไฟล์หลัก
-
-ดำเนินการต่อหรือไม่?</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>ย้ายการตั้งค่า mBooster</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>แท็บ mBooster จะย้ายไปที่หน้าอุปกรณ์ mBooster ใน SimHub และการตั้งค่า mBooster ของแต่ละโปรไฟล์จะย้ายไปอยู่ในโปรไฟล์ของอุปกรณ์นั้นเอง
-
-ดำเนินการต่อหรือไม่?</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>แท็บ mBooster จะย้ายกลับมาที่ปลั๊กอินนี้ และโปรไฟล์ของอุปกรณ์ mBooster จะคืนการตั้งค่า mBooster ให้กับโปรไฟล์หลัก
-
-ดำเนินการต่อหรือไม่?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>เปิดอุปกรณ์</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>เปิดการตั้งค่า</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>ไม่สามารถนำเข้าพรีเซ็ต {0} ที่นี่ได้</value></data>
@@ -1277,4 +1263,24 @@ chatgpt.com: เพิ่มเซิร์ฟเวอร์ MCP แบบก�
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>บันทึกเป็นไฟล์ .azomdash หรือเผยแพร่ในแค็ตตาล็อกที่แชร์</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>ขนาด</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>ว่าง {0} จาก {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>โปรไฟล์</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>กำลังใช้งาน</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>ไม่ได้ตั้งค่า</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>ทุกเกม</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>เกมอื่น ๆ</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>เปรียบเทียบกับ</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>ไม่มีความแตกต่าง</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>คัดลอกไปยังโปรไฟล์อื่น</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>เลิกทำ</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (แก้ไขแล้ว)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>ลบทั้งหมด</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>ลบโปรไฟล์ทั้งหมดของ {0} ({1}) หรือไม่</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>ลบแล้ว: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>ลบอุปกรณ์</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>ลบ {0} พร้อมโปรไฟล์และการตั้งค่าทั้งหมดหรือไม่</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>โปรไฟล์ใหม่</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>ใช้</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>เกมที่เลือก</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" เป็นโปรไฟล์สำหรับ {1} แต่ใน SimHub เลือก {2} อยู่ SimHub จะเปลี่ยนไปใช้โปรไฟล์อื่นเมื่อเลือกโปรไฟล์สำหรับ {2} ครั้งถัดไป ต้องการใช้ต่อหรือไม่</value></data>
 </root>

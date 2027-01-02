@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Azom.Mcp;
+using Azom.Settings.Catalog;
 using Newtonsoft.Json.Linq;
 
 namespace UnitTests
@@ -16,54 +17,54 @@ namespace UnitTests
 
         public readonly Bag A = new Bag(), B = new Bag(), All = new Bag();
         public readonly List<string> Live = new List<string>();
-        public readonly McpChangeLog Log = new McpChangeLog();
+        public readonly SettingsChangeLog Log = new SettingsChangeLog();
         public int Saves, Applies;
         public string Scope = "x";
         public string? Missing;
-        public McpProfileList Main = null!, Shared = null!;
+        public CatalogProfileList Main = null!, Shared = null!;
 
         public McpFixture()
         {
             var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
-            Main = new McpProfileList
+            Main = new CatalogProfileList
             {
                 Id = "main", Title = "main",
                 Profiles = () => new[]
                 {
-                    new McpProfile { Id = ids[0], Name = "Road", Active = true, Target = A },
-                    new McpProfile { Id = ids[1], Name = "Rally", Target = B },
+                    new CatalogProfile { Id = ids[0], Name = "Road", Active = true, Target = A },
+                    new CatalogProfile { Id = ids[1], Name = "Rally", Target = B },
                 },
             };
-            Shared = new McpProfileList
+            Shared = new CatalogProfileList
             {
                 Id = "shared", Title = "every profile", IsProfiled = false,
-                Profiles = () => new[] { new McpProfile { Active = true, Target = All } },
+                Profiles = () => new[] { new CatalogProfile { Active = true, Target = All } },
             };
         }
 
-        public McpChanger Changer()
+        public SettingsChanger Changer()
         {
-            McpSetting S(string id, McpValue value, McpProfileList? list = null, bool clear = true) => new McpSetting
+            CatalogSetting S(string id, CatalogValue value, CatalogProfileList? list = null, bool clear = true) => new CatalogSetting
             {
                 Id = id, Value = value, HeldBy = () => list ?? Main, Scope = Scope, Unavailable = () => Missing,
                 Get = p => ((Bag)p).Values.TryGetValue(id, out var v) ? v : null,
                 Set = (p, raw, live) => { ((Bag)p).Values[id] = raw; if (live) Live.Add(id); },
                 Clear = clear ? (p, _) => ((Bag)p).Values.Remove(id) : null,
             };
-            var low = S("t.low", new McpNumber(0, 99, "%"));
+            var low = S("t.low", new NumberValue(0, 99, "%"));
             low.Conflict = (shown, _) => shown("t.low") is JToken l && shown("t.high") is JToken h && (int)l >= (int)h ? "low has to be below high" : null;
-            var broken = S("t.broken", new McpNumber());
+            var broken = S("t.broken", new NumberValue());
             broken.Set = (_, __, ___) => throw new InvalidOperationException("device gone");
             var list = new[]
             {
-                S("t.strength", new McpNumber(0, 100, "%") { ToShown = r => r / 10, ToRaw = v => v * 10 }),
-                low, S("t.high", new McpNumber(1, 100, "%")),
-                S("t.mode", new McpChoice(("off", 0), ("on", 2))),
-                S("t.bands", new McpList(new McpNumber(0, 500), () => 3) { ItemAt = i => new McpNumber(0, i == 2 ? 100 : 500) }),
-                S("t.shared", McpToggle.Bool(), Shared, clear: false), broken,
+                S("t.strength", new NumberValue(0, 100, "%") { ToShown = r => r / 10, ToRaw = v => v * 10 }),
+                low, S("t.high", new NumberValue(1, 100, "%")),
+                S("t.mode", new ChoiceValue(("off", 0), ("on", 2))),
+                S("t.bands", new ListValue(new NumberValue(0, 500), () => 3) { ItemAt = i => new NumberValue(0, i == 2 ? 100 : 500) }),
+                S("t.shared", ToggleValue.Bool(), Shared, clear: false), broken,
             };
             foreach (var s in list.Take(3)) s.Applied = _applied ??= () => Applies++;
-            return new McpChanger(list, Log, () => Saves++);
+            return new SettingsChanger(list, Log, () => Saves++);
         }
         private Action? _applied;
     }
@@ -81,64 +82,64 @@ namespace UnitTests
 
         public static void TestNumbers()
         {
-            var n = new McpNumber(0, 1000, " ms", 50);
+            var n = new NumberValue(0, 1000, " ms", 50);
             Assert.Equal(150L, (long)n.Read(new JValue(140)), "on the step");
             foreach (var bad in new[] { "-1", "1001", "\"5\"", "true", "null", "[1]", "1e400" })
                 Assert.True(Fails(() => n.Read(JToken.Parse(bad))).Length > 0, bad);
-            var tenths = new McpNumber(3.8, 49.7, " mm", 0.1) { WholeRaw = false };
+            var tenths = new NumberValue(3.8, 49.7, " mm", 0.1) { WholeRaw = false };
             Assert.Equal(12.3, (double)tenths.Read(new JValue(12.3)), "tenth");
             Assert.Equal(49.7, (double)tenths.Read(new JValue(49.7)), "end of the range");
             Assert.Equal("12.3", tenths.Show(new JValue(12.300000190734863f)).ToString(Newtonsoft.Json.Formatting.None), "float noise");
-            var scaled = new McpNumber(0, 100, "%") { ToShown = r => r / 2.55, ToRaw = v => v * 2.55 };
+            var scaled = new NumberValue(0, 100, "%") { ToShown = r => r / 2.55, ToRaw = v => v * 2.55 };
             for (int i = 0; i <= 100; i++)
                 Assert.Equal((long)i, (long)scaled.Show(scaled.Read(new JValue(i))), "scaled " + i);
         }
 
         public static void TestOtherValues()
         {
-            var c = new McpChoice(("off", 0), ("on", 2));
+            var c = new ChoiceValue(("off", 0), ("on", 2));
             Assert.Equal(2L, (long)c.Read("ON"), "choice");
             Assert.True(Fails(() => c.Read("maybe")).Contains("\"off\", \"on\""), "choices named");
             Assert.True(((string)c.Show(new JValue(7))!).Contains("unknown"), "unknown raw");
-            var colour = new McpColor();
+            var colour = new ColorValue();
             Assert.Equal("#0A0B0C", (string?)colour.Show(colour.Read("#0a0b0c")), "colour");
             foreach (var bad in new[] { "red", "#FFF", "#GG0000", "+12345", "# 12345" }) Fails(() => colour.Read(bad));
-            Fails(() => new McpToggle().Read(new JValue(1)));
-            var list = new McpList(new McpNumber(1, 99), () => 3) { Ascending = true, Unset = -1 };
+            Fails(() => new ToggleValue().Read(new JValue(1)));
+            var list = new ListValue(new NumberValue(1, 99), () => 3) { Ascending = true, Unset = -1 };
             Fails(() => list.Read(JArray.Parse("[1,2]")));
             Fails(() => list.Read(JArray.Parse("[5,5,6]")));
             Assert.True(Fails(() => list.Read(JArray.Parse("[5,100,6]"))).Contains("entry 2"), "entry named");
             Assert.Equal("[5,null,null]", list.Show(JArray.Parse("[5,-1]")).ToString(Newtonsoft.Json.Formatting.None), "short and unset");
-            var bands = new McpList(new McpNumber(0, 500, "%"), () => 3) { Unset = -1000 };
+            var bands = new ListValue(new NumberValue(0, 500, "%"), () => 3) { Unset = -1000 };
             var partly = JArray.Parse("[206,-1000,244]");
             Assert.Equal("[206,null,244]", bands.Show(partly).ToString(Newtonsoft.Json.Formatting.None), "unset band");
             Assert.True(JToken.DeepEquals(partly, bands.Read(bands.Show(partly))), "unset band kept when written back");
-            Fails(() => new McpText { MaxLength = 3 }.Read("abcd"));
-            Fails(() => new McpText().Read("a\nb"));
+            Fails(() => new TextValue { MaxLength = 3 }.Read("abcd"));
+            Fails(() => new TextValue().Read("a\nb"));
         }
 
         public static void TestFieldGroups()
         {
-            var group = new McpFields(("on", McpToggle.Bool()), ("rate", new McpNumber(0, 20, " Hz")));
+            var group = new FieldsValue(("on", ToggleValue.Bool()), ("rate", new NumberValue(0, 20, " Hz")));
             Assert.Equal("{\"rate\":7}", group.Read(Json("{\"rate\": 7}")).ToString(Newtonsoft.Json.Formatting.None), "only what was given");
             Assert.Equal("{\"on\":true,\"rate\":3}", group.Show(Json("{\"on\": true, \"rate\": 3, \"hidden\": 1}")).ToString(Newtonsoft.Json.Formatting.None), "known fields only");
             Assert.True(Fails(() => group.Read(Json("{\"rat\": 7}"))).Contains("on, rate"), "names the fields");
             Assert.True(Fails(() => group.Read(Json("{\"rate\": 21}"))).Contains("\"rate\" goes from 0 to 20 Hz"), "a field's own range");
             Assert.True(Fails(() => group.Read(Json("{}"))).Contains("one or more"), "empty");
-            Assert.Equal(0.621, (double)new McpNumber(-1e6, 1e6, "", 1e-6) { WholeRaw = false }.Read(0.621), "small steps keep their decimals");
+            Assert.Equal(0.621, (double)new NumberValue(-1e6, 1e6, "", 1e-6) { WholeRaw = false }.Read(0.621), "small steps keep their decimals");
         }
 
         public static void TestStalkActions()
         {
-            var action = new McpStalkAction();
+            var action = new StalkActionValue();
             foreach (var text in new[] { "none", "tap K", "hold Minus", "latch J", "release latched", "indicator left", "indicator cancel", "wiper stage 3", "wiper swipe", "light stage 0" })
                 Assert.Equal(text, (string)action.Show(action.Read(text))!, text);
             Assert.Equal("tap K", (string)action.Show(action.Read("TAP k"))!, "any case");
-            Assert.True(McpStalkAction.Action(action.Read("none")) == null, "none is no action");
+            Assert.True(StalkActionValue.Action(action.Read("none")) == null, "none is no action");
             foreach (var bad in new[] { "tap", "tap Nope", "wiper stage", "wiper stage x", "honk", "none K" }) Fails(() => action.Read(bad));
-            Assert.Equal("sc:19", (string)new McpKey().Read("p")!, "stored as the capture box does");
-            Assert.Equal("P", (string)new McpKey().Show("sc:19")!, "shown by name");
-            Assert.Equal("sc:7E", (string)new McpKey().Show("sc:7E")!, "a key without a name");
+            Assert.Equal("sc:19", (string)new KeyValue().Read("p")!, "stored as the capture box does");
+            Assert.Equal("P", (string)new KeyValue().Show("sc:19")!, "shown by name");
+            Assert.Equal("sc:7E", (string)new KeyValue().Show("sc:7E")!, "a key without a name");
         }
 
         /// <summary>A setting others depend on is written first, whatever the call's order.</summary>
@@ -255,7 +256,7 @@ namespace UnitTests
         /// <summary>A guide naming a setting that was renamed would send the model looking for it.</summary>
         public static void TestGuidesNameRealSettings()
         {
-            string code = string.Concat(Directory.GetFiles(Path.Combine(Repo(), "Mcp/Catalog"), "*.cs").Select(File.ReadAllText));
+            string code = string.Concat(Directory.GetFiles(Path.Combine(Repo(), "Settings/Catalog"), "*.cs").Select(File.ReadAllText));
             var table = Regex.Match(code, @"Areas =\s*\{(.*?)\n        \};", RegexOptions.Singleline).Groups[1].Value;
             var areas = Regex.Matches(table, "\\(\"([a-z0-9_]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
             Assert.Equal(19, areas.Count, "areas");

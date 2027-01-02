@@ -59,8 +59,7 @@ namespace Azom.UI
                 InitFirmwareUpdateCard();
             }
 
-            InitProfilesTab();
-            DeviceProfileSelector.FlattenMargin(ProfileListControl);
+            BindProfileList();
             DeviceProfileSelector.CenterOnDropdown(ImportPresetButton, ProfileListControl);
             InitRedesignControls();
 

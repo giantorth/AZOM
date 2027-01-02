@@ -1143,20 +1143,6 @@ Se perderán los cambios manuales en esos archivos. ¿Continuar?</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>Ver estado</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Dispositivos que requieren atención: {0}</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Configuración</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Mover los ajustes de la base</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>La pestaña Base pasará a la página del dispositivo de la base en SimHub, y los ajustes de la base de cada perfil pasarán a los perfiles propios de esa base.
-
-¿Continuar?</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>La pestaña Base volverá a este plugin, y los perfiles de la base devolverán sus ajustes de la base a los perfiles principales.
-
-¿Continuar?</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Mover los ajustes de mBooster</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>La pestaña mBooster pasará a la página del dispositivo mBooster en SimHub, y los ajustes de mBooster de cada perfil pasarán a los perfiles propios de ese dispositivo.
-
-¿Continuar?</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>La pestaña mBooster volverá a este plugin, y los perfiles del dispositivo mBooster devolverán sus ajustes de mBooster a los perfiles principales.
-
-¿Continuar?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Abrir dispositivo</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Abrir ajustes</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Los presets de {0} no se pueden importar aquí.</value></data>
@@ -1283,4 +1269,24 @@ Después pregunta por AZOM en un chat nuevo e introduce abajo el código que te 
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Guardar como archivo .azomdash o publicar en el catálogo compartido</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>Tamaño</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} libres de {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>Perfiles</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>En uso</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>Sin definir</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>Todos los juegos</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>Otros juegos</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>Comparar con</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>Sin diferencias</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>Copiar a otros perfiles</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (modificado)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>Eliminar todos</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>¿Eliminar todos los perfiles de {0} ({1})?</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>Eliminado: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>Eliminar dispositivo</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>¿Eliminar {0} con todos sus perfiles y ajustes?</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>Nuevo perfil</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>Editar</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>Usar</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>Juego seleccionado</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>«{0}» es para {1}, pero en SimHub está seleccionado {2}. SimHub lo cambiará la próxima vez que elija un perfil para {2}. ¿Usarlo de todos modos?</value></data>
 </root>

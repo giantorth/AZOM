@@ -60,7 +60,6 @@ namespace Azom.Devices
 
         // Settings are read live, never cached: ProfileCoordinator.ClearSettings
         // replaces the whole AzomPluginSettings instance.
-        private MozaProfile? CurrentProfile => _plugin.Settings?.ProfileStore?.CurrentProfile;
 
         /// <summary>Run both device paths for this tick.</summary>
         internal void Tick(GameData data)
@@ -112,9 +111,11 @@ namespace Azom.Devices
             // Engine preset) or disabled, fall through to the classic bump (cmd
             // 0x76), which coexists with the three LFE channels, so gear shifts are
             // still felt while all three channels drive the engine.
-            if (_data.BaseSupportsLfe)
+            // With LFE on ShakeIt the plugin's channels don't play at all.
+            var profile = _plugin.BaseProfile;
+            if (_data.BaseSupportsLfe && !_plugin.WheelbaseLfeRoutedToShakeIt)
             {
-                var lfeGear = CurrentProfile?.BaseLfe?.Gearshift;
+                var lfeGear = profile?.BaseLfe?.Gearshift;
                 bool lfeHandlesGearshift = lfeGear != null && lfeGear.Enabled
                     && lfeGear.TriggerMode == BaseLfeTriggerMode.OnChange;
                 if (lfeHandlesGearshift) return;
@@ -125,12 +126,9 @@ namespace Azom.Devices
             // user has opted in. Some games report neutral as "0" instead of
             // "N" — treat both as neutral.
             bool isNeutral = (gear == "N" || gear == "0");
-            // Source from the profile holding the Base tab's settings. Falls back
-            // to safe defaults when the profile field is sentinel (-1 = unset).
-            var gsProfile = _plugin.BaseTabProfile;
-            bool vibrateOnNeutral = gsProfile?.GearshiftVibrateOnNeutral == 1;
-            int debounceMs = gsProfile?.GearshiftDebounceMs ?? -1;
-            if (debounceMs < 0) debounceMs = 500;
+            bool vibrateOnNeutral = profile?.GearshiftVibrateOnNeutral == 1;
+            int debounceMs = profile?.GearshiftDebounceMs ?? -1;
+            if (debounceMs < 0) debounceMs = BaseSettingTable.GearshiftDebounceMs.Default!.Value;
             if (isNeutral && !vibrateOnNeutral) return;
             var now = DateTime.UtcNow;
             if (debounceMs > 0 && (now - _lastGearShiftSendUtc).TotalMilliseconds < debounceMs) return;
@@ -157,7 +155,7 @@ namespace Azom.Devices
 
             if (_ab9Manager == null || !_ab9Manager.IsConnected) return;
             if (!_detectionState.Ab9Detected) return;
-            var ab9Settings = CurrentProfile?.Ab9;
+            var ab9Settings = _plugin.DeviceProfiles?.Ab9Profile?.Ab9;
             if (ab9Settings == null || ab9Settings.GearShiftVibrationIntensity <= 0) return;
 
             bool isNeutral = (gear == "N" || gear == "0");

@@ -504,9 +504,7 @@ skipReadByMode:
             _data.WriteLedColor(info.ColorSource[info.Index], r, g, b);
             swatch.Background = GetCachedBrush(r, g, b);
 
-            // MozaProfile.CaptureFromCurrent explicitly skips wheel-LED fields
-            // ("UI handlers must write the overlay directly"), so without an
-            // explicit overlay update the next ApplyWheelToHardware tick
+            // Without an explicit profile update the next ApplyWheelToHardware tick
             // overwrites the user's pick with the stale overlay value. Pack
             // the full array of the matching section into the active wheel
             // overlay so the change actually survives a restart.

@@ -7,6 +7,8 @@ All notable changes to the AZOM plugin are documented here.
 ## Highlights
 
 - **Status tab;** every MOZA device with its picture, state, live graphs and what it still needs, with one-click adding to SimHub and shortcuts to its settings.
+- **Every device has its own profiles;** set the pedals for all games and the wheelbase per game, each with its own selector.
+- **Profiles tab;** shows every device's profiles and values, per device or per game, compares two, copies a section to others, adds, edits, copies or deletes whole profiles, and deletes everything stored for a device you no longer have.
 - **Dashboard picker on the Status tab;** shows and switches the dashboard on the wheel's and dash's screens.
 - **Update firmware from the Status tab;** opens MOZA's firmware tool from the Pit House install (stable or beta), releasing every MOZA device until it closes.
 - **Multiple wheels of the same model;** each is recognised by serial number and gets its own SimHub device, LED effects, profiles and Control Mapper mappings (Options › Wheels).
@@ -64,13 +66,14 @@ All notable changes to the AZOM plugin are documented here.
 - **The Hub tab and device warnings moved to the Status tab;** devices are a tree under what they connect through, with hub ports and link loss, and a line above the tabs counts those needing attention.
 - **Updates have their own tab;** with an icon on it while an update is available.
 - **Options are grouped by purpose;** rarely used switches, redeploy and reset are in a collapsed Advanced card.
-- **PitHouse preset import is an icon beside the profile selector;** it replaces the Import tab, and is on the wheelbase and mBooster device pages while they hold those settings.
+- **PitHouse preset import is an icon beside the profile selector;** it replaces the Import tab, and is on the wheelbase and mBooster device pages while they show those settings.
 - **Curve presets are icons;** hover one for its name.
 - **Connection off releases every MOZA device;** not only the wheelbase, AB9 and hub.
 
 ### Wheelbase and mBooster
 
-- **Settings move to the device page when Wheelbase LFE or the mBooster source is set to Device;** each profile's settings move into that page's profiles, and back when switched back.
+- **The profile selector above the tabs belongs to the open tab's device;** wheelbase, pedals, handbrake, shifters, mBooster, S12, HMA150 and stalks each switch on their own. Existing profiles and game links are kept; a device set the same in every profile gets one profile.
+- **Setting Wheelbase LFE or the mBooster source to Device only moves the controls to the device page;** the profiles are the same in both places.
 - **Screen brightness and Standby Time are kept per device;** they start from the current profile's values.
 - **Wheelbase LEDs are global and follow SimHub's brightness slider;** they start from the current profile, and the separate brightness slider is gone.
 
@@ -124,6 +127,8 @@ All notable changes to the AZOM plugin are documented here.
 - **FSR V1 knobs each get their own Button/Knob selector;** its single All Rotaries switch never changed them.
 - **Knob Button/Knob selectors show the mode each knob is really in;** the value read back could be wrong.
 - **A new profile's multi-mode dial starts from the wheel's own setting again;** since 1.7.8 it started unset.
+- **A new profile starts as a copy of the one in use;** it started empty, so switching to it changed almost nothing.
+- **A profile switch applies every wheelbase, pedal, handbrake and shifter setting;** ones a profile never set kept the previous profile's value and now get the device's own.
 - **Joystick assignment follows the profile;** a profile switch only changed the setting on screen, not on the wheel.
 
 ### Wheelbase and accessories

@@ -595,6 +595,7 @@
                     <Grid>
                         <ToggleButton x:Name="ToggleButton"
                                       Grid.Column="0"
+                                      Foreground="{TemplateBinding Foreground}"
                                       Template="{StaticResource MozaComboToggleTemplate}"
                                       Focusable="False"
                                       ClickMode="Press"

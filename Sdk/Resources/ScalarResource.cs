@@ -90,12 +90,12 @@ namespace Azom.Sdk.Resources
         public static ScalarResource Pedal(MozaData data, HardwareApplier hw, string name,
             Func<MozaData, int>? read, string? command, bool asFloat = false)
             => new ScalarResource("Pedal", name, data, read, command,
-                asFloat ? (c, v) => hw.WriteFloatIfPedalsDetected(c, v) : (Action<string, int>)((c, v) => hw.WriteIfPedalsDetected(c, v)));
+                asFloat ? (c, v) => hw.WriteFloatIfPedalsDetected(c, v, profileBacked: false) : (Action<string, int>)((c, v) => hw.WriteIfPedalsDetected(c, v, profileBacked: false)));
 
         public static ScalarResource Handbrake(MozaData data, HardwareApplier hw, string name,
             Func<MozaData, int>? read, string? command, bool asFloat = false)
             => new ScalarResource("Handbrake", name, data, read, command,
-                asFloat ? (c, v) => hw.WriteFloatIfHandbrakeDetected(c, v) : (Action<string, int>)((c, v) => hw.WriteIfHandbrakeDetected(c, v)));
+                asFloat ? (c, v) => hw.WriteFloatIfHandbrakeDetected(c, v, profileBacked: false) : (Action<string, int>)((c, v) => hw.WriteIfHandbrakeDetected(c, v, profileBacked: false)));
 
         /// <summary>The standalone display sub-device: writes gate on dash detection.</summary>
         public static ScalarResource Display(MozaData data, HardwareApplier hw, string name,

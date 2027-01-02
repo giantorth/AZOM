@@ -1,12 +1,13 @@
 using System;
+using Azom.Mcp;
 using System.Linq;
 using Azom.Devices.StalksTruckSim;
 using Newtonsoft.Json.Linq;
 
-namespace Azom.Mcp
+namespace Azom.Settings.Catalog
 {
     /// <summary>A key as the settings store it, shown by name where it has one.</summary>
-    internal sealed class McpKey : McpValue
+    internal sealed class KeyValue : CatalogValue
     {
         public override string Type => "key";
 
@@ -25,9 +26,9 @@ namespace Azom.Mcp
     }
 
     /// <summary>What a stalk position does, as a short text. Raw is [kind, key, stage].</summary>
-    internal sealed class McpStalkAction : McpValue
+    internal sealed class StalkActionValue : CatalogValue
     {
-        private static readonly McpKey s_key = new McpKey();
+        private static readonly KeyValue s_key = new KeyValue();
 
         private static readonly (StalkActionKind Kind, string Text)[] s_kinds =
         {

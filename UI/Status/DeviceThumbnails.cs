@@ -25,6 +25,11 @@ namespace Azom.UI
         public const string ShifterSgp = "SGP";
         // A passive pedal wired into an mBooster.
         public const string PassivePedal = "CRP2";
+        public const string Motion = "HMA150";
+        // AB9 and AB6 by MozaUsbIds.ActiveShifterShortName; none while it can't tell them apart.
+        public const string Ab9 = "AB9";
+        public const string Ab6 = "AB6";
+        public const string Stalks = "Stalks";
 
         private static readonly Dictionary<string, ImageSource?> Cache =
             new Dictionary<string, ImageSource?>(StringComparer.Ordinal);

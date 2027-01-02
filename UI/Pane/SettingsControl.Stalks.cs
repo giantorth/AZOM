@@ -122,16 +122,9 @@ namespace Azom.UI
             }
         }
 
-        // The active profile's config, copied from the plugin-wide one on its first edit.
         private StalkTruckSimSettings EditableStalkConfig()
         {
-            var s = _plugin.Settings;
-            var profile = s.ProfileStore?.CurrentProfile;
-            StalkTruckSimSettings cfg;
-            if (profile == null)
-                cfg = s.StalksTruckSim ??= new StalkTruckSimSettings();
-            else
-                cfg = profile.StalksTruckSim ??= (s.StalksTruckSim?.Clone() ?? new StalkTruckSimSettings());
+            var cfg = _plugin.ActiveStalksTruckSim;
             // Same content as what's shown, so the refresh tick must not rebuild the rows.
             _stalkCfgShown = cfg;
             return cfg;
@@ -169,10 +162,7 @@ namespace Azom.UI
         {
             if (_suppressEvents) return;
             var mode = StalksModeCombo.SelectedIndex == 1 ? StalkMode.TruckSim : StalkMode.ButtonBox;
-            // Saved on the active profile; the plugin-wide mode is only the fallback.
-            var profile = _plugin.Settings.ProfileStore?.CurrentProfile;
-            if (profile != null) profile.StalksMode = mode;
-            else _plugin.Settings.StalksMode = mode;
+            if (_plugin.DeviceProfiles?.StalksProfile is MozaStalksProfile profile) profile.StalksMode = mode;
             StalksTruckSimPanel.Visibility =
                 mode == StalkMode.TruckSim ? Visibility.Visible : Visibility.Collapsed;
             _plugin.SaveSettings();

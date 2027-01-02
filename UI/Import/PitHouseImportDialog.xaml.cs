@@ -266,7 +266,6 @@ namespace Azom.UI.Import
                 ShowError(Strings.Import_NoActiveProfile);
                 return false;
             }
-            var profile = plugin.Settings?.ProfileStore?.CurrentProfile;
 
             if (string.Equals(preset.DeviceType, "Motor", StringComparison.OrdinalIgnoreCase))
             {
@@ -275,18 +274,17 @@ namespace Azom.UI.Import
                     ShowError(string.Format(Strings.Import_Error_NotHere, preset.DeviceType));
                     return false;
                 }
-                // Null while the Base tab's settings sit on a wheelbase that
-                // hasn't identified yet.
-                var baseTab = plugin.BaseTabProfile;
-                if (profile == null || baseTab == null)
+                // Null until a wheelbase has identified itself once.
+                var profile = plugin.BaseProfile;
+                if (profile == null)
                 {
                     ShowError(Strings.Import_NoActiveProfile);
                     return false;
                 }
                 _route = Route.Motor;
                 _pedalControllers = Array.Empty<MBoosterDeviceController>();
-                Plan = PitHouseMotorMapper.BuildPlan(preset,
-                    plugin.WheelbaseLfeRoutedToShakeIt ? null : profile, baseTab, plugin.ActiveBaseAmbient);
+                Plan = PitHouseMotorMapper.BuildPlan(preset, profile,
+                    !plugin.WheelbaseLfeRoutedToShakeIt, plugin.ActiveBaseAmbient);
                 PopulatePedalTargets(null);
             }
             else if (string.Equals(preset.DeviceType, "Pedals", StringComparison.OrdinalIgnoreCase))
@@ -302,6 +300,7 @@ namespace Azom.UI.Import
                 {
                     // CRP/CRP2/SRP: calibration lives on the profile, and the one
                     // device carries all three pedals — no target to pick.
+                    var profile = plugin.DeviceProfiles?.PedalsProfile;
                     if (profile == null)
                     {
                         ShowError(Strings.Import_NoActiveProfile);
@@ -330,6 +329,7 @@ namespace Azom.UI.Import
                     ShowError(string.Format(Strings.Import_Error_NotHere, "Motion Manager"));
                     return false;
                 }
+                var profile = plugin.DeviceProfiles?.MotionProfile;
                 if (profile == null)
                 {
                     ShowError(Strings.Import_NoActiveProfile);
@@ -456,15 +456,14 @@ namespace Azom.UI.Import
         {
             if (SelectedPreset == null || Plan == null) return;
 
-            // The profile the plan writes: a Motor preset lands in the one holding
-            // the Base tab's settings and an mBooster preset in the one holding the
-            // mBooster settings — either may be a device page's rather than the main.
+            // The profile the plan writes: its device's.
             var plugin = _planPlugin;
             string profileName = (_route switch
             {
-                Route.Motor => plugin?.BaseTabProfile?.Name,
-                Route.MBooster => plugin?.MBoosterSettingsHome?.Profile?.Name,
-                _ => plugin?.Settings?.ProfileStore?.CurrentProfile?.Name,
+                Route.Motor => plugin?.BaseProfile?.Name,
+                Route.MBooster => plugin?.MBoosterSettingsProfileName,
+                Route.CrpPedals => plugin?.DeviceProfiles?.PedalsProfile?.Name,
+                _ => plugin?.DeviceProfiles?.MotionProfile?.Name,
             }) ?? "(unknown)";
 
             // Header card key/value rows.
@@ -606,22 +605,12 @@ namespace Azom.UI.Import
                 }
             }
 
-            // 2) Push base / wheel / pedal / handbrake / dash / ambient / ab9 /
-            //    motion settings to live hardware. ApplyProfile routes through
-            //    HardwareApplier.ApplyProfileHardware (per-subsystem detection-gated
-            //    writes, the Base tab's settings and mBooster from wherever they
-            //    live) and then PersistSettings — so this single call handles both
-            //    the hardware push and the save. It also counts as a deliberate
-            //    apply, so the writes go out with "Apply profile settings on
-            //    launch" off.
-            var profile = plugin.Settings?.ProfileStore?.CurrentProfile;
-            if (profile != null)
+            // 2) Push to live hardware and save. It also counts as a deliberate apply, so
+            //    the writes go out with "Apply profile settings on launch" off.
+            try { plugin.ApplyAllDevices(); }
+            catch (Exception ex)
             {
-                try { plugin.ApplyProfile(profile); }
-                catch (Exception ex)
-                {
-                    MozaLog.Warn($"[AZOM/Import] ApplyProfile: {ex.Message}");
-                }
+                MozaLog.Warn($"[AZOM/Import] apply: {ex.Message}");
             }
 
             // 3) Push each touched mBooster explicitly as a user-requested write so

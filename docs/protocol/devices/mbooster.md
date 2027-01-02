@@ -3926,14 +3926,14 @@ pedal attached" note is what the user sees.
 
 | PitHouse key          | Plugin field                    | Wire command               |
 | --------------------- | ------------------------------- | -------------------------- |
-| `<p>_outdir`          | `MozaProfile.Pedals<P>Dir`      | `pedals-<p>-dir`           |
+| `<p>_outdir`          | `MozaPedalsProfile.Pedals<P>Dir` | `pedals-<p>-dir`           |
 | `<p>_min` / `<p>_max` | `Pedals<P>Min` / `Pedals<P>Max` | `pedals-<p>-min` / `-max`  |
 | `<p>_nonlinear1..5`   | `Pedals<P>Curve[0..4]`          | `pedals-<p>-y1..y5`        |
 | `brake_press_combine` | `PedalsBrakeAngleRatio`         | `pedals-brake-angle-ratio` |
 | `<p>_channlRoleType`  | *(not imported)*                | — (CRP roles are fixed)    |
 
 `min`/`max` **are** imported here, unlike on the mBooster path: the CRP fields
-are percent on both sides (`MozaProfile.PedalsThrottleMin` is documented 0-100,
+are percent on both sides (`MozaPedalsProfile.PedalsThrottleMin` is documented 0-100,
 the sliders are `Minimum=0 Maximum=100`, and the wire value is a percent — a
 capture of the plugin writing `pedals-throttle-max` shows `24 12 03 00 63` for
 99 %). The mBooster's raw-count mismatch is a property of *its* plugin fields,
@@ -3986,6 +3986,6 @@ equivalent of `ImportPlan.TouchedMBoosters`.
 - Segment effects — model and settings in [`Devices/MBooster/MBoosterSegmentFeel.cs`](../../../Devices/MBooster/MBoosterSegmentFeel.cs), UI in [`UI/Devices/MBooster/MBoosterSettingsPanel.SegmentEffects.cs`](../../../UI/Devices/MBooster/MBoosterSettingsPanel.SegmentEffects.cs), tests in [`tests/unit/SegmentFeelTests.cs`](../../../tests/unit/SegmentFeelTests.cs)
 - Byte-exact frame expectations — [`tools/cmd-frame-mbooster-cal.txt`](../../../tools/cmd-frame-mbooster-cal.txt), checked with [`tools/cmd-frame`](../../../tools/cmd-frame) (`tools/cmd-frame --check tools/cmd-frame-mbooster-cal.txt`)
 - HID extension — [`Protocol/Hid/MozaHidReader.cs`](../../../Protocol/Hid/MozaHidReader.cs) (`MozaHidClass.MBooster` path)
-- Profile storage — [`Settings/Common/MozaProfile.cs`](../../../Settings/Common/MozaProfile.cs) (`MBoosterSettings` dict)
+- Profile storage — [`Settings/DeviceProfiles/MozaMBoosterDeviceProfile.cs`](../../../Settings/DeviceProfiles/MozaMBoosterDeviceProfile.cs) (`MBoosterSettings` dict)
 - UI tab — [`UI/Pane/SettingsControl.xaml`](../../../UI/Pane/SettingsControl.xaml) (`MBoosterTab`) + handlers in `SettingsControl.xaml.cs` under "mBooster tab — multi-device"
 - PitHouse preset import — [`UI/Import/PitHousePedalsMapper.cs`](../../../UI/Import/PitHousePedalsMapper.cs) (mBooster) + [`UI/Import/PitHouseCrpPedalsMapper.cs`](../../../UI/Import/PitHouseCrpPedalsMapper.cs) (CRP/SRP) + wizard [`UI/Import/PitHouseImportDialog.xaml.cs`](../../../UI/Import/PitHouseImportDialog.xaml.cs)

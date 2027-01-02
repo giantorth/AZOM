@@ -8,24 +8,20 @@ using Azom.Settings;
 namespace Azom.UI.Import
 {
     /// <summary>
-    /// Maps a PitHouse Motor preset's <c>deviceParams</c> onto the profile holding
-    /// the Base tab's settings (LFE effects onto the active <see cref="MozaProfile"/>
-    /// while the plugin renders them). Field set + transforms ported from
+    /// Maps a PitHouse Motor preset's <c>deviceParams</c> onto a wheelbase profile (the
+    /// LFE effects only while the plugin renders them). Field set + transforms ported from
     /// <c>foxblat/foxblat/pithouse_converter.py</c> (GPL-3.0). Plugin-specific
     /// transforms (Limit stored as degrees/2; Equalizer identity) verified
     /// against <c>Hardware/HardwareApplier.cs</c> and <c>MozaData.cs</c>.
     /// </summary>
     public static class PitHouseMotorMapper
     {
-        /// <param name="lfeProfile">The active main profile, for the LFE effects; null
-        /// while Wheelbase LFE is set to Device (SimHub renders them), which skips them.</param>
-        /// <param name="baseTab">The profile holding the Base tab's settings
-        /// (<see cref="AzomPlugin.BaseTabProfile"/>): the main profile, or the
-        /// attached wheelbase's while those live on its device page.</param>
+        /// <param name="withLfe">False while Wheelbase LFE is set to Device (SimHub renders
+        /// the effects), which skips them.</param>
         /// <param name="baseAmbient">The attached wheelbase's ambient LED settings (global
         /// to every profile); null skips the ambient fields.</param>
-        public static ImportPlan BuildPlan(PitHousePreset preset, MozaProfile? lfeProfile,
-            IBaseTabFields baseTab, BaseAmbientSettings? baseAmbient)
+        public static ImportPlan BuildPlan(PitHousePreset preset, MozaBaseDeviceProfile baseTab,
+            bool withLfe, BaseAmbientSettings? baseAmbient)
         {
             var plan = new ImportPlan();
             if (preset == null || baseTab == null) { plan.FatalError = "internal: null preset or profile"; return plan; }
@@ -41,7 +37,7 @@ namespace Azom.UI.Import
                          () => baseTab.FfbStrength, v => baseTab.FfbStrength = v);
 
             // Rotation lock. PitHouse stores maximumSteeringAngle in HALF-degree
-            // units (raw) — exactly like MozaProfile.Limit and the wheelbase wire
+            // units (raw) — exactly like MozaBaseDeviceProfile.Limit and the wheelbase wire
             // value (450 = 900°). So the stored value maps 1:1 with no scaling
             // (foxblat does the same: `max-angle = maximumSteeringAngle`, no
             // divide). The value is shown to the user doubled (full degrees),
@@ -120,7 +116,7 @@ namespace Azom.UI.Import
                         () => baseTab.GameSpring, v => baseTab.GameSpring = v);
 
             // constForceExtraMode is the RAW wire value (0-100), same scale as
-            // MozaProfile.Interpolation — PitHouse stores it raw (like
+            // MozaBaseDeviceProfile.Interpolation — PitHouse stores it raw (like
             // maximumSteeringAngle), NOT as its 0-10 slider value. Import 1:1;
             // display divided by 10 to match the plugin's interpolation slider.
             AddInterpolation(plan, dp, "constForceExtraMode", "Interpolation",
@@ -133,7 +129,7 @@ namespace Azom.UI.Import
             // Engine / ABS / complex-gearshift vibration — each a switch + freq
             // (Hz) + amp (%). Maps onto BaseLfeSettings; frequencies are clamped
             // to the plugin's per-effect slider range on import.
-            var profile = lfeProfile;
+            var profile = withLfe ? baseTab : null;
             if (profile != null)
             {
                 AddLfeSwitch(plan, dp, "engineVibrationSwitch", "Engine Vibration", profile, e => e.Engine);
@@ -197,7 +193,7 @@ namespace Azom.UI.Import
             }
 
             // Standby breath/colored/quicksand/rainbow timing intervals exist in
-            // PitHouse but MozaProfile only tracks the mode, not the timings —
+            // PitHouse but the profile only tracks the mode, not the timings —
             // surface them as Not Imported so the user knows they were skipped.
             AddSkipped(plan, dp, "indicatorSleepInterval", "no profile field");
             AddSkipped(plan, dp, "indicatorGroupStandbyBreathInterval",    "no profile field");
@@ -296,7 +292,7 @@ namespace Azom.UI.Import
 
         /// <summary>
         /// Parse a "#rrggbb" string and return the packed-RGB int
-        /// (R&lt;&lt;16 | G&lt;&lt;8 | B) used by MozaProfile color fields.
+        /// (R&lt;&lt;16 | G&lt;&lt;8 | B) used by the profile's color fields.
         /// </summary>
         private static int? ParseHexColor(string? hex)
         {
@@ -373,7 +369,7 @@ namespace Azom.UI.Import
 
         /// <summary>
         /// Map a PitHouse half-degree rotation field (e.g. maximumSteeringAngle)
-        /// onto a MozaProfile field that also stores half-degrees. The stored
+        /// onto a profile field that also stores half-degrees. The stored
         /// value is identical — both sides use raw half-degree units, so there
         /// is NO scaling on the way in (a divide here double-halves the lock,
         /// the bug this replaces). The diff is displayed to the user in full
@@ -406,7 +402,7 @@ namespace Azom.UI.Import
 
         /// <summary>
         /// Map PitHouse constForceExtraMode (raw 0-100 wire value) onto
-        /// MozaProfile.Interpolation with NO scaling — both store the raw wire
+        /// MozaBaseDeviceProfile.Interpolation with NO scaling — both store the raw wire
         /// value. Shown to the user divided by 10 (0-10), matching the
         /// interpolation slider (SettingsControl.xaml.cs). PitHouse stores this
         /// raw like maximumSteeringAngle, not as its 0-10 display value, so a
@@ -453,7 +449,7 @@ namespace Azom.UI.Import
 
         private static void AddLfeSwitch(
             ImportPlan plan, JObject dp, string key, string label,
-            MozaProfile profile, Func<BaseLfeSettings, BaseLfeChannel> pick)
+            MozaBaseDeviceProfile profile, Func<BaseLfeSettings, BaseLfeChannel> pick)
         {
             plan.ConsideredKeys.Add(key);
             var b = BoolOrNull(dp, key);
@@ -471,7 +467,7 @@ namespace Azom.UI.Import
         // imported slider — the slider is the constant fallback.)
         private static void AddLfeInt(
             ImportPlan plan, JObject dp, string key, string label, string unit,
-            int lo, int hi, MozaProfile profile,
+            int lo, int hi, MozaBaseDeviceProfile profile,
             Func<BaseLfeSettings, BaseLfeChannel> pick, bool isFreq)
         {
             plan.ConsideredKeys.Add(key);

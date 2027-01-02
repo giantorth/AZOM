@@ -185,6 +185,7 @@ namespace Azom
             DetectionState.ResetBase();
             _data.ClearBaseIdentity();
             _data.BaseSettingsRead = false;
+            _deviceProfiles?.OnBaseLost();
             if (baseGone)
             {
                 _data.IsBaseConnected = false;

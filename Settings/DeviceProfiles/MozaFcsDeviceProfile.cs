@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Windows.Controls;
 using Newtonsoft.Json;
 using SimHub.Plugins.ProfilesCommon;
@@ -26,6 +28,32 @@ namespace Azom.Settings
         public int[]? Colors { get; set; }
         // Interval in ms indexed by standby effect 0..6 (2..6 used).
         public int[]? StandbyIntervals { get; set; }
+
+        /// <summary>Give every unset setting the value <paramref name="own"/> has for its
+        /// command (the applier's fcs-* keys). Returns how many were filled.</summary>
+        internal int FillUnset(Func<string, int?> own, ICollection<string> left)
+        {
+            int filled = 0;
+            int Fill(int held, string key)
+            {
+                if (held >= 0) return held;
+                if (own(key) is int v) { filled++; return v; }
+                left.Add(key);
+                return held;
+            }
+            int[] FillAll(int[]? held, string prefix, int from, int count)
+            {
+                var all = MozaProfile.GrowUnset(held, count);
+                for (int i = from; i < count; i++) all[i] = Fill(all[i], prefix + i);
+                return all;
+            }
+            LightMode = Fill(LightMode, "fcs-light-mode");
+            StandbyMode = Fill(StandbyMode, "fcs-standby-mode");
+            var colors = FillAll(Colors, "fcs-led-color", 0, MozaData.FcsState.LedCount);
+            var intervals = FillAll(StandbyIntervals, "fcs-standby-interval", 2, 7);
+            if (filled > 0) { Colors = colors; StandbyIntervals = intervals; }
+            return filled;
+        }
 
         public override void CopyProfilePropertiesFrom(MozaFcsDeviceProfile p)
         {

@@ -67,7 +67,7 @@
     <Compile Include="../../Devices/StalksTruckSim/KeyCodes.cs" Link="Linked/KeyCodes.cs" />
     <Compile Include="../../UI/DashboardShare/ShareFingerprint.cs" Link="Linked/ShareFingerprint.cs" />
     <Compile Include="../../Mcp/Protocol/*.cs" LinkBase="Linked/Mcp" />
-    <Compile Include="../../Mcp/Settings/*.cs" LinkBase="Linked/Mcp" />
+    <Compile Include="../../Settings/Catalog/CatalogSetting.cs;../../Settings/Catalog/CatalogValue.cs;../../Settings/Catalog/StalkActionValue.cs;../../Settings/Catalog/SettingsChanger.cs;../../Settings/Catalog/SettingsChangeLog.cs" LinkBase="Linked/Catalog" />
     <Compile Include="../../Mcp/Guides/*.cs" LinkBase="Linked/Mcp" />
     <EmbeddedResource Include="../../Resources/McpGuides/*.md" LogicalName="Azom.Mcp.Guides.%(Filename).md" />
     <Compile Include="../../Mcp/Dashboards/*.cs" LinkBase="Linked/Mcp" />

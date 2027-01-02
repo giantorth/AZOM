@@ -111,6 +111,7 @@ namespace Azom.Devices.MBooster
         private readonly Action<string, byte[]>? _onChainRolesResolved;
         private readonly Func<string, byte[]?>? _axisTypesSeedLookup;
         private readonly Action<string, byte[]>? _onAxisTypesResolved;
+        private readonly Action<string, int[]>? _onChannelAxesResolved;
         private readonly Func<MBoosterDeviceController, bool>? _settingsReady;
         private readonly Action<string, string>? _onChainUnitSerialResolved;
         internal Func<string, MBoosterLoadCellPreference?>? LoadCellLookup { get; set; }
@@ -270,7 +271,8 @@ namespace Azom.Devices.MBooster
             MBoosterShakeItSink? shakeItSink = null,
             Func<string, MBoosterBrakeFadeOverride[]?>? brakeFadeOverridesLookup = null,
             Action<MBoosterDeviceController>? onBrakeFadeOverridesChanged = null,
-            Func<bool>? rescaleEffects = null)
+            Func<bool>? rescaleEffects = null,
+            Action<string, int[]>? onChannelAxesResolved = null)
             : base(MozaUsbIds.IsMBoosterPid, "[AZOM/mBooster]")
         {
             _shakeItSink = shakeItSink;
@@ -290,6 +292,7 @@ namespace Azom.Devices.MBooster
             _pedalSlotDetected = pedalSlotDetected;
             _axisTypesSeedLookup = axisTypesSeedLookup;
             _onAxisTypesResolved = onAxisTypesResolved;
+            _onChannelAxesResolved = onChannelAxesResolved;
             _settingsReady = settingsReady;
             _onChainUnitSerialResolved = onChainUnitSerialResolved;
         }
@@ -415,6 +418,7 @@ namespace Azom.Devices.MBooster
                 try { _onAxisTypesResolved?.Invoke(c.Identity, types); }
                 catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] OnAxisTypesResolved: {ex.Message}"); }
             };
+            c.ChannelAxesResolved += axes => _onChannelAxesResolved?.Invoke(c.Identity, axes);
             c.RoutingResolved += _ => OnControllerRoutingResolved(c);
             try { c.SeedConnectedAxes(_connectivitySeedLookup?.Invoke(c.Identity)); }
             catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Connectivity seed: {ex.Message}"); }

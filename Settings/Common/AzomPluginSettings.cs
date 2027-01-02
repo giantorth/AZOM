@@ -233,6 +233,13 @@ namespace Azom.Settings
         public Dictionary<string, int[]> MBoosterKnownPedalTypes { get; set; }
             = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
 
+        // Last-known HID axis (0 throttle, 1 brake, 2 clutch) of each channel per
+        // mBooster lane, from the unit's pedal-role map, keyed like
+        // MBoosterKnownPedals: what each pedal is while the unit isn't connected.
+        // For display only, never seeded into a controller.
+        public Dictionary<string, int[]> MBoosterKnownAxes { get; set; }
+            = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+
         // Brake Fade overrides each mBooster lane's units hold (Travel End / Max
         // Threshold are EEPROM registers), keyed like MBoosterKnownPedals:
         // written with each fade write, removed once restored. Whatever an
@@ -294,6 +301,9 @@ namespace Azom.Settings
         // the mBooster's registers. Maintained (added AND removed) by
         // AzomPlugin.OnRoutedMBoosterModelResolved, so a hookup swap self-corrects.
         public List<string> RoutedMBoosterPedalSlots { get; set; } = new List<string>();
+
+        // Model name the pedals last reported ("SRP"): their picture while unplugged.
+        public string LastPedalsModel { get; set; } = "";
 
         // Last successful COM port per device lane — seeded into that lane's
         // MozaSerialConnection on startup to skip re-probing. Empty = no saved port.
@@ -475,14 +485,12 @@ namespace Azom.Settings
             set => _pauseWheelbaseHapticsWhenWheelRemoved = value;
         }
 
-        // Wheelbase pages (device-profile store GUIDs) whose profiles hold the Base
-        // tab's settings, moved there from the main profiles because the LFE source
-        // is Device. Empty = they're on the main profiles. Replaced, never mutated:
-        // device threads read it. See Settings/Base/BaseSettingsHome.cs.
+        // LEGACY: wheelbase pages whose profiles already held the Base tab's settings
+        // before every base did. Read only by DeviceProfileMigration.SplitMain.
         public List<Guid> BaseTabDevicePages { get; set; } = new List<Guid>();
 
         // The wheelbase each profile list's Game FFB Strength was set for, keyed by
-        // wheelbase page GUID (Guid.Empty = the main profiles). Replaced, never
+        // wheelbase page GUID (Guid.Empty = the legacy main profiles). Replaced, never
         // mutated. See Settings/Base/BaseFfbRescale.cs.
         public Dictionary<Guid, FfbBaseReference> FfbStrengthBases { get; set; } = new Dictionary<Guid, FfbBaseReference>();
 
@@ -503,9 +511,8 @@ namespace Azom.Settings
         // ShakeIt via CreateForNewInstall.
         public MBoosterHapticsSource MBoosterHapticsSource { get; set; } = MBoosterHapticsSource.PluginTab;
 
-        // The per-unit mBooster settings live on the mBooster page's own profiles
-        // (moved there from the main profiles because the source is Device). See
-        // Settings/MBooster/MBoosterSettingsHome.cs.
+        // LEGACY: the mBooster page already held the per-unit settings before it always
+        // did. Read only by DeviceProfileMigration.SplitMain.
         public bool MBoosterSettingsOnDevicePage { get; set; }
 
         // Scale mBooster vibration amplitudes against each unit's travel span
@@ -702,6 +709,8 @@ namespace Azom.Settings
         public string PitHousePresetsPathOverride { get; set; } = "";
 
         // ===== Profile system (SimHub native) =====
+        // LEGACY: every device has its own list in DeviceProfiles. Kept unused as the
+        // rollback copy; only a wheelbase first seen later still seeds from it.
         public MozaProfileStore ProfileStore { get; set; } = new MozaProfileStore();
 
         // Explicit plugin-pane language override picked from the Options tab.
@@ -780,6 +789,18 @@ namespace Azom.Settings
         /// <summary>One-shot sentinel for <c>DeviceProfileMigration.Run</c>. True on new
         /// installs (nothing to split); the initializer stays false for upgrades.</summary>
         public bool DeviceProfilesSplit { get; set; } = false;
+
+        /// <summary>One-shot sentinel for <c>DeviceProfileMigration.SplitMain</c>, which
+        /// also builds a new install's lists.</summary>
+        public bool MainProfilesSplit { get; set; }
+
+        /// <summary>The wheelbase page attached last: its profiles are the ones shown and
+        /// edited while no base is connected, and seed a base first seen later.</summary>
+        public Guid? LastBasePage { get; set; }
+
+        /// <summary>See <see cref="Azom.Settings.DeviceOwnValues"/>. Replaced, never mutated.</summary>
+        public Dictionary<string, Dictionary<string, int>> DeviceOwnValues { get; set; }
+            = new Dictionary<string, Dictionary<string, int>>();
 
         /// <summary>The device-scoped half of the main profile store at split time
         /// (game-link state + per-profile identity and device fields). Seeds a device

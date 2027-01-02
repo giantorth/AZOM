@@ -38,6 +38,8 @@ namespace Azom.Integration.Motion
         private string _portLayout = string.Empty;
         private bool _setupLoaded;
         private bool _effectsLoaded;
+        // The profile the effect boxes show.
+        private Azom.Settings.MozaMotionProfile? _effectsProfile;
         private bool _readsRequested;
         private MozaMotionController? _held;
         private readonly MozaHma150Output? _output;
@@ -121,13 +123,21 @@ namespace Azom.Integration.Motion
                 if (s.RigLengthMm.HasValue) RigLengthBox.Text = s.RigLengthMm.Value.ToString("0", CultureInfo.CurrentCulture);
                 if (s.RigWidthMm.HasValue) RigWidthBox.Text = s.RigWidthMm.Value.ToString("0", CultureInfo.CurrentCulture);
             }
+            var lists = AzomPlugin.Instance?.DeviceProfiles;
+            Azom.Devices.Ui.DeviceProfileSelector.Bind(ProfileRow, EffectsProfileList, lists?.Store(Azom.Settings.DeviceProfileKind.Motion));
+            var profile = lists?.MotionProfile;
+            if (!ReferenceEquals(profile, _effectsProfile))
+            {
+                _effectsProfile = profile;
+                _effectsLoaded = false;
+            }
             // After the enrol: it decides whether defaults replace an all-zero controller.
             if (s != null && connected && !_effectsLoaded && s.Phase != MotionLanePhase.Enrolling
                 && s.RoadDetail.HasValue && s.Effects.All(e => e.HasValue))
             {
                 // The active profile's values where it has them, else the lane's defaults, else what the controller holds.
                 _effectsLoaded = true;
-                var profileEffects = AzomPlugin.Instance?.Settings?.ProfileStore?.CurrentProfile?.MotionEffects;
+                var profileEffects = profile?.MotionEffects;
                 var desired = AzomPlugin.ToDesiredEffects(profileEffects);
                 for (int i = 0; i < _effectBoxes.Count; i++)
                 {

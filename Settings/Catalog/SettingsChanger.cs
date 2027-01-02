@@ -1,24 +1,25 @@
 using System;
+using Azom.Mcp;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace Azom.Mcp
+namespace Azom.Settings.Catalog
 {
     /// <summary>
     /// Reads and changes settings through the catalog: everything a call asks for is
     /// checked before anything is written, unchanged values are left alone (most device
     /// writes land in flash), and what was replaced goes into the undo log.
     /// </summary>
-    internal sealed class McpChanger
+    internal sealed class SettingsChanger
     {
-        private readonly Dictionary<string, McpSetting> _settings;
+        private readonly Dictionary<string, CatalogSetting> _settings;
         private readonly Dictionary<string, int> _order;
-        private readonly McpChangeLog _log;
+        private readonly SettingsChangeLog _log;
         private readonly Action _save;
 
         /// <summary>For one call: the catalog depends on what is connected.</summary>
-        internal McpChanger(IEnumerable<McpSetting> settings, McpChangeLog log, Action save)
+        internal SettingsChanger(IEnumerable<CatalogSetting> settings, SettingsChangeLog log, Action save)
         {
             _save = save;
             Settings = settings.ToList();
@@ -27,12 +28,12 @@ namespace Azom.Mcp
             _log = log;
         }
 
-        internal IReadOnlyList<McpSetting> Settings { get; }
+        internal IReadOnlyList<CatalogSetting> Settings { get; }
 
         private sealed class Planned
         {
-            public McpSetting Setting = null!;
-            public McpProfile Profile = null!;
+            public CatalogSetting Setting = null!;
+            public CatalogProfile Profile = null!;
             public JToken? Before;
             /// <summary>Null to put the profile back to having no value of its own.</summary>
             public JToken? After;
@@ -41,7 +42,7 @@ namespace Azom.Mcp
 
         private static bool IsNull(JToken? t) => t == null || t.Type == JTokenType.Null;
 
-        internal McpSetting Find(string id)
+        internal CatalogSetting Find(string id)
         {
             if (_settings.TryGetValue(id, out var s)) return s;
             string tail = id.Substring(id.IndexOf('.') + 1);
@@ -52,7 +53,7 @@ namespace Azom.Mcp
         }
 
         /// <summary>The list's profile with that name or id; the one in use when none is given.</summary>
-        internal static McpProfile FindProfile(McpProfileList list, string? nameOrId)
+        internal static CatalogProfile FindProfile(CatalogProfileList list, string? nameOrId)
         {
             var all = list.Profiles();
             if (all.Length == 0)
@@ -60,7 +61,7 @@ namespace Azom.Mcp
             if (string.IsNullOrWhiteSpace(nameOrId) || !list.IsProfiled)
                 return all.FirstOrDefault(p => p.Active)
                        ?? throw new McpToolException($"No profile is in use in the {list.Title} list.");
-            if (Guid.TryParse(nameOrId, out var id) && all.FirstOrDefault(p => p.Id == id) is McpProfile byId) return byId;
+            if (Guid.TryParse(nameOrId, out var id) && all.FirstOrDefault(p => p.Id == id) is CatalogProfile byId) return byId;
             var named = all.Where(p => string.Equals(p.Name, nameOrId!.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
             if (named.Count == 1) return named[0];
             if (named.Count > 1)
@@ -71,7 +72,7 @@ namespace Azom.Mcp
         }
 
         /// <summary>The shown value, or null when the profile has none.</summary>
-        internal static JToken? Shown(McpSetting s, object target)
+        internal static JToken? Shown(CatalogSetting s, object target)
         {
             var raw = s.Get(target);
             return IsNull(raw) ? null : s.Value.Show(raw!);
@@ -121,6 +122,13 @@ namespace Azom.Mcp
             }
         }
 
+        /// <summary>Put what <paramref name="from"/> holds for <paramref name="settings"/>, unset
+        /// ones included, into other profiles of its list.</summary>
+        internal JObject Copy(IEnumerable<CatalogSetting> settings, CatalogProfile from, IReadOnlyCollection<CatalogProfile> to) =>
+            Run(settings.Where(s => s.List.IsProfiled).OrderBy(s => _order[s.Id])
+                .SelectMany(s => to.Select(t => new Planned { Setting = s, Profile = t, Before = s.Get(t.Target), After = s.Get(from.Target) }))
+                .Where(p => !IsNull(p.After) || p.Setting.Clear != null).ToList(), false, null, exact: true);
+
         /// <summary>Put back what a change replaced.</summary>
         internal JObject Undo(string id)
         {
@@ -147,12 +155,12 @@ namespace Azom.Mcp
             return result;
         }
 
-        private JObject Run(List<Planned> planned, bool preview, string? undoes)
+        private JObject Run(List<Planned> planned, bool preview, string? undoes, bool exact = false)
         {
             var diff = new JArray();
             var same = new JArray();
             var notes = new List<string>();
-            var log = new List<McpChangedValue>();
+            var log = new List<ChangedValue>();
             var write = new List<Planned>();
             foreach (var p in planned)
             {
@@ -160,7 +168,7 @@ namespace Azom.Mcp
                 var to = p.Shown(p.After);
                 // Equal as shown is equal: re-writing a rounding difference changes nothing the user can see.
                 if (JToken.DeepEquals(p.Before, p.After) || (IsNull(p.Before) && IsNull(p.After))
-                    || (undoes == null && from != null && JToken.DeepEquals(from, to)))
+                    || (undoes == null && !exact && from != null && JToken.DeepEquals(from, to)))
                 {
                     same.Add(p.Setting.Id);
                     continue;
@@ -175,7 +183,7 @@ namespace Azom.Mcp
                 diff.Add(line);
                 write.Add(p);
                 if (p.Profile.Active && p.Setting.OnlyStored?.Invoke() is string note) notes.Add(note);
-                log.Add(new McpChangedValue
+                log.Add(new ChangedValue
                 {
                     Setting = p.Setting.Id, Scope = p.Setting.Scope, Profile = p.Profile.Id, ProfileName = p.Profile.Name,
                     Before = p.Before?.DeepClone(), After = p.After?.DeepClone(),

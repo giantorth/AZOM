@@ -433,7 +433,8 @@ namespace Azom
             if (owner == null || !owner.IsConnected) return;
 
             DetectionState.BaseFfbStyleProbed = true;
-            // Write before read so the read-back reflects the profile value.
+            // The base's own value before the first write; the read after shows the profile's.
+            if (_deviceProfiles?.OwnBaseValueMissing(BaseSettingTable.FfbStyle) == true) owner.ReadSetting("base-ffb-style");
             _hardwareApplier?.ApplyBaseToHardware();
             owner.ReadSetting("base-ffb-style");
         }
@@ -526,6 +527,7 @@ namespace Azom
             TickWheelFwVersionRetry();
             TickTorqueBoostPoll();
             TickBaseFfbStyleProbe();
+            _deviceProfiles?.Tick();
             _baseFfbRescale?.Tick();
             _multiDial.Tick();
 

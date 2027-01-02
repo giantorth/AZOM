@@ -1145,20 +1145,6 @@ Any manual edits to those files will be lost. Continue?</value></data>
   <data name="Button_ViewStatus" xml:space="preserve"><value>View status</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Devices needing attention: {0}</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Configuration</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Move Wheelbase Settings</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>The Base tab will move to the wheelbase's device page in SimHub, and each profile's wheelbase settings will move into that wheelbase's own profiles there.
-
-Continue?</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>The Base tab will move back to this plugin, and the wheelbase's profiles will hand their wheelbase settings back to the main profiles.
-
-Continue?</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Move mBooster Settings</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>The mBooster tab will move to the mBooster device page in SimHub, and each profile's mBooster settings will move into that device's own profiles there.
-
-Continue?</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>The mBooster tab will move back to this plugin, and the mBooster device's profiles will hand their mBooster settings back to the main profiles.
-
-Continue?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Open Device</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Open Settings</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>{0} presets can't be imported here.</value></data>
@@ -1285,4 +1271,24 @@ Then ask about AZOM in a new chat and enter the code it shows you below. Request
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Save as a .azomdash file or publish to the shared catalog</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>Size</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>{0} free of {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>Profiles</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>All games</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>Other games</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>Compare with</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>No differences</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>Copy to other profiles</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (changed)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>Delete all</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>Delete all profiles of {0} ({1})?</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>Deleted: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>Delete device</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>Delete {0} with all its profiles and settings?</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>New profile</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>Edit</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>Use</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>Selected game</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>"{0}" is for {1}, but {2} is selected in SimHub. SimHub will switch away from it the next time it picks a profile for {2}. Use it anyway?</value></data>
 </root>

@@ -9,8 +9,8 @@ namespace Azom.Settings
 {
     /// <summary>
     /// A profile carrying the per-unit mBooster settings (keyed as on
-    /// <see cref="MozaProfile.MBoosterSettings"/>): the main profile, or the
-    /// mBooster page's own while <see cref="MBoosterSettingsHome"/> keeps them there.
+    /// <see cref="MozaProfile.MBoosterSettings"/>): the mBooster's, or a main profile
+    /// not split yet.
     /// </summary>
     public interface IMBoosterSettingsHolder
     {
@@ -19,10 +19,8 @@ namespace Azom.Settings
     }
 
     /// <summary>
-    /// The mBooster settings per game, in the mBooster page's own profile store
-    /// (<see cref="DeviceProfileRegistry.MBoosters"/>, keyed by
-    /// <c>MozaDeviceConstants.MBoosterShakeItGuid</c>) while the vibration source is
-    /// Device (<see cref="MBoosterSettingsHome"/>). Empty otherwise.
+    /// The mBooster settings (<see cref="DeviceProfileRegistry.MBoosters"/>, one list for
+    /// every unit, keyed by <c>MozaDeviceConstants.MBoosterShakeItGuid</c>).
     /// </summary>
     public class MozaMBoosterDeviceProfile
         : ProfileBase<MozaMBoosterDeviceProfile, MozaMBoosterDeviceProfileStore>,

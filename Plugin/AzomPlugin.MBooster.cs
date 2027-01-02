@@ -42,20 +42,21 @@ namespace Azom
         /// <summary>Guards every profile's MBoosterSettings dict.</summary>
         internal object MBoosterSettingsLock => _mboosterSettingsLock;
 
-        // The profile holding the mBooster settings (main, or the mBooster page's).
-        private IMBoosterSettingsHolder? MBoosterSettingsHolder => _mboosterSettingsHome != null
-            ? _mboosterSettingsHome.Profile
-            : _settings?.ProfileStore?.CurrentProfile;
+        private IMBoosterSettingsHolder? MBoosterSettingsHolder => _deviceProfiles?.MBoosterProfile;
 
         /// <summary>Name of the profile holding the mBooster settings (UI seed gate).</summary>
         internal string? MBoosterSettingsProfileName => MBoosterSettingsHolder?.Name;
 
-        // Every profile on both lists; only one list holds settings at a time.
-        private IEnumerable<IMBoosterSettingsHolder> AllMBoosterSettingsHolders()
+        // Every mBooster profile; before the split, the main profiles that may still hold
+        // them too, for the Init-time migrations.
+        internal IEnumerable<IMBoosterSettingsHolder> AllMBoosterSettingsHolders()
         {
-            if (_mboosterSettingsHome != null) return _mboosterSettingsHome.AllProfiles;
-            return (IEnumerable<IMBoosterSettingsHolder>?)_settings?.ProfileStore?.Profiles
-                   ?? Array.Empty<IMBoosterSettingsHolder>();
+            var all = new List<IMBoosterSettingsHolder>();
+            if (_deviceProfiles?.Store(DeviceProfileKind.MBooster) is IDeviceProfileStore own)
+                all.AddRange(own.All.OfType<IMBoosterSettingsHolder>());
+            if (_settings?.MainProfilesSplit != true && _settings?.ProfileStore is MozaProfileStore main)
+                all.AddRange(main.Profiles.Where(p => p != null));
+            return all;
         }
 
         /// <summary>Rescale Effects: every effect worker reads it each tick.</summary>
@@ -405,6 +406,7 @@ namespace Azom
                     controller.SeedConnectedAxes(LookupMBoosterKnownPedals(identity));
                     controller.SeedChainRoles(LookupMBoosterKnownChainRoles(identity));
                     controller.SeedAxisTypes(LookupMBoosterKnownPedalTypes(identity));
+                    if (controller.ChannelAxes is int[] axes) OnMBoosterChannelAxesResolved(identity, axes);
                     controller.OnSettingsResolved();
                     _hardwareApplier.ApplyMBoosterToHardware(controller, settings);
                 }
@@ -657,6 +659,26 @@ namespace Azom
             catch (Exception ex) { MozaLog.Warn($"[AZOM/mBooster] pedal-types persist for {MBoosterDeviceController.ShortIdentity(identity)}: {ex.Message}"); }
         }
 
+        /// <summary>The unit's own pedal roles, persisted under both keys like chain
+        /// roles. Runs on the connection read thread, on change.</summary>
+        private void OnMBoosterChannelAxesResolved(string identity, int[] axes)
+        {
+            if (IsShuttingDown || string.IsNullOrEmpty(identity)) return;
+            try
+            {
+                bool changed;
+                lock (_mboosterSettingsLock)
+                {
+                    var cache = _settings?.MBoosterKnownAxes;
+                    if (cache == null) return;
+                    changed = StoreKnownInts(cache, identity, axes);
+                    if (_mboosterSerialByIdentity.TryGetValue(identity, out var serialKey)) changed |= StoreKnownInts(cache, serialKey, axes);
+                }
+                if (changed) SaveSettings();
+            }
+            catch (Exception ex) { MozaLog.Warn($"[AZOM/mBooster] pedal-role persist for {MBoosterDeviceController.ShortIdentity(identity)}: {ex.Message}"); }
+        }
+
         /// <summary>SimHub's temperature unit for the selected game (its
         /// LocalTemperatureUnit name, the one GameData temperatures are in);
         /// null before Init.</summary>
@@ -905,6 +927,7 @@ namespace Azom
                 {
                     MozaLog.Info($"[AZOM/mBooster] mBooster identified on the pedal port ({c.PortName}) — registering routed lane (dev 0x{c.HostDeviceId:x2})");
                     RememberRoutedMBoosterSlot(c.Identity, true);
+                    _deviceProfiles?.CancelFirstRead(DeviceProfileKind.Pedals);
                     _mboosterRegistry?.AddRoutedLane(c);
                 }
                 else
@@ -913,13 +936,18 @@ namespace Azom
                     // retire the probe. Dispose skips the motor disable frames
                     // when the model never identified as an mBooster.
                     MozaLog.Debug($"[AZOM/mBooster] pedal sub-device ({c.PortName}) is '{model}', not an mBooster — routed probe retired");
+                    if (_settings != null && !string.IsNullOrWhiteSpace(model) && _settings.LastPedalsModel != model)
+                    {
+                        _settings.LastPedalsModel = model;
+                        SaveSettings();
+                    }
                     // Drop any stale marker so pedals-* writes un-suppress after a
                     // hookup swap (mBooster replaced by CRP2 on the same port), then
                     // re-apply: the marker may have suppressed this profile's pedal
                     // calibration during Init, and nothing else would retry it.
                     if (RememberRoutedMBoosterSlot(c.Identity, false))
                     {
-                        try { _hardwareApplier?.ApplyPedalsToHardware(_settings?.ProfileStore?.CurrentProfile); }
+                        try { _hardwareApplier?.ApplyPedalsToHardware(); }
                         catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Pedals re-apply after probe retire: {ex.Message}"); }
                     }
                     try { c.Dispose(); } catch (Exception ex) { MozaLog.Debug($"[AZOM/mBooster] Probe dispose: {ex.Message}"); }

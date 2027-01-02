@@ -1,7 +1,8 @@
 <UserControl x:Class="Azom.Integration.Motion.MozaHma150SettingsControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:res="clr-namespace:Azom.Resources">
+             xmlns:res="clr-namespace:Azom.Resources"
+             xmlns:profilescommon="clr-namespace:SimHub.Plugins.ProfilesCommon;assembly=SimHub.Plugins">
     <UserControl.Resources>
         <Style x:Key="Header" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -145,6 +146,9 @@
         </StackPanel>
 
         <TextBlock Style="{StaticResource Header}" Text="{x:Static res:Strings.Motion_Panel_Effects}"/>
+        <StackPanel x:Name="ProfileRow" Orientation="Horizontal" Margin="0,0,0,6" Visibility="Collapsed">
+            <profilescommon:ProfileList x:Name="EffectsProfileList"/>
+        </StackPanel>
         <StackPanel Style="{StaticResource Row}">
             <TextBlock Style="{StaticResource Label}"/>
             <TextBlock Width="88" Text="{x:Static res:Strings.Motion_Panel_Intensity}"/>

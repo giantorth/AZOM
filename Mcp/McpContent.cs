@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
 using Azom.Settings;
+using Azom.Settings.Catalog;
 using Azom.UI;
 using Newtonsoft.Json.Linq;
 
@@ -20,9 +21,9 @@ namespace Azom.Mcp
         private const int MaxName = 80, MaxFound = 40, MaxDescribed = 150;
 
         private readonly AzomPlugin _plugin;
-        private readonly McpChangeLog _log;
+        private readonly SettingsChangeLog _log;
 
-        internal McpContent(AzomPlugin plugin, McpChangeLog log)
+        internal McpContent(AzomPlugin plugin, SettingsChangeLog log)
         {
             _plugin = plugin;
             _log = log;
@@ -87,8 +88,8 @@ namespace Azom.Mcp
 
         private static McpToolException Closing() => new McpToolException("AZOM is restarting (SimHub reloads it when the game changes). Try again in a few seconds.");
 
-        private McpCatalog Catalog(bool channels = false) => new McpCatalog(_plugin, channels);
-        private McpChanger Changer(McpCatalog catalog) => new McpChanger(catalog.Settings, _log, _plugin.SaveSettings);
+        private SettingsCatalog Catalog(bool channels = false) => new SettingsCatalog(_plugin, channels);
+        private SettingsChanger Changer(SettingsCatalog catalog) => new SettingsChanger(catalog.Settings, _log, _plugin.SaveSettings);
 
         /// <summary>Change settings of the profiles in use. UI thread.</summary>
         internal JObject Change(JObject changes) => Changer(Catalog()).Change(null, changes, false);
@@ -97,7 +98,7 @@ namespace Azom.Mcp
         internal void Reapply(string id, JToken value)
         {
             var setting = Catalog().Settings.First(s => s.Id == id);
-            setting.Set(McpChanger.FindProfile(setting.List, null).Target, setting.Value.Read(value), true);
+            setting.Set(SettingsChanger.FindProfile(setting.List, null).Target, setting.Value.Read(value), true);
         }
 
         // ===== Arguments =====
@@ -140,8 +141,12 @@ namespace Azom.Mcp
         }
 
         private const string ProfileArg = "Profile name or id; the one in use when left out.";
-        private const string ListArg = "Profile list: main (default), wheel, dash, fcs, wheelbase, mbooster or channel_defaults. See list_profiles.";
-        private static readonly string[] s_lists = { "main", "wheelbase", "wheel", "dash", "fcs", "mbooster", "channel_defaults" };
+        private const string ListArg = "Profile list: every device has its own; wheelbase when left out. See list_profiles.";
+        private static readonly string[] s_lists =
+        {
+            "wheelbase", "wheel", "dash", "fcs", "pedals", "pedal_haptics", "mbooster", "handbrake", "hgp", "sgp", "ab9", "stalks", "motion",
+            "channel_defaults",
+        };
 
         private McpTool[] BuildTools() => new[]
         {
@@ -167,7 +172,7 @@ namespace Azom.Mcp
                 InputSchema = WithEnum(Schema(
                     ("area", "string", "Settings area.", false),
                     ("search", "string", "Words to find in names, labels and meanings, or a setting's id.", false),
-                    ("profile", "string", ProfileArg, false)), "area", McpCatalog.Areas.Select(x => x.Id)),
+                    ("profile", "string", ProfileArg, false)), "area", SettingsCatalog.Areas.Select(x => x.Id)),
                 Run = a => OnUi(() => Describe(Text(a, "area"), Text(a, "search"), Text(a, "profile"))),
             },
             new McpTool
@@ -190,7 +195,7 @@ namespace Azom.Mcp
                 InputSchema = WithEnum(WithEnum(Schema(
                     ("profile", "string", ProfileArg, false),
                     ("list", "string", ListArg, false),
-                    ("area", "string", "Only this settings area.", false)), "list", s_lists), "area", McpCatalog.Areas.Select(x => x.Id)),
+                    ("area", "string", "Only this settings area.", false)), "list", s_lists), "area", SettingsCatalog.Areas.Select(x => x.Id)),
                 Run = a => OnUi(() => GetProfile(Text(a, "list"), Text(a, "profile"), Text(a, "area"))),
             },
             new McpTool
@@ -311,7 +316,7 @@ namespace Azom.Mcp
             return result;
         }
 
-        private static JObject Profile(McpProfile p)
+        private static JObject Profile(CatalogProfile p)
         {
             var o = new JObject { ["name"] = p.Name, ["id"] = p.Id.ToString(), ["in_use"] = p.Active };
             if (p.Game.Length > 0) o["game"] = p.Game;
@@ -341,8 +346,8 @@ namespace Azom.Mcp
         private JToken Describe(string? area, string? search, string? profile)
         {
             if (area == null && search == null) return Areas();
-            if (area != null && McpCatalog.Areas.All(x => x.Id != area))
-                throw new McpToolException($"There is no area '{area}'. There are: {string.Join(", ", McpCatalog.Areas.Select(x => x.Id))}.");
+            if (area != null && SettingsCatalog.Areas.All(x => x.Id != area))
+                throw new McpToolException($"There is no area '{area}'. There are: {string.Join(", ", SettingsCatalog.Areas.Select(x => x.Id))}.");
             var words = (search ?? "").Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries);
             var found = Catalog(area == "channels" || (search != null && IsChannel(search))).Settings
                 .Where(s => area == null || s.Area == area)
@@ -372,7 +377,7 @@ namespace Azom.Mcp
             var settings = Catalog().Settings;
             return new JObject
             {
-                ["areas"] = new JArray(McpCatalog.Areas.Select(x =>
+                ["areas"] = new JArray(SettingsCatalog.Areas.Select(x =>
                 {
                     var o = new JObject { ["area"] = x.Id, ["covers"] = x.Covers };
                     if (McpGuides.ForArea(x.Id) is string url) o["guide_for_the_user"] = url;
@@ -384,7 +389,7 @@ namespace Azom.Mcp
             };
         }
 
-        private static JObject Described(McpSetting s, string? profile, string? unavailable, bool withGuide)
+        private static JObject Described(CatalogSetting s, string? profile, string? unavailable, bool withGuide)
         {
             var o = new JObject { ["setting"] = s.Id, ["label"] = s.Label(), ["meaning"] = s.Meaning, ["type"] = s.Value.Type };
             if (unavailable != null) o["unavailable"] = unavailable;
@@ -397,7 +402,7 @@ namespace Azom.Mcp
             if (list.Profiles().Length > 0)
             {
                 // A name can be in one list and not in another: then there is nothing to show here.
-                try { o["value"] = McpChanger.Shown(s, McpChanger.FindProfile(list, profile).Target); }
+                try { o["value"] = SettingsChanger.Shown(s, SettingsChanger.FindProfile(list, profile).Target); }
                 catch (McpToolException ex) { o["value_unknown"] = ex.Message; }
             }
             return o;
@@ -422,13 +427,13 @@ namespace Azom.Mcp
             return result;
         }
 
-        private static McpProfileList List(McpCatalog catalog, string? id)
+        private static CatalogProfileList List(SettingsCatalog catalog, string? id)
         {
-            id ??= "main";
+            id ??= "wheelbase";
             var list = catalog.ProfileLists.FirstOrDefault(l => l.Id == id)
                 ?? throw new McpToolException($"There is no list '{id}'. There are: {string.Join(", ", s_lists)}.");
-            if ((list == catalog.BasePage || list == catalog.MBoosterPage) && list.Profiles().Length == 0)
-                throw new McpToolException($"There are no {list.Title} profiles on this rig: those settings are in the main list.");
+            if (list.Profiles().Length == 0)
+                throw new McpToolException($"There are no {list.Title} profiles: that device isn't there.");
             return list;
         }
 
@@ -436,12 +441,12 @@ namespace Azom.Mcp
         {
             var catalog = Catalog(area == "channels" || listId == "channel_defaults");
             var list = List(catalog, listId);
-            var p = McpChanger.FindProfile(list, profile);
+            var p = SettingsChanger.FindProfile(list, profile);
             var values = new JObject();
             var unset = new JArray();
             foreach (var s in catalog.Settings.Where(s => s.List == list && (area == null || s.Area == area)))
             {
-                if (McpChanger.Shown(s, p.Target) is JToken v) values[s.Id] = v;
+                if (SettingsChanger.Shown(s, p.Target) is JToken v) values[s.Id] = v;
                 else unset.Add(s.Id);
             }
             if (values.Count == 0 && unset.Count == 0)
@@ -456,15 +461,15 @@ namespace Azom.Mcp
         {
             var catalog = Catalog(listId == "channel_defaults");
             var list = List(catalog, listId);
-            var a = McpChanger.FindProfile(list, first);
-            var b = McpChanger.FindProfile(list, second);
+            var a = SettingsChanger.FindProfile(list, first);
+            var b = SettingsChanger.FindProfile(list, second);
             if (a.Id == b.Id) throw new McpToolException("Both are the same profile.");
             var differences = new JArray();
             int same = 0;
             foreach (var s in catalog.Settings.Where(s => s.List == list))
             {
-                var x = McpChanger.Shown(s, a.Target);
-                var y = McpChanger.Shown(s, b.Target);
+                var x = SettingsChanger.Shown(s, a.Target);
+                var y = SettingsChanger.Shown(s, b.Target);
                 if (JToken.DeepEquals(x, y)) { same++; continue; }
                 differences.Add(new JObject { ["setting"] = s.Id, ["label"] = s.Label(), ["first"] = x, ["second"] = y });
             }
@@ -492,7 +497,7 @@ namespace Azom.Mcp
 
         // ===== Profiles =====
 
-        private static string FreeName(McpProfileList list, string name, McpProfile? self = null)
+        private static string FreeName(CatalogProfileList list, string name, CatalogProfile? self = null)
         {
             if (name.Length > MaxName || name.Any(char.IsControl)) throw new McpToolException($"A profile name is one line of at most {MaxName} characters.");
             if (list.Profiles().Any(p => p.Id != self?.Id && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
@@ -503,7 +508,7 @@ namespace Azom.Mcp
         private JToken CreateProfile(string? listId, string name, string? from, bool forGame)
         {
             var list = List(Catalog(), listId);
-            var source = McpChanger.FindProfile(list, from);
+            var source = SettingsChanger.FindProfile(list, from);
             FreeName(list, name);
             string? game = null;
             if (forGame && string.IsNullOrEmpty(game = _plugin.CurrentGameName)) throw new McpToolException("SimHub has no game selected.");
@@ -516,7 +521,7 @@ namespace Azom.Mcp
         private JToken RenameProfile(string? listId, string profile, string name)
         {
             var list = List(Catalog(), listId);
-            var p = McpChanger.FindProfile(list, profile);
+            var p = SettingsChanger.FindProfile(list, profile);
             FreeName(list, name, p);
             list.Rename!(p, name);
             _plugin.PersistSettings();
@@ -526,7 +531,7 @@ namespace Azom.Mcp
         private JToken SwitchProfile(string? listId, string profile)
         {
             var list = List(Catalog(), listId);
-            var p = McpChanger.FindProfile(list, profile);
+            var p = SettingsChanger.FindProfile(list, profile);
             var was = list.Profiles().FirstOrDefault(x => x.Active);
             if (!p.Active)
             {
@@ -535,9 +540,9 @@ namespace Azom.Mcp
                 if (list.Profiles().FirstOrDefault(x => x.Active)?.Id != p.Id) throw new McpToolException($"SimHub didn't switch to '{p.Name}'.");
                 return new JObject { ["in_use"] = p.Name, ["before"] = was?.Name, ["list"] = list.Id };
             }
-            if (_plugin.ProfileHardwareWritesAllowed || !(_plugin.Settings?.ProfileStore?.CurrentProfile is MozaProfile main))
+            if (_plugin.ProfileHardwareWritesAllowed)
                 return new JObject { ["in_use"] = p.Name, ["note"] = "It already was.", ["list"] = list.Id };
-            _plugin.ApplyProfile(main);
+            _plugin.ApplyAllDevices();
             return new JObject { ["in_use"] = p.Name, ["note"] = "It already was; the profiles in use were sent to the devices.", ["list"] = list.Id };
         }
 

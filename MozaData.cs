@@ -22,8 +22,7 @@ namespace Azom
         public volatile bool IsDashboardConnected;
         public volatile bool BaseSettingsRead;
         // Set once the device has reported its pedal / handbrake calibration
-        // (a *-max read landed). Gates CaptureFromCurrent so the pre-read default
-        // isn't persisted, mirroring BaseSettingsRead.
+        // (a *-max read landed).
         public volatile bool PedalsSettingsRead;
         public volatile bool HandbrakeSettingsRead;
 
@@ -1143,6 +1142,9 @@ namespace Azom
             return arr;
         }
 
+        /// <summary>Raised with each int a device reported itself (no write echoes). Serial read threads.</summary>
+        internal Action<string, int>? SettingRead;
+
         /// <summary>Store a parsed reply: its int value, the bytes of an array
         /// reply and the full value of a float one.</summary>
         public void UpdateFromResponse(in Azom.Protocol.ParsedResponse r)
@@ -1151,6 +1153,7 @@ namespace Azom
                 && (DisplayIdentity.IsDash(r.DeviceId) ? DashDisplay : WheelDisplay).TryUpdate(r.Name, r.ArrayValue))
                 return;
             UpdateFromCommand(r.Name, r.IntValue);
+            if (!r.IsWriteEcho && r.ArrayValue == null) SettingRead?.Invoke(r.Name, r.IntValue);
             if (r.ArrayValue != null) UpdateFromArray(r.Name, r.ArrayValue);
             if (r.FloatValue is float f) UpdateFromFloat(r.Name, f);
         }

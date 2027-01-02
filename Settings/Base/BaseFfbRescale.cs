@@ -9,9 +9,7 @@ namespace Azom.Settings
     /// Offers to rescale Game FFB Strength when a wheelbase of another torque is
     /// attached, so every profile keeps the Nm it had on the previous base. The
     /// base the values were set for is remembered per profile list
-    /// (<see cref="AzomPluginSettings.FfbStrengthBases"/>), because each base model
-    /// has its own list while the Base tab's settings live on the device page
-    /// (<see cref="BaseSettingsHome"/>).
+    /// (<see cref="AzomPluginSettings.FfbStrengthBases"/>): each base model has its own.
     /// </summary>
     internal sealed class BaseFfbRescale
     {
@@ -60,11 +58,7 @@ namespace Azom.Settings
             var settings = _plugin.Settings;
             var known = settings?.FfbStrengthBases;
             if (known == null) return null;
-            if (known.TryGetValue(list, out var r) && r != null) return r;
-            // The main profiles seeded the first list the settings moved to.
-            var pages = settings!.BaseTabDevicePages;
-            return list == BaseSettingsHome.MainList && pages != null && pages.Count > 0
-                   && known.TryGetValue(pages[0], out r) ? r : null;
+            return known.TryGetValue(list, out var r) ? r : null;
         }
 
         private void Remember(Guid list, FfbBaseReference? reference)
@@ -80,12 +74,21 @@ namespace Azom.Settings
             _plugin.PersistSettings();
         }
 
+        /// <summary>The list was deleted. Returns the undo.</summary>
+        internal Action Forget(Guid list)
+        {
+            var held = Reference(list);
+            if (held == null) return () => { };
+            Remember(list, null);
+            return () => Remember(list, held);
+        }
+
         /// <summary>The rescale to offer now, or null. Any thread.</summary>
         internal Offer? Pending
         {
             get
             {
-                var list = _plugin.BaseSettingsHome?.HoldingList;
+                var list = _plugin.DeviceProfiles?.BasePage;
                 var attached = Attached;
                 if (!list.HasValue || attached == null) return null;
                 var reference = Reference(list.Value);
@@ -97,7 +100,7 @@ namespace Azom.Settings
         /// <summary>Remember the attached base when there is nothing to ask. Poll timer.</summary>
         internal void Tick()
         {
-            var list = _plugin.BaseSettingsHome?.HoldingList;
+            var list = _plugin.DeviceProfiles?.BasePage;
             var attached = Attached;
             if (!list.HasValue || attached == null) return;
             var reference = Reference(list.Value);
@@ -106,27 +109,27 @@ namespace Azom.Settings
             MozaLog.Info($"[AZOM] Game FFB Strength reference: {Describe(attached)}");
         }
 
-        /// <summary>The Base tab's settings were copied from one list to another.</summary>
-        internal void OnSettingsMoved(Guid from, Guid to) => Remember(to, Reference(from));
+        /// <summary>A list was made as a copy of another (<see cref="Guid.Empty"/> = the legacy
+        /// main profiles).</summary>
+        internal void OnListCopied(Guid from, Guid to) => Remember(to, Reference(from));
 
         /// <summary>Rescale every profile of the list and write the active one's value. UI thread.</summary>
         internal void Accept()
         {
             var offer = Pending;
-            var home = _plugin.BaseSettingsHome;
-            if (offer == null || home == null) return;
+            var store = offer != null ? _plugin.DeviceProfiles?.BaseStore(offer.List, seed: false) : null;
+            if (offer == null || store == null) return;
 
             var row = BaseSettingCatalog.NumericNamed("FfbStrength");
             int Rescaled(int raw) => row.ToRaw(
                 FfbBaseReference.Rescale(row.ToDisplay(raw), offer.Multiplier, row.Min, row.Max));
 
-            // MozaData first: SaveSettings captures it into the active profile.
-            var active = home.Profile;
+            var active = store.CurrentProfile;
             int activeRaw = active != null && active.FfbStrength >= 0 ? Rescaled(active.FfbStrength) : -1;
             if (activeRaw >= 0) row.SetRaw(_plugin.Data, activeRaw);
 
             int count = 0;
-            foreach (var p in home.ProfilesIn(offer.List).ToList())
+            foreach (var p in store.Profiles.ToList())
             {
                 if (p == null || p.FfbStrength < 0) continue;
                 int raw = Rescaled(p.FfbStrength);
@@ -155,7 +158,7 @@ namespace Azom.Settings
         /// <summary>One diagnostics line.</summary>
         internal string DescribeState()
         {
-            var list = _plugin.BaseSettingsHome?.HoldingList;
+            var list = _plugin.DeviceProfiles?.BasePage;
             var reference = list.HasValue ? Reference(list.Value) : null;
             var offer = Pending;
             return (reference == null ? "none" : Describe(reference))

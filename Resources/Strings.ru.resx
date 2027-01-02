@@ -1138,20 +1138,6 @@
   <data name="Button_ViewStatus" xml:space="preserve"><value>Показать состояние</value></data>
   <data name="Banner_DevicesNeedAttentionFmt" xml:space="preserve"><value>Устройства, требующие внимания: {0}</value></data>
   <data name="TabHeader_Configuration" xml:space="preserve"><value>Конфигурация</value></data>
-  <data name="Dialog_MoveWheelbaseSettings_Caption" xml:space="preserve"><value>Перенос настроек базы</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToDevice_Body" xml:space="preserve"><value>Вкладка «База» переместится на страницу устройства базы в SimHub, а настройки базы из каждого профиля перейдут в собственные профили этой базы.
-
-Продолжить?</value></data>
-  <data name="Dialog_MoveWheelbaseSettingsToPlugin_Body" xml:space="preserve"><value>Вкладка «База» вернётся в этот плагин, а профили базы вернут свои настройки базы в основные профили.
-
-Продолжить?</value></data>
-  <data name="Dialog_MoveMBoosterSettings_Caption" xml:space="preserve"><value>Перенос настроек mBooster</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToDevice_Body" xml:space="preserve"><value>Вкладка mBooster переместится на страницу устройства mBooster в SimHub, а настройки mBooster из каждого профиля перейдут в собственные профили этого устройства.
-
-Продолжить?</value></data>
-  <data name="Dialog_MoveMBoosterSettingsToPlugin_Body" xml:space="preserve"><value>Вкладка mBooster вернётся в этот плагин, а профили устройства mBooster вернут свои настройки mBooster в основные профили.
-
-Продолжить?</value></data>
   <data name="Button_OpenDevice" xml:space="preserve"><value>Открыть устройство</value></data>
   <data name="Button_OpenSettings" xml:space="preserve"><value>Открыть настройки</value></data>
   <data name="Import_Error_NotHere" xml:space="preserve"><value>Пресеты {0} нельзя импортировать здесь.</value></data>
@@ -1278,4 +1264,24 @@ chatgpt.com: добавьте свой MCP-сервер с этим адресо
   <data name="Tooltip_ShareDashboard" xml:space="preserve"><value>Сохранить в файл .azomdash или опубликовать в общем каталоге</value></data>
   <data name="DataGridHeader_Size" xml:space="preserve"><value>Размер</value></data>
   <data name="Status_DisplayStorage" xml:space="preserve"><value>Свободно {0} из {1}</value></data>
+  <data name="TabHeader_Profiles" xml:space="preserve"><value>Профили</value></data>
+  <data name="Label_ProfileInUse" xml:space="preserve"><value>Используется</value></data>
+  <data name="Label_ProfileNotSet" xml:space="preserve"><value>Не задано</value></data>
+  <data name="Label_AllGames" xml:space="preserve"><value>Все игры</value></data>
+  <data name="Label_OtherGames" xml:space="preserve"><value>Другие игры</value></data>
+  <data name="Label_CompareWith" xml:space="preserve"><value>Сравнить с</value></data>
+  <data name="Status_ProfilesSame" xml:space="preserve"><value>Различий нет</value></data>
+  <data name="Button_CopyToProfiles" xml:space="preserve"><value>Копировать в другие профили</value></data>
+  <data name="Button_Undo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Label_ChangedFmt" xml:space="preserve"><value>{0} (изменено)</value></data>
+  <data name="Button_DeleteAllProfiles" xml:space="preserve"><value>Удалить все</value></data>
+  <data name="Dialog_DeleteAllProfiles" xml:space="preserve"><value>Удалить все профили {0} ({1})?</value></data>
+  <data name="Status_ProfilesDeletedFmt" xml:space="preserve"><value>Удалено: {0}</value></data>
+  <data name="Button_DeleteDevice" xml:space="preserve"><value>Удалить устройство</value></data>
+  <data name="Dialog_DeleteDevice" xml:space="preserve"><value>Удалить {0} со всеми профилями и настройками?</value></data>
+  <data name="Button_NewProfile" xml:space="preserve"><value>Новый профиль</value></data>
+  <data name="Button_EditProfile" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Button_UseProfile" xml:space="preserve"><value>Использовать</value></data>
+  <data name="Label_SelectedGame" xml:space="preserve"><value>Выбранная игра</value></data>
+  <data name="Dialog_UseOtherGame" xml:space="preserve"><value>Профиль «{0}» предназначен для {1}, но в SimHub выбрана игра {2}. SimHub сменит его, когда в следующий раз будет выбирать профиль для {2}. Всё равно использовать?</value></data>
 </root>

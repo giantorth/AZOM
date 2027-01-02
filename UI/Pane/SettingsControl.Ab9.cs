@@ -57,7 +57,7 @@ namespace Azom.UI
             // Ab9 block shows defaults. The slider handlers write profile.Ab9
             // synchronously so re-seeding can't fight a live drag. The opt-in
             // status probe keeps polling while the tab is hidden.
-            var ab9 = _plugin.Settings?.ProfileStore?.CurrentProfile?.Ab9 ?? new Ab9Settings();
+            var ab9 = _plugin.DeviceProfiles?.Ab9Profile?.Ab9 ?? new Ab9Settings();
             bool shown = Ab9Tab.IsSelected;
 
             // ShowAllTabs can surface the tab with no AB9; the layout picker and
@@ -122,7 +122,7 @@ namespace Azom.UI
             {
                 Ab9GateView.Poll = () =>
                 {
-                    var mode = _plugin.Settings?.ProfileStore?.CurrentProfile?.Ab9?.Mode ?? DefaultAb9Mode;
+                    var mode = _plugin.DeviceProfiles?.Ab9Profile?.Ab9?.Mode ?? DefaultAb9Mode;
                     bool revisedFw = data.Ab9HasRevisedLayouts;
                     // No HID: the buttons hold the last session's state, so draw neutral.
                     if (!data.IsAb9HidConnected) return (mode, revisedFw, Ab9Gear.Neutral, false, false);
@@ -240,7 +240,7 @@ namespace Azom.UI
 
         private Ab9Settings GetOrCreateAb9Profile()
         {
-            var profile = _plugin.Settings?.ProfileStore?.CurrentProfile;
+            var profile = _plugin.DeviceProfiles?.Ab9Profile;
             if (profile == null) return new Ab9Settings();
             if (profile.Ab9 == null) profile.Ab9 = new Ab9Settings();
             return profile.Ab9;

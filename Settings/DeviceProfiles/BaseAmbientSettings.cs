@@ -42,6 +42,16 @@ namespace Azom.Settings
             SleepBreathInterval = p.BaseAmbientSleepBreathInterval,
         };
 
+        internal BaseAmbientSettings Clone()
+        {
+            var c = (BaseAmbientSettings)MemberwiseClone();
+            c.IdleColorsConstant = DeviceProfileCopy.Arr(IdleColorsConstant);
+            c.IdleColorsBreath = DeviceProfileCopy.Arr(IdleColorsBreath);
+            c.SleepColors = DeviceProfileCopy.Arr(SleepColors);
+            c.StandbyIntervals = DeviceProfileCopy.Arr(StandbyIntervals);
+            return c;
+        }
+
         /// <summary>Fill the unset scalars from the plugin-wide defaults. Idempotent.</summary>
         internal void SeedDefaults(AzomPluginSettings settings)
         {

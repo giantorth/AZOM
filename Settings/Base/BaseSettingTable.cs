@@ -36,14 +36,17 @@ namespace Azom.Settings
         public readonly string? WriteCommand;
         /// <summary>Firmware gate: null = every base has the register.</summary>
         public readonly Func<MozaData, bool>? Supported;
+        /// <summary>For a setting the base can't report back.</summary>
+        public readonly int? Default;
         public int Unset => Kind == BaseFieldKind.Equalizer ? BaseTabFields.EqUnset : BaseTabFields.Unset;
 
         public BaseField(string name, BaseFieldKind kind,
             Func<IBaseTabFields, int>? get, Action<IBaseTabFields, int>? set,
             Func<MozaData, int>? dataGet, Action<MozaData, int>? dataSet,
-            string? readCommand, string? writeCommand, Func<MozaData, bool>? supported = null)
+            string? readCommand, string? writeCommand, Func<MozaData, bool>? supported = null,
+            int? unsetDefault = null)
         {
-            Name = name; Kind = kind; Get = get; Set = set; DataGet = dataGet; DataSet = dataSet;
+            Name = name; Default = unsetDefault; Kind = kind; Get = get; Set = set; DataGet = dataGet; DataSet = dataSet;
             ReadCommand = readCommand; WriteCommand = writeCommand; Supported = supported;
         }
 
@@ -51,8 +54,8 @@ namespace Azom.Settings
     }
 
     /// <summary>
-    /// Every wheelbase setting the Base tab edits, once: the profile copy, clear and
-    /// capture (<see cref="BaseTabFields"/>), the apply
+    /// Every wheelbase setting the Base tab edits, once: the profile copy, store and
+    /// fill (<see cref="BaseTabFields"/>), the apply
     /// (<c>HardwareApplier.ApplyBaseToHardware</c>), the connect-time reads
     /// (<c>DeviceProber</c>), the readback reconcile and <see cref="BaseSettingCatalog"/>
     /// all walk it. <see cref="All"/> is in apply order, which is load-bearing for
@@ -175,7 +178,7 @@ namespace Azom.Settings
         private static BaseField CurveX(int point, Func<IBaseTabFields, int> get, Action<IBaseTabFields, int> set,
             Func<MozaData, int> dataGet, Action<MozaData, int> dataSet)
             => new BaseField("FfbCurveX" + point, BaseFieldKind.CurveX, get, set, dataGet, dataSet,
-                null, "base-ffb-curve-x" + point);
+                null, "base-ffb-curve-x" + point, unsetDefault: 20 * point);
 
         private static BaseField CurveY(int point, Func<IBaseTabFields, int> get, Action<IBaseTabFields, int> set,
             Func<MozaData, int> dataGet, Action<MozaData, int> dataSet)
@@ -184,10 +187,10 @@ namespace Azom.Settings
 
         public static readonly BaseField GearshiftVibrateOnNeutral = new BaseField(
             nameof(IBaseTabFields.GearshiftVibrateOnNeutral), BaseFieldKind.PluginOnly,
-            p => p.GearshiftVibrateOnNeutral, (p, v) => p.GearshiftVibrateOnNeutral = v, null, null, null, null);
+            p => p.GearshiftVibrateOnNeutral, (p, v) => p.GearshiftVibrateOnNeutral = v, null, null, null, null, unsetDefault: 0);
         public static readonly BaseField GearshiftDebounceMs = new BaseField(
             nameof(IBaseTabFields.GearshiftDebounceMs), BaseFieldKind.PluginOnly,
-            p => p.GearshiftDebounceMs, (p, v) => p.GearshiftDebounceMs = v, null, null, null, null);
+            p => p.GearshiftDebounceMs, (p, v) => p.GearshiftDebounceMs = v, null, null, null, null, unsetDefault: 500);
 
         /// <summary>The registers and the per-wheel inertia, in apply order.</summary>
         public static readonly BaseField[] Registers =

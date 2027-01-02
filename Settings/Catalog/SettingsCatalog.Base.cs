@@ -6,15 +6,15 @@ using Azom.Resources;
 using Azom.Settings;
 using Newtonsoft.Json.Linq;
 
-namespace Azom.Mcp
+namespace Azom.Settings.Catalog
 {
-    internal sealed partial class McpCatalog
+    internal sealed partial class SettingsCatalog
     {
         private int BaseValue(BaseField f, IBaseTabFields p)
         {
             int v = f.Get!(p);
             // No value of its own: the base keeps what it holds, so that is what applies.
-            return v == f.Unset && f.DataGet != null && ReferenceEquals(p, _plugin.BaseTabProfile) ? f.DataGet(_data) : v;
+            return v == f.Unset && f.DataGet != null && !Viewing && ReferenceEquals(p, _plugin.BaseProfile) ? f.DataGet(_data) : v;
         }
 
         private void SetBaseValue(BaseField f, IBaseTabFields p, int raw, bool live)
@@ -25,8 +25,8 @@ namespace Azom.Mcp
             if (f.WriteCommand != null) _hw.WriteIfBaseConnected(f.WriteCommand, raw);
         }
 
-        private McpSetting BaseSetting(string id, Func<string> label, string meaning, McpValue value, BaseField[] fields,
-            params string[] related) => Add(new McpSetting
+        private CatalogSetting BaseSetting(string id, Func<string> label, string meaning, CatalogValue value, BaseField[] fields,
+            params string[] related) => Add(new CatalogSetting
         {
             Id = "base." + id, HeldBy = () => BaseList, Label = label, Meaning = meaning, Value = value,
             Related = related.Select(r => "base." + r).ToArray(),
@@ -44,20 +44,20 @@ namespace Azom.Mcp
             Clear = (p, _) => { foreach (var f in fields) f.Set!((IBaseTabFields)p, f.Unset); },
         });
 
-        private McpSetting BaseNumber(string id, string row, BaseField field, string meaning, params string[] related)
+        private CatalogSetting BaseNumber(string id, string row, BaseField field, string meaning, params string[] related)
         {
             var r = BaseSettingCatalog.NumericNamed(row);
-            return BaseSetting(id, r.Label, meaning, new McpNumber
+            return BaseSetting(id, r.Label, meaning, new NumberValue
             {
                 Min = () => r.EffectiveMin(_data), Max = () => r.EffectiveMax(_data), Unit = r.Unit,
                 ToShown = raw => r.ToDisplay((int)raw), ToRaw = shown => r.ToRaw((int)shown),
             }, new[] { field }, related);
         }
 
-        private McpSetting BaseSwitch(string id, string row, BaseField field, string meaning)
+        private CatalogSetting BaseSwitch(string id, string row, BaseField field, string meaning)
         {
             var t = BaseSettingCatalog.Toggles.First(x => x.Name == row);
-            return BaseSetting(id, t.Label, meaning, new McpToggle(t.OnValue, t.OffValue), new[] { field });
+            return BaseSetting(id, t.Label, meaning, new ToggleValue(t.OnValue, t.OffValue), new[] { field });
         }
 
         private void AddBase()
@@ -72,7 +72,7 @@ namespace Azom.Mcp
                 "ffb_strength");
             BaseSetting("rotation", BaseSettingCatalog.NumericNamed("Rotation").Label,
                 "The steering range lock to lock. Match it to the car or the game's setting: about 360-540 for formula and GT cars, 540-720 for touring, 900 for road cars, 900-1800 for trucks. Some games set it themselves.",
-                new McpMapped(new McpNumber(60, 2700, "°", 2) { ToShown = r => r * 2, ToRaw = d => d / 2 },
+                new MappedValue(new NumberValue(60, 2700, "°", 2) { ToShown = r => r * 2, ToRaw = d => d / 2 },
                     both => both[0]!, one => new JArray(one, one.DeepClone())),
                 new[] { BaseSettingTable.Limit, BaseSettingTable.MaxAngle }, "soft_limit_stiffness");
             BaseNumber("max_wheel_speed", "WheelSpeedLimit", BaseSettingTable.Speed,
@@ -110,7 +110,7 @@ namespace Azom.Mcp
                 "How abruptly the base stops the wheel at the end of its rotation: low is a cushion, high a wall.", "rotation", "soft_limit_strength");
             BaseSetting("soft_limit_strength", BaseSettingCatalog.NumericNamed("SoftLimitStrength").Label,
                 "How much force the base uses at the end of the rotation: 50 soft, 75 middle, 100 hard.",
-                new McpNumber(50, 100, "%", 25), new[] { BaseSettingTable.SoftLimitStrength }, "soft_limit_stiffness");
+                new NumberValue(50, 100, "%", 25), new[] { BaseSettingTable.SoftLimitStrength }, "soft_limit_stiffness");
             BaseSwitch("soft_limit_keeps_ffb", "SoftLimitRetain", BaseSettingTable.SoftLimitRetain,
                 "Keep playing the game's forces while the wheel is against the end of its rotation.");
             BaseSwitch("reverse_ffb", "FfbReverse", BaseSettingTable.FfbReverse,
@@ -122,36 +122,37 @@ namespace Azom.Mcp
                 "On: full output until the motor gets hot. Off: the base holds back earlier to stay cooler.");
             BaseSetting("ffb_style", BaseSettingCatalog.NumericNamed("FfbStyle").Label,
                 "The base's overall force character, on newer firmware.",
-                new McpChoice(("soft", 0), ("normal", 1), ("strong", 2)), new[] { BaseSettingTable.FfbStyle })
-                .Unavailable = () => _data.BaseSupportsFfbStyle ? null : "this base's firmware doesn't have it.";
+                new ChoiceValue(("soft", 0), ("normal", 1), ("strong", 2)), new[] { BaseSettingTable.FfbStyle })
+                .Unavailable = () => Viewing || _data.BaseSupportsFfbStyle ? null : "this base's firmware doesn't have it.";
 
             BaseNumber("gearshift_vibration", "GearshiftVibration", BaseSettingTable.GearshiftVibration,
                 "Kick in the wheel on every gear change; 0 is off.", "gearshift_in_neutral", "gearshift_debounce");
             BaseSetting("gearshift_in_neutral", () => Strings.SliderLabel_VibrateOnNeutral,
                 "Also kick when shifting into neutral. H-pattern shifters pass neutral on every shift, so off avoids a double kick.",
-                new McpToggle(1, 0), new[] { BaseSettingTable.GearshiftVibrateOnNeutral }, "gearshift_vibration");
+                new ToggleValue(1, 0), new[] { BaseSettingTable.GearshiftVibrateOnNeutral }, "gearshift_vibration");
             BaseSetting("gearshift_debounce", () => Strings.SliderLabel_ShiftDebounce,
                 "Gear changes closer together than this count as one kick.",
-                new McpNumber(0, 1000, " ms", 50), new[] { BaseSettingTable.GearshiftDebounceMs }, "gearshift_vibration");
+                new NumberValue(0, 1000, " ms", 50), new[] { BaseSettingTable.GearshiftDebounceMs }, "gearshift_vibration");
 
-            var order = _data.BaseSupportsEq10 ? BaseSettingCatalog.Eq10FreqOrderRegisters : new[] { 0, 1, 2, 3, 4, 5 };
+            bool eq10 = Eq10;
+            var order = eq10 ? BaseSettingCatalog.Eq10FreqOrderRegisters : new[] { 0, 1, 2, 3, 4, 5 };
             int BandMax(int register) => BaseSettingCatalog.NumericNamed("Equalizer" + (register + 1)).EffectiveMax(_data);
             var bands = order.Select(r => BaseSettingTable.Equalizer[r]).ToArray();
             BaseSetting("equalizer", () => Strings.Section_FfbEqualizer,
                 "Strength of each frequency band of the force feedback, 100 = unchanged. Low bands (5-15 Hz) carry cornering weight and slides, middle ones (25-50 Hz) kerbs and bumps, high ones (60-100 Hz) road texture, engine buzz and noise. Cut a band to remove what bothers there; raising many bands at once clips.",
-                new McpList(new McpNumber(0, order.Max(BandMax), "%"), () => order.Length)
+                new ListValue(new NumberValue(0, order.Max(BandMax), "%"), () => order.Length)
                 {
                     Unset = BaseTabFields.EqUnset,
-                    ItemAt = i => new McpNumber(0, BandMax(order[i]), "%"),
+                    ItemAt = i => new NumberValue(0, BandMax(order[i]), "%"),
                     Entries = string.Join(", ", order.Select(r => $"{BaseSettingCatalog.EqRegisterFrequencies[r]} Hz (up to {BandMax(r)})")),
                 }, bands, "road_sensitivity", "ffb_strength");
 
             var roadFields = new[] { BaseSettingTable.RoadSensitivity }.Concat(bands).ToArray();
-            int[] Preset(int n) => _data.BaseSupportsEq10 ? BaseSettingCatalog.EqSensitivityPresets[n]
+            int[] Preset(int n) => eq10 ? BaseSettingCatalog.EqSensitivityPresets[n]
                 : BaseSettingCatalog.Eq6FreqColumns.Select(c => BaseSettingCatalog.EqSensitivityPresets[n][c]).ToArray();
             BaseSetting("road_sensitivity", () => Strings.Label_EqSensitivity,
                 "One control for how much road detail comes through, 0 smooth to 10 everything. It writes a matching equalizer, replacing the bands set by hand; it reads \"custom\" after those are changed.",
-                new McpMapped(new McpNumber(BaseSettingCatalog.RoadSensitivityMinPreset, BaseSettingCatalog.RoadSensitivityMaxPreset),
+                new MappedValue(new NumberValue(BaseSettingCatalog.RoadSensitivityMinPreset, BaseSettingCatalog.RoadSensitivityMaxPreset),
                     all =>
                     {
                         for (int n = BaseSettingCatalog.RoadSensitivityMinPreset; n <= BaseSettingCatalog.RoadSensitivityMaxPreset; n++)
@@ -166,20 +167,20 @@ namespace Azom.Mcp
 
             BaseSetting("ffb_curve_input", () => Strings.Section_FfbOutputCurve + " X",
                 "Where the first four points of the output curve sit on the game's force; the fifth is at 100. Usually 20, 40, 60, 80.",
-                new McpList(new McpNumber(1, 99, "%"), () => 4) { Ascending = true, Unset = BaseTabFields.Unset }, BaseSettingTable.Curve.Take(4).ToArray(), "ffb_curve_output");
+                new ListValue(new NumberValue(1, 99, "%"), () => 4) { Ascending = true, Unset = BaseTabFields.Unset }, BaseSettingTable.Curve.Take(4).ToArray(), "ffb_curve_output");
             BaseSetting("ffb_curve_output", () => Strings.Section_FfbOutputCurve + " Y",
                 "How strong the base plays the force at each curve point. 20, 40, 60, 80, 100 is linear. Raising the first points makes small forces easier to feel without touching the peaks; lowering the last one caps the peaks.",
-                new McpList(new McpNumber(0, 100, "%"), () => 5) { Unset = BaseTabFields.Unset, Entries = "the points of ffb_curve_input, then the full force" },
+                new ListValue(new NumberValue(0, 100, "%"), () => 5) { Unset = BaseTabFields.Unset, Entries = "the points of ffb_curve_input, then the full force" },
                 BaseSettingTable.Curve.Skip(4).ToArray(), "ffb_curve_input", "ffb_strength");
 
             Guid? page = _plugin.GetCurrentWheelPageGuid();
             var inertia = BaseSettingCatalog.NumericNamed("NaturalInertia");
-            var wheelInertia = Add(new McpSetting
+            var wheelInertia = Add(new CatalogSetting
             {
                 Id = "base.steering_wheel_inertia", HeldBy = () => ThisWheel, Label = inertia.Label,
                 Meaning = "How heavy the attached rim is, for hands_off_protection. Kept per steering wheel, not per profile. Raise it when the protection cuts in while the wheel is held, lower it when it doesn't react.",
                 Related = new[] { "base.hands_off_protection" },
-                Value = new McpNumber(inertia.Min, inertia.Max),
+                Value = new NumberValue(inertia.Min, inertia.Max),
                 Get = _ => page is Guid g && _plugin.GetWheelNaturalInertia(g) is int v && v >= 0 ? new JValue((long)v) : Raw(_data.NaturalInertia),
                 Set = (_, raw, __) =>
                 {
@@ -199,20 +200,20 @@ namespace Azom.Mcp
         }
 
         /// <summary>Settings kept per steering wheel and shared by its profiles.</summary>
-        private McpProfileList ThisWheel => _thisWheel ??= OneFor("this_wheel", "every profile of this steering wheel",
+        private CatalogProfileList ThisWheel => _thisWheel ??= OneFor("this_wheel", "every profile of this steering wheel",
             () => _plugin.GetCurrentWheelPageGuid().HasValue ? _plugin.Settings : null, _plugin.GetCurrentWheelPageGuid() ?? Guid.Empty);
-        private McpProfileList? _thisWheel;
+        private CatalogProfileList? _thisWheel;
 
         private void AddBaseOptions()
         {
             int from = _all.Count;
-            McpProfileList List() => Shared;
+            CatalogProfileList List() => Shared;
 
-            Add(new McpSetting
+            Add(new CatalogSetting
             {
                 Id = "base_options.auto_standby", HeldBy = List, Label = () => Strings.SliderLabel_AutoStandbyTimeout,
                 Meaning = "Put the base to sleep after this long without a game; 0 is never.",
-                Value = new McpChoice(new[] { 0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60 }.Select(m => (m == 0 ? "never" : m + " min", m)).ToArray()),
+                Value = new ChoiceValue(new[] { 0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60 }.Select(m => (m == 0 ? "never" : m + " min", m)).ToArray()),
                 Get = _ => new JValue((long)(_plugin.Settings.AutoStandbyWhenNoGame ? _plugin.Settings.AutoStandbyTimeoutMinutes : 0)),
                 Set = (_, raw, __) =>
                 {
@@ -229,8 +230,8 @@ namespace Azom.Mcp
                 },
             });
 
-            McpSetting OnBase(string id, Func<string> label, string meaning, McpValue value, Func<int> get, Action<int> set, string command)
-                => Add(new McpSetting
+            CatalogSetting OnBase(string id, Func<string> label, string meaning, CatalogValue value, Func<int> get, Action<int> set, string command)
+                => Add(new CatalogSetting
                 {
                     Id = "base_options." + id, HeldBy = List, Label = label, Meaning = meaning, Value = value,
                     Get = _ => Raw(get()),
@@ -248,19 +249,19 @@ namespace Azom.Mcp
             })
             {
                 var t = BaseSettingCatalog.Toggles.First(x => x.Name == row);
-                OnBase(id, t.Label, meaning, new McpToggle(t.OnValue, t.OffValue), () => t.Get(_data), v => t.Set(_data, v), t.Command);
+                OnBase(id, t.Label, meaning, new ToggleValue(t.OnValue, t.OffValue), () => t.Get(_data), v => t.Set(_data, v), t.Command);
             }
             OnBase("forza_compatibility", () => Strings.SliderLabel_ForzaCompatMode,
                 "The base's compatibility mode for Forza Horizon. For every game and profile at once; turn it off again for other games if they misbehave.",
-                new McpToggle(1, 0), () => _data.CompatMode, v => _data.CompatMode = v, "main-set-compat-mode");
+                new ToggleValue(1, 0), () => _data.CompatMode, v => _data.CompatMode = v, "main-set-compat-mode");
 
             Func<string?> music = () => _data.BaseSupportsStartupMusic ? null : "this base has no startup music.";
-            OnBase("startup_music", () => Strings.Section_StartupMusic, "Play a tune when the base starts.", new McpToggle(1, 0),
+            OnBase("startup_music", () => Strings.Section_StartupMusic, "Play a tune when the base starts.", new ToggleValue(1, 0),
                 () => _data.BaseMusicEnabled, v => _data.BaseMusicEnabled = v, "base-music-enabled-set").Unavailable = music;
-            OnBase("startup_music_track", () => Strings.SliderLabel_StartupMusicTrack, "Which tune.", new McpNumber(1, 10),
+            OnBase("startup_music_track", () => Strings.SliderLabel_StartupMusicTrack, "Which tune.", new NumberValue(1, 10),
                 () => _data.BaseMusicIndex, v => _data.BaseMusicIndex = v, "base-music-index-set").Unavailable = music;
             OnBase("startup_music_volume", () => Strings.SliderLabel_StartupMusicVolume, "How loud the tune is.",
-                new McpNumber(0, 100, "%") { ToShown = r => r / 2.55, ToRaw = v => v * 2.55 },
+                new NumberValue(0, 100, "%") { ToShown = r => r / 2.55, ToRaw = v => v * 2.55 },
                 () => _data.BaseMusicVolume, v => _data.BaseMusicVolume = v, "base-music-volume-set").Unavailable = music;
 
             var gone = Needs(_plugin.IsBaseDetected, "the wheelbase");
@@ -276,31 +277,31 @@ namespace Azom.Mcp
             int from = _all.Count;
             var page = _plugin.DeviceProfiles?.CurrentBasePageGuid;
             var list = OneFor("base_shared", "every profile of this wheelbase", () => _plugin.ActiveBaseAmbient, page ?? Guid.Empty);
-            McpProfileList List() => list;
+            CatalogProfileList List() => list;
 
             Int<BaseAmbientSettings>("base_lights.mode", List, () => Strings.SliderLabel_IndicatorState,
-                "Off, always on, or driven by SimHub's LED effects.", new McpChoice(("off", 0), ("simhub", 1), ("on", 2)),
+                "Off, always on, or driven by SimHub's LED effects.", new ChoiceValue(("off", 0), ("simhub", 1), ("on", 2)),
                 a => a.IndicatorState, (a, v) => a.IndicatorState = v);
             Int<BaseAmbientSettings>("base_lights.idle_effect", List, () => Strings.SliderLabel_IdleAnimation,
                 "What the lights show on their own.",
-                new McpChoice(("off", 0), ("constant", 1), ("breath", 2), ("cycle", 3), ("rainbow", 4), ("flow", 5)),
+                new ChoiceValue(("off", 0), ("constant", 1), ("breath", 2), ("cycle", 3), ("rainbow", 4), ("flow", 5)),
                 a => a.StandbyMode, (a, v) => a.StandbyMode = v);
-            EffectSpeed<BaseAmbientSettings>("base_lights.idle_speed", List, "base_lights.idle_effect", new McpNumber(100, 10000, " ms"),
+            EffectSpeed<BaseAmbientSettings>("base_lights.idle_speed", List, "base_lights.idle_effect", new NumberValue(100, 10000, " ms"),
                 a => a.StandbyMode, 6, a => a.StandbyIntervals, (a, v) => a.StandbyIntervals = v);
             Int<BaseAmbientSettings>("base_lights.sleep_effect", List, () => Strings.SliderLabel_SleepMode,
-                "What the lights do once the base sleeps.", new McpChoice(("off", 0), ("breath", 1)), a => a.SleepMode, (a, v) => a.SleepMode = v);
+                "What the lights do once the base sleeps.", new ChoiceValue(("off", 0), ("breath", 1)), a => a.SleepMode, (a, v) => a.SleepMode = v);
             Int<BaseAmbientSettings>("base_lights.sleep_after", List, () => Strings.SliderLabel_SleepTimeout,
-                "Minutes without use before the sleep effect.", new McpNumber(0, 300, " min"), a => a.SleepTimeout, (a, v) => a.SleepTimeout = v);
+                "Minutes without use before the sleep effect.", new NumberValue(0, 300, " min"), a => a.SleepTimeout, (a, v) => a.SleepTimeout = v);
             Int<BaseAmbientSettings>("base_lights.sleep_speed", List, () => Strings.SliderLabel_SleepSpeedMs,
-                "How long one breath of the sleep effect takes.", new McpNumber(100, 10000, " ms"),
+                "How long one breath of the sleep effect takes.", new NumberValue(100, 10000, " ms"),
                 a => a.SleepBreathInterval, (a, v) => a.SleepBreathInterval = v);
 
             int leds = _data.ResolvedAmbientLedsPerStrip, stride = BaseModelInfo.MaxLedsPerStrip;
             void Palette(string id, Func<string> label, string meaning, Func<BaseAmbientSettings, int[]?> get, Action<BaseAmbientSettings, int[]?> set)
-                => Add(new McpSetting
+                => Add(new CatalogSetting
                 {
                     Id = "base_lights." + id, HeldBy = List, Label = label, Meaning = meaning,
-                    Value = new McpList(new McpColor(), () => leds * 2) { Unset = -1, Entries = $"the left strip's {leds} lights, then the right strip's" },
+                    Value = new ListValue(new ColorValue(), () => leds * 2) { Unset = -1, Entries = $"the left strip's {leds} lights, then the right strip's" },
                     Get = a => get((BaseAmbientSettings)a) is int[] c
                         ? new JArray(Enumerable.Range(0, leds * 2).Select(i => Slot(i)).Select(i => (object)(long)(i < c.Length ? c[i] : -1))) : null,
                     Set = (a, raw, _) =>

@@ -120,13 +120,13 @@ namespace Azom.UI
             return sb.ToString();
         }
 
-        /// <summary>Main profile plus each device page's own store and its current pick.</summary>
+        /// <summary>Each device's profile list and its current pick.</summary>
         public static string BuildProfiles(AzomPlugin plugin)
         {
             var sb = new StringBuilder();
             var s = plugin?.Settings;
-            sb.Append($"Main:           {s?.ProfileStore?.CurrentProfile?.Name ?? "<none>"} "
-                      + $"({s?.ProfileStore?.Profiles.Count ?? 0} profiles)  split={s?.DeviceProfilesSplit}");
+            sb.Append($"Before split:   {s?.ProfileStore?.Profiles.Count ?? 0} profiles  "
+                      + $"split={s?.DeviceProfilesSplit}/{s?.MainProfilesSplit}");
             var dp = plugin?.DeviceProfiles;
             if (dp != null)
                 foreach (var line in dp.DescribeStores())
@@ -136,15 +136,10 @@ namespace Azom.UI
             if (bindings != null)
                 foreach (var line in bindings.Describe())
                     sb.Append(Environment.NewLine + "Wheel device:   " + line);
-            var home = plugin?.BaseSettingsHome;
-            if (home != null)
-                sb.Append(Environment.NewLine + "Base tab:       " + home.Describe());
+            sb.Append(Environment.NewLine + $"Base in use:    {dp?.BasePage?.ToString("N") ?? "<none>"}  last={s?.LastBasePage?.ToString("N") ?? "<none>"}");
             var rescale = plugin?.BaseFfbRescale;
             if (rescale != null)
                 sb.Append(Environment.NewLine + "FFB set for:    " + rescale.DescribeState());
-            var mboosterHome = plugin?.MBoosterSettingsHome;
-            if (mboosterHome != null)
-                sb.Append(Environment.NewLine + "mBooster:       " + mboosterHome.Describe());
             return sb.ToString();
         }
 
@@ -633,14 +628,12 @@ namespace Azom.UI
                 sb.AppendLine("Mode:           —");
                 return sb.ToString().TrimEnd();
             }
-            var profile = s.ProfileStore?.CurrentProfile;
-            static string Source(bool own) => own ? "profile" : "plugin default";
             var mode = plugin.ActiveStalksMode;
             var cfg = plugin.ActiveStalksTruckSim;
-            sb.AppendLine($"Mode:           {mode} ({Source(profile?.StalksMode != null)})");
+            sb.AppendLine($"Mode:           {mode}");
             if (mode == Devices.StalksTruckSim.StalkMode.TruckSim && plugin.StalksController != null)
                 sb.AppendLine($"Key gate:       {plugin.StalksController.DescribeGate()}");
-            sb.AppendLine($"Config:         {Source(profile?.StalksTruckSim != null)}");
+            sb.AppendLine($"Profile:        {plugin.DeviceProfiles?.StalksProfile?.Name ?? "—"}");
 
             sb.AppendLine(
                 $"Keys:           wiperFwd='{cfg.WiperForwardKey}' wiperBack='{cfg.WiperBackKey}' " +

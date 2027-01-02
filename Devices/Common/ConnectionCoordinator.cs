@@ -200,7 +200,7 @@ namespace Azom.Devices
             try
             {
                 if (rising) _plugin.HardwareApplier.ForgetWheelCfg("dash-flags-brightness");
-                _plugin.HardwareApplier.ApplyDashToHardware();
+                _plugin.ApplyDashOnConnect();
             }
             catch (Exception ex) { MozaLog.Debug($"[AZOM] Standalone dashboard profile apply skipped: {ex.Message}"); }
 
@@ -685,6 +685,7 @@ namespace Azom.Devices
                 return;
 
             _baseManager.PendingResponses?.NoteResponse(r.Name);
+            if (_plugin.HandleBaseModelName(r, _baseManager.DeviceManager)) return;
             _data.UpdateFromResponse(r);
             if (!r.IsWriteEcho)
                 _plugin.HardwareApplier?.PrimeBaseCfgFromDevice(r.Name, r.IntValue);

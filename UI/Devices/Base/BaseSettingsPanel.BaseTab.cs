@@ -25,14 +25,9 @@ namespace Azom.UI
             _plugin.HardwareApplier.WriteIfBaseConnected("base-max-angle", raw);
             _plugin.SaveSettings();
 
-            // Diagnostic — confirms the value reached the active profile.
-            // CaptureFromCurrent inside SaveSettings should have set
-            // profile.Limit from _data.Limit; the post-capture value lets us
-            // verify the persist path on future bug reports. Debug-level so
-            // it doesn't spam SimHub.txt during slider drags (~100 ticks per
-            // full sweep with the 10° snap); the in-process MozaLog ring
-            // buffer still records it for the Diagnostics export bundle.
-            var profile = _plugin.BaseTabProfile;
+            // Diagnostic — confirms the value reached the active profile. Debug-level:
+            // a full sweep is ~100 ticks.
+            var profile = _plugin.BaseProfile;
             MozaLog.Debug(
                 $"[AZOM] Rotation slider → {deg}° (raw={raw}); " +
                 $"active profile='{profile?.Name ?? "(none)"}', " +
@@ -145,7 +140,7 @@ namespace Azom.UI
         {
             if (_suppressEvents) return;
             bool on = GearshiftVibrateOnNeutralCheck.IsChecked == true;
-            _plugin.UpdateBaseTabProfile(p => p.GearshiftVibrateOnNeutral = on ? 1 : 0);
+            _plugin.UpdateBaseProfile(p => p.GearshiftVibrateOnNeutral = on ? 1 : 0);
             _plugin.SaveSettings();
         }
 
@@ -160,7 +155,7 @@ namespace Azom.UI
             if (val < 0) val = 0;
             if (val > 1000) val = 1000;
             GearshiftDebounceValue.Text = $"{val} ms";
-            _plugin.UpdateBaseTabProfile(p => p.GearshiftDebounceMs = val);
+            _plugin.UpdateBaseProfile(p => p.GearshiftDebounceMs = val);
             _plugin.SaveSettings();
         }
 

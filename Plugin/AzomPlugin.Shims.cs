@@ -117,13 +117,12 @@ namespace Azom
             catch (Exception ex) { MozaLog.Warn("[AZOM] DashboardSelectionChanged subscriber threw: " + ex.Message); }
         }
 
-        /// <summary>Stalks mode in force: the active profile's, else the plugin-wide one.</summary>
-        internal StalkMode ActiveStalksMode =>
-            _settings?.ProfileStore?.CurrentProfile?.StalksMode ?? _settings?.StalksMode ?? StalkMode.ButtonBox;
+        /// <summary>Stalks mode in force.</summary>
+        internal StalkMode ActiveStalksMode => _deviceProfiles?.StalksProfile?.StalksMode ?? StalkMode.ButtonBox;
 
-        /// <summary>Truck-sim config in force: the active profile's, else the plugin-wide one.</summary>
+        /// <summary>Truck-sim config in force.</summary>
         internal StalkTruckSimSettings ActiveStalksTruckSim =>
-            _settings?.ProfileStore?.CurrentProfile?.StalksTruckSim ?? _settings?.StalksTruckSim ?? new StalkTruckSimSettings();
+            _deviceProfiles?.StalksProfile?.StalksTruckSim ?? new StalkTruckSimSettings();
 
         /// <summary>Re-apply the active Stalks mode + truck-sim config to the live
         /// controller. Call after a stalks edit or a profile switch.</summary>
@@ -255,15 +254,12 @@ namespace Azom
         /// <summary>The attached FCS's LED profile; null while no FCS is detected.</summary>
         internal MozaFcsDeviceProfile? ActiveFcsProfile => _deviceProfiles?.ActiveFcsProfile;
         internal void UpdateFcsProfile(Action<MozaFcsDeviceProfile> mutator) => _profileCoordinator.UpdateFcsProfile(mutator);
-        internal void UpdateActiveProfile(Action<MozaProfile> mutator) => _profileCoordinator.UpdateActiveProfile(mutator);
-        /// <summary>The profile holding the Base tab's settings (main, or the attached
-        /// wheelbase's — see <see cref="Settings.BaseSettingsHome"/>); null while unresolved.</summary>
-        internal IBaseTabFields? BaseTabProfile => _baseSettingsHome != null
-            ? _baseSettingsHome.Profile
-            : _settings?.ProfileStore?.CurrentProfile;
-        internal void UpdateBaseTabProfile(Action<IBaseTabFields> mutator)
+        /// <summary>The wheelbase profile in use (see <see cref="DeviceProfileCoordinator.BaseProfile"/>);
+        /// null while the attached base hasn't named itself.</summary>
+        internal MozaBaseDeviceProfile? BaseProfile => _deviceProfiles?.BaseProfile;
+        internal void UpdateBaseProfile(Action<MozaBaseDeviceProfile> mutator)
         {
-            var p = BaseTabProfile;
+            var p = BaseProfile;
             if (p != null) mutator(p);
         }
         internal bool ActiveTelemetryEnabled
@@ -436,10 +432,10 @@ namespace Azom
                     "Rim detached (firmware steer_connected 0) — resetting wheel detection");
         }
 
-        /// <summary>Apply a profile via the consolidated Apply*ToHardware methods —
-        /// logic lives in Settings/Common/ProfileCoordinator.cs.</summary>
-        internal void ApplyProfile(MozaProfile profile, bool includeDevices = true) => _profileCoordinator.ApplyProfile(profile, includeDevices);
-        internal void ApplyProfileOnConnect(MozaProfile profile) => _profileCoordinator.ApplyProfileOnConnect(profile);
+        internal void ApplyAllDevices() => _profileCoordinator.ApplyAllDevices();
+        internal void ApplyWheelOnConnect() => _profileCoordinator.ApplyWheelOnConnect();
+        internal void ApplyDashOnConnect() => _profileCoordinator.ApplyDashOnConnect();
+        internal void SyncTelemetryAfterApply() => _profileCoordinator.SyncTelemetryAfterApply();
         internal bool ProfileHardwareWritesAllowed => _profileCoordinator?.ProfileHardwareWritesAllowed ?? false;
     }
 }

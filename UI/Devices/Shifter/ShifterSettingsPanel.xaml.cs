@@ -26,7 +26,7 @@ namespace Azom.UI
     {
         // SGP LED palette: wire index 0-7 -> swatch RGB. Names are localized (see
         // the constructor). Matches PitHouse / foxblat (data/style.css .c0-.c7).
-        private static readonly (byte R, byte G, byte B)[] ShifterPaletteRgb =
+        internal static readonly (byte R, byte G, byte B)[] ShifterPaletteRgb =
         {
             (0xcf, 0x27, 0x27), // 0 red
             (0xdf, 0xa5, 0x00), // 1 orange
@@ -167,9 +167,8 @@ namespace Azom.UI
 
         // ===== Edits =====
 
-        // Handlers follow the handbrake/pedals convention: set _data, write to the
-        // device, save. Persistence to the profile is via MozaProfile.CaptureFromCurrent
-        // (shifter fields are device-read + only read on connect, so no drift).
+        // Handlers follow the handbrake/pedals convention: set _data, write (which also
+        // stores the value in the profile), save.
         private void Write(string command, int value)
         {
             if (_hgp) _plugin.HardwareApplier.WriteIfHgpDetected(command, value);

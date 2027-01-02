@@ -225,7 +225,7 @@ each sent to **its own named slot** on every pedal ticked on the card — the
 slot numbering in the table above is used as named here, unlike the ShakeIt
 path. Trigger, frequency and intensity are each a slider or a formula, as on
 the wheelbase LFE tab; a frequency formula's 0..100 output is rescaled into the
-card's band. Settings are per profile (`MozaProfile.PedalHaptics`).
+card's band. Settings are per profile (`MozaPedalHapticsProfile`).
 
 - **Level** trigger: streamed while non-zero, through the scheduler below.
 - **On-change** trigger: one burst of *Pulse length* per accepted edge

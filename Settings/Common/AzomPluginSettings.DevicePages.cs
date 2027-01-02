@@ -51,6 +51,13 @@ namespace Azom.Settings
             }
         }
 
+        /// <summary>Put back a page <see cref="RemovePage"/> dropped.</summary>
+        internal void PutPage(Guid page, DevicePageSettings held)
+        {
+            lock (_pagesLock)
+                _devicePages = new Dictionary<Guid, DevicePageSettings>(_devicePages) { [page] = held };
+        }
+
         private DevicePageSettings PageLocked(Guid page)
         {
             if (_devicePages.TryGetValue(page, out var s)) return s;

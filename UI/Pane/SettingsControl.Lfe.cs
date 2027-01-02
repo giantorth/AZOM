@@ -196,7 +196,7 @@ namespace Azom.UI
         {
             if (_suppressEvents) return;
             bool on = BaseLfeEngineEnable.IsChecked == true;
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Enabled = on; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Enabled = on; });
             _plugin.SaveSettings();
         }
         private void BaseLfeEngineFrequencySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -204,7 +204,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = (int)Math.Round(Math.Max(BaseLfeEngineFrequencySlider.Minimum, Math.Min(BaseLfeEngineFrequencySlider.Maximum, e.NewValue)));
             BaseLfeEngineFrequencyValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Frequency = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Frequency = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeEngineIntensity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -212,7 +212,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
             BaseLfeEngineIntensityValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Intensity = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Intensity = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeEngineSmoothness_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -220,7 +220,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
             BaseLfeEngineSmoothnessValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Smoothness = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Engine.Smoothness = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeEngineTest_Click(object sender, RoutedEventArgs e)
@@ -231,7 +231,7 @@ namespace Azom.UI
         {
             if (_suppressEvents) return;
             bool on = BaseLfeAbsEnable.IsChecked == true;
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Enabled = on; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Enabled = on; });
             _plugin.SaveSettings();
         }
         private void BaseLfeAbsFrequencySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -239,7 +239,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = (int)Math.Round(Math.Max(BaseLfeAbsFrequencySlider.Minimum, Math.Min(BaseLfeAbsFrequencySlider.Maximum, e.NewValue)));
             BaseLfeAbsFrequencyValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Frequency = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Frequency = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeAbsIntensity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -247,7 +247,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
             BaseLfeAbsIntensityValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Intensity = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Intensity = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeAbsSmoothness_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -255,7 +255,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
             BaseLfeAbsSmoothnessValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Smoothness = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Abs.Smoothness = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeAbsTest_Click(object sender, RoutedEventArgs e)
@@ -266,7 +266,7 @@ namespace Azom.UI
         {
             if (_suppressEvents) return;
             bool on = BaseLfeGearshiftEnable.IsChecked == true;
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Enabled = on; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Enabled = on; });
             _plugin.SaveSettings();
         }
         private void BaseLfeGearshiftFrequencySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -274,7 +274,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = (int)Math.Round(Math.Max(BaseLfeGearshiftFrequencySlider.Minimum, Math.Min(BaseLfeGearshiftFrequencySlider.Maximum, e.NewValue)));
             BaseLfeGearshiftFrequencyValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Frequency = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Frequency = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeGearshiftIntensity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -282,7 +282,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
             BaseLfeGearshiftIntensityValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Intensity = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Intensity = v; });
             _plugin.SaveSettings();
         }
         private void BaseLfeGearshiftSmoothness_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -290,7 +290,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             int v = Math.Max(0, Math.Min(100, (int)Math.Round(e.NewValue)));
             BaseLfeGearshiftSmoothnessValue.Text = v.ToString();
-            _plugin.UpdateActiveProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Smoothness = v; });
+            _plugin.UpdateBaseProfile(p => { (p.BaseLfe ??= new BaseLfeSettings()).Gearshift.Smoothness = v; });
             _plugin.SaveSettings();
         }
         // Edge refinements (Tag = channel). Vibrate-on-neutral + debounce, per channel.
@@ -299,7 +299,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             if (sender is not System.Windows.Controls.Primitives.ToggleButton tog || tog.Tag is not string ch) return;
             bool on = tog.IsChecked == true;
-            _plugin.UpdateActiveProfile(p => LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch).VibrateOnNeutral = on);
+            _plugin.UpdateBaseProfile(p => LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch).VibrateOnNeutral = on);
             _plugin.SaveSettings();
         }
         private void BaseLfeDebounce_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -311,7 +311,7 @@ namespace Azom.UI
             if (val < 0) val = 0;
             if (val > 1000) val = 1000;
             if (FindName($"BaseLfe{LfeCap(ch)}DebounceValue") is TextBox box) box.Text = $"{val} ms";
-            _plugin.UpdateActiveProfile(p => LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch).DebounceMs = val);
+            _plugin.UpdateBaseProfile(p => LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch).DebounceMs = val);
             _plugin.SaveSettings();
         }
         private void BaseLfeGearshiftTest_Click(object sender, RoutedEventArgs e)
@@ -321,7 +321,7 @@ namespace Azom.UI
         // sum on the base, so this previews the combined feel of the whole setup.
         private void BaseLfePresetsTest_Click(object sender, RoutedEventArgs e)
         {
-            var lfe = _plugin.Settings?.ProfileStore?.CurrentProfile?.BaseLfe;
+            var lfe = _plugin.BaseProfile?.BaseLfe;
             if (lfe == null) return;
             if (lfe.Engine?.Enabled == true) _plugin.TriggerBaseLfeEngineTest();
             if (lfe.Abs?.Enabled == true) _plugin.TriggerBaseLfeAbsTest();
@@ -335,7 +335,7 @@ namespace Azom.UI
             if (sender is not MozaControls.MozaRangeSlider rs || rs.Tag is not string ch) return;
             float lo = (float)rs.LowValue, hi = (float)rs.HighValue;
             if (FindName($"BaseLfe{LfeCap(ch)}FreqRangeText") is TextBlock t) t.Text = LfeRangeText(lo, hi);
-            _plugin.UpdateActiveProfile(p =>
+            _plugin.UpdateBaseProfile(p =>
             {
                 var c = LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch);
                 c.FrequencyMin = lo; c.FrequencyMax = hi;
@@ -357,7 +357,7 @@ namespace Azom.UI
             int idx = sel.SelectedIndex;
             if (idx < 0) return;
             var mode = (BaseLfeMode)idx;
-            _plugin.UpdateActiveProfile(p => BaseLfeSettings.ApplyMode(LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch), mode));
+            _plugin.UpdateBaseProfile(p => BaseLfeSettings.ApplyMode(LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch), mode));
             _plugin.SaveSettings();
             RefreshDisplay(this, EventArgs.Empty);
         }
@@ -369,7 +369,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             if (sender is not System.Windows.Controls.Primitives.Selector sel || sel.Tag is not string ch) return;
             var mode = sel.SelectedIndex == 1 ? BaseLfeTriggerMode.OnChange : BaseLfeTriggerMode.Level;
-            _plugin.UpdateActiveProfile(p => LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch).TriggerMode = mode);
+            _plugin.UpdateBaseProfile(p => LfeChannelForTag(p.BaseLfe ??= new BaseLfeSettings(), ch).TriggerMode = mode);
             _plugin.SaveSettings();
             if (FindName($"BaseLfe{LfeCap(ch)}EdgeOptions") is FrameworkElement panel)
                 panel.Visibility = mode == BaseLfeTriggerMode.OnChange ? Visibility.Visible : Visibility.Collapsed;
@@ -403,7 +403,7 @@ namespace Azom.UI
         // an apply and never clobbers what the user is typing in the name box.
         private void SelectLfePreset()
         {
-            string? name = _plugin.Settings?.ProfileStore?.CurrentProfile?.BaseLfePresetName;
+            string? name = _plugin.BaseProfile?.BaseLfePresetName;
             int idx = string.IsNullOrEmpty(name)
                 ? -1 : _lfePresets.FindIndex(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
             if (BaseLfePresetCombo.SelectedIndex == idx) return;
@@ -422,7 +422,7 @@ namespace Azom.UI
             if (_suppressEvents) return;
             if (BaseLfePresetCombo.SelectedItem is not BaseLfePreset p) return;
             BaseLfePresetName.Text = p.Name;
-            _plugin.UpdateActiveProfile(prof => { prof.BaseLfe = p.Settings?.Clone() ?? new BaseLfeSettings(); prof.BaseLfePresetName = p.Name; });
+            _plugin.UpdateBaseProfile(prof => { prof.BaseLfe = p.Settings?.Clone() ?? new BaseLfeSettings(); prof.BaseLfePresetName = p.Name; });
             _plugin.SaveSettings();
             RefreshDisplay(this, EventArgs.Empty);
         }
@@ -436,12 +436,12 @@ namespace Azom.UI
             if (settings == null) return;
             string name = BaseLfePresetName.Text?.Trim() ?? "";
             if (name.Length == 0) return;
-            var snapshot = (settings.ProfileStore?.CurrentProfile?.BaseLfe ?? new BaseLfeSettings()).Clone();
+            var snapshot = (_plugin.BaseProfile?.BaseLfe ?? new BaseLfeSettings()).Clone();
             var users = settings.BaseLfePresets ??= new List<BaseLfePreset>();
             var existing = users.Find(u => string.Equals(u.Name, name, StringComparison.OrdinalIgnoreCase));
             if (existing != null) existing.Settings = snapshot;
             else users.Add(new BaseLfePreset { Name = name, BuiltIn = false, Settings = snapshot });
-            _plugin.UpdateActiveProfile(prof => prof.BaseLfePresetName = name);
+            _plugin.UpdateBaseProfile(prof => prof.BaseLfePresetName = name);
             _plugin.SaveSettings();
             RefreshLfePresetList();
         }
@@ -451,7 +451,7 @@ namespace Azom.UI
         {
             if (BaseLfePresetCombo.SelectedItem is not BaseLfePreset p) return;
             _plugin.Settings?.BaseLfePresets?.RemoveAll(u => string.Equals(u.Name, p.Name, StringComparison.OrdinalIgnoreCase));
-            _plugin.UpdateActiveProfile(prof => { if (string.Equals(prof.BaseLfePresetName, p.Name, StringComparison.OrdinalIgnoreCase)) prof.BaseLfePresetName = ""; });
+            _plugin.UpdateBaseProfile(prof => { if (string.Equals(prof.BaseLfePresetName, p.Name, StringComparison.OrdinalIgnoreCase)) prof.BaseLfePresetName = ""; });
             _plugin.SaveSettings();
             BaseLfePresetName.Text = "";
             RefreshLfePresetList();
@@ -528,10 +528,10 @@ namespace Azom.UI
         private async void BaseLfeFx_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not string tag) return;
-            var lfe = _plugin.Settings?.ProfileStore?.CurrentProfile?.BaseLfe ?? new BaseLfeSettings();
+            var lfe = _plugin.BaseProfile?.BaseLfe ?? new BaseLfeSettings();
             string? formula = await FormulaEditing.EditAsync(this, _plugin.ChannelFormulaEngine, GetLfeFormula(lfe, tag), tag);
             if (formula == null) return;
-            _plugin.UpdateActiveProfile(p => SetLfeFormula(p.BaseLfe ??= new BaseLfeSettings(), tag, formula));
+            _plugin.UpdateBaseProfile(p => SetLfeFormula(p.BaseLfe ??= new BaseLfeSettings(), tag, formula));
             _plugin.SaveSettings();
             RefreshDisplay(this, EventArgs.Empty);
         }

@@ -188,7 +188,7 @@ namespace Azom.UI
         private void RefreshControls()
         {
             var settings = _plugin.Settings;
-            var gsProfile = _plugin.BaseTabProfile;
+            var gsProfile = _plugin.BaseProfile;
 
             // Reverse expression: *2 (raw → display degrees)
             // Floor 60° = measured firmware clamp (PitHouse stops at 90°);

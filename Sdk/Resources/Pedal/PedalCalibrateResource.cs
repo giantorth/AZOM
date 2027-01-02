@@ -41,7 +41,7 @@ namespace Azom.Sdk.Resources.Pedal
 
             try
             {
-                _hardware.WriteIfPedalsDetected(_commandName, 1);
+                _hardware.WriteIfPedalsDetected(_commandName, 1, profileBacked: false);
             }
             catch (Exception ex)
             {

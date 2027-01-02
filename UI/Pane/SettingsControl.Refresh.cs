@@ -77,6 +77,7 @@ namespace Azom.UI
                     // After the tab visibility above: rows link only to shown tabs,
                     // and the import button offers only what they hold.
                     RefreshStatusTab();
+                    BindProfileList();
                     RefreshImportPresetButton();
                 }
                 // Outside the suppressor: a switch re-enters via SelectionChanged.
@@ -86,6 +87,7 @@ namespace Azom.UI
                 EnsurePanel(HandbrakeTab, HandbrakeTabHost, () => new HandbrakeSettingsPanel(_plugin));
                 EnsurePanel(HgpTab, HgpTabHost, () => new ShifterSettingsPanel(_plugin, ShifterModelKind.Hgp));
                 EnsurePanel(SgpTab, SgpTabHost, () => new ShifterSettingsPanel(_plugin, ShifterModelKind.Sgp));
+                EnsurePanel(ProfilesTab, ProfilesTabHost, BuildProfilesPanel);
                 EnsurePanel(MBoosterTab, MBoosterTabHost, () => new MBoosterSettingsPanel(_plugin, hostScrolls: false));
             }
             catch (Exception ex)
@@ -196,7 +198,7 @@ namespace Azom.UI
             bool lfeSupported = _data.BaseSupportsLfe && !_plugin.WheelbaseLfeRoutedToShakeIt;
             BaseLfeTab.Visibility = lfeSupported ? Visibility.Visible : Visibility.Collapsed;
             if (lfeSupported && BaseLfeTab.IsSelected)
-                SeedBaseLfeControls(_plugin.Settings.ProfileStore?.CurrentProfile?.BaseLfe);
+                SeedBaseLfeControls(_plugin.BaseProfile?.BaseLfe);
         }
 
         // A tab's panel is built the first time the tab is shown: panels are heavy,

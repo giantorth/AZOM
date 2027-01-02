@@ -342,15 +342,9 @@ namespace Azom
         // Multi-mode thumb dial seeding and label push — see Devices/Wheel/MultiDialCoordinator.cs.
         private Devices.MultiDialCoordinator _multiDial = null!;
         internal Devices.MultiDialCoordinator? MultiDial => _multiDial;
-        // Where the Base tab's settings live — see Settings/Base/BaseSettingsHome.cs.
-        private BaseSettingsHome _baseSettingsHome = null!;
-        internal BaseSettingsHome? BaseSettingsHome => _baseSettingsHome;
         // Rescale offer after a wheelbase swap — see Settings/Base/BaseFfbRescale.cs.
         private BaseFfbRescale? _baseFfbRescale;
         internal BaseFfbRescale? BaseFfbRescale => _baseFfbRescale;
-        // Where the mBooster settings live — see Settings/MBooster/MBoosterSettingsHome.cs.
-        private MBoosterSettingsHome _mboosterSettingsHome = null!;
-        internal MBoosterSettingsHome? MBoosterSettingsHome => _mboosterSettingsHome;
         // Per-device dashboard shown while no game runs — see Telemetry/Dashboard/IdleDashboardCoordinator.cs.
         private IdleDashboardCoordinator? _idleDashboards;
         internal IdleDashboardCoordinator? IdleDashboards => _idleDashboards;

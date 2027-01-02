@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using Azom.Devices;
 
@@ -11,7 +12,7 @@ namespace Azom.Settings
     /// active profile, seeds a store the first time a device is seen, and applies a
     /// device's profile when its selection changes (manual pick or game switch).
     /// </summary>
-    internal sealed class DeviceProfileCoordinator
+    internal sealed partial class DeviceProfileCoordinator
     {
         private readonly AzomPlugin _plugin;
         private readonly ProfileCoordinator _profiles;
@@ -22,14 +23,17 @@ namespace Azom.Settings
         // Late seeds queued to the UI thread, so a burst of lookups queues one each.
         private readonly HashSet<(DeviceProfileKind, Guid)> _pendingSeeds = new HashSet<(DeviceProfileKind, Guid)>();
 
-        // The base page the connected base resolved to last. BaseModelName is blanked
-        // on every rim swap / transient reconnect while the base itself stays put.
+        // The attached base's page when its name can't tell: the last one it resolved to,
+        // or the unnamed-base page. Cleared when the base leaves (OnBaseLost).
         private Guid? _lastBasePageGuid;
+        // Memo of the name → page lookup: BaseProfile is read at 50 Hz.
+        private volatile Tuple<string, Guid>? _namedBasePage;
 
         internal DeviceProfileCoordinator(AzomPlugin plugin, ProfileCoordinator profiles)
         {
             _plugin = plugin;
             _profiles = profiles;
+            _own = new DeviceOwnValues(() => plugin.Settings);
         }
 
         private DeviceProfileRegistry Registry
@@ -47,18 +51,15 @@ namespace Azom.Settings
 
         // ===== Lifecycle =====
 
-        /// <summary>Wire every persisted store. Call from InitProfileSystem, before the
-        /// initial apply, on the thread that deserialized the settings.</summary>
+        /// <summary>Wire every persisted store. Call from InitProfileSystem, after the
+        /// split and before the initial apply, on the thread that deserialized the settings.</summary>
         internal void InitAll()
         {
-            var reg = Registry;
-            foreach (var kv in reg.Wheels) Wire(DeviceProfileKind.Wheel, kv.Key, kv.Value);
-            foreach (var kv in reg.Bases) Wire(DeviceProfileKind.Base, kv.Key, kv.Value);
-            foreach (var kv in reg.Dashes) Wire(DeviceProfileKind.Dash, kv.Key, kv.Value);
-            if (reg.Fcs != null)
-                foreach (var kv in reg.Fcs) Wire(DeviceProfileKind.Fcs, kv.Key, kv.Value);
-            if (reg.MBoosters != null)
-                foreach (var kv in reg.MBoosters) Wire(DeviceProfileKind.MBooster, kv.Key, kv.Value);
+            foreach (var (kind, guid, store) in AllStores())
+            {
+                Wire(kind, guid, store);
+                FillList(kind, guid);
+            }
         }
 
         /// <summary>Detach every store subscription (teardown / ClearSettings).</summary>
@@ -70,58 +71,120 @@ namespace Azom.Settings
                 detach = new List<Action>(_detachers.Values);
                 _detachers.Clear();
                 _pendingSeeds.Clear();
-                _lastBasePageGuid = null;
             }
             foreach (var d in detach) { try { d(); } catch { } }
         }
 
-        private void Wire<TProfile, TStore>(DeviceProfileKind kind, Guid guid,
-            ActiveProfileTrackingStore<TProfile, TStore> store, Func<TProfile> newDefault)
-            where TProfile : class, SimHub.Plugins.ProfilesCommon.IProfile,
-                SimHub.Plugins.ProfilesCommon.IProfile<TProfile, TStore>, new()
-            where TStore : class, SimHub.Plugins.ProfilesCommon.IProfileSettings<TProfile>
+        private void Wire(DeviceProfileKind kind, Guid guid, IDeviceProfileStore store)
         {
-            if (store == null) return;
             lock (_lock) { if (_detachers.ContainsKey(store)) return; }
-
-            if (store.Profiles.Count == 0)
-                store.Profiles.Add(newDefault());
-            store.Init();
-            store.ResetActiveProfileBaseline();
-
-            EventHandler handler = (s, e) => OnActiveProfileChanged(kind, guid);
-            store.ActiveProfileChanged += handler;
-            lock (_lock) { _detachers[store] = () => store.ActiveProfileChanged -= handler; }
+            if (store is MozaDashProfileStore dash && dash.Profiles.Count == 0)
+            {
+                var p = new MozaDashProfile { Name = "Default" };
+                p.SeedBaselineFromFlatFields(_plugin.Settings);
+                dash.Profiles.Add(p);
+            }
+            var detach = store.Start(() => OnActiveProfileChanged(kind, guid));
+            lock (_lock) { _detachers[store] = detach; }
         }
 
-        private void Wire(DeviceProfileKind kind, Guid guid, object store)
+        // ===== Which list owns what =====
+
+        /// <summary>The list of a device. <paramref name="guid"/> picks the model's page for
+        /// a wheel, wheelbase or dash; the other kinds have one list per rig.</summary>
+        internal IDeviceProfileStore? Store(DeviceProfileKind kind, Guid guid = default)
         {
-            switch (store)
+            var r = Registry;
+            switch (kind)
             {
-                case MozaWheelProfileStore w:
-                    Wire<MozaWheelProfile, MozaWheelProfileStore>(kind, guid, w,
-                        () => new MozaWheelProfile { Name = "Default" });
-                    break;
-                case MozaBaseDeviceProfileStore b:
-                    Wire<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>(kind, guid, b,
-                        () => new MozaBaseDeviceProfile { Name = "Default" });
-                    break;
-                case MozaDashProfileStore d:
-                    Wire<MozaDashProfile, MozaDashProfileStore>(kind, guid, d, () =>
-                    {
-                        var p = new MozaDashProfile { Name = "Default" };
-                        p.SeedBaselineFromFlatFields(_plugin.Settings);
-                        return p;
-                    });
-                    break;
-                case MozaFcsDeviceProfileStore f:
-                    Wire<MozaFcsDeviceProfile, MozaFcsDeviceProfileStore>(kind, guid, f,
-                        () => new MozaFcsDeviceProfile { Name = "Default" });
-                    break;
-                case MozaMBoosterDeviceProfileStore m:
-                    Wire<MozaMBoosterDeviceProfile, MozaMBoosterDeviceProfileStore>(kind, guid, m,
-                        () => new MozaMBoosterDeviceProfile { Name = "Default" });
-                    break;
+                case DeviceProfileKind.Wheel: return Find(r.Wheels, guid);
+                case DeviceProfileKind.Base: return Find(r.Bases, guid);
+                case DeviceProfileKind.Dash: return Find(r.Dashes, guid);
+                case DeviceProfileKind.Fcs: return Find(r.Fcs, FcsPageGuid);
+                case DeviceProfileKind.MBooster: return Find(r.MBoosters, MBoosterPageGuid);
+                case DeviceProfileKind.Pedals: return r.Pedals;
+                case DeviceProfileKind.Handbrake: return r.Handbrake;
+                case DeviceProfileKind.Hgp: return r.Hgp;
+                case DeviceProfileKind.Sgp: return r.Sgp;
+                case DeviceProfileKind.Ab9: return r.Ab9;
+                case DeviceProfileKind.PedalHaptics: return r.PedalHaptics;
+                case DeviceProfileKind.Motion: return r.Motion;
+                case DeviceProfileKind.Stalks: return r.Stalks;
+                default: return null;
+            }
+        }
+
+        private static T? Find<T>(Dictionary<Guid, T>? stores, Guid guid) where T : class =>
+            stores != null && stores.TryGetValue(guid, out var s) ? s : null;
+
+        /// <summary>Every list on this rig.</summary>
+        internal List<(DeviceProfileKind Kind, Guid Guid, IDeviceProfileStore Store)> AllStores()
+        {
+            var r = Registry;
+            var all = new List<(DeviceProfileKind, Guid, IDeviceProfileStore)>();
+            void AddPages<T>(DeviceProfileKind kind, Dictionary<Guid, T>? stores) where T : class, IDeviceProfileStore
+            {
+                if (stores == null) return;
+                foreach (var kv in stores) if (kv.Value != null) all.Add((kind, kv.Key, kv.Value));
+            }
+            AddPages(DeviceProfileKind.Wheel, r.Wheels);
+            AddPages(DeviceProfileKind.Base, r.Bases);
+            AddPages(DeviceProfileKind.Dash, r.Dashes);
+            AddPages(DeviceProfileKind.Fcs, r.Fcs);
+            AddPages(DeviceProfileKind.MBooster, r.MBoosters);
+            for (var kind = DeviceProfileKind.Pedals; kind <= DeviceProfileKind.Stalks; kind++)
+                if (Store(kind) is IDeviceProfileStore s) all.Add((kind, Guid.Empty, s));
+            return all;
+        }
+
+        // The profile in use per device. Null only before the split.
+        internal MozaPedalsProfile? PedalsProfile => Registry.Pedals?.CurrentProfile;
+        internal MozaHandbrakeProfile? HandbrakeProfile => Registry.Handbrake?.CurrentProfile;
+        internal MozaHgpProfile? HgpProfile => Registry.Hgp?.CurrentProfile;
+        internal MozaSgpProfile? SgpProfile => Registry.Sgp?.CurrentProfile;
+        internal MozaAb9Profile? Ab9Profile => Registry.Ab9?.CurrentProfile;
+        internal MozaPedalHapticsProfile? PedalHapticsProfile => Registry.PedalHaptics?.CurrentProfile;
+        internal MozaMotionProfile? MotionProfile => Registry.Motion?.CurrentProfile;
+        internal MozaStalksProfile? StalksProfile => Registry.Stalks?.CurrentProfile;
+        internal MozaMBoosterDeviceProfile? MBoosterProfile => Find(Registry.MBoosters, MBoosterPageGuid)?.CurrentProfile;
+
+        /// <summary>The wheelbase page whose profiles are in use: the attached base's, or the
+        /// last one's while none is attached. Null while an attached base hasn't named
+        /// itself: its settings can't be told from another base's yet.</summary>
+        internal Guid? BasePage =>
+            CurrentBasePageGuid ?? (_plugin.DetectionState.BaseDetected ? null : _plugin.Settings?.LastBasePage);
+
+        /// <summary>The wheelbase profile in use (<see cref="BasePage"/>). Any thread; read
+        /// every LFE tick.</summary>
+        internal MozaBaseDeviceProfile? BaseProfile
+        {
+            get
+            {
+                var page = BasePage;
+                return page.HasValue ? BaseStore(page.Value, seed: true)?.CurrentProfile : null;
+            }
+        }
+
+        /// <summary>Whether a list's device is connected.</summary>
+        internal bool IsAttached(DeviceProfileKind kind, Guid page)
+        {
+            var d = _plugin.DetectionState;
+            switch (kind)
+            {
+                case DeviceProfileKind.Wheel: return _plugin.GetCurrentWheelPageGuid() == page;
+                case DeviceProfileKind.Base: return d.BaseDetected && CurrentBasePageGuid == page;
+                case DeviceProfileKind.Dash: return CurrentDashPageGuid == page;
+                case DeviceProfileKind.Fcs: return d.FcsDetected;
+                case DeviceProfileKind.MBooster: return _plugin.MBoosterRegistry?.Devices.Any(c => c.Detected) == true;
+                case DeviceProfileKind.PedalHaptics: return _plugin.PedalHapticsRegistry?.Devices.Any(c => c.Detected) == true;
+                case DeviceProfileKind.Pedals: return d.PedalsDetected;
+                case DeviceProfileKind.Handbrake: return d.HandbrakeDetected;
+                case DeviceProfileKind.Hgp: return d.HgpDetected;
+                case DeviceProfileKind.Sgp: return d.SgpDetected;
+                case DeviceProfileKind.Ab9: return d.Ab9Detected;
+                case DeviceProfileKind.Motion: return _plugin.IsMotionPresent;
+                case DeviceProfileKind.Stalks: return _plugin.Data?.IsStalksConnected == true;
+                default: return false;
             }
         }
 
@@ -165,9 +228,20 @@ namespace Azom.Settings
             RaiseChanged();
         }
 
+        /// <summary>A wheelbase page's list. A base first seen after the split starts as a
+        /// copy of the last base's, else from the legacy main profiles.</summary>
         internal MozaBaseDeviceProfileStore? BaseStore(Guid guid, bool seed) =>
-            GetOrSeed(DeviceProfileKind.Base, guid, seed, r => r.Bases, (r, d) => r.Bases = d,
-                () => DeviceProfileMigration.BuildBaseStore(_plugin.Settings.LegacyDeviceProfileSnapshot, guid));
+            GetOrSeed(DeviceProfileKind.Base, guid, seed, r => r.Bases, (r, d) => r.Bases = d, () =>
+            {
+                var settings = _plugin.Settings;
+                var last = settings.LastBasePage;
+                var source = last.HasValue && last != guid ? Find(Registry.Bases, last.Value) : null;
+                _plugin.BaseFfbRescale?.OnListCopied(source != null ? last!.Value : Guid.Empty, guid);
+                if (source == null) return DeviceProfileMigration.BuildBaseStore(settings, guid);
+                var ambient = settings.Page(last!.Value)?.BaseAmbient;
+                if (ambient != null) settings.EditPage(guid, p => p.BaseAmbient ??= ambient.Clone());
+                return DeviceProfileMigration.CloneStore(source);
+            });
 
         internal MozaFcsDeviceProfileStore? FcsStore(Guid guid, bool seed) =>
             GetOrSeed(DeviceProfileKind.Fcs, guid, seed, r => r.Fcs, (r, d) => r.Fcs = d,
@@ -185,10 +259,6 @@ namespace Azom.Settings
         /// <summary>The mBooster page (one for every unit).</summary>
         internal static Guid MBoosterPageGuid => Guid.Parse(MozaDeviceConstants.MBoosterShakeItGuid);
 
-        internal MozaMBoosterDeviceProfileStore? MBoosterStore(bool seed) =>
-            GetOrSeed(DeviceProfileKind.MBooster, MBoosterPageGuid, seed, r => r.MBoosters, (r, d) => r.MBoosters = d,
-                () => DeviceProfileMigration.BuildMBoosterStore(_plugin.Settings.ProfileStore));
-
         internal MozaDashProfileStore? DashStore(Guid guid, bool seed) =>
             GetOrSeed(DeviceProfileKind.Dash, guid, seed, r => r.Dashes, (r, d) => r.Dashes = d,
                 () => DeviceProfileMigration.BuildDashStore(_plugin.Settings.LegacyDeviceProfileSnapshot, guid));
@@ -203,15 +273,16 @@ namespace Azom.Settings
         private TStore? GetOrSeed<TStore>(DeviceProfileKind kind, Guid guid, bool seed,
             Func<DeviceProfileRegistry, Dictionary<Guid, TStore>?> get,
             Action<DeviceProfileRegistry, Dictionary<Guid, TStore>> set,
-            Func<TStore> build, string? origin = null) where TStore : class
+            Func<TStore> build, string? origin = null) where TStore : class, IDeviceProfileStore
         {
             var reg = Registry;
             var dict = get(reg);
             if (dict != null && dict.TryGetValue(guid, out var existing) && existing != null)
                 return existing;
-            // Never ahead of the split: it builds every store it can from the
+            // Never ahead of the splits: they build every store they can from the
             // legacy profiles, and a store seeded first would block that.
-            if (!seed || guid == Guid.Empty || !_plugin.Settings.DeviceProfilesSplit) return null;
+            if (!seed || guid == Guid.Empty
+                || !_plugin.Settings.DeviceProfilesSplit || !_plugin.Settings.MainProfilesSplit) return null;
 
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher != null && !dispatcher.CheckAccess())
@@ -242,9 +313,9 @@ namespace Azom.Settings
                 set(reg, next);
             }
             Wire(kind, guid, store);
+            FillList(kind, guid);
             MozaLog.Info($"[AZOM] Created {kind} profile store for page {guid:N} "
-                         + (origin ?? (kind == DeviceProfileKind.MBooster ? "(profiles cloned from the main list)"
-                            : _plugin.Settings.LegacyDeviceProfileSnapshot != null ? "(cloned from the pre-split profiles)" : "(Default)")));
+                         + (origin ?? $"({store.All.Count} profile(s))"));
             _plugin.PersistSettings();
             RaiseChanged();
             return store;
@@ -282,11 +353,15 @@ namespace Azom.Settings
         {
             get
             {
-                var prefix = BaseModelInfo.ExtractPrefix(_plugin.Data?.BaseModelName);
+                var name = _plugin.Data?.BaseModelName;
+                var memo = _namedBasePage;
+                if (memo != null && ReferenceEquals(memo.Item1, name)) return memo.Item2;
+                var prefix = BaseModelInfo.ExtractPrefix(name);
                 if (!string.IsNullOrEmpty(prefix)
                     && Guid.TryParse(MozaDeviceConstants.ResolveBaseGuid(prefix), out var g))
                 {
                     _lastBasePageGuid = g;
+                    _namedBasePage = Tuple.Create(name!, g);
                     return g;
                 }
                 return _plugin.DetectionState.BaseDetected ? _lastBasePageGuid : null;
@@ -497,17 +572,9 @@ namespace Azom.Settings
 
         private void OnActiveProfileChanged(DeviceProfileKind kind, Guid guid)
         {
-            object? profile = kind switch
-            {
-                DeviceProfileKind.Wheel => WheelStore(guid, false)?.CurrentProfile,
-                DeviceProfileKind.Base => BaseStore(guid, false)?.CurrentProfile,
-                DeviceProfileKind.Fcs => FcsStore(guid, false)?.CurrentProfile,
-                DeviceProfileKind.MBooster => MBoosterStore(false)?.CurrentProfile,
-                _ => DashStore(guid, false)?.CurrentProfile,
-            };
-            MozaLog.Info($"[AZOM] {kind} profile changed (page {guid:N}): "
-                         + ((profile as SimHub.Plugins.ProfilesCommon.IProfile)?.Name ?? "<none>"));
-            // A selection change is a deliberate apply, same as the main selector.
+            MozaLog.Info($"[AZOM] {kind} profile changed"
+                         + (guid != Guid.Empty ? $" (page {guid:N})" : "") + $": {Store(kind, guid)?.Current?.Name ?? "<none>"}");
+            // A selection change is a deliberate apply.
             _profiles.MarkProfileApplied();
             ApplyDevice(kind, guid);
             _plugin.PersistSettings();
@@ -530,22 +597,25 @@ namespace Azom.Settings
                         _profiles.SyncTelemetryAfterApply();
                         break;
                     case DeviceProfileKind.Base:
-                        if (CurrentBasePageGuid != guid) return;
+                        if (BasePage != guid) return;
                         // Global, but a store created just now is what they are first read from.
                         _plugin.HardwareApplier.ApplyBaseAmbientToHardware();
-                        // The Base tab's settings ride this store too while they live here.
-                        if (_plugin.BaseTabProfile is MozaBaseDeviceProfile)
-                            _plugin.HardwareApplier.ApplyBaseToHardware();
+                        _plugin.HardwareApplier.ApplyBaseToHardware();
+                        AfterBaseApply(guid);
                         break;
                     case DeviceProfileKind.Fcs:
-                        if (!_plugin.DetectionState.FcsDetected) return;
-                        _plugin.HardwareApplier.ApplyFcsToHardware();
+                        if (_plugin.DetectionState.FcsDetected) _plugin.HardwareApplier.ApplyFcsToHardware();
                         break;
-                    case DeviceProfileKind.MBooster:
-                        // Only while the mBooster settings live here (MBoosterSettingsHome).
-                        if (_plugin.MBoosterSettingsHome?.OnDevice == true)
-                            _plugin.HardwareApplier.ApplyMBoosterToHardware();
-                        break;
+                    case DeviceProfileKind.MBooster: _plugin.HardwareApplier.ApplyMBoosterToHardware(); break;
+                    case DeviceProfileKind.Pedals: _plugin.HardwareApplier.ApplyPedalsToHardware(); break;
+                    case DeviceProfileKind.Handbrake: _plugin.HardwareApplier.ApplyHandbrakeToHardware(); break;
+                    case DeviceProfileKind.Hgp: _plugin.HardwareApplier.ApplyHgpToHardware(); break;
+                    case DeviceProfileKind.Sgp: _plugin.HardwareApplier.ApplySgpToHardware(); break;
+                    case DeviceProfileKind.Ab9: _plugin.HardwareApplier.ApplyAb9ToHardware(); break;
+                    case DeviceProfileKind.Motion: _plugin.HardwareApplier.ApplyMotionToHardware(); break;
+                    case DeviceProfileKind.Stalks: _plugin.ApplyStalksSettings(); break;
+                    // The S12 worker reads its profile live.
+                    case DeviceProfileKind.PedalHaptics: break;
                     case DeviceProfileKind.Dash:
                         if (CurrentDashPageGuid != guid) return;
                         _plugin.HardwareApplier.ApplyDashToHardware();
@@ -571,19 +641,9 @@ namespace Azom.Settings
 
         internal IEnumerable<string> DescribeStores()
         {
-            var reg = Registry;
-            foreach (var kv in reg.Wheels)
-                yield return $"wheel {Describe(kv.Key)}: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
-            foreach (var kv in reg.Bases)
-                yield return $"base  {Describe(kv.Key)}: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
-            foreach (var kv in reg.Dashes)
-                yield return $"dash  {Describe(kv.Key)}: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
-            if (reg.Fcs != null)
-                foreach (var kv in reg.Fcs)
-                    yield return $"fcs   FCS: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
-            if (reg.MBoosters != null)
-                foreach (var kv in reg.MBoosters)
-                    yield return $"mboo  mBooster: {kv.Value?.CurrentProfile?.Name ?? "<none>"} ({kv.Value?.Profiles.Count ?? 0} profiles)";
+            foreach (var (kind, guid, store) in AllStores())
+                yield return $"{kind}{(guid != Guid.Empty ? " " + Describe(guid) : "")}: "
+                             + $"{store.Current?.Name ?? "<none>"} ({store.All.Count} profiles)";
         }
 
         private static string Describe(Guid g)

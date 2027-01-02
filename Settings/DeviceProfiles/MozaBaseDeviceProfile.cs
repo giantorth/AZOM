@@ -7,9 +7,7 @@ namespace Azom.Settings
     /// <summary>
     /// One wheelbase model's settings per game, in that base page's own profile
     /// store (<see cref="DeviceProfileRegistry.Bases"/>, keyed by the base page
-    /// GUID): the Base tab's settings while <see cref="BaseSettingsHome"/> keeps them
-    /// here (otherwise on the main <see cref="MozaProfile"/>). -1 / null = leave the
-    /// base's stored value alone.
+    /// GUID): the Base tab's settings and the LFE effects. -1 / null = not set.
     /// </summary>
     public class MozaBaseDeviceProfile
         : ProfileBase<MozaBaseDeviceProfile, MozaBaseDeviceProfileStore>,
@@ -85,10 +83,17 @@ namespace Azom.Settings
         public int GearshiftVibrateOnNeutral { get; set; } = -1;
         public int GearshiftDebounceMs { get; set; } = -1;
 
+        // ===== LFE effects (base firmware >= 1.2.10.10), host-rendered =====
+        public BaseLfeSettings BaseLfe { get; set; } = new BaseLfeSettings();
+        // The preset last selected for this profile ("" = none/custom).
+        public string BaseLfePresetName { get; set; } = "";
+
         public override void CopyProfilePropertiesFrom(MozaBaseDeviceProfile p)
         {
             if (p == null) return;
             BaseTabFields.Copy(p, this);
+            BaseLfe = p.BaseLfe?.Clone() ?? new BaseLfeSettings();
+            BaseLfePresetName = p.BaseLfePresetName;
             BaseAmbientStandbyMode = p.BaseAmbientStandbyMode;
             BaseAmbientIndicatorState = p.BaseAmbientIndicatorState;
             BaseAmbientSleepMode = p.BaseAmbientSleepMode;
