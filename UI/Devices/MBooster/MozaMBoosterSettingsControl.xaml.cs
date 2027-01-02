@@ -14,7 +14,7 @@ namespace Azom.Devices.Ui
     /// mBooster hosts passive pedals; with the mBooster's profile list and Pedals
     /// preset import.
     /// </summary>
-    public partial class MozaMBoosterSettingsControl : UserControl
+    public partial class MozaMBoosterSettingsControl : UserControl, IDeviceTabPage
     {
         private AzomPlugin? _plugin;
 
@@ -87,6 +87,12 @@ namespace Azom.Devices.Ui
         // then mBooster, else Pedals.
         private PreferredTab? _tabs;
         private PreferredTab Tabs => _tabs ??= new PreferredTab(MBoosterTabs, new[] { MBoosterSettingsTab, PedalsTab });
+
+        void IDeviceTabPage.ShowTab(DeviceStatusTab tab)
+        {
+            if (tab == DeviceStatusTab.MBooster) Tabs.Prefer(MBoosterSettingsTab);
+            else if (tab == DeviceStatusTab.Pedals) Tabs.Prefer(PedalsTab);
+        }
 
         private void MBoosterTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

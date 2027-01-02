@@ -487,24 +487,25 @@ namespace Azom.UI
 
         private ProfilesPanel BuildProfilesPanel() => new ProfilesPanel(_plugin) { OpenDevice = OpenerFor };
 
-        /// <summary>Opens where a device is edited: its tab while that is shown, else its SimHub page. Null without either.</summary>
+        /// <summary>Opens where a device is edited: its tab while that is shown, else the SimHub page that has it. Null without either.</summary>
         private Action? OpenerFor(DeviceProfileKind kind, Guid page)
         {
-            TabItem? tab = kind switch
+            var tab = kind switch
             {
-                DeviceProfileKind.Base when _plugin.DeviceProfiles?.BasePage == page => BaseTab,
-                DeviceProfileKind.Pedals => PedalsTab,
-                DeviceProfileKind.Handbrake => HandbrakeTab,
-                DeviceProfileKind.Hgp => HgpTab,
-                DeviceProfileKind.Sgp => SgpTab,
-                DeviceProfileKind.Ab9 => Ab9Tab,
-                DeviceProfileKind.PedalHaptics => PedalHapticsTab,
-                DeviceProfileKind.MBooster => MBoosterTab,
-                DeviceProfileKind.Stalks => StalksTab,
-                _ => null,
+                DeviceProfileKind.Base when _plugin.DeviceProfiles?.BasePage == page => DeviceStatusTab.Base,
+                DeviceProfileKind.Pedals => DeviceStatusTab.Pedals,
+                DeviceProfileKind.Handbrake => DeviceStatusTab.Handbrake,
+                DeviceProfileKind.Hgp => DeviceStatusTab.Hgp,
+                DeviceProfileKind.Sgp => DeviceStatusTab.Sgp,
+                DeviceProfileKind.Ab9 => DeviceStatusTab.Ab9,
+                DeviceProfileKind.PedalHaptics => DeviceStatusTab.PedalHaptics,
+                DeviceProfileKind.MBooster => DeviceStatusTab.MBooster,
+                DeviceProfileKind.Stalks => DeviceStatusTab.Stalks,
+                _ => DeviceStatusTab.None,
             };
-            if (IsTabShown(tab)) return () => MainTabs.SelectedItem = tab;
-            return DeviceStatusBuilder.SimHubDeviceFor(_plugin, kind, page) is Guid instance ? () => _plugin.ShowSimHubDevice(instance) : null;
+            var paneTab = TabFor(tab);
+            if (IsTabShown(paneTab)) return () => MainTabs.SelectedItem = paneTab;
+            return DeviceStatusBuilder.SimHubDeviceFor(_plugin, kind, page, tab) is Guid instance ? () => _plugin.ShowSimHubDevice(instance, tab) : null;
         }
 
         private void BindProfileList() =>

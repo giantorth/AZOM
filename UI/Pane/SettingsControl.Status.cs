@@ -164,7 +164,7 @@ namespace Azom.UI
         private void OpenStatusRowDevice(DeviceStatusRow row)
         {
             if (!row.SimHubInstanceId.HasValue) return;
-            try { _plugin.ShowSimHubDevice(row.SimHubInstanceId.Value); }
+            try { _plugin.ShowSimHubDevice(row.SimHubInstanceId.Value, row.Tab); }
             catch (Exception ex) { MozaLog.Warn($"[AZOM] Status tab: opening the SimHub device page failed: {ex.Message}"); }
         }
 

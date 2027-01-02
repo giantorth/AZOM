@@ -150,16 +150,18 @@ namespace Azom.UI
             if (_plugin?.Settings?.ShowAllTabs != true) return;
 
             // Not a detection gate: these tabs are shown on their device pages.
-            bool baseMoved = _plugin.BaseTabOnDevicePage;
-            bool mboosterMoved = _plugin.MBoosterTabOnDevicePage;
+            var moved = new HashSet<TabItem?>();
+            foreach (DeviceStatusTab tab in Enum.GetValues(typeof(DeviceStatusTab)))
+                if (IsOnDevicePage(tab)) moved.Add(TabFor(tab));
             foreach (var tab in HideableTabs)
-            {
-                if (tab == null) continue;
-                if (baseMoved && ReferenceEquals(tab, BaseTab)) continue;
-                if (mboosterMoved && ReferenceEquals(tab, MBoosterTab)) continue;
-                tab.Visibility = Visibility.Visible;
-            }
+                if (tab != null && !moved.Contains(tab)) tab.Visibility = Visibility.Visible;
         }
+
+        private bool IsOnDevicePage(DeviceStatusTab tab) => _plugin.DevicePageOf(tab).Kind != DeviceIdentityKind.None;
+
+        // A device's tab shows here unless its device page has it.
+        private void ShowDeviceTab(DeviceStatusTab tab, bool detected) =>
+            TabFor(tab)!.Visibility = detected && !IsOnDevicePage(tab) ? Visibility.Visible : Visibility.Collapsed;
 
         private void ShowAllTabsCheck_Changed(object sender, RoutedEventArgs e)
         {
@@ -181,8 +183,7 @@ namespace Azom.UI
         // BaseSettingsPanel, which refreshes itself while shown.
         private void RefreshBaseTab()
         {
-            BaseTab.Visibility = _plugin.IsBaseDetected && !_plugin.BaseTabOnDevicePage
-                ? Visibility.Visible : Visibility.Collapsed;
+            ShowDeviceTab(DeviceStatusTab.Base, _plugin.IsBaseDetected);
 
             // Stamp the cache while we're on the UI thread — the diagnostics dump
             // (built off the bundle writer's thread) can't enumerate SimHub's
@@ -215,17 +216,16 @@ namespace Azom.UI
         // ShifterSettingsPanel, which refresh themselves while shown.
         private void RefreshHandbrakeAndShifterTabs()
         {
-            HandbrakeTab.Visibility = _plugin.IsHandbrakeDetected ? Visibility.Visible : Visibility.Collapsed;
-            HgpTab.Visibility = _plugin.IsHgpShifterDetected ? Visibility.Visible : Visibility.Collapsed;
-            SgpTab.Visibility = _plugin.IsSgpShifterDetected ? Visibility.Visible : Visibility.Collapsed;
+            ShowDeviceTab(DeviceStatusTab.Handbrake, _plugin.IsHandbrakeDetected);
+            ShowDeviceTab(DeviceStatusTab.Hgp, _plugin.IsHgpShifterDetected);
+            ShowDeviceTab(DeviceStatusTab.Sgp, _plugin.IsSgpShifterDetected);
         }
 
         // Tab header only. The tab's contents are PedalsSettingsPanel, which
         // refreshes itself while shown.
         private void RefreshPedalsTab()
         {
-            PedalsTab.Visibility = PedalsSettingsPanel.HasPedals(_plugin)
-                ? Visibility.Visible : Visibility.Collapsed;
+            ShowDeviceTab(DeviceStatusTab.Pedals, PedalsSettingsPanel.HasPedals(_plugin));
         }
 
         private PedalsSettingsPanel? PedalsPanel => PedalsTabHost.Content as PedalsSettingsPanel;
@@ -234,9 +234,7 @@ namespace Azom.UI
         // refreshes itself while shown.
         private void RefreshMBoosterTab()
         {
-            bool any = _plugin.MBoosterRegistry?.Devices.Count > 0;
-            MBoosterTab.Visibility = any && !_plugin.MBoosterTabOnDevicePage
-                ? Visibility.Visible : Visibility.Collapsed;
+            ShowDeviceTab(DeviceStatusTab.MBooster, _plugin.MBoosterRegistry?.Devices.Count > 0);
         }
 
         private MBoosterSettingsPanel? MBoosterPanel => MBoosterTabHost.Content as MBoosterSettingsPanel;

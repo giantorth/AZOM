@@ -696,10 +696,10 @@ namespace Azom
             {
                 var active = s_activeBasePrefixes;
                 if (active.Count == 0) return false;
-                if (active.ContainsKey("")) return true;
                 var dp = _deviceProfiles;
                 var page = dp?.CurrentBasePageGuid;
                 if (dp == null || !page.HasValue) return false;
+                if (active.ContainsKey("")) return true;
                 foreach (var prefix in active.Keys)
                     if (dp.BasePageGuidFor(prefix) == page) return true;
                 return false;
@@ -815,6 +815,30 @@ namespace Azom
         internal bool HandbrakeOnBase => IsHandbrakeDetected && IsOnBase(DetectionState.HandbrakeOwner);
         internal bool HgpShifterOnBase => IsHgpShifterDetected && IsOnBase(DetectionState.HgpOwner);
         internal bool SgpShifterOnBase => IsSgpShifterDetected && IsOnBase(DetectionState.SgpOwner);
+
+        /// <summary>The SimHub device whose page shows a device tab in place of the
+        /// plugin pane; Kind None while the pane keeps it, as it does when that
+        /// device has no live page.</summary>
+        internal UI.DeviceIdentity DevicePageOf(UI.DeviceStatusTab tab)
+        {
+            bool onBase = false, onMBooster = false;
+            switch (tab)
+            {
+                case UI.DeviceStatusTab.Base: onBase = BaseTabOnDevicePage; break;
+                case UI.DeviceStatusTab.MBooster: onMBooster = MBoosterTabOnDevicePage; break;
+                case UI.DeviceStatusTab.Pedals:
+                    // The panel shows passive pedals over CRP/SRP ones.
+                    if (UI.PedalsSettingsPanel.HasPassivePedals(this)) onMBooster = MBoosterDeviceExtensionActive;
+                    else onBase = PlainPedalsOnBase && AttachedBaseHasDevicePage;
+                    break;
+                case UI.DeviceStatusTab.Handbrake: onBase = HandbrakeOnBase && AttachedBaseHasDevicePage; break;
+                case UI.DeviceStatusTab.Hgp: onBase = HgpShifterOnBase && AttachedBaseHasDevicePage; break;
+                case UI.DeviceStatusTab.Sgp: onBase = SgpShifterOnBase && AttachedBaseHasDevicePage; break;
+            }
+            if (onBase)
+                return new UI.DeviceIdentity(UI.DeviceIdentityKind.Base, BaseModelInfo.ExtractToken(Data.BaseModelName));
+            return onMBooster ? new UI.DeviceIdentity(UI.DeviceIdentityKind.MBooster) : default;
+        }
 
         /// <summary>Ask the pedal set for its brake load cell
         /// (<c>pedals-pressure-weight</c>) on the pipe that owns it.</summary>

@@ -34,7 +34,7 @@ All notable changes to the AZOM plugin are documented here.
 
 ### Wheelbase and accessories
 
-- **Pedals, handbrake and shifter tabs on the wheelbase device page;** for whatever is plugged into the base. Passive pedals on an mBooster get a Pedals tab on its page too.
+- **Pedals, handbrake and shifter tabs on the wheelbase device page;** for whatever is plugged into the base, in place of their plugin tabs. Passive pedals on an mBooster get a Pedals tab on its page too.
 - **New wheelbase detection;** connecting a wheelbase of another torque offers to rescale Game FFB Strength in every profile.
 - **Thermal throttling warning;** shown once the motor has stayed at the Performance Output limit (60 °C Reserved, 70 °C Full) for 30 s, also as `AzomPlugin.ThermalThrottling`.
 - **Live torque update interval;** 20-1000 ms, in Options › Advanced.

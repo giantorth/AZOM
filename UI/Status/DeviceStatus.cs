@@ -340,7 +340,8 @@ namespace Azom.UI
         public IReadOnlyList<string> Messages { get; }
         public DeviceIdentity Identity { get; }
         public DeviceStatusTab Tab { get; }
-        /// <summary>The device's instance in SimHub's Devices list, when it has one.</summary>
+        /// <summary>The instance in SimHub's Devices list whose page has the device: its own,
+        /// or the one it's plugged into (<see cref="AzomPlugin.DevicePageOf"/>).</summary>
         public Guid? SimHubInstanceId { get; }
         /// <summary>Nesting under the device it's reached through; 0 = top level.</summary>
         public int Depth { get; }

@@ -148,11 +148,12 @@ namespace Azom
 
         /// <summary>
         /// Open SimHub's Devices page on one device, the way SimHub does after adding
-        /// one: select it, then show the page. UI thread. False when it's gone. Out of
-        /// line so a SimHub missing these members fails inside the caller's try.
+        /// one: select it, then show the page, on <paramref name="tab"/> when that page
+        /// holds it. UI thread. False when it's gone. Out of line so a SimHub missing
+        /// these members fails inside the caller's try.
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        internal bool ShowSimHubDevice(Guid instanceId)
+        internal bool ShowSimHubDevice(Guid instanceId, UI.DeviceStatusTab tab = UI.DeviceStatusTab.None)
         {
             var settings = SimHubDevicesPlugin?.DevicesPluginSettings;
             if (settings == null || _pluginManager == null) return false;
@@ -161,9 +162,26 @@ namespace Azom
                 if (d == null || d.InstanceId != instanceId) continue;
                 settings.SelectedDeviceInstance = d;
                 _pluginManager.ShowPluginUI<SimHub.Plugins.Devices.DevicesPlugin>();
+                if (DevicePageOf(tab).Kind != UI.DeviceIdentityKind.None) SelectDevicePageTab(d, tab);
                 return true;
             }
             return false;
+        }
+
+        // SimHub wraps each of a device's controls in a tab, most in a ScrollViewer.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void SelectDevicePageTab(SimHub.Plugins.Devices.DeviceInstance device, UI.DeviceStatusTab tab)
+        {
+            if (!(device.SettingsControl is System.Windows.Controls.TabControl tabs)) return;
+            foreach (var item in tabs.Items)
+            {
+                if (!(item is System.Windows.Controls.TabItem host)) continue;
+                var content = host.Content is System.Windows.Controls.ScrollViewer scroller ? scroller.Content : host.Content;
+                if (!(content is UI.IDeviceTabPage page)) continue;
+                tabs.SelectedItem = host;
+                page.ShowTab(tab);
+                return;
+            }
         }
 
         /// <summary>Switch SimHub to this plugin's pane. UI thread.</summary>

@@ -11,7 +11,7 @@ using Azom.Settings;
 
 namespace Azom.Devices.Ui
 {
-    public partial class MozaBaseSettingsControl : UserControl
+    public partial class MozaBaseSettingsControl : UserControl, IDeviceTabPage
     {
         private AzomPlugin? _plugin;
         private MozaData? _data;
@@ -204,6 +204,20 @@ namespace Azom.Devices.Ui
         // then Base, else LEDs.
         private PreferredTab? _tabs;
         private PreferredTab Tabs => _tabs ??= new PreferredTab(BaseTabs, new[] { BaseSettingsTab }, LedsTab);
+
+        void IDeviceTabPage.ShowTab(DeviceStatusTab tab)
+        {
+            TabItem? item = tab switch
+            {
+                DeviceStatusTab.Base => BaseSettingsTab,
+                DeviceStatusTab.Pedals => PedalsTab,
+                DeviceStatusTab.Handbrake => HandbrakeTab,
+                DeviceStatusTab.Hgp => HgpTab,
+                DeviceStatusTab.Sgp => SgpTab,
+                _ => null,
+            };
+            if (item != null) Tabs.Prefer(item);
+        }
 
         private void BaseTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

@@ -41,6 +41,13 @@ namespace Azom.UI
         }
     }
 
+    /// <summary>A SimHub device page that holds device tabs of the plugin pane.</summary>
+    internal interface IDeviceTabPage
+    {
+        /// <summary>Land on that tab, now or once the page shows it.</summary>
+        void ShowTab(DeviceStatusTab tab);
+    }
+
     /// <summary>
     /// A page's TabControl that lands on the user's last pick whenever that tab is
     /// visible, else on the first visible default. A collapsed TabItem keeps showing its
@@ -72,6 +79,13 @@ namespace Azom.UI
             if (!_autoSwitch && pageLoaded && _tabs.SelectedItem is TabItem picked)
                 _preferred = picked;
             return true;
+        }
+
+        /// <summary>Land on <paramref name="tab"/> as if the user had picked it.</summary>
+        public void Prefer(TabItem tab)
+        {
+            _preferred = tab;
+            EnsureVisibleSelected();
         }
 
         public void EnsureVisibleSelected()

@@ -120,7 +120,7 @@ namespace Azom.UI
             var simHub = includeSimHubDevices ? TryReadSimHubDevices(plugin) : null;
             if (simHub != null)
             {
-                LinkSimHubDevices(simHub, rows);
+                LinkSimHubDevices(plugin, simHub, rows);
                 // With wheels of one model told apart, a wheel row goes by its device's
                 // SimHub name, which the user can rename there.
                 if (plugin.Settings?.MultipleWheelsPerModel == true)
@@ -877,8 +877,13 @@ namespace Azom.UI
         }
 
         /// <summary>The SimHub device whose page holds a profile list's settings; a connected one first.</summary>
-        internal static Guid? SimHubDeviceFor(AzomPlugin plugin, DeviceProfileKind kind, Guid page)
+        /// <param name="tab">The list's device tab, which another device's page may hold.</param>
+        internal static Guid? SimHubDeviceFor(AzomPlugin plugin, DeviceProfileKind kind, Guid page, DeviceStatusTab tab)
         {
+            var host = plugin.DevicePageOf(tab);
+            if (host.Kind != DeviceIdentityKind.None)
+                return TryReadSimHubDevices(plugin) is { } all ? DeviceOf(all, host) : null;
+
             bool Holds(string typeId)
             {
                 switch (kind)
@@ -897,28 +902,36 @@ namespace Azom.UI
             return found?.Count > 0 ? found[0].InstanceId : (Guid?)null;
         }
 
-        // Each row's SimHub device, for Open Device: its own definition over a
-        // legacy shared one, then a connected instance over an idle duplicate.
-        private static void LinkSimHubDevices(List<SimHubDevice> devices, List<Draft> rows)
+        // Each row's SimHub device, for Open Device: the one whose page holds the
+        // row's tab (pedals on the wheelbase's), else its own.
+        private static void LinkSimHubDevices(AzomPlugin plugin, List<SimHubDevice> devices, List<Draft> rows)
         {
             foreach (var r in rows)
             {
-                if (r.Identity.Kind == DeviceIdentityKind.None) continue;
-                int best = -1;
-                SimHubDevice pick = default;
-                foreach (var dev in devices)
-                {
-                    int score = r.Identity.Matches(dev.TypeId, forAdd: true) ? 2
-                        : r.Identity.Matches(dev.TypeId, forAdd: false) ? 0
-                        : -1;
-                    if (score < 0) continue;
-                    if (dev.Connected) score++;
-                    if (score <= best) continue;
-                    best = score;
-                    pick = dev;
-                }
-                if (best >= 0) r.SimHubInstance = pick.InstanceId;
+                var host = plugin.DevicePageOf(r.Tab);
+                r.SimHubInstance = DeviceOf(devices, host.Kind != DeviceIdentityKind.None ? host : r.Identity);
             }
+        }
+
+        // An identity's own definition over a legacy shared one, then a connected
+        // instance over an idle duplicate.
+        private static Guid? DeviceOf(List<SimHubDevice> devices, DeviceIdentity identity)
+        {
+            if (identity.Kind == DeviceIdentityKind.None) return null;
+            int best = -1;
+            Guid? pick = null;
+            foreach (var dev in devices)
+            {
+                int score = identity.Matches(dev.TypeId, forAdd: true) ? 2
+                    : identity.Matches(dev.TypeId, forAdd: false) ? 0
+                    : -1;
+                if (score < 0) continue;
+                if (dev.Connected) score++;
+                if (score <= best) continue;
+                best = score;
+                pick = dev.InstanceId;
+            }
+            return pick;
         }
 
         private static void NameWheelBySimHubDevice(List<SimHubDevice> devices, List<Draft> rows)
